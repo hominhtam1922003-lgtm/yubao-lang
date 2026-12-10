@@ -1,6 +1,7 @@
 import { renderAppShell } from '../components/AppShell';
 import { openParentGateModal } from '../components/ParentGateModal';
 import { getFoundationCourse } from '../data/foundationCourse';
+import { getStageUnlockStatus, showViewportLockedToast } from '../services/stageUnlockPolicy';
 import { audioService } from '../services/audioPlayer';
 import { triggerBackgroundSync } from '../services/authService';
 import {
@@ -191,7 +192,12 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
 
   await ensureStageData(activeStageId);
 
+  let guidebookEscHandler: ((e: KeyboardEvent) => void) | null = null;
   const closeGuidebook = () => {
+    if (guidebookEscHandler) {
+      document.removeEventListener('keydown', guidebookEscHandler);
+      guidebookEscHandler = null;
+    }
     guidebookModalEl?.remove();
     guidebookModalEl = null;
   };
@@ -318,6 +324,13 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeGuidebook();
     });
+    guidebookEscHandler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeGuidebook();
+      }
+    };
+    document.addEventListener('keydown', guidebookEscHandler);
     modal.querySelector('[data-gb-close]')?.addEventListener('click', closeGuidebook);
     const gbStatus = modal.querySelector<HTMLElement>('[data-vocab-status]');
     const gbCards = Array.from(modal.querySelectorAll<HTMLElement>('[data-gb-audio]'));
@@ -369,7 +382,12 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
     const claimedChestSet = new Set(getClaimedPathChests());
     const microByTopic = new Map<number, TopicMicroLesson[]>();
     const f0Course = getFoundationCourse('zh');
-    const f0Gate = getFoundationGateState('zh', settings.startingLevel ?? 1, progress.completedLessons.length);
+    // Cụm H (47): Không tính bài Chặng 0 (`foundation:`) hay bài EN/JA làm tiến độ Chặng 1 ZH
+    const realZhMainLessonsCount = progress.completedLessons.filter(
+      (k) => !k.startsWith('foundation:') && !k.startsWith('en:') && !k.startsWith('ja:') && !k.startsWith('exam:') && !k.startsWith('lab:') && !k.startsWith('review'),
+    ).length;
+    const f0Gate = getFoundationGateState('zh', settings.startingLevel ?? 1, realZhMainLessonsCount);
+    const stageUnlock = getStageUnlockStatus('zh', settings, progress);
     const f0DoneSet = new Set(getCompletedFoundationNumbers('zh'));
     let assignedCurrent = !f0Gate.mainPathUnlocked;
 
@@ -471,15 +489,17 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
           </span>
         </div>
 
-        <div class="ac-stage-bar" role="tablist" aria-label="Chọn Cấp độ">
+        <div class="ac-stage-bar" role="tablist" aria-label="Chọn Chặng học">
           ${curriculum.stages
-            .map(
-              (st) => `
-              <button type="button" role="tab" aria-selected="${st.id === stage.id}" class="ac-stage-tab ${st.id === stage.id ? 'is-active' : ''}" data-path-stage="${st.id}">
-                ${escapeHtml(SHORT_STAGE_TITLES[st.id] ?? `Cấp ${st.id}`)}
+            .map((st) => {
+              const stNum = st.id as 1 | 2 | 3 | 4;
+              const unlocked = stageUnlock.isStageUnlocked(stNum);
+              return `
+              <button type="button" role="tab" aria-selected="${st.id === stage.id}" aria-disabled="${!unlocked}" ${!unlocked ? 'data-stage-locked="1"' : ''} class="ac-stage-tab ${st.id === stage.id ? 'is-active' : ''}" data-path-stage="${st.id}" style="${!unlocked ? 'opacity:0.6;' : ''}">
+                ${!unlocked ? '🔒 ' : ''}${escapeHtml(SHORT_STAGE_TITLES[st.id] ?? `Chặng ${st.id}`)}
               </button>
-            `,
-            )
+            `;
+            })
             .join('')}
         </div>
       </div>
@@ -758,7 +778,14 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
 
     body.querySelectorAll<HTMLElement>('[data-path-stage]').forEach((b) => {
       b.addEventListener('click', async () => {
-        activeStageId = Number(b.dataset.pathStage) || 1;
+        const targetStage = (Number(b.dataset.pathStage) || 1) as 1 | 2 | 3 | 4;
+        if (!stageUnlock.isStageUnlocked(targetStage)) {
+          const msg = stageUnlock.lockReasonVi(targetStage);
+          toastMsg = msg;
+          showViewportLockedToast(msg, b);
+          return;
+        }
+        activeStageId = targetStage;
         await ensureStageData(activeStageId);
         render();
       });
@@ -822,9 +849,9 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
 
     body.querySelectorAll<HTMLElement>('[data-zh-locked-msg]').forEach((b) => {
       b.addEventListener('click', () => {
-        toastMsg = b.dataset.zhLockedMsg ?? 'Hoàn thành Chặng 0 trước hoặc bấm Bỏ qua để mở khóa.';
-        render();
-        body.querySelector('[data-stage0-section]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const msg = b.dataset.zhLockedMsg ?? 'Hoàn thành Chặng 0 trước hoặc bấm Bỏ qua để mở khóa.';
+        toastMsg = msg;
+        showViewportLockedToast(msg, b);
       });
     });
 

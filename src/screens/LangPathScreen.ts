@@ -38,6 +38,8 @@ import { speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { activateXpBoost } from '../services/mistakeBank';
 import { earnGems, ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
+import { matchesAccentInsensitive } from '../utils/vietnameseSearch';
+import { getStageUnlockStatus, showViewportLockedToast } from '../services/stageUnlockPolicy';
 
 const NODE_SVG = {
   star: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
@@ -82,7 +84,12 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
   let popoverStepChoice = new Map<string, number>();
   let guidebookEl: HTMLElement | null = null;
 
+  let guidebookEscHandler: ((e: KeyboardEvent) => void) | null = null;
   const closeGuidebook = () => {
+    if (guidebookEscHandler) {
+      document.removeEventListener('keydown', guidebookEscHandler);
+      guidebookEscHandler = null;
+    }
     guidebookEl?.remove();
     guidebookEl = null;
   };
@@ -193,6 +200,13 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeGuidebook();
     });
+    guidebookEscHandler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeGuidebook();
+      }
+    };
+    document.addEventListener('keydown', guidebookEscHandler);
     renderModal();
     document.body.appendChild(modal);
     guidebookEl = modal;
@@ -208,22 +222,23 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
     const stageUnits = course.units.filter((u) => u.stage === activeStage);
     const stageAllWords = stageUnits.flatMap((u) => mergeUnitWords(u, stageExtraWords));
     const totalStageWords = stageAllWords.length;
-    const trimmedQ = searchQuery.trim().toLowerCase();
+    const trimmedQ = searchQuery.trim();
     const searchHits =
       trimmedQ.length >= 2
         ? stageAllWords
             .filter(
               (w) =>
-                w.text.toLowerCase().includes(trimmedQ) ||
-                (w.reading ?? '').toLowerCase().includes(trimmedQ) ||
-                w.phonetic.toLowerCase().includes(trimmedQ) ||
-                w.meaningVi.toLowerCase().includes(trimmedQ) ||
-                (w.hanViet ?? '').toLowerCase().includes(trimmedQ),
+                matchesAccentInsensitive(w.text, trimmedQ) ||
+                matchesAccentInsensitive(w.reading, trimmedQ) ||
+                matchesAccentInsensitive(w.phonetic, trimmedQ) ||
+                matchesAccentInsensitive(w.meaningVi, trimmedQ) ||
+                matchesAccentInsensitive(w.hanViet, trimmedQ),
             )
             .slice(0, 12)
         : [];
     const f0Course = getFoundationCourse(lang);
     const f0Gate = getFoundationGateState(lang, settings.startingLevel ?? 1);
+    const stageUnlock = getStageUnlockStatus(lang, settings, progress);
     const f0DoneSet = new Set(getCompletedFoundationNumbers(lang));
     const f0Pct = Math.round((f0Gate.doneCount / Math.max(1, f0Gate.totalCount)) * 100);
     let assignedCurrent = !f0Gate.mainPathUnlocked;
@@ -352,15 +367,17 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
           </a>
         </div>
 
-        <div class="ac-stage-bar" role="tablist" aria-label="Chọn cấp độ">
+        <div class="ac-stage-bar" role="tablist" aria-label="Chọn Chặng học">
           ${course.stages
-            .map(
-              (st) => `
-              <button type="button" role="tab" aria-selected="${st.id === activeStage}" class="ac-stage-tab ${st.id === activeStage ? 'is-active' : ''}" data-lang-stage="${st.id}">
-                ${escapeHtml(st.shortLabel)}
+            .map((st) => {
+              const stNum = st.id as 1 | 2 | 3 | 4;
+              const unlocked = stageUnlock.isStageUnlocked(stNum);
+              return `
+              <button type="button" role="tab" aria-selected="${st.id === activeStage}" aria-disabled="${!unlocked}" ${!unlocked ? 'data-stage-locked="1"' : ''} class="ac-stage-tab ${st.id === activeStage ? 'is-active' : ''}" data-lang-stage="${st.id}" style="${!unlocked ? 'opacity:0.6;' : ''}">
+                ${!unlocked ? '🔒 ' : ''}${escapeHtml(st.shortLabel)}
               </button>
-            `,
-            )
+            `;
+            })
             .join('')}
         </div>
 
@@ -688,7 +705,14 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
 
     body.querySelectorAll<HTMLElement>('[data-lang-stage]').forEach((b) => {
       b.addEventListener('click', async () => {
-        activeStage = (Number(b.dataset.langStage) || 1) as 1 | 2 | 3 | 4;
+        const targetStage = (Number(b.dataset.langStage) || 1) as 1 | 2 | 3 | 4;
+        if (!stageUnlock.isStageUnlocked(targetStage)) {
+          const msg = stageUnlock.lockReasonVi(targetStage);
+          toastMsg = msg;
+          showViewportLockedToast(msg, b);
+          return;
+        }
+        activeStage = targetStage;
         saveLangActiveStage(lang, activeStage);
         openPopoverKey = null;
         stageExtraWords = filterLangWordsForAgeBand(await loadLangStageWords(lang, activeStage), activeBand);
@@ -763,9 +787,9 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
 
     body.querySelectorAll<HTMLElement>('[data-lang-locked-msg]').forEach((b) => {
       b.addEventListener('click', () => {
-        toastMsg = b.dataset.langLockedMsg ?? 'Hoàn thành Chặng 0 trước hoặc bấm Bỏ qua để mở khóa.';
-        render();
-        body.querySelector('[data-lang-stage0]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const msg = b.dataset.langLockedMsg ?? 'Hoàn thành Chặng 0 trước hoặc bấm Bỏ qua để mở khóa.';
+        toastMsg = msg;
+        showViewportLockedToast(msg, b);
       });
     });
 

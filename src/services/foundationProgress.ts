@@ -110,7 +110,8 @@ export function getFoundationGateState(
     mainPathUnlocked,
     nextLessonNum: nextLesson ? nextLesson.lessonNum : null,
     isLessonUnlocked: (lessonNum: number) => {
-      if (mainPathUnlocked) return true;
+      // Cụm H (47): Chặng 0 mở tuần tự từng bài (0.1 → 0.2 → 0.3 → 0.4); chỉ mở toàn bộ khi đã bỏ qua hoặc đã ở trình độ >= 2 / xong hết Chặng 0
+      if (allDone || skipped || alreadyExperienced) return true;
       if (lessonNum <= 1) return true;
       return doneSet.has(lessonNum - 1);
     },

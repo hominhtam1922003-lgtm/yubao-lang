@@ -431,9 +431,29 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         }
         currentCleanup = typeof cleanup === 'function' ? cleanup : null;
         const settledHash = window.location.hash || '#/';
+        const didChangeRoute = !root.dataset.route || root.dataset.route !== settledHash;
         root.dataset.route = settledHash;
         if (isReturnableAppRoute(settledHash)) {
           lastReturnableRouteHash = settledHash;
+        }
+        // Cụm H (44): Luôn cuộn về đầu trang khi chuyển màn hình mới để tránh kẹt ở vùng trắng cuối màn trước
+        if (didChangeRoute && typeof window !== 'undefined') {
+          try {
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+          } catch {
+            try {
+              window.scrollTo(0, 0);
+            } catch {
+              // ignore in non-browser DOM mocks
+            }
+          }
+          if (typeof document !== 'undefined') {
+            if (document.documentElement) document.documentElement.scrollTop = 0;
+            if (document.body) document.body.scrollTop = 0;
+            document.querySelectorAll<HTMLElement>('.ac-main, .yw-study-stage').forEach((el) => {
+              el.scrollTop = 0;
+            });
+          }
         }
       } catch (err) {
         if (seq !== navSeq) return;

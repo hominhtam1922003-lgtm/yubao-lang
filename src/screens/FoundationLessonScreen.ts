@@ -171,6 +171,7 @@ export async function renderFoundationLessonScreen(
 
   let phase: 'guide' | 'practice' | 'done' = 'guide';
   let slideIdx = 0;
+  let lastSlideNavAt = 0;
   let savedPracticeIdx: number | null = null;
   let disposed = false;
 
@@ -475,7 +476,16 @@ export async function renderFoundationLessonScreen(
         });
       });
 
-      shell.body.querySelector('[data-f0-prev-slide]')?.addEventListener('click', () => {
+      const canStepSlide = (btn?: HTMLElement | null): boolean => {
+        const now = Date.now();
+        if (now - lastSlideNavAt < 280) return false;
+        lastSlideNavAt = now;
+        if (btn && 'disabled' in btn) (btn as HTMLButtonElement).disabled = true;
+        return true;
+      };
+
+      shell.body.querySelector<HTMLButtonElement>('[data-f0-prev-slide]')?.addEventListener('click', (e) => {
+        if (!canStepSlide(e.currentTarget as HTMLElement)) return;
         slideIdx = Math.max(0, slideIdx - 1);
         render();
       });
@@ -500,7 +510,8 @@ export async function renderFoundationLessonScreen(
 
       shell.body.querySelector('[data-f0-resume-practice]')?.addEventListener('click', enterOrResumePractice);
 
-      shell.body.querySelector('[data-f0-next-slide]')?.addEventListener('click', () => {
+      shell.body.querySelector<HTMLButtonElement>('[data-f0-next-slide]')?.addEventListener('click', (e) => {
+        if (!canStepSlide(e.currentTarget as HTMLElement)) return;
         if (slideIdx + 1 < totalSlides) {
           slideIdx += 1;
           render();

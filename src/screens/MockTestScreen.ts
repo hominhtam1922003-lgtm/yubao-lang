@@ -45,6 +45,7 @@ import {
 } from '../services/sessionDraft';
 import { ensureProgress, ensureSettings, getAllCards, recordStudyActivity } from '../services/srsEngine';
 import { getYubaoScore, saveMockBestScore } from '../services/yubaoScore';
+import { getStageUnlockStatus } from '../services/stageUnlockPolicy';
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { escapeHtml } from '../utils/html';
 
@@ -164,7 +165,7 @@ function hydrateBlueprintFromDraft(draft: MockTestSessionDraft): MockExamBluepri
 }
 
 export async function renderMockTestScreen(root: HTMLElement, forcedLang?: ActiveLanguage): Promise<() => void> {
-  const [, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
+  const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
   const lang: ActiveLanguage = forcedLang ?? settings.activeLang ?? 'zh';
   const ageBand = resolveEffectiveAgeBand(settings);
   const backHref = lang === 'zh' ? '#/path' : `#/${lang}/path`;
@@ -172,9 +173,12 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
 
   const shell = renderFocusShell({ root, progressPct: 100, accentVar: accent, backHref, labelRight: 'Kiểm tra' });
 
+  const stageUnlock = getStageUnlockStatus(lang, settings, progress);
   let phase: 'setup' | 'exam' | 'result' = 'setup';
   const initLv = settings.startingLevel ?? 1;
-  let stage: 1 | 2 | 3 | 4 = initLv >= 5 ? 4 : initLv === 4 ? 3 : initLv === 3 ? 2 : 1;
+  const preferredStage: 1 | 2 | 3 | 4 = initLv >= 5 ? 4 : initLv === 4 ? 3 : initLv === 3 ? 2 : 1;
+  let stage: 1 | 2 | 3 | 4 = stageUnlock.isStageUnlocked(preferredStage) ? preferredStage : stageUnlock.maxUnlockedStage;
+  let stageLockNotice = '';
   let activeBlueprint: MockExamBlueprint | null = null;
   let questions: MockExamQuestion[] = [];
   let qIdx = 0;
@@ -328,17 +332,19 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
           <div data-mt-disclaimer style="margin:0 0 16px;padding:10px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12.5px;color:var(--ac-ink-2);line-height:1.5;text-align:left;">
             ${escapeHtml(MOCK_EXAM_DISCLAIMER_VI)} (Bài kiểm tra nội bộ — không thay thế kỳ thi chứng chỉ quốc tế.)
           </div>
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px;">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:${stageLockNotice ? '10px' : '20px'};">
             ${([1, 2, 3, 4] as const)
-              .map(
-                (st) => `
-              <button type="button" class="btn btn-sm ${stage === st ? 'btn-comm' : 'btn-soft'}" data-mt-st="${st}">
+              .map((st) => {
+                const unlocked = stageUnlock.isStageUnlocked(st);
+                return `
+              <button type="button" class="btn btn-sm ${stage === st ? 'btn-comm' : 'btn-soft'}" data-mt-st="${st}" ${!unlocked ? 'data-stage-locked="1" aria-disabled="true" style="opacity:0.55;"' : ''}>
                 Chặng ${st}
               </button>
-            `,
-              )
+            `;
+              })
               .join('')}
           </div>
+          ${stageLockNotice ? `<div data-mt-lock-notice role="status" style="margin-bottom:16px;padding:9px 12px;border-radius:11px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:12.5px;font-weight:700;text-align:left;">🔒 ${escapeHtml(stageLockNotice)}</div>` : ''}
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
             <button type="button" class="btn btn-comm" data-mt-start style="padding:13px 28px;font-size:15.5px;">Bắt đầu làm đề →</button>
             <a href="${backHref}" class="btn btn-soft">Về Lộ trình</a>
@@ -347,7 +353,14 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       `;
       shell.body.querySelectorAll<HTMLElement>('[data-mt-st]').forEach((b) => {
         b.addEventListener('click', () => {
-          stage = (Number(b.dataset.mtSt) || 1) as 1 | 2 | 3 | 4;
+          const nextSt = (Number(b.dataset.mtSt) || 1) as 1 | 2 | 3 | 4;
+          if (!stageUnlock.isStageUnlocked(nextSt)) {
+            stageLockNotice = stageUnlock.lockReasonVi(nextSt);
+            render();
+            return;
+          }
+          stageLockNotice = '';
+          stage = nextSt;
           render();
         });
       });

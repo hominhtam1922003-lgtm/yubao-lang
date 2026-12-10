@@ -1,0 +1,165 @@
+/**
+ * Luật mở khoá Chặng 1–4 thống nhất toàn ứng dụng (`stageUnlockPolicy.ts` — Cụm H #47):
+ * - Dùng chung cho `LearningPathScreen` (ZH), `LangPathScreen` (EN/JA) và `MockTestScreen` (ZH/EN/JA).
+ * - Chặng 1 luôn mở.
+ * - Chặng S (2..4) mở khi thoả ÍT NHẤT 1 điều kiện:
+ *   1. Người học xếp cấp vào Chặng >= S (`startingLevel` cho ZH, `placedStage` cho EN/JA);
+ *   2. Đã đạt mốc kiểm chứng nội bộ của Chặng S-1 (`mockBestPct >= 70%` ở Chặng >= S-1);
+ *   3. Đã hoàn thành >= 50% bài/chủ đề của Chặng S-1;
+ *   4. Đã có ít nhất 1 bước hoàn thành thuộc Chặng S (bảo toàn tiến độ cũ).
+ */
+import type { ActiveLanguage, ProgressRecord, SettingsRecord } from './db';
+import { loadLangProgress } from './langProgressStore';
+import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds } from './mistakeBank';
+import { getYubaoScore } from './yubaoScore';
+
+export interface StageUnlockStatus {
+  maxUnlockedStage: 1 | 2 | 3 | 4;
+  unlockedStages: Set<1 | 2 | 3 | 4>;
+  isStageUnlocked: (stage: 1 | 2 | 3 | 4) => boolean;
+  lockReasonVi: (stage: 1 | 2 | 3 | 4) => string;
+}
+
+function clampStage(n: number): 1 | 2 | 3 | 4 {
+  if (n >= 4) return 4;
+  if (n === 3) return 3;
+  if (n === 2) return 2;
+  return 1;
+}
+
+export function getStageUnlockStatus(
+  lang: ActiveLanguage,
+  settings: Pick<SettingsRecord, 'startingLevel' | 'track'>,
+  progress: Pick<ProgressRecord, 'completedLessons'>,
+): StageUnlockStatus {
+  const unlocked = new Set<1 | 2 | 3 | 4>([1]);
+  const yScore = getYubaoScore(lang);
+
+  // 1. Mở theo kết quả xếp cấp / trình độ khởi điểm
+  let placedStage: 1 | 2 | 3 | 4 = 1;
+  if (lang === 'zh') {
+    const lv = settings.startingLevel ?? 1;
+    placedStage = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
+  } else {
+    const lp = loadLangProgress(lang);
+    placedStage = clampStage(lp.placedStage ?? 1);
+  }
+  for (let s = 1; s <= placedStage; s++) unlocked.add(s as 1 | 2 | 3 | 4);
+
+  // 2. Mở theo điểm kiểm tra nội bộ đã đạt >= 70% của chặng trước
+  if (yScore.verified.mockBestPct >= 70) {
+    const verifiedStage = clampStage(yScore.verified.mockBestStage || 1);
+    for (let s = 1; s <= Math.min(4, verifiedStage + 1); s++) {
+      unlocked.add(s as 1 | 2 | 3 | 4);
+    }
+  }
+
+  // 3. Mở theo tiến độ học thực tế của từng chặng (>= 50% chặng trước hoặc đã có bước ở chặng đó)
+  if (lang === 'zh') {
+    const doneUnits = new Set(getDuoCompletedUnitIds());
+    const doneNodes = getDuoCompletedNodeKeys();
+    const realMainLessons = (progress.completedLessons ?? []).filter(
+      (k) => !k.startsWith('foundation:') && !k.startsWith('en:') && !k.startsWith('ja:') && !k.startsWith('exam:') && !k.startsWith('lab:') && !k.startsWith('review'),
+    );
+    // Co-ban: mỗi chặng có ~10-12 chủ đề (stage 1: t1..t12, stage 2: t13..t24, stage 3: t25..t36, stage 4: t37..t48)
+    const stageRanges: Array<[1 | 2 | 3 | 4, number, number]> = [
+      [1, 1, 12],
+      [2, 13, 24],
+      [3, 25, 36],
+      [4, 37, 48],
+    ];
+    for (const [st, lo, hi] of stageRanges) {
+      let unitsHit = 0;
+      for (let tid = lo; tid <= hi; tid++) {
+        if (doneUnits.has(tid) || doneNodes.some((k) => k.startsWith(`t${tid}:`))) {
+          unitsHit += 1;
+        }
+      }
+      if (unitsHit > 0) unlocked.add(st);
+      const stageLen = hi - lo + 1;
+      if (unitsHit >= Math.ceil(stageLen * 0.5) && st < 4) {
+        unlocked.add((st + 1) as 1 | 2 | 3 | 4);
+      }
+    }
+    if (realMainLessons.length >= 24) unlocked.add(2);
+    if (realMainLessons.length >= 60) unlocked.add(3);
+    if (realMainLessons.length >= 100) unlocked.add(4);
+  } else {
+    const lp = loadLangProgress(lang);
+    // EN/JA: mỗi chặng có 8 chủ đề (stage 1: u1..8, stage 2: u9..16, stage 3: u17..24, stage 4: u25..32)
+    const stageRanges: Array<[1 | 2 | 3 | 4, number, number]> = [
+      [1, 1, 8],
+      [2, 9, 16],
+      [3, 17, 24],
+      [4, 25, 32],
+    ];
+    for (const [st, lo, hi] of stageRanges) {
+      let unitsWithDone = 0;
+      for (let uid = lo; uid <= hi; uid++) {
+        if (
+          lp.legendaryUnits.includes(uid) ||
+          lp.completedSteps.some((k) => k.startsWith(`u${uid}:`))
+        ) {
+          unitsWithDone += 1;
+        }
+      }
+      if (unitsWithDone > 0) unlocked.add(st);
+      if (unitsWithDone >= 4 && st < 4) {
+        unlocked.add((st + 1) as 1 | 2 | 3 | 4);
+      }
+    }
+  }
+
+  let maxUnlockedStage: 1 | 2 | 3 | 4 = 1;
+  for (const s of unlocked) {
+    if (s > maxUnlockedStage) maxUnlockedStage = s;
+  }
+
+  return {
+    maxUnlockedStage,
+    unlockedStages: unlocked,
+    isStageUnlocked: (stage) => unlocked.has(stage),
+    lockReasonVi: (stage) =>
+      `Chặng ${stage} đang khóa — hãy hoàn thành ít nhất 50% Chặng ${stage - 1}, đạt ≥ 70% bài kiểm tra Chặng ${stage - 1}, hoặc làm bài Kiểm tra xếp cấp để nhảy chặng nhé!`,
+  };
+}
+
+let activeToastTimer: number | null = null;
+
+/**
+ * Hiển thị thông báo khoá bài ngay trong tầm nhìn người học (fixed-bottom toast, không bị trôi lên đầu trang — Cụm H #47).
+ */
+export function showViewportLockedToast(message: string, anchorEl?: HTMLElement | null): void {
+  if (typeof document === 'undefined') return;
+  document.querySelector('[data-locked-toast]')?.remove();
+  if (activeToastTimer !== null) {
+    window.clearTimeout(activeToastTimer);
+    activeToastTimer = null;
+  }
+  const toast = document.createElement('div');
+  toast.setAttribute('data-locked-toast', '1');
+  toast.setAttribute('role', 'status');
+  toast.setAttribute('aria-live', 'polite');
+  toast.style.cssText =
+    'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9999;max-width:min(520px,calc(100vw - 32px));padding:12px 16px;border-radius:14px;background:var(--ac-ink, #0F172A);color:#FFFFFF;font-size:13.5px;font-weight:700;line-height:1.45;box-shadow:0 12px 30px rgba(15,23,42,0.28);display:flex;align-items:center;gap:10px;';
+  toast.innerHTML = `<span style="flex:1;">🔒 ${message.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span><button type="button" data-locked-toast-close aria-label="Đóng" style="background:rgba(255,255,255,0.16);border:0;color:#FFFFFF;border-radius:8px;padding:3px 8px;cursor:pointer;font-weight:800;">✕</button>`;
+  toast.querySelector('[data-locked-toast-close]')?.addEventListener('click', () => toast.remove());
+  document.body.appendChild(toast);
+
+  // Đồng thời hiển thị ghi chú ngắn ngay cạnh nút bấm nếu có anchor trong DOM
+  if (anchorEl && anchorEl.parentElement) {
+    const prev = anchorEl.parentElement.querySelector('[data-inline-lock-hint]');
+    prev?.remove();
+    const hint = document.createElement('div');
+    hint.setAttribute('data-inline-lock-hint', '1');
+    hint.style.cssText =
+      'grid-column:1 / -1;margin-top:6px;padding:8px 12px;border-radius:10px;background:var(--ac-gold-soft, #FEF3C7);border:1.5px solid var(--ac-gold, #F59E0B);color:var(--ac-ink, #0F172A);font-size:12.5px;font-weight:700;';
+    hint.textContent = `🔒 ${message}`;
+    anchorEl.insertAdjacentElement('afterend', hint);
+  }
+
+  activeToastTimer = window.setTimeout(() => {
+    toast.remove();
+    activeToastTimer = null;
+  }, 5000);
+}

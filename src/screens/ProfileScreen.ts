@@ -105,6 +105,8 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   const zhHanzi = zhScore.coverage.symbolsMastered;
   const zhLegs = zhScore.coverage.legendaries;
   let syncNotice = '';
+  let nameNotice = '';
+  let nameNoticeIsErr = false;
   let activeRetUnitKey: string | null = null;
   let activeRetQuestions: Retention14DayQuestion[] = [];
   let activeRetIdx = 0;
@@ -568,10 +570,11 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       <!-- Cài đặt mục tiêu & sao lưu -->
       <section class="clay-card" style="padding:20px;margin-bottom:18px;">
         <h2 style="margin:0 0 12px;font-size:16.5px;color:var(--ac-ink);">Cài đặt học tập & Sao lưu</h2>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:${nameNotice ? '6px' : '14px'};">
           <input type="text" data-pr-name value="${escapeHtml(settings.learnerName)}" placeholder="Tên hiển thị" style="flex:1;min-width:200px;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:700;" />
           <button type="button" class="btn btn-sm btn-comm" data-pr-save-name>Lưu tên</button>
         </div>
+        ${nameNotice ? `<div data-pr-name-msg role="status" style="margin-bottom:14px;font-size:12.5px;font-weight:700;color:${nameNoticeIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(nameNotice)}</div>` : ''}
         <div style="font-size:13px;font-weight:700;color:var(--ac-muted);margin-bottom:8px;">
           Nhóm tuổi hồ sơ (qua Cổng phụ huynh): <strong style="color:var(--ac-ink);">${escapeHtml(getAgeBandPolicy(resolveEffectiveAgeBand(settings)).labelVi)}</strong>
           ${!isAgeBandExplicitlySet(settings) ? ' <span style="color:var(--ac-warn);">(mặc định an toàn cho hồ sơ cũ)</span>' : ''}
@@ -841,11 +844,20 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       render();
     });
     body.querySelector('[data-pr-save-name]')?.addEventListener('click', async () => {
-      const val = sanitizeLearnerName(body.querySelector<HTMLInputElement>('[data-pr-name]')?.value ?? '');
-      if (!val) return;
+      const raw = (body.querySelector<HTMLInputElement>('[data-pr-name]')?.value ?? '').trim();
+      if (!raw) {
+        nameNoticeIsErr = true;
+        nameNotice = `Tên hiển thị không được để trống — đã giữ nguyên tên cũ "${settings.learnerName}".`;
+        syncNotice = nameNotice;
+        render();
+        return;
+      }
+      const val = sanitizeLearnerName(raw);
       await saveSettings({ learnerName: val });
       settings.learnerName = val;
-      syncNotice = `Đã cập nhật tên hiển thị thành "${val}".`;
+      nameNoticeIsErr = false;
+      nameNotice = `Đã cập nhật tên hiển thị thành "${val}".`;
+      syncNotice = nameNotice;
       render();
     });
     body.querySelectorAll<HTMLElement>('[data-pr-age-band]').forEach((b) => {

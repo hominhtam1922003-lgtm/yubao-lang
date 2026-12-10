@@ -28,6 +28,7 @@ import type { WordItem } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { createManagedHanziWriter, type ManagedHanziWriter } from '../utils/hanziWriterHelper';
 import { escapeHtml } from '../utils/html';
+import { matchesAccentInsensitive } from '../utils/vietnameseSearch';
 import { colorizeTonePinyin, pinyinForHanzi } from '../utils/pinyinLookup';
 import { shuffleWithSeed } from '../utils/shuffle';
 
@@ -372,13 +373,23 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
             <h2 style="margin:0 0 14px;font-size:19px;color:var(--ac-ink);">Chọn bộ thủ chỉ nghĩa ghép với “${escapeHtml(cur.otherPart)}” để tạo chữ có nghĩa “${escapeHtml(cur.meaningVi)}”:</h2>
             <div style="display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin:14px 0 20px;padding:18px;border-radius:18px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
               <div style="display:flex;flex-direction:${isTB ? 'column' : 'row'};align-items:center;gap:8px;">
-                <div class="hanzi" style="width:68px;height:68px;border-radius:15px;border:2px dashed var(--ac-brand);background:var(--ac-brand-soft);display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--ac-brand-text);">
-                  ${asmAnswered ? escapeHtml(cur.radical) : '?'}
-                </div>
-                <strong style="font-size:20px;color:var(--ac-muted);">+</strong>
-                <div class="hanzi" style="width:68px;height:68px;border-radius:15px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);display:flex;align-items:center;justify-content:center;font-size:34px;">
-                  ${escapeHtml(cur.otherPart)}
-                </div>
+                ${
+                  cur.radicalPosition === 1
+                    ? `<div class="hanzi" style="width:68px;height:68px;border-radius:15px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);display:flex;align-items:center;justify-content:center;font-size:34px;">
+                        ${escapeHtml(cur.otherPart)}
+                      </div>
+                      <strong style="font-size:20px;color:var(--ac-muted);">+</strong>
+                      <div class="hanzi" style="width:68px;height:68px;border-radius:15px;border:2px dashed var(--ac-brand);background:var(--ac-brand-soft);display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--ac-brand-text);">
+                        ${asmAnswered ? escapeHtml(cur.radical) : '?'}
+                      </div>`
+                    : `<div class="hanzi" style="width:68px;height:68px;border-radius:15px;border:2px dashed var(--ac-brand);background:var(--ac-brand-soft);display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--ac-brand-text);">
+                        ${asmAnswered ? escapeHtml(cur.radical) : '?'}
+                      </div>
+                      <strong style="font-size:20px;color:var(--ac-muted);">+</strong>
+                      <div class="hanzi" style="width:68px;height:68px;border-radius:15px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);display:flex;align-items:center;justify-content:center;font-size:34px;">
+                        ${escapeHtml(cur.otherPart)}
+                      </div>`
+                }
               </div>
               <strong style="font-size:22px;color:var(--ac-muted);">=</strong>
               <div style="text-align:center;padding:12px 18px;border-radius:16px;background:var(--ac-surface);border:1.5px solid var(--ac-border);">
@@ -414,12 +425,17 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
       }
     } else if (activeTab === 'write') {
       const stageChars = uniqueCharsByStage.get(activeWriteStage) ?? [];
-      const qLower = writeSearch.trim().toLowerCase();
-      const filteredChars = qLower
+      const qTrim = writeSearch.trim();
+      const filteredChars = qTrim
         ? Array.from(seenGlobal).filter((ch) => {
             const w = wordByHanzi.get(ch) ?? charOwnerWord.get(ch);
-            const py = (wordByHanzi.get(ch)?.pinyin || pinyinForHanzi(ch) || '').toLowerCase();
-            return ch.includes(writeSearch.trim()) || py.includes(qLower) || (w?.meaningVi.toLowerCase().includes(qLower) ?? false);
+            const py = wordByHanzi.get(ch)?.pinyin || pinyinForHanzi(ch) || '';
+            return (
+              ch.includes(qTrim) ||
+              matchesAccentInsensitive(py, qTrim) ||
+              matchesAccentInsensitive(w?.meaningVi, qTrim) ||
+              matchesAccentInsensitive(w?.hanViet, qTrim)
+            );
           })
         : stageChars;
 

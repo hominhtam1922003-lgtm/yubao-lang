@@ -13,8 +13,13 @@ import { escapeHtml } from '../utils/html';
 import { openParentGateModal } from './ParentGateModal';
 
 let activeVoiceConsentModal: HTMLElement | null = null;
+let activeVoiceConsentEscHandler: ((e: KeyboardEvent) => void) | null = null;
 
 export function closeVoiceConsentModal(): void {
+  if (activeVoiceConsentEscHandler) {
+    document.removeEventListener('keydown', activeVoiceConsentEscHandler);
+    activeVoiceConsentEscHandler = null;
+  }
   activeVoiceConsentModal?.remove();
   activeVoiceConsentModal = null;
 }
@@ -90,6 +95,15 @@ export function openVoiceConsentModal(opts: {
       },
     });
   });
+
+  const onEsc = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      decline();
+    }
+  };
+  activeVoiceConsentEscHandler = onEsc;
+  document.addEventListener('keydown', onEsc);
 
   document.body.appendChild(modal);
   activeVoiceConsentModal = modal;

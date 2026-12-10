@@ -2,9 +2,10 @@ import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderLangAppShell } from '../components/LangShell';
 import { mountShadowingWaveformOverlay } from '../components/ShadowingWaveformOverlay';
 import {
+  buildUnambiguousIpaQuizOptions,
   ENGLISH_CORE_TENSES,
-  ENGLISH_IPA_GROUPS,
   ENGLISH_IRREGULAR_VERBS,
+  getEnglishIpaGroups,
   VIETNAMESE_EN_TRAPS,
 } from '../data/lang/englishIpaData';
 import {
@@ -35,14 +36,18 @@ import {
   markLangSymbolMastered,
 } from '../services/langCourseEngine';
 import {
+  getEnglishAccent,
   preloadLangAudioManifest,
   resolvePackagedAudioPath,
+  setEnglishAccent,
   speakLangText,
   stopLangSpeech,
+  type EnglishAccent,
 } from '../services/langSpeech';
 import { ensureProgress, ensureSettings, recordStudyActivity } from '../services/srsEngine';
 import { createManagedHanziWriter, type ManagedHanziWriter } from '../utils/hanziWriterHelper';
 import { escapeHtml } from '../utils/html';
+import { matchesAccentInsensitive } from '../utils/vietnameseSearch';
 import { shuffleWithSeed } from '../utils/shuffle';
 
 export type LangLabKind = 'en-phonics' | 'ja-kana' | 'ja-kanji';
@@ -67,13 +72,29 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
     const enStageWords = [...enS1, ...enS2, ...enS3, ...enS4];
     const enAllWords = enStageWords.length > 0 ? enStageWords : enCourse.units.flatMap((u) => u.words);
     let tab: 'ipa' | 'traps' | 'tenses' | 'quiz' | 'final-consonants' = 'ipa';
-    let selectedIpa = ENGLISH_IPA_GROUPS[0].items[0];
-    const allIpa = ENGLISH_IPA_GROUPS.flatMap((g) => g.items);
+    let enAccent: EnglishAccent = getEnglishAccent();
+    let activeIpaGroups = getEnglishIpaGroups(enAccent);
+    let allIpa = activeIpaGroups.flatMap((g) => g.items);
+    let selectedIpa = allIpa[0];
     let quizItems = shuffleWithSeed(allIpa, 73).slice(0, 8);
     let qIdx = 0;
     let qScore = 0;
     let qAns: { picked: string; ok: boolean } | null = null;
     let qDone = false;
+
+    const refreshIpaForAccent = (nextAccent: EnglishAccent) => {
+      enAccent = nextAccent;
+      setEnglishAccent(nextAccent);
+      const prevExample = selectedIpa.example;
+      activeIpaGroups = getEnglishIpaGroups(enAccent);
+      allIpa = activeIpaGroups.flatMap((g) => g.items);
+      selectedIpa = allIpa.find((x) => x.example === prevExample) ?? allIpa[0];
+      quizItems = shuffleWithSeed(allIpa, 73).slice(0, 8);
+      qIdx = 0;
+      qScore = 0;
+      qAns = null;
+      qDone = false;
+    };
 
     // YL-154(d): Drill "Giữ âm cuối" (5 họ phụ âm cuối EN + waveform phóng to 30% cuối từ)
     let fcFamily: EnFinalConsonantFamily | 'all' = 'all';
@@ -109,13 +130,22 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
 
       if (tab === 'ipa') {
         mainHtml = `
+          <div class="clay-card" style="padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--ac-surface-soft);">
+            <div style="font-size:13px;font-weight:700;color:var(--ac-ink-2);">
+              Hệ phiên âm đang hiển thị: <strong style="color:var(--ac-brand-text);">${enAccent === 'en-GB' ? 'Anh–Anh (RP · /əʊ/, /ɒ/, /ɪə eə ʊə/)' : 'Anh–Mỹ (GenAm · /oʊ/, /ɑː/, /ɪr er ʊr/)'}</strong>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm ${enAccent === 'en-US' ? 'btn-comm' : 'btn-soft'}" data-ipa-accent="en-US">Giọng Mỹ (US)</button>
+              <button type="button" class="btn btn-sm ${enAccent === 'en-GB' ? 'btn-comm' : 'btn-soft'}" data-ipa-accent="en-GB">Giọng Anh (UK)</button>
+            </div>
+          </div>
           <div class="clay-card" style="padding:20px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
             <div style="display:flex;align-items:center;gap:16px;">
-              <div style="width:74px;height:74px;border-radius:18px;background:var(--ac-brand-soft);border:2px solid var(--ac-brand);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--ac-brand-text);">
+              <div class="ipa-text" style="width:74px;height:74px;border-radius:18px;background:var(--ac-brand-soft);border:2px solid var(--ac-brand);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--ac-brand-text);">
                 /${escapeHtml(selectedIpa.ipa)}/
               </div>
               <div>
-                <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">${escapeHtml(selectedIpa.example)} <span style="font-size:15px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(selectedIpa.wordIpa)}</span></div>
+                <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">${escapeHtml(selectedIpa.example)} <span class="ipa-text" style="font-size:16px;color:var(--ac-brand-text);">${escapeHtml(selectedIpa.wordIpa)}</span></div>
                 <div style="font-size:14px;color:var(--ac-muted);font-weight:600;">Nghĩa: ${escapeHtml(selectedIpa.vi)}</div>
                 <div style="font-size:14px;color:var(--ac-ink-2);margin-top:4px;">${escapeHtml(selectedIpa.tipVi)}</div>
               </div>
@@ -126,7 +156,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
             </div>
           </div>
 
-          ${ENGLISH_IPA_GROUPS.map(
+          ${activeIpaGroups.map(
             (g) => `
             <section class="clay-card" style="padding:18px;margin-bottom:16px;">
               <h2 style="margin:0 0 4px;font-size:17px;color:var(--ac-ink);">${escapeHtml(g.title)}</h2>
@@ -136,7 +166,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                   .map(
                     (it) => `
                     <button type="button" class="yw-match-card ${it.ipa === selectedIpa.ipa ? 'is-selected' : ''}" data-pick-ipa="${escapeHtml(it.ipa)}" style="min-height:70px;padding:8px;">
-                      <span style="font-size:18px;font-weight:800;color:var(--ac-brand-text);">/${escapeHtml(it.ipa)}/</span>
+                      <span class="ipa-text" style="font-size:19px;color:var(--ac-brand-text);">/${escapeHtml(it.ipa)}/</span>
                       <span style="font-size:13px;font-weight:700;color:var(--ac-ink);">${escapeHtml(it.example)}</span>
                       ${masteredSet.has(it.ipa) ? `<span style="font-size:10px;color:#059669;">Đã nghe</span>` : ''}
                     </button>
@@ -163,12 +193,12 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
                         <button type="button" class="yw-match-card" data-speak-en="${escapeHtml(p.a)}" style="min-height:66px;padding:8px;">
                           <span style="font-size:17px;font-weight:800;">${escapeHtml(p.a)}</span>
-                          <span style="font-size:12px;color:var(--ac-brand-text);">${escapeHtml(p.aIpa)}</span>
+                          <span class="ipa-text" style="font-size:13px;color:var(--ac-brand-text);">${escapeHtml(p.aIpa)}</span>
                           <span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(p.aVi)}</span>
                         </button>
                         <button type="button" class="yw-match-card" data-speak-en="${escapeHtml(p.b)}" style="min-height:66px;padding:8px;">
                           <span style="font-size:17px;font-weight:800;">${escapeHtml(p.b)}</span>
-                          <span style="font-size:12px;color:#E11D48;">${escapeHtml(p.bIpa)}</span>
+                          <span class="ipa-text" style="font-size:13px;color:#E11D48;">${escapeHtml(p.bIpa)}</span>
                           <span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(p.bVi)}</span>
                         </button>
                       </div>
@@ -225,17 +255,15 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           `;
         } else {
           const cur = quizItems[qIdx];
-          const opts = shuffleWithSeed(
-            [cur, ...shuffleWithSeed(allIpa.filter((x) => x.ipa !== cur.ipa), qIdx * 17 + 3).slice(0, 3)],
-            qIdx * 29 + 11,
-          );
+          const builtQuiz = buildUnambiguousIpaQuizOptions(cur, activeIpaGroups, qIdx * 29 + 11);
+          const opts = builtQuiz.options;
           mainHtml = `
             <section class="clay-card" style="padding:24px;max-width:600px;margin:0 auto;">
               <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
-                <span class="yw-room-pill">Câu ${qIdx + 1}/${quizItems.length}</span>
+                <span class="yw-room-pill">Câu ${qIdx + 1}/${quizItems.length} · ${builtQuiz.targetClassVi === 'nguyên âm' ? 'Nguyên âm' : 'Phụ âm'}</span>
                 <span style="font-weight:800;color:var(--ac-brand-text);">Đúng: ${qScore}</span>
               </div>
-              <h2 style="margin:0 0 14px;font-size:19px;">Nghe từ mẫu và chọn ký hiệu âm IPA trọng tâm:</h2>
+              <h2 style="margin:0 0 14px;font-size:19px;">Nghe từ mẫu và chọn đúng ${builtQuiz.targetClassVi} IPA xuất hiện trong từ:</h2>
               <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px;">
                 <button type="button" class="btn btn-listen" data-ipa-qplay="1">Nghe chuẩn</button>
                 <button type="button" class="btn btn-soft" data-ipa-qplay="0.72">Nghe chậm</button>
@@ -247,7 +275,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                   .map(
                     (o) => `
                     <button type="button" class="yw-match-card ${qAns && o.ipa === cur.ipa ? 'is-correct' : qAns && qAns.picked === o.ipa && !qAns.ok ? 'is-wrong' : ''}" data-ipa-qpick="${escapeHtml(o.ipa)}" ${qAns ? 'disabled' : ''}>
-                      <span style="font-size:24px;font-weight:800;">/${escapeHtml(o.ipa)}/</span>
+                      <span class="ipa-text" style="font-size:25px;">/${escapeHtml(o.ipa)}/</span>
                     </button>
                   `,
                   )
@@ -256,7 +284,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
               ${
                 qAns
                   ? `<div style="margin-top:16px;padding:12px 14px;border-radius:14px;background:${qAns.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};display:flex;justify-content:space-between;align-items:center;gap:10px;">
-                      <div style="font-size:14px;font-weight:700;">${qAns.ok ? 'Chuẩn xác!' : 'Đáp án:'} ${escapeHtml(cur.example)} ${escapeHtml(cur.wordIpa)}</div>
+                      <div style="font-size:14px;font-weight:700;">${qAns.ok ? 'Chuẩn xác!' : 'Đáp án:'} ${escapeHtml(cur.example)} <span class="ipa-text">${escapeHtml(cur.wordIpa)}</span> (âm trọng tâm <span class="ipa-text">/${escapeHtml(cur.ipa)}/</span>)</div>
                       <button type="button" class="btn btn-sm btn-comm" data-ipa-qnext>${qIdx + 1 >= quizItems.length ? 'Xem kết quả' : 'Câu tiếp →'}</button>
                     </div>`
                   : ''
@@ -313,7 +341,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                             return `
                               <button type="button" class="yw-match-card ${cls}" data-en-fc-pick="${escapeHtml(opt.wordId)}" ${fcAns ? 'disabled' : ''} style="padding:10px 12px;">
                                 <span lang="en" style="font-size:18px;font-weight:800;">${escapeHtml(opt.text)}</span>
-                                ${fcAns ? `<span style="font-size:12px;color:var(--ac-brand-text);">${escapeHtml(opt.phonetic)} · ${escapeHtml(opt.finalPhoneme)}</span>` : ''}
+                                ${fcAns ? `<span class="ipa-text" style="font-size:12.5px;color:var(--ac-brand-text);">${escapeHtml(opt.phonetic)} · ${escapeHtml(opt.finalPhoneme)}</span>` : ''}
                                 <span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(opt.meaningVi)}</span>
                               </button>
                             `;
@@ -348,7 +376,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                       (w) => `
                     <button type="button" class="btn btn-sm btn-soft" data-speak-en="${escapeHtml(w.text)}" style="flex:1;min-width:74px;display:flex;flex-direction:column;align-items:center;padding:6px;">
                       <strong lang="en">${escapeHtml(w.text)}</strong>
-                      <span style="font-size:11px;color:var(--ac-brand-text);">${escapeHtml(w.ipa)}</span>
+                      <span class="ipa-text" style="font-size:11.5px;color:var(--ac-brand-text);">${escapeHtml(w.ipa)}</span>
                       <span style="font-size:10.5px;color:var(--ac-muted);">${escapeHtml(w.meaningVi)}</span>
                     </button>
                   `,
@@ -395,6 +423,13 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
       body.querySelectorAll<HTMLElement>('[data-ipa-tab]').forEach((b) => {
         b.addEventListener('click', () => {
           tab = b.dataset.ipaTab as typeof tab;
+          renderEn();
+        });
+      });
+      body.querySelectorAll<HTMLElement>('[data-ipa-accent]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const next = b.dataset.ipaAccent === 'en-GB' ? 'en-GB' : 'en-US';
+          refreshIpaForAccent(next);
           renderEn();
         });
       });
@@ -583,7 +618,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                 ${escapeHtml(selectedKana.kana)}
               </div>
               <div>
-                <div style="font-size:21px;font-weight:800;color:var(--ac-ink);">${escapeHtml(selectedKana.romaji.toUpperCase())} <span style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">· Ví dụ: ${escapeHtml(selectedKana.example)} (${escapeHtml(selectedKana.exampleVi)})</span></div>
+                <div style="font-size:21px;font-weight:800;color:var(--ac-ink);"><span class="romaji-text">${escapeHtml(selectedKana.romaji.toUpperCase())}</span> <span style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">· Ví dụ: <span class="romaji-text">${escapeHtml(selectedKana.example)}</span> (${escapeHtml(selectedKana.exampleVi)})</span></div>
                 <div style="font-size:14px;color:var(--ac-ink-2);margin-top:4px;">Mẹo nhớ: ${escapeHtml(selectedKana.tipVi)}</div>
               </div>
             </div>
@@ -598,7 +633,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                   (it) => `
                   <button type="button" class="yw-match-card ${it.kana === selectedKana.kana ? 'is-selected' : ''}" data-pick-kana="${escapeHtml(it.kana)}" style="min-height:68px;padding:8px 6px;">
                     <span lang="ja" class="ja-text" style="font-size:26px;font-weight:800;color:var(--ac-ink);">${escapeHtml(it.kana)}</span>
-                    <span style="font-size:12px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(it.romaji)}</span>
+                    <span class="romaji-text" style="font-size:12.5px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(it.romaji)}</span>
                     ${masteredSet.has(it.kana) ? `<span style="width:6px;height:6px;border-radius:50%;background:#10B981;"></span>` : ''}
                   </button>
                 `,
@@ -620,7 +655,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                       (it) => `
                       <button type="button" class="yw-match-card" data-kana-speak="${escapeHtml(it.kana.replace(/\s+/g, ''))}" style="align-items:flex-start;text-align:left;padding:12px 14px;">
                         <span style="font-size:21px;font-weight:800;color:var(--ac-ink);">${escapeHtml(it.kana)}</span>
-                        <span style="font-size:13px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(it.romaji)}</span>
+                        <span class="romaji-text" style="font-size:13.5px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(it.romaji)}</span>
                         <span style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(it.ex)}</span>
                       </button>
                     `,
@@ -701,7 +736,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                   .map(
                     (o) => `
                     <button type="button" class="yw-match-card ${qAns && o.romaji === cur.romaji ? 'is-correct' : qAns && qAns.picked === o.romaji && !qAns.ok ? 'is-wrong' : ''}" data-kana-qpick="${escapeHtml(o.romaji)}" ${qAns ? 'disabled' : ''}>
-                      <span style="font-size:22px;font-weight:800;">${escapeHtml(o.romaji)}</span>
+                      <span class="romaji-text" style="font-size:22px;font-weight:700;">${escapeHtml(o.romaji)}</span>
                     </button>
                   `,
                   )
@@ -991,18 +1026,19 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
     const lp = loadLangProgress('ja');
     const masteredSet = new Set(lp.masteredSymbols);
     const masteredKanjiCount = JAPANESE_KANJI_CARDS.filter((k) => masteredSet.has(k.char)).length;
-    const qLower = kanjiQuery.trim().toLowerCase();
+    const qTrim = kanjiQuery.trim();
     const filteredKanji = JAPANESE_KANJI_CARDS.filter((k) => {
       if (kanjiFilter === 'N5' && k.jlpt !== 'N5') return false;
       if (kanjiFilter === 'N4' && k.jlpt !== 'N4') return false;
       if (kanjiFilter === 'todo' && masteredSet.has(k.char)) return false;
-      if (!qLower) return true;
+      if (!qTrim) return true;
       return (
-        k.char.includes(qLower) ||
-        k.hanViet.toLowerCase().includes(qLower) ||
-        k.meaningVi.toLowerCase().includes(qLower) ||
-        k.onyomi.toLowerCase().includes(qLower) ||
-        k.kunyomi.toLowerCase().includes(qLower)
+        k.char.includes(qTrim) ||
+        matchesAccentInsensitive(k.hanViet, qTrim) ||
+        matchesAccentInsensitive(k.meaningVi, qTrim) ||
+        matchesAccentInsensitive(k.onyomi, qTrim) ||
+        matchesAccentInsensitive(k.kunyomi, qTrim) ||
+        matchesAccentInsensitive(k.radicalVi, qTrim)
       );
     });
 
@@ -1200,19 +1236,25 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           </div>
         </div>
         <input type="search" data-kj-search value="${escapeHtml(kanjiQuery)}" placeholder="Tìm theo chữ Kanji, âm Hán–Việt (vd: NHẬT, HỌC) hoặc nghĩa Việt…" style="width:100%;box-sizing:border-box;padding:9px 13px;border-radius:12px;border:2px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:600;margin-bottom:12px;" />
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;">
-          ${filteredKanji
-            .map(
-              (k) => `
-            <button type="button" class="yw-match-card ${k.char === selectedKanji.char ? 'is-selected' : ''}" data-pick-kj="${escapeHtml(k.char)}" style="min-height:74px;padding:8px 6px;">
-              <span lang="ja" class="ja-text" style="font-size:28px;">${escapeHtml(k.char)}</span>
-              <span style="font-size:11px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(k.hanViet)}</span>
-              ${masteredSet.has(k.char) ? `<span style="width:6px;height:6px;border-radius:50%;background:#10B981;"></span>` : ''}
-            </button>
-          `,
-            )
-            .join('')}
-        </div>
+        ${
+          filteredKanji.length === 0
+            ? `<div data-kj-empty-state role="status" style="padding:18px 14px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px dashed var(--ac-border);text-align:center;font-size:13.5px;color:var(--ac-muted);font-weight:700;">
+                Không tìm thấy chữ Kanji nào khớp “${escapeHtml(kanjiQuery.trim())}”. Hãy thử từ khóa khác hoặc đổi bộ lọc nhé.
+              </div>`
+            : `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;">
+                ${filteredKanji
+                  .map(
+                    (k) => `
+                  <button type="button" class="yw-match-card ${k.char === selectedKanji.char ? 'is-selected' : ''}" data-pick-kj="${escapeHtml(k.char)}" style="min-height:74px;padding:8px 6px;">
+                    <span lang="ja" class="ja-text" style="font-size:28px;">${escapeHtml(k.char)}</span>
+                    <span style="font-size:11px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(k.hanViet)}</span>
+                    ${masteredSet.has(k.char) ? `<span style="width:6px;height:6px;border-radius:50%;background:#10B981;"></span>` : ''}
+                  </button>
+                `,
+                  )
+                  .join('')}
+              </div>`
+        }
       </section>
     `;
 
@@ -1251,7 +1293,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           showOutline: true,
           strokeColor: '#0F172A',
           radicalColor: '#BE123C',
-          outlineColor: '#CBD5E1',
+          outlineColor: '#94A3B8',
           highlightColor: '#BE123C',
           drawingColor: '#2563EB',
           onMistake: (st) => {
