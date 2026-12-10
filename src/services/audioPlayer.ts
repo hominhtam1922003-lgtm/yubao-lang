@@ -134,6 +134,18 @@ class AudioService {
         const audio = new Audio(url);
         audio.setAttribute?.('playsinline', '');
         audio.playbackRate = Math.max(0.5, Math.min(2, rate));
+        const pitchedAudio = audio as HTMLAudioElement & {
+          preservesPitch?: boolean;
+          mozPreservesPitch?: boolean;
+          webkitPreservesPitch?: boolean;
+        };
+        try {
+          pitchedAudio.preservesPitch = true;
+          pitchedAudio.mozPreservesPitch = true;
+          pitchedAudio.webkitPreservesPitch = true;
+        } catch {
+          // ignore read-only mock Audio properties
+        }
         this.current = audio;
 
         let playSettled = false;
@@ -346,6 +358,18 @@ class AudioService {
         const audio = new Audio(this.resolveUrl(relPath));
         audio.setAttribute?.('playsinline', '');
         audio.playbackRate = Math.max(0.5, Math.min(2, rate));
+        const pitchedAudio = audio as HTMLAudioElement & {
+          preservesPitch?: boolean;
+          mozPreservesPitch?: boolean;
+          webkitPreservesPitch?: boolean;
+        };
+        try {
+          pitchedAudio.preservesPitch = true;
+          pitchedAudio.mozPreservesPitch = true;
+          pitchedAudio.webkitPreservesPitch = true;
+        } catch {
+          // ignore read-only mock Audio properties
+        }
         this.current = audio;
         let done = false;
         const finish = (success: boolean) => {

@@ -1,7 +1,9 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { formatPinyinDisplay } from '../utils/pinyinLookup';
 import { SW_AUDIO_CACHE_NAME } from '../config/releaseVersion';
 import {
   getAudioSourceBadge,
@@ -1357,4 +1359,58 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(verifyJaExampleSentenceQuality('会話で「友達」をよく使います。').ok).toBe(false);
     expect(verifyJaExampleSentenceQuality('週末に友達と映画を見に行きます。').ok).toBe(true);
   }, 15_000);
+
+  it('Tab C (Gaia 10/12 surface locks): khóa clip JA あい/あお/ちつ & ZH 他, preservesPitch chậm, font bộ thủ 氵/口/讠, pinyin tách âm & 0 tên Latin lọt câu ZH', () => {
+    const md5 = (rel: string) =>
+      crypto.createHash('md5').update(fs.readFileSync(path.join(ROOT, 'public', rel))).digest('hex');
+
+    const jaManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/audio/ja/manifest.json'), 'utf8')) as Record<string, string>;
+    const zhManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/audio/zh/manifest.json'), 'utf8')) as Record<string, string>;
+
+    // 1. JA あい/あお/ちつ tồn tại, hợp lệ, và không bao giờ trùng clip với はい
+    for (const k of ['あい', 'あお', 'ちつ']) {
+      expect(jaManifest[k]).toBeTruthy();
+      const buf = fs.readFileSync(path.join(ROOT, 'public', jaManifest[k]));
+      expect(inspectMp3Buffer(buf).valid).toBe(true);
+      expect(md5(jaManifest[k])).not.toBe(md5(jaManifest['はい']));
+    }
+
+    // 2. ZH 他 hợp lệ, khác JA た, và không mang đuôi im lặng dài > 1.0s
+    const zhTaPath = zhManifest['他'];
+    expect(zhTaPath).toBe('audio/teacher-73809ac0387c.mp3');
+    const zhTaInspect = inspectMp3Buffer(fs.readFileSync(path.join(ROOT, 'public', zhTaPath)));
+    expect(zhTaInspect.valid).toBe(true);
+    expect(zhTaInspect.durationSec).toBeLessThan(1.0);
+    expect(md5(zhTaPath)).not.toBe(md5(jaManifest['た']));
+
+    // 3. audioPlayer khóa preservesPitch khi Nghe chậm
+    const audioPlayerSrc = fs.readFileSync(path.join(ROOT, 'src/services/audioPlayer.ts'), 'utf8');
+    expect(audioPlayerSrc).toContain('pitchedAudio.preservesPitch = true');
+    expect(audioPlayerSrc).toContain('pitchedAudio.webkitPreservesPitch = true');
+
+    // 4. --ac-font-ui có fallback Yubao Noto SC cho bộ thủ 氵/口/讠
+    const appCss = fs.readFileSync(path.join(ROOT, 'src/styles/app.css'), 'utf8');
+    const fontUiLine = appCss.match(/--ac-font-ui\s*:[^;]+;/)?.[0] ?? '';
+    expect(fontUiLine).toContain('Yubao Noto SC');
+
+    // 5. Pinyin dính liền tự tách âm tiết chuẩn
+    expect(formatPinyinDisplay('wǒhěnhǎo,nǐhǎoma?')).toBe('wǒ hěn hǎo, nǐ hǎo ma?');
+
+    // 6. 0 tên Latin "Linh"/"Yubao" lọt trong chuỗi câu tiếng Trung ở content/ (core + tracks)
+    for (const rel of [
+      'content/stage-1/lessons.json',
+      'content/stage-2/lessons.json',
+      'content/stage-3/lessons.json',
+      'content/stage-4/lessons.json',
+      'content/stage-1/readings.json',
+      'content/stage-2/readings.json',
+      'content/stage-3/readings.json',
+      'content/stage-4/readings.json',
+      'content/tracks/bct/stage-3/readings.json',
+      'content/tracks/nang-cao/stage-3/readings.json',
+    ]) {
+      const raw = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+      expect(raw).not.toMatch(/[\u4e00-\u9fff](?:Linh|Yubao)|(?:Linh|Yubao)[\u4e00-\u9fff]/);
+    }
+  });
 });

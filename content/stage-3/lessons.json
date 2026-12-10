@@ -4967,9 +4967,9 @@
     "grammarSpotlight": {
       "title": "Khen tính cách: xếp hai tính từ cạnh nhau",
       "formula": "Người + 很 + Tính từ 1，很 + Tính từ 2",
-      "explainVi": "Muốn khen ai hai điểm tốt cùng lúc, cứ xếp hai tính từ sau 很: Linh很聪明，很耐心 (Linh vừa thông minh vừa kiên nhẫn). Cảm xúc cũng nói như vậy: 我很紧张 (hồi hộp), 我很开心 (rất vui).",
-      "vsVietnameseVi": "Giống tiếng Việt: 'Yubao rất thông minh, rất đáng yêu' = Yubao很聪明，很可爱!",
-      "commonMistakeVi": "Đừng phiên tên gấu trúc sang chữ Hán: tên riêng của Yubao luôn viết nguyên là 'Yubao' bằng chữ Latinh trong mọi câu ví dụ!",
+      "explainVi": "Muốn khen ai hai điểm tốt cùng lúc, cứ xếp hai tính từ sau 很: 小玲很聪明，很耐心 (Tiểu Linh vừa thông minh vừa kiên nhẫn). Cảm xúc cũng nói như vậy: 我很紧张 (hồi hộp), 我很开心 (rất vui).",
+      "vsVietnameseVi": "Giống tiếng Việt: 'Ngọc Bảo rất thông minh, rất đáng yêu' = 玉宝很聪明，很可爱!",
+      "commonMistakeVi": "Không thêm 是 trước tính từ: nói 小玲很聪明，很耐心 (đúng), đừng nói 小玲是聪明 (sai)!",
       "examples": [
         {
           "hanzi": "小玲很聪明，很耐心。",
@@ -6670,7 +6670,7 @@
           }
         ],
         "answer": "Yubao mua một ít trái cây.",
-        "explainVi": "Đoạn văn viết 'Yubao买了一些水果', đúng với đáp án."
+        "explainVi": "Đoạn văn viết '玉宝买了一些水果', đúng với đáp án."
       },
       {
         "id": "st3-q5",

@@ -338,6 +338,17 @@ function buildZhMockQuestions(
     return res;
   };
 
+  /** Ghi chú nhẹ thanh nhẹ (轻声) cho từ >= 2 âm tiết có âm tiết không dấu theo DT2-026 (vd 喜欢 xǐ huan), tránh nhầm là mất dấu thanh. */
+  const formatZhPinyinWithNeutralNote = (py: string): string => {
+    const clean = String(py || '').trim();
+    const toks = clean.split(/\s+/).filter(Boolean);
+    if (toks.length >= 2) {
+      const neutralTok = toks.slice(1).find((t) => /^[a-zü]+$/i.test(t) && !/^(de|le|ma|ne|ba|a|ya)$/i.test(t));
+      if (neutralTok) return `${clean} · âm "${neutralTok}" thanh nhẹ`;
+    }
+    return clean;
+  };
+
   // 1. 4 câu Nghe hiểu (chặn đồng âm Pinyin + chồng lấn nghĩa)
   const listenWords = takeUnusedWords(4, (w) => Boolean(w.hanzi && w.meaningVi));
   listenWords.forEach((w, i) => {
@@ -361,7 +372,7 @@ function buildZhMockQuestions(
         value: o.id,
       })),
       answer: w.id,
-      explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
+      explainVi: `${w.hanzi} (${formatZhPinyinWithNeutralNote(w.pinyin)}) = ${w.meaningVi}`,
     });
   });
 
@@ -387,7 +398,7 @@ function buildZhMockQuestions(
         value: o.id,
       })),
       answer: w.id,
-      explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
+      explainVi: `${w.hanzi} (${formatZhPinyinWithNeutralNote(w.pinyin)}) = ${w.meaningVi}`,
     });
   });
 
@@ -503,7 +514,7 @@ function buildZhMockQuestions(
             value: o.id,
           })),
           answer: w.id,
-          explainVi: `${w.hanzi} đọc là ${w.pinyin} (${w.meaningVi}).`,
+          explainVi: `${w.hanzi} đọc là ${formatZhPinyinWithNeutralNote(w.pinyin)} (${w.meaningVi}).`,
         });
       });
     }

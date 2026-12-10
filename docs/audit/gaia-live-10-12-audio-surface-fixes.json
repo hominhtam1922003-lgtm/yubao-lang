@@ -1,0 +1,177 @@
+{
+  "auditDate": "2026-12-10",
+  "owner": "TAB 2 (Tab C — Nội dung / Âm thanh)",
+  "sourceLedger": "Sổ lỗi Gaia đi live 10/12 (7 mục bề mặt P0–P1)",
+  "item1_foreignOutroScan": {
+    "status": "DONE",
+    "acousticEnvelopeScan": {
+      "clipsScanned": 4487,
+      "excessiveSpeechDurationZh": 0,
+      "longTrailingSilenceGe085s": 2953
+    },
+    "whisperFullScans": {
+      "zhDictationSmallBothVad": { "scanned": 84, "foreignOutros": 0, "extras": 0 },
+      "jaFoundationSmall": { "scanned": 41, "foreignOutros": 0, "realMisreadsFoundAndFixed": 3 },
+      "zhAllListeningRadioDialogueRoleplayReadingPara": {
+        "scanned": 2556,
+        "foreignOutrosReal": 0,
+        "benignRegexHitInLessonText": [
+          {
+            "audio": "audio/female-a08b54ddf4dd.mp3",
+            "expected": "你看这个新闻！网上很多人转发。",
+            "asr": "你看这个新闻网上很多人转发",
+            "reason": "Lesson sentence itself uses vocabulary word 转发 (share/repost), not a foreign outro."
+          }
+        ],
+        "extras": 0
+      },
+      "extraPoolsReadingFullZhManifestEnJaRadioStory": {
+        "scanned": 549,
+        "breakdown": { "zhReadingFull": 96, "zhFoundationManifest": 85, "enJaRadioStoryRoleplay": 368 },
+        "foreignOutros": 0,
+        "extras": 0
+      },
+      "totalClipPassesWhisperScanned": 3230,
+      "totalForeignOutrosFoundOnDisk": 0
+    },
+    "rootCauseAndRemediation": {
+      "rootCause": "0 MP3 clips on disk contain baked-in foreign speech '请不吝点赞 订阅 转发 打赏支持明镜与点点栏目'. Instead, 2,653/3,642 listening/radio/dictation/foundation clips carried >= 0.70s dead trailing silence (up to 1.45s), which is the well-known OpenAI Whisper hallucination trigger that emits the Mingjing/Diandian YouTube outro during silent tails.",
+      "trailingSilenceTrim": {
+        "checked": 3642,
+        "trimmedInitially": 2653,
+        "keptOriginalForYl045AndDt2013SpeedGate": 365,
+        "finalTrimmedCount": 2288,
+        "targetTailSec": 0.14,
+        "loudnessTargetDbfs": -18.4,
+        "postTrimWhisperSmallSample": {
+          "checked": 24,
+          "cleanSpeech": 24,
+          "foreignOutros": 0,
+          "clippedSpeech": 0
+        },
+        "finalGates": {
+          "qaAudio": "PASS (18,177/18,177 MP3, yl045Violations=0, loudnessViolations=0)",
+          "qaReadings": "PASS (32/32)",
+          "qaContent": "PASS (ratchetFailures=[])",
+          "qaFonts": "PASS (0 missing + --ac-font-ui radical check)",
+          "qaStrokes": "PASS (1,590/1,590)",
+          "prereqCheck": "PASS (100%)",
+          "f0Verify": "PASS (4/4)",
+          "peaksVerify": "PASS (12/12)",
+          "vitest": "PASS (4 files, 44/44 tests)"
+        }
+      }
+    }
+  },
+  "item2_misboundClips": {
+    "status": "DONE",
+    "regeneratedAndWhisperVerified": [
+      {
+        "label": "JA あい",
+        "audio": "audio/ja/cfd60848306e.mp3",
+        "before": "Whisper small transcribed 'はい'",
+        "afterSynthText": "あい。",
+        "rate": "-12%",
+        "durSec": 0.49,
+        "rmsDbfs": -18.89,
+        "peakDbfs": -9.37,
+        "whisperLocked": "あい",
+        "whisperAuto": "ja:あい"
+      },
+      {
+        "label": "JA あお (sibling defect in JA Foundation 0.1)",
+        "audio": "audio/ja/2ecb71d9dc91.mp3",
+        "before": "Whisper small transcribed 'おう'",
+        "afterSynthText": "青",
+        "rate": "-12%",
+        "durSec": 0.53,
+        "rmsDbfs": -18.84,
+        "peakDbfs": -9.97,
+        "whisperLocked": "あお"
+      },
+      {
+        "label": "JA ちつ (sibling defect in JA Foundation)",
+        "audio": "audio/ja/21508803557e.mp3",
+        "before": "Whisper small transcribed 'ちっ' (dur=1.87s, trail=1.40s)",
+        "afterSynthText": "ち。つ。",
+        "rate": "-8%",
+        "durSec": 1.67,
+        "rmsDbfs": -19.21,
+        "peakDbfs": -6.29,
+        "whisperLocked": "ち つ",
+        "whisperAuto": "ja:ち つ"
+      },
+      {
+        "label": "ZH 他",
+        "audio": "audio/teacher-73809ac0387c.mp3",
+        "before": "dur=1.87s (1.4s dead tail), Whisper auto identified as JA 'た', slow 0.72x lacked explicit preservesPitch",
+        "afterSynthText": "他。",
+        "rate": "-10%",
+        "durSec": 0.51,
+        "rmsDbfs": -19.18,
+        "peakDbfs": -7.25,
+        "whisperLocked1x": "他",
+        "whisperAuto1x": "zh:他",
+        "whisperLocked072x": "他",
+        "whisperAuto072x": "zh:他"
+      }
+    ],
+    "playerFix": "Enforced preservesPitch = mozPreservesPitch = webkitPreservesPitch = true in src/services/audioPlayer.ts (playDetailed & playSequence)",
+    "permanentGate": "src/services/audioBlockGates.test.ts ('Tab C (Gaia 10/12 surface locks)')"
+  },
+  "item3_pinyinSandhi": {
+    "status": "DONE",
+    "xihuan": {
+      "hanzi": "喜欢",
+      "canonicalPinyin": "xǐ huan",
+      "authority": "Hiện Đại Hán Ngữ Từ Điển (7th ed.) & Gate #20 DT2-026 — syllable 'huan' is canonical neutral tone (tone 5), NOT missing a tone mark",
+      "fix": "Added formatZhPinyinWithNeutralNote in src/services/mockExamGenerator.ts so MockTest detail explanations clarify 'xǐ huan · âm \"huan\" thanh nhẹ'"
+    },
+    "yiyangAndTonePair": {
+      "fix": "Updated src/services/duoSessionGenerator.ts tone-pair explainVi to show both citation pinyin and spoken sandhi pinyin (e.g. '一样 viết gốc là yī yàng, khi đọc biến điệu thành yí yàng (Thanh 2 + Thanh 4).')",
+      "verifiedBy": "src/services/yl142ToneBreakdownEngine.test.ts (5/5 PASS) & src/services/yl100MockExam.test.ts (4/4 PASS)"
+    }
+  },
+  "item4_hskLabelAndFsrsScope": {
+    "status": "DONE",
+    "fixes": [
+      "Renamed 'Mở rộng HSK' (duoSessionGenerator.ts) and 'Mở rộng JLPT'/'Mở rộng CEFR' (langCourseEngine.ts) -> 'Mở rộng từ vựng'",
+      "Changed FSRS warmup pill label from 'Ôn FSRS đến hạn' -> 'Khởi động · Ôn nhanh từ cũ'",
+      "Scoped fsrsDueWords in src/screens/DuoLessonScreen.ts to topicId <= current topicId so later-topic words like 公园 cannot enter Topic 1"
+    ]
+  },
+  "item5_preschoolIcons": {
+    "status": "DONE",
+    "fixes": [
+      "Rewrote VISUAL_RULES & FALLBACK_CUES in src/services/earlyLearnerAdapter.ts into 43 distinct Unicode word-boundary concept SVGs + 1 clean neutral word-card fallback",
+      "Eliminated ASCII-only /i\\b/, /hi\\b/ bugs and call-site divergence between intro card and quiz buttons",
+      "Verified Topic 1 words map to distinct accurate icons (吗->question, 不->no, 好->thumbs-up, 我->self, 你->you, 他->he-boy, 她->she-girl, 老师->teacher, 早上->sun-morning, 开心->happy, 猫->animal-cat, 飞机->transport)",
+      "Verified by src/services/dt2002PreschoolMode.test.ts (4/4 PASS)"
+    ]
+  },
+  "item6_radicalFontFallback": {
+    "status": "DONE",
+    "verifiedCmapCoverage": "1,479/1,479 radical/char codepoints (0 missing) already present in yubao-zh-sc-400.woff2 & yubao-zh-sc-700.woff2 (including 氵/口/讠)",
+    "rootCause": "--ac-font-ui in src/styles/app.css omitted 'Yubao Noto SC', causing tofu squares on radicals inside Vietnamese hint/feedback lines",
+    "fix": "Added 'Yubao Noto SC', 'Yubao Noto JP' to --ac-font-ui in src/styles/app.css + added permanent regression check in scripts/verify-font-glyphs.mjs (npm run qa:fonts PASS)"
+  },
+  "item7_gluedPinyinAndLatinInZh": {
+    "status": "DONE",
+    "gluedPinyin": {
+      "fixedInAiTutorService": 10,
+      "autoSplitWiredInFormatPinyinDisplay": "src/utils/pinyinLookup.ts + exported splitPinyinWordIfJoined from src/services/toneBreakdown.ts",
+      "verified": "formatPinyinDisplay('wǒhěnhǎo,nǐhǎoma?') === 'wǒ hěn hǎo, nǐ hǎo ma?'"
+    },
+    "latinNamesInZhContent": {
+      "totalOccurrencesFixed": 11,
+      "files": [
+        "content/stage-1/readings.json (2)",
+        "content/stage-1/lessons.json (2)",
+        "content/stage-3/lessons.json (4 + obsolete commonMistakeVi)",
+        "content/tracks/bct/stage-3/readings.json (2)",
+        "content/tracks/nang-cao/stage-3/readings.json (1)"
+      ],
+      "lockedByGate": "src/services/audioBlockGates.test.ts"
+    }
+  }
+}
