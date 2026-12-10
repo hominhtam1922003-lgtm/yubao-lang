@@ -1,0 +1,27 @@
+# BẢN NHÁP PHƯƠNG ÁN B (CHƯA TRIỂN KHAI — CHỜ GAIA DUYỆT)
+# Cloudflare Worker Reverse Proxy cho đường `/__/auth/*` và `/__/firebase/init.json` trên `yubao.online`
+# Hồ sơ căn cứ: `docs/audit/NGHIEN-CUU-DANG-NHAP.md` (Cách A2 / Firebase Auth Option 3, chi phí $0)
+#
+# TUYỆT ĐỐI KHÔNG GHI API KEY / SECRET VÀO TỆP NÀY.
+# Mọi đường route đều đang để chú thích (comment) và `PROXY_ENABLED = "false"` (fail-closed)
+# cho tới khi Gaia duyệt kích hoạt phương án B.
+
+name = "yubao-firebase-auth-proxy"
+main = "firebase-auth-proxy.ts"
+compatibility_date = "2026-04-01"
+workers_dev = false
+
+[vars]
+# BẬT: đổi sang "true" khi triển khai chính thức; TẮT KHẨN: đổi lại "false" rồi deploy lại.
+PROXY_ENABLED = "false"
+FIREBASE_AUTH_UPSTREAM = "https://baobao-b23ad.firebaseapp.com"
+ALLOWED_PROXY_HOSTS = "yubao.online,www.yubao.online"
+
+# KHI GAIA DUYỆT BẬT PHƯƠNG ÁN B (chỉ sau khi DNS yubao.online bật Cloudflare Proxy mây cam):
+# Mở comment 2 dòng routes bên dưới rồi chạy:
+#   npx wrangler deploy -c workers/wrangler.firebase-auth-proxy.toml
+#
+# routes = [
+#   { pattern = "yubao.online/__/auth/*", zone_name = "yubao.online" },
+#   { pattern = "yubao.online/__/firebase/init.json", zone_name = "yubao.online" },
+# ]
