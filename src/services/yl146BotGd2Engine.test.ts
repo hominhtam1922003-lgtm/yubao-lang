@@ -427,8 +427,11 @@ describe('YL-146: Bot GĐ2 — nén 90 ngày + máy trạng thái 4 bậc + bấ
     expect(autoFlaggedEv.diagCode).toBe('system.content.flagged.suspended');
 
     // 4. Đường production maybeRunDailyAttemptLogCompaction: chạy 1 lần/ngày, lần 2 cùng ngày trả null
-    // Dùng ngày kế tiếp (2026-12-10) vì appendAttemptEvent ở bước 3 đã tự chạy lịch nén hôm nay (2026-12-09)
-    const nextDayMs = Date.UTC(2026, 11, 10, 12, 0, 0);
+    // Dùng ngày UTC kế tiếp tương đối từ `autoFlaggedEv.ts + 86_400_000` thay vì hardcode ngày `2026-12-10`
+    // (căn cứ sửa sự cố CI run #97/#98/#99 ngày 10/12/2026: bước 3 gọi appendAttemptEvent theo đồng hồ thật
+    // nên khi sang đúng 2026-12-10 đã ghi LAST_COMPACTION_DAY_KEY='2026-12-10', trùng mốc cứng 2026-12-10
+    // làm maybeRunDailyAttemptLogCompaction trả null đúng luật 1 lần/ngày).
+    const nextDayMs = autoFlaggedEv.ts + 86_400_000;
     await appendAttemptEvent({
       sessionId: 'old_daily_compact',
       lang: 'zh',

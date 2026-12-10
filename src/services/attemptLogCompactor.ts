@@ -216,6 +216,7 @@ export async function compactOldAttemptLogs(opts?: {
 }
 
 let inFlightCompaction: Promise<CompactAttemptLogsResult | null> | null = null;
+let inFlightCompactionKey: string | null = null;
 
 /**
  * Kích hoạt tự nén nền tối đa 1 lần/ngày cho mỗi tài khoản (`YL-146` — `D-05`):
@@ -226,16 +227,25 @@ export async function maybeRunDailyAttemptLogCompaction(opts?: {
   nowMs?: number;
   force?: boolean;
 }): Promise<CompactAttemptLogsResult | null> {
+  const scope = opts?.scope ?? getActiveAccountScope();
   const todayKey = opts?.nowMs ? new Date(opts.nowMs).toISOString().slice(0, 10) : getTrustedIsoDate();
+  const runKey = `${scope}::${todayKey}`;
+
+  if (inFlightCompaction) {
+    if (inFlightCompactionKey === runKey) return inFlightCompaction;
+    await inFlightCompaction.catch(() => null);
+  }
+
   const lastDay = safeScopedGetItem(LAST_COMPACTION_DAY_KEY);
   if (!opts?.force && lastDay === todayKey) {
     return null;
   }
-  if (inFlightCompaction) return inFlightCompaction;
+
+  inFlightCompactionKey = runKey;
   inFlightCompaction = (async () => {
     try {
       const res = await compactOldAttemptLogs({
-        scope: opts?.scope,
+        scope,
         nowMs: opts?.nowMs,
       });
       safeScopedSetItem(LAST_COMPACTION_DAY_KEY, todayKey, 'attemptLogCompactor:markDailyRun');
@@ -244,6 +254,7 @@ export async function maybeRunDailyAttemptLogCompaction(opts?: {
       return null;
     } finally {
       inFlightCompaction = null;
+      inFlightCompactionKey = null;
     }
   })();
   return inFlightCompaction;
