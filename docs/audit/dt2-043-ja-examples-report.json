@@ -1,0 +1,140 @@
+{
+  "ticket": "DT2-043",
+  "voice": "ja-JP-NanamiNeural",
+  "batches": {
+    "s1a": {
+      "batch": "s1a",
+      "voice": "ja-JP-NanamiNeural",
+      "synthesized": 170,
+      "whisperSampled": 15,
+      "whisperPassed": 15,
+      "whisperFailed": 0,
+      "minDbfs": -18.71,
+      "maxDbfs": -18.52,
+      "maxPeakDbfs": -5.08,
+      "failedItems": [],
+      "sampleVerified": [
+        {
+          "id": "ja-u1-x26#1",
+          "stage": 1,
+          "batch": "s1a",
+          "word": "質問",
+          "text": "わからないときはすぐ質問してください。",
+          "audio": "audio/ja/bde2a1a8fd9e.mp3",
+          "activeRmsDbfs": -18.57,
+          "peakDbfs": -6.54,
+          "durationSec": 2.858,
+          "whisper": {
+            "asr": "わからないときはすぐ質問してください",
+            "similarity": 1.0,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u3-x42#1",
+          "stage": 1,
+          "batch": "s1a",
+          "word": "買い物",
+          "text": "買い物のあとでカフェによって休みます。",
+          "audio": "audio/ja/0e5e7648b02e.mp3",
+          "activeRmsDbfs": -18.66,
+          "peakDbfs": -6.46,
+          "durationSec": 2.777,
+          "whisper": {
+            "asr": "買い物の後でカフェによって休みます。",
+            "similarity": 0.9143,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u3-x19#1",
+          "stage": 1,
+          "batch": "s1a",
+          "word": "来週",
+          "text": "来週の水曜日はお店が休みです。",
+          "audio": "audio/ja/5a2157204bfa.mp3",
+          "activeRmsDbfs": -18.63,
+          "peakDbfs": -5.68,
+          "durationSec": 3.152,
+          "whisper": {
+            "asr": "来週の水曜日はお店が休みです",
+            "similarity": 1.0,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u2-x36#1",
+          "stage": 1,
+          "batch": "s1a",
+          "word": "すっぱい",
+          "text": "この果物はすこしすっぱいですがおいしいです。",
+          "audio": "audio/ja/3b3e853a18c5.mp3",
+          "activeRmsDbfs": -18.61,
+          "peakDbfs": -6.51,
+          "durationSec": 3.532,
+          "whisper": {
+            "asr": "この果物は少し酸っぱいですが美味しいです",
+            "similarity": 0.7805,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u2-x30#1",
+          "stage": 1,
+          "batch": "s1a",
+          "word": "砂糖",
+          "text": "この料理には砂糖をすこしつかいます。",
+          "audio": "audio/ja/56b981b9ba33.mp3",
+          "activeRmsDbfs": -18.59,
+          "peakDbfs": -7.65,
+          "durationSec": 2.908,
+          "whisper": {
+            "asr": "この料理には砂糖を少し使います",
+            "similarity": 0.8125,
+            "hallucination": false,
+            "ok": true
+          }
+        }
+      ]
+    },
+    "s1a_fix1": {
+      "batch": "s1a_fix1",
+      "voice": "ja-JP-NanamiNeural",
+      "synthesized": 1,
+      "whisperSampled": 1,
+      "whisperPassed": 1,
+      "whisperFailed": 0,
+      "minDbfs": -18.61,
+      "maxDbfs": -18.61,
+      "maxPeakDbfs": -6.64,
+      "failedItems": [],
+      "sampleVerified": [
+        {
+          "id": "ja-u3-x44#1",
+          "stage": 1,
+          "batch": "s1a",
+          "word": "カード",
+          "text": "お会計はカードで払ってもいいですか。",
+          "audio": "audio/ja/7126541065e2.mp3",
+          "activeRmsDbfs": -18.61,
+          "peakDbfs": -6.64,
+          "durationSec": 2.787,
+          "whisper": {
+            "asr": "お会計はカードで払ってもいいですか",
+            "similarity": 1.0,
+            "hallucination": false,
+            "ok": true
+          }
+        }
+      ]
+    }
+  },
+  "totalSynthesized": 171,
+  "totalWhisperSampled": 16,
+  "totalWhisperPassed": 16,
+  "totalWhisperFailed": 0
+}
