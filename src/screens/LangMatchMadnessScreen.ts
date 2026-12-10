@@ -1,6 +1,8 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
 import type { LangCode, LangVocabItem } from '../data/lang/langTypes';
+import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import { filterLangWordsForAgeBand } from '../services/ageContentGate';
 import { audioService } from '../services/audioPlayer';
 import { loadLangCourse, loadLangProgress, loadLangStageWords, mergeUnitWords, saveLangMatchBest } from '../services/langCourseEngine';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
@@ -18,8 +20,13 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
     loadLangStageWords(lang, 3),
     loadLangStageWords(lang, 4),
   ]);
+  const activeBand = resolveEffectiveAgeBand(settings);
+  const isPreschool = activeBand === '4-6';
   const stageExtras: Record<1 | 2 | 3 | 4, LangVocabItem[]> = { 1: s1, 2: s2, 3: s3, 4: s4 };
-  const allWords = course.units.flatMap((u) => mergeUnitWords(u, stageExtras[u.stage]));
+  const allWords = filterLangWordsForAgeBand(
+    course.units.flatMap((u) => mergeUnitWords(u, stageExtras[u.stage])),
+    activeBand,
+  );
 
   const shell = renderFocusShell({
     root,
@@ -37,7 +44,7 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
 
   let phase: 'ready' | 'playing' | 'summary' = 'ready';
   const lv = settings.startingLevel ?? 1;
-  let stageFilter: 1 | 2 | 3 | 4 | 'all' = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
+  let stageFilter: 1 | 2 | 3 | 4 | 'all' = isPreschool ? 1 : lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
   let timeLeft = 60;
   let score = 0;
   let combo = 0;
@@ -72,12 +79,21 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
       if (m) doneUnitIds.add(Number(m[1]));
     }
     for (const u of lp.legendaryUnits) doneUnitIds.add(u);
-    const basePool =
-      stageFilter === 'all'
+    const basePool = isPreschool
+      ? filterLangWordsForAgeBand(
+          course.units
+            .filter((u) => u.stage === 1)
+            .flatMap((u) => mergeUnitWords(u, stageExtras[1])),
+          '4-6',
+        )
+      : stageFilter === 'all'
         ? allWords
-        : course.units
-            .filter((u) => u.stage === stageFilter)
-            .flatMap((u) => mergeUnitWords(u, stageExtras[u.stage]));
+        : filterLangWordsForAgeBand(
+            course.units
+              .filter((u) => u.stage === stageFilter)
+              .flatMap((u) => mergeUnitWords(u, stageExtras[u.stage])),
+            activeBand,
+          );
     // Cụm J (64): Ưu tiên ghép các từ thuộc chủ đề đã học qua trước khi kéo sang từ mới
     const taughtInScope = basePool.filter((w) => doneUnitIds.has(w.unitId));
     const pool = taughtInScope.length >= 5 ? taughtInScope : basePool;
@@ -193,11 +209,11 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
           <h1 style="margin:0 0 8px;font-size:25px;color:var(--ac-ink);">Ghép cặp 60 giây · ${escapeHtml(course.schoolNameVi)}</h1>
           <p style="margin:0 0 18px;color:var(--ac-muted);font-size:14.5px;">Chạm từ bên trái để nghe phát âm mẫu rồi nối nhanh với nghĩa bên phải. Combo liên tiếp nhân điểm tới <strong>×5</strong>.</p>
           <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
-            ${(['all', 1, 2, 3, 4] as const)
+            ${(isPreschool ? ([1] as const) : (['all', 1, 2, 3, 4] as const))
               .map(
                 (st) => `
                 <button type="button" class="btn btn-sm ${stageFilter === st ? 'btn-comm' : 'btn-soft'}" data-lmm-st="${st}">
-                  ${st === 'all' ? 'Tổng hợp 4 Cấp' : `Cấp ${st}`}
+                  ${isPreschool ? 'Từ vui Mầm non (4–6 tuổi)' : st === 'all' ? 'Tổng hợp 4 Cấp' : `Cấp ${st}`}
                 </button>
               `,
               )

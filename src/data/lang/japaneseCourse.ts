@@ -1,3 +1,4 @@
+import type { AgeBand } from '../../services/db';
 import type { LangCourseBundle, LangUnit, LangVocabItem } from './langTypes';
 
 type JRow = [
@@ -12,6 +13,26 @@ type JRow = [
   noteVi?: string,
 ];
 
+const JA_PRESCHOOL_SAFE_WORDS = new Set([
+  'おはよう', 'おはようございます', 'こんにちは', 'こんばんは', 'おやすみなさい', 'ありがとう', 'ありがとうございます',
+  'ごめんなさい', 'はい', 'いいえ', 'はじめまして', 'わたし', '名前', '元気', '先生', '家族', '友達',
+  '水', 'みず', '牛乳', 'ごはん', 'パン', '魚', '肉', '野菜', '果物', 'りんご', 'バナナ', 'みかん', '卵', 'ケーキ', 'おいしい', '甘い',
+  '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '赤', '青', '白', '黒', '黄色', '緑', 'ねこ', 'いぬ',
+  '家', '部屋', '本', 'ペン', '鉛筆', 'いす', '机', 'かばん', '時計', '大きい', '小さい', '好き', '食べる', '飲む', '今日', 'あした', '誕生日',
+]);
+
+const JA_ADULT_COMMERCIAL_RE =
+  /ラーメン|コーヒー|お茶|紅茶|ビール|お酒|店員|注文|会計|メニュー|コンビニ|いくら|円|値段|割引|レシート|カード|現金|切符|駅|地下鉄|電車|新幹線|ホテル|予約|会社|仕事|大学|面接|残業|敬語/;
+
+function inferJaCourseAgeBand(unitId: number, text: string): AgeBand {
+  if (unitId >= 12) return '12+';
+  if (unitId >= 5) return '7-11';
+  const norm = text.trim();
+  if (JA_PRESCHOOL_SAFE_WORDS.has(norm)) return '4-6';
+  if (JA_ADULT_COMMERCIAL_RE.test(norm)) return '12+';
+  return '7-11';
+}
+
 function makeJaWords(unitId: number, rows: JRow[]): LangVocabItem[] {
   return rows.map(([text, reading, romaji, meaningVi, exJa, exReading, exVi, hanViet, noteVi], idx) => ({
     id: `ja-u${unitId}-w${idx + 1}`,
@@ -22,6 +43,7 @@ function makeJaWords(unitId: number, rows: JRow[]): LangVocabItem[] {
     hanViet,
     meaningVi,
     noteVi,
+    ageBand: inferJaCourseAgeBand(unitId, text),
     example: { target: exJa, reading: exReading, vi: exVi },
   }));
 }

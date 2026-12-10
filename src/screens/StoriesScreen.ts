@@ -38,6 +38,46 @@ import { escapeHtml } from '../utils/html';
 import { colorizeTonePinyin } from '../utils/pinyinLookup';
 import { shuffleWithSeed } from '../utils/shuffle';
 
+const STORY_COMMON_GLOSS_VI: Record<string, string> = {
+  玉宝: 'Ngọc Bảo (tên nhân vật)',
+  小玲: 'Tiểu Linh (tên nhân vật)',
+  小明: 'Tiểu Minh (tên nhân vật)',
+  小美: 'Tiểu Mỹ (tên nhân vật)',
+  小安: 'Tiểu An (tên nhân vật)',
+  小王: 'Tiểu Vương (tên nhân vật)',
+  王老师: 'Thầy / Cô Vương',
+  一个: 'một cái / một người',
+  这个: 'cái này / này',
+  那个: 'cái kia / kia',
+  很多: 'rất nhiều',
+  每天: 'mỗi ngày',
+  天天: 'ngày nào cũng',
+  看书: 'đọc sách',
+  房租: 'tiền thuê nhà',
+  新房: 'nhà mới',
+  旅行: 'du lịch',
+  都会: 'đều biết / đều sẽ',
+  建议: 'đề xuất / góp ý',
+  学会: 'học được / biết làm',
+  个人: 'cá nhân / một mình',
+  共同: 'cùng chung',
+  出名: 'nổi tiếng',
+  打篮球: 'chơi bóng rổ',
+  第一: 'thứ nhất / đầu tiên',
+  小河: 'con sông nhỏ',
+  开门: 'mở cửa',
+  门外: 'ngoài cửa',
+  学到: 'học được',
+  看一看: 'xem thử một chút',
+  分工: 'phân công',
+  合作: 'hợp tác',
+  交流: 'giao lưu / trao đổi',
+  桥梁: 'cầu nối',
+  活动: 'hoạt động',
+  体育: 'thể dục / thể thao',
+  体育场: 'sân vận động',
+};
+
 type StoryStep =
   | { kind: 'para'; idx: number }
   | { kind: 'question'; q: ReadingQuestion }
@@ -172,10 +212,16 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
   // TRÌNH PHÁT TRUYỆN TƯƠNG TÁC TỪNG DÒNG (DUOLINGO STORIES)
   const stage = resolveStageForTopic(topicId);
   const storyLoadErrors: ContentLoadFailure[] = [];
-  const [readings, stageWords] = await Promise.all([
+  const [readings, w1All, w2All, w3All, w4All] = await Promise.all([
     withContentFallback('StoriesScreen:topic', `stage-${stage}/readings.json`, loadStageReadings(stage), [] as ReadingItem[], storyLoadErrors),
-    withContentFallback('StoriesScreen:topic', `stage-${stage}/words.json`, loadStageWords(stage), [] as WordItem[], storyLoadErrors),
+    withContentFallback('StoriesScreen:topic', 'stage-1/words.json', loadStageWords(1), [] as WordItem[], storyLoadErrors),
+    withContentFallback('StoriesScreen:topic', 'stage-2/words.json', loadStageWords(2), [] as WordItem[], storyLoadErrors),
+    withContentFallback('StoriesScreen:topic', 'stage-3/words.json', loadStageWords(3), [] as WordItem[], storyLoadErrors),
+    withContentFallback('StoriesScreen:topic', 'stage-4/words.json', loadStageWords(4), [] as WordItem[], storyLoadErrors),
   ]);
+  const allStageLists = [w1All, w2All, w3All, w4All];
+  const stageWords = allStageLists[stage - 1] ?? w1All;
+  const topicWords = stageWords.filter((w) => w.topicId === topicId);
   const reading = readings.find((r) => r.topicId === topicId) ?? readings[0];
   if (!reading) {
     const isErr = storyLoadErrors.length > 0;
@@ -185,8 +231,19 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
     return () => {};
   }
 
-  const wordByHanzi = new Map(stageWords.map((w) => [w.hanzi, w]));
-  const wordById = new Map(stageWords.map((w) => [w.id, w]));
+  // Nạp toàn bộ từ 4 chặng (ưu tiên chặng hiện tại) để tra nghĩa chuẩn cho mọi từ như 体育场 (Chặng 2) trong truyện Chặng 4!
+  const wordByHanzi = new Map<string, WordItem>();
+  const wordById = new Map<string, WordItem>();
+  for (const w of stageWords) {
+    wordByHanzi.set(w.hanzi, w);
+    wordById.set(w.id, w);
+  }
+  for (const list of allStageLists) {
+    for (const w of list) {
+      if (!wordByHanzi.has(w.hanzi)) wordByHanzi.set(w.hanzi, w);
+      if (!wordById.has(w.id)) wordById.set(w.id, w);
+    }
+  }
 
   // Xây chuỗi nhịp truyện: mở tuần tự hết các đoạn thoại trước, rồi mới tới câu hỏi hiểu ý & vòng ghép cặp
   // (tránh tuyệt đối lỗi hỏi về nội dung của đoạn n+1 khi người học mới đọc tới đoạn n!)
@@ -241,7 +298,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
   let revealedStep = 0; // Chỉ số bước hiện tại đang mở
   let showPinyin = stage <= 2 && settings.pinyinMode !== 'off';
   let showVi = false;
-  let peekWord: { w: string; py: string; vi: string; audio?: string; saved?: boolean } | null = null;
+  let peekWord: { w: string; py: string; vi: string; audio?: string; saved?: boolean; canSave?: boolean } | null = null;
   const qAnswered = new Map<string, { picked: number; ok: boolean }>();
   let mpLeft: { id: string; hanzi: string; pinyin: string; audio?: string }[] = [];
   let mpRight: { id: string; vi: string }[] = [];
@@ -348,7 +405,11 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
               </div>
               <div style="display:flex;gap:6px;">
                 ${peekWord.audio ? `<button type="button" class="btn btn-sm btn-listen" data-st-peek-audio>Nghe</button>` : ''}
-                <button type="button" class="btn btn-sm btn-comm" data-st-peek-save ${peekWord.saved ? 'disabled' : ''}>${peekWord.saved ? 'Đã lưu FSRS' : '+ Lưu FSRS'}</button>
+                ${
+                  peekWord.canSave
+                    ? `<button type="button" class="btn btn-sm btn-comm" data-st-peek-save ${peekWord.saved ? 'disabled' : ''}>${peekWord.saved ? 'Đã lưu FSRS' : '+ Lưu FSRS'}</button>`
+                    : ''
+                }
               </div>
             </div>`
           : ''
@@ -492,11 +553,13 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
       b.addEventListener('click', () => {
         const w = b.dataset.stTok ?? '';
         const found = wordByHanzi.get(w);
+        const realVi = found?.meaningVi || STORY_COMMON_GLOSS_VI[w] || '';
         peekWord = {
           w,
           py: found?.pinyin || b.dataset.stTokPy || '',
-          vi: found?.meaningVi ?? 'Từ trong mạch truyện',
+          vi: realVi || 'Chạm loa để nghe cách đọc từ này trong câu',
           audio: found?.audio,
+          canSave: Boolean(realVi),
         };
         if (found?.audio) {
           void audioService.play(found.audio, 0.95).then((ok) => {
@@ -519,7 +582,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
       }
     });
     shell.body.querySelector('[data-st-peek-save]')?.addEventListener('click', async () => {
-      if (!peekWord || peekWord.saved) return;
+      if (!peekWord || peekWord.saved || !peekWord.canSave) return;
       const found = wordByHanzi.get(peekWord.w);
       await addCardToSrs({
         itemId: found?.id ?? `story-${peekWord.w}`,

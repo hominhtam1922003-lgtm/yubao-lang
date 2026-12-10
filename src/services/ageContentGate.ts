@@ -260,6 +260,28 @@ export function isTrackAllowedByAgeGate(track: CurriculumTrack, band: AgeBand): 
   return true;
 }
 
+/**
+ * Cổng chủ đề/Unit theo nhóm tuổi Mầm non 4–6 (88/89/90/91):
+ * - Chặn hoàn toàn Chặng 2–4 (thương mại, học thuật, phỏng vấn, sân bay, khách sạn...) ở band `4-6`.
+ * - Chặn các chủ đề Chặng 1 mang bối cảnh người lớn ở `4-6`:
+ *   + ZH: ẩn T6 (trà sữa–cà phê), T7 (mua sắm–mặc cả), T8 (hỏi đường ga tàu).
+ *   + EN: ẩn U2 (gọi cà phê / phục vụ quán).
+ *   + JA: ẩn U4 (ga tàu / đi lại phố xá).
+ * - Các nhóm `7-11`, `12+`, `adult` giữ nguyên 100%.
+ */
+export function isUnitAllowedForAgeBand(
+  lang: 'zh' | 'en' | 'ja',
+  stage: number,
+  unitOrTopicId: number,
+  band: AgeBand,
+): boolean {
+  if (band !== '4-6') return true;
+  if (stage !== 1) return false;
+  if (lang === 'zh') return unitOrTopicId >= 1 && unitOrTopicId <= 5;
+  if (lang === 'en') return unitOrTopicId === 1 || unitOrTopicId === 3 || unitOrTopicId === 4;
+  return unitOrTopicId === 1 || unitOrTopicId === 2 || unitOrTopicId === 3;
+}
+
 export interface AuditedBlockedItem {
   id: string;
   label: string;

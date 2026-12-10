@@ -594,9 +594,82 @@ const JARGON_TO_EVERYDAY_RULES: ReadonlyArray<{ rx: RegExp; replace: string }> =
     rx: /Phân biệt trợ từ\s*:\s*/gi,
     replace: 'Phân biệt chữ nối: ',
   },
+  // Cụm ngữ pháp tiếng Nhật & cụm ghép "trợ động từ" (phải đặt TRƯỚC luật /trợ từ/ và /động từ/ — 93)
+  {
+    rx: /trợ động từ lịch sự\s*です/gi,
+    replace: 'đuôi câu lịch sự です',
+  },
+  {
+    rx: /trợ động từ\/động từ kết câu/gi,
+    replace: 'đuôi câu lịch sự / từ kết câu',
+  },
+  {
+    rx: /trợ động từ lịch sự/gi,
+    replace: 'đuôi câu lịch sự',
+  },
+  {
+    rx: /trợ động từ/gi,
+    replace: 'từ đặt kèm sắc thái câu',
+  },
+  {
+    rx: /trợ từ\s+は/gi,
+    replace: 'từ đánh dấu chủ đề は',
+  },
+  {
+    rx: /trợ từ\s+を/gi,
+    replace: 'từ nối đối tượng を',
+  },
+  {
+    rx: /trợ từ\s+か/gi,
+    replace: 'chữ hỏi cuối câu か',
+  },
+  {
+    rx: /trợ từ\s+に/gi,
+    replace: 'từ chỉ thời điểm/nơi chốn に',
+  },
+  {
+    rx: /trợ từ\s+で/gi,
+    replace: 'từ chỉ nơi chốn/phương tiện で',
+  },
+  {
+    rx: /trợ từ\s+が/gi,
+    replace: 'từ chỉ chủ thể が',
+  },
+  {
+    rx: /trợ từ\s+の/gi,
+    replace: 'từ nối sở hữu の',
+  },
+  {
+    rx: /trợ từ\s+も/gi,
+    replace: 'từ nghĩa "cũng" も',
+  },
+  {
+    rx: /trợ từ\s+へ/gi,
+    replace: 'từ chỉ hướng đi へ',
+  },
+  {
+    rx: /trợ từ\s+と/gi,
+    replace: 'từ nối "và / cùng" と',
+  },
+  {
+    rx: /trợ từ\s+から/gi,
+    replace: 'từ chỉ "từ / vì" から',
+  },
+  {
+    rx: /trợ từ\s+まで/gi,
+    replace: 'từ chỉ "đến" まで',
+  },
+  {
+    rx: /trợ từ\s+ね/gi,
+    replace: 'từ cuối câu thân thiện ね',
+  },
+  {
+    rx: /trợ từ\s+よ/gi,
+    replace: 'từ cuối câu nhấn mạnh よ',
+  },
   {
     rx: /trợ từ/gi,
-    replace: 'chữ nối nhỏ',
+    replace: 'từ ngữ pháp',
   },
 
   // Từ loại & thành phần câu
@@ -947,6 +1020,9 @@ function applyEverydayJargonRewrite(text: string): string {
   }
   // Dọn khoảng trắng dư & viết hoa chữ cái đầu nếu bị lệch
   out = out.replace(/\s{2,}/g, ' ').replace(/\s+([.,!?:;])/g, '$1').trim();
+  // Khôi phục chữ hoa đầu câu & sau dấu ngắt câu (chặn tuyệt đối lỗi câu thường ở đầu câu — 93)
+  out = out.replace(/^\s*([\p{L}])/u, (_, ch: string) => ch.toUpperCase());
+  out = out.replace(/([.!?]\s+)([\p{L}])/gu, (_, sep: string, ch: string) => `${sep}${ch.toUpperCase()}`);
   return out;
 }
 
@@ -1102,15 +1178,18 @@ export function adaptExplanationForAgeBand(raw: string, band: AgeBand): AdaptedE
 
   simple = applyEverydayJargonRewrite(simple);
 
-  // Với band 4-6, giải thích trong bài giữ cực ngắn (1 ý chính)
+  // Với band 4-6, giữ nguyên câu cốt lõi đầu tiên hoàn chỉnh (không cắt ngang giữa câu thành câu cụt — 93)
   if (band === '4-6') {
     const firstSentence = simple.split(/(?<=[.!?])\s+/)[0] ?? simple;
-    simple = shortenInstructionForBand(firstSentence, '4-6');
+    simple = firstSentence.replace(/\s*;\s*/g, '. ').trim();
+    simple = simple.replace(/^\s*([\p{L}])/u, (_, ch: string) => ch.toUpperCase());
+    if (simple && !/[.!?…]$/.test(simple)) simple += '.';
   } else if (band === '7-11') {
-    // Với band 7-11: tách câu quá dài ở dấu ; hoặc — thành 2 câu ngắn dễ đọc (giữ nguyên ví dụ!)
+    // Với band 7-11: tách câu quá dài ở dấu ; thành 2 câu ngắn dễ đọc (giữ nguyên ví dụ & viết hoa đầu câu!)
     simple = simple
       .replace(/\s*;\s*/g, '. ')
-      .replace(/\.\s+([\p{L}])/gu, (_, ch: string) => `. ${ch.toUpperCase()}`)
+      .replace(/^\s*([\p{L}])/u, (_, ch: string) => ch.toUpperCase())
+      .replace(/([.!?]\s+)([\p{L}])/gu, (_, sep: string, ch: string) => `${sep}${ch.toUpperCase()}`)
       .trim();
   }
 

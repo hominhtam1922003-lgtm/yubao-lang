@@ -1121,7 +1121,7 @@
     "topicId": 19,
     "title": "王老师的节目与演员",
     "mode": "fluent",
-    "knownPercent": 87,
+    "knownPercent": 88,
     "newWords": [
       "演员",
       "节目"
@@ -1491,8 +1491,12 @@
             "pinyin": "hǎo tīng"
           },
           {
-            "w": "的话",
-            "pinyin": "de huà"
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "话",
+            "pinyin": "huà"
           },
           {
             "w": "。",
@@ -4082,8 +4086,12 @@
             "pinyin": "xiǎo měi"
           },
           {
-            "w": "的话",
-            "pinyin": "de huà"
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "话",
+            "pinyin": "huà"
           },
           {
             "w": "以后",

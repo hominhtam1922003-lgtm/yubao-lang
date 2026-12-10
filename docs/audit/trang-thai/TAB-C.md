@@ -235,3 +235,48 @@ npm run qa:audio && npm run qa:readings && npm run qa:content && npm run prereq:
 - `src/services/gaiaLive48To67Fixes.test.ts`: **7/7 PASS** (cmap 2 WOFF2 IPA/Romaji, tách 44 âm US/UK, 440/440 đề IPA đơn nghĩa, Giữ âm cuối cùng họ & cân âm tiết, 11/11 hàng Yōon + MP3, Kanji `showOutline`, Ghép mảnh `甜` & `到`).
 - `audioBlockGates.test.ts` (**31/31 PASS**), `dt2018AdaptiveIpaGuard.test.ts` (**4/4 PASS**), `writingAndSpeakingFixes.test.ts` (**5/5 PASS**), `threeLangCoreLoopProbe.test.ts` (**4/4 PASS**).
 - Toàn bộ cổng QA xanh: `qa:fonts` PASS, `qa:fonts:dist` PASS, `qa:readings` PASS (`32/32`), `qa:content` PASS (`ratchetFailures: []`), `qa:audio` PASS (`18.185/18.185`, `0` lỗi), `qa:strokes` PASS (`1.590/1.590`), `qa:assets` PASS, `qa:xss` PASS (`0/146` tệp), `vite build` PASS & `0` lỗi TypeScript trên toàn bộ tệp của đợt.
+
+---
+
+## 11. SỬA 6 NHÓM LỖI VÒNG QUÉT LIVE GAIA — (88–91) · (77/78) · (72) · (75) · (93) · (98)
+
+> **Kiểm trạng thái mục tiếp nối:** Quét nốt bản kê bề mặt `57.088` mục tới `100%` (`57.072/57.088` ĐẠT = `99,97%`, `0` mục `CHƯA TỪNG KIỂM`) + Vòng kiểm nghĩa nội dung (`19.379` đơn vị, `13` ca chắc chắn sai đã sửa, `25` ca nghi ngờ chờ Gaia) — **ĐÃ CÓ** tại commit local `e42377df` (bỏ qua, không làm lại).
+
+### 11.1. Chi tiết 6 hạng mục đã sửa gốc + khoá cổng
+1. **(88/89/90/91) Rà soát & làm sạch toàn bộ nội dung Mầm non 4–6 tuổi ở 3 ngôn ngữ — XONG (`CHỜ NGHIỆM THU`):**
+   - **Số mục từ vựng lõi gắn nhãn `4-6` đã gỡ / gắn lại sang `7-11` & `12+` (tổng `772` từ):**
+     - **Tiếng Trung (`content/stage-1/words.json`):** `393` → giữ **`130`** từ mầm non thuần, gỡ/gắn lại **`263` từ** (`247` → `7-11`, `16` → `12+`: `奶茶`, `咖啡`, `菜单`, `买单`, `便宜`, `贵`, `服务员`, `车站`, `工作`, `公司`, `大学`, `出租车`, `饭店`, `大学生`, `车票`, `地铁`).
+     - **Tiếng Anh (`content/en/stage-1/words.json` + `englishCourse.ts`):** `319` → giữ **`70`** từ mầm non thuần, gỡ/gắn lại **`249` từ** (`226` → `7-11`, `23` → `12+`: `cafe`, `waiter`, `order`, `serve`, `tip`, `husband`, `wife`, `apartment`, `wallet`, `customer`, `clerk`, `sale`, `bargain`, `change`, `refund`, `exchange`, `gratuity`, `currency`, `cashier`, `counter`, `voucher`, `invoice`, `address`) + **bổ sung `13` từ số đếm & màu sắc cơ bản** (`one`, `two`, `three`, `four`, `five`, `six`, `seven`, `eight`, `nine`, `ten`, `pink`, `purple`, `brown` — `ageBand: '4-6'`, đủ **38/38 MP3** `en-US-JennyNeural` chuẩn loudness `-18,4..-19,7 dBFS` & Whisper `small` sạch, kèm biểu tượng SVG màu/số riêng trong `earlyLearnerAdapter.ts`) → **`83` từ `4-6`**. Gắn nhãn `ageBand` tường minh trong `makeWords` của `src/data/lang/englishCourse.ts` (lọc sạch `price/discount/cash/receipt` khỏi Unit 4 mầm non).
+     - **Tiếng Nhật (`content/ja/stage-1/words.json` + `japaneseCourse.ts`):** `336` → giữ **`76`** từ mầm non thuần, gỡ/gắn lại **`260` từ** (`234` → `7-11`, `26` → `12+`: `カフェ`, `店員`, `お会計`, `乾杯`, `消費税`, `免税`, `会社員`, `大学`, `為替`, `買い物`, `財布`, `カード`, `現金`, `レシート`, `値段`, `割引`...). Gắn nhãn `ageBand` tường minh trong `makeJaWords` của `src/data/lang/japaneseCourse.ts` (loại `ラーメン`, `コーヒー`, `コンビニ`, `切符` khỏi `4-6`).
+   - **Khoá cổng chủ đề / chặng / trò chơi / phòng viết cho Mầm non `4-6`:**
+     - `isUnitAllowedForAgeBand` (`src/services/ageContentGate.ts`): chặn hoàn toàn Chặng 2–4 (thương mại/học thuật/phỏng vấn/sân bay) ở `4-6`, ẩn ZH T6–T8 (trà sữa–cà phê, mua sắm–mặc cả, hỏi đường ga tàu), EN U2 (quán cà phê–phục vụ), JA U4 (ga tàu–phố xá).
+     - `LearningPathScreen.ts` & `LangPathScreen.ts`: ẩn lý thuyết Pinyin / bảng 44 IPA / Kana lý thuyết ở `4-6`, cập nhật bộ đếm header theo đúng số từ sau lọc tuổi và đặt nhãn chủ đề thân thiện cho EN U4 (`Số đếm & Màu sắc vui`), JA U2 (`Trái cây & Đồ ăn ngon`), JA U3 (`Số đếm & Đồ vật quanh bé`).
+     - `MatchMadnessScreen.ts` & `LangMatchMadnessScreen.ts`: lọc toàn bộ kho từ qua `filter*WordsForAgeBand` & khoá Chặng 1 khi `4-6` (hết từ người lớn trong Ghép cặp 60s).
+     - `HanziLabScreen.ts`: khi `4-6` chỉ nạp chữ đơn giản Mầm non Chặng 1 (chặn hoàn toàn `代表团`, `票价` và từ Chặng 2–4 khi bấm `"Tô nét vui"`).
+   - **Bảng đề xuất nội dung mới thay thế cho Mầm non 4–6 (KHÔNG tự bịa bài mới — chờ Gaia duyệt):**
+
+     | Ngôn ngữ | Vị trí đang ẩn / còn trống cho `4–6` | Đề xuất chủ đề & từ vựng mầm non thay thế |
+     |---|---|---|
+     | **Tiếng Trung (ZH)** | T6 (Trà sữa–cà phê), T7 (Mua sắm–mặc cả), T8 (Hỏi đường ga tàu) | T6-Kids: *Động vật dễ thương* (`小猫, 小狗, 小鸟, 兔子, 熊猫, 鱼`); T7-Kids: *Màu sắc & Đồ chơi* (`红, 黄, 蓝, 绿, 球, 画画`); T8-Kids: *Cơ thể & Thời tiết* (`眼睛, 耳朵, 手, 太阳, 下雨, 星星`) kèm hình minh hoạ riêng 100%. |
+     | **Tiếng Anh (EN)** | U2 (Gọi cà phê–phục vụ quán), bộ bài Chặng 2–4 | U2-Kids: *Fruits & Yummy Snacks* (`apple, banana, orange, milk, water, cake, cookie, bread`); thêm bộ *Animals & Toys* (`cat, dog, duck, bear, rabbit, ball, doll, car`) + *Body & Feelings* (`eye, ear, nose, hand, happy, sleepy`). |
+     | **Tiếng Nhật (JA)** | U4 (Nhà ga–phố xá), bộ Konbini/Ramen cũ ở U2–U3 | U4-Kids: *Động vật & Thiên nhiên* (`ねこ, いぬ, とり, うさぎ, はな, き, たいよう, あめ`) + bổ sung bộ *Màu sắc cơ bản* (`あか, あお, きいろ, みどり, しろ, くろ, ピンク`) có hình minh hoạ trực quan trên 100% thẻ. |
+
+2. **(77/78) Từ placeholder `"Từ trong mạch truyện"` & Tách từ sai trong truyện Trung — XONG (`CHỜ NGHIỆM THU`):**
+   - **Placeholder (77):** Quét toàn kho `content/**/*.json`: **`0`** bản ghi tĩnh mang placeholder; gốc rò rỉ nằm ở `src/screens/StoriesScreen.ts` (chỉ nạp từ Chặng hiện tại nên `体育场` Chặng 2 trong truyện Chặng 4 rơi vào `'Từ trong mạch truyện'` và bị nút `+ Lưu FSRS` đẩy thẳng sang FSRS/BCT). Đã sửa `StoriesScreen.ts` nạp đủ 4 chặng `stage-1..4/words.json`, bổ sung từ điển nghĩa thực cho `37` từ/tên nhân vật truyện (`玉宝`, `小玲`, `小明`, `小美`, `体育场`, `交流`, `合作`...), **xoá bỏ hoàn toàn chuỗi `'Từ trong mạch truyện'`**, ẩn nút `+ Lưu FSRS` nếu chưa có nghĩa thật, và khoá cứng `isPlaceholderMeaningVi` trong `src/services/srsEngine.ts` (chặn lưu mới + lọc sạch thẻ cũ bị nhiễm khỏi `getAllCards()`).
+   - **Tách từ sai (78):** Quét toàn bộ 96 bài đọc ZH (Chặng 1–4 + BCT + Nâng cao), phát hiện & sửa **`11` điểm tách sai** (`story-c4`: `这|个体|育` → `这个|体育`; `r-t19`, `r-t23`, `r-nc-t21`: `的话` trong `"好听的话/小美的话/说的话"` → `的|话`; `r-t25/26/27`: ghép `分|工`→`分工`, `合|作`→`合作`, `交|流`→`交流`, `桥|梁`→`桥梁`, `活|动`→`活动`), giữ nguyên 100% văn bản gốc.
+3. **(72) Phồn thể chuyển 100% chữ trong kho Hán tự / bộ thủ — XONG (`CHỜ NGHIỆM THU`):**
+   - Nâng cấp `src/utils/hanziScript.ts` từ ~210 cặp lên **`548` cặp Giản→Phồn chuẩn OpenCC** phủ **100%** kho chữ Hán & `radicals.json` (sửa triệt để họ bộ `亻`: `仅→僅`, `尔→爾`, `们→們`, `价→價`, lọc bỏ 32 biến thể dị thể sai như `吃→喫`, `冬→鼕`, `家→傢`).
+   - Tự host bộ bổ sung **Noto Sans TC** (SIL OFL 1.1) cho 258 glyph Phồn thể mới: `src/assets/fonts/yubao-zh-tc-400.woff2` (`52,97 KB`, `0` thiếu) & `yubao-zh-tc-700.woff2` (`54,18 KB`, `0` thiếu), nối vào `cjk-fonts.css`, `app.css` và cổng `scripts/verify-font-glyphs.mjs` (`2.457/2.457` glyph ZH Giản+Phồn = `0` thiếu).
+4. **(75) Chặn đáp án tự lộ trong đề — XONG (`CHỜ NGHIỆM THU`):**
+   - `HanziLabScreen.ts` (Đấu nhanh chữ dễ nhầm): ẩn toàn bộ bảng tra đáp án `LOOKALIKE_GROUPS` bên dưới khi đang làm bài 8 câu (kèm nút `"Thoát đấu nhanh"`).
+   - `PinyinLabScreen.ts`: ẩn bảng tra `VIET_MINIMAL_PAIRS` khi đang luyện tai Tab 3; Tab 4 (Cặp 2 thanh điệu) đổi sang `computeSurfaceTonePair`, khoá ẩn Pinyin trước khi chọn (`data-tp-pinyin-hidden`) và áp `formatHanziForDisplay`.
+   - `attemptLogService.ts`: sửa `buildTargetedDiagnosticDrill` cho `isToneDrill` không còn rò `promptPhonetic` (Pinyin có dấu sẵn như `jī piào`) và không rò `subLabel` chữ Hán trùng câu hỏi.
+5. **(93) Sổ tay Nhật & 3 ngôn ngữ chuẩn thuật ngữ, hết câu cụt chữ thường — XONG (`CHỜ NGHIỆM THU`):**
+   - Sửa gốc `src/services/childCopyAdapter.ts`: thêm cụm luật ngữ pháp Nhật & `"trợ động từ"` trước luật chung (`Trợ động từ lịch sự です` → `Đuôi câu lịch sự です`, `Trợ từ は` → `Từ đánh dấu chủ đề は`..., thay hẳn `"chữ nối nhỏ"` & chặn lỗi ghép `"trợ từ chỉ việc làm lịch sự"`), tự viết hoa đầu mọi câu & bỏ cắt cụt ngang câu (`words.slice`) trong `adaptExplanationForAgeBand`. Quét toàn bộ 16 Unit Nhật + 16 Unit Anh + ngữ pháp Trung trên cả `4-6` & `7-11`: `0` ca sai thuật ngữ / đầu câu chữ thường.
+6. **(98-phần dữ kiện) Đáp án Pinyin chấp nhận thanh gốc như bài dạy — XONG (`CHỜ NGHIỆM THU`):**
+   - Bổ sung `acceptCitationTones?: boolean` cho `gradePinyinTwoLayer` / `gradeChineseAnswer` (`src/services/translationGrader.ts`) và `gradeChineseInput` (`src/services/duoSessionGenerator.ts`), bật tại cả 2 điểm chấm gõ Pinyin trong `src/screens/DuoLessonScreen.ts`: chấp nhận cả thanh gốc theo bài dạy (`nǐ hǎo`, `ni3 hao3`, `bù shì`, `yī gè`) kèm mẹo biến điệu tự nhiên lẫn thanh bề mặt (`ní hǎo`, `bú shì`), trong khi vẫn bắt cứng lỗi bỏ dấu (`ni hao`) hoặc sai thanh (`ni1 hao4`).
+
+### 11.2. Bằng chứng chạy cổng & kiểm thử tự động
+- `src/services/gaiaLive72To98Fixes.test.ts`: **6/6 PASS** (khóa trọn cả 6 hạng mục `88-91`, `77/78`, `72`, `75`, `93`, `98`).
+- `dt2002PreschoolMode.test.ts` (**4/4 PASS**), `dt2004AgeContentGate.test.ts` (**4/4 PASS**), `dt2008ChildCopy.test.ts` (**5/5 PASS**), `wave3GradingAndFsrs.test.ts` (**PASS**), `audioBlockGates.test.ts` (**31/31 PASS**).
+- Cổng QA: `qa:fonts` PASS (`2.457/2.457` SC+TC, `0` thiếu), `qa:readings` PASS (`32/32`), `qa:content` PASS (`4.337` từ đủ `ageBand`, `ratchetFailures: []`), `qa:audio` PASS (`18.223/18.223`, `100,0%` ZH/EN/JA, `0` lỗi), `qa:strokes` PASS (`1.590/1.590`), `qa:assets` PASS, `qa:xss` PASS, `vite build` PASS.

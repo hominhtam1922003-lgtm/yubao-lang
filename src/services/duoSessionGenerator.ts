@@ -392,8 +392,9 @@ export function gradeChineseInput(
   userRaw: string,
   expectedHanzi: string,
   expectedPinyin?: string,
+  opts?: { acceptCitationTones?: boolean },
 ): ChineseGradeResult {
-  return gradeChineseAnswer(userRaw, expectedHanzi, expectedPinyin);
+  return gradeChineseAnswer(userRaw, expectedHanzi, expectedPinyin, opts);
 }
 
 const TONE3_DEEP_WORD_IDS = new Set<string>(zhTone3Catalog.deepWordIds);

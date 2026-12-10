@@ -5,7 +5,7 @@ import { renderToneContourSvg } from '../components/ToneContourSvg';
 import { audioService } from '../services/audioPlayer';
 import {
   ALL_20_TONE_PAIRS,
-  computeSurfaceTonePair,
+  getWordSurfaceTonePair,
   pickConfusableTonePairDistractors,
 } from '../services/toneBreakdown';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
@@ -414,7 +414,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
     tpQuiz = shuffleWithSeed(twoSylEligible, seed)
       .slice(0, 8)
       .map((w, i) => {
-        const surfacePair = computeSurfaceTonePair(w.hanzi, w.pinyin);
+        const surfacePair = getWordSurfaceTonePair(w);
         const [a, b] = detectAllTones(w.pinyin);
         const fallbackPair = `${a}-${b}`;
         const pair =

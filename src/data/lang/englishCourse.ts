@@ -1,6 +1,29 @@
+import type { AgeBand } from '../../services/db';
 import type { LangCourseBundle, LangUnit, LangVocabItem } from './langTypes';
 
 type WRow = [text: string, ipa: string, vi: string, exEn: string, exVi: string, noteVi?: string];
+
+const EN_PRESCHOOL_SAFE_WORDS = new Set([
+  'hello', 'hi', 'good morning', 'goodbye', 'bye', 'thank you', 'please', 'yes', 'no', 'fine', 'good',
+  'name', 'friend', 'teacher', 'family', 'mother', 'father', 'mom', 'dad', 'sister', 'brother', 'baby',
+  'water', 'milk', 'bread', 'egg', 'apple', 'banana', 'orange', 'fish', 'chicken', 'fruit', 'rice', 'cake', 'eat', 'drink',
+  'home', 'house', 'room', 'bed', 'chair', 'door', 'book', 'bag', 'hat', 'cat', 'dog', 'bird',
+  'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+  'red', 'blue', 'green', 'yellow', 'white', 'black', 'pink', 'purple', 'brown', 'color',
+  'today', 'morning', 'happy', 'big', 'small', 'hot', 'cold', 'sweet',
+]);
+
+const EN_ADULT_COMMERCIAL_RE =
+  /\b(?:price|cheap|expensive|buy|pay|cash|discount|size|receipt|coffee|cafe|waiter|menu|bill|order|tip|salary|interview|negotiate|contract|meeting|deadline|office|company|colleague|manager|airport|hotel|passport|visa|boarding|subway|ticket|rent|apartment)\b/i;
+
+function inferEnCourseAgeBand(unitId: number, text: string): AgeBand {
+  if (unitId >= 9) return '12+';
+  if (unitId >= 5) return '7-11';
+  const norm = text.trim().toLowerCase();
+  if (EN_PRESCHOOL_SAFE_WORDS.has(norm)) return '4-6';
+  if (EN_ADULT_COMMERCIAL_RE.test(norm)) return '12+';
+  return '7-11';
+}
 
 function makeWords(unitId: number, rows: WRow[]): LangVocabItem[] {
   return rows.map(([text, phonetic, meaningVi, exEn, exVi, noteVi], idx) => ({
@@ -10,6 +33,7 @@ function makeWords(unitId: number, rows: WRow[]): LangVocabItem[] {
     phonetic,
     meaningVi,
     noteVi,
+    ageBand: inferEnCourseAgeBand(unitId, text),
     example: { target: exEn, vi: exVi },
   }));
 }

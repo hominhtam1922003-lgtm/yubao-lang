@@ -341,7 +341,13 @@ describe('DT2-004: Cổng nội dung theo tuổi (liệt kê từng mục bị c
       realAudit.ageBandSummary['7-11'] +
       realAudit.ageBandSummary['12+'] +
       realAudit.ageBandSummary.adult;
-    expect(taggedTotal).toBe(4324);
+    const expectedTotalWords =
+      realAudit.zhWordsChecked +
+      realAudit.trackWordsChecked +
+      realAudit.enWordsChecked +
+      realAudit.jaWordsChecked;
+    expect(taggedTotal).toBe(expectedTotalWords);
+    expect(taggedTotal).toBeGreaterThanOrEqual(4324);
     expect(realAudit.ageBandSummary.missing).toBe(0);
     expect(realAudit.ageBandSummary.invalid).toBe(0);
     expect(realAudit.ageBandErrors).toEqual([]);

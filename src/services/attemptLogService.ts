@@ -673,13 +673,13 @@ export function buildTargetedDiagnosticDrill(opts: {
         {
           wordId: target.id,
           label: isToneDrill ? target.pinyin : target.hanzi,
-          subLabel: isToneDrill ? target.hanzi : target.pinyin,
+          subLabel: isToneDrill ? undefined : isLookalikeDrill ? undefined : target.pinyin,
           isCorrect: true,
         },
         ...distractors.map((d) => ({
           wordId: d.id,
           label: isToneDrill ? d.pinyin : d.hanzi,
-          subLabel: isToneDrill ? d.hanzi : d.pinyin,
+          subLabel: isToneDrill ? undefined : isLookalikeDrill ? undefined : d.pinyin,
           isCorrect: false,
         })),
       ];
@@ -710,7 +710,7 @@ export function buildTargetedDiagnosticDrill(opts: {
             ? `Viết/chọn tiếng Trung đúng cho "${target.meaningVi}"`
             : `Chọn chữ Hán đúng cho "${target.meaningVi}"`,
         promptTarget: target.hanzi,
-        promptPhonetic: target.pinyin,
+        promptPhonetic: isToneDrill ? undefined : target.pinyin,
         answer: isToneDrill ? target.pinyin : target.hanzi,
         options: safeOptions,
         distractorWordIds: distractors.map((d) => d.id),

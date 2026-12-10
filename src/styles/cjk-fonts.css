@@ -21,6 +21,23 @@
   src: url('../assets/fonts/yubao-zh-sc-700.woff2') format('woff2');
 }
 
+/* Bổ sung 258 glyph Phồn thể (Noto Sans TC, SIL OFL 1.1) cho chế độ Phồn thể 100% phủ kho (72) */
+@font-face {
+  font-family: 'Yubao Noto TC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/yubao-zh-tc-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Yubao Noto TC';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/yubao-zh-tc-700.woff2') format('woff2');
+}
+
 @font-face {
   font-family: 'Yubao Noto JP';
   font-style: normal;

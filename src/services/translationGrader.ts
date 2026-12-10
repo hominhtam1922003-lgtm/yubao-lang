@@ -246,9 +246,11 @@ export function gradePinyinTwoLayer(
   userRaw: string,
   expectedHanzi: string,
   expectedPinyin: string,
+  opts?: { acceptCitationTones?: boolean },
 ): PinyinTwoLayerResult {
   const userSyls = parsePinyinSyllables(userRaw);
   const expSyls = parsePinyinSyllables(expectedPinyin);
+  const expectedCitationTones: ToneNumber[] = expSyls.map((s) => s.tone);
   const expectedSurfaceTones = computeSurfaceTones(expectedHanzi, expectedPinyin);
   const userTones = userSyls.map((s) => s.tone);
 
@@ -262,6 +264,34 @@ export function gradePinyinTwoLayer(
       toneOk: false,
       expectedSurfaceTones,
       userTones,
+    };
+  }
+
+  // (98) Ở các bài học nhập môn / bài dạy thanh gốc (`acceptCitationTones: true`), chấp nhận CẢ thanh gốc theo chính tả
+  // bài dạy (vd `nǐ hǎo`, `bù shì`, `yī gè`) lẫn thanh bề mặt sau biến điệu (vd `ní hǎo`, `bú shì`, `yí gè`),
+  // đồng thời vẫn bắt cứng lỗi bỏ dấu thanh (`ni hao`) hoặc sai thanh (`ni1 hao4`)!
+  const matchesSurface = expectedSurfaceTones.every((t, idx) => userSyls[idx].tone === t);
+  const matchesCitation = expectedCitationTones.every((t, idx) => userSyls[idx].tone === t);
+
+  if (matchesSurface) {
+    return {
+      ok: true,
+      syllableOk: true,
+      toneOk: true,
+      expectedSurfaceTones,
+      userTones,
+      note: `Đúng Pinyin & chuẩn thanh bề mặt! Mặt chữ Hán chuẩn: ${expectedHanzi}`,
+    };
+  }
+
+  if (opts?.acceptCitationTones && matchesCitation) {
+    return {
+      ok: true,
+      syllableOk: true,
+      toneOk: true,
+      expectedSurfaceTones,
+      userTones,
+      note: `Đúng Pinyin thanh gốc (${expectedPinyin})! Mẹo đọc tự nhiên: khi nói nhanh đọc biến điệu thanh ${expectedSurfaceTones.join('-')} · Hán tự: ${expectedHanzi}`,
     };
   }
 
@@ -649,6 +679,7 @@ export function gradeChineseAnswer(
   userRaw: string,
   expectedHanzi: string,
   expectedPinyin?: string,
+  opts?: { acceptCitationTones?: boolean },
 ): ChineseGradeResult {
   const cleanUserZh = toSimplifiedHanzi(userRaw).replace(/[，。！？、,.!?“”"'：:\s]/g, '').trim();
   const cleanExpZh = toSimplifiedHanzi(expectedHanzi).replace(/[，。！？、,.!?“”"'：:\s]/g, '').trim();
@@ -684,7 +715,7 @@ export function gradeChineseAnswer(
     };
   }
   if (expectedPinyin) {
-    const pyRes = gradePinyinTwoLayer(userRaw, expectedHanzi, expectedPinyin);
+    const pyRes = gradePinyinTwoLayer(userRaw, expectedHanzi, expectedPinyin, opts);
     return {
       ok: pyRes.ok,
       note: pyRes.note,

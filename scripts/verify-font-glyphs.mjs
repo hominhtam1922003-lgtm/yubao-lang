@@ -266,7 +266,20 @@ export function verifyFontGlyphs({ root = DEFAULT_ROOT, checkDist = false } = {}
       continue;
     }
 
-    const missing = item.required.filter((cp) => !cmap.has(cp));
+    let tcCmap = null;
+    if (item.lang === 'zh') {
+      const tcName = item.name.replace('zh-sc', 'zh-tc');
+      const tcAbs = path.join(fontsDir, tcName);
+      if (!fs.existsSync(tcAbs)) {
+        errors.push(`MISSING_TC_FONT_FILE:src/assets/fonts/${tcName}`);
+      } else {
+        const tcBuf = fs.readFileSync(tcAbs);
+        if (tcBuf.length > 65 * 1024) errors.push(`TC_FONT_BUDGET_EXCEEDED:${tcName}:${tcBuf.length}`);
+        tcCmap = extractWoff2CmapCodepoints(tcBuf);
+      }
+    }
+
+    const missing = item.required.filter((cp) => !cmap.has(cp) && !(tcCmap && tcCmap.has(cp)));
     if (missing.length > 0) {
       errors.push(
         `MISSING_GLYPHS:${item.name}:count=${missing.length}:${missing

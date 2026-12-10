@@ -982,10 +982,10 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(verifyZhNeutralTonePair('这个苹果很好吃。', 'zhè ge píng guǒ hěn hǎo chī.').ok).toBe(true);
     expect(verifyZhNeutralTonePair('东西方文化在这个国家融合。', 'dōng xī fāng wén huà zài zhè ge guó jiā róng hé.').ok).toBe(true);
 
-    // YL-030: đối chiếu 100% kho 1.314/1.314 từ EN với CMUdict + bộ khung phụ âm + ký tự IPA hợp lệ
+    // YL-030: đối chiếu 100% kho 1.327/1.327 từ EN (1.314 gốc + 13 số đếm & màu mầm non) với CMUdict + bộ khung phụ âm + ký tự IPA hợp lệ
     expect(all.dt2017.ok).toBe(true);
-    expect(all.dt2017.checked).toBe(1314);
-    expect(all.dt2017.dictCovered).toBe(1314);
+    expect(all.dt2017.checked).toBe(1327);
+    expect(all.dt2017.dictCovered).toBe(1327);
     expect(all.dt2017.errors).toEqual([]);
     expect(verifyEnIpaEntry('contemporary', '/kənˈpɑːzər/').ok).toBe(false);
     expect(verifyEnIpaEntry('contemporary', '/kənˈtempəreri/').ok).toBe(true);
@@ -1332,7 +1332,7 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
   it('Tab C (DT2-036 + YL-018): 2.628/2.628 câu ví dụ EN sạch 0/8 khung khuôn mẫu, 0 nhãn B2, 0 rò rỉ stage sau, >= 2.000 surrounding types & gieo lỗi bị chặn cứng', () => {
     const res = checkEnExampleQualityGate({ root: ROOT });
     expect(res.ok).toBe(true);
-    expect(res.checked).toBe(2628);
+    expect(res.checked).toBe(2654);
     expect(res.templateViolations).toBe(0);
     expect(res.stageLeakViolations).toBe(0);
     expect(res.uniqueSurroundingTypes).toBeGreaterThanOrEqual(2500);

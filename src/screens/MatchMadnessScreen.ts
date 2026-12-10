@@ -7,6 +7,8 @@ import {
   withContentFallback,
   type ContentLoadFailure,
 } from '../services/contentLoader';
+import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import { filterZhWordsForAgeBand } from '../services/ageContentGate';
 import { isGuestMode } from '../services/authService';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
@@ -46,8 +48,10 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
     accentVar: '#7C3AED',
   });
 
+  const activeBand = resolveEffectiveAgeBand(settings);
+  const isPreschool = activeBand === '4-6';
   const lv = settings.startingLevel ?? 1;
-  let selectedStage: 'all' | 1 | 2 | 3 | 4 = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
+  let selectedStage: 'all' | 1 | 2 | 3 | 4 = isPreschool ? 1 : lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
   let showPinyin = settings.pinyinMode !== 'off';
   let phase: 'ready' | 'playing' | 'summary' = 'ready';
   let timeLeft = ROUND_SECONDS;
@@ -77,6 +81,9 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
   };
 
   const loadWordsForSelection = async (): Promise<WordItem[]> => {
+    if (isPreschool) {
+      return filterZhWordsForAgeBand(stage1, '4-6');
+    }
     if (selectedStage === 'all') {
       const list: WordItem[] = [];
       for (const s of [1, 2, 3, 4]) {
@@ -88,7 +95,7 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
         }
         list.push(...(stageCache.get(s) ?? []));
       }
-      return list;
+      return filterZhWordsForAgeBand(list, activeBand);
     }
     if (!stageCache.has(selectedStage)) {
       stageCache.set(
@@ -102,7 +109,7 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
         ),
       );
     }
-    const rawList = stageCache.get(selectedStage) ?? stage1;
+    const rawList = filterZhWordsForAgeBand(stageCache.get(selectedStage) ?? stage1, activeBand);
     // Cụm J (64): Ưu tiên ghép từ trong các chủ đề người học đã học qua trước (khi có >= 6 từ đã học)
     const doneTopicIds = new Set<number>(getDuoCompletedUnitIds());
     for (const k of getDuoCompletedNodeKeys()) {
@@ -295,11 +302,11 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
           </p>
 
           <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-            ${([1, 2, 3, 4, 'all'] as const)
+            ${(isPreschool ? ([1] as const) : ([1, 2, 3, 4, 'all'] as const))
               .map(
                 (st) => `
                 <button type="button" class="btn btn-sm ${selectedStage === st ? 'btn-comm' : 'btn-soft'}" data-mm-stage="${st}">
-                  ${st === 'all' ? 'Tổng hợp 4 Cấp' : `Cấp ${st}`}
+                  ${isPreschool ? 'Từ vui Mầm non (4–6 tuổi)' : st === 'all' ? 'Tổng hợp 4 Cấp' : `Cấp ${st}`}
                 </button>
               `,
               )

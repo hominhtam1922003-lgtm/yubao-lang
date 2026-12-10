@@ -5,7 +5,7 @@
     "topicId": 25,
     "title": "Buổi thảo luận cho Hội chợ Mùa Thu",
     "mode": "study",
-    "knownPercent": 74,
+    "knownPercent": 78,
     "newWords": [
       "观点",
       "意见",
@@ -98,12 +98,8 @@
             "pinyin": "de"
           },
           {
-            "w": "活",
-            "pinyin": "huó"
-          },
-          {
-            "w": "动",
-            "pinyin": "dòng"
+            "w": "活动",
+            "pinyin": "huó dòng"
           },
           {
             "w": "计划",
@@ -447,32 +443,20 @@
             "pinyin": "wǒ men"
           },
           {
-            "w": "分",
-            "pinyin": "fēn"
+            "w": "分工",
+            "pinyin": "fēn gōng"
           },
           {
-            "w": "工",
-            "pinyin": "gōng"
-          },
-          {
-            "w": "合",
-            "pinyin": "hé"
-          },
-          {
-            "w": "作",
-            "pinyin": "zuò"
+            "w": "合作",
+            "pinyin": "hé zuò"
           },
           {
             "w": "，",
             "pinyin": ""
           },
           {
-            "w": "活",
-            "pinyin": "huó"
-          },
-          {
-            "w": "动",
-            "pinyin": "dòng"
+            "w": "活动",
+            "pinyin": "huó dòng"
           },
           {
             "w": "一定",
@@ -551,7 +535,7 @@
     "topicId": 26,
     "title": "Ước mơ và mục tiêu tương lai",
     "mode": "study",
-    "knownPercent": 76,
+    "knownPercent": 77,
     "newWords": [
       "梦想",
       "未来",
@@ -762,24 +746,16 @@
             "pinyin": "wén huà"
           },
           {
-            "w": "交",
-            "pinyin": "jiāo"
-          },
-          {
-            "w": "流",
-            "pinyin": "liú"
+            "w": "交流",
+            "pinyin": "jiāo liú"
           },
           {
             "w": "的",
             "pinyin": "de"
           },
           {
-            "w": "桥",
-            "pinyin": "qiáo"
-          },
-          {
-            "w": "梁",
-            "pinyin": "liáng"
+            "w": "桥梁",
+            "pinyin": "qiáo liáng"
           },
           {
             "w": "。",
@@ -1063,7 +1039,7 @@
     "topicId": 27,
     "title": "Công nghệ thông minh giúp học tiếng Trung",
     "mode": "study",
-    "knownPercent": 79,
+    "knownPercent": 80,
     "newWords": [
       "科技",
       "人工智能",
@@ -1479,12 +1455,8 @@
             "pinyin": "hé"
           },
           {
-            "w": "交",
-            "pinyin": "jiāo"
-          },
-          {
-            "w": "流",
-            "pinyin": "liú"
+            "w": "交流",
+            "pinyin": "jiāo liú"
           },
           {
             "w": "！",
@@ -2461,16 +2433,13 @@
             "pinyin": "jiè shào"
           },
           {
-            "w": "这",
-            "pinyin": "zhè"
+            "w": "这个",
+            "pinyin": "zhè ge"
           },
           {
-            "w": "个体",
-            "pinyin": "gè tǐ"
-          },
-          {
-            "w": "育",
-            "pinyin": "yù"
+            "w": "体育",
+            "pinyin": "tǐ yù",
+            "isNew": true
           },
           {
             "w": "建议",

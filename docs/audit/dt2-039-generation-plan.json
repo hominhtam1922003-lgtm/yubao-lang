@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T10:59:37.525Z",
+  "generatedAt": "2026-12-10T11:33:38.557Z",
   "ticket": "DT2-039",
   "policy": {
     "budgetVnd": 0,
@@ -19,8 +19,8 @@
   },
   "summary": {
     "en": {
-      "uniqueTextsTotal": 4615,
-      "coveredUnique": 4615,
+      "uniqueTextsTotal": 4653,
+      "coveredUnique": 4653,
       "missingUnique": 0,
       "coveragePct": 100,
       "missingNormalChars": 0,
@@ -33,8 +33,8 @@
           "missing": 0
         },
         "stage-1": {
-          "total": 1128,
-          "covered": 1128,
+          "total": 1166,
+          "covered": 1166,
           "missing": 0
         },
         "stage-2": {
@@ -95,13 +95,13 @@
           "missing": 0
         },
         "stage-word": {
-          "total": 1301,
-          "covered": 1301,
+          "total": 1313,
+          "covered": 1313,
           "missing": 0
         },
         "stage-example": {
-          "total": 2628,
-          "covered": 2628,
+          "total": 2654,
+          "covered": 2654,
           "missing": 0
         }
       }

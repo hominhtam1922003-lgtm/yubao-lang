@@ -349,14 +349,55 @@ const CONCEPT_RULES: ConceptRule[] = [
     matchVi: viWordRe('giờ|phút|giây|thời gian|bây giờ|hiện tại|hôm nay|ngày mai|hôm qua|ngày|buổi chiều|tuần|tháng|năm|thứ hai|thứ ba|thứ tư|thứ năm|thứ sáu|thứ bảy|chủ nhật|sinh nhật|tuổi|tuổi tác|lúc|khi|sớm|muộn'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><path d="M24 14v10l7 4"/></svg>',
   },
-  // 33. Số đếm (chỉ nguyên từ số!)
+  // 33a. Màu sắc cụ thể (chấm màu chuẩn từng màu — không dùng chung 1 icon!)
+  ...([
+    ['color-red', 'Màu đỏ', '#FEF2F2', '#DC2626', 'màu đỏ|đỏ'],
+    ['color-blue', 'Màu xanh dương', '#EFF6FF', '#2563EB', 'xanh dương|xanh lam|màu xanh nước biển'],
+    ['color-green', 'Màu xanh lá', '#F0FDF4', '#16A34A', 'xanh lá|màu xanh lá'],
+    ['color-yellow', 'Màu vàng', '#FEFCE8', '#CA8A04', 'màu vàng|vàng'],
+    ['color-pink', 'Màu hồng', '#FDF2F8', '#EC4899', 'màu hồng|hồng'],
+    ['color-purple', 'Màu tím', '#FAF5FF', '#9333EA', 'màu tím|tím'],
+    ['color-brown', 'Màu nâu', '#FEF3C7', '#92400E', 'màu nâu|nâu'],
+    ['color-black', 'Màu đen', '#F1F5F9', '#0F172A', 'màu đen|đen'],
+    ['color-white', 'Màu trắng', '#F8FAFC', '#64748B', 'màu trắng|trắng'],
+  ] as const).map(([id, labelVi, bg, color, pat]) => ({
+    id,
+    labelVi,
+    bg,
+    color,
+    matchVi: viWordRe(pat),
+    excludeVi: viWordRe('quả cam|nước cam|trà đen|đèn đỏ|bảng đen'),
+    svg: `<svg viewBox="0 0 48 48" width="44" height="44" fill="none"><circle cx="24" cy="24" r="16" fill="${id === 'color-white' ? '#FFFFFF' : color}" stroke="${id === 'color-white' ? '#94A3B8' : color}" stroke-width="3"/><circle cx="19" cy="18" r="4" fill="#FFFFFF" fill-opacity="0.35"/></svg>`,
+  })),
+  // 33b. Số đếm 1–10 (thẻ số rõ nét cho Mầm non)
+  ...([
+    ['num-1', 'Số 1', 'số một|số 1|một'],
+    ['num-2', 'Số 2', 'số hai|số 2|hai'],
+    ['num-3', 'Số 3', 'số ba|số 3|ba'],
+    ['num-4', 'Số 4', 'số bốn|số 4|bốn'],
+    ['num-5', 'Số 5', 'số năm|số 5|năm'],
+    ['num-6', 'Số 6', 'số sáu|số 6|sáu'],
+    ['num-7', 'Số 7', 'số bảy|số 7|bảy'],
+    ['num-8', 'Số 8', 'số tám|số 8|tám'],
+    ['num-9', 'Số 9', 'số chín|số 9|chín'],
+    ['num-10', 'Số 10', 'số mười|số 10|mười'],
+  ] as const).map(([id, labelVi, pat], idx) => ({
+    id,
+    labelVi,
+    bg: '#F0FDF4',
+    color: '#15803D',
+    matchVi: viWordRe(pat),
+    excludeVi: viWordRe('một chút|một ít|một lúc|một vài|một nửa|một số|năm nay|năm ngoái|năm sau|hàng năm|thứ hai|thứ ba|thứ tư|thứ năm|thứ sáu|thứ bảy|ba lô|bốn mùa|bố|cha|mười giờ'),
+    svg: `<svg viewBox="0 0 48 48" width="44" height="44" fill="none"><rect x="7" y="7" width="34" height="34" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="2.6"/><text x="24" y="31" text-anchor="middle" font-size="22" font-weight="800" fill="#15803D" font-family="system-ui,sans-serif">${idx + 1}</text></svg>`,
+  })),
+  // 33. Số đếm chung (trăm / nghìn / đếm)
   {
     id: 'count',
     labelVi: 'Số đếm',
     bg: '#F0FDF4',
     color: '#16A34A',
-    matchVi: viWordRe('một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|trăm|nghìn|số|số đếm|đếm|lần|thứ nhất|thứ hai'),
-    excludeVi: viWordRe('một chút|một ít|một lúc|một vài|một nửa|một số|năm nay|năm ngoái|năm sau|hàng năm|thứ năm|ba lô|bốn mùa'),
+    matchVi: viWordRe('trăm|nghìn|số|số đếm|đếm|lần|thứ nhất'),
+    excludeVi: viWordRe('một số|số điện thoại'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="3"/><rect x="27" y="8" width="13" height="13" rx="3"/><rect x="8" y="27" width="13" height="13" rx="3"/><circle cx="33.5" cy="33.5" r="6.5"/></svg>',
   },
   // 34. Ngồi / Ghế / Xin mời
