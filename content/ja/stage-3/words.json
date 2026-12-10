@@ -4584,9 +4584,9 @@
           "vi": "Tuần sau tôi có lịch khám răng."
         },
         {
-          "target": "会話で「歯科」をよく使います。",
-          "reading": "かいわで「しか」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"歯科\" (nha khoa)."
+          "target": "半年に一度は歯科で定期チェックを受けています。",
+          "reading": "はんとしにいちどはしかでていきちぇっくをうけています。",
+          "vi": "Cứ nửa năm một lần tôi đi kiểm tra định kỳ ở nha khoa."
         }
       ],
       "ageBand": "7-11"
@@ -4611,9 +4611,9 @@
           "vi": "Vì bị sốt nên tôi đi khám khoa nội."
         },
         {
-          "target": "会話で「内科」をよく使います。",
-          "reading": "かいわで「ないか」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"内科\" (khoa nội)."
+          "target": "せきが続くので明日の午前中に内科へ行きます。",
+          "reading": "せきがつづくのであしたのごぜんちゅうにないかへいきます。",
+          "vi": "Vì cứ ho mãi nên sáng mai tôi sẽ đi khám khoa nội."
         }
       ],
       "ageBand": "7-11"
@@ -4638,9 +4638,9 @@
           "vi": "Báo tên ở quầy tiếp đón bệnh viện."
         },
         {
-          "target": "会話で「受付」をよく使います。",
-          "reading": "かいわで「うけつけ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"受付\" (quầy lễ tân / tiếp đón)."
+          "target": "病院に着いたらまず受付へ保険証を出します。",
+          "reading": "びょういんについたらまずうけつけへほけんしょうをだします。",
+          "vi": "Đến bệnh viện việc đầu tiên là nộp thẻ bảo hiểm ở quầy lễ tân."
         }
       ],
       "ageBand": "7-11"
@@ -4665,9 +4665,9 @@
           "vi": "Tôi đợi khoảng 10 phút trong phòng chờ."
         },
         {
-          "target": "会話で「待合室」をよく使います。",
-          "reading": "かいわで「まちあいしつ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"待合室\" (phòng chờ khám)."
+          "target": "待合室のいすで静かに読書しながらじゅんばんを待ちます。",
+          "reading": "まちあいしつのいすでしずかにどくしょしながらじゅんばんをまちます。",
+          "vi": "Tôi ngồi đọc sách yên lặng trên ghế phòng chờ để đợi tới lượt."
         }
       ],
       "ageBand": "7-11"
@@ -4692,9 +4692,9 @@
           "vi": "Thuốc này hãy uống sau bữa ăn."
         },
         {
-          "target": "会話で「食後」をよく使います。",
-          "reading": "かいわで「しょくご」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"食後\" (sau bữa ăn)."
+          "target": "食後に三十分ほど休んでからストレッチをします。",
+          "reading": "しょくごにさんじゅっぷんほどやすんでからすとれっちをします。",
+          "vi": "Sau bữa ăn tôi nghỉ khoảng ba mươi phút rồi mới giãn cơ."
         }
       ],
       "ageBand": "7-11"
@@ -4719,9 +4719,9 @@
           "vi": "Thuốc đông y uống trước bữa ăn."
         },
         {
-          "target": "会話で「食前」をよく使います。",
-          "reading": "かいわで「しょくぜん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"食前\" (trước bữa ăn)."
+          "target": "食前にコップ一杯の温かい水をのむのが習慣です。",
+          "reading": "しょくぜんにこっぷいっぱいのあたたかいみずをのむのがしゅうかんです。",
+          "vi": "Uống một cốc nước ấm trước bữa ăn là thói quen của tôi."
         }
       ],
       "ageBand": "7-11"
@@ -4745,9 +4745,9 @@
           "vi": "Đêm qua tôi ngủ rất say giấc."
         },
         {
-          "target": "会話で「ぐっすり」をよく使います。",
-          "reading": "かいわで「ぐっすり」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"ぐっすり\" (ngủ say giấc)."
+          "target": "運動した日は布団に入ってすぐぐっすり眠れます。",
+          "reading": "うんどうしたひはふとんにはいってすぐぐっすりねむれます。",
+          "vi": "Những ngày vận động tôi đặt lưng xuống đệm là ngủ say ngay."
         }
       ],
       "ageBand": "7-11"
@@ -4771,9 +4771,9 @@
           "vi": "Sáng đi dạo đầu óc tỉnh táo hẳn."
         },
         {
-          "target": "会話で「すっきり」をよく使います。",
-          "reading": "かいわで「すっきり」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"すっきり\" (sảng khoái / nhẹ nhõm)."
+          "target": "熱いシャワーを浴びると体の疲れがすっきりします。",
+          "reading": "あついしゃわーをあびるとからだのつかれがすっきりします。",
+          "vi": "Tắm vòi sen nước nóng làm cơ thể sảng khoái hết mệt mỏi."
         }
       ],
       "ageBand": "7-11"
@@ -4797,9 +4797,9 @@
           "vi": "Nghe nhạc để thư giãn tinh thần."
         },
         {
-          "target": "会話で「リラックス」をよく使います。",
-          "reading": "かいわで「りらっくす」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"リラックス\" (thư giãn)."
+          "target": "休日の午後は紅茶の香りでゆっくりリラックスします。",
+          "reading": "きゅうじつのごごはこうちゃのかおりでゆっくりりらっくすします。",
+          "vi": "Chiều ngày nghỉ tôi thư giãn thảnh thơi bên hương trà đen."
         }
       ],
       "ageBand": "7-11"
@@ -4824,9 +4824,9 @@
           "vi": "Bà tôi sống rất khỏe mạnh trường thọ."
         },
         {
-          "target": "会話で「長生き」をよく使います。",
-          "reading": "かいわで「ながいき」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"長生き\" (sống thọ)."
+          "target": "毎日の散歩と野菜中心の食事が長生きのコツです。",
+          "reading": "まいにちのさんぽとやさいちゅうしんのしょくじがながいきのこつです。",
+          "vi": "Đi bộ mỗi ngày và ăn nhiều rau củ là bí quyết sống thọ."
         }
       ],
       "ageBand": "7-11"
@@ -4851,9 +4851,9 @@
           "vi": "Giám đốc hiện đang đi công tác."
         },
         {
-          "target": "会話で「社長」をよく使います。",
-          "reading": "かいわで「しゃちょう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"社長\" (giám đốc / tổng giám đốc)."
+          "target": "新しい方針について社長から丁寧な説明がありました。",
+          "reading": "あたらしいほうしんについてしゃちょうからていねいなせつめいがありました。",
+          "vi": "Giám đốc đã giải thích cặn kẽ về định hướng mới."
         }
       ],
       "ageBand": "7-11"
@@ -4878,9 +4878,9 @@
           "vi": "Tôi đã nộp báo cáo cho trưởng phòng."
         },
         {
-          "target": "会話で「部長」をよく使います。",
-          "reading": "かいわで「ぶちょう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"部長\" (trưởng phòng)."
+          "target": "企画の書類ができたので部長へ確認をたのみます。",
+          "reading": "きかくのしょるいができたのでぶちょうへかくにんをたのみます。",
+          "vi": "Soạn xong tài liệu kế hoạch nên tôi nhờ trưởng phòng kiểm tra."
         }
       ],
       "ageBand": "7-11"
@@ -4905,9 +4905,9 @@
           "vi": "Khi gặp khó khăn tôi trao đổi với cấp trên."
         },
         {
-          "target": "会話で「上司」をよく使います。",
-          "reading": "かいわで「じょうし」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"上司\" (cấp trên / sếp)."
+          "target": "予定に変更が出たらすぐ上司へ報告します。",
+          "reading": "よていにへんこうがでたらすぐじょうしへほうこくします。",
+          "vi": "Nếu lịch trình có thay đổi tôi báo cáo ngay cho cấp trên."
         }
       ],
       "ageBand": "7-11"
@@ -4932,9 +4932,9 @@
           "vi": "Tôi đi ăn trưa cùng đồng nghiệp."
         },
         {
-          "target": "会話で「同僚」をよく使います。",
-          "reading": "かいわで「どうりょう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"同僚\" (đồng nghiệp)."
+          "target": "同僚と協力してむずかしい問題を時間内に終えました。",
+          "reading": "どうりょうときょうりょくしてむずかしいもんだいをじかんないにおえました。",
+          "vi": "Tôi phối hợp cùng đồng nghiệp hoàn thành nhiệm vụ khó đúng hạn."
         }
       ],
       "ageBand": "7-11"
@@ -4959,9 +4959,9 @@
           "vi": "Tôi được tiền bối tận tình chỉ việc."
         },
         {
-          "target": "会話で「先輩」をよく使います。",
-          "reading": "かいわで「せんぱい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"先輩\" (tiền bối / anh chị khóa trên)."
+          "target": "気さくな先輩のおかげで新しい職場にすぐ慣れました。",
+          "reading": "きさくなせんぱいのおかげであたらしいしょくばにすぐなれました。",
+          "vi": "Nhờ anh chị khóa trên cởi mở nên tôi nhanh chóng quen nơi làm việc mới."
         }
       ],
       "ageBand": "7-11"
@@ -4986,9 +4986,9 @@
           "vi": "Tôi đang hỗ trợ nhân viên mới."
         },
         {
-          "target": "会話で「後輩」をよく使います。",
-          "reading": "かいわで「こうはい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"後輩\" (hậu bối / đàn em)."
+          "target": "分からない手順を後輩に分かりやすく教えました。",
+          "reading": "わからないてじゅんをこうはいにわかりやすくおしえました。",
+          "vi": "Tôi đã hướng dẫn dễ hiểu cho đàn em quy trình chưa nắm rõ."
         }
       ],
       "ageBand": "7-11"
@@ -5013,9 +5013,9 @@
           "vi": "Tôi mời khách hàng vào phòng họp."
         },
         {
-          "target": "会話で「お客様」をよく使います。",
-          "reading": "かいわで「おきゃくさま」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"お客様\" (khách hàng (kính trọng))."
+          "target": "受付でお客様を明るい表情でおむかえしました。",
+          "reading": "うけつけでおきゃくさまをあかるいひょうじょうでおむかえしました。",
+          "vi": "Tôi tươi cười đón tiếp khách hàng tại quầy lễ tân."
         }
       ],
       "ageBand": "7-11"
@@ -5040,9 +5040,9 @@
           "vi": "Trao đổi danh thiếp bằng cả hai tay."
         },
         {
-          "target": "会話で「名刺」をよく使います。",
-          "reading": "かいわで「めいし」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"名刺\" (danh thiếp (namecard))."
+          "target": "初対面のあいさつをしながら名刺を両手で渡します。",
+          "reading": "しょたいめんのあいさつをしながらめいしをりょうてでわたします。",
+          "vi": "Tôi vừa chào hỏi lần đầu vừa trao danh thiếp."
         }
       ],
       "ageBand": "7-11"
@@ -5067,9 +5067,9 @@
           "vi": "Văn phòng ở ngay gần nhà ga."
         },
         {
-          "target": "会話で「事務所」をよく使います。",
-          "reading": "かいわで「じむしょ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"事務所\" (văn phòng)."
+          "target": "来月から新しい広い事務所へ引っ越しします。",
+          "reading": "らいげつからあたらしいひろいじむしょへひっこしします。",
+          "vi": "Từ tháng sau công ty chuyển sang văn phòng mới rộng hơn."
         }
       ],
       "ageBand": "7-11"
@@ -5094,9 +5094,9 @@
           "vi": "Tôi đã đặt phòng họp tầng 3."
         },
         {
-          "target": "会話で「会議室」をよく使います。",
-          "reading": "かいわで「かいぎしつ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"会議室\" (phòng họp)."
+          "target": "会議室の机に書類と水を並べて準備します。",
+          "reading": "かいぎしつのつくえにしょるいとみずをならべてじゅんびします。",
+          "vi": "Tôi bày sẵn tài liệu và nước lên bàn phòng họp."
         }
       ],
       "ageBand": "7-11"
@@ -5121,9 +5121,9 @@
           "vi": "Tuần sau tôi đi công tác ở Osaka."
         },
         {
-          "target": "会話で「出張」をよく使います。",
-          "reading": "かいわで「しゅっちょう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"出張\" (đi công tác)."
+          "target": "二泊三日の出張で現地の顧客をたずねました。",
+          "reading": "にはくみっかのしゅっちょうでげんちのこきゃくをたずねました。",
+          "vi": "Trong chuyến công tác ba ngày hai đêm tôi đã thăm khách hàng địa phương."
         }
       ],
       "ageBand": "7-11"
@@ -5148,9 +5148,9 @@
           "vi": "Tuần này ít phải tăng ca."
         },
         {
-          "target": "会話で「残業」をよく使います。",
-          "reading": "かいわで「ざんぎょう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"残業\" (làm thêm giờ (OT))."
+          "target": "効率よく業務を進めて残業を減らすくふうをします。",
+          "reading": "こうりつよくぎょうむをすすめてざんぎょうをへらすくふうをします。",
+          "vi": "Tôi tìm cách làm việc hiệu quả hơn để giảm làm thêm giờ."
         }
       ],
       "ageBand": "7-11"
@@ -5175,9 +5175,9 @@
           "vi": "Ngày 25 hằng tháng là ngày nhận lương."
         },
         {
-          "target": "会話で「給料」をよく使います。",
-          "reading": "かいわで「きゅうりょう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"給料\" (tiền lương)."
+          "target": "初めての給料で両親に素敵なプレゼントを買いました。",
+          "reading": "はじめてのきゅうりょうでりょうしんにすてきなぷれぜんとをかいました。",
+          "vi": "Với tháng lương đầu tiên tôi đã mua món quà đẹp tặng bố mẹ."
         }
       ],
       "ageBand": "7-11"
@@ -5201,9 +5201,9 @@
           "vi": "Mùa hè và mùa đông có tiền thưởng."
         },
         {
-          "target": "会話で「ボーナス」をよく使います。",
-          "reading": "かいわで「ぼーなす」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"ボーナス\" (tiền thưởng)."
+          "target": "今年のボーナスは半分を貯金して半分を旅行に使います。",
+          "reading": "ことしのぼーなすははんぶんをちょきんしてはんぶんをりょこうにつかいます。",
+          "vi": "Tiền thưởng năm nay tôi để dành một nửa và dùng một nửa đi du lịch."
         }
       ],
       "ageBand": "7-11"
@@ -5228,9 +5228,9 @@
           "vi": "Tháng sau tôi sẽ xin nghỉ phép."
         },
         {
-          "target": "会話で「有給休暇」をよく使います。",
-          "reading": "かいわで「ゆうきゅうきゅうか」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"有給休暇\" (nghỉ phép có lương)."
+          "target": "早めに引き継ぎを終えて有給休暇を取ります。",
+          "reading": "はやめにひきつぎをおえてゆうきゅうきゅうかをとります。",
+          "vi": "Tôi bàn giao công việc sớm để xin nghỉ phép có lương."
         }
       ],
       "ageBand": "7-11"
@@ -5255,9 +5255,9 @@
           "vi": "Mỗi sáng 8 giờ rưỡi tôi có mặt ở công ty."
         },
         {
-          "target": "会話で「出勤」をよく使います。",
-          "reading": "かいわで「しゅっきん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"出勤\" (đi làm / chấm công sáng)."
+          "target": "電車が遅延していたので少し早めに会社へ出勤しました。",
+          "reading": "でんしゃがちえんしていたのですこしはやめにかいしゃへしゅっきんしました。",
+          "vi": "Vì tàu điện bị trễ nên tôi đi làm sớm hơn một chút."
         }
       ],
       "ageBand": "7-11"
@@ -5282,9 +5282,9 @@
           "vi": "6 giờ tan làm tôi đi tập gym."
         },
         {
-          "target": "会話で「退勤」をよく使います。",
-          "reading": "かいわで「たいきん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"退勤\" (tan làm)."
+          "target": "退勤まえに机の上を整理整頓してパソコンを消します。",
+          "reading": "たいきんまえにつくえのうえをせいりせいとんしてぱそこんをけします。",
+          "vi": "Trước khi tan làm tôi thu gọn mặt bàn rồi tắt máy tính."
         }
       ],
       "ageBand": "7-11"
@@ -5309,9 +5309,9 @@
           "vi": "Thứ Tư tôi làm việc từ xa tại nhà."
         },
         {
-          "target": "会話で「在宅勤務」をよく使います。",
-          "reading": "かいわで「ざいたくきんむ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"在宅勤務\" (làm việc tại nhà (WFH))."
+          "target": "在宅勤務の日は通勤時間がなくてゆとりが生まれます。",
+          "reading": "ざいたくきんむのひはつうきんじかんがなくてゆとりがうまれます。",
+          "vi": "Ngày làm việc tại nhà không mất thời gian đi lại nên rất thảnh thơi."
         }
       ],
       "ageBand": "7-11"
@@ -5336,9 +5336,9 @@
           "vi": "Tôi báo cáo tiến độ qua email."
         },
         {
-          "target": "会話で「報告」をよく使います。",
-          "reading": "かいわで「ほうこく」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"報告\" (báo cáo công việc)."
+          "target": "出張が終わったらすぐ結果と予算を報告します。",
+          "reading": "しゅっちょうがおわったらすぐけっかとよさんをほうこくします。",
+          "vi": "Đi công tác về tôi báo cáo ngay kết quả và chi phí."
         }
       ],
       "ageBand": "7-11"
@@ -5363,9 +5363,9 @@
           "vi": "Em có chút việc muốn xin ý kiến anh ạ."
         },
         {
-          "target": "会話で「相談」をよく使います。",
-          "reading": "かいわで「そうだん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"相談\" (bàn bạc / tham khảo ý kiến)."
+          "target": "一人でなやまず早めに先輩へ相談してよかったです。",
+          "reading": "ひとりでなやまずはやめにせんぱいへそうだんしてよかったです。",
+          "vi": "May mà tôi không lo một mình mà hỏi ý kiến anh khóa trên sớm."
         }
       ],
       "ageBand": "7-11"
@@ -5390,9 +5390,9 @@
           "vi": "Nộp giấy tờ trước thứ Sáu."
         },
         {
-          "target": "会話で「提出」をよく使います。",
-          "reading": "かいわで「ていしゅつ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"提出\" (nộp (tài liệu/báo cáo))."
+          "target": "署名と日づけを確認してから書類を提出します。",
+          "reading": "しょめいとひづけをかくにんしてからしょるいをていしゅつします。",
+          "vi": "Tôi kiểm tra chữ ký và ngày tháng rồi mới nộp đơn."
         }
       ],
       "ageBand": "7-11"
@@ -5417,9 +5417,9 @@
           "vi": "Tôi đã tổng hợp các giấy tờ cần thiết."
         },
         {
-          "target": "会話で「書類」をよく使います。",
-          "reading": "かいわで「しょるい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"書類\" (hồ sơ / giấy tờ)."
+          "target": "大切な書類は雨にぬれないよう袋に入れます。",
+          "reading": "たいせつなしょるいはあめにぬれないようふくろにいれます。",
+          "vi": "Hồ sơ quan trọng tôi bỏ vào túi để tránh bị ướt mưa."
         }
       ],
       "ageBand": "7-11"
@@ -5443,9 +5443,9 @@
           "vi": "Tôi photo tài liệu này thành 10 bản."
         },
         {
-          "target": "会話で「コピー」をよく使います。",
-          "reading": "かいわで「こぴー」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"コピー\" (sao chụp / photo)."
+          "target": "会議のまえに全員分の議事録をコピーしておきます。",
+          "reading": "かいぎのまえにぜんいんぶんのぎじろくをこぴーしておきます。",
+          "vi": "Trước cuộc họp tôi sao chụp sẵn biên bản đủ cho mọi người."
         }
       ],
       "ageBand": "7-11"
@@ -5470,9 +5470,9 @@
           "vi": "Vui lòng in màu giúp tôi."
         },
         {
-          "target": "会話で「印刷」をよく使います。",
-          "reading": "かいわで「いんさつ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"印刷\" (in ấn)."
+          "target": "りょうめんで印刷するとかみの節約になりますね。",
+          "reading": "りょうめんでいんさつするとかみのせつやくになりますね。",
+          "vi": "In hai mặt sẽ tiết kiệm giấy hơn nhiều nhỉ."
         }
       ],
       "ageBand": "7-11"
@@ -5497,9 +5497,9 @@
           "vi": "Làm đúng tiến độ để kịp hạn chót."
         },
         {
-          "target": "会話で「締め切り」をよく使います。",
-          "reading": "かいわで「しめきり」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"締め切り\" (hạn chót (deadline))."
+          "target": "締め切りの二日まえには終わらせる予定で進めます。",
+          "reading": "しめきりのふつかまえにはおわらせるよていですすめます。",
+          "vi": "Tôi làm với kế hoạch hoàn thiện trước hạn chót hai ngày."
         }
       ],
       "ageBand": "7-11"
@@ -5524,9 +5524,9 @@
           "vi": "Người phụ trách dự án này là anh Sato."
         },
         {
-          "target": "会話で「担当」をよく使います。",
-          "reading": "かいわで「たんとう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"担当\" (người phụ trách)."
+          "target": "来月から海外の顧客の担当をまかされました。",
+          "reading": "らいげつからかいがいのこきゃくのたんとうをまかされました。",
+          "vi": "Từ tháng sau tôi được giao phụ trách khách hàng nước ngoài."
         }
       ],
       "ageBand": "7-11"
@@ -5551,9 +5551,9 @@
           "vi": "Tôi sẽ làm tròn trách nhiệm đến cùng."
         },
         {
-          "target": "会話で「責任」をよく使います。",
-          "reading": "かいわで「せきにん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"責任\" (trách nhiệm)."
+          "target": "チーム全員が自分の業務に責任を持っています。",
+          "reading": "ちーむぜんいんがじぶんのぎょうむにせきにんをもっています。",
+          "vi": "Tất cả thành viên trong nhóm đều có trách nhiệm với vai trò của mình."
         }
       ],
       "ageBand": "7-11"
@@ -5577,9 +5577,9 @@
           "vi": "Tôi làm thêm ở cửa hàng tiện lợi."
         },
         {
-          "target": "会話で「アルバイト」をよく使います。",
-          "reading": "かいわで「あるばいと」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"アルバイト\" (việc làm thêm bán thời gian)."
+          "target": "留学中にカフェでアルバイトをして会話が上達しました。",
+          "reading": "りゅうがくちゅうにかふぇであるばいとをしてかいわがじょうたつしました。",
+          "vi": "Hồi du học tôi làm thêm ở quán cà phê nên khả năng giao tiếp tiến bộ hẳn."
         }
       ],
       "ageBand": "7-11"
@@ -5604,9 +5604,9 @@
           "vi": "Tôi muốn vào làm ở công ty IT Nhật."
         },
         {
-          "target": "会話で「就職」をよく使います。",
-          "reading": "かいわで「しゅうしょく」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"就職\" (xin việc / tìm việc làm)."
+          "target": "大学四年になって本格的に就職の準備を始めました。",
+          "reading": "だいがくよねんになってほんかくてきにしゅうしょくのじゅんびをはじめました。",
+          "vi": "Lên năm tư đại học tôi bắt đầu chuẩn bị xin việc một cách bài bản."
         }
       ],
       "ageBand": "7-11"
@@ -5631,9 +5631,9 @@
           "vi": "Tôi chuyển việc để thăng tiến sự nghiệp."
         },
         {
-          "target": "会話で「転職」をよく使います。",
-          "reading": "かいわで「てんしょく」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"転職\" (chuyển việc)."
+          "target": "新しい開発にかかわりたくて転職を決めました。",
+          "reading": "あたらしいかいはつにかかわりたくててんしょくをきめました。",
+          "vi": "Vì muốn tham gia phát triển sản phẩm mới nên tôi quyết định chuyển việc."
         }
       ],
       "ageBand": "7-11"
@@ -5658,9 +5658,9 @@
           "vi": "Viết CV thật cẩn thận tỉ mỉ."
         },
         {
-          "target": "会話で「履歴書」をよく使います。",
-          "reading": "かいわで「りれきしょ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"履歴書\" (sơ yếu lý lịch (CV))."
+          "target": "履歴書にはこれまでの経験と強みを明確に書きます。",
+          "reading": "りれきしょにはこれまでのけいけんとつよみをめいかくにかきます。",
+          "vi": "Trong sơ yếu lý lịch tôi viết rõ kinh nghiệm và điểm mạnh của mình."
         }
       ],
       "ageBand": "7-11"
@@ -5685,9 +5685,9 @@
           "vi": "Tôi đã nhận được thư trúng tuyển!"
         },
         {
-          "target": "会話で「採用」をよく使います。",
-          "reading": "かいわで「さいよう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"採用\" (tuyển dụng)."
+          "target": "今年のはるは開発チームで五人の新人が採用されました。",
+          "reading": "ことしのはるはかいはつちーむでごにんのしんじんがさいようされました。",
+          "vi": "Mùa xuân năm nay bộ phận phát triển đã tuyển dụng năm nhân viên mới."
         }
       ],
       "ageBand": "7-11"
@@ -5712,9 +5712,9 @@
           "vi": "Chúng tôi đã ký hợp đồng với đối tác mới."
         },
         {
-          "target": "会話で「契約」をよく使います。",
-          "reading": "かいわで「けいやく」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"契約\" (hợp đồng)."
+          "target": "中身に誤解がないよう契約の書類を丁寧に確かめます。",
+          "reading": "なかみにごかいがないようけいやくのしょるいをていねいにたしかめます。",
+          "vi": "Tôi kiểm tra kỹ hợp đồng để tránh mọi hiểu lầm về nội dung."
         }
       ],
       "ageBand": "12+"
@@ -5739,9 +5739,9 @@
           "vi": "Chúng tôi giao dịch với doanh nghiệp nước ngoài."
         },
         {
-          "target": "会話で「取引」をよく使います。",
-          "reading": "かいわで「とりひき」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"取引\" (giao dịch kinh doanh)."
+          "target": "長い取引を通して強い信頼関係が生まれました。",
+          "reading": "ながいとりひきをとおしてつよいしんらいかんけいがうまれました。",
+          "vi": "Qua thời gian giao dịch lâu dài mối quan hệ tin cậy bền chặt đã hình thành."
         }
       ],
       "ageBand": "7-11"
@@ -5766,9 +5766,9 @@
           "vi": "Tôi làm ở phòng kinh doanh."
         },
         {
-          "target": "会話で「営業」をよく使います。",
-          "reading": "かいわで「えいぎょう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"営業\" (kinh doanh / bán hàng (sales))."
+          "target": "営業の担当者は毎日いろいろな顧客を巡ります。",
+          "reading": "えいぎょうのたんとうしゃはまいにちいろいろなこきゃくをめぐります。",
+          "vi": "Nhân viên kinh doanh ngày nào cũng đi gặp gỡ nhiều khách hàng."
         }
       ],
       "ageBand": "7-11"
@@ -5793,9 +5793,9 @@
           "vi": "Tôi đang phát triển ứng dụng mới."
         },
         {
-          "target": "会話で「開発」をよく使います。",
-          "reading": "かいわで「かいはつ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"開発\" (phát triển (sản phẩm/phần mềm))."
+          "target": "お客様のこえを聞いて実用的な機能を開発しました。",
+          "reading": "おきゃくさまのこえをきいてじつようてきなきのうをかいはつしました。",
+          "vi": "Lắng nghe ý kiến người dùng, chúng tôi đã phát triển tính năng hữu dụng."
         }
       ],
       "ageBand": "7-11"
@@ -5819,9 +5819,9 @@
           "vi": "Sáng tạo thiết kế dễ sử dụng."
         },
         {
-          "target": "会話で「デザイン」をよく使います。",
-          "reading": "かいわで「でざいん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"デザイン\" (thiết kế)."
+          "target": "シンプルで見やすいデザインが高い評価を受けました。",
+          "reading": "しんぷるでみやすいでざいんがたかいひょうかをうけました。",
+          "vi": "Thiết kế tối giản dễ nhìn đã nhận được đánh giá cao."
         }
       ],
       "ageBand": "7-11"
@@ -5845,9 +5845,9 @@
           "vi": "Tôi luyện tập cho buổi thuyết trình ngày mai."
         },
         {
-          "target": "会話で「プレゼン」をよく使います。",
-          "reading": "かいわで「ぷれぜん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"プレゼン\" (bài thuyết trình)."
+          "target": "グラフを使って分かりやすくプレゼンをまとめました。",
+          "reading": "ぐらふをつかってわかりやすくぷれぜんをまとめました。",
+          "vi": "Tôi dùng biểu đồ tóm gọn bài thuyết trình thật dễ hiểu."
         }
       ],
       "ageBand": "7-11"
@@ -5871,9 +5871,9 @@
           "vi": "Cả đội đã cùng nhau hoàn thành mục tiêu!"
         },
         {
-          "target": "会話で「チーム」をよく使います。",
-          "reading": "かいわで「ちーむ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"チーム\" (đội nhóm)."
+          "target": "新しいチームは空気が明るくて相談しやすいです。",
+          "reading": "あたらしいちーむはくうきがあかるくてそうだんしやすいです。",
+          "vi": "Nhóm mới có bầu không khí cởi mở nên rất dễ trao đổi."
         }
       ],
       "ageBand": "7-11"
@@ -5897,9 +5897,9 @@
           "vi": "Tôi đã gửi email xác nhận."
         },
         {
-          "target": "会話で「メール」をよく使います。",
-          "reading": "かいわで「めーる」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"メール\" (thư điện tử (email))."
+          "target": "朝出勤したらまず顧客からのメールを確認します。",
+          "reading": "あさしゅっきんしたらまずこきゃくからのめーるをかくにんします。",
+          "vi": "Sáng đến công ty việc đầu tiên tôi làm là kiểm tra email khách hàng."
         }
       ],
       "ageBand": "7-11"
@@ -5924,9 +5924,9 @@
           "vi": "Cảm ơn anh đã hồi âm dù rất bận."
         },
         {
-          "target": "会話で「返信」をよく使います。",
-          "reading": "かいわで「へんしん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"返信\" (hồi âm / trả lời tin nhắn)."
+          "target": "質問のメールにはその日のうちに迅速に返信します。",
+          "reading": "しつもんのめーるにはそのひのうちにじんそくにへんしんします。",
+          "vi": "Tôi trả lời nhanh chóng các email hỏi đáp ngay trong ngày."
         }
       ],
       "ageBand": "7-11"
@@ -5951,9 +5951,9 @@
           "vi": "Tôi đã đính kèm tài liệu trong email."
         },
         {
-          "target": "会話で「添付」をよく使います。",
-          "reading": "かいわで「てんぷ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"添付\" (đính kèm tệp)."
+          "target": "会議のファイルを添付し忘れないよう気をつけます。",
+          "reading": "かいぎのふぁいるをてんぷしわすれないようきをつけます。",
+          "vi": "Tôi cẩn thận để không quên đính kèm tệp cuộc họp."
         }
       ],
       "ageBand": "7-11"
@@ -5977,9 +5977,9 @@
           "vi": "Điều chỉnh lịch làm việc tuần này."
         },
         {
-          "target": "会話で「スケジュール」をよく使います。",
-          "reading": "かいわで「すけじゅーる」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"スケジュール\" (lịch trình công việc)."
+          "target": "チーム全員で見られるスケジュール表を作りました。",
+          "reading": "ちーむぜんいんでみられるすけじゅーるひょうをつくりました。",
+          "vi": "Tôi đã lập bảng lịch trình để cả nhóm cùng theo dõi chung."
         }
       ],
       "ageBand": "7-11"
@@ -6004,9 +6004,9 @@
           "vi": "Cùng sắp xếp ngày họp nhé."
         },
         {
-          "target": "会話で「調整」をよく使います。",
-          "reading": "かいわで「ちょうせい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"調整\" (điều phối / sắp xếp)."
+          "target": "関係者の予定を聞いて会議の時間を調整しました。",
+          "reading": "かんけいしゃのよていをきいてかいぎのじかんをちょうせいしました。",
+          "vi": "Tôi hỏi lịch các bên liên quan rồi sắp xếp giờ phỏng vấn."
         }
       ],
       "ageBand": "7-11"
@@ -6031,9 +6031,9 @@
           "vi": "Đẩy nhanh công việc thật hiệu quả."
         },
         {
-          "target": "会話で「効率」をよく使います。",
-          "reading": "かいわで「こうりつ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"効率\" (hiệu suất làm việc)."
+          "target": "手順を見直したおかげで作業の効率が上がりました。",
+          "reading": "てじゅんをみなおしたおかげでさぎょうのこうりつがあがりました。",
+          "vi": "Nhờ rà soát lại quy trình nên hiệu suất làm việc đã tăng lên."
         }
       ],
       "ageBand": "7-11"
@@ -6058,9 +6058,9 @@
           "vi": "Hãy giải quyết vấn đề sớm nhé."
         },
         {
-          "target": "会話で「問題」をよく使います。",
-          "reading": "かいわで「もんだい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"問題\" (vấn đề / bài toán)."
+          "target": "小さな問題でも早めに報告すれば大きくならずにすみます。",
+          "reading": "ちいさなもんだいでもはやめにほうこくすればおおきくならずにすみます。",
+          "vi": "Dù là vấn đề nhỏ, chia sẻ sớm sẽ tránh để nó trở nên lớn hơn."
         }
       ],
       "ageBand": "7-11"
@@ -6085,9 +6085,9 @@
           "vi": "Mọi người bàn bạc và đã giải quyết xong."
         },
         {
-          "target": "会話で「解決」をよく使います。",
-          "reading": "かいわで「かいけつ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"解決\" (giải quyết)."
+          "target": "柔軟なアイデアで長年の問題がみごとに解決しました。",
+          "reading": "じゅうなんなあいであでながねんのもんだいがみごとにかいけつしました。",
+          "vi": "Nhờ tư duy linh hoạt, bài toán tồn đọng nhiều năm đã được giải quyết trọn vẹn."
         }
       ],
       "ageBand": "7-11"
@@ -6112,9 +6112,9 @@
           "vi": "Tôi đã đề xuất phương án cải tiến mới."
         },
         {
-          "target": "会話で「提案」をよく使います。",
-          "reading": "かいわで「ていあん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"提案\" (đề xuất ý tưởng)."
+          "target": "定例会議で予算を節約する新しい提案を出しました。",
+          "reading": "ていれいかいぎでよさんをせつやくするあたらしいていあんをだしました。",
+          "vi": "Trong cuộc họp định kỳ tôi đã đưa ra đề xuất mới giúp tiết kiệm chi phí."
         }
       ],
       "ageBand": "7-11"
@@ -6139,9 +6139,9 @@
           "vi": "Tôi hoàn toàn đồng ý với ý kiến đó!"
         },
         {
-          "target": "会話で「賛成」をよく使います。",
-          "reading": "かいわで「さんせい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"賛成\" (đồng ý / tán thành)."
+          "target": "新しい方針には参加者全員が賛成してくれました。",
+          "reading": "あたらしいほうしんにはさんかしゃぜんいんがさんせいしてくれました。",
+          "vi": "Tất cả người tham gia đều tán thành định hướng mới."
         }
       ],
       "ageBand": "7-11"
@@ -6166,9 +6166,9 @@
           "vi": "Hãy lắng nghe cả ý kiến trái chiều xem sao."
         },
         {
-          "target": "会話で「反対」をよく使います。",
-          "reading": "かいわで「はんたい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"反対\" (phản đối / ngược lại)."
+          "target": "反対の考えにも丁寧に耳をかたむけることが大切です。",
+          "reading": "はんたいのかんがえにもていねいにみみをかたむけることがたいせつです。",
+          "vi": "Điều quan trọng là phải lắng nghe cẩn thận cả những ý kiến trái chiều."
         }
       ],
       "ageBand": "7-11"
@@ -6193,9 +6193,9 @@
           "vi": "Ưu tiên xử lý việc quan trọng trước."
         },
         {
-          "target": "会話で「優先」をよく使います。",
-          "reading": "かいわで「ゆうせん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"優先\" (ưu tiên)."
+          "target": "納期が近い業務を優先して片付けていきます。",
+          "reading": "のうきがちかいぎょうむをゆうせんしてかたづけていきます。",
+          "vi": "Tôi ưu tiên xử lý trước những việc gần tới hạn bàn giao."
         }
       ],
       "ageBand": "7-11"
@@ -6220,9 +6220,9 @@
           "vi": "Nỗ lực đã mang lại kết quả tốt đẹp."
         },
         {
-          "target": "会話で「結果」をよく使います。",
-          "reading": "かいわで「けっか」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"結果\" (kết quả)."
+          "target": "健康診断の結果が届いてほっと安心しました。",
+          "reading": "けんこうしんだんのけっかがとどいてほっとあんしんしました。",
+          "vi": "Nhận được kết quả khám sức khỏe tổng quát tôi thở phào yên tâm."
         }
       ],
       "ageBand": "7-11"
@@ -6247,9 +6247,9 @@
           "vi": "Nhận được đánh giá cao từ khách hàng."
         },
         {
-          "target": "会話で「評価」をよく使います。",
-          "reading": "かいわで「ひょうか」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"評価\" (đánh giá)."
+          "target": "毎日の地道な業務ぶりが上司から高い評価を得ました。",
+          "reading": "まいにちのじみちなぎょうむぶりがじょうしからたかいひょうかをえました。",
+          "vi": "Sự cần mẫn hằng ngày của tôi được cấp trên đánh giá rất cao."
         }
       ],
       "ageBand": "7-11"
@@ -6274,9 +6274,9 @@
           "vi": "Trong công việc trước hết cần nắm vững thể lịch sự."
         },
         {
-          "target": "会話で「丁寧語」をよく使います。",
-          "reading": "かいわで「ていねいご」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"丁寧語\" (thể lịch sự (desu/masu))."
+          "target": "お客様と話すときはいつも丁寧語を使うよう心がけます。",
+          "reading": "おきゃくさまとはなすときはいつもていねいごをつかうようこころがけます。",
+          "vi": "Khi trò chuyện với khách hàng tôi luôn chú ý dùng thể lịch sự."
         }
       ],
       "ageBand": "7-11"
@@ -6301,9 +6301,9 @@
           "vi": "Công ty Nhật rất coi trọng việc đúng giờ."
         },
         {
-          "target": "会話で「時間厳守」をよく使います。",
-          "reading": "かいわで「じかんげんしゅ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"時間厳守\" (đúng giờ tuyệt đối)."
+          "target": "会議ややくそくでは時間厳守が信頼への一歩です。",
+          "reading": "かいぎややくそくではじかんげんしゅがしんらいへのいっぽです。",
+          "vi": "Trong phỏng vấn và họp hành, đúng giờ tuyệt đối là bước đầu tạo niềm tin."
         }
       ],
       "ageBand": "7-11"
@@ -6328,9 +6328,9 @@
           "vi": "Ở công sở luôn chú ý Báo cáo – Liên lạc – Trao đổi."
         },
         {
-          "target": "会話で「報連相」をよく使います。",
-          "reading": "かいわで「ほうれんそう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"報連相\" (Báo cáo – Liên lạc – Trao đổi)."
+          "target": "新入社員の研修で報連相の大切さを学びました。",
+          "reading": "しんにゅうしゃいんのけんしゅうでほうれんそうのたいせつさをまなびました。",
+          "vi": "Trong buổi đào tạo nhân viên mới tôi đã học tầm quan trọng của báo-liên-bàn."
         }
       ],
       "ageBand": "7-11"
@@ -6355,9 +6355,9 @@
           "vi": "Vì bị cảm nên em xin phép vắng mặt cuộc họp."
         },
         {
-          "target": "会話で「欠席」をよく使います。",
-          "reading": "かいわで「けっせき」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"欠席\" (vắng mặt)."
+          "target": "急な体調の変化で今日の会議を欠席することになりました。",
+          "reading": "きゅうなたいちょうのへんかできょうのかいぎをけっせきすることになりました。",
+          "vi": "Vì sức khỏe đột ngột không tốt nên hôm nay tôi đành vắng mặt cuộc họp."
         }
       ],
       "ageBand": "7-11"
@@ -6382,9 +6382,9 @@
           "vi": "Tất cả mọi người đều tham dự họp trực tuyến."
         },
         {
-          "target": "会話で「出席」をよく使います。",
-          "reading": "かいわで「しゅっせき」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"出席\" (tham dự / có mặt)."
+          "target": "来週の研修には営業部から三人が出席する予定です。",
+          "reading": "らいしゅうのけんしゅうにはえいぎょうぶからさんにんがしゅっせきするよていです。",
+          "vi": "Buổi tập huấn tuần tới phòng kinh doanh dự kiến cử ba người tham dự."
         }
       ],
       "ageBand": "7-11"
@@ -6409,9 +6409,9 @@
           "vi": "Giải lao khoảng 15 phút nhé."
         },
         {
-          "target": "会話で「休憩」をよく使います。",
-          "reading": "かいわで「きゅうけい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"休憩\" (giờ giải lao)."
+          "target": "午後の休憩にコーヒーをのんで気分転換します。",
+          "reading": "ごごのきゅうけいにこーひーをのんできぶんてんかんします。",
+          "vi": "Giờ giải lao buổi chiều tôi uống cà phê để đổi gió."
         }
       ],
       "ageBand": "7-11"
@@ -6435,9 +6435,9 @@
           "vi": "Tôi thấy công việc giúp ích cho mọi người thật ý nghĩa."
         },
         {
-          "target": "会話で「やりがい」をよく使います。",
-          "reading": "かいわで「やりがい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"やりがい\" (ý nghĩa / động lực làm việc)."
+          "target": "お客様にありがとうと言われると大きなやりがいを感じます。",
+          "reading": "おきゃくさまにありがとうといわれるとおおきなやりがいをかんじます。",
+          "vi": "Được khách hàng nói lời cảm ơn giúp tôi thấy công việc thật ý nghĩa."
         }
       ],
       "ageBand": "7-11"
@@ -6461,9 +6461,9 @@
           "vi": "Sự tinh tế với người đối diện làm hội thoại thật êm."
         },
         {
-          "target": "会話で「配慮」をよく使います。",
-          "reading": "かいわで「はいりょ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"配慮\" (sự quan tâm chu đáo)."
+          "target": "相手の都合への細かい配慮が信頼につながります。",
+          "reading": "あいてのつごうへのこまかいはいりょがしんらいにつながります。",
+          "vi": "Sự quan tâm chu đáo tới hoàn cảnh đối phương sẽ xây dựng lòng tin."
         }
       ],
       "hanViet": "Phối Lự",
@@ -6489,9 +6489,9 @@
           "ageBand": "12+"
         },
         {
-          "target": "会話で「気配り」をよく使います。",
-          "reading": "かいわで「きくばり」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"気配り\" (sự để ý chăm chút)."
+          "target": "お客様が座るまえに温かいお茶を出す気配りが素敵です。",
+          "reading": "おきゃくさまがすわるまえにあたたかいおちゃをだすきくばりがすてきです。",
+          "vi": "Sự tinh tế chuẩn bị sẵn trà nóng trước khi khách ngồi xuống thật đáng mến."
         }
       ],
       "hanViet": "Khí Phối",
@@ -6516,9 +6516,9 @@
           "vi": "Giải thích cặn kẽ thế là hết hiểu lầm."
         },
         {
-          "target": "会話で「誤解」をよく使います。",
-          "reading": "かいわで「ごかい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"誤解\" (sự hiểu lầm)."
+          "target": "メールのことばは誤解を生まないように読み返します。",
+          "reading": "めーるのことばはごかいをうまないようによみかえします。",
+          "vi": "Tôi đọc kỹ lại nội dung email để tránh gây ra hiểu lầm."
         }
       ],
       "hanViet": "Ngộ Giải",
@@ -6543,9 +6543,9 @@
           "vi": "Nghe lý do xong tôi hoàn toàn hiểu rõ."
         },
         {
-          "target": "会話で「納得」をよく使います。",
-          "reading": "かいわで「なっとく」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"納得\" (tâm phục / hiểu thấu đáo)."
+          "target": "両方が納得できるまで丁寧に方針を話し合いました。",
+          "reading": "りょうほうがなっとくできるまでていねいにほうしんをはなしあいました。",
+          "vi": "Hai bên đã trao đổi kỹ các điều kiện cho đến khi cùng thấy thỏa đáng."
         }
       ],
       "hanViet": "Nạp Đắc",
@@ -6570,9 +6570,9 @@
           "vi": "Đừng ngại nhé, cứ mạnh dạn hỏi đi."
         },
         {
-          "target": "会話で「遠慮」をよく使います。",
-          "reading": "かいわで「えんりょ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"遠慮\" (ngại ngùng khách sáo)."
+          "target": "分からない点があれば遠慮せずすぐ聞いてくださいね。",
+          "reading": "わからないてんがあればえんりょせずすぐきいてくださいね。",
+          "vi": "Nếu có điểm nào chưa hiểu xin đừng ngại mà hãy hỏi ngay nhé."
         }
       ],
       "hanViet": "Viễn Lự",
@@ -6597,9 +6597,9 @@
           "vi": "Không cần cố chịu đựng một mình đâu."
         },
         {
-          "target": "会話で「我慢」をよく使います。",
-          "reading": "かいわで「がまん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"我慢\" (chịu đựng kiên nhẫn)."
+          "target": "体調がよくないときは我慢せず早めに病院へ行きましょう。",
+          "reading": "たいちょうがよくないときはがまんせずはやめにびょういんへいきましょう。",
+          "vi": "Khi sức khỏe không ổn đừng cố chịu đựng mà hãy đi khám sớm."
         }
       ],
       "hanViet": "Ngã Mạn",
@@ -6624,9 +6624,9 @@
           "vi": "Tôi đã nhường ghế cho người lớn tuổi trên tàu."
         },
         {
-          "target": "会話で「譲る」をよく使います。",
-          "reading": "かいわで「ゆずる」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"譲る\" (nhường (ghế / lối đi))."
+          "target": "狭い道ではおたがいに譲り合って安全に通ります。",
+          "reading": "せまいみちではおたがいにゆずりあってあんぜんにとおります。",
+          "vi": "Trên con đường hẹp mọi người nhường nhau để đi qua an toàn."
         }
       ],
       "hanViet": "Nhượng",
@@ -6651,9 +6651,9 @@
           "vi": "Vì trùng lịch nên tôi đã từ chối khéo."
         },
         {
-          "target": "会話で「断る」をよく使います。",
-          "reading": "かいわで「ことわる」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"断る\" (từ chối lịch sự)."
+          "target": "無理なたのみは理由をきちんと伝えて丁寧に断ります。",
+          "reading": "むりなたのみはりゆうをきちんとつたえてていねいにことわります。",
+          "vi": "Với yêu cầu quá sức tôi nói rõ lý do và từ chối lịch sự."
         }
       ],
       "hanViet": "Đoạn",
@@ -6678,9 +6678,9 @@
           "vi": "Tôi rất vui lòng nhận công việc đó."
         },
         {
-          "target": "会話で「引き受ける」をよく使います。",
-          "reading": "かいわで「ひきうける」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"引き受ける\" (nhận lời đảm nhận)."
+          "target": "急な担当の変更もよろこんで引き受けてくれて助かりました。",
+          "reading": "きゅうなたんとうのへんこうもよろこんでひきうけてくれてたすかりました。",
+          "vi": "Bạn vui vẻ nhận lời thay đổi phụ trách đột xuất làm tôi nhẹ nhõm hẳn."
         }
       ],
       "hanViet": "Dẫn Thụ",
@@ -6705,9 +6705,9 @@
           "vi": "Thử diễn đạt lại bằng cách nói khác xem sao."
         },
         {
-          "target": "会話で「言い換える」をよく使います。",
-          "reading": "かいわで「いいかえる」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"言い換える\" (diễn đạt theo cách khác)."
+          "target": "むずかしい言葉はやさしい表現に言い換えると伝わります。",
+          "reading": "むずかしいことばはやさしいひょうげんにいいかえるとつたわります。",
+          "vi": "Diễn đạt lại từ chuyên môn bằng cách nói đơn giản sẽ dễ truyền tải hơn."
         }
       ],
       "hanViet": "Ngôn Hoán",
@@ -6732,9 +6732,9 @@
           "vi": "Nghe không rõ thì cứ mạnh dạn hỏi lại."
         },
         {
-          "target": "会話で「聞き返す」をよく使います。",
-          "reading": "かいわで「ききかえす」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"聞き返す\" (hỏi lại cho rõ)."
+          "target": "電話のこえが聞き取りにくかったのでもう一度聞き返しました。",
+          "reading": "でんわのこえがききとりにくかったのでもういちどききかえしました。",
+          "vi": "Giọng qua điện thoại hơi khó nghe nên tôi đã hỏi lại lần nữa."
         }
       ],
       "hanViet": "Văn Phản",
@@ -6759,9 +6759,9 @@
           "vi": "Trong hội thoại Nhật, lời đáp hưởng ứng rất quan trọng."
         },
         {
-          "target": "会話で「相づち」をよく使います。",
-          "reading": "かいわで「あいづち」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"相づち\" (gật gù hưởng ứng khi nghe)."
+          "target": "うなずきながら相づちをうつと相手も話しやすくなります。",
+          "reading": "うなずきながらあいづちをうつとあいてもはなしやすくなります。",
+          "vi": "Vừa gật đầu vừa hưởng ứng giúp đối phương thấy dễ trò chuyện hơn."
         }
       ],
       "hanViet": "Tương",
@@ -6786,9 +6786,9 @@
           "vi": "Cô giáo rất cởi mở nên dễ trò chuyện."
         },
         {
-          "target": "会話で「気さく」をよく使います。",
-          "reading": "かいわで「きさく」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"気さく\" (cởi mở dễ gần (な))."
+          "target": "気さくな部長なので新人でも気軽に相談できます。",
+          "reading": "きさくなぶちょうなのでしんじんでもきがるにそうだんできます。",
+          "vi": "Trưởng phòng rất cởi mở nên ngay cả nhân viên mới cũng thoải mái hỏi ý kiến."
         }
       ],
       "hanViet": "Khí",
@@ -6813,9 +6813,9 @@
           "vi": "Phối hợp nhịp nhàng cả nhóm để đẩy tiến độ."
         },
         {
-          "target": "会話で「協調」をよく使います。",
-          "reading": "かいわで「きょうちょう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"協調\" (phối hợp nhịp nhàng)."
+          "target": "違う意見が出ても協調しながら一番いい案を探します。",
+          "reading": "ちがういけんがでてもきょうちょうしながらいちばんいいあんをさがします。",
+          "vi": "Dù có ý kiến khác biệt chúng tôi vẫn phối hợp tìm ra phương án tốt nhất."
         }
       ],
       "hanViet": "Hiệp Điều",
@@ -6840,9 +6840,9 @@
           "vi": "Môi trường thay đổi nhiều rất cần sự linh hoạt."
         },
         {
-          "target": "会話で「柔軟性」をよく使います。",
-          "reading": "かいわで「じゅうなんせい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"柔軟性\" (sự linh hoạt ứng biến)."
+          "target": "急なスケジュール変更にも柔軟性を持って対応します。",
+          "reading": "きゅうなすけじゅーるへんこうにもじゅうなんせいをもってたいおうします。",
+          "vi": "Tôi ứng biến linh hoạt trước những thay đổi lịch trình đột xuất."
         }
       ],
       "hanViet": "Nhu Nhuyễn Tính",
@@ -6867,9 +6867,9 @@
           "vi": "Lời nói giàu tình cảm tiếp sức cho người nghe."
         },
         {
-          "target": "会話で「思いやり」をよく使います。",
-          "reading": "かいわで「おもいやり」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"思いやり\" (lòng nhân ái quan tâm người khác)."
+          "target": "チームの中に思いやりがあると毎日楽しく業務ができます。",
+          "reading": "ちーむのなかにおもいやりがあるとまいにちたのしくぎょうむができます。",
+          "vi": "Khi trong nhóm có sự quan tâm lẫn nhau, mỗi ngày đi làm đều rất vui."
         }
       ],
       "hanViet": "Tư",
@@ -6894,9 +6894,9 @@
           "vi": "Trao đổi qua email rất suôn sẻ."
         },
         {
-          "target": "会話で「やり取り」をよく使います。",
-          "reading": "かいわで「やりとり」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"やり取り\" (sự trao đổi qua lại)."
+          "target": "顧客とのやり取りはすべて議事録にきちんと残します。",
+          "reading": "こきゃくとのやりとりはすべてぎじろくにきちんとのこします。",
+          "vi": "Mọi trao đổi với khách hàng đều được ghi chép đầy đủ vào biên bản."
         }
       ],
       "hanViet": "Thủ",
@@ -6921,9 +6921,9 @@
           "vi": "Phòng tránh lỗi do kiểm tra chưa kỹ."
         },
         {
-          "target": "会話で「確認不足」をよく使います。",
-          "reading": "かいわで「かくにんぶそく」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"確認不足\" (thiếu kiểm tra kỹ)."
+          "target": "確認不足をなくすためチェックリストを作りました。",
+          "reading": "かくにんぶそくをなくすためちぇっくりすとをつくりました。",
+          "vi": "Tôi đã lập danh sách kiểm tra để loại bỏ tình trạng thiếu rà soát."
         }
       ],
       "hanViet": "Xác Nhận Bất Túc",
@@ -6948,9 +6948,9 @@
           "vi": "Thực hiện theo đúng trình tự từng bước nhé."
         },
         {
-          "target": "会話で「手順」をよく使います。",
-          "reading": "かいわで「てじゅん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"手順\" (quy trình các bước)."
+          "target": "新しい家電を使うまえに説明書の手順をよく読みます。",
+          "reading": "あたらしいかでんをつかうまえにせつめいしょのてじゅんをよくよみます。",
+          "vi": "Trước khi dùng máy mới tôi đọc kỹ quy trình trong sách hướng dẫn."
         }
       ],
       "hanViet": "Thủ Thuận",
@@ -6975,9 +6975,9 @@
           "vi": "Cảm ơn vì đã xử lý vô cùng nhanh chóng."
         },
         {
-          "target": "会話で「対応」をよく使います。",
-          "reading": "かいわで「たいおう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"対応\" (xử lý ứng phó)."
+          "target": "トラブルが起きても落ち着いて丁寧に対応できました。",
+          "reading": "とらぶるがおきてもおちついてていねいにたいおうできました。",
+          "vi": "Dù xảy ra sự cố tôi vẫn bình tĩnh xử lý thật chu đáo."
         }
       ],
       "hanViet": "Đối Ứng",
@@ -7002,9 +7002,9 @@
           "vi": "Đã thu xếp xong vé máy bay và khách sạn."
         },
         {
-          "target": "会話で「手配」をよく使います。",
-          "reading": "かいわで「てはい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"手配\" (thu xếp đặt trước)."
+          "target": "来週の出張のために特急のチケットを手配しました。",
+          "reading": "らいしゅうのしゅっちょうのためにとっきゅうのちけっとをてはいしました。",
+          "vi": "Tôi đã đặt trước vé tàu Shinkansen cho chuyến công tác tuần sau."
         }
       ],
       "hanViet": "Thủ Phối",
@@ -7029,9 +7029,9 @@
           "vi": "Làm thủ tục trực tuyến rất đơn giản."
         },
         {
-          "target": "会話で「手続き」をよく使います。",
-          "reading": "かいわで「てつづき」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"手続き\" (thủ tục giấy tờ)."
+          "target": "引っ越しのあとで窓口で住所変更の手続きを終えました。",
+          "reading": "ひっこしのあとでまどぐちでじゅうしょへんこうのてつづきをおえました。",
+          "vi": "Chuyển nhà xong tôi đã hoàn tất thủ tục đổi địa chỉ ở ủy ban."
         }
       ],
       "hanViet": "Thủ Tục",
@@ -7056,9 +7056,9 @@
           "vi": "Vui lòng điền tên vào tờ đơn này ạ."
         },
         {
-          "target": "会話で「記入」をよく使います。",
-          "reading": "かいわで「きにゅう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"記入\" (điền thông tin vào đơn)."
+          "target": "書類に電話番号と住所をもれなく記入します。",
+          "reading": "しょるいにでんわばんごうとじゅうしょをもれなくきにゅうします。",
+          "vi": "Tôi điền đầy đủ số điện thoại và địa chỉ vào tờ đơn đăng ký."
         }
       ],
       "hanViet": "Ký Nhập",
@@ -7083,9 +7083,9 @@
           "vi": "Cuối cùng vui lòng ghi ngày và ký tên ạ."
         },
         {
-          "target": "会話で「署名」をよく使います。",
-          "reading": "かいわで「しょめい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"署名\" (chữ ký / ký tên)."
+          "target": "中身を確認したうえで書類に署名しました。",
+          "reading": "なかみをかくにんしたうえでしょるいにしょめいしました。",
+          "vi": "Sau khi kiểm tra kỹ nội dung tôi đã ký tên vào hồ sơ."
         }
       ],
       "hanViet": "Thự Danh",
@@ -7110,9 +7110,9 @@
           "vi": "Tôi đã gửi kèm thư mời bên trong."
         },
         {
-          "target": "会話で「同封」をよく使います。",
-          "reading": "かいわで「どうふう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"同封\" (gửi kèm trong phong bì)."
+          "target": "請求書と一緒に領収書も手紙へ同封しました。",
+          "reading": "せいきゅうしょといっしょにりょうしゅうしょもてがみへどうふうしました。",
+          "vi": "Tôi đã gửi kèm cả hóa đơn đỏ chung phong bì với phiếu thanh toán."
         }
       ],
       "hanViet": "Đồng Phong",
@@ -7137,9 +7137,9 @@
           "vi": "Học ngôn ngữ mới là chuyến phiêu lưu tuyệt vời nhất."
         },
         {
-          "target": "会話で「冒険」をよく使います。",
-          "reading": "かいわで「ぼうけん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"冒険\" (chuyến phiêu lưu khám phá)."
+          "target": "知らない町を地図なしで歩くのは小さな冒険です。",
+          "reading": "しらないまちをちずなしであるくのはちいさなぼうけんです。",
+          "vi": "Đi dạo không bản đồ ở một thị trấn lạ giống như một chuyến phiêu lưu nhỏ."
         }
       ],
       "hanViet": "Mạo Hiểm",
@@ -7164,9 +7164,9 @@
           "vi": "Tôi đã đặt chân tới Kyoto hằng ao ước."
         },
         {
-          "target": "会話で「憧れ」をよく使います。",
-          "reading": "かいわで「あこがれ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"憧れ\" (niềm ngưỡng mộ ao ước)."
+          "target": "先輩のような通訳者になるのがわたしの憧れです。",
+          "reading": "せんぱいのようなつうやくしゃになるのがわたしのあこがれです。",
+          "vi": "Trở thành thông dịch viên giỏi như anh khóa trên là niềm ao ước của tôi."
         }
       ],
       "hanViet": "Sung",
@@ -7191,9 +7191,9 @@
           "vi": "Anime là cơ duyên đưa mình đến với tiếng Nhật."
         },
         {
-          "target": "会話で「きっかけ」をよく使います。",
-          "reading": "かいわで「きっかけ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"きっかけ\" (cơ duyên / lý do khởi đầu)."
+          "target": "日本旅行をきっかけに和食の料理を習い始めました。",
+          "reading": "にほんりょこうをきっかけにわしょくのりょうりをならいはじめました。",
+          "vi": "Nhờ chuyến du lịch Nhật làm cơ duyên tôi bắt đầu học nấu món Nhật."
         }
       ],
       "ageBand": "7-11"
@@ -7217,9 +7217,9 @@
           "vi": "Chuyến du học là bước ngoặt lớn của đời tôi."
         },
         {
-          "target": "会話で「転機」をよく使います。",
-          "reading": "かいわで「てんき」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"転機\" (bước ngoặt cuộc sống)."
+          "target": "あの先生との出会いがわたしの学習の転機でした。",
+          "reading": "あのせんせいとのであいがわたしのがくしゅうのてんきでした。",
+          "vi": "Cuộc gặp gỡ với thầy giáo ấy là bước ngoặt trong việc học của tôi."
         }
       ],
       "hanViet": "Chuyển Cơ",
@@ -7244,9 +7244,9 @@
           "vi": "Tỷ lệ hoàn thành mục tiêu tháng này là 100%!"
         },
         {
-          "target": "会話で「達成率」をよく使います。",
-          "reading": "かいわで「たっせいりつ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"達成率\" (tỷ lệ hoàn thành mục tiêu)."
+          "target": "週末に今週の計画の達成率をノートで確認します。",
+          "reading": "しゅうまつにこんしゅうのけいかくのたっせいりつをのーとでかくにんします。",
+          "vi": "Cuối tuần tôi kiểm tra tỷ lệ hoàn thành kế hoạch tuần trong sổ."
         }
       ],
       "hanViet": "Đạt Thành Suất",
@@ -7271,9 +7271,9 @@
           "vi": "Tôi muốn đi du lịch để mở rộng hiểu biết."
         },
         {
-          "target": "会話で「見聞」をよく使います。",
-          "reading": "かいわで「けんぶん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"見聞\" (kiến thức trải nghiệm rộng)."
+          "target": "いろいろな本を読み旅をして見聞を深めたいです。",
+          "reading": "いろいろなほんをよみたびをしてけんぶんをふかめたいです。",
+          "vi": "Tôi muốn đọc nhiều sách và đi đây đó để mở mang kiến thức."
         }
       ],
       "hanViet": "Kiến Văn",
@@ -7298,9 +7298,9 @@
           "vi": "Thấu hiểu đa văn hóa làm sâu sắc giao lưu quốc tế."
         },
         {
-          "target": "会話で「異文化」をよく使います。",
-          "reading": "かいわで「いぶんか」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"異文化\" (nền văn hóa khác biệt)."
+          "target": "異文化の違いを知るほど相手への理解が広がります。",
+          "reading": "いぶんかのちがいをしるほどあいてへのりかいがひろがります。",
+          "vi": "Càng hiểu sự khác biệt văn hóa, sự thấu hiểu đối phương càng sâu rộng."
         }
       ],
       "hanViet": "Dị Văn Hóa",
@@ -7325,9 +7325,9 @@
           "vi": "Tôi sẽ lưu trú ở Tokyo khoảng một tuần."
         },
         {
-          "target": "会話で「滞在」をよく使います。",
-          "reading": "かいわで「たいざい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"滞在\" (lưu trú ở lại)."
+          "target": "出張で三日間ホテルに滞在して顧客と相談します。",
+          "reading": "しゅっちょうでみっかかんほてるにたいざいしてこきゃくとそうだんします。",
+          "vi": "Tôi lưu trú ở khách sạn ba ngày trong chuyến công tác để làm việc với khách."
         }
       ],
       "hanViet": "Trệ Tại",
@@ -7352,9 +7352,9 @@
           "vi": "Tôi đã thưởng thức trọn vẹn ẩm thực Hokkaido!"
         },
         {
-          "target": "会話で「満喫」をよく使います。",
-          "reading": "かいわで「まんきつ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"満喫\" (tận hưởng trọn vẹn)."
+          "target": "温泉地のホテルで露天風呂と旬の料理を満喫しました。",
+          "reading": "おんせんちのほてるでろてんぶろとしゅんのりょうりをまんきつしました。",
+          "vi": "Tại nhà trọ suối nước nóng tôi đã tận hưởng trọn vẹn bồn tắm ngoài trời và món đúng mùa."
         }
       ],
       "hanViet": "Mãn Khiết",
@@ -7379,9 +7379,9 @@
           "vi": "Đạp xe đi thăm thú các ngôi chùa cổ."
         },
         {
-          "target": "会話で「巡る」をよく使います。",
-          "reading": "かいわで「めぐる」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"巡る\" (đi vòng quanh tham quan)."
+          "target": "一日かけて町の名所や美術館をゆっくり巡ります。",
+          "reading": "いちにちかけてまちのめいしょやびじゅつかんをゆっくりめぐります。",
+          "vi": "Tôi dành trọn một ngày thong thả đi tham quan danh thắng và bảo tàng."
         }
       ],
       "hanViet": "Tuần",
@@ -7406,9 +7406,9 @@
           "vi": "Tôi nhận được món quà kỷ niệm xinh ở sự kiện."
         },
         {
-          "target": "会話で「記念品」をよく使います。",
-          "reading": "かいわで「きねんひん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"記念品\" (đồ kỷ niệm)."
+          "target": "交流会に参加した全員へ手作りの記念品が渡されました。",
+          "reading": "こうりゅうかいにさんかしたぜんいんへてづくりのきねんひんがわたされました。",
+          "vi": "Tất cả người tham gia buổi giao lưu đều được tặng món đồ lưu niệm thủ công."
         }
       ],
       "hanViet": "Kỷ Niệm Phẩm",
@@ -7433,9 +7433,9 @@
           "vi": "Đặt vé sớm giúp tiết kiệm chi phí du lịch."
         },
         {
-          "target": "会話で「旅費」をよく使います。",
-          "reading": "かいわで「りょひ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"旅費\" (chi phí chuyến đi)."
+          "target": "毎月の貯金で来年の留学の旅費を少しずつ準備します。",
+          "reading": "まいつきのちょきんでらいねんのりゅうがくのりょひをすこしずつじゅんびします。",
+          "vi": "Tôi tích góp dần từng tháng để chuẩn bị chi phí đi du học năm sau."
         }
       ],
       "hanViet": "Lữ Phí",
@@ -7460,9 +7460,9 @@
           "vi": "Bí quyết là xếp lịch trình thong thả thoải mái."
         },
         {
-          "target": "会話で「日程」をよく使います。",
-          "reading": "かいわで「にってい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"日程\" (lịch trình ngày giờ)."
+          "target": "無理のない日程にすると旅がいっそう楽しくなります。",
+          "reading": "むりのないにっていにするとたびがいっそうたのしくなります。",
+          "vi": "Sắp xếp lịch trình vừa sức sẽ khiến chuyến đi thú vị hơn nhiều."
         }
       ],
       "hanViet": "Nhật Trình",
@@ -7487,9 +7487,9 @@
           "vi": "Đến quán ăn được người bản địa yêu thích."
         },
         {
-          "target": "会話で「現地」をよく使います。",
-          "reading": "かいわで「げんち」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"現地\" (ngay tại địa phương đó)."
+          "target": "現地で食べたできたてのたこ焼きは格別でした。",
+          "reading": "げんちでたべたできたてのたこやきはかくべつでした。",
+          "vi": "Bánh bạch tuộc mới làm ăn ngay tại địa phương ngon đặc biệt."
         }
       ],
       "hanViet": "Hiện Địa",
@@ -7514,9 +7514,9 @@
           "vi": "Tìm thấy quán cà phê view đẹp vắng khách ít người biết."
         },
         {
-          "target": "会話で「穴場」をよく使います。",
-          "reading": "かいわで「あなば」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"穴場\" (điểm đẹp ít người biết)."
+          "target": "ガイドに教えてもらった穴場で美しい夕焼けを見ました。",
+          "reading": "がいどにおしえてもらったあなばでうつくしいゆうやけをみました。",
+          "vi": "Tôi đã ngắm hoàng hôn tuyệt đẹp tại điểm ít người biết do hướng dẫn viên chỉ."
         }
       ],
       "hanViet": "Huyệt Trường",
@@ -7541,9 +7541,9 @@
           "vi": "Quà Kyoto kinh điển nhất là đồ ngọt vị Matcha."
         },
         {
-          "target": "会話で「定番」をよく使います。",
-          "reading": "かいわで「ていばん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"定番\" (kinh điển quen thuộc)."
+          "target": "この食堂では焼き魚定食が一番の定番メニューです。",
+          "reading": "このしょくどうではやきざかなていしょくがいちばんのていばんめにゅーです。",
+          "vi": "Ở quán ăn này suất cá nướng là món kinh điển bán chạy nhất."
         }
       ],
       "hanViet": "Định Phiên",
@@ -7568,9 +7568,9 @@
           "vi": "Tận hưởng trọn vẹn Onsen và ẩm thực Nhật."
         },
         {
-          "target": "会話で「堪能する」をよく使います。",
-          "reading": "かいわで「たんのうする」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"堪能する\" (tận hưởng thỏa thích)."
+          "target": "あきの渓谷で紅葉の絶景をゆっくり堪能する予定です。",
+          "reading": "あきのけいこくでこうようのぜっけいをゆっくりたんのうするよていです。",
+          "vi": "Tôi dự định thong thả tận hưởng tuyệt cảnh lá đỏ ở hẻm núi mùa thu."
         }
       ],
       "hanViet": "Kham Năng",
@@ -7595,9 +7595,9 @@
           "vi": "Học có kế hoạch giúp không bao giờ bị cuống."
         },
         {
-          "target": "会話で「計画的」をよく使います。",
-          "reading": "かいわで「けいかくてき」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"計画的\" (có kế hoạch bài bản (な))."
+          "target": "試験の三か月前から計画的に復習を進めています。",
+          "reading": "しけんのさんかげつまえからけいかくてきにふくしゅうをすすめています。",
+          "vi": "Tôi lên kế hoạch ôn tập bài bản từ trước kỳ thi ba tháng."
         }
       ],
       "hanViet": "Kế Hoạch Đích",
@@ -7622,9 +7622,9 @@
           "vi": "Những bước nhỏ thì ai cũng thực hiện được."
         },
         {
-          "target": "会話で「実現可能」をよく使います。",
-          "reading": "かいわで「じつげんかのう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"実現可能\" (khả thi làm được)."
+          "target": "予算と日程を見直して実現可能な企画にまとめました。",
+          "reading": "よさんとにっていをみなおしてじつげんかのうなきかくにまとめました。",
+          "vi": "Sau khi rà soát ngân sách và lịch trình chúng tôi chốt bản kế hoạch khả thi."
         }
       ],
       "hanViet": "Thực Hiện Khả Năng",
@@ -7649,9 +7649,9 @@
           "vi": "Tôi mạnh dạn đăng ký thi hùng biện."
         },
         {
-          "target": "会話で「思い切る」をよく使います。",
-          "reading": "かいわで「おもいきる」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"思い切る\" (mạnh dạn quyết tâm thử)."
+          "target": "長い休みを使って思い切って一人旅に出かけました。",
+          "reading": "ながいやすみをつかっておもいきってひとりたびにでかけました。",
+          "vi": "Tận dụng kỳ nghỉ dài tôi đã mạnh dạn lên đường du lịch một mình."
         }
       ],
       "hanViet": "Tư Thiết",
@@ -7676,9 +7676,9 @@
           "vi": "Tối Chủ Nhật tôi tổng kết lại cả tuần."
         },
         {
-          "target": "会話で「振り返り」をよく使います。",
-          "reading": "かいわで「ふりかえり」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"振り返り\" (tổng kết rút kinh nghiệm)."
+          "target": "プロジェクトの最後にチームで振り返りの会議を開きます。",
+          "reading": "ぷろじぇくとのさいごにちーむでふりかえりのかいぎをひらきます。",
+          "vi": "Cuối dự án cả nhóm mở cuộc họp tổng kết rút kinh nghiệm."
         }
       ],
       "hanViet": "Chấn Phản",
@@ -7703,9 +7703,9 @@
           "vi": "Tiến lên phía trước chắc chắn từng bước một."
         },
         {
-          "target": "会話で「一歩一歩」をよく使います。",
-          "reading": "かいわで「いっぽいっぽ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"一歩一歩\" (từng bước vững chắc)."
+          "target": "あせらず一歩一歩練習すれば必ず上手になります。",
+          "reading": "あせらずいっぽいっぽれんしゅうすればかならずじょうずになります。",
+          "vi": "Không vội vàng mà luyện tập từng bước một thì chắc chắn sẽ giỏi lên."
         }
       ],
       "hanViet": "Nhất Bộ",
@@ -7730,9 +7730,9 @@
           "vi": "Ước nguyện du lịch Nhật bấy lâu nay đã thành hiện thực!"
         },
         {
-          "target": "会話で「念願」をよく使います。",
-          "reading": "かいわで「ねんがん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"念願\" (ước nguyện ấp ủ bấy lâu)."
+          "target": "念願だった書道の展覧会に自分の作品を出しました。",
+          "reading": "ねんがんだったしょどうのてんらんかいにじぶんのさくひんをだしました。",
+          "vi": "Tôi đã gửi tác phẩm của mình tới triển lãm thư pháp hằng mơ ước."
         }
       ],
       "hanViet": "Niệm Nguyện",
@@ -7757,9 +7757,9 @@
           "vi": "Cuộc gặp gỡ tuyệt vời suốt đời không quên."
         },
         {
-          "target": "会話で「一生涯」をよく使います。",
-          "reading": "かいわで「いっしょうがい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"一生涯\" (suốt cả cuộc đời)."
+          "target": "留学中にできた親しい同級生は一生涯のたからものです。",
+          "reading": "りゅうがくちゅうにできたしたしいどうきゅうせいはいっしょうがいのたからものです。",
+          "vi": "Những người bạn thân có được thời du học là báu vật suốt đời."
         }
       ],
       "hanViet": "Nhất Sinh Nhai",
@@ -7784,9 +7784,9 @@
           "vi": "Hãy chinh phục chặng đường mới nào!"
         },
         {
-          "target": "会話で「新たな」をよく使います。",
-          "reading": "かいわで「あらたな」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"新たな\" (mới mẻ (bắt đầu mới))."
+          "target": "引っ越しをきっかけに新たな趣味を始めてみたいです。",
+          "reading": "ひっこしをきっかけにあらたなしゅみをはじめてみたいです。",
+          "vi": "Nhân dịp chuyển nhà tôi muốn thử bắt đầu một sở thích mới."
         }
       ],
       "hanViet": "Tân",
@@ -7811,9 +7811,9 @@
           "vi": "Rửa tay súc miệng là nền tảng phòng cảm."
         },
         {
-          "target": "会話で「予防」をよく使います。",
-          "reading": "かいわで「よぼう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"予防\" (phòng ngừa (bệnh))."
+          "target": "十分な睡眠と栄養が病気の予防につながります。",
+          "reading": "じゅうぶんなすいみんとえいようがびょうきのよぼうにつながります。",
+          "vi": "Ngủ đủ giấc và ăn đủ chất giúp phòng ngừa bệnh tật."
         }
       ],
       "hanViet": "Dự Phòng",
@@ -7838,9 +7838,9 @@
           "vi": "Cười nhiều và ngủ đủ giúp tăng sức đề kháng."
         },
         {
-          "target": "会話で「免疫力」をよく使います。",
-          "reading": "かいわで「めんえきりょく」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"免疫力\" (sức đề kháng miễn dịch)."
+          "target": "体を温める食事をとってふゆの免疫力を高めます。",
+          "reading": "からだをあたためるしょくじをとってふゆのめんえきりょくをたかめます。",
+          "vi": "Tôi ăn các món làm ấm cơ thể để tăng sức đề kháng mùa đông."
         }
       ],
       "hanViet": "Miễn Dịch Lực",
@@ -7865,9 +7865,9 @@
           "vi": "Nghỉ thong thả một ngày thể lực hồi phục hẳn."
         },
         {
-          "target": "会話で「回復」をよく使います。",
-          "reading": "かいわで「かいふく」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"回復\" (hồi phục bình phục)."
+          "target": "よく眠って水分をとったら今朝はすっかり回復しました。",
+          "reading": "よくねむってすいぶんをとったらけさはすっかりかいふくしました。",
+          "vi": "Ngủ ngon và uống đủ nước nên sáng nay tôi đã bình phục hoàn toàn."
         }
       ],
       "hanViet": "Hồi Phục",
@@ -7892,9 +7892,9 @@
           "vi": "Mang đơn thuốc ra hiệu thuốc mua."
         },
         {
-          "target": "会話で「処方箋」をよく使います。",
-          "reading": "かいわで「しょほうせん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"処方箋\" (đơn thuốc kê toa)."
+          "target": "診察が終わると受付で薬局用の処方箋を受け取ります。",
+          "reading": "しんさつがおわるとうけつけでやっきょくようのしょほうせんをうけとります。",
+          "vi": "Khám xong tôi nhận đơn thuốc kê toa tại quầy lễ tân để ra hiệu thuốc."
         }
       ],
       "hanViet": "Xử Phương Tiên",
@@ -7919,9 +7919,9 @@
           "vi": "Thuốc này có tác dụng phụ gây buồn ngủ không ạ?"
         },
         {
-          "target": "会話で「副作用」をよく使います。",
-          "reading": "かいわで「ふくさよう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"副作用\" (tác dụng phụ (thuốc))."
+          "target": "薬局で新しい薬ののみ方と副作用を丁寧に聞きました。",
+          "reading": "やっきょくであたらしいくすりののみかたとふくさようをていねいにききました。",
+          "vi": "Tại hiệu thuốc tôi hỏi kỹ cách uống và tác dụng phụ của loại thuốc mới."
         }
       ],
       "hanViet": "Phó Tác Dụng",
@@ -7946,9 +7946,9 @@
           "vi": "Mỗi mùa xuân tôi đi khám sức khỏe định kỳ."
         },
         {
-          "target": "会話で「健康診断」をよく使います。",
-          "reading": "かいわで「けんこうしんだん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"健康診断\" (khám sức khỏe tổng quát)."
+          "target": "健康診断のまえの日は夜九時までに晩ごはんを終えます。",
+          "reading": "けんこうしんだんのまえのひはよるくじまでにばんごはんをおえます。",
+          "vi": "Hôm trước ngày khám tổng quát tôi ăn tối xong trước chín giờ."
         }
       ],
       "hanViet": "Kiện Khang Chẩn Đoán",
@@ -7973,9 +7973,9 @@
           "vi": "Huyết áp hoàn toàn bình thường."
         },
         {
-          "target": "会話で「血圧」をよく使います。",
-          "reading": "かいわで「けつあつ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"血圧\" (huyết áp)."
+          "target": "塩を少しひかえて毎朝自宅で血圧をはかっています。",
+          "reading": "しおをすこしひかえてまいあさじたくでけつあつをはかっています。",
+          "vi": "Tôi giảm bớt muối và sáng nào cũng đo huyết áp tại nhà."
         }
       ],
       "hanViet": "Huyết Áp",
@@ -8000,9 +8000,9 @@
           "vi": "Nhìn cây xanh đằng xa để bảo vệ mắt."
         },
         {
-          "target": "会話で「視力」をよく使います。",
-          "reading": "かいわで「しりょく」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"視力\" (thị lực)."
+          "target": "明るい部屋で正しい姿勢を保つことが視力にいいです。",
+          "reading": "あかるいへやでただしいしせいをたもつことがしりょくにいいです。",
+          "vi": "Ngồi đúng tư thế trong phòng đủ sáng rất tốt cho thị lực."
         }
       ],
       "hanViet": "Thị Lực",
@@ -8027,9 +8027,9 @@
           "vi": "Ngồi đúng tư thế làm việc đỡ mỏi hẳn."
         },
         {
-          "target": "会話で「姿勢」をよく使います。",
-          "reading": "かいわで「しせい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"姿勢\" (tư thế ngồi/đứng)."
+          "target": "いすの高さを調整して背中の姿勢をまっすぐにします。",
+          "reading": "いすのたかさをちょうせいしてせなかのしせいをまっすぐにします。",
+          "vi": "Tôi chỉnh độ cao ghế để giữ tư thế lưng thẳng."
         }
       ],
       "hanViet": "Tư Thế",
@@ -8054,9 +8054,9 @@
           "vi": "Lúc tập thể thao uống nước từng ngụm đều đặn."
         },
         {
-          "target": "会話で「水分補給」をよく使います。",
-          "reading": "かいわで「すいぶんほきゅう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"水分補給\" (bù nước uống đủ nước)."
+          "target": "猛暑の日は室内でもこまめな水分補給が必要です。",
+          "reading": "もうしょのひはしつないでもこまめなすいぶんほきゅうがひつようです。",
+          "vi": "Ngày nắng nóng gay gắt kể cả ở trong nhà vẫn cần bù nước thường xuyên."
         }
       ],
       "hanViet": "Thủy Phân Bổ Cấp",
@@ -8081,9 +8081,9 @@
           "vi": "Nhai kỹ rất tốt cho hệ tiêu hóa."
         },
         {
-          "target": "会話で「消化」をよく使います。",
-          "reading": "かいわで「しょうか」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"消化\" (tiêu hóa)."
+          "target": "体調がよくないときは消化のいいうどんや豆腐を食べます。",
+          "reading": "たいちょうがよくないときはしょうかのいいうどんやとうふをたべます。",
+          "vi": "Lúc người mệt tôi ăn mì udon và đậu phụ cho dễ tiêu hóa."
         }
       ],
       "hanViet": "Tiêu Hóa",
@@ -8108,9 +8108,9 @@
           "vi": "Bổ sung dưỡng chất từ rau củ đủ màu."
         },
         {
-          "target": "会話で「栄養素」をよく使います。",
-          "reading": "かいわで「えいようそ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"栄養素\" (chất dinh dưỡng)."
+          "target": "旬の食材には体に必要な栄養素がたっぷり入っています。",
+          "reading": "しゅんのしょくざいにはからだにひつようなえいようそがたっぷりはいっています。",
+          "vi": "Nguyên liệu đúng mùa chứa dồi dào các chất dinh dưỡng cơ thể cần."
         }
       ],
       "hanViet": "Dinh Dưỡng Tố",
@@ -8135,9 +8135,9 @@
           "vi": "Ngâm bồn ấm giúp xua tan mệt mỏi."
         },
         {
-          "target": "会話で「疲労」をよく使います。",
-          "reading": "かいわで「ひろう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"疲労\" (sự mệt mỏi tích tụ)."
+          "target": "週末は温泉でゆっくり休んで一週間の疲労をとります。",
+          "reading": "しゅうまつはおんせんでゆっくりやすんでいっしゅうかんのひろうをとります。",
+          "vi": "Cuối tuần tôi nghỉ thư thả ở suối nước nóng để xua mệt mỏi cả tuần."
         }
       ],
       "hanViet": "Bì Lao",
@@ -8162,9 +8162,9 @@
           "vi": "Cất điện thoại trước khi ngủ 1 tiếng để ngủ thật sâu."
         },
         {
-          "target": "会話で「快眠」をよく使います。",
-          "reading": "かいわで「かいみん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"快眠\" (giấc ngủ ngon sâu)."
+          "target": "寝室の気温を整えると朝まで快眠しやすくなります。",
+          "reading": "しんしつのきおんをととのえるとあさまでかいみんしやすくなります。",
+          "vi": "Giữ nhiệt độ phòng ngủ dễ chịu giúp ngủ sâu ngon giấc tới sáng."
         }
       ],
       "hanViet": "Khoái Miên",
@@ -8189,9 +8189,9 @@
           "vi": "Giãn cơ nhẹ giúp máu lưu thông tốt hơn."
         },
         {
-          "target": "会話で「血行」をよく使います。",
-          "reading": "かいわで「けっこう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"血行\" (tuần hoàn máu)."
+          "target": "温かいお風呂にゆっくり入ると体全体の血行がよくなります。",
+          "reading": "あたたかいおふろにゆっくりはいるとからだぜんたいのけっこうがよくなります。",
+          "vi": "Ngâm bồn nước ấm thong thả giúp tuần hoàn máu toàn thân tốt hơn."
         }
       ],
       "hanViet": "Huyết Hành",
@@ -8216,9 +8216,9 @@
           "vi": "Tập vừa sức để duy trì cơ bắp săn chắc."
         },
         {
-          "target": "会話で「筋肉」をよく使います。",
-          "reading": "かいわで「きんにく」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"筋肉\" (cơ bắp)."
+          "target": "毎日歩くだけでも足の筋肉が少しずつ強くなります。",
+          "reading": "まいにちあるくだけでもあしのきんにくがすこしずつつよくなります。",
+          "vi": "Chỉ cần đi bộ mỗi ngày cơ bắp chân cũng khỏe dần lên."
         }
       ],
       "hanViet": "Cân Nhục",
@@ -8243,9 +8243,9 @@
           "vi": "Khởi động kỹ làm mềm các khớp."
         },
         {
-          "target": "会話で「関節」をよく使います。",
-          "reading": "かいわで「かんせつ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"関節\" (khớp xương)."
+          "target": "ジョギングのまえに足首やひざの関節をほぐします。",
+          "reading": "じょぎんぐのまえにあしくびやひざのかんせつをほぐします。",
+          "vi": "Trước khi chạy bộ tôi khởi động làm mềm khớp cổ chân và đầu gối."
         }
       ],
       "hanViet": "Quan Tiết",
@@ -8270,9 +8270,9 @@
           "vi": "Nếu thấy chóng mặt hãy ngồi xuống ngay nhé."
         },
         {
-          "target": "会話で「めまい」をよく使います。",
-          "reading": "かいわで「めまい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"めまい\" (chóng mặt)."
+          "target": "朝急に立ち上がったら少しめまいがして座りました。",
+          "reading": "あさきゅうにたちあがったらすこしめまいがしてすわりました。",
+          "vi": "Sáng đứng bật dậy hơi chóng mặt nên tôi ngồi xuống nghỉ."
         }
       ],
       "ageBand": "7-11"
@@ -8296,9 +8296,9 @@
           "vi": "Bạn có bị sốt hay buồn nôn không?"
         },
         {
-          "target": "会話で「吐き気」をよく使います。",
-          "reading": "かいわで「はきけ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"吐き気\" (buồn nôn)."
+          "target": "船の波が強くて少し吐き気を感じてしまいました。",
+          "reading": "ふねのなみがつよくてすこしはきけをかんじてしまいました。",
+          "vi": "Sóng tàu lắc mạnh làm tôi thấy hơi buồn nôn."
         }
       ],
       "hanViet": "Thổ Khí",
@@ -8323,9 +8323,9 @@
           "vi": "Dán miếng giảm đau lên vai thấy đỡ hẳn."
         },
         {
-          "target": "会話で「湿布」をよく使います。",
-          "reading": "かいわで「しっぷ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"湿布\" (miếng dán giảm đau)."
+          "target": "重い荷物を運んで背中が痛いので湿布を使います。",
+          "reading": "おもいにもつをはこんでせなかがいたいのでしっぷをつかいます。",
+          "vi": "Khiêng đồ nặng bị đau lưng nên tôi dùng miếng dán giảm đau."
         }
       ],
       "hanViet": "Thấp Bố",
@@ -8350,9 +8350,9 @@
           "vi": "Dán băng cá nhân lên vết xước nhỏ."
         },
         {
-          "target": "会話で「絆創膏」をよく使います。",
-          "reading": "かいわで「ばんそうこう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"絆創膏\" (băng cá nhân (urgo))."
+          "target": "ハイキングには万一のため絆創膏をかばんに入れます。",
+          "reading": "はいきんぐにはまんいちのためばんそうこうをかばんにいれます。",
+          "vi": "Đi leo núi dã ngoại tôi luôn bỏ sẵn băng cá nhân vào cặp cho chắc."
         }
       ],
       "hanViet": "Bán Sáng Cao",
@@ -8377,9 +8377,9 @@
           "vi": "Trong nhà luôn có sẵn hộp sơ cứu."
         },
         {
-          "target": "会話で「救急箱」をよく使います。",
-          "reading": "かいわで「きゅうきゅうばこ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"救急箱\" (hộp thuốc sơ cứu)."
+          "target": "家族みんなが分かるたなに救急箱と体温計を置きます。",
+          "reading": "かぞくみんながわかるたなにきゅうきゅうばことたいおんけいをおきます。",
+          "vi": "Tôi đặt hộp thuốc sơ cứu và nhiệt kế ở ngăn kệ ai trong nhà cũng biết."
         }
       ],
       "hanViet": "Cấp Cứu Tương",
@@ -8404,9 +8404,9 @@
           "vi": "Tôi đã nghỉ dưỡng bệnh tại nhà 3 ngày."
         },
         {
-          "target": "会話で「療養」をよく使います。",
-          "reading": "かいわで「りょうよう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"療養\" (dưỡng bệnh nghỉ ngơi)."
+          "target": "無理せず一週間しっかり療養して元気にもどりました。",
+          "reading": "むりせずいっしゅうかんしっかりりょうようしてげんきにもどりました。",
+          "vi": "Không cố quá sức mà dưỡng bệnh đủ một tuần nên tôi đã khỏe lại."
         }
       ],
       "hanViet": "Liệu Dưỡng",
@@ -8431,9 +8431,9 @@
           "vi": "Đi bộ mỗi ngày là bí quyết giữ gìn sức khỏe."
         },
         {
-          "target": "会話で「健康維持」をよく使います。",
-          "reading": "かいわで「けんこういじ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"健康維持\" (duy trì sức khỏe)."
+          "target": "規則正しい睡眠と軽い運動が健康維持の鍵になります。",
+          "reading": "きそくただしいすいみんとかるいうんどうがけんこういじのかぎになります。",
+          "vi": "Ngủ điều độ và vận động nhẹ giúp duy trì sức khỏe rất tốt."
         }
       ],
       "hanViet": "Kiện Khang Duy Trì",
@@ -8458,9 +8458,9 @@
           "vi": "Hôm nay tràn đầy năng lượng cố lên nhé!"
         },
         {
-          "target": "会話で「元気いっぱい」をよく使います。",
-          "reading": "かいわで「げんきいっぱい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"元気いっぱい\" (tràn đầy sức sống)."
+          "target": "朝ごはんをしっかり食べると午前中から元気いっぱいです。",
+          "reading": "あさごはんをしっかりたべるとごぜんちゅうからげんきいっぱいです。",
+          "vi": "Ăn sáng đầy đủ giúp cả buổi sáng tràn đầy năng lượng."
         }
       ],
       "hanViet": "Nguyên Khí",
@@ -8485,9 +8485,9 @@
           "vi": "Tôi nhanh chóng làm quen với nghiệp vụ mới."
         },
         {
-          "target": "会話で「業務」をよく使います。",
-          "reading": "かいわで「ぎょうむ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"業務\" (nghiệp vụ / công tác chuyên môn)."
+          "target": "朝の定例会議でその日の業務と優先順位を確認します。",
+          "reading": "あさのていれいかいぎでそのひのぎょうむとゆうせんじゅんいをかくにんします。",
+          "vi": "Trong cuộc họp sáng hằng ngày chúng tôi rà soát công việc và thứ tự ưu tiên."
         }
       ],
       "hanViet": "Nghiệp Vụ",
@@ -8512,9 +8512,9 @@
           "vi": "Chia sẻ tiến độ thực hiện dự án."
         },
         {
-          "target": "会話で「進捗」をよく使います。",
-          "reading": "かいわで「しんちょく」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"進捗\" (tiến độ dự án)."
+          "target": "毎週金曜日に部長へ開発の進捗を報告しています。",
+          "reading": "まいしゅうきんようびにぶちょうへかいはつのしんちょくをほうこくしています。",
+          "vi": "Thứ Sáu hằng tuần tôi báo cáo tiến độ phát triển cho trưởng phòng."
         }
       ],
       "hanViet": "Tiến Trắc",
@@ -8539,9 +8539,9 @@
           "vi": "Sau cuộc họp tôi tổng hợp và gửi biên bản."
         },
         {
-          "target": "会話で「議事録」をよく使います。",
-          "reading": "かいわで「ぎじろく」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"議事録\" (biên bản cuộc họp)."
+          "target": "大切な決まりをすべて正確に議事録にまとめました。",
+          "reading": "たいせつなきまりをすべてせいかくにぎじろくにまとめました。",
+          "vi": "Tôi tổng hợp đầy đủ các quyết định quan trọng vào biên bản họp."
         }
       ],
       "hanViet": "Nghị Sự Lục",
@@ -8566,9 +8566,9 @@
           "vi": "Tôi lập kế hoạch cho ứng dụng học tập mới."
         },
         {
-          "target": "会話で「企画」をよく使います。",
-          "reading": "かいわで「きかく」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"企画\" (lập kế hoạch / ý tưởng dự án)."
+          "target": "同僚とアイデアを出し合って魅力的な企画を作りました。",
+          "reading": "どうりょうとあいであをだしあってみりょくてきなきかくをつくりました。",
+          "vi": "Tôi cùng đồng nghiệp góp ý tưởng xây dựng bản kế hoạch đầy cuốn hút."
         }
       ],
       "hanViet": "Xí Hoạch",
@@ -8593,9 +8593,9 @@
           "vi": "Tôi sẽ lập bảng báo giá trong tuần này."
         },
         {
-          "target": "会話で「見積もり」をよく使います。",
-          "reading": "かいわで「みつもり」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"見積もり\" (bảng báo giá dự toán)."
+          "target": "三社から見積もりをもらって予算をじっくり比べます。",
+          "reading": "さんしゃからみつもりをもらってよさんをじっくりくらべます。",
+          "vi": "Tôi xin báo giá từ ba công ty rồi so sánh kỹ các điều kiện."
         }
       ],
       "hanViet": "Kiến Tích",
@@ -8620,9 +8620,9 @@
           "vi": "Tôi xin gửi hóa đơn thanh toán định dạng PDF."
         },
         {
-          "target": "会話で「請求書」をよく使います。",
-          "reading": "かいわで「せいきゅうしょ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"請求書\" (hóa đơn thanh toán (invoice))."
+          "target": "月末の締め日までに取引先へ請求書を送ります。",
+          "reading": "げつまつのしめびまでにとりひきさきへせいきゅうしょをおくります。",
+          "vi": "Trước ngày chốt sổ cuối tháng tôi gửi hóa đơn thanh toán tới đối tác."
         }
       ],
       "hanViet": "Thỉnh Cầu Thư",
@@ -8647,9 +8647,9 @@
           "vi": "Đảm bảo chất lượng cao và đúng hạn bàn giao."
         },
         {
-          "target": "会話で「納期」をよく使います。",
-          "reading": "かいわで「のうき」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"納期\" (thời hạn giao hàng / bàn giao)."
+          "target": "ゆとりを持ったスケジュールを作れば納期に間に合います。",
+          "reading": "ゆとりをもったすけじゅーるをつくればのうきにまにあいます。",
+          "vi": "Lập lịch trình có độ dự phòng sẽ luôn kịp thời hạn bàn giao."
         }
       ],
       "hanViet": "Nạp Kỳ",
@@ -8674,9 +8674,9 @@
           "vi": "Học tác phong công sở ở khóa đào tạo nhân viên mới."
         },
         {
-          "target": "会話で「研修」をよく使います。",
-          "reading": "かいわで「けんしゅう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"研修\" (đào tạo tập huấn)."
+          "target": "海外から来た同僚と一緒に三日間の研修を受けました。",
+          "reading": "かいがいからきたどうりょうといっしょにみっかかんのけんしゅうをうけました。",
+          "vi": "Tôi đã tham gia khóa tập huấn ba ngày cùng đồng nghiệp từ nước ngoài sang."
         }
       ],
       "hanViet": "Nghiên Tu",
@@ -8701,9 +8701,9 @@
           "vi": "Nỗ lực được ghi nhận và được thăng chức trưởng phòng."
         },
         {
-          "target": "会話で「昇進」をよく使います。",
-          "reading": "かいわで「しょうしん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"昇進\" (thăng chức)."
+          "target": "頼もしい先輩が来月から新しい部長に昇進します。",
+          "reading": "たのもしいせんぱいがらいげつからあたらしいぶちょうにしょうしんします。",
+          "vi": "Anh khóa trên đáng tin cậy của tôi tháng sau sẽ thăng chức trưởng phòng."
         }
       ],
       "hanViet": "Thăng Tiến",
@@ -8728,9 +8728,9 @@
           "vi": "Kết quả kinh doanh kỳ này cao kỷ lục."
         },
         {
-          "target": "会話で「業績」をよく使います。",
-          "reading": "かいわで「ぎょうせき」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"業績\" (kết quả kinh doanh)."
+          "target": "チーム全員のくふうで今年の業績が大きく上がりました。",
+          "reading": "ちーむぜんいんのくふうでことしのぎょうせきがおおきくあがりました。",
+          "vi": "Nhờ sáng kiến của cả nhóm, kết quả kinh doanh năm nay cải thiện rõ rệt."
         }
       ],
       "hanViet": "Nghiệp Tích",
@@ -8755,9 +8755,9 @@
           "vi": "Doanh số tại thị trường quốc tế đang tăng mạnh."
         },
         {
-          "target": "会話で「売上」をよく使います。",
-          "reading": "かいわで「うりあげ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"売上\" (doanh số bán hàng)."
+          "target": "新しいデザインの品が出て今月の売上が増えました。",
+          "reading": "あたらしいでざいんのしながでてこんげつのうりあげがふえました。",
+          "vi": "Sản phẩm thiết kế mới ra mắt giúp doanh số tháng này tăng lên."
         }
       ],
       "hanViet": "Mại Thượng",
@@ -8782,9 +8782,9 @@
           "vi": "Xem xét phương án ngân sách năm tới trong cuộc họp."
         },
         {
-          "target": "会話で「予算案」をよく使います。",
-          "reading": "かいわで「よさんあん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"予算案\" (phương án ngân sách)."
+          "target": "来期の予算案について開発部と営業部で相談します。",
+          "reading": "らいきのよさんあんについてかいはつぶとえいぎょうぶでそうだんします。",
+          "vi": "Phòng phát triển và phòng kinh doanh cùng bàn về phương án ngân sách kỳ tới."
         }
       ],
       "hanViet": "Dự Toán Án",
@@ -8809,9 +8809,9 @@
           "vi": "Liên tục cải tiến để nâng cao sự hài lòng khách hàng."
         },
         {
-          "target": "会話で「顧客」をよく使います。",
-          "reading": "かいわで「こきゃく」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"顧客\" (khách hàng doanh nghiệp)."
+          "target": "丁寧な対応を続けることで顧客との信頼が深まります。",
+          "reading": "ていねいなたいおうをつづけることでこきゃくとのしんらいがふかまります。",
+          "vi": "Duy trì phục vụ tận tình giúp tăng sâu sự tin tưởng với khách hàng."
         }
       ],
       "hanViet": "Cố Khách",
@@ -8836,9 +8836,9 @@
           "vi": "Phân tích kỹ lưỡng sản phẩm của đối thủ."
         },
         {
-          "target": "会話で「競合」をよく使います。",
-          "reading": "かいわで「きょうごう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"競合\" (đối thủ cạnh tranh)."
+          "target": "競合のサービスと比べながら自分たちの強みを探します。",
+          "reading": "きょうごうのさーびすとくらべながらじぶんたちのつよみをさがします。",
+          "vi": "Chúng tôi so sánh với dịch vụ đối thủ để tìm ra thế mạnh của mình."
         }
       ],
       "hanViet": "Cạnh Hợp",
@@ -8863,9 +8863,9 @@
           "vi": "Tạo khác biệt bằng tính năng chuyên biệt cho người Việt."
         },
         {
-          "target": "会話で「差別化」をよく使います。",
-          "reading": "かいわで「さべつか」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"差別化\" (tạo điểm khác biệt nổi bật)."
+          "target": "高い品質と迅速なサポートで競合との差別化を図ります。",
+          "reading": "たかいひんしつとじんそくなさぽーとできょうごうとのさべつかをはかります。",
+          "vi": "Chúng tôi tạo điểm khác biệt bằng chất lượng cao và hỗ trợ nhanh chóng."
         }
       ],
       "hanViet": "Sai Biệt Hóa",
@@ -8890,9 +8890,9 @@
           "vi": "Kiểm soát chất lượng chặt chẽ là thế mạnh."
         },
         {
-          "target": "会話で「品質管理」をよく使います。",
-          "reading": "かいわで「ひんしつかんり」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"品質管理\" (kiểm soát chất lượng (QA))."
+          "target": "配達のまえにきびしい品質管理のチェックをします。",
+          "reading": "はいたつのまえにきびしいひんしつかんりのちぇっくをします。",
+          "vi": "Trước khi xuất hàng chúng tôi tiến hành kiểm soát chất lượng nghiêm ngặt."
         }
       ],
       "hanViet": "Phẩm Chất Quản Lý",
@@ -8917,9 +8917,9 @@
           "vi": "Cải tiến công cụ giúp năng suất tăng rõ rệt."
         },
         {
-          "target": "会話で「生産性」をよく使います。",
-          "reading": "かいわで「せいさんせい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"生産性\" (năng suất lao động)."
+          "target": "むだな会議を減らしたことでチーム全体の生産性が上がりました。",
+          "reading": "むだなかいぎをへらしたことでちーむぜんたいのせいさんせいがあがりました。",
+          "vi": "Cắt giảm họp hành dư thừa giúp nâng cao năng suất của cả nhóm."
         }
       ],
       "hanViet": "Sinh Sản Tính",
@@ -8944,9 +8944,9 @@
           "vi": "Bộ phận kỹ thuật và thiết kế phối hợp chặt chẽ."
         },
         {
-          "target": "会話で「連携」をよく使います。",
-          "reading": "かいわで「れんけい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"連携\" (liên kết phối hợp chặt)."
+          "target": "チームのかべを越えて連携すると問題が早く解決します。",
+          "reading": "ちーむのかべをこえてれんけいするともんだいがはやくかいけつします。",
+          "vi": "Phối hợp chặt chẽ vượt qua ranh giới phòng ban giúp giải quyết vấn đề nhanh hơn."
         }
       ],
       "hanViet": "Liên Huề",
@@ -8971,9 +8971,9 @@
           "vi": "Định hướng mới cho kỳ tới đã được chốt."
         },
         {
-          "target": "会話で「方針」をよく使います。",
-          "reading": "かいわで「ほうしん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"方針\" (định hướng phương châm)."
+          "target": "話し合いの結果、品質を最優先する方針に決まりました。",
+          "reading": "はなしあいのけっか、ひんしつをさいゆうせんするほうしんにきまりました。",
+          "vi": "Sau khi thảo luận chúng tôi chốt phương châm đặt chất lượng lên hàng đầu."
         }
       ],
       "hanViet": "Phương Châm",
@@ -8998,9 +8998,9 @@
           "vi": "Xin phê duyệt của trưởng phòng rồi phát hành."
         },
         {
-          "target": "会話で「承認」をよく使います。",
-          "reading": "かいわで「しょうにん」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"承認\" (phê duyệt chấp thuận)."
+          "target": "社長の承認がおりたので明日から企画を始めます。",
+          "reading": "しゃちょうのしょうにんがおりたのであしたからきかくをはじめます。",
+          "vi": "Giám đốc đã phê duyệt nên từ ngày mai chúng tôi triển khai kế hoạch."
         }
       ],
       "hanViet": "Thừa Nhận",
@@ -9025,9 +9025,9 @@
           "vi": "Để lại tài liệu bàn giao thật dễ hiểu."
         },
         {
-          "target": "会話で「引き継ぎ」をよく使います。",
-          "reading": "かいわで「ひきつぎ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"引き継ぎ\" (bàn giao công việc)."
+          "target": "後輩へ業務の引き継ぎを丁寧にメモへまとめました。",
+          "reading": "こうはいへぎょうむのひきつぎをていねいにめもへまとめました。",
+          "vi": "Tôi ghi chép tỉ mỉ nội dung bàn giao công việc cho đàn em."
         }
       ],
       "hanViet": "Dẫn Kế",
@@ -9052,9 +9052,9 @@
           "vi": "Mỗi sáng thứ Hai có cuộc họp định kỳ."
         },
         {
-          "target": "会話で「定例会議」をよく使います。",
-          "reading": "かいわで「ていれいかいぎ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"定例会議\" (cuộc họp định kỳ)."
+          "target": "定例会議は三十分で大切な点だけを話します。",
+          "reading": "ていれいかいぎはさんじゅっぷんでたいせつなてんだけをはなします。",
+          "vi": "Cuộc họp định kỳ chỉ gói gọn ba mươi phút tập trung vào các điểm chính."
         }
       ],
       "hanViet": "Định Lệ Hội Nghị",
@@ -9079,9 +9079,9 @@
           "vi": "Trả lời chuẩn xác ngay cả câu hỏi khó."
         },
         {
-          "target": "会話で「即答」をよく使います。",
-          "reading": "かいわで「そくとう」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"即答\" (trả lời ngay lập tức)."
+          "target": "書類をしっかり確認していたので顧客の質問に即答できました。",
+          "reading": "しょるいをしっかりかくにんしていたのでこきゃくのしつもんにそくとうできました。",
+          "vi": "Vì đã kiểm tra kỹ tài liệu nên tôi trả lời ngay được câu hỏi của khách hàng."
         }
       ],
       "hanViet": "Tức Đáp",
@@ -9106,9 +9106,9 @@
           "vi": "Giải quyết vấn đề vừa nhanh vừa chu đáo."
         },
         {
-          "target": "会話で「迅速」をよく使います。",
-          "reading": "かいわで「じんそく」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"迅速\" (nhanh chóng kịp thời (な))."
+          "target": "問題の報告を受けたらチーム全員で迅速に動きます。",
+          "reading": "もんだいのほうこくをうけたらちーむぜんいんでじんそくにうごきます。",
+          "vi": "Vừa nhận báo cáo sự cố là cả đội lập tức hành động nhanh chóng."
         }
       ],
       "hanViet": "Tấn Tốc",
@@ -9133,9 +9133,9 @@
           "vi": "Xây dựng mối quan hệ tin cậy bền chặt."
         },
         {
-          "target": "会話で「信頼関係」をよく使います。",
-          "reading": "かいわで「しんらいかんけい」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"信頼関係\" (mối quan hệ tin cậy)."
+          "target": "時間厳守と納期を守り続けることで強い信頼関係が深まります。",
+          "reading": "じかんげんしゅとのうきをまもりつづけることでつよいしんらいかんけいがふかまります。",
+          "vi": "Luôn giữ lời hứa và đúng hạn bàn giao sẽ vun đắp mối quan hệ tin cậy bền vững."
         }
       ],
       "hanViet": "Tín Lại Quan Hệ",

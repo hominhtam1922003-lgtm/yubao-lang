@@ -558,10 +558,109 @@
           }
         }
       ]
+    },
+    "s3b": {
+      "batch": "s3b",
+      "voice": "ja-JP-NanamiNeural",
+      "synthesized": 170,
+      "whisperSampled": 15,
+      "whisperPassed": 15,
+      "whisperFailed": 0,
+      "minDbfs": -18.71,
+      "maxDbfs": -18.57,
+      "maxPeakDbfs": -5.01,
+      "failedItems": [],
+      "sampleVerified": [
+        {
+          "id": "ja-u12-b78#1",
+          "stage": 3,
+          "batch": "s3b",
+          "word": "議事録",
+          "text": "大切な決まりをすべて正確に議事録にまとめました。",
+          "audio": "audio/ja/b1af5b31490f.mp3",
+          "activeRmsDbfs": -18.63,
+          "peakDbfs": -6.0,
+          "durationSec": 4.156,
+          "whisper": {
+            "asr": "大切な決まりをすべて正確に議事録にまとめました",
+            "similarity": 1.0,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u12-b80#1",
+          "stage": 3,
+          "batch": "s3b",
+          "word": "見積もり",
+          "text": "三社から見積もりをもらって予算をじっくり比べます。",
+          "audio": "audio/ja/bee0d1443910.mp3",
+          "activeRmsDbfs": -18.63,
+          "peakDbfs": -6.85,
+          "durationSec": 3.869,
+          "whisper": {
+            "asr": "3社から見積もりをもらって予算をじっくり比べます",
+            "similarity": 0.9583,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u10-b36#1",
+          "stage": 3,
+          "batch": "s3b",
+          "word": "記念品",
+          "text": "交流会に参加した全員へ手作りの記念品が渡されました。",
+          "audio": "audio/ja/dd7be1888993.mp3",
+          "activeRmsDbfs": -18.63,
+          "peakDbfs": -6.71,
+          "durationSec": 4.783,
+          "whisper": {
+            "asr": "交流会に参加した全員へ手作りの記念品が渡されました",
+            "similarity": 1.0,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u9-b5#1",
+          "stage": 3,
+          "batch": "s3b",
+          "word": "遠慮",
+          "text": "分からない点があれば遠慮せずすぐ聞いてくださいね。",
+          "audio": "audio/ja/e75805abba23.mp3",
+          "activeRmsDbfs": -18.63,
+          "peakDbfs": -6.06,
+          "durationSec": 3.7,
+          "whisper": {
+            "asr": "わからない点があれば遠慮せずすぐ聞いてくださいね",
+            "similarity": 0.9583,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u11-x59#1",
+          "stage": 3,
+          "batch": "s3b",
+          "word": "リラックス",
+          "text": "休日の午後は紅茶の香りでゆっくりリラックスします。",
+          "audio": "audio/ja/84033747913a.mp3",
+          "activeRmsDbfs": -18.69,
+          "peakDbfs": -6.63,
+          "durationSec": 4.069,
+          "whisper": {
+            "asr": "休日の午後は紅茶の香りでゆっくりリラックスします",
+            "similarity": 1.0,
+            "hallucination": false,
+            "ok": true
+          }
+        }
+      ]
     }
   },
-  "totalSynthesized": 852,
-  "totalWhisperSampled": 77,
-  "totalWhisperPassed": 77,
+  "totalSynthesized": 1022,
+  "totalWhisperSampled": 92,
+  "totalWhisperPassed": 92,
   "totalWhisperFailed": 0
 }
