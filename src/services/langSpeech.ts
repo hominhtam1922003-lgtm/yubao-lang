@@ -51,6 +51,7 @@ const mp3ManifestPending = new Map<string, Promise<Record<string, string> | null
 let activeUtteranceRef: SpeechSynthesisUtterance | null = null;
 let speechWatchdog: ReturnType<typeof setTimeout> | null = null;
 let speakDelayTimer: ReturnType<typeof setTimeout> | null = null;
+let speechSeq = 0;
 
 function lookupManifestAudio(lang: string, clean: string): string | null {
   const mf = mp3ManifestCache.get(lang);
@@ -327,6 +328,7 @@ export function setJapaneseFuriganaEnabled(enabled: boolean): void {
 }
 
 export function stopLangSpeech(): void {
+  speechSeq += 1;
   audioService.stop();
   if (speakDelayTimer !== null) {
     clearTimeout(speakDelayTimer);
@@ -360,60 +362,69 @@ export function speakLangText(
     return;
   }
 
-  // 1. Ưu tiên phát MP3 đóng gói nếu đã có file audio (kèm fallback sang Web Speech thiết bị nếu chưa có/lỗi)
-  if (explicitAudioPath) {
-    void audioService.play(explicitAudioPath, rate, onEnd).then((ok) => {
-      if (!ok) void playLiveDevTtsOrFallback(lang, clean, rate, onEnd, speakerName);
+  // Cụm C (P0): Cắt sạch toàn bộ clip/hàng đợi cũ ngay khi phát mục mới, gắn token speechSeq chống rơi TTS từ clip cũ
+  stopLangSpeech();
+  const mySeq = speechSeq;
+
+  const playOrFallback = (relPath: string) => {
+    void audioService.playDetailed(relPath, { rate, onEnd }).then((res) => {
+      if (mySeq !== speechSeq) return;
+      if (!res.ok && res.reason !== 'superseded' && res.reason !== 'autoplay-blocked') {
+        void playLiveDevTtsOrFallback(lang, clean, rate, mySeq, onEnd, speakerName);
+      }
     });
+  };
+
+  if (explicitAudioPath) {
+    playOrFallback(explicitAudioPath);
     return;
   }
   const hitRel = lookupManifestAudio(lang, clean);
   if (hitRel) {
-    void audioService.play(hitRel, rate, onEnd).then((ok) => {
-      if (!ok) void playLiveDevTtsOrFallback(lang, clean, rate, onEnd, speakerName);
-    });
+    playOrFallback(hitRel);
     return;
   }
   if (!mp3ManifestCache.has(lang) && typeof Audio !== 'undefined' && typeof fetch === 'function') {
     void ensureMp3Manifest(lang).then(() => {
+      if (mySeq !== speechSeq) return;
       const loadedRel = lookupManifestAudio(lang, clean);
       if (loadedRel) {
-        void audioService.play(loadedRel, rate, onEnd).then((ok) => {
-          if (!ok) void playLiveDevTtsOrFallback(lang, clean, rate, onEnd, speakerName);
-        });
+        playOrFallback(loadedRel);
       } else {
-        void playLiveDevTtsOrFallback(lang, clean, rate, onEnd, speakerName);
+        void playLiveDevTtsOrFallback(lang, clean, rate, mySeq, onEnd, speakerName);
       }
     });
     return;
   }
-  void playLiveDevTtsOrFallback(lang, clean, rate, onEnd, speakerName);
+  void playLiveDevTtsOrFallback(lang, clean, rate, mySeq, onEnd, speakerName);
 }
 
 async function playLiveDevTtsOrFallback(
   lang: LangCode,
   clean: string,
   rate: number,
+  mySeq: number,
   onEnd?: () => void,
   speakerName?: string,
 ): Promise<void> {
+  if (mySeq !== speechSeq) return;
   if (import.meta.env?.DEV && typeof Audio !== 'undefined' && typeof window !== 'undefined') {
     const devUrl = `/api/tts?lang=${lang}&text=${encodeURIComponent(clean)}`;
-    const ok = await audioService.play(devUrl, rate, onEnd);
-    if (ok) return;
+    const res = await audioService.playDetailed(devUrl, { rate, onEnd });
+    if (mySeq !== speechSeq || res.ok || res.reason === 'superseded' || res.reason === 'autoplay-blocked') return;
   }
-  speakLangViaWebSpeech(lang, clean, rate, onEnd, speakerName);
+  speakLangViaWebSpeech(lang, clean, rate, mySeq, onEnd, speakerName);
 }
 
 function speakLangViaWebSpeech(
   lang: LangCode,
   clean: string,
   rate: number,
+  mySeq: number,
   onEnd?: () => void,
   speakerName?: string,
 ): void {
-
-  // 2. Fallback thông minh: Multi-Speaker Neural Web Speech API (kèm chống GC & watchdog chống treo Chrome)
+  if (mySeq !== speechSeq) return;
   try {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       onEnd?.();
@@ -429,9 +440,7 @@ function speakLangViaWebSpeech(
       speechWatchdog = null;
     }
     const wasBusy = Boolean(window.speechSynthesis.speaking || window.speechSynthesis.pending);
-    if (wasBusy) {
-      window.speechSynthesis.cancel();
-    }
+    window.speechSynthesis.cancel();
     if (window.speechSynthesis.paused) {
       try {
         window.speechSynthesis.resume();
@@ -444,7 +453,6 @@ function speakLangViaWebSpeech(
     const u = new SpeechSynthesisUtterance(clean);
     u.lang = bcp47;
     u.rate = Math.max(0.55, Math.min(1.25, rate));
-    // Điều chỉnh cao độ nhẹ tạo cảm giác 2–3 nhân vật khác nhau tự nhiên trong Truyện/Radio
     u.pitch = role === 'male' ? 0.91 : role === 'female' ? 1.06 : 1.0;
     const best = pickBestNeuralVoice(lang, role);
     if (best) u.voice = best;
@@ -459,20 +467,18 @@ function speakLangViaWebSpeech(
         speechWatchdog = null;
       }
       if (activeUtteranceRef === u) activeUtteranceRef = null;
-      onEnd?.();
+      if (mySeq === speechSeq) onEnd?.();
     };
     u.onend = done;
     u.onerror = done;
     if (onEnd) {
-      // Watchdog ngăn lỗi treo onend trên Chrome/WebView — nhân theo 1/rate để đọc chậm 0.72x không bao giờ bị cắt giữa câu
       const safeRate = Math.max(0.55, Math.min(1.25, rate));
       speechWatchdog = setTimeout(done, Math.max(8500, Math.min(45000, Math.round((clean.length * 420) / safeRate))));
     }
-    // Tránh lỗi Chrome nuốt câu nói khi gọi cancel() + speak() trong cùng 1 tick
     if (wasBusy) {
       speakDelayTimer = setTimeout(() => {
         speakDelayTimer = null;
-        if (!ended && activeUtteranceRef === u) {
+        if (!ended && mySeq === speechSeq && activeUtteranceRef === u) {
           window.speechSynthesis.speak(u);
         }
       }, 40);
@@ -480,55 +486,65 @@ function speakLangViaWebSpeech(
       window.speechSynthesis.speak(u);
     }
   } catch {
-    onEnd?.();
+    if (mySeq === speechSeq) onEnd?.();
   }
 }
 
-/**
- * Bộ đọc TTS Tiếng Trung chuẩn chống nuốt âm/cắt câu trên iPadOS Safari & Chrome:
- * - Chọn đúng voice zh-CN tự nhiên tốt nhất
- * - Chống GC thu hồi utterance giữa chừng + trễ 40ms sau cancel()
- * - Hỗ trợ callback onEnd kèm watchdog an toàn theo tốc độ đọc.
- */
 export function speakChineseTts(text: string, rate = 1, onEnd?: () => void): void {
   const clean = text.trim();
   if (!clean) {
     onEnd?.();
     return;
   }
+  stopLangSpeech();
+  const mySeq = speechSeq;
+
+  const playZhOrFallback = (relPath: string) => {
+    void audioService.playDetailed(relPath, { rate, onEnd }).then((res) => {
+      if (mySeq !== speechSeq) return;
+      if (!res.ok && res.reason !== 'superseded' && res.reason !== 'autoplay-blocked') {
+        void playLiveZhDevTtsOrFallback(clean, rate, mySeq, onEnd);
+      }
+    });
+  };
+
   const hitZh = lookupManifestAudio('zh', clean);
   if (hitZh) {
-    void audioService.play(hitZh, rate, onEnd).then((ok) => {
-      if (!ok) void playLiveZhDevTtsOrFallback(clean, rate, onEnd);
-    });
+    playZhOrFallback(hitZh);
     return;
   }
   if (!mp3ManifestCache.has('zh') && typeof Audio !== 'undefined' && typeof fetch === 'function') {
     void ensureMp3Manifest('zh').then(() => {
+      if (mySeq !== speechSeq) return;
       const loadedZh = lookupManifestAudio('zh', clean);
       if (loadedZh) {
-        void audioService.play(loadedZh, rate, onEnd).then((ok) => {
-          if (!ok) void playLiveZhDevTtsOrFallback(clean, rate, onEnd);
-        });
+        playZhOrFallback(loadedZh);
       } else {
-        void playLiveZhDevTtsOrFallback(clean, rate, onEnd);
+        void playLiveZhDevTtsOrFallback(clean, rate, mySeq, onEnd);
       }
     });
     return;
   }
-  void playLiveZhDevTtsOrFallback(clean, rate, onEnd);
+  void playLiveZhDevTtsOrFallback(clean, rate, mySeq, onEnd);
 }
 
-async function playLiveZhDevTtsOrFallback(clean: string, rate: number, onEnd?: () => void): Promise<void> {
+async function playLiveZhDevTtsOrFallback(
+  clean: string,
+  rate: number,
+  mySeq: number,
+  onEnd?: () => void,
+): Promise<void> {
+  if (mySeq !== speechSeq) return;
   if (import.meta.env?.DEV && typeof Audio !== 'undefined' && typeof window !== 'undefined') {
     const devUrl = `/api/tts?lang=zh&text=${encodeURIComponent(clean)}`;
-    const ok = await audioService.play(devUrl, rate, onEnd);
-    if (ok) return;
+    const res = await audioService.playDetailed(devUrl, { rate, onEnd });
+    if (mySeq !== speechSeq || res.ok || res.reason === 'superseded' || res.reason === 'autoplay-blocked') return;
   }
-  speakChineseViaWebSpeech(clean, rate, onEnd);
+  speakChineseViaWebSpeech(clean, rate, mySeq, onEnd);
 }
 
-function speakChineseViaWebSpeech(clean: string, rate = 1, onEnd?: () => void): void {
+function speakChineseViaWebSpeech(clean: string, rate = 1, mySeq: number, onEnd?: () => void): void {
+  if (mySeq !== speechSeq) return;
   try {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       onEnd?.();
@@ -545,7 +561,7 @@ function speakChineseViaWebSpeech(clean: string, rate = 1, onEnd?: () => void): 
     }
     const synth = window.speechSynthesis;
     const wasBusy = Boolean(synth.speaking || synth.pending);
-    if (wasBusy) synth.cancel();
+    synth.cancel();
     if (synth.paused) {
       try {
         synth.resume();
@@ -574,7 +590,7 @@ function speakChineseViaWebSpeech(clean: string, rate = 1, onEnd?: () => void): 
         speechWatchdog = null;
       }
       if (activeUtteranceRef === u) activeUtteranceRef = null;
-      onEnd?.();
+      if (mySeq === speechSeq) onEnd?.();
     };
     u.onend = done;
     u.onerror = done;
@@ -584,7 +600,7 @@ function speakChineseViaWebSpeech(clean: string, rate = 1, onEnd?: () => void): 
     if (wasBusy) {
       speakDelayTimer = setTimeout(() => {
         speakDelayTimer = null;
-        if (!ended && activeUtteranceRef === u) {
+        if (!ended && mySeq === speechSeq && activeUtteranceRef === u) {
           synth.speak(u);
         }
       }, 40);
@@ -592,6 +608,6 @@ function speakChineseViaWebSpeech(clean: string, rate = 1, onEnd?: () => void): 
       synth.speak(u);
     }
   } catch {
-    onEnd?.();
+    if (mySeq === speechSeq) onEnd?.();
   }
 }

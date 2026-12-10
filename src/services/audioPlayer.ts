@@ -82,6 +82,14 @@ class AudioService {
         this.stoppedByApp = false;
       }
     }
+    // Cụm C (P0): Xoá luôn hàng đợi Web Speech nền khi cắt âm thanh để 0 bao giờ phát nối đuôi câu cũ
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore
+      }
+    }
   }
 
   /**
@@ -316,9 +324,10 @@ class AudioService {
     return res;
   }
 
-  /** Giữ 100% tương thích ngược cho mọi caller hiện hành. */
+  /** Giữ 100% tương thích ngược cho mọi caller hiện hành; clip bị cắt chủ đích (`superseded`) không rơi sang TTS! */
   async play(relPath: string, rate = 1, onEnd?: () => void): Promise<boolean> {
     const res = await this.playDetailed(relPath, { rate, onEnd });
+    if (res.reason === 'superseded') return true;
     return res.ok;
   }
 

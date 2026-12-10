@@ -12,6 +12,7 @@ import type { LangQuestion } from './langCourseEngine';
 import type { WordItem } from '../types/curriculum';
 import { escapeHtml } from '../utils/html';
 import { audioService } from './audioPlayer';
+import { stopLangSpeech } from './langSpeech';
 import { VI_UI_AUDIO_BY_TEXT } from '../data/viUiAudioManifest';
 
 export const PRESCHOOL_TOUCH_MIN_PX = 76;
@@ -377,13 +378,8 @@ export function speakVietnamesePrompt(text: string): boolean {
   lastSpokenViPrompt = clean;
   viPromptSpeakCount += 1;
 
-  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-    try {
-      window.speechSynthesis.cancel();
-    } catch {
-      // ignore cancel error
-    }
-  }
+  // Cụm C (P0): Cắt ngay mọi âm thanh ngoại ngữ / TTS cũ trước khi phát hướng dẫn tiếng Việt
+  stopLangSpeech();
 
   const mp3Path = resolveViUiAudioPath(raw) ?? resolveViUiAudioPath(clean);
   if (mp3Path) {
