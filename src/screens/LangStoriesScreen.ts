@@ -125,6 +125,8 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
   let done = false;
   let recorded = false;
   let coinsDelta = 0;
+  let actualXpDelta = 35;
+  let xpCapped = false;
   let disposed = false;
 
   const render = () => {
@@ -156,6 +158,8 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
               tags: [`${lang}-u${unit.id}`, 'story'],
             }).catch(() => {});
           }
+          actualXpDelta = Math.max(0, after.xp - before.xp);
+          xpCapped = actualXpDelta < 35;
           coinsDelta = Math.max(0, getGems(after) - getGems(before));
           if (!disposed) render();
         })();
@@ -164,7 +168,7 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
         <section class="clay-card" style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
           <div style="margin-bottom:10px;"><span class="yw-room-pill">Hoàn thành Truyện tương tác</span></div>
           <h1 style="margin:0 0 8px;font-size:24px;color:var(--ac-ink);">${escapeHtml(story.title)}</h1>
-          <p style="color:var(--ac-muted);margin:0 0 20px;">+35 XP Đọc hiểu ${coinsDelta > 0 ? `· +${coinsDelta} Ngọc` : ''}</p>
+          <p style="color:var(--ac-muted);margin:0 0 20px;">+${actualXpDelta} XP Đọc hiểu${xpCapped ? ' (đã chạm trần XP hôm nay)' : ''} ${coinsDelta > 0 ? `· +${coinsDelta} Ngọc` : ''}</p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
             <a href="#/${lang}/radio/${unit.id}" class="btn btn-comm">Sang Đài Radio Chủ đề ${unit.id} →</a>
             <a href="#/review" class="btn btn-listen">Ôn tập FSRS →</a>

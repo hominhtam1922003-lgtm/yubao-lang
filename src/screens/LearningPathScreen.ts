@@ -624,13 +624,16 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                 ) ?? items[0];
               const avgWords = Math.round(items.reduce((s, x) => s + x.words.length, 0) / items.length);
               const allDone = doneSteps >= items.length;
+              const firstIdx = items[0]?.lessonIndex ?? 1;
+              const lastIdx = items[items.length - 1]?.lessonIndex ?? firstIdx;
               nodes.push({
                 key: `${track}:t${t.id}:grp:${gKey}`,
                 iconSvg: gKey === 'core' ? NODE_SVG.lesson : gKey === 'dialogue' ? NODE_SVG.dialogue : NODE_SVG.expand,
                 label: items[0].groupTitleVi,
+                // Lỗi 145: Thống nhất mẫu số Phần A–B / tổng N phần giữa Lộ trình và màn hoàn thành
                 sub: allDone
-                  ? `Xong ${items.length}/${items.length} chặng`
-                  : `Chặng ${doneSteps}/${items.length} · ~${avgWords} từ/bài`,
+                  ? `Xong Phần ${firstIdx}–${lastIdx}/${microLessons.length}`
+                  : `Phần ${firstIdx}–${lastIdx}/${microLessons.length} · đã xong ${doneSteps}/${items.length} · ~${avgWords} từ/bài`,
                 href: `#/duo/unit/${t.id}/${nextSub.lessonIndex}`,
                 done: allDone,
                 stepsDone: doneSteps,

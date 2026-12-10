@@ -314,6 +314,8 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   let rpCorrect = 0;
   let recorded = false;
   let coinsDelta = 0;
+  let actualXpDelta = 45;
+  let xpCapped = false;
   let disposed = false;
 
   const playTrackSeq = (idx: number) => {
@@ -446,6 +448,8 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
               tags: [`topic-${topicId}`, 'radio'],
             }).catch(() => {});
           }
+          actualXpDelta = Math.max(0, after.xp - before.xp);
+          xpCapped = actualXpDelta < 45;
           coinsDelta = Math.max(0, getGems(after) - getGems(before));
           if (!disposed) render();
         })();
@@ -455,7 +459,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           <div style="margin-bottom:12px;"><span class="yw-room-pill is-sky">Hoàn thành Radio & Nhập vai</span></div>
           <h1 style="margin:0 0 8px;font-size:24px;color:var(--ac-ink);">${escapeHtml(topicMeta?.title ?? `Chủ đề ${topicId}`)}</h1>
           <p style="color:var(--ac-muted);margin:0 0 20px;font-size:14.5px;">
-            ${dictationCorrect > 0 ? `Chép chính tả đúng ${dictationCorrect}/${dictationExercises.length} bài · ` : ''}${roleplayTurns.length > 0 ? `Nhập vai đúng ${rpCorrect}/${roleplayTurns.length} tình huống · ` : ''}+45 XP Luyện nghe & phản xạ ${coinsDelta > 0 ? `· +${coinsDelta} Ngọc` : ''}
+            ${dictationCorrect > 0 ? `Chép chính tả đúng ${dictationCorrect}/${dictationExercises.length} bài · ` : ''}${roleplayTurns.length > 0 ? `Nhập vai đúng ${rpCorrect}/${roleplayTurns.length} tình huống · ` : ''}+${actualXpDelta} XP Luyện nghe & phản xạ${xpCapped ? ' (đã chạm trần XP hôm nay)' : ''} ${coinsDelta > 0 ? `· +${coinsDelta} Ngọc` : ''}
           </p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
             <a href="#/duo/legendary/${topicId}" class="btn btn-write">Thử Huyền Thoại Chủ đề ${topicId} →</a>

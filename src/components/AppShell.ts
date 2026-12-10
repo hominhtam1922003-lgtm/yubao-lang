@@ -42,6 +42,7 @@ import {
   buyPracticePassWithGems,
   buyXpBoostWithGems,
   currentWeekKey,
+  ECONOMY_CONFIG,
   earnGems,
   ensureProgress,
   ensureSettings,
@@ -431,7 +432,7 @@ export function renderAppShell(opts: {
 
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
               <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Mục tiêu hôm nay</div>
-              <span data-rail-today-xp style="font-size:13px;font-weight:800;color:var(--ac-brand-text);">${todayXp}/${dailyGoal} XP</span>
+              <span data-rail-today-xp style="font-size:13px;font-weight:800;color:var(--ac-brand-text);">${todayXp}/${dailyGoal} XP${todayXp >= ECONOMY_CONFIG.dailyActivityXpCap ? ` · Trần ${ECONOMY_CONFIG.dailyActivityXpCap}/ngày` : ''}</span>
             </div>
             <div class="progress-track" style="height:10px;margin-bottom:8px;">
               <div data-rail-goal-fill class="progress-fill" style="--p:${goalPct / 100};background:var(--ac-brand);"></div>
@@ -883,7 +884,7 @@ export function renderAppShell(opts: {
         const fQuests = getDailyAcademyQuests(fTodayXp, fGoal);
         syncShopBalanceUi(fGems);
         opts.root.querySelectorAll<HTMLElement>('[data-rail-today-xp]').forEach((el) => {
-          el.textContent = `${fTodayXp} / ${fGoal} XP`;
+          el.textContent = `${fTodayXp}/${fGoal} XP${fTodayXp >= ECONOMY_CONFIG.dailyActivityXpCap ? ` · Trần ${ECONOMY_CONFIG.dailyActivityXpCap}/ngày` : ''}`;
         });
         opts.root.querySelectorAll<HTMLElement>('[data-rail-goal-fill]').forEach((el) => {
           el.style.setProperty('--p', String(fGoalPct / 100));

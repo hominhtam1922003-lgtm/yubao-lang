@@ -308,6 +308,8 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
   let done = false;
   let recorded = false;
   let coinsDelta = 0;
+  let actualXpDelta = 40;
+  let xpCapped = false;
   let disposed = false;
 
   const matchStep = steps.find((s): s is Extract<StoryStep, { kind: 'match' }> => s.kind === 'match');
@@ -360,6 +362,8 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
               tags: [`topic-${topicId}`, 'story'],
             }).catch(() => {});
           }
+          actualXpDelta = Math.max(0, after.xp - before.xp);
+          xpCapped = actualXpDelta < 40;
           coinsDelta = Math.max(0, getGems(after) - getGems(before));
           if (!disposed) render();
         })();
@@ -368,7 +372,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
         <section class="clay-card" style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
           <div style="margin-bottom:12px;"><span class="yw-room-pill">Hoàn thành Truyện tương tác</span></div>
           <h1 style="margin:0 0 8px;font-size:24px;color:var(--ac-ink);">${escapeHtml(reading.title)}</h1>
-          <p style="color:var(--ac-muted);margin:0 0 20px;font-size:14.5px;">+40 XP Đọc hiểu ${coinsDelta > 0 ? `· +${coinsDelta} Ngọc` : ''} ${reading.cliffhangerVi ? `· ${escapeHtml(reading.cliffhangerVi)}` : ''}</p>
+          <p style="color:var(--ac-muted);margin:0 0 20px;font-size:14.5px;">+${actualXpDelta} XP Đọc hiểu${xpCapped ? ' (đã chạm trần XP hôm nay)' : ''} ${coinsDelta > 0 ? `· +${coinsDelta} Ngọc` : ''} ${reading.cliffhangerVi ? `· ${escapeHtml(reading.cliffhangerVi)}` : ''}</p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
             <a href="#/radio/${topicId}" class="btn btn-comm">Sang Đài Radio Chủ đề ${topicId} →</a>
             <a href="#/stories" class="btn btn-soft">Đọc truyện khác</a>

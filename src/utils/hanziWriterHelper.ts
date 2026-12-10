@@ -67,6 +67,20 @@ export function createManagedHanziWriter(opts: ManagedHanziQuizOptions): Managed
   let pendingQuiz = opts.autoStartQuiz !== false;
 
   opts.targetEl.innerHTML = '';
+  // Lỗi 152: Đặt nét mờ nền sẵn ngay khi showOutline=true để ô tập viết Kanji/Hán tự KHÔNG bao giờ trắng trơn lúc tải stroke JSON
+  let ghostEl: HTMLSpanElement | null = null;
+  if (showOutline) {
+    if (!opts.targetEl.style.position) {
+      opts.targetEl.style.position = 'relative';
+    }
+    ghostEl = document.createElement('span');
+    ghostEl.setAttribute('data-hw-ghost-outline', opts.char);
+    ghostEl.setAttribute('aria-hidden', 'true');
+    ghostEl.textContent = opts.char;
+    ghostEl.style.cssText =
+      `position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;user-select:none;font-size:${Math.round(size * 0.72)}px;line-height:1;color:${opts.outlineColor ?? '#64748B'};opacity:0.28;z-index:0;`;
+    opts.targetEl.appendChild(ghostEl);
+  }
 
   const startQuizNow = () => {
     if (disposed || completed) return;
@@ -117,9 +131,13 @@ export function createManagedHanziWriter(opts: ManagedHanziQuizOptions): Managed
     charDataLoader: (char, onComplete, onError) => {
       const simplified = toSimplifiedHanzi(char);
       const tryLoad = (c: string) =>
-        fetch(`${base}strokes/${encodeURIComponent(c)}.json`).then((res) => {
+        fetch(`${base}strokes/${encodeURIComponent(c)}.json`).then(async (res) => {
           if (!res.ok) throw new Error(`Thiếu dữ liệu nét viết cho chữ ${c}`);
-          return res.json();
+          const json = (await res.json()) as { strokes?: unknown[] };
+          if (!json || !Array.isArray(json.strokes) || json.strokes.length === 0) {
+            throw new Error(`Dữ liệu nét viết không hợp lệ cho chữ ${c}`);
+          }
+          return json;
         });
       void tryLoad(char)
         .catch((firstErr) => (simplified && simplified !== char ? tryLoad(simplified) : Promise.reject(firstErr)))
@@ -133,6 +151,9 @@ export function createManagedHanziWriter(opts: ManagedHanziQuizOptions): Managed
     onLoadCharDataSuccess: () => {
       if (disposed) return;
       charDataReady = true;
+      if (ghostEl) {
+        ghostEl.style.opacity = '0';
+      }
       if (showOutline) {
         try {
           writer.showOutline({ duration: 0 });

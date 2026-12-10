@@ -142,6 +142,8 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
   let rpScore = 0;
   let recorded = false;
   let coinsDelta = 0;
+  let actualXpDelta = 40;
+  let xpCapped = false;
   let disposed = false;
   void preloadLangAudioManifest(lang).then(() => {
     if (!disposed) render();
@@ -223,6 +225,8 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
               tags: [`${lang}-u${unit.id}`, 'radio'],
             }).catch(() => {});
           }
+          actualXpDelta = Math.max(0, after.xp - before.xp);
+          xpCapped = actualXpDelta < 40;
           coinsDelta = Math.max(0, getGems(after) - getGems(before));
           if (!disposed) render();
         })();
@@ -231,7 +235,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
         <section class="clay-card" style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
           <div style="margin-bottom:10px;"><span class="yw-room-pill">Hoàn thành Radio & Nhập vai</span></div>
           <h1 style="margin:0 0 8px;font-size:24px;color:var(--ac-ink);">${escapeHtml(ep.title)}</h1>
-          <p style="color:var(--ac-muted);margin:0 0 20px;">Nhập vai đúng ${rpScore}/${ep.roleplay.length} lượt · +40 XP ${coinsDelta > 0 ? `· +${coinsDelta} Ngọc` : ''}</p>
+          <p style="color:var(--ac-muted);margin:0 0 20px;">Nhập vai đúng ${rpScore}/${ep.roleplay.length} lượt · +${actualXpDelta} XP${xpCapped ? ' (đã chạm trần XP hôm nay)' : ''} ${coinsDelta > 0 ? `· +${coinsDelta} Ngọc` : ''}</p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
             <a href="#/${lang}/mock-test" class="btn btn-comm">Thi thử năng lực →</a>
             <a href="#/${lang}/legendary/${unit.id}" class="btn btn-write">Thử Huyền Thoại Chủ đề ${unit.id}</a>

@@ -658,6 +658,16 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
 
       if (tab === 'hiragana' || tab === 'katakana') {
         const list = tab === 'hiragana' ? HIRAGANA_46 : KATAKANA_46;
+        // Lỗi 149: Xếp bảng Hiragana/Katakana đúng chuẩn gojūon 5 cột (a · i · u · e · o) với ô trống chuẩn ở hàng ya (ya _ yu _ yo), wa (wa _ _ _ wo) và hàng n
+        const gojuonCells: Array<KanaCharItem | null> = [];
+        for (const it of list) {
+          gojuonCells.push(it);
+          if (it.romaji === 'ya' || it.romaji === 'yu') {
+            gojuonCells.push(null);
+          } else if (it.romaji === 'wa') {
+            gojuonCells.push(null, null, null);
+          }
+        }
         mainHtml = `
           <div class="clay-card" style="padding:20px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
             <div style="display:flex;align-items:center;gap:16px;">
@@ -673,17 +683,22 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           </div>
 
           <section class="clay-card" style="padding:18px;">
-            <div style="font-size:13.5px;color:var(--ac-muted);margin-bottom:12px;">Chạm từng chữ để nghe phát âm giọng Tokyo và xem mẹo ghi nhớ hình ảnh:</div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;">
-              ${list
-                .map(
-                  (it) => `
+            <div style="font-size:13.5px;color:var(--ac-muted);margin-bottom:10px;">Bảng 50 âm Gojūon chuẩn 5 cột nguyên âm (a · i · u · e · o) — chạm từng chữ để nghe phát âm Tokyo:</div>
+            <div data-gojuon-headers style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:6px;text-align:center;font-size:12px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;">
+              <span>a</span><span>i</span><span>u</span><span>e</span><span>o</span>
+            </div>
+            <div data-gojuon-grid="5" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;">
+              ${gojuonCells
+                .map((it) =>
+                  it
+                    ? `
                   <button type="button" class="yw-match-card ${it.kana === selectedKana.kana ? 'is-selected' : ''}" data-pick-kana="${escapeHtml(it.kana)}" style="min-height:68px;padding:8px 6px;">
                     <span lang="ja" class="ja-text" style="font-size:26px;font-weight:800;color:var(--ac-ink);">${escapeHtml(it.kana)}</span>
                     <span class="romaji-text" style="font-size:12.5px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(it.romaji)}</span>
                     ${masteredSet.has(it.kana) ? `<span style="width:6px;height:6px;border-radius:50%;background:#10B981;"></span>` : ''}
                   </button>
-                `,
+                `
+                    : `<div data-gojuon-spacer aria-hidden="true" style="min-height:68px;border-radius:12px;background:var(--ac-bg-soft);opacity:0.35;"></div>`,
                 )
                 .join('')}
             </div>
@@ -717,8 +732,8 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
       } else if (tab === 'verbs') {
         mainHtml = `
           <section class="clay-card" style="padding:18px;overflow-x:auto;">
-            <h2 style="margin:0 0 6px;font-size:17px;color:var(--ac-ink);">Bảng Chia Thể Động Từ Tiếng Nhật (3 Nhóm Cốt Lõi)</h2>
-            <p style="margin:0 0 14px;font-size:13.5px;color:var(--ac-muted);">Chạm bất kỳ dạng động từ nào để nghe giọng Tokyo chuẩn — nắm trọn ます · て · た · ない · Khả năng trong 1 bảng!</p>
+            <h2 style="margin:0 0 6px;font-size:17px;color:var(--ac-ink);">Bảng Chia Thể Động Từ Tiếng Nhật (N5 → N4–N3 · 3 Nhóm Cốt Lõi)</h2>
+            <p style="margin:0 0 14px;font-size:13.5px;color:var(--ac-muted);">Chạm bất kỳ dạng động từ nào để nghe giọng Tokyo chuẩn — đủ cả 4 thể N5 cơ bản (ます · て · た · ない) và 6 thể N4–N3 (Khả năng · Ý chí · Điều kiện ば · Bị động · Sai khiến · Mệnh lệnh)!</p>
             <div style="display:flex;flex-direction:column;gap:10px;">
               ${JAPANESE_VERB_CONJUGATIONS.map(
                 (v) => `
@@ -731,18 +746,35 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                     </div>
                     <span class="chip" style="font-size:11px;">${escapeHtml(v.group)}</span>
                   </div>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
                     ${[
-                      ['ます', v.masu],
-                      ['て', v.te],
-                      ['た', v.ta],
-                      ['ない', v.nai],
-                      ['Khả năng', v.potential],
+                      ['ます (N5)', v.masu],
+                      ['て (N5)', v.te],
+                      ['た (N5)', v.ta],
+                      ['ない (N5)', v.nai],
                     ]
                       .map(
                         ([lbl, form]) => `
                       <button type="button" class="btn btn-sm btn-soft" data-kana-speak="${escapeHtml(form.split(' ')[0])}" style="padding:5px 10px;font-size:12.5px;">
                         <span style="color:var(--ac-muted);">${lbl}:</span> <strong>${escapeHtml(form)}</strong>
+                      </button>
+                    `,
+                      )
+                      .join('')}
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    ${[
+                      ['Khả năng (N4)', v.potential],
+                      ['Ý chí (N4)', v.volitional],
+                      ['Điều kiện ば (N4)', v.conditionalBa],
+                      ['Bị động (N4–N3)', v.passive],
+                      ['Sai khiến (N4–N3)', v.causative],
+                      ['Mệnh lệnh (N4–N3)', v.imperative],
+                    ]
+                      .map(
+                        ([lbl, form]) => `
+                      <button type="button" class="btn btn-sm btn-soft" data-kana-speak="${escapeHtml(form.split(' ')[0])}" style="padding:5px 10px;font-size:12px;">
+                        <span style="color:var(--ac-brand-text);">${lbl}:</span> <strong>${escapeHtml(form)}</strong>
                       </button>
                     `,
                       )
@@ -1365,7 +1397,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           showOutline: true,
           strokeColor: '#0F172A',
           radicalColor: '#BE123C',
-          outlineColor: '#94A3B8',
+          outlineColor: '#64748B',
           highlightColor: '#BE123C',
           drawingColor: '#2563EB',
           onMistake: (st) => {

@@ -1244,7 +1244,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       fallbackCorrect: correctCount,
     });
     const acc = unifiedMetrics.accuracyPct;
-    const elapsedSec = Math.max(5, Math.round((Date.now() - startedAt) / 1000));
+    // Lỗi 145: Dùng chung một đồng hồ `sessionTracker` duy nhất cho cả phiên & thời gian làm bài
+    const elapsedSec = Math.max(5, Math.round(sessionTracker.getElapsedMs() / 1000));
     const minStr = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
     const finalBoostMult = getEffectiveBoostMult();
     // Lỗi 127: XP phân biệt đúng/sai — 0 câu đúng = 0 XP; số XP hiển thị khớp tuyệt đối với XP thực cộng.
@@ -1314,13 +1315,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         if ((placementStageCorrect[1] ?? 0) >= 2) placementUnlockedStage = 2;
         if (placementUnlockedStage === 2 && (placementStageCorrect[2] ?? 0) >= 2) placementUnlockedStage = 3;
         if (placementUnlockedStage === 3 && (placementStageCorrect[3] ?? 0) >= 2) placementUnlockedStage = 4;
-        for (let st = 1; st < placementUnlockedStage; st++) {
-          const stageObj = curriculum.stages.find((s) => s.id === st);
-          for (const t of stageObj?.topics ?? []) {
-            markDuoUnitCompleted(t.id);
-            markDuoNodeCompleted(`${track}:t${t.id}:l1`);
-          }
-        }
+        // Lỗi 151: Kẹp chặng xếp cấp theo nhóm tuổi (4-6 tối đa Chặng 1; 7-11 tối đa Chặng 2; 12+ tối đa Chặng 3)
+        const maxStageForBand = ageBand === '4-6' ? 1 : ageBand === '7-11' ? 2 : ageBand === '12+' ? 3 : 4;
+        placementUnlockedStage = Math.min(placementUnlockedStage, maxStageForBand);
+        // Lỗi 151: Xếp cấp CHỈ đặt vị trí chặng bắt đầu (startingLevel), TUYỆT ĐỐI không ghi hoàn thành giả cho các bài chưa học!
+        const nextStartingLevel =
+          placementUnlockedStage === 1 ? 1 : placementUnlockedStage === 2 ? 3 : placementUnlockedStage === 3 ? 4 : 5;
+        await saveSettings({ startingLevel: nextStartingLevel }).catch(() => {});
         // Khởi tạo vòng đời theta IRT sạch từ kết quả xếp lớp (DT2-064)
         initBrainFromPlacement('zh', placementUnlockedStage as 1 | 2 | 3 | 4);
       }
@@ -2371,7 +2372,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="yw-hearts-pill" title="Tim luyện tập">${heartsHtml}</span>
-            <span class="yw-room-pill" data-session-limit-chip data-session-timer-pill title="Giới hạn phiên học mềm theo nhóm tuổi">⏱ Phiên ${sessionTracker.limitMinutes}p · còn ${remMin}p</span>
+            <span class="yw-room-pill" data-session-limit-chip data-session-timer-pill title="Giới hạn phiên học mềm theo nhóm tuổi">⏱ Giới hạn phiên: còn ${remMin}/${sessionTracker.limitMinutes}p</span>
             ${effBoostMult > 1 ? `<span class="yw-combo-pill" data-xp-boost-pill>XP ×2${boostSec > 0 ? ` · ${Math.ceil(boostSec / 60)}p` : ' · phiên này'}</span>` : ''}
             ${combo >= 2 ? `<span class="yw-combo-pill">Combo ×${combo}</span>` : ''}
           </div>

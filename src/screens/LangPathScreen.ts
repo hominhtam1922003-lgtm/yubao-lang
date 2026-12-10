@@ -536,17 +536,21 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
               const gNext = grp.lessons.find((m) => !doneSet.has(`u${u.id}:s${m.stepIndex}`)) ?? grp.lessons[0];
               const gAllDone = gDone >= grp.lessons.length;
               const gWordsCount = grp.lessons.reduce((s, m) => s + m.words.length, 0);
+              const firstStep = grp.lessons[0]?.stepIndex ?? 1;
+              const lastStep = grp.lessons[grp.lessons.length - 1]?.stepIndex ?? firstStep;
               return {
                 key: `u${u.id}:grp:${grp.key}`,
                 iconSvg: NODE_SVG.star,
                 label: grp.titleVi,
+                // Lỗi 145: Thống nhất mẫu số tổng phần của chủ đề (`Phần A–B / tổng N phần`) giữa Lộ trình và màn hoàn thành
                 sub: gAllDone
-                  ? `Xong ${grp.lessons.length}/${grp.lessons.length} chặng (${gWordsCount} từ)`
-                  : `Chặng ${gDone}/${grp.lessons.length} · ~5–6 từ/bài`,
+                  ? `Xong Phần ${firstStep}–${lastStep}/${micros.length} (${gWordsCount} từ)`
+                  : `Phần ${firstStep}–${lastStep}/${micros.length} · đã xong ${gDone}/${grp.lessons.length}`,
                 href: `#/${lang}/lesson/${u.id}/${gNext?.stepIndex ?? 1}`,
                 done: gAllDone,
                 stepsDone: gDone,
                 stepsTotal: grp.lessons.length,
+                unitTotalSteps: micros.length,
                 isPrimary: true,
                 unitId: u.id,
                 groupLessons: grp.lessons,
@@ -563,6 +567,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
               done: boolean;
               stepsDone?: number;
               stepsTotal?: number;
+              unitTotalSteps?: number;
               isPrimary?: boolean;
               chestUnitId?: number;
               chestUnlocked?: boolean;
@@ -722,20 +727,24 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                             ? `<button type="button" class="yb-milestone-card ${stateCls}" data-toggle-pop="${escapeHtml(n.key)}" aria-expanded="${isPopOpen}">${cardInner}</button>`
                             : `<a href="${escapeHtml(n.href ?? `#/${lang}/path`)}" class="yb-milestone-card ${stateCls}">${cardInner}</a>`;
 
+                      const unitTotalDenom = n.unitTotalSteps ?? n.groupLessons?.length ?? 1;
                       const popoverHtml =
                         isPopOpen && n.groupLessons && chosenMicro && n.unitId
                           ? `<div class="clay-card yb-popover-drawer" style="padding:16px 18px;border-color:${course.accentColor};box-shadow:0 10px 26px rgba(15,23,42,0.08);">
                                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-                                 <strong style="font-size:15.5px;color:var(--ac-ink);">${escapeHtml(n.label)} · Phần ${chosenMicro.stepIndex}</strong>
+                                 <strong style="font-size:15.5px;color:var(--ac-ink);">${escapeHtml(n.label)} · Phần ${chosenMicro.stepIndex}/${unitTotalDenom}</strong>
                                  <button type="button" class="btn btn-sm btn-soft" data-close-pop style="padding:3px 9px;font-size:12px;">✕</button>
                                </div>
-                               <div style="font-size:12.5px;color:var(--ac-muted);margin-bottom:10px;">Từ sẽ học trong Phần ${chosenMicro.stepIndex} (${previewMicroWords.length} từ — chạm từng từ để nghe trước):</div>
+                               <div style="font-size:12.5px;color:var(--ac-muted);margin-bottom:10px;">Từ sẽ học trong Phần ${chosenMicro.stepIndex}/${unitTotalDenom} (${previewMicroWords.length} từ — chạm từng từ để nghe trước):</div>
                                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
                                  ${n.groupLessons
-                                   .map((m) => {
+                                   .map((m, mIdx) => {
                                      const mDone = doneSet.has(`u${n.unitId}:s${m.stepIndex}`);
+                                     const prevLesson = mIdx > 0 ? n.groupLessons![mIdx - 1] : null;
+                                     const prevDone = !prevLesson || doneSet.has(`u${n.unitId}:s${prevLesson.stepIndex}`);
+                                     const isSequentialLocked = !mDone && !prevDone;
                                      const active = m.stepIndex === chosenMicro.stepIndex;
-                                     return `<button type="button" class="btn btn-sm ${active ? 'btn-comm' : 'btn-soft'}" data-pop-step="${escapeHtml(n.key)}|${m.stepIndex}" style="padding:4px 10px;font-size:12px;">${mDone ? '✓ ' : ''}Phần ${m.stepIndex}</button>`;
+                                     return `<button type="button" class="btn btn-sm ${active ? 'btn-comm' : 'btn-soft'}" data-pop-step="${escapeHtml(n.key)}|${m.stepIndex}" ${isSequentialLocked ? 'disabled title="Hoàn thành phần trước để mở tuần tự"' : ''} style="padding:4px 10px;font-size:12px;${isSequentialLocked ? 'opacity:0.5;' : ''}">${mDone ? '✓ ' : isSequentialLocked ? '🔒 ' : ''}Phần ${m.stepIndex}</button>`;
                                    })
                                    .join('')}
                                </div>
@@ -751,7 +760,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                                    .join('')}
                                </div>
                                <a href="#/${lang}/lesson/${n.unitId}/${chosenMicro.stepIndex}" class="btn btn-comm" style="width:100%;box-sizing:border-box;background:${course.accentColor};border-color:${course.accentColor};border-bottom-color:${course.accentDeep};">
-                                 ${doneSet.has(`u${n.unitId}:s${chosenMicro.stepIndex}`) ? `Ôn lại Phần ${chosenMicro.stepIndex} (nhận XP theo độ chính xác)` : `Bắt đầu Phần ${chosenMicro.stepIndex} (thưởng XP theo độ chính xác) →`}
+                                 ${doneSet.has(`u${n.unitId}:s${chosenMicro.stepIndex}`) ? `Ôn lại Phần ${chosenMicro.stepIndex}/${unitTotalDenom} (nhận XP theo độ chính xác)` : `Bắt đầu Phần ${chosenMicro.stepIndex}/${unitTotalDenom} (thưởng XP theo độ chính xác) →`}
                                </a>
                              </div>`
                           : '';

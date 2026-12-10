@@ -1085,7 +1085,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       fallbackCorrect: correctCount,
     });
     const acc = unifiedMetrics.accuracyPct;
-    const elapsedSec = Math.max(5, Math.round((Date.now() - startedAt) / 1000));
+    // Lỗi 145: Dùng chung một đồng hồ `sessionTracker` duy nhất cho cả phiên & thời gian làm bài
+    const elapsedSec = Math.max(5, Math.round(sessionTracker.getElapsedMs() / 1000));
     const minStr = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
     const finalBoostMult = getEffectiveBoostMult();
     // Lỗi 127: XP phân biệt rõ đúng/sai — 0 câu đúng = 0 XP; số XP hiển thị khớp tuyệt đối với XP thực cộng.
@@ -1132,13 +1133,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           if (until) boostUnlocked = true;
         }
       } else if (opts.mode === 'placement') {
-        placedStageResult = computePlacedStageFromScores(placementStageCorrect);
-        const priorUnits = course.units.filter((u) => u.stage < placedStageResult);
-        const unlockKeys: string[] = [];
-        for (const pu of priorUnits) {
-          for (let s = 1; s <= 14; s++) unlockKeys.push(`u${pu.id}:s${s}`);
-        }
-        applyLangPlacementStage(lang, placedStageResult, unlockKeys);
+        const rawPlaced = computePlacedStageFromScores(placementStageCorrect);
+        // Lỗi 151: Kẹp chặng xếp cấp theo nhóm tuổi (4-6 tối đa Chặng 1; 7-11 tối đa Chặng 2; 12+ tối đa Chặng 3)
+        const maxStageForBand: 1 | 2 | 3 | 4 = ageBand === '4-6' ? 1 : ageBand === '7-11' ? 2 : ageBand === '12+' ? 3 : 4;
+        placedStageResult = Math.min(rawPlaced, maxStageForBand) as 1 | 2 | 3 | 4;
+        // Lỗi 151: Xếp cấp CHỈ đặt điểm bắt đầu (`placedStage`), TUYỆT ĐỐI không bơm 161+ bước hoàn thành giả cho các bài chưa học!
+        applyLangPlacementStage(lang, placedStageResult, []);
         // Khởi tạo vòng đời theta IRT sạch từ kết quả xếp lớp (DT2-064)
         initBrainFromPlacement(lang, placedStageResult);
       } else if (opts.mode !== 'recover-heart') {
@@ -1199,7 +1199,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         <p style="margin:0 0 20px;color:var(--ac-muted);font-size:14.5px;">
           ${
             opts.mode === 'placement'
-              ? `Kết quả từng cấp: C1 (${placementStageCorrect[1]}/2) · C2 (${placementStageCorrect[2]}/2) · C3 (${placementStageCorrect[3]}/2) · C4 (${placementStageCorrect[4]}/2). ${placedStageResult > 1 ? `Đã mở khóa sẵn ${course.units.filter((u) => u.stage < placedStageResult).length} chủ đề nền tảng!` : 'Bắt đầu vững chắc từ Cấp 1.'}`
+              ? `Kết quả từng cấp: C1 (${placementStageCorrect[1]}/2) · C2 (${placementStageCorrect[2]}/2) · C3 (${placementStageCorrect[3]}/2) · C4 (${placementStageCorrect[4]}/2). ${placedStageResult > 1 ? `Đã đặt vị trí bắt đầu tại Chặng ${placedStageResult} (các bài chặng trước được giữ nguyên chưa học để bạn ôn bất kỳ lúc nào).` : 'Bắt đầu vững chắc từ Chặng 1.'}`
               : !isGuestMode()
                 ? 'Từ mới đã tự động đưa vào lịch ôn FSRS và đồng bộ với tài khoản của bạn.'
                 : 'Từ mới đã tự động đưa vào lịch ôn FSRS trên thiết bị này — đăng nhập để sao lưu đám mây.'
@@ -1228,7 +1228,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             }
           </div>
           <div style="padding:15px 10px;border-radius:16px;background:var(--ac-sky-soft);border:1.5px solid rgba(14,165,233,0.35);">
-            <div style="font-size:11.5px;font-weight:800;color:var(--ac-sky-deep);">THỜI GIAN</div>
+            <div style="font-size:11.5px;font-weight:800;color:var(--ac-sky-deep);">THỜI GIAN LÀM BÀI</div>
             <div style="font-size:25px;font-weight:800;color:var(--ac-ink);">${minStr}</div>
           </div>
         </div>
@@ -1872,7 +1872,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="yw-hearts-pill" data-no-hearts-penalty>${!shouldDeductHeartOnWrongAnswer(lang, ageBand) || isChildProfile || agePolicy.disableHeartsPenalty || opts.mode === 'placement' || opts.mode === 'recover-heart' ? (isPreschool ? '★ Học vui không phạt' : 'Không trừ Tim') : `${hearts}/${maxHearts} Tim`}</span>
-            <span class="yw-room-pill" data-session-limit-chip data-session-timer-pill>⏱ Phiên ${sessionTracker.limitMinutes}p · còn ${remMin}p</span>
+            <span class="yw-room-pill" data-session-limit-chip data-session-timer-pill>⏱ Giới hạn phiên: còn ${remMin}/${sessionTracker.limitMinutes}p</span>
             ${effBoostMult > 1 ? `<span class="yw-combo-pill" data-xp-boost-pill>XP ×2${boostSec > 0 ? ` · ${Math.ceil(boostSec / 60)}p` : ' · phiên này'}</span>` : ''}
             ${combo >= 2 ? `<span class="yw-combo-pill">Combo ×${combo}</span>` : ''}
             ${isHardBirdbrain ? `<span class="yw-room-pill is-legendary">Thử thách nâng cao ×2 XP</span>` : ''}
