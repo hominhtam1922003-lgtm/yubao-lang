@@ -31,7 +31,7 @@ import {
   adaptInstructionForAgeBand,
   renderLearnMoreDetailsHtml,
 } from '../services/childCopyAdapter';
-import type { CurriculumTrack } from '../services/db';
+import { resetDbHandle, type CurriculumTrack } from '../services/db';
 import { buildTopicMicroLessons, type TopicMicroLesson } from '../services/duoSessionGenerator';
 import {
   activateXpBoost,
@@ -696,14 +696,32 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
       b.addEventListener('click', async () => {
         const nextTrack = b.dataset.switchTrack as CurriculumTrack;
         if (!nextTrack || nextTrack === track) return;
-        await saveSettings({ track: nextTrack });
-        track = nextTrack;
-        stageWordsCache = new Map();
-        stageLessonsCache = new Map();
-        curriculum = await loadCurriculum();
-        activeStageId = curriculum.stages[0]?.id ?? 1;
-        await ensureStageData(activeStageId);
-        toastMsg = `Đã chuyển khóa học sang ${TRACK_LABELS.find((x) => x.id === track)?.title ?? track}.`;
+        try {
+          await saveSettings({ track: nextTrack });
+          track = nextTrack;
+          stageWordsCache = new Map();
+          stageLessonsCache = new Map();
+          curriculum = await loadCurriculum();
+          activeStageId = curriculum.stages[0]?.id ?? 1;
+          await ensureStageData(activeStageId);
+          toastMsg = `Đã chuyển khóa học sang ${TRACK_LABELS.find((x) => x.id === track)?.title ?? track}.`;
+        } catch {
+          // D1: Nếu bộ nhớ trình duyệt vừa đóng kết nối IDB giữa lúc đổi lộ trình Trung,
+          // đặt lại kết nối và thử lại đúng 1 lần trước khi hiện thông báo nhẹ (0 văng lỗi trắng màn hình).
+          resetDbHandle();
+          try {
+            await saveSettings({ track: nextTrack });
+            track = nextTrack;
+            stageWordsCache = new Map();
+            stageLessonsCache = new Map();
+            curriculum = await loadCurriculum();
+            activeStageId = curriculum.stages[0]?.id ?? 1;
+            await ensureStageData(activeStageId);
+            toastMsg = `Đã chuyển khóa học sang ${TRACK_LABELS.find((x) => x.id === track)?.title ?? track}.`;
+          } catch {
+            toastMsg = 'Chưa đổi được khóa học lúc này do bộ nhớ trình duyệt tạm gián đoạn — bạn thử bấm lại nhé.';
+          }
+        }
         render();
       });
     });

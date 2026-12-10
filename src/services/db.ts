@@ -377,51 +377,83 @@ async function unsealIdbRecordIfSensitive(
   return raw;
 }
 
+export function isRecoverableIdbConnectionError(err: unknown): boolean {
+  if (!err) return false;
+  const name =
+    err instanceof Error
+      ? err.name
+      : typeof (err as { name?: unknown }).name === 'string'
+        ? String((err as { name?: unknown }).name)
+        : '';
+  const msg = err instanceof Error ? err.message : String(err);
+  return (
+    /InvalidStateError|TransactionInactiveError|AbortError/i.test(name) ||
+    /database connection is closing|connection is closing|transaction has finished/i.test(msg)
+  );
+}
+
 /**
  * Bọc `IDBPDatabase` bằng tầng mã hoá Web Crypto AES-256-GCM trong suốt cho các store nhạy cảm
  * (`settings`, `progress` — YL-133). Toàn bộ caller hiện hữu (`srsEngine`, `authService`, ...)
- * tự động mã hoá khi ghi và giải mã + di trú bản cũ khi đọc mà không cần đổi API.
+ * tự động mã hoá khi ghi, giải mã + di trú bản cũ khi đọc, và tự mở lại kết nối 1 lần khi IDB
+ * đóng đột ngột (`InvalidStateError: The database connection is closing` — D1).
  */
 function wrapEncryptedDb(rawDb: IDBPDatabase<YubaoLangDb>): IDBPDatabase<YubaoLangDb> {
+  let currentRawDb = rawDb;
+  const withReconnectRetry = async <T>(op: (dbRef: IDBPDatabase<YubaoLangDb>) => Promise<T>): Promise<T> => {
+    try {
+      return await op(currentRawDb);
+    } catch (err) {
+      if (!isRecoverableIdbConnectionError(err)) throw err;
+      resetDbHandle();
+      currentRawDb = await getRawDb();
+      return await op(currentRawDb);
+    }
+  };
+
   const wrapper = {
     get version() {
-      return rawDb.version;
+      return currentRawDb.version;
     },
     get objectStoreNames() {
-      return rawDb.objectStoreNames;
+      return currentRawDb.objectStoreNames;
     },
     async get(store: StoreName, key: string) {
-      const raw = await rawDb.get(store, key as never);
-      return await unsealIdbRecordIfSensitive(rawDb, store, raw);
+      return await withReconnectRetry(async (dbRef) => {
+        const raw = await dbRef.get(store, key as never);
+        return await unsealIdbRecordIfSensitive(dbRef, store, raw);
+      });
     },
     async getAll(store: StoreName) {
-      const all = await rawDb.getAll(store);
-      if (!ENCRYPTED_IDB_STORES.has(store)) return all;
-      const out: unknown[] = [];
-      for (const item of all) {
-        const plain = await unsealIdbRecordIfSensitive(rawDb, store, item);
-        if (plain !== undefined) out.push(plain);
-      }
-      return out;
+      return await withReconnectRetry(async (dbRef) => {
+        const all = await dbRef.getAll(store);
+        if (!ENCRYPTED_IDB_STORES.has(store)) return all;
+        const out: unknown[] = [];
+        for (const item of all) {
+          const plain = await unsealIdbRecordIfSensitive(dbRef, store, item);
+          if (plain !== undefined) out.push(plain);
+        }
+        return out;
+      });
     },
     async put(store: StoreName, val: Record<string, unknown>) {
       const toWrite = await sealIdbRecordIfSensitive(store, val);
-      return await rawDb.put(store, toWrite as never);
+      return await withReconnectRetry((dbRef) => dbRef.put(store, toWrite as never));
     },
     async delete(store: StoreName, key: string) {
-      return await rawDb.delete(store, key as never);
+      return await withReconnectRetry((dbRef) => dbRef.delete(store, key as never));
     },
     async clear(store: StoreName) {
-      return await rawDb.clear(store);
+      return await withReconnectRetry((dbRef) => dbRef.clear(store));
     },
     transaction(names: StoreName | StoreName[], mode?: IDBTransactionMode) {
       const list = Array.isArray(names) ? names : [names];
       const hasEncrypted = list.some((n) => ENCRYPTED_IDB_STORES.has(n));
       if (!hasEncrypted) {
-        return rawDb.transaction(names as never, mode as never);
+        return currentRawDb.transaction(names as never, mode as never);
       }
       // Khi giao dịch có chứa store mã hoá AES-256-GCM (`settings`/`progress`), thực thi từng thao tác
-      // qua `rawDb` và đợi hoàn tất trong `tx.done` để tránh `TransactionInactiveError` trên Safari/fake-indexeddb
+      // qua `withReconnectRetry` và đợi hoàn tất trong `tx.done` để tránh `TransactionInactiveError` trên Safari/fake-indexeddb
       // khi `crypto.subtle` chạy bất đồng bộ giữa các bước trong cùng vòng lặp.
       const pendingOps: Promise<unknown>[] = [];
 
@@ -431,31 +463,31 @@ function wrapEncryptedDb(rawDb: IDBPDatabase<YubaoLangDb>): IDBPDatabase<YubaoLa
             put(val: Record<string, unknown>) {
               const op = (async () => {
                 const toWrite = await sealIdbRecordIfSensitive(store, val);
-                return await rawDb.put(store, toWrite as never);
+                return await withReconnectRetry((dbRef) => dbRef.put(store, toWrite as never));
               })();
               pendingOps.push(op);
               return op;
             },
             get(key: string) {
-              return (async () => {
-                const raw = await rawDb.get(store, key as never);
-                return await unsealIdbRecordIfSensitive(rawDb, store, raw);
-              })();
+              return withReconnectRetry(async (dbRef) => {
+                const raw = await dbRef.get(store, key as never);
+                return await unsealIdbRecordIfSensitive(dbRef, store, raw);
+              });
             },
             getAll() {
-              return (async () => {
-                const all = await rawDb.getAll(store);
+              return withReconnectRetry(async (dbRef) => {
+                const all = await dbRef.getAll(store);
                 if (!ENCRYPTED_IDB_STORES.has(store)) return all;
                 const out: unknown[] = [];
                 for (const item of all) {
-                  const plain = await unsealIdbRecordIfSensitive(rawDb, store, item);
+                  const plain = await unsealIdbRecordIfSensitive(dbRef, store, item);
                   if (plain !== undefined) out.push(plain);
                 }
                 return out;
-              })();
+              });
             },
             clear() {
-              const op = rawDb.clear(store);
+              const op = withReconnectRetry((dbRef) => dbRef.clear(store));
               pendingOps.push(op);
               return op;
             },
@@ -469,12 +501,12 @@ function wrapEncryptedDb(rawDb: IDBPDatabase<YubaoLangDb>): IDBPDatabase<YubaoLa
   };
 
   return new Proxy(rawDb as unknown as Record<string, unknown>, {
-    get(target, prop, receiver) {
+    get(_target, prop, receiver) {
       if (prop in wrapper) {
         return (wrapper as Record<PropertyKey, unknown>)[prop];
       }
-      const v = Reflect.get(target, prop, receiver);
-      return typeof v === 'function' ? v.bind(target) : v;
+      const v = Reflect.get(currentRawDb as unknown as Record<string, unknown>, prop, receiver);
+      return typeof v === 'function' ? v.bind(currentRawDb) : v;
     },
   }) as unknown as IDBPDatabase<YubaoLangDb>;
 }
@@ -548,6 +580,14 @@ function getRawDb(): Promise<IDBPDatabase<YubaoLangDb>> {
                 reviewStore.createIndex('byReviewTs', 'reviewTs');
               }
             }
+          },
+          blocking() {
+            // Tab khác yêu cầu nâng cấp phiên bản DB -> nhả handle cũ để lượt đọc/ghi kế mở lại sạch (D1)
+            resetDbHandle();
+          },
+          terminated() {
+            // Trình duyệt tự đóng kết nối IDB bất thường (Safari/iOS/WebView) -> xoá cache handle để tự mở lại (D1)
+            resetDbHandle();
           },
         }).catch(handleOpenFailure);
       } catch (syncErr) {
