@@ -219,6 +219,7 @@ describe('Surface Cluster N Gate — Lesson UX, Grading, Display & Form Validati
     renderFocusShell({
       root,
       progressPct: 30,
+      accentVar: '--ac-brand',
       backHref: '#/path',
       confirmExitIf: () => true,
     });

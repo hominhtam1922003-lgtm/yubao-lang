@@ -101,7 +101,6 @@ describe('Wave 5–10 Batch 2 Gate (lỗi 131, 134, 135, 136, 137, 141, 142, 143
     const passId = `weekly-drill:${currentWeekKey()}`;
     renderAppShell({
       root,
-      activeNav: 'path',
       progress: { ...prog, purchasedPasses: [passId] },
       settings: sett,
     });
@@ -166,7 +165,6 @@ describe('Wave 5–10 Batch 2 Gate (lỗi 131, 134, 135, 136, 137, 141, 142, 143
     document.body.appendChild(root);
     renderAppShell({
       root,
-      activeNav: 'path',
       progress: await ensureProgress(),
       settings: await ensureSettings(),
     });

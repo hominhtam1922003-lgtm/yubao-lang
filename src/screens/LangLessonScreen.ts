@@ -522,7 +522,6 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let placedStageResult: 1 | 2 | 3 | 4 = 1;
   const placementStageCorrect: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
   const reviewLog: Array<{ ok: boolean; title: string; answer: string }> = [];
-  const startedAt = Date.now();
   const sessionTracker = createStudySessionTracker(settings);
   let supportAutoHints = false;
   const initialBoostMult = getXpBoostMultiplier();

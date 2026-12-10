@@ -821,7 +821,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           const rpWord = topicWords[rpIdx % Math.max(1, topicWords.length)];
           if (rpWord) {
             recordMistake({
-              itemId: rpWord.id,
+              id: rpWord.id,
               hanzi: rpWord.hanzi,
               pinyin: rpWord.pinyin,
               meaningVi: rpWord.meaningVi,

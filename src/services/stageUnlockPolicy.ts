@@ -57,7 +57,7 @@ export function getStageUnlockStatus(
 
   // 2. Mở theo điểm kiểm tra nội bộ đã đạt >= 70% của chặng trước
   if (yScore.verified.mockBestPct >= 70) {
-    const verifiedStage = clampStage(yScore.verified.mockBestStage || 1);
+    const verifiedStage = clampStage(yScore.verified.verifiedStage || 1);
     for (let s = 1; s <= Math.min(4, verifiedStage + 1); s++) {
       unlocked.add(s as 1 | 2 | 3 | 4);
     }

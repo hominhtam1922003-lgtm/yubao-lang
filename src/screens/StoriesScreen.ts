@@ -623,13 +623,14 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
         mpSelR = null;
         audioService.playSfx('ok');
       } else {
+        const wrongLeftId = mpSelL;
         mpSelL = null;
         mpSelR = null;
         audioService.playSfx('err');
-        const wrongW = topicWords.find((x) => x.id === lId);
+        const wrongW = topicWords.find((x) => x.id === wrongLeftId);
         if (wrongW) {
           recordMistake({
-            itemId: wrongW.id,
+            id: wrongW.id,
             hanzi: wrongW.hanzi,
             pinyin: wrongW.pinyin,
             meaningVi: wrongW.meaningVi,

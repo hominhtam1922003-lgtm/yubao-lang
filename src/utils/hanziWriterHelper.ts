@@ -133,11 +133,11 @@ export function createManagedHanziWriter(opts: ManagedHanziQuizOptions): Managed
       const tryLoad = (c: string) =>
         fetch(`${base}strokes/${encodeURIComponent(c)}.json`).then(async (res) => {
           if (!res.ok) throw new Error(`Thiếu dữ liệu nét viết cho chữ ${c}`);
-          const json = (await res.json()) as { strokes?: unknown[] };
-          if (!json || !Array.isArray(json.strokes) || json.strokes.length === 0) {
+          const json = (await res.json()) as { strokes?: string[]; medians?: number[][][] };
+          if (!json || !Array.isArray(json.strokes) || json.strokes.length === 0 || !Array.isArray(json.medians)) {
             throw new Error(`Dữ liệu nét viết không hợp lệ cho chữ ${c}`);
           }
-          return json;
+          return json as { strokes: string[]; medians: number[][][] };
         });
       void tryLoad(char)
         .catch((firstErr) => (simplified && simplified !== char ? tryLoad(simplified) : Promise.reject(firstErr)))

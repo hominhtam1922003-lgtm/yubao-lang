@@ -200,6 +200,8 @@ describe('Gaia live audit fixes — (48) IPA font & US/UK chart, (49) IPA quiz &
       pinyin: 'dào',
       meaningVi: 'đến',
       topicId: 1,
+      radical: '刂',
+      level: 1,
       examples: [],
     };
     const daoChallenge = buildRadicalAssemblyChallenge([daoWord], bundle, 1);

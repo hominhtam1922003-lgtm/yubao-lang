@@ -84,7 +84,6 @@ import { purgeAllRecordedBuffers } from './recorder';
 import { detectInAppBrowser, detectPlatformEnv } from './platformEnv';
 import { recordPrivacyConsent } from './privacyConsent';
 import { getTrustedNowIso, syncServerClock } from './trustedClock';
-import { clearMockBestScores } from './yubaoScore';
 import {
   exportBrainCloudSnapshot,
   importBrainCloudSnapshot,

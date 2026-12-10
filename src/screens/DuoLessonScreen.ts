@@ -565,7 +565,6 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let showGrammarIntro = opts.mode === 'unit' && lessonWords.length > 0 && !autoStartLesson;
   let showPlacementIntro = opts.mode === 'placement' && !autoStartLesson;
   let peekToken: { hanzi: string; pinyin: string; vi: string; audio?: string } | null = null;
-  const startedAt = Date.now();
   const sessionTracker = createStudySessionTracker(settings);
   let supportAutoPinyin = false;
   const initialBoostMult = getXpBoostMultiplier();
@@ -2789,7 +2788,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         if (wrongItem) {
           const wObj = stageWordIndex.get(wrongItem.hanzi);
           recordMistake({
-            itemId: wObj?.id ?? wrongItem.id,
+            id: wObj?.id ?? wrongItem.id,
             hanzi: wrongItem.hanzi,
             pinyin: wrongItem.pinyin || wObj?.pinyin || '',
             meaningVi: wObj?.meaningVi ?? mpRightOrder.find((r) => r.id === wrongItem.id)?.vi ?? '',

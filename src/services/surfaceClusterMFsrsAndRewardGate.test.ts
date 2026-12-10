@@ -23,7 +23,6 @@ import {
   ensureProgress,
   getAllCards,
   previewIntervals,
-  reviewCardAndAward,
   saveSettings,
 } from './srsEngine';
 

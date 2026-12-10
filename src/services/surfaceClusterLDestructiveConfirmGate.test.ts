@@ -99,7 +99,7 @@ describe('Surface Cluster L Gate — Destructive Action Confirmation & In-Place 
   });
 
   it('(71) Reset IRT button requires confirmation before resetting all 3 languages', async () => {
-    recordBrainAttempt({ lang: 'zh', skill: 'read', correct: true, latencyMs: 1800 });
+    recordBrainAttempt({ lang: 'zh', questionKind: 'listen-meaning', ok: true, responseMs: 1800 });
     expect(getLangBrainState('zh').attempts).toBeGreaterThan(0);
 
     const root = document.getElementById('app')!;

@@ -78,7 +78,7 @@ describe('Wave 5–10 Batch 3 Gate (lỗi 145, 147, 149, 151, 152)', () => {
     const sett = await ensureSettings();
     const root = document.createElement('div');
     document.body.appendChild(root);
-    renderAppShell({ root, activeNav: 'path', progress: prog, settings: sett });
+    renderAppShell({ root, progress: prog, settings: sett });
     const todayXpEl = root.querySelector('[data-rail-today-xp]')?.textContent ?? '';
     expect(todayXpEl).toContain(`Trần ${ECONOMY_CONFIG.dailyActivityXpCap}/ngày`);
 

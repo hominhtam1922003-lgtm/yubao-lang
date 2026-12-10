@@ -84,9 +84,6 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
     let qIdx = 0;
     let qScore = 0;
     let qAns: { picked: string; ok: boolean } | null = null;
-    // Cụm N (94): Sai lần 1 đánh dấu đỏ & loại phương án sai, CHO CHỌN LẠI thay vì lộ đáp án ngay
-    let qEliminated: string[] = [];
-    let qRetryHint = '';
     let qDone = false;
 
     const refreshIpaForAccent = (nextAccent: EnglishAccent) => {

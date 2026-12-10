@@ -61,7 +61,7 @@ describe('Inventory Known Bugs Fix Gate — YL-154(b), YL-154(d), YL-011', () =>
     setLangAudioManifestForTest('en', enManifest);
     const playDetailedSpy = vi
       .spyOn(audioService, 'playDetailed')
-      .mockResolvedValue({ ok: true });
+      .mockResolvedValue({ ok: true, reason: 'none', retried: false });
 
     // Seed an EN unit completed > 14 days ago so it is due for 14-day retention check
     await recordUnitCompletedAt('en:u1', '2026-11-01');

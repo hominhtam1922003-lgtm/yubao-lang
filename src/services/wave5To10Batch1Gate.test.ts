@@ -187,6 +187,9 @@ describe('Wave 5–10 Batch 1 Gate (lỗi 105, 108, 110, 112, 113, 115, 117, 118
         id: 'l-1',
         stage: 1,
         topicId: 1,
+        type: 'giao-tiep',
+        xp: 20,
+        newWords: [],
         title: 'Bài 1',
         dialogue: [],
         patterns: [

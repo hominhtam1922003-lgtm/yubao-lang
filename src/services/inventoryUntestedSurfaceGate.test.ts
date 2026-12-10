@@ -400,7 +400,7 @@ describe('Inventory Untested Surface Gate — 14 rows / 32 items live DOM & audi
 
     // Verify Web Speech routes to en-GB when falling back from empty manifest / dev TTS unavailable
     setLangAudioManifestForTest('en', {});
-    vi.spyOn(audioService, 'playDetailed').mockResolvedValue({ ok: false, reason: 'decode-error' });
+    vi.spyOn(audioService, 'playDetailed').mockResolvedValue({ ok: false, reason: 'network-or-decode', retried: false });
     const spokenLangs: string[] = [];
     vi.stubGlobal(
       'SpeechSynthesisUtterance',
