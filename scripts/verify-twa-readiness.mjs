@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Bộ kiểm chứng sẵn sàng & hậu phát hành Android TWA / Google Play (SPEC-DONG-GOI-STORE.md — `npm run qa:twa`):
  * - Chế độ tĩnh (`--repo`, mặc định): kiểm tra 10 trường bắt buộc `public/manifest.webmanifest`,

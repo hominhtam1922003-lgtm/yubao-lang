@@ -133,12 +133,14 @@ describe('YL-154(a): Bộ lọc Extensive Listening >= 95% độ phủ từ đã
 
     const root = document.getElementById('app')!;
 
-    // RadioScreen ZH: Chủ đề 3 đạt >= 95% phải được đẩy lên đầu danh sách
+    // RadioScreen ZH: Lỗi 110 giữ đúng thứ tự chủ đề tăng dần (1, 2, 3...) không nhảy số,
+    // đồng thời gắn nhãn [data-extensive-badge="extensive-ready"] (≥ 95%) chính xác cho Chủ đề 3 đã học!
     const cleanRadio = await renderRadioScreen(root);
-    const radioBadges = root.querySelectorAll<HTMLElement>('[data-extensive-badge]');
+    const radioBadges = Array.from(root.querySelectorAll<HTMLElement>('[data-extensive-badge]'));
     expect(radioBadges.length).toBeGreaterThan(0);
-    expect(radioBadges[0].dataset.extensiveBadge).toBe('extensive-ready');
-    expect(radioBadges[0].textContent).toContain('≥ 95%');
+    const readyBadge = radioBadges.find((b) => b.dataset.extensiveBadge === 'extensive-ready');
+    expect(readyBadge).toBeTruthy();
+    expect(readyBadge?.textContent).toContain('≥ 95%');
     expect(root.querySelector('article h3')?.textContent).toBeTruthy();
     cleanRadio();
 

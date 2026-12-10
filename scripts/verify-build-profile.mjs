@@ -44,9 +44,22 @@ function walkRelativePosix(baseDir, rootDir, out = []) {
 }
 
 function findGitExecutable() {
+  const desktopCandidates = [];
+  const localAppData = process.env.LOCALAPPDATA;
+  if (localAppData) {
+    const ghDir = path.join(localAppData, 'GitHubDesktop');
+    if (fs.existsSync(ghDir)) {
+      for (const entry of fs.readdirSync(ghDir, { withFileTypes: true })) {
+        if (entry.isDirectory() && entry.name.startsWith('app-')) {
+          desktopCandidates.push(path.join(ghDir, entry.name, 'resources', 'app', 'git', 'cmd', 'git.exe'));
+        }
+      }
+    }
+  }
   const candidates = [
     process.env.GIT_EXECUTABLE,
     'git',
+    ...desktopCandidates,
     'C:\\Users\\Administrator\\AppData\\Local\\GitHubDesktop\\app-3.7.2\\resources\\app\\git\\cmd\\git.exe',
   ].filter(Boolean);
   for (const cand of candidates) {

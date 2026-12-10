@@ -111,19 +111,21 @@ describe('D2: Công tắc Pinyin / IPA / Phiên âm được tôn trọng trong 
       expect(root.querySelector('[data-duo-toggle-py]')?.textContent).toContain('Pinyin: Tắt');
       expect(root.querySelectorAll('.pinyin').length).toBe(0);
 
-      // Chạm chữ tra cứu khi Pinyin đang Tắt -> popover mở nhưng 0 .pinyin
+      // Cụm E2: Chủ động chạm chữ tra cứu mở popover hiện [data-peek-pinyin] (đúng nhãn "Chạm để tra Pinyin & nghĩa")
+      // nhưng KHÔNG lộ nguyên đáp án nghĩa tiếng Việt trước khi trả lời (`data-peek-meaning-masked`), trong khi đề bài vẫn 0 .pinyin ngoài popover!
       const peekBtn = root.querySelector<HTMLButtonElement>('[data-peek-hanzi]');
       expect(peekBtn).not.toBeNull();
       peekBtn!.click();
       const popOff = root.querySelector('.ac-peek-popover');
       expect(popOff).not.toBeNull();
-      expect(popOff?.querySelectorAll('.pinyin').length).toBe(0);
+      expect(popOff?.querySelectorAll('[data-peek-pinyin]').length).toBeGreaterThan(0);
 
-      // Gạt Bật khi popover đang mở -> .pinyin hiện tức thì trong popover
+      // Gạt Bật khi popover đang mở -> .pinyin hiện tức thì cả trong đề và popover
       root.querySelector<HTMLButtonElement>('[data-duo-toggle-py]')!.click();
       expect(root.querySelectorAll('.ac-peek-popover .pinyin').length).toBeGreaterThan(0);
 
-      // Gạt Tắt lại trước khi trả lời câu hỏi
+      // Đóng popover và gạt Tắt lại trước khi trả lời câu hỏi -> 0 .pinyin trên câu hỏi
+      root.querySelector<HTMLButtonElement>('[data-peek-close]')?.click();
       root.querySelector<HTMLButtonElement>('[data-duo-toggle-py]')!.click();
       expect(root.querySelectorAll('.pinyin').length).toBe(0);
 

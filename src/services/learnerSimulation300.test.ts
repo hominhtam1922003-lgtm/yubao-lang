@@ -532,7 +532,9 @@ describe('Giả lập 300+ người học thật sự xuyên suốt 3 ngôn ng�
     const cleanF1 = await renderFoundationLessonScreen(root, 'zh', 1);
     const f1Lesson = getFoundationCourse('zh').lessons[0];
     root.querySelector<HTMLButtonElement>('[data-f0-next-slide]')?.click();
+    await new Promise((r) => setTimeout(r, 300));
     root.querySelector<HTMLButtonElement>('[data-f0-next-slide]')?.click();
+    await new Promise((r) => setTimeout(r, 20));
     for (const q of f1Lesson.questions) {
       if (q.kind === 'match-pairs') {
         for (const p of q.pairs ?? []) {
@@ -559,7 +561,9 @@ describe('Giả lập 300+ người học thật sự xuyên suốt 3 ngôn ng�
     // 3. Học thật Bài 0.3 Pinyin (kiểm tra cơ chế Ghép mảnh đánh vần n + ǐ -> nǐ!)
     const cleanF3 = await renderFoundationLessonScreen(root, 'zh', 3);
     root.querySelector<HTMLButtonElement>('[data-f0-next-slide]')?.click();
+    await new Promise((r) => setTimeout(r, 300));
     root.querySelector<HTMLButtonElement>('[data-f0-next-slide]')?.click();
+    await new Promise((r) => setTimeout(r, 20));
     const tiles = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-f0-pick-tile]'));
     const tileN = tiles.find((b) => b.textContent?.trim().startsWith('n'));
     const tileI3 = tiles.find((b) => b.textContent?.trim().startsWith('ǐ'));
@@ -573,9 +577,10 @@ describe('Giả lập 300+ người học thật sự xuyên suốt 3 ngôn ng�
     expect(document.querySelector('.feedback-bar')?.textContent).toContain('Chính xác');
     cleanF3();
 
-    // 4. Bấm "Tôi đã biết Pinyin · Bỏ qua" trên Lộ trình -> mở khóa ngay Chủ đề 1
+    // 4. Bấm "Tôi đã biết Pinyin · Bỏ qua" trên Lộ trình -> xác nhận trong modal (Cụm L 101) -> mở khóa ngay Chủ đề 1
     const cleanPath2 = await renderLearningPathScreen(root);
     root.querySelector<HTMLButtonElement>('[data-zh-skip-f0]')?.click();
+    document.querySelector<HTMLButtonElement>('[data-confirm-modal="skip-f0"] [data-confirm-ok]')?.click();
     expect(root.querySelector('a[href="#/duo/unit/1/1"]')).not.toBeNull();
     cleanPath2();
 
@@ -594,26 +599,33 @@ describe('Giả lập 300+ người học thật sự xuyên suốt 3 ngôn ng�
     expect(root.textContent).toContain('Yubao Score hiện tại');
     cleanMock();
 
-    // 6. Ôn tập FSRS: nạp 2 thẻ -> chấm 1 thẻ "Nhớ tốt" -> xác nhận bộ đếm "Đến hạn" giảm tức thì từ 2 còn 1!
+    // 6. Ôn tập FSRS: nạp thêm 2 thẻ mới -> chấm 1 thẻ "Nhớ tốt" -> xác nhận bộ đếm "Đến hạn" giảm tức thì đúng 1 thẻ!
     await addCardToSrs({ itemId: 'sim-1', facet: 'vocab', hanzi: '你好', pinyin: 'nǐ hǎo', meaningVi: 'xin chào', tags: ['zh'] });
     await addCardToSrs({ itemId: 'sim-2', facet: 'vocab', hanzi: '谢谢', pinyin: 'xiè xie', meaningVi: 'cảm ơn', tags: ['zh'] });
     const cleanRev = await renderReviewScreen(root);
-    expect(root.querySelector('[data-rv-f="due"]')?.textContent).toContain('2');
+    const dueBeforeMatch = root.querySelector('[data-rv-f="due"]')?.textContent?.match(/\((\d+)\)/);
+    const dueBefore = Number(dueBeforeMatch?.[1] ?? 0);
+    expect(dueBefore).toBeGreaterThanOrEqual(2);
     root.querySelector<HTMLButtonElement>('[data-rv-flip]')?.click();
     root.querySelector<HTMLButtonElement>('[data-rv-rate="Good"]')?.click();
-    await waitUntil(() => Boolean(root.querySelector('[data-rv-f="due"]')?.textContent?.includes('1')));
-    expect(root.querySelector('[data-rv-f="due"]')?.textContent).toContain('1');
+    await waitUntil(() => root.querySelector('[data-rv-f="due"]')?.textContent?.includes(`(${dueBefore - 1})`) ?? false);
+    expect(root.querySelector('[data-rv-f="due"]')?.textContent).toContain(`(${dueBefore - 1})`);
     cleanRev();
 
-    // 7. Giả lập DOM thật: DuoLessonScreen Chủ đề 1 Bài 1 (Chữ đơn 你, 我, 好, 吗 -> Ghép Lego) + Truyện/Radio/MatchMadness Anh-Nhật
+    // 7. Giả lập DOM thật: DuoLessonScreen Chủ đề 1 Bài 1 (Chào hỏi cơ bản: 你好, 谢谢...) & Bài 2 (Chữ đơn 你, 我, 好, 吗) + Truyện/Radio/MatchMadness Anh-Nhật
     await saveSettings({ activeLang: 'zh', startingLevel: 1, onboardingDone: true, onboardingVersion: 3 });
     const cleanDuo = await renderDuoLessonScreen(root, { mode: 'unit', topicId: 1, lessonIndex: 1 });
-    expect(root.textContent).toContain('Bậc 1 · Chữ đơn 1 chữ');
-    expect(root.textContent).toContain('你');
-    expect(root.textContent).toContain('吗');
+    expect(root.textContent).toContain('你好');
+    expect(root.textContent).toContain('谢谢');
     root.querySelector<HTMLButtonElement>('[data-start-after-grammar]')?.click();
     expect(root.querySelector('[data-duo-opt]')).not.toBeNull();
     cleanDuo();
+
+    const cleanDuo2 = await renderDuoLessonScreen(root, { mode: 'unit', topicId: 1, lessonIndex: 2 });
+    expect(root.textContent).toContain('Bậc 1 · Chữ đơn 1 chữ');
+    expect(root.textContent).toContain('你');
+    expect(root.textContent).toContain('吗');
+    cleanDuo2();
 
     const cleanLSt = await renderLangStoriesScreen(root, 'en', 1);
     for (let k = 0; k < 6; k++) root.querySelector<HTMLButtonElement>('[data-lst-next]')?.click();
@@ -622,12 +634,16 @@ describe('Giả lập 300+ người học thật sự xuyên suốt 3 ngôn ng�
     expect(root.textContent).toContain('Hoàn thành Truyện tương tác');
     cleanLSt();
 
+    // Cụm J (51) + Cụm M (102): Bật hỗ trợ nghe kém (hoặc nghe xong 1 lượt mù) để mở Nhập vai Radio Nhật
+    const { setDeafFriendlyMode } = await import('./accessibilityPrefs');
+    setDeafFriendlyMode(true);
     const cleanLRd = await renderLangRadioScreen(root, 'ja', 1);
     root.querySelector<HTMLButtonElement>('[data-lrd-rp]')?.click();
     root.querySelector<HTMLButtonElement>('[data-lrp-pick]')?.click();
     root.querySelector<HTMLButtonElement>('[data-lrp-next]')?.click();
     expect(root.textContent).toContain('Hoàn thành Radio & Nhập vai');
     cleanLRd();
+    setDeafFriendlyMode(false);
 
     const cleanLmm = await renderLangMatchMadnessScreen(root, 'en');
     // Người mới lv1 mặc định lọc ở Cấp 1 (không bị ném từ B2 vào!)

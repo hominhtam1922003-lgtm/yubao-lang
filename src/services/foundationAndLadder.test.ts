@@ -106,8 +106,8 @@ describe('Chặng 0 Nhập môn (ZH/JA/EN) & Bậc thang Tiếng Trung 1→2→3
     const t1Core = t1Micro.filter((m) => m.isCore);
     expect(t1Core.length).toBeGreaterThanOrEqual(6);
 
-    // Bài 1 dạy đúng từ chào hỏi cốt lõi của Chủ đề 1 "Chào hỏi"
-    expect(t1Core[0].words.map((w) => w.hanzi)).toEqual(['你好', '谢谢', '再见', '早上好']);
+    // Bài 1 dạy đúng 5 từ chào hỏi cốt lõi của Chủ đề 1 "Chào hỏi" (cân bằng >=4 từ/bài sau 58a56d68)
+    expect(t1Core[0].words.map((w) => w.hanzi)).toEqual(['你好', '谢谢', '不客气', '再见', '早上好']);
 
     // 3 bài tiếp theo 100% là chữ đơn 1 chữ (你 我 好 吗 | 很 是 不 他 | 您 人 请 见 们), có nhãn rõ nghĩa
     for (const ml of t1Core.slice(1, 4)) {
@@ -117,15 +117,15 @@ describe('Chặng 0 Nhập môn (ZH/JA/EN) & Bậc thang Tiếng Trung 1→2→3
     expect(t1Core[2].words.map((w) => w.hanzi)).toEqual(['很', '是', '不', '他']);
     expect(t1Core[2].labelVi).toContain('Từ nối câu');
 
-    // Các bài tiếp theo 100% là từ ghép 2 chữ rồi cụm 3 chữ
-    const twoCharLessons = t1Core.slice(4, -1);
-    expect(twoCharLessons.length).toBeGreaterThanOrEqual(1);
-    for (const ml of twoCharLessons) {
-      expect(ml.words.every((w) => w.hanzi.length === 2), ml.labelVi).toBe(true);
+    // Các bài tiếp theo là từ ghép 2 chữ & cụm giao tiếp >= 2 chữ (không còn bài lẻ < 4 từ sau 58a56d68)
+    const multiCharLessons = t1Core.slice(4);
+    expect(multiCharLessons.length).toBeGreaterThanOrEqual(1);
+    for (const ml of multiCharLessons) {
+      expect(ml.words.length, ml.labelVi).toBeGreaterThanOrEqual(4);
+      expect(ml.words.every((w) => w.hanzi.length >= 2), ml.labelVi).toBe(true);
     }
     const lastCore = t1Core[t1Core.length - 1];
-    expect(lastCore.words.every((w) => w.hanzi.length >= 3), lastCore.labelVi).toBe(true);
-    expect(t1Core[5].words.every((w) => w.hanzi.length === 3)).toBe(true);
+    expect(lastCore.words.some((w) => w.hanzi.length >= 3), lastCore.labelVi).toBe(true);
 
     // Không còn 冰, 半 hay số đếm 一~十 trong Chủ đề 1
     const allT1Hanzi = new Set(t1Micro.flatMap((m) => m.words.map((w) => w.hanzi)));

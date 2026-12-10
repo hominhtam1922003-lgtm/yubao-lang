@@ -256,7 +256,10 @@ describe('D4: Nút micro bài Đọc to — đủ 3 trạng thái không hỗ tr
       recBtn!.click();
       await flush(40);
       expect(root.querySelector<HTMLElement>('[data-mic-state]')?.dataset.micState).toBe('denied');
-      expect(root.querySelector('[data-duo-speak-status]')?.textContent?.trim().length).toBeGreaterThan(10);
+      // Cụm E7: Không lặp nguyên văn thông báo micro 2 lần khi hộp hướng dẫn mở quyền đã hiển thị rõ
+      expect(
+        root.querySelector('[data-mic-permission-guide], [data-duo-speak-status]')?.textContent?.trim().length,
+      ).toBeGreaterThan(10);
       expect(root.querySelector('[data-mic-retry]')).not.toBeNull();
 
       // Bấm Thử lại khi quyền vẫn đang bị chặn -> hiện nhắc rõ, không im lặng
@@ -278,7 +281,9 @@ describe('D4: Nút micro bài Đọc to — đủ 3 trạng thái không hỗ tr
       recBtn!.click();
       await flush(40);
       expect(root.querySelector<HTMLElement>('[data-mic-state]')?.dataset.micState).toBe('denied');
-      expect(root.querySelector('[data-ls-speak-status]')?.textContent?.trim().length).toBeGreaterThan(10);
+      expect(
+        root.querySelector('[data-mic-permission-guide], [data-ls-speak-status]')?.textContent?.trim().length,
+      ).toBeGreaterThan(10);
       expect(root.querySelector('[data-mic-retry]')).not.toBeNull();
 
       root.querySelector<HTMLButtonElement>('[data-mic-retry]')!.click();

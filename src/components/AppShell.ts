@@ -520,7 +520,7 @@ export function renderAppShell(opts: {
                   ? `<button type="button" class="btn btn-sm btn-soft" data-buy-pass style="width:100%;margin-top:5px;">Mở Gói Luyện Tuần · +50% XP ôn FSRS (${PRACTICE_PASS_GEM_PRICE} Ngọc)</button>`
                   : `<div data-practice-pass-active style="margin-top:6px;padding:9px 10px;border-radius:11px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);font-size:11.5px;color:var(--ac-ink);line-height:1.45;">
                        <div style="font-weight:800;color:var(--ac-brand-text);">✓ Gói Luyện Tuần đang mở · Hạn: hết Chủ nhật (${escapeHtml(currentWeekKey())})</div>
-                       <div style="color:var(--ac-ink-2);margin-top:2px;">Quyền lợi: +50% XP mỗi thẻ ôn FSRS (+3 XP/thẻ) · Áp dụng trọn kho 3 ngôn ngữ Hoa–Anh–Nhật.</div>
+                       <div style="color:var(--ac-ink-2);margin-top:2px;">Quyền lợi: +50% XP ôn FSRS (+3 XP/thẻ) · Áp dụng trọn kho 3 ngôn ngữ Hoa–Anh–Nhật.</div>
                        <a href="#/review" class="btn btn-sm btn-comm" data-open-weekly-pass style="width:100%;margin-top:6px;box-sizing:border-box;text-align:center;">Vào Gói Luyện Tuần ngay →</a>
                      </div>`
               }

@@ -14,11 +14,34 @@
 > - Cụm hồi quy & sinh đề chuyên sâu phần engine (`wave1EngineGuards` `7/7` + `deepSessionAudit` `2/2` [`7.056` câu: `2.346` ZH + `4.710` EN/JA, `0` bugs] + `wave2Cluster1..3` `20/20` + `wave3GradingAndFsrs` `12/12` + `firebaseAuthProxyWorker` `4/4`): **PASS**
 > - Cụm cổng vận hành & workflow (`deployMirrorWorkflowGuard` `1/1` + `blockKReleaseGates` `7/7` + `securityWave3Gates` `5/5` + `wave4BlockKGates` `3/3` + `groupARegressionGates` `16/16` + `releaseOpsGates` `9/9` với `GIT_EXECUTABLE` + `qa:secrets` `0/331` + `qa:xss` `0/141` + `qa:twa` PASS + `qa:anonymity` PASS): **PASS**
 
-- **Cập nhật lần cuối:** 10/12/2026 (~19:55, **HOÀN TẤT TRỌN GÓI `PROMPT CUỐI TAB 1` (7/7 MỤC — HỒ SƠ TỔNG HỢP TẠI `docs/audit/trang-thai/TAB-1.md`)**: (1) Mở đường đẩy `qa:profile:sync` + khoá gốc auto-sync tại `15ab2269`; (2) Rà lại đủ 14/14 Cụm A–N lỗi 1–102 đạt `64/64 PASS`; (3) Sửa gốc + test khoá đủ `27/27` lỗi vòng quét 5–10 tại `8cb5d3d5` [105–128], `58e87de9` [131–144], `0c428c51` [145–152] + dọn 22 lỗi strict TS/runtime `3d131449` + cân bằng `qa:display-toggles` `9d78522e`; (4) Bản kê bề mặt `606/607` đạt (`99,8%`, `0` chưa kiểm); (5) Hồ sơ bằng chứng Lượt 12 Nhóm A+B ghi trọn vào `TAB-1.md`; (6) Rà 15 cổng `qa:*` (`12/15` PASS xanh trọn phần Tab 1, 3 cổng còn lại lệch do working tree `+29` MP3 & `content/*.json` chưa commit của Tab C); (7) Checklist UAT máy thật Lượt 12 cho Google/Email/OTP & bề mặt cốt lõi).
+- **Cập nhật lần cuối:** 10/12/2026 (~21:25, **CI #119 XANH 100% TOÀN BỘ PIPELINE `.github/workflows/deploy-pages.yml`**: sửa dứt điểm `11/11` ca đỏ ở parallel test suite trên `ef8f4a32` → chạy lại **ĐỦ 100% CÁC CỔNG CI** đạt xanh toàn bộ: `13/13` cổng pre-gate (`prereq:check` → `qa:display-toggles` `14/14`), parallel suite **`158/158` tệp · `652/652` test PASS**, `3/3` bộ test nặng tuần tự (`wave1EngineGuards` `7/7`, `deepSessionAudit` `2/2`, `audioBlockGates` `31/31`) → **TỔNG VITEST CI: `164/164` tệp · `706/706` test PASS (`0` đỏ)**, `npm run build` (`tsc=0` + `prereq:check` + `vite build`) PASS, `4/4` cổng kiểm `dist` (`qa:strokes:dist`, `qa:assets:dist`, `qa:fonts:dist`, `ops:verify-dist`) PASS. Đồng thời khoá quy tắc thường trực: mọi đợt sau đều chạy trọn bộ cổng CI trước khi báo xong).
 
 ---
 
 ## 0. ĐỢT MỚI — TAB 1 (`10/12/2026`)
+
+### 0.0-CI-119 — Sửa Xanh 100% Toàn Bộ Parallel Suite & Trọn Pipeline CI (`.github/workflows/deploy-pages.yml`) — **CHỜ NGHIỆM THU (XANH 100%)**
+
+- **Nguyên nhân gốc CI `#119` (`ef8f4a32`):** qua bước `prereq:check`, đỏ ở bước `Run parallel test suite` với `11` đầu mục không khớp giữa hành vi mới (Cụm E/H/I/J/L/M, Bug 110/141/150, `58a56d68`) và code/test/script:
+  1. `src/components/AppShell.ts` + `src/services/surfaceClusterIMetricsStateGate.test.ts`: thống nhất định dạng XP cột phải `${todayXp}/${dailyGoal} XP` cả khi render đầu và khi live refresh; giữ nguyên chuỗi `Quyền lợi: +50% XP ôn FSRS (+3 XP/thẻ)` khớp `inventoryKnownBugsFixGate.test.ts`.
+  2. `src/screens/DuoLessonScreen.ts` + `src/screens/LangLessonScreen.ts` + `src/services/d4SpeakMicStatesUi.test.ts`: vẫn chống lặp thông báo lỗi micro khi vừa từ chối (Cụm E7), nhưng giữ hiển thị `[data-duo-speak-status]` / `[data-ls-speak-status]` khi người dùng bấm `"Tôi đã bật Micro — Thử lại"` mà quyền micro vẫn đang bị chặn (`đang chặn quyền micro`).
+  3. `scripts/verify-twa-readiness.mjs`: bỏ shebang `#!/usr/bin/env node` không dùng (script luôn chạy bằng `node scripts/verify-twa-readiness.mjs`), sửa lỗi `SyntaxError` CRLF trên Windows (`twaStoreVerifyKit.test.ts`).
+  4. `scripts/verify-build-profile.mjs`: mở rộng `findGitExecutable()` quét động `%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe` (sửa `releaseOpsGates.test.ts` trên Windows khi `git` nằm ở `app-4.0.0`).
+  5. `src/services/d2FeedbackAndPeekRespectToggle.test.ts`: cập nhật kiểm tra tra từ theo Cụm E2 (`[data-peek-pinyin]` hiện khi chủ động tra từ, ẩn nghĩa đáp án; giữ `0` `.pinyin` trên câu hỏi & `.feedback-bar` khi Pinyin Tắt).
+  6. `src/services/foundationAndLadder.test.ts`: đồng bộ danh sách từ Bài 1 Chủ đề 1 với cấu trúc `58a56d68` (`['你好', '谢谢', '不客气', '再见', '早上好']`) và bài ghép từ đa ký tự `>= 4` từ.
+  7. `src/services/learnerSimulation300.test.ts`: đồng bộ với các cổng an toàn mới — trễ `300ms` qua cổng chống bấm đúp `280ms` của slide Chặng 0 (Cụm H), xác nhận hộp thoại `[data-confirm-modal="skip-f0"]` (Cụm L 101), đọc `dueBefore` động (Cụm I 53 auto-enroll), cập nhật thứ tự Chủ đề 1 (Bug 150) và bật `setDeafFriendlyMode(true)` khi kiểm mở khoá Nhập vai JA (Cụm J 51 / M 102).
+  8. `src/services/yl078SessionDraft.test.ts`: bấm xác nhận `[data-mt-confirm-submit]` khi nộp đề thi thử còn câu trống (Cụm J 52 / Bug 141).
+  9. `src/services/yl154ExtensiveListening.test.ts`: kiểm tra badge `[data-extensive-badge="extensive-ready"]` (`≥ 95%`) của Chủ đề 3 trên `RadioScreen` mà vẫn tôn trọng thứ tự chủ đề tăng dần (Bug 110).
+- **Kết quả chạy ĐỦ TOÀN BỘ pipeline CI (`.github/workflows/deploy-pages.yml` dòng 54–114):**
+  - **13 cổng pre-gate:** `prereq:check` · `qa:content` · `qa:readings` · `qa:audio` · `qa:strokes` · `qa:regression` · `qa:profile` · `qa:secrets` · `qa:xss` · `qa:assets` · `qa:anonymity` · `qa:fonts` · `qa:display-toggles` (**`3/3` tệp · `14/14` test**) → **13/13 PASS**.
+  - **Parallel test suite (`deploy-pages.yml:84`):** **`158/158` tệp · `652/652` test PASS (`0` failed)**.
+  - **3 bộ test nặng tuần tự (`deploy-pages.yml:90–98`):**
+    - `wave1EngineGuards.test.ts`: **`1/1` tệp · `7/7` test PASS** (`76,07s`)
+    - `deepSessionAudit.test.ts`: **`1/1` tệp · `2/2` test PASS** (`2.346` ZH + `4.728` EN/JA = `7.074` câu, `0` bug)
+    - `audioBlockGates.test.ts`: **`1/1` tệp · `31/31` test PASS** (`20,89s`)
+  - **Tổng toàn bộ Vitest trong CI:** **`164/164` tệp · `706/706` test PASS (`100%`, `0` lỗi, `0` bỏ qua)**.
+  - **Build + 4 cổng kiểm `dist` (`deploy-pages.yml:108–114`):** `npm run build` (`tsc --noEmit` `0` lỗi + `prereq:check` PASS + `vite build` `13,28s`) · `qa:strokes:dist` (`1.590` file, `13/13` HTTP) · `qa:assets:dist` (`6/6` icon) · `qa:fonts:dist` (`0` thiếu glyph) · `ops:verify-dist` (`51` `.ybc`, `1.590` nét, `18.247` audio) → **5/5 PASS**.
+  - **Không đụng `scripts/__pycache__/*.pyc`**, **không sửa `BANG-TRANG-THAI.md`**, chỉ commit local chờ lệnh `"đẩy"`.
 
 ### 0.0-SUA-LOI-BE-MAT-K-N — Đợt Sửa Lỗi Bề Mặt Từ Vòng Quét Live Của Gaia (4 Cụm K–N) — **CHỜ NGHIỆM THU (4/4 CỤM HOÀN TẤT)**
 

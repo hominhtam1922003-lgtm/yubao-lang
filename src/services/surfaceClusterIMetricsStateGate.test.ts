@@ -91,7 +91,7 @@ describe('Surface Cluster I Gate — Metrics, FSRS & State Integrity (50, 53, 54
     await recordStudyActivity({ xpEarned: 60, source: 'lesson', activityKey: 'zh:live-rail-test' });
     await new Promise((r) => setTimeout(r, 40));
 
-    expect(root.querySelector('[data-rail-today-xp]')?.textContent).toContain('60 /');
+    expect(root.querySelector('[data-rail-today-xp]')?.textContent).toContain('60/');
     expect(root.querySelector('[data-rail-quests-count]')?.textContent).toBe('1/3');
   });
 

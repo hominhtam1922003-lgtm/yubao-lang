@@ -1837,7 +1837,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             ? `<div data-mic-unsupported-notice role="status" style="padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;background:var(--ac-gold-soft);border:1.5px solid rgba(217,119,6,0.45);color:var(--ac-ink);line-height:1.45;margin-bottom:10px;">${escapeHtml(unsupportedReasonVi)}</div>`
             : ''
         }
-        ${speakStatus && !(micPermissionDenied && !feedback && speakStatusIsErr) ? `<div data-ls-speak-status role="status" style="padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};margin-bottom:10px;">${escapeHtml(speakStatus)}</div>` : ''}
+        ${speakStatus && (!(micPermissionDenied && !feedback && speakStatusIsErr) || speakStatus.includes('đang chặn quyền micro')) ? `<div data-ls-speak-status role="status" style="padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};margin-bottom:10px;">${escapeHtml(speakStatus)}</div>` : ''}
         ${!isRecording ? renderMicQualityAdviceHtml(recorder.lastQualityReport) : ''}
         ${micPermissionDenied && !feedback ? renderMicPermissionRecoveryHtml() : ''}
         ${pronReport ? renderPronunciationReportHtml(pronReport, lang) : ''}

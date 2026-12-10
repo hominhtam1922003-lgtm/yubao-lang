@@ -323,6 +323,12 @@ describe('YL-078 (+ YL-057, YL-059): Lưu nháp phiên học bền bỉ & khôi 
       if (submitBtn) {
         submitBtn.click();
         await flush(40);
+        // Cụm J (52) + Lỗi 141: Khi còn câu bỏ trống, hộp xác nhận nộp bài hiện ra -> bấm xác nhận "Vẫn nộp bài"
+        const confirmBtn = root2.querySelector<HTMLButtonElement>('[data-mt-confirm-submit]');
+        if (confirmBtn) {
+          confirmBtn.click();
+          await flush(40);
+        }
         break;
       }
       root2.querySelector<HTMLButtonElement>('[data-mt-next]')?.click();
