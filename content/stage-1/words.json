@@ -3020,11 +3020,10 @@
         "audio": "audio/teacher-4d37eb6cd7d1.mp3"
       },
       {
-        "hanzi": "走了一个小时后，我们停下来休息。",
-        "pinyin": "zǒu le yī ge xiǎo shí hòu, wǒ men tíng xià lai xiū xi.",
-        "vi": "Sau khi đi một tiếng đồng hồ, chúng tôi dừng lại nghỉ ngơi.",
-        "audio": "audio/teacher-2515d81c74e1.mp3",
-        "audioSlow": "audio/slow-004bdfc95e2e.mp3"
+        "hanzi": "这件衣服太小了。",
+        "pinyin": "zhè jiàn yī fu tài xiǎo le.",
+        "vi": "Chiếc áo này nhỏ quá.",
+        "audio": "audio/teacher-71bf99266115.mp3"
       }
     ],
     "audio": "audio/teacher-c15881476c6a.mp3",
@@ -10758,7 +10757,7 @@
       {
         "hanzi": "她半年后就要出国了。",
         "pinyin": "tā bàn nián hòu jiù yào chū guó le.",
-        "vi": "Nửa năm nữa cô ấy sẽ đi du học rồi.",
+        "vi": "Nửa năm nữa cô ấy sẽ ra nước ngoài rồi.",
         "audio": "audio/teacher-705da049c746.mp3"
       }
     ],
@@ -10769,7 +10768,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Số từ",
     "literalVi": "半 (nửa) + 年 (năm)",
-    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"nửa năm\", thường đi cùng lượng từ trước danh từ. Vd: 她半年后就要出国了。 (Nửa năm nữa cô ấy sẽ đi du học rồi.)."
+    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"nửa năm\", thường đi cùng lượng từ trước danh từ. Vd: 她半年后就要出国了。 (Nửa năm nữa cô ấy sẽ ra nước ngoài rồi.)."
   },
   {
     "id": "w-387",

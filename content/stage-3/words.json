@@ -2670,9 +2670,9 @@
     "mnemonic": "Gắn với bộ tử (trẻ con), ghi nhớ cụm 「子」 (zǐ) = con, hạt.",
     "examples": [
       {
-        "hanzi": "那是一只有恶意的兔子。",
-        "pinyin": "nà shì yī zhǐ yǒu è yì de tù zi.",
-        "vi": "Đó là một con thỏ hung ác.",
+        "hanzi": "他的子女都在北京工作。",
+        "pinyin": "tā de zǐ nǚ dōu zài Běi jīng gōng zuò.",
+        "vi": "Con cái của ông ấy đều làm việc ở Bắc Kinh.",
         "audio": "audio/teacher-4020ad340f48.mp3",
         "audioSlow": "audio/slow-6fa74c4a3733.mp3"
       }
@@ -2684,7 +2684,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Tử\", bộ 子 — tử (trẻ con)",
-    "usageNoteVi": "Danh từ chỉ \"con\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 那是一只有恶意的兔子。 (Đó là một con thỏ hung ác.)."
+    "usageNoteVi": "Danh từ chỉ \"con, hạt\", hay ghép thành từ như 子女 (con cái). Vd: 他的子女都在北京工作。 (Con cái của ông ấy đều làm việc ở Bắc Kinh.)."
   },
   {
     "id": "w3-129",

@@ -3430,12 +3430,12 @@
         "type": "mcq",
         "q": "Tin nhắn cuối chương hé lộ điều gì?",
         "options": [
-          "Điểm đến tiếp theo ở bên biển, sẽ học nói lên ý kiến của mình",
+          "Điểm đến tiếp theo ở bên biển",
           "Hai bạn phải quay về nhà ngay",
           "Khóa học qua mạng đã kết thúc"
         ],
         "answer": 0,
-        "explainVi": "Đoạn cuối hé lộ hành trình tới: bên biển, học bày tỏ ý kiến."
+        "explainVi": "Đoạn cuối nói thầy nhắn điểm đến tiếp theo ở bên biển."
       }
     ],
     "cliffhangerVi": "Tin nhắn từ thầy cô báo điểm đến tiếp theo ở bên biển — nơi Yubao sẽ phải học cách nói lên ý kiến của chính mình trước mọi người. Yubao sẽ dám mở lời chứ?",

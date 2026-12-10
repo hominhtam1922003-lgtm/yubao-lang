@@ -1631,10 +1631,11 @@
     "mnemonic": "Gắn với bộ nhật (mặt trời / thời gian), ghi nhớ cụm 「晚会」 (wǎn huì) = tiệc tối, dạ hội.",
     "examples": [
       {
-        "hanzi": "今晚会下雪吗？",
-        "pinyin": "jīn wǎn huì xià xuě ma?",
-        "vi": "Tối nay trời có tuyết rơi không?",
-        "audio": "audio/teacher-925fcf2b6687.mp3"
+        "hanzi": "今天晚上学校有一个新年晚会。",
+        "pinyin": "jīn tiān wǎn shang xué xiào yǒu yī ge xīn nián wǎn huì.",
+        "vi": "Tối nay trường học có một buổi tiệc tối năm mới.",
+        "audio": "audio/teacher-925fcf2b6687.mp3",
+        "audioSlow": "audio/slow-6ad41112ca0b.mp3"
       }
     ],
     "audio": "audio/teacher-fe8d791d46c7.mp3",
@@ -1644,7 +1645,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "晚 (muộn) + 会 (biết)",
-    "usageNoteVi": "Danh từ chỉ \"tiệc tối\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 今晚会下雪吗？ (Tối nay trời có tuyết rơi không?)."
+    "usageNoteVi": "Danh từ chỉ \"tiệc tối\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 今天晚上学校有一个新年晚会。 (Tối nay trường học có một buổi tiệc tối năm mới.)."
   },
   {
     "id": "w4-064",
@@ -1846,7 +1847,7 @@
       {
         "hanzi": "我校图书馆藏书二百五十万册。",
         "pinyin": "wǒ xiào tú shū guǎn cáng shū èr bǎi wǔ shí wàn cè.",
-        "vi": "Thư viện trường chúng tôi có hai triệu rưởi quyển sách.",
+        "vi": "Thư viện trường chúng tôi có hai triệu rưỡi quyển sách.",
         "audio": "audio/teacher-7076271c68fb.mp3",
         "audioSlow": "audio/slow-f987f96e37aa.mp3"
       }
@@ -1858,7 +1859,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "图 (Đồ) + 书 (sách) + 馆 (Quán)",
-    "usageNoteVi": "Danh từ chỉ \"thư viện\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我校图书馆藏书二百五十万册。 (Thư viện trường chúng tôi có hai triệu rưởi quyển sách.)."
+    "usageNoteVi": "Danh từ chỉ \"thư viện\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我校图书馆藏书二百五十万册。 (Thư viện trường chúng tôi có hai triệu rưỡi quyển sách.)."
   },
   {
     "id": "w4-072",

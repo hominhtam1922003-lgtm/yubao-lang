@@ -1,6 +1,7 @@
 # ĐỐI CHIẾU TRƯỚC VÒNG KIỂM NỘI DUNG — KHỐI DỮ KIỆN TAB C (ZH · EN · JA)
 
-- **Người thực hiện:** Tab C (Âm thanh / Nội dung) — **chỉ đối chiếu & đề xuất, CHƯA tự sửa hàng loạt (chờ Gaia chốt ở vòng kiểm nội dung)**.
+- **Người thực hiện:** Tab C (Âm thanh / Nội dung) — đã cập nhật đợt 10/12/2026: **SỬA DỨT 14 mục chắc chắn sai (có nguồn chuẩn đối chiếu & xác minh audio Whisper 10/10 PASS)**; **GIỮ NGUYÊN 14 mục sắc thái/phân vân** chờ Gaia chốt ở vòng kiểm nội dung; các mục khuôn mẫu/rò rỉ cấu trúc chuyển theo đúng mã ưu tiên `YL-015`, `DT2-036 + YL-018`, `DT2-043`.
+- **Báo cáo xác minh audio sửa lỗi:** `docs/audit/sample-624-confirmed-fixes-report.json` (`10/10` MP3 mới/sinh lại đạt G6 `-18,61` đến `-19,71 dBFS`, Whisper `10/10 PASS`).
 - **Nguồn mẫu đối chiếu:** [MAU-KIEM-NOI-DUNG.md](MAU-KIEM-NOI-DUNG.md) (`5ae26b31`, Mulberry32 + Fisher–Yates, cố định seed).
 - **Phạm vi kiểm phía dữ kiện Tab C:** **624 mục** gồm:
   - **Mảng (b) Nghĩa tiếng Việt từ vựng:** `360` từ (`120 ZH` · `120 EN` · `120 JA`, `seed = 2026120901`).
@@ -30,20 +31,20 @@
 
 | Mức | Mã mục | Từ (`Cách đọc`) | Nghĩa hiện tại | Nghĩa đề xuất | Lý do & Nguồn đối chiếu |
 |---|---|---|---|---|---|
-| **LỖI NẶNG** | `zh:chinh:w2-212` | `大门` (`dà mén`) | `cửa lớn, ban nhạc The Doors` | `cửa lớn, cổng chính` | Dính rác dịch tự động từ mục CC-CEDICT (`The Doors (rock band)`). *Nguồn: Hiện Đại Hán Ngữ Từ Điển & Hán–Việt (Đại Môn).* |
-| **LỖI LỆCH** | `zh:chinh:w3-128` | `子` (`zǐ`) | `con, hạt` *(kèm ví dụ `兔子 tù zi` & lỗi `一只 yī zhǐ`)* | Tách rõ: giữ `con, hạt (zǐ)` với ví dụ đúng (`种子`/`儿子`), HOẶC chuyển thành hậu tố danh từ `子 (zi)`; đồng thời sửa `yī zhǐ → yī zhī` trong ví dụ | Thẻ dạy `zǐ` ("con, hạt") nhưng ví dụ dùng hậu tố `zi` trong `兔子`, lại ghi sai lượng từ `一只` thành `yī zhǐ` (phải là `yī zhī`). *Nguồn: Hiện Đại Hán Ngữ Từ Điển.* |
-| **LỆCH NGHĨA** | `ja:chinh:ja-u3-b54` | `為替` (`かわせ`) | `tỷ giá hối đoái` | `hối đoái / giao dịch ngoại hối (tỷ giá là 為替レート)` | `為替` là nghiệp vụ hối đoái / chuyển tiền / ngoại hối; "tỷ giá hối đoái" phải là `為替レート` / `為替相場`. *Nguồn: JMdict & Đại Từ Điển Nhật–Việt.* |
-| **Sắc thái / Hẹp** | `zh:chinh:w4-060` | `叔叔` (`shū shu`) | `chú, bác` | `chú (em trai bố; cách gọi đàn ông trạc tuổi bố)` | Trong hệ thân tộc Hán ngữ, `叔叔` = chú (em bố), khác `伯伯` = bác (anh bố). *Nguồn: Hiện Đại Hán Ngữ Từ Điển.* |
-| **Sắc thái** | `zh:chinh:w3-190` | `遇到` (`yù dào`) | `gặp gỡ, bắt gặp` | `gặp phải, tình cờ gặp` | `遇到` mang nghĩa tình cờ gặp hoặc gặp phải (vấn đề/khó khăn), không phải hẹn gặp gỡ (`见面`). *Nguồn: Hiện Đại Hán Ngữ Từ Điển (`碰到`).* |
-| **Hẹp nghĩa** | `en:chinh:en-s2-u7-5` | `appointment` (`/əˈpɔɪntmənt/`) | `lịch hẹn khám` | `cuộc hẹn / lịch hẹn (khám, gặp gỡ)` | Nghĩa hiện tại thu hẹp theo Unit 7 (y tế); nghĩa gốc dùng cho mọi cuộc hẹn có lịch trước. *Nguồn: Oxford / Merriam-Webster.* |
-| **Lệch sắc thái** | `en:chinh:en-s4-u13-37` | `facilitate` (`/fəˈsɪlɪteɪt/`) | `điều phối hỗ trợ` | `tạo điều kiện thuận lợi / thúc đẩy (hỗ trợ điều phối)` | Nghĩa chính của động từ là làm cho tiến trình/hành động diễn ra dễ dàng hơn. *Nguồn: Oxford / Merriam-Webster.* |
-| **Lệch sắc thái** | `en:chinh:en-s2-u6-b11` | `consistent` (`/kənˈsɪstənt/`) | `kiên trì đều đặn` | `nhất quán / đều đặn` | Tránh lẫn với `persistent` (kiên trì). *Nguồn: Oxford / Merriam-Webster.* |
-| **Lệch sắc thái** | `en:chinh:en-s4-u16-t71` | `soar` (`/sɔːr/`) | `bay cao bứt phá mạnh mẽ` | `bay vút lên / tăng vọt` | Nghĩa chuẩn dùng cho vật thể bay vút hoặc giá cả/chỉ số tăng vọt. *Nguồn: Oxford / Merriam-Webster.* |
-| **Dễ nhầm** | `en:chinh:en-s3-u12-54` | `neighborhood` (`/ˈneɪbərhʊd/`) | `khu phố hàng xóm` | `khu phố / vùng lân cận` | Chữ "hàng xóm" dễ làm người học nhầm với `neighbor` (người hàng xóm). *Nguồn: Oxford / Merriam-Webster.* |
-| **Hẹp nghĩa** | `ja:chinh:ja-u12-b88` | `顧客` (`こきゃく`) | `khách hàng doanh nghiệp` | `khách hàng / thân chủ` | Không giới hạn khách B2B (`法人顧客`). *Nguồn: JMdict / Kōjien.* |
-| **Hẹp nghĩa** | `ja:chinh:ja-u10-x47` | `交流` (`こうりゅう`) | `giao lưu văn hóa` | `giao lưu / trao đổi (văn hóa, thông tin)` | Nghĩa rộng hơn "giao lưu văn hóa" (`文化交流`). *Nguồn: JMdict.* |
-| **Hẹp nghĩa** | `ja:chinh:ja-u2-b50` | `蒸す` (`むす`) | `hấp cách thủy` | `hấp (đồ ăn)` | Dùng cho mọi cách hấp (xửng, nồi hơi...), không chỉ hấp cách thủy. *Nguồn: JMdict.* |
-| **Sắc thái** | `ja:chinh:ja-u15-x23` | `習慣の違い` (`しゅうかんのちがい`) | `sự khác biệt phong tục` | `sự khác biệt về thói quen / tập quán` | `習慣` = thói quen / tập quán (phong tục sát hơn là `風習`). *Nguồn: JMdict.* |
+| **ĐÃ SỬA (LỖI NẶNG)** | `zh:chinh:w2-212` | `大门` (`dà mén`) | ~~`cửa lớn, ban nhạc The Doors`~~ → **`cửa lớn, cổng chính`** | Đã xoá rác dịch tự động CC-CEDICT (`The Doors (rock band)`) ở cả `meaningVi` & `mnemonic`. *Nguồn: Hiện Đại Hán Ngữ Từ Điển & Hán–Việt (Đại Môn).* |
+| **ĐÃ SỬA (LỖI LỆCH)** | `zh:chinh:w3-128` | `子` (`zǐ`) | ~~`那是一只有恶意的兔子。` (`yī zhǐ`)~~ → **`他的子女都在北京工作。`** (`tā de zǐ nǚ dōu zài Běi jīng gōng zuò.`) | Đã thay ví dụ dùng đúng âm/nghĩa `子 (zǐ = con)` (`子女`), xoá lỗi `yī zhǐ`, đồng bộ `usageNoteVi` + sinh lại `audio` & `audioSlow` (Whisper `sim=1,0`). *Nguồn: Hiện Đại Hán Ngữ Từ Điển.* |
+| **ĐÃ SỬA (LỆCH NGHĨA)** | `ja:chinh:ja-u3-b54` | `為替` (`かわせ`) | ~~`tỷ giá hối đoái`~~ → **`hối đoái, giao dịch ngoại hối`** | `為替` là hối đoái / giao dịch ngoại hối; "tỷ giá hối đoái" là `為替レート` (đã cập nhật cả `examples[1].vi`). *Nguồn: JMdict & Đại Từ Điển Nhật–Việt.* |
+| **CHỜ GAIA CHỐT (Sắc thái / Hẹp)** | `zh:chinh:w4-060` | `叔叔` (`shū shu`) | `chú, bác` | `chú (em trai bố; cách gọi đàn ông trạc tuổi bố)` | Trong hệ thân tộc Hán ngữ, `叔叔` = chú (em bố), khác `伯伯` = bác (anh bố). *Nguồn: Hiện Đại Hán Ngữ Từ Điển.* |
+| **CHỜ GAIA CHỐT (Sắc thái)** | `zh:chinh:w3-190` | `遇到` (`yù dào`) | `gặp gỡ, bắt gặp` | `gặp phải, tình cờ gặp` | `遇到` mang nghĩa tình cờ gặp hoặc gặp phải (vấn đề/khó khăn), không phải hẹn gặp gỡ (`见面`). *Nguồn: Hiện Đại Hán Ngữ Từ Điển (`碰到`).* |
+| **CHỜ GAIA CHỐT (Hẹp nghĩa)** | `en:chinh:en-s2-u7-5` | `appointment` (`/əˈpɔɪntmənt/`) | `lịch hẹn khám` | `cuộc hẹn / lịch hẹn (khám, gặp gỡ)` | Nghĩa hiện tại thu hẹp theo Unit 7 (y tế); nghĩa gốc dùng cho mọi cuộc hẹn có lịch trước. *Nguồn: Oxford / Merriam-Webster.* |
+| **CHỜ GAIA CHỐT (Lệch sắc thái)** | `en:chinh:en-s4-u13-37` | `facilitate` (`/fəˈsɪlɪteɪt/`) | `điều phối hỗ trợ` | `tạo điều kiện thuận lợi / thúc đẩy (hỗ trợ điều phối)` | Nghĩa chính của động từ là làm cho tiến trình/hành động diễn ra dễ dàng hơn. *Nguồn: Oxford / Merriam-Webster.* |
+| **CHỜ GAIA CHỐT (Lệch sắc thái)** | `en:chinh:en-s2-u6-b11` | `consistent` (`/kənˈsɪstənt/`) | `kiên trì đều đặn` | `nhất quán / đều đặn` | Tránh lẫn với `persistent` (kiên trì). *Nguồn: Oxford / Merriam-Webster.* |
+| **CHỜ GAIA CHỐT (Lệch sắc thái)** | `en:chinh:en-s4-u16-t71` | `soar` (`/sɔːr/`) | `bay cao bứt phá mạnh mẽ` | `bay vút lên / tăng vọt` | Nghĩa chuẩn dùng cho vật thể bay vút hoặc giá cả/chỉ số tăng vọt. *Nguồn: Oxford / Merriam-Webster.* |
+| **CHỜ GAIA CHỐT (Dễ nhầm)** | `en:chinh:en-s3-u12-54` | `neighborhood` (`/ˈneɪbərhʊd/`) | `khu phố hàng xóm` | `khu phố / vùng lân cận` | Chữ "hàng xóm" dễ làm người học nhầm với `neighbor` (người hàng xóm). *Nguồn: Oxford / Merriam-Webster.* |
+| **CHỜ GAIA CHỐT (Hẹp nghĩa)** | `ja:chinh:ja-u12-b88` | `顧客` (`こきゃく`) | `khách hàng doanh nghiệp` | `khách hàng / thân chủ` | Không giới hạn khách B2B (`法人顧客`). *Nguồn: JMdict / Kōjien.* |
+| **CHỜ GAIA CHỐT (Hẹp nghĩa)** | `ja:chinh:ja-u10-x47` | `交流` (`こうりゅう`) | `giao lưu văn hóa` | `giao lưu / trao đổi (văn hóa, thông tin)` | Nghĩa rộng hơn "giao lưu văn hóa" (`文化交流`). *Nguồn: JMdict.* |
+| **CHỜ GAIA CHỐT (Hẹp nghĩa)** | `ja:chinh:ja-u2-b50` | `蒸す` (`むす`) | `hấp cách thủy` | `hấp (đồ ăn)` | Dùng cho mọi cách hấp (xửng, nồi hơi...), không chỉ hấp cách thủy. *Nguồn: JMdict.* |
+| **CHỜ GAIA CHỐT (Sắc thái)** | `ja:chinh:ja-u15-x23` | `習慣の違い` (`しゅうかんのちがい`) | `sự khác biệt phong tục` | `sự khác biệt về thói quen / tập quán` | `習慣` = thói quen / tập quán (phong tục sát hơn là `風習`). *Nguồn: JMdict.* |
 
 ### 2.2 Mảng (c1) — Ngữ cảnh & bản dịch câu ví dụ (`240` câu)
 
@@ -51,13 +52,13 @@
 
 | Mức | Mã câu ví dụ | Từ mục tiêu | Nội dung hiện tại | Đề xuất xử lý | Lý do & Nguồn đối chiếu |
 |---|---|---|---|---|---|
-| **LỖI CỰC NẶNG** | `zh:chinh:w4-063#ex1` | `晚会` (*tiệc tối, dạ hội*) | `今晚会下雪吗？` (*Tối nay trời có tuyết rơi không?*) | Thay câu mới chứa đúng danh từ `晚会` (vd: `今晚学校有一个迎新晚会。` — *Tối nay trường có một buổi dạ hội chào tân sinh viên.*) + sinh lại MP3 | Khớp chuỗi con giả (`今-晚` + `会`), **không chứa từ mục tiêu `晚会`**. *Nguồn: Hiện Đại Hán Ngữ Từ Điển.* |
-| **LỖI CỰC NẶNG** | `zh:chinh:w-100#ex2` | `小` (*nhỏ, bé*) | `走了一个小时后，我们停下来休息。` (*Sau khi đi một tiếng đồng hồ...*) | Thay câu chứa tính từ `小` đúng nghĩa (vd: `这件衣服有点儿小。` — *Chiếc áo này hơi nhỏ.*) + sinh lại MP3 | `小时` = "giờ đồng hồ", **không dạy nghĩa từ mục tiêu `小`**. *Nguồn: Hiện Đại Hán Ngữ Từ Điển.* |
-| **LỖI DỊCH** | `zh:chinh:w-386#ex1` | `半年` | `她半年后就要出国了。` → `Nửa năm nữa cô ấy sẽ đi du học rồi.` | Đổi bản dịch VI thành: `Nửa năm nữa cô ấy sẽ ra nước ngoài rồi.` | `出国` = ra nước ngoài / xuất ngoại, không phải `留学` (du học). *Nguồn: Hiện Đại Hán Ngữ Từ Điển.* |
-| **LỖI DỊCH** | `zh:bct:w-bc-t26-4#ex1` | `对手` | `对手的单价不高。` → `Đơn giá của đối thủ rất thấp.` | Đổi bản dịch VI thành: `Đơn giá của đối thủ không cao.` | `不高` = "không cao", dịch "rất thấp" (`很低`) làm đổi cường độ nghĩa. *Nguồn: Hiện Đại Hán Ngữ Từ Điển.* |
-| **LỖI CHÍNH TẢ** | `zh:chinh:w4-071#ex1` | `图书馆` | `...có hai triệu rưởi quyển sách.` | Sửa chính tả VI: `rưởi` → `rưỡi` (`hai triệu rưỡi`). | Lỗi dấu hỏi/ngã tiếng Việt chuẩn. *Nguồn: Từ điển Tiếng Việt (Hoàng Phê).* |
-| **THIẾU TỪ DỊCH** | `zh:chinh:w2-167#ex1` | `心中` | `...成为女演员的梦想。` → `...trở thành diễn viên.` | Sửa bản dịch VI: `...trở thành nữ diễn viên.` | Rơi mất từ `女` (nữ) trong `女演员`. |
-| **LỖI DẤU CÂU** | `zh:nang-cao:w-nc-t18-1#ex2` & `zh:chinh:w2-221#ex1` | `回忆` · `走路` | `...回忆起老朋友` *(thiếu `。`)* · `...到学校 。` *(dư dấu cách trước `。`)* | Bổ sung `。` cuối câu & xoá dấu cách thừa trước `。` (không ảnh hưởng âm đọc). | Quy chuẩn dấu câu tiếng Trung (GB/T 15834). |
+| **ĐÃ SỬA (LỖI CỰC NẶNG)** | `zh:chinh:w4-063#ex1` | `晚会` (*tiệc tối, dạ hội*) | ~~`今晚会下雪吗？`~~ → **`今天晚上学校有一个新年晚会。`** (*Tối nay trường học có một buổi tiệc tối năm mới.*) | Đã thay câu chứa đúng `晚会`, đồng bộ `usageNoteVi` + sinh lại MP3 (Whisper `sim=1,0`). *Nguồn: Hiện Đại Hán Ngữ Từ Điển.* |
+| **ĐÃ SỬA (LỖI CỰC NẶNG)** | `zh:chinh:w-100#ex2` | `小` (*nhỏ, bé*) | ~~`走了一个小时后，我们停下来休息。`~~ → **`这件衣服太小了。`** (*Chiếc áo này nhỏ quá.*) | Đã thay câu Stage-1 sạch chứa đúng tính từ `小` + sinh MP3 mới (`audio/teacher-71bf99266115.mp3` không đụng `stage-3/lessons.json`) & `audioSlow` (Whisper `sim=1,0`). *Nguồn: Hiện Đại Hán Ngữ Từ Điển.* |
+| **ĐÃ SỬA (LỖI DỊCH)** | `zh:chinh:w-386#ex1` | `半年` | `她半年后就要出国了。` → **`Nửa năm nữa cô ấy sẽ ra nước ngoài rồi.`** | Đã sửa dịch VI & `usageNoteVi` (`出国` = ra nước ngoài ≠ `留学`). *Nguồn: Hiện Đại Hán Ngữ Từ Điển.* |
+| **ĐÃ SỬA (LỖI DỊCH)** | `zh:bct:w-bc-t26-4#ex1` | `对手` | `对手的单价不高。` → **`Đơn giá của đối thủ không cao.`** | Đã sửa dịch VI (`不高` = không cao ≠ `很低`). *Nguồn: Hiện Đại Hán Ngữ Từ Điển.* |
+| **ĐÃ SỬA (LỖI CHÍNH TẢ)** | `zh:chinh:w4-071#ex1` | `图书馆` | ~~`hai triệu rưởi`~~ → **`hai triệu rưỡi`** | Đã sửa chính tả tiếng Việt ở cả `vi` & `usageNoteVi`. *Nguồn: Từ điển Tiếng Việt (Hoàng Phê).* |
+| **ĐÃ SỬA (THIẾU TỪ DỊCH)** | `zh:chinh:w2-167#ex1` | `心中` | ~~`trở thành diễn viên.`~~ → **`trở thành nữ diễn viên.`** | Đã khôi phục từ `nữ` (`女演员`) ở cả `vi` & `usageNoteVi`. *Nguồn: Đối chiếu văn bản gốc.* |
+| **ĐÃ SỬA (LỖI DẤU CÂU)** | `zh:nang-cao:w-nc-t18-1` & `zh:chinh:w2-221#ex1` | `回忆` · `走路` | Đã bổ sung `。`/`.` cho 2 ví dụ `w-nc-t18-1` & xoá dấu cách thừa trước `。` ở `w2-221` + `usageNoteVi` | Chuẩn hoá dấu câu cuối câu. *Nguồn: GB/T 15834-2011.* |
 | **Sư phạm / Tatoeba** | `zh:chinh:w-089#ex1` (`和`) · `zh:chinh:w3-264#ex1` (`中间`) · `zh:chinh:w4-016#ex1` (`安静`) | `和` · `中间` · `安静` | Câu quá khó cho S1 (`周到/耐心`), tên lạ `梅格/Meg`, ý gượng `trầm tính và hơi hói đỉnh đầu` | Chuyển vào đợt viết lại câu ví dụ **`YL-015`** sau khi Gaia chốt. | Không khớp trình độ / ngữ cảnh học tập cho người Việt. |
 
 #### Tiếng Anh (`80` câu mẫu) & Tiếng Nhật (`80` câu mẫu)
@@ -73,8 +74,8 @@
 
 | Mức | Mã bài | Tệp nguồn | Hiện trạng phát hiện | Đề xuất xử lý | Nguồn / Căn cứ |
 |---|---|---|---|---|---|
-| **LỖI CHÍNH TẢ** | `zh:chinh:s2:r-t12` | `content/stage-2/readings.json` | Dịch tên `小明` / `小美` thành **`Tiêu Minh`** / **`Tiêu Mỹ`** (sai dấu thanh) | Sửa thành **`Tiểu Minh`** / **`Tiểu Mỹ`** (khớp `r-t21` & Hán–Việt `小 = Tiểu`). | Hán–Việt (Thiều Chửu) & nhất quán nội bộ. |
-| **MÂU THUẪN CỐT TRUYỆN** | `zh:chinh:s3:r-t21` | `content/stage-3/readings.json` | Đoạn 1: `他带了很多行李` (*mang theo rất nhiều hành lý*) ↔ Đoạn 4: `他们带的行李不多` (*hành lý mang theo không nhiều*) | Đồng bộ 1 tình tiết thống nhất ở Đoạn 4 (vd: `他们带的行李虽然不少，但很轻便` hoặc sửa Đoạn 1 thành `带了一些行李`) + sinh lại MP3 đoạn sửa. | Đối chiếu logic nội văn bản. |
-| **CÂU HỎI THÊM Ý NGOÀI BÀI** | `zh:nang-cao:s2:story-nc-c2` | `content/tracks/nang-cao/stage-2/readings.json` | Bài đọc chỉ viết `老师说，下一个地方在海边。` nhưng đáp án Câu #4 ghi thêm `", sẽ học nói lên ý kiến của mình"` (không có trong bài đọc). | Rút gọn đáp án #4 về `"Điểm đến tiếp theo ở bên biển"` (khớp đúng văn bản đọc). | Đối chiếu trực tiếp văn bản gốc. |
-| **SÓT NHÃN `B2`** | `en:u16:story` | `src/data/lang/englishCourse.ts` | Thoại Emma: `"Congratulations on reaching Level B2!"` / `"Chúc mừng bạn đã chạm mốc B2!"` | Đổi thành `"Congratulations on finishing Stage 4!"` / `"Chúc mừng bạn đã hoàn thành Chặng 4!"` + sinh lại MP3 (nếu Gaia chốt đồng bộ `YL-042`). | Quy định `YL-042` bỏ nhãn chứng chỉ giả. |
-| **Diễn đạt nhẹ** | `zh:nang-cao:s4:r-nc-t25` | `content/tracks/nang-cao/stage-4/readings.json` | Đoạn 3: `今天的说话让他们很开心。` *(hơi gượng)* | Đề xuất: `今天的聊天让他们很开心。` / `今天的谈话让他们很开心。` | *Hiện Đại Hán Ngữ Từ Điển* (`说话` là động từ ly hợp, ít dùng làm chủ ngữ danh từ). |
+| **ĐÃ SỬA (LỖI CHÍNH TẢ)** | `zh:chinh:s2:r-t12` (+ `s3:r-t23`) | `content/stage-2/readings.json`, `stage-3/readings.json` | ~~`Tiêu Minh` / `Tiêu Mỹ`~~ → **`Tiểu Minh` / `Tiểu Mỹ`** | Đã sửa sạch toàn bộ `Tiêu Minh/Tiêu Mỹ` trong `r-t12` & `r-t23`. | Hán–Việt (Thiều Chửu `小 = Tiểu`) & nhất quán nội bộ. |
+| **ĐÃ SỬA (MÂU THUẪN CỐT TRUYỆN)** | `zh:chinh:s3:r-t21` | `content/stage-3/readings.json` | Đoạn 4: ~~`他们带的行李不多。`~~ → **`他们带的行李很多。`** | Đã đồng bộ Đoạn 4 (`vi`, `tokens`) khớp Đoạn 1 (`带了很多行李`) + sinh lại MP3 đoạn 4 (`normal`, `slow`) & `audioFull` (Whisper `sim=1,0` / `0,992`). | Đối chiếu logic nội văn bản (`r-t21` Đoạn 1 & `rq21-1`). |
+| **ĐÃ SỬA (THÊM Ý NGOÀI BÀI)** | `zh:nang-cao:s2:story-nc-c2` | `content/tracks/nang-cao/stage-2/readings.json` | Đáp án Câu #4: rút gọn về **`"Điểm đến tiếp theo ở bên biển"`** & đồng bộ `explainVi` | Đã khớp đúng 100% văn bản đoạn 4 (`老师说，下一个地方在海边。`). | Đối chiếu trực tiếp văn bản gốc. |
+| **ĐÃ SỬA (SÓT NHÃN `B2`)** | `en:u16:story` | `src/data/lang/englishCourse.ts` | ~~`Congratulations on reaching Level B2! How do you feel?`~~ → **`Congratulations on finishing Stage 4! How do you feel?`** | Đã bỏ nhãn giả `B2` (`vi` → `"Chúc mừng bạn đã hoàn thành Chặng 4!..."`), cập nhật `en/manifest.json` + sinh lại `audio/en/650f72ad338a.mp3` (Whisper `sim=1,0`). | Quy định `YL-042` bỏ nhãn chứng chỉ giả. |
+| **CHỜ GAIA CHỐT (Diễn đạt nhẹ)** | `zh:nang-cao:s4:r-nc-t25` | `content/tracks/nang-cao/stage-4/readings.json` | Đoạn 3: `今天的说话让他们很开心。` *(hơi gượng)* | Đề xuất: `今天的聊天让他们很开心。` / `今天的谈话让他们很开心。` | *Hiện Đại Hán Ngữ Từ Điển* (`说话` là động từ ly hợp, ít dùng làm chủ ngữ danh từ). |

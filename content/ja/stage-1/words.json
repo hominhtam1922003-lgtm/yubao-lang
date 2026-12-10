@@ -7850,7 +7850,7 @@
       "text": "為替",
       "reading": "かわせ",
       "phonetic": "kawase",
-      "meaningVi": "tỷ giá hối đoái",
+      "meaningVi": "hối đoái, giao dịch ngoại hối",
       "example": {
         "target": "旅行前に為替レートを確認します。",
         "reading": "りょこうまえにかわせれーとをかくにんします。",
@@ -7865,7 +7865,7 @@
         {
           "target": "会話で「為替」をよく使います。",
           "reading": "かいわで「かわせ」をよくつかいます。",
-          "vi": "Trong hội thoại thường dùng từ \"為替\" (tỷ giá hối đoái)."
+          "vi": "Trong hội thoại thường dùng từ \"為替\" (hối đoái, giao dịch ngoại hối)."
         }
       ],
       "hanViet": "Vi Thế",

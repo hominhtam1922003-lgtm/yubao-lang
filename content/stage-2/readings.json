@@ -1538,7 +1538,7 @@
       },
       {
         "hanzi": "今天小明和王老师一起工作，他们做了一些事情。同事们看到他们，觉得他们很好。",
-        "vi": "Hôm nay Tiêu Minh và thầy Vương làm việc cùng nhau, họ đã làm một số việc. Các đồng nghiệp nhìn thấy họ, cảm thấy họ rất tốt.",
+        "vi": "Hôm nay Tiểu Minh và thầy Vương làm việc cùng nhau, họ đã làm một số việc. Các đồng nghiệp nhìn thấy họ, cảm thấy họ rất tốt.",
         "tokens": [
           {
             "w": "今天",
@@ -1640,7 +1640,7 @@
       },
       {
         "hanzi": "小美也有一些事情要准备，她下午去了公司。同事们帮她做事情，她觉得很高兴。",
-        "vi": "Tiêu Mỹ cũng có một số việc cần chuẩn bị, cô ấy đã đi đến công ty vào buổi chiều. Các đồng nghiệp giúp cô ấy làm việc, cô ấy cảm thấy rất vui.",
+        "vi": "Tiểu Mỹ cũng có một số việc cần chuẩn bị, cô ấy đã đi đến công ty vào buổi chiều. Các đồng nghiệp giúp cô ấy làm việc, cô ấy cảm thấy rất vui.",
         "tokens": [
           {
             "w": "小美",
@@ -1865,7 +1865,7 @@
           "Sai"
         ],
         "answer": 0,
-        "explainVi": "Đoạn 3 viết: 小美也有一些事情要准备，她下午去了公司 (Tiêu Mỹ cũng có một số việc cần chuẩn bị, cô ấy đã đi đến công ty vào buổi chiều)."
+        "explainVi": "Đoạn 3 viết: 小美也有一些事情要准备，她下午去了公司 (Tiểu Mỹ cũng có một số việc cần chuẩn bị, cô ấy đã đi đến công ty vào buổi chiều)."
       },
       {
         "id": "rq12-3",

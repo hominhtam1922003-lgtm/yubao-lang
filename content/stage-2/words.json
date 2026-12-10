@@ -3906,7 +3906,7 @@
       {
         "hanzi": "她心中充满了成为女演员的梦想。",
         "pinyin": "tā xīn zhōng chōng mǎn le chéng wéi nǚ yǎn yuán de mèng xiǎng.",
-        "vi": "Trong lòng cô ấy tràn đầy ước mơ trở thành diễn viên.",
+        "vi": "Trong lòng cô ấy tràn đầy ước mơ trở thành nữ diễn viên.",
         "audio": "audio/teacher-a0706eeaf913.mp3",
         "audioSlow": "audio/slow-9dbb2ba4dc4b.mp3"
       }
@@ -3918,7 +3918,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "心 (Tâm) + 中 (Trung)",
-    "usageNoteVi": "Từ gọi tên \"trong lòng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 她心中充满了成为女演员的梦想。 (Trong lòng cô ấy tràn đầy ước mơ trở thành diễn viên.)."
+    "usageNoteVi": "Từ gọi tên \"trong lòng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 她心中充满了成为女演员的梦想。 (Trong lòng cô ấy tràn đầy ước mơ trở thành nữ diễn viên.)."
   },
   {
     "id": "w2-168",
@@ -5090,11 +5090,11 @@
     "id": "w2-212",
     "hanzi": "大门",
     "pinyin": "dà mén",
-    "meaningVi": "cửa lớn, ban nhạc The Doors",
+    "meaningVi": "cửa lớn, cổng chính",
     "radical": "大",
     "level": 2,
     "frequency": 3619,
-    "mnemonic": "Gắn với bộ đại (to lớn), ghi nhớ cụm 「大门」 (dà mén) = cửa lớn, ban nhạc The Doors.",
+    "mnemonic": "Gắn với bộ đại (to lớn), ghi nhớ cụm 「大门」 (dà mén) = cửa lớn, cổng chính.",
     "examples": [
       {
         "hanzi": "我们在学校的大门前见面吧。",
@@ -5337,7 +5337,7 @@
     "mnemonic": "Gắn với bộ tẩu (bước đi), ghi nhớ cụm 「走路」 (zǒu lù) = đi bộ.",
     "examples": [
       {
-        "hanzi": "我走路10分钟能到学校 。",
+        "hanzi": "我走路10分钟能到学校。",
         "pinyin": "wǒ zǒu lù 10 fēn zhōng néng dào xué xiào.",
         "vi": "Mình đi bộ 10 phút là đến trường.",
         "audio": "audio/teacher-02c76fb75cb4.mp3"
@@ -5350,7 +5350,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "走 (đi bộ) + 路 (đường)",
-    "usageNoteVi": "Động từ diễn tả hành động \"đi bộ\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我走路10分钟能到学校 。 (Mình đi bộ 10 phút là đến trường.)."
+    "usageNoteVi": "Động từ diễn tả hành động \"đi bộ\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我走路10分钟能到学校。 (Mình đi bộ 10 phút là đến trường.)."
   },
   {
     "id": "w2-222",

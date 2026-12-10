@@ -1459,7 +1459,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Lễ tốt nghiệp Học Viện Quốc Tế',
       subtitleVi: 'Chặng tổng kết 4 — tự tin diễn đạt hành trình học của chính bạn',
       lines: [
-        { speaker: 'Emma', target: 'Congratulations on reaching Level B2! How do you feel?', vi: 'Chúc mừng bạn đã chạm mốc B2! Bạn cảm thấy thế nào?' },
+        { speaker: 'Emma', target: 'Congratulations on finishing Stage 4! How do you feel?', vi: 'Chúc mừng bạn đã hoàn thành Chặng 4! Bạn cảm thấy thế nào?' },
         { speaker: 'Minh', target: 'I feel proud and grateful. Every daily lesson helped me grow more confident.', vi: 'Em thấy tự hào và biết ơn. Mỗi bài học hằng ngày đã giúp em tự tin hơn nhiều.' },
         { speaker: 'Emma', target: 'You can now collaborate globally and seize new opportunities!', vi: 'Giờ đây bạn có thể cộng tác toàn cầu và nắm bắt những cơ hội mới!' },
       ],

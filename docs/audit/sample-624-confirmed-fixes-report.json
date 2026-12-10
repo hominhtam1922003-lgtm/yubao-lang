@@ -1,0 +1,178 @@
+{
+  "task": "Sample-624 Confirmed Errors Remediation + Audio Whisper Verification",
+  "totalAudioRegenerated": 9,
+  "whisperPassed": 9,
+  "whisperFailed": 0,
+  "audioItems": [
+    {
+      "id": "w3-128#ex1",
+      "lang": "zh",
+      "text": "他的子女都在北京工作。",
+      "audio": "audio/teacher-4020ad340f48.mp3",
+      "rate": "-5%",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "activeRmsDbfs": -18.73,
+      "peakDbfs": -7.33,
+      "durationSec": 2.25,
+      "md5": "FF766EEA8F3912B138D2EAAE1F49E0CE",
+      "bytes": 14060,
+      "whisper": {
+        "asr": "他的子女都在北京工作",
+        "similarity": 1,
+        "ok": true
+      }
+    },
+    {
+      "id": "w3-128#ex1-slow",
+      "lang": "zh",
+      "text": "他的子女都在北京工作。",
+      "audio": "audio/slow-6fa74c4a3733.mp3",
+      "rate": "-25%",
+      "isSlow": true,
+      "oldText": "他有两个子女，都在北京工作。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "activeRmsDbfs": -18.69,
+      "peakDbfs": -6.79,
+      "durationSec": 2.81,
+      "md5": "9D26711EBF53EA50DAB1FF5CC09A671A",
+      "bytes": 17516,
+      "whisper": {
+        "asr": "他的子女都在北京工作。",
+        "similarity": 1,
+        "ok": true
+      }
+    },
+    {
+      "id": "w4-063#ex1",
+      "lang": "zh",
+      "text": "今天晚上学校有一个新年晚会。",
+      "audio": "audio/teacher-925fcf2b6687.mp3",
+      "rate": "-5%",
+      "oldText": "今晚会下雪吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "activeRmsDbfs": -18.61,
+      "peakDbfs": -4.83,
+      "durationSec": 2.885,
+      "md5": "793D5A65387091288B8311BE1D3390F0",
+      "bytes": 17948,
+      "whisper": {
+        "asr": "今天晚上,學校有一個新年晚會",
+        "similarity": 1,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-100#ex2",
+      "lang": "zh",
+      "text": "这件衣服太小了。",
+      "audio": "audio/teacher-71bf99266115.mp3",
+      "rate": "-15%",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "activeRmsDbfs": -18.6,
+      "peakDbfs": -5.09,
+      "durationSec": 1.684,
+      "md5": "A1558F7404071390DA7312B22A6D9117",
+      "bytes": 10748,
+      "whisper": {
+        "asr": "这件衣服太小了",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "r-t21#p4",
+      "lang": "zh",
+      "text": "他们打算坐火车去北京。他们带的行李很多。他们不需要再买地图，因为小明已经有一个了。小明和小美一起去火车站，他们对这次旅行感到非常高兴。",
+      "audio": "audio/story-fdac9ea062cf.mp3",
+      "rate": "-5%",
+      "oldText": "他们打算坐火车去北京。他们带的行李不多。他们不需要再买地图，因为小明已经有一个了。小明和小美一起去火车站，他们对这次旅行感到非常高兴。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "activeRmsDbfs": -18.62,
+      "peakDbfs": -2.62,
+      "durationSec": 14.59,
+      "md5": "2FEE5E4C25279C6E202BDB2F3B6F297E",
+      "bytes": 88076,
+      "whisper": {
+        "asr": "他们打算坐火车去北京他们带的行李很多他们不需要再买地图因为小明已经有一个了小明和小美一起去火车站他们对这次旅行感到非常高兴",
+        "similarity": 1,
+        "ok": true
+      }
+    },
+    {
+      "id": "r-t21#p4-slow",
+      "lang": "zh",
+      "text": "他们打算坐火车去北京。他们带的行李很多。他们不需要再买地图，因为小明已经有一个了。小明和小美一起去火车站，他们对这次旅行感到非常高兴。",
+      "audio": "audio/slow-d24bf44a8682.mp3",
+      "rate": "-25%",
+      "isSlow": true,
+      "oldText": "他们打算坐火车去北京。他们带的行李不多。他们不需要再买地图，因为小明已经有一个了。小明和小美一起去火车站，他们对这次旅行感到非常高兴。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "activeRmsDbfs": -18.62,
+      "peakDbfs": -2.5,
+      "durationSec": 18.428,
+      "md5": "D64CEC816BB0558CBFCA4B19DD6B18C0",
+      "bytes": 111116,
+      "whisper": {
+        "asr": "他们打算坐火车去北京,他们带的行李很多。他们不需要再买地图,因为小明已经有一个了。小明和小美一起去火车站,他们对这次旅行感到非常高兴。",
+        "similarity": 1,
+        "ok": true
+      }
+    },
+    {
+      "id": "r-t21#full",
+      "lang": "zh",
+      "text": "小明准备去北京旅游。他带了很多行李。这些行李里有衣服和一些书，他是一个喜欢读书的人。他一边看书一边把这些行李放在桌子上，准备出门去。 因为北京很大，他买了一张地图。他认真看着地图，想要知道哪儿有好玩儿的地方。有了这张地图，他觉得去北京旅游一定很方便。他把地图放在行李包里，现在他感觉很开心。 小美也想去北京。她打电话给小明，问他要不要一起去。小明说他已经准备好了。他们两个人在电话里说了很多，他们都觉得这次旅游一定很有意思。 他们打算坐火车去北京。他们带的行李很多。他们不需要再买地图，因为小明已经有一个了。小明和小美一起去火车站，他们对这次旅行感到非常高兴。",
+      "audio": "audio/story-a4dfd09f3d72.mp3",
+      "rate": "-5%",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "activeRmsDbfs": -18.64,
+      "peakDbfs": -2.56,
+      "durationSec": 62.023,
+      "md5": "7EC34C65E73B4E14F40E17A2553FF08D",
+      "bytes": 372764,
+      "whisper": {
+        "asr": "小明准备去北京旅游他带了很多行李这些行李里有衣服和一些书他是一个喜欢读书的人他一边看书一边把这些行李放在桌子上准备出门去因为北京很大他买了一张地图他认真看着地图想要知道哪有好玩的地方有了这张地图他觉得去北京旅游一定很方便他把地图放在行李包里现在他感觉很开心小美也想去北京他打电话给小明问他要不要一起去小明说他已经准备好了他们两个人在电话里说了很多他们都觉得这次旅游一定很有意思他们打算坐火车去北京他们带的行李很多他们不需要再买地图因为小明已经有一个了小明和小美一起去火车站他们对这次旅行感到非常高兴",
+        "similarity": 0.992,
+        "ok": true
+      }
+    },
+    {
+      "id": "en:u16:story",
+      "lang": "en",
+      "text": "Congratulations on finishing Stage 4! How do you feel?",
+      "audio": "audio/en/650f72ad338a.mp3",
+      "rate": "-5%",
+      "oldText": "Congratulations on reaching Level B2! How do you feel?",
+      "voice": "en-US-JennyNeural",
+      "activeRmsDbfs": -19.71,
+      "peakDbfs": -2.2,
+      "durationSec": 4.339,
+      "md5": "52758B041DD3A6EF49FFE13F2B50A848",
+      "bytes": 26588,
+      "whisper": {
+        "asr": "Congratulations on finishing Stage 4. How do you feel?",
+        "similarity": 1,
+        "ok": true
+      }
+    },
+    {
+      "id": "w4-063#ex1-slow",
+      "lang": "zh",
+      "text": "今天晚上学校有一个新年晚会。",
+      "audio": "audio/slow-6ad41112ca0b.mp3",
+      "rate": "-25%",
+      "isSlow": true,
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "activeRmsDbfs": -18.64,
+      "peakDbfs": -5.2,
+      "durationSec": 3.598,
+      "md5": "B6E0EA2A1C6AA510A19D174A697EAC38",
+      "bytes": 22124,
+      "whisper": {
+        "asr": "今天晚上,學校有一個新年晚會",
+        "similarity": 1,
+        "ok": true
+      }
+    }
+  ]
+}

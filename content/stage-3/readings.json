@@ -2958,8 +2958,8 @@
         "audioSlow": "audio/slow-84176027d12f.mp3"
       },
       {
-        "hanzi": "他们打算坐火车去北京。他们带的行李不多。他们不需要再买地图，因为小明已经有一个了。小明和小美一起去火车站，他们对这次旅行感到非常高兴。",
-        "vi": "Họ dự định đi tàu hỏa đến Bắc Kinh. Hành lý họ mang theo không nhiều. Họ không cần phải mua thêm bản đồ nữa, vì Tiểu Minh đã có một cái rồi. Tiểu Minh và Tiểu Mỹ cùng nhau đến nhà ga, họ cảm thấy vô cùng vui mừng về chuyến du lịch này.",
+        "hanzi": "他们打算坐火车去北京。他们带的行李很多。他们不需要再买地图，因为小明已经有一个了。小明和小美一起去火车站，他们对这次旅行感到非常高兴。",
+        "vi": "Họ dự định đi tàu hỏa đến Bắc Kinh. Hành lý họ mang theo rất nhiều. Họ không cần phải mua thêm bản đồ nữa, vì Tiểu Minh đã có một cái rồi. Tiểu Minh và Tiểu Mỹ cùng nhau đến nhà ga, họ cảm thấy vô cùng vui mừng về chuyến du lịch này.",
         "tokens": [
           {
             "w": "他们",
@@ -3007,8 +3007,8 @@
             "isNew": true
           },
           {
-            "w": "不",
-            "pinyin": "bù"
+            "w": "很",
+            "pinyin": "hěn"
           },
           {
             "w": "多",
@@ -3872,7 +3872,7 @@
       },
       {
         "hanzi": "可是考试的时候小明总是很紧张。大家看到他紧张的样子都来帮助他。小美也告诉他不要害怕考试。",
-        "vi": "Nhưng lúc thi cử Tiểu Minh luôn rất căng thẳng. Mọi người nhìn thấy vẻ mặt căng thẳng của cậu ấy đều đến giúp đỡ cậu ấy. Tiêu Mỹ cũng bảo cậu ấy đừng sợ kỳ thi.",
+        "vi": "Nhưng lúc thi cử Tiểu Minh luôn rất căng thẳng. Mọi người nhìn thấy vẻ mặt căng thẳng của cậu ấy đều đến giúp đỡ cậu ấy. Tiểu Mỹ cũng bảo cậu ấy đừng sợ kỳ thi.",
         "tokens": [
           {
             "w": "可是",
