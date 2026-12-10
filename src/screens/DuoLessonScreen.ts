@@ -602,6 +602,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let asrFailedOnce = false;
   let activeAsrAbort: AbortController | null = null;
   let activeAsrStop: AbortController | null = null;
+  let asrScoringWatchdog: ReturnType<typeof setTimeout> | null = null;
+  const clearAsrScoringWatchdog = () => {
+    if (asrScoringWatchdog !== null) {
+      clearTimeout(asrScoringWatchdog);
+      asrScoringWatchdog = null;
+    }
+  };
   let questionToken = 0;
   let disposed = false;
   let recordedUrl: string | null = null;
@@ -612,6 +619,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let lastHeardText = '';
 
   const stopAllMicCapture = () => {
+    clearAsrScoringWatchdog();
     activeAsrStop = null;
     if (activeAsrAbort) {
       try {
@@ -2935,10 +2943,30 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     // ASR + WAV Speaking
     shell.body.querySelector('[data-duo-asr-stop]')?.addEventListener('click', () => {
       if (activeAsrStop) {
+        const stopToken = questionToken;
+        const stopAbortRef = activeAsrAbort;
         speakStatusIsErr = false;
         speakStatus = 'Đang chấm điểm phần bạn vừa đọc…';
         const stEl = shell.body.querySelector<HTMLElement>('[data-duo-speak-status]');
         if (stEl) stEl.textContent = speakStatus;
+        // Lỗi 156 (iPhone/Safari): Watchdog cứng phía UI (3.5s) — tuyệt đối không để kẹt vô hạn ở "Đang chấm điểm..."
+        clearAsrScoringWatchdog();
+        asrScoringWatchdog = setTimeout(() => {
+          asrScoringWatchdog = null;
+          if (disposed || stopToken !== questionToken || !isListeningAsr) return;
+          try {
+            stopAbortRef?.abort();
+          } catch {
+            // ignore
+          }
+          if (activeAsrAbort === stopAbortRef) activeAsrAbort = null;
+          activeAsrStop = null;
+          isListeningAsr = false;
+          asrFailedOnce = true;
+          speakStatusIsErr = true;
+          speakStatus = recognizeErrorMessage('timeout');
+          render();
+        }, 3500);
         activeAsrStop.abort();
         activeAsrStop = null;
         return;
@@ -2969,7 +2997,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         const recognitionPromise = recognizeOnce({
           target: q.hanzi,
           lang: 'zh-CN',
-          timeoutMs: 14000,
+          timeoutMs: 12000,
+          stopTimeoutMs: 2500,
           signal: controller.signal,
           stopSignal: stopController.signal,
           voiceCloudPolicy: { allowed: isVoiceCloudAllowedForSettings(settings) },
@@ -2983,6 +3012,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         render();
         try {
           const res = await recognitionPromise;
+          clearAsrScoringWatchdog();
           if (activeAsrAbort === controller) activeAsrAbort = null;
           if (activeAsrStop === stopController) activeAsrStop = null;
           if (myToken !== questionToken || queue[qIdx]?.id !== q.id || feedback) return;
@@ -3014,12 +3044,16 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             render();
           }
         } catch (err) {
+          clearAsrScoringWatchdog();
           if (activeAsrAbort === controller) activeAsrAbort = null;
           if (activeAsrStop === stopController) activeAsrStop = null;
           if (myToken !== questionToken || queue[qIdx]?.id !== q.id) return;
           isListeningAsr = false;
           const kind = err instanceof RecognizeError ? err.kind : 'unknown';
-          if (kind === 'aborted' && (controller.signal.aborted || stopController.signal.aborted)) {
+          // Lỗi 156: CHỈ im lặng khi hủy cứng do rời màn/chuyển câu (`controller.signal.aborted && !stopController.signal.aborted`).
+          // Khi người dùng đã bấm "Dừng & chấm" (`stopController.signal.aborted === true`), nếu iOS Safari trả 'aborted'/'timeout'/'no-speech'
+          // thì PHẢI báo lỗi rõ ràng + mở ngay nút qua bài không phạt!
+          if (kind === 'aborted' && controller.signal.aborted && !stopController.signal.aborted) {
             render();
             return;
           }
@@ -3029,9 +3063,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             micPermissionDenied = true;
           }
           speakStatus =
-            kind === 'aborted'
-              ? 'Micro vừa tự ngắt (có thể trình duyệt chưa cấp quyền micro hoặc có ứng dụng khác đang dùng). Bạn thử bấm lại hoặc dùng "Thu âm tự nghe" nhé.'
-              : `${recognizeErrorMessage(kind)} Bạn có thể thử nói lại, dùng "Thu âm tự nghe" để tự đối chiếu, hoặc bấm tắt bài nói 1 giờ.`;
+            kind === 'timeout'
+              ? recognizeErrorMessage('timeout')
+              : kind === 'aborted'
+                ? 'Trình duyệt không trả kết quả chấm nói sau khi dừng (thường gặp trên iOS Safari khi tắt Đọc chính tả). Bạn hãy dùng "Thu âm tự nghe" hoặc bấm "Mình đã tự đọc theo mẫu → Tiếp tục" (không bị phạt).'
+                : `${recognizeErrorMessage(kind)} Bạn có thể thử nói lại, dùng "Thu âm tự nghe" để tự đối chiếu, hoặc bấm qua bài không bị phạt.`;
           render();
         }
       };

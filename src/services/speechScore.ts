@@ -397,6 +397,7 @@ export type RecognizeErrorKind =
   | 'no-speech'
   | 'network'
   | 'audio-capture'
+  | 'timeout'
   | 'aborted'
   | 'unknown';
 
@@ -499,6 +500,7 @@ export function recognizeOnce(opts: {
   target?: string;
   lang?: string;
   timeoutMs?: number;
+  stopTimeoutMs?: number;
   ctor?: SpeechRecognitionCtor | null;
   signal?: AbortSignal;
   stopSignal?: AbortSignal;
@@ -519,10 +521,12 @@ export function recognizeOnce(opts: {
   const ctor = opts.ctor !== undefined ? opts.ctor : getSpeechRecognitionCtor();
   if (!ctor) return Promise.reject(new RecognizeError('not-supported'));
   if (opts.signal?.aborted) return Promise.reject(new RecognizeError('aborted'));
-  const timeoutMs = opts.timeoutMs ?? 15000;
+  const timeoutMs = opts.timeoutMs ?? 12000;
+  const stopTimeoutMs = opts.stopTimeoutMs ?? 2500;
 
   return new Promise<RecognizeOutcome>((resolve, reject) => {
     let settled = false;
+    let stopRequested = false;
     let rec: SpeechRecognitionLike;
     try {
       rec = new ctor();
@@ -597,6 +601,7 @@ export function recognizeOnce(opts: {
 
     const onGracefulStop = () => {
       if (settled) return;
+      stopRequested = true;
       try {
         rec.stop();
       } catch {
@@ -604,19 +609,26 @@ export function recognizeOnce(opts: {
         if (latestAlts.length > 0) {
           resolveWithAlts(latestAlts);
         } else {
-          finish(() => reject(new RecognizeError('no-speech', 'stopped-empty')));
+          finish(() => reject(new RecognizeError('timeout', 'stopped-empty')));
         }
         return;
       }
-      // Chờ trình duyệt xả final result tối đa 650ms; nếu không về final thì chấm bằng interim đã thu
+      // Lỗi 156 (iOS Safari): Chờ trình duyệt xả final result tối đa stopTimeoutMs (mặc định 2.5s);
+      // nếu Safari không trả final/onend thì chấm bằng interim đã thu hoặc báo lỗi timeout rõ ràng (không kẹt mãi!).
+      if (stopFallbackTimer) clearTimeout(stopFallbackTimer);
       stopFallbackTimer = setTimeout(() => {
         if (settled) return;
+        try {
+          rec.abort();
+        } catch {
+          /* bỏ qua */
+        }
         if (latestAlts.length > 0) {
           resolveWithAlts(latestAlts);
         } else {
-          finish(() => reject(new RecognizeError('no-speech', 'stopped-empty')));
+          finish(() => reject(new RecognizeError('timeout', 'stop-timeout')));
         }
-      }, 650);
+      }, stopTimeoutMs);
     };
 
     const timer = setTimeout(() => {
@@ -629,7 +641,7 @@ export function recognizeOnce(opts: {
       if (latestAlts.length > 0) {
         resolveWithAlts(latestAlts);
       } else {
-        finish(() => reject(new RecognizeError('no-speech', 'timeout')));
+        finish(() => reject(new RecognizeError('timeout', 'listen-timeout')));
       }
     }, timeoutMs);
 
@@ -689,8 +701,13 @@ export function recognizeOnce(opts: {
     };
 
     rec.onerror = (ev) => {
-      if (ev.error === 'no-speech' && latestAlts.length > 0) {
+      // Lỗi 156: Trên iOS Safari, bấm "Dừng & chấm" (rec.stop()) hay phát onerror('aborted') ngay cả khi đã có interim!
+      if ((ev.error === 'no-speech' || (stopRequested && ev.error === 'aborted')) && latestAlts.length > 0) {
         resolveWithAlts(latestAlts);
+        return;
+      }
+      if (stopRequested && ev.error === 'aborted') {
+        finish(() => reject(new RecognizeError('timeout', 'ios-stop-aborted-empty')));
         return;
       }
       finish(() => reject(new RecognizeError(ERROR_KIND_MAP[ev.error] ?? 'unknown', ev.error)));
@@ -733,6 +750,10 @@ export function recognizeErrorMessage(kind: RecognizeErrorKind, userAgent?: stri
       return 'Mất mạng nên máy chưa nhận dạng được câu nói — bạn vẫn có thể nghe mẫu và tự đọc tiếp.';
     case 'audio-capture':
       return 'Không mở được micro lúc này — bạn vẫn có thể nghe mẫu, tự đọc theo rồi bấm Tiếp tục nhé.';
+    case 'timeout':
+      return isIos
+        ? 'Hết thời gian chờ chấm nói trên iPhone/Safari (trình duyệt không trả kết quả nhận dạng). Hãy kiểm tra Cài đặt → Cài đặt chung → Bàn phím → Bật Đọc chính tả, dùng "Thu âm tự nghe", hoặc bấm "Mình đã tự đọc theo mẫu → Tiếp tục" (không bị phạt).'
+        : 'Hết thời gian chờ chấm điểm giọng nói — trình duyệt không trả về kết quả nhận dạng. Bạn có thể thử nói lại, dùng "Thu âm tự nghe", hoặc bấm "Mình đã tự đọc theo mẫu → Tiếp tục" (không bị phạt).';
     case 'not-supported':
       return isIos
         ? 'Trình duyệt trên máy chưa mở chấm nói tự động (kiểm tra Siri & Đọc chính tả — Siri & Dictation trong Cài đặt iOS). Bạn có thể nghe mẫu và tự xác nhận đã đọc.'

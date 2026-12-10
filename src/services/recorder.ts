@@ -1006,9 +1006,14 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
       try {
         rec.stop();
       } catch {
-        recorder = null;
-        cleanupStream();
-        resolve({ url: null, samples: null, sampleRate: pcmSampleRate });
+        if (!settled) {
+          settled = true;
+          clearTimeout(safetyTimer);
+          recorder = null;
+          cleanupStream();
+          lastError = 'recorder-init-failed';
+          resolve({ url: null, samples: null, sampleRate: pcmSampleRate });
+        }
       }
     });
   };
@@ -1048,8 +1053,36 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
       await ensureAudioContextRunning(ctx);
 
       const isToneF0 = options?.captureMode === 'tone-f0';
+      const getUserMediaWithTimeout = (constraints: MediaStreamConstraints): Promise<MediaStream> =>
+        new Promise<MediaStream>((resolveGum, rejectGum) => {
+          let gumSettled = false;
+          const gumTimer = setTimeout(() => {
+            if (gumSettled) return;
+            gumSettled = true;
+            const err = new Error('Micro phản hồi quá lâu (timeout)');
+            err.name = 'AbortError';
+            rejectGum(err);
+          }, 8000);
+          navigator.mediaDevices
+            .getUserMedia(constraints)
+            .then((s) => {
+              if (gumSettled) {
+                s.getTracks().forEach((t) => t.stop());
+                return;
+              }
+              gumSettled = true;
+              clearTimeout(gumTimer);
+              resolveGum(s);
+            })
+            .catch((e) => {
+              if (gumSettled) return;
+              gumSettled = true;
+              clearTimeout(gumTimer);
+              rejectGum(e);
+            });
+        });
       try {
-        stream = await navigator.mediaDevices.getUserMedia({
+        stream = await getUserMediaWithTimeout({
           audio: isToneF0
             ? {
                 echoCancellation: false,

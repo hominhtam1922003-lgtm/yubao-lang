@@ -553,6 +553,13 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let asrFailedOnce = false;
   let activeAsrAbort: AbortController | null = null;
   let activeAsrStop: AbortController | null = null;
+  let asrScoringWatchdog: ReturnType<typeof setTimeout> | null = null;
+  const clearAsrScoringWatchdog = () => {
+    if (asrScoringWatchdog !== null) {
+      clearTimeout(asrScoringWatchdog);
+      asrScoringWatchdog = null;
+    }
+  };
   let questionToken = 0;
   let disposed = false;
   let recordedUrl: string | null = null;
@@ -561,6 +568,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let micPermissionDenied = false;
 
   const stopAllMicCapture = () => {
+    clearAsrScoringWatchdog();
     activeAsrStop = null;
     if (activeAsrAbort) {
       try {
@@ -2229,10 +2237,30 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
 
     shell.body.querySelector('[data-ls-asr-stop]')?.addEventListener('click', () => {
       if (activeAsrStop) {
+        const stopToken = questionToken;
+        const stopAbortRef = activeAsrAbort;
         speakStatusIsErr = false;
         speakStatus = 'Đang chấm điểm phần bạn vừa đọc…';
         const stEl = shell.body.querySelector<HTMLElement>('[data-ls-speak-status]');
         if (stEl) stEl.textContent = speakStatus;
+        // Lỗi 156 (iPhone/Safari): Watchdog cứng phía UI (3.5s) chống kẹt vô hạn ở "Đang chấm điểm..."
+        clearAsrScoringWatchdog();
+        asrScoringWatchdog = setTimeout(() => {
+          asrScoringWatchdog = null;
+          if (disposed || stopToken !== questionToken || !isListeningAsr) return;
+          try {
+            stopAbortRef?.abort();
+          } catch {
+            // ignore
+          }
+          if (activeAsrAbort === stopAbortRef) activeAsrAbort = null;
+          activeAsrStop = null;
+          isListeningAsr = false;
+          asrFailedOnce = true;
+          speakStatusIsErr = true;
+          speakStatus = recognizeErrorMessage('timeout');
+          render();
+        }, 3500);
         activeAsrStop.abort();
         activeAsrStop = null;
         return;
@@ -2262,7 +2290,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       const recognitionPromise = recognizeOnce({
         target: q.targetText,
         lang: lang === 'en' ? getEnglishAccent() : 'ja-JP',
-        timeoutMs: 14000,
+        timeoutMs: 12000,
+        stopTimeoutMs: 2500,
         signal: controller.signal,
         stopSignal: stopController.signal,
         voiceCloudPolicy: { allowed: isVoiceCloudAllowedForSettings(settings) },
@@ -2276,6 +2305,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       render();
       try {
         const res = await recognitionPromise;
+        clearAsrScoringWatchdog();
         if (activeAsrAbort === controller) activeAsrAbort = null;
         if (activeAsrStop === stopController) activeAsrStop = null;
         if (myToken !== questionToken || queue[qIdx]?.id !== q.id || feedback) return;
@@ -2305,12 +2335,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           render();
         }
       } catch (err) {
+        clearAsrScoringWatchdog();
         if (activeAsrAbort === controller) activeAsrAbort = null;
         if (activeAsrStop === stopController) activeAsrStop = null;
         if (myToken !== questionToken || queue[qIdx]?.id !== q.id) return;
         isListeningAsr = false;
         const kind = err instanceof RecognizeError ? err.kind : 'unknown';
-        if (kind === 'aborted' && (controller.signal.aborted || stopController.signal.aborted)) {
+        // Lỗi 156: Chỉ bỏ qua im lặng khi hủy cứng do đổi câu/rời màn; khi người dùng đã bấm "Dừng & chấm" thì PHẢI báo lỗi & mở nút qua bài không phạt!
+        if (kind === 'aborted' && controller.signal.aborted && !stopController.signal.aborted) {
           render();
           return;
         }
@@ -2320,11 +2352,13 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           micPermissionDenied = true;
         }
         speakStatus =
-          kind === 'aborted'
-            ? 'Micro vừa tự ngắt (có thể trình duyệt chưa cấp quyền micro hoặc có ứng dụng khác đang dùng). Bạn thử bấm lại hoặc dùng "Thu âm tự nghe" nhé.'
-            : err instanceof RecognizeError
-              ? `${recognizeErrorMessage(err.kind)} Bạn hãy thử lại, dùng "Thu âm tự nghe", hoặc bấm tắt bài nói 1 giờ.`
-              : 'Chưa nhận diện được giọng — hãy nói to rõ hơn hoặc dùng "Thu âm tự nghe".';
+          kind === 'timeout'
+            ? recognizeErrorMessage('timeout')
+            : kind === 'aborted'
+              ? 'Trình duyệt không trả kết quả chấm nói sau khi dừng (thường gặp trên iOS Safari khi tắt Đọc chính tả). Bạn hãy dùng "Thu âm tự nghe" hoặc bấm "Mình đã tự đọc theo mẫu → Tiếp tục" (không bị phạt).'
+              : err instanceof RecognizeError
+                ? `${recognizeErrorMessage(err.kind)} Bạn hãy thử lại, dùng "Thu âm tự nghe", hoặc bấm qua bài không bị phạt.`
+                : 'Chưa nhận diện được giọng — hãy nói to rõ hơn, dùng "Thu âm tự nghe", hoặc bấm qua bài không bị phạt.';
         render();
       }
       };
@@ -2409,8 +2443,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         'Trình duyệt hoặc thiết bị này chưa hỗ trợ micro/thu âm (hoặc trang chưa chạy qua HTTPS). Bạn nghe mẫu rồi tự đọc theo và bấm "Mình đã tự đọc theo mẫu → Tiếp tục" nhé.';
       render();
     });
-    shell.body.querySelector('[data-ls-playrec]')?.addEventListener('click', () => {
-      if (recordedUrl) void playRecordedAudio(recordedUrl);
+    shell.body.querySelector('[data-ls-playrec]')?.addEventListener('click', async () => {
+      if (!recordedUrl) return;
+      const ok = await playRecordedAudio(recordedUrl);
+      if (!ok) {
+        speakStatusIsErr = true;
+        speakStatus = 'Không phát được bản thu — bạn thử thu lại hoặc bấm "Mình đã tự đọc theo mẫu → Tiếp tục".';
+        render();
+      }
     });
     shell.body.querySelector('[data-ls-spdone]')?.addEventListener('click', () =>
       // YL-008: Bỏ đường tự xác nhận tính ĐẠT 100%; ghi nhận riêng trạng thái "chưa chấm được"
