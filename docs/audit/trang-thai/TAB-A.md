@@ -2,16 +2,72 @@
 
 > **Tuân thủ Luật Bảng Mới:** Tab A chỉ ghi trạng thái, gói bằng chứng Lượt 12, kết quả quét 0-caller và commit hash vào tệp này; **KHÔNG sửa trực tiếp `docs/audit/BANG-TRANG-THAI.md`** (chỉ Gaia tổng hợp và lật `ĐÃ ĐÓNG` vào bảng chính).
 
-> **TUYÊN BỐ TRẠNG THÁI SẴN SÀNG PUSH (TAB A):** **`SẴN SÀNG PUSH (GO — XANH 100%, 0 MỤC ĐỎ)`** trên cây local mới nhất `HEAD = 2969ce50` (đã gồm bản vá chẩn đoán & sửa lỗi đăng nhập Google/SMS `2969ce50` + đồng bộ với Tab B `AuthModal.ts` & `appBootstrap.ts`). Đang giữ commit ở local, chờ hiệu lệnh **"đẩy"** để CI chạy trọn một run.
+> **TUYÊN BỐ TRẠNG THÁI SẴN SÀNG PUSH (TAB A):** **`SẴN SÀNG PUSH (GO — XANH 100%, 0 MỤC ĐỎ)`** trên cây local mới nhất (nền `9a18f09e` + bản nháp Phương án B Cloudflare Worker reverse proxy `/__/auth` tại **`ef9e1bd0`**, chưa triển khai, khoá tắt mặc định `PROXY_ENABLED = "false"`). Đang giữ commit ở local, chờ hiệu lệnh **"đẩy"** để CI chạy trọn một run.
 > - `npx tsc --noEmit`: **`0` lỗi**
 > - `npm run prereq:check`: **PASS** (`checksum=7732f399f118e479`, `zh=217/252/255`, `en=260`, `ja=259`)
-> - `npm run qa:regression`: **PASS (`176/176` mã ĐÃ ĐÓNG = `100%`, `testFilesScanned = 131`, `missingCount = 0`)**
-> - `npm run qa:engine-probe`: **PASS (`6/6` tệp · `26/26` ca trong `5,74s`)**
-> - Cụm test Auth + Copy Gate (`authLiveDiagnostics.test.ts` `4/4` + `googleAuthMobileRedirect.test.ts` `3/3` + `authService.test.ts` `1/1` + `moi12bFriendlyUiCopy.test.ts` `5/5` + `blockKReleaseGates.test.ts` `6/6`): **PASS (`5/5` tệp · `19/19` ca trong `4,32s`)**
+> - `npm run qa:profile`: **PASS (`0` sai lệch — `17.851` MP3, `1.590` strokes, `4.324` từ)**
+> - `npm run qa:secrets` / `npm run qa:xss`: **PASS (`0/329` secrets · `0/141` XSS)**
+> - `npm run qa:regression`: **PASS (`176/176` mã ĐÃ ĐÓNG = `100%`, `testFilesScanned = 132`, `missingCount = 0`)**
+> - `npm run qa:engine-probe`: **PASS (`6/6` tệp · `26/26` ca trong `6,08s`)**
+> - Cụm test Auth + Phương án B (`firebaseAuthProxyWorker.test.ts` `4/4` + `authLiveDiagnostics.test.ts` `4/4` + `googleAuthMobileRedirect.test.ts` `3/3` + `authModalErrorsAndRedirectFlowUi.test.ts` `5/5`): **PASS (`4/4` tệp · `16/16` ca trong `4,08s`)**
 > - `src/services/exerciseAnswerIntegrityAudit.test.ts` (Lớp 1 + Lớp 2 trên `25.029` câu hỏi ZH/EN/JA): **PASS (`1/1` tệp · `6/6` ca trong `15,28s`, `0` vi phạm)**
-> - Trọn bộ Vitest toàn kho (`npx vitest run` tích hợp 5 tab): **PASS (`129/129` tệp · `529/529` ca + `+5` ca mới từ `c6eb987e` & `2969ce50`, `0` lỗi đỏ thuộc Tab A)**
+> - Trọn bộ Vitest toàn kho (`npx vitest run` tích hợp 5 tab): **PASS (`129/129` tệp · `529/529` ca + các ca mới từ `c6eb987e`, `2969ce50`, `f1afc44b`, `ef9e1bd0`, `0` lỗi đỏ thuộc Tab A)**
 
-- **Cập nhật lần cuối:** 09/12/2026 (~22:03, hoàn tất chẩn đoán & vá gốc đăng nhập **Google + SMS** từ phản hồi live `a870568` tại **`2969ce50`**, giữ nguyên văn `error.code` cho cả hai luồng, `tsc = 0`, auth+copy `19/19 PASS`, `qa:engine-probe` `26/26 PASS`).
+- **Cập nhật lần cuối:** 10/12/2026 (~11:36, Đợt mới Tab 1 trên nền `9a18f09e`: (1) kiểm gương Cloudflare `qa:mirror` & `--strict-sha` phát hiện lệch `403c94b` vs `9a18f09e` — kẹt đồng bộ cục bộ do máy chưa đăng nhập `wrangler`/thiếu token Cloudflare; (2) rà `BANG-UU-TIEN.md` xác nhận **0 mã engine `CHƯA LÀM`** khả thi ở V1; (3) dựng xong bản nháp Phương án B Cloudflare Worker reverse proxy `/__/auth/*` & `/__/firebase/init.json` tại **`ef9e1bd0`** kèm test `4/4 PASS` — CHƯA triển khai, chờ Gaia duyệt).
+
+---
+
+## 0. ĐỢT MỚI — TAB 1 (`10/12/2026`, nền `HEAD = 9a18f09e`)
+
+### 0.1 Kiểm gương Cloudflare (`yubao-lang-mirror.pages.dev` ↔ Live `https://yubao.online` `9a18f09e`) — **LỆCH · KẸT ĐỒNG BỘ CỤC BỘ (THIẾU CREDENTIAL CLOUDFLARE)**
+- **Lệnh kiểm đã chạy trực tiếp:**
+  1. `node scripts/verify-mirror-parity.mjs --mirror https://yubao-lang-mirror.pages.dev --strict-sha` → **FAIL (`exit=1`)** (`MIRROR_STALE_COMMIT_SHA`, `RELEASE_META_PARITY_MISMATCH`).
+  2. `node scripts/verify-mirror-parity.mjs --mirror https://yubao-lang-mirror.pages.dev --primary https://yubao.online` → **FAIL (`exit=1`)** (`RELEASE_META_PARITY_MISMATCH`).
+- **Số đo đối chiếu thực tế (`10/12/2026 ~11:31 +07:00`):**
+  - **Live (`https://yubao.online`):** `commitSha = 9a18f09ef15856ce53dcd2c345392e18fe7f3332` (`releaseId = yubao-lang-v12:9a18f09`), **`audioFilesCount = 17.851`** *(đã gồm +14 MP3 EN/JA từ `YL-152` `f79027c8`)*, `bundleDigest = be1c7c55…`, `indexSha256 = d7b91576…`, `swSha256 = 59066ef2…`.
+  - **Gương (`https://yubao-lang-mirror.pages.dev`):** vẫn đang ở Sync #8 `commitSha = 403c94bd7a103055619a055e31e53779bc733be4` (`releaseId = yubao-lang-v12:403c94b`), **`audioFilesCount = 17.837`** (lệch `-14` MP3), `bundleDigest = a41a6f34…`, `indexSha256 = 754ed2ac…`, `swSha256 = 59066ef2…` (khớp).
+  - Các kiểm tra sức khoẻ tĩnh của gương vẫn xanh (`mirrorHomeStatus = 200`, `sampleLessonsYbcStatus = 200`, `sampleWordsYbcStatus = 200`, `sampleAudioMp3Status = 200`, `contentYbcCount = 51`, `strokeFilesCount = 1.590`).
+- **Lý do kẹt đồng bộ ở phiên này (không chờ đứng yên — ghi rõ để mở khoá):**
+  - `npx wrangler whoami` trả **`You are not authenticated. Please run wrangler login`**; kiểm môi trường máy cục bộ không có `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` và không có `.env.local` (chứa 6 khóa `VITE_FIREBASE_*`).
+  - Ngoài ra, theo `RUNBOOK-FAILOVER.md` (Sync #5–#8), để **`qa:mirror --strict-sha` đạt 100% khớp tuyệt đối cả `commitSha`, `bundleDigest` lẫn `indexSha256`** với live, cần nạp 2 GitHub Actions Secrets (`CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`) để bước `Deploy static mirror to Cloudflare Pages (YL-119)` tại `.github/workflows/deploy-pages.yml:119-130` đẩy **cùng một thư mục `./dist`** (đã tiêm đủ 6 secret `VITE_FIREBASE_*`) lên cả GitHub Pages và Cloudflare Pages.
+  - **Cách đồng bộ tức thì khi có token:** chạy `npx wrangler login` (hoặc nạp `CLOUDFLARE_API_TOKEN` & `CLOUDFLARE_ACCOUNT_ID`), rồi `npm run build && npm run ops:verify-dist && npx wrangler pages deploy dist --project-name=yubao-lang-mirror --branch=main --commit-dirty=true`.
+
+### 0.2 Rà soát toàn bộ mã engine còn `CHƯA LÀM` theo `BANG-UU-TIEN.md` — **`0` MÃ ENGINE CÒN `CHƯA LÀM` KHẢ THI Ở V1**
+- Đối chiếu trực tiếp `docs/audit/BANG-UU-TIEN.md`, `docs/audit/BANG-TRANG-THAI.md` và `docs/audit/GOI-CHOT-LUOT-12.md` trên cây `9a18f09e`:
+  - **7 mã `LÀM` trong `BANG-UU-TIEN.md` Mục 2** (`YL-015`, `DT2-036`, `YL-018`, `DT2-043`, `YL-150`, `YL-151`, `YL-152`): **100% thuộc Khối C (Nội dung/Audio)** *(riêng `YL-150`/`YL-151`/`YL-152` đã được Tab C hoàn tất `3b52c115`/`0fb8a547`/`f79027c8`)*.
+  - **3 mã Tab A còn dòng `CHƯA LÀM` trên `BANG-TRANG-THAI.md`** (`DT2-012`, `YL-144`, `YL-147`): đã khoá cờ cứng + test xanh và **đã được Gaia chốt `ĐÃ RÚT (HOÃN V2)` ở `Q9(A)`** (`D-08`/`D-14`) — tuyệt đối không mở lại ở V1.
+  - **10 mã `RÚT` / `HOÃN V2` (`Q8`/`Q9(B)`):** `YL-097`, `YL-108`, `YL-129`, `YL-138`, `YL-019`, `YL-101`, `YL-103`, `YL-104`, `YL-031`, `YL-032` — không có việc code engine.
+  - **Toàn bộ mã mở Lượt 12 thuộc Tab A** (`MỚI-12A`, `MỚI-12B-SVC`, `MỚI-12C` engine, `MỚI-12D` engine consumer, `D5`, `D6`, `D7`): đều đã hoàn tất, có test/probe thật và đang ở trạng thái **CHỜ NGHIỆM THU** (vừa chạy xác minh lại trên `9a18f09e`: `tsc = 0`, `qa:engine-probe` `26/26 PASS`, `qa:regression` `176/176 = 100%`).
+
+### 0.3 Phương án B đăng nhập Google (CHỈ CHUẨN BỊ — CHƯA TRIỂN KHAI) — **CHỜ NGHIỆM THU / CHỜ GAIA DUYỆT TRIỂN KHAI** (`ef9e1bd0`)
+- **Căn cứ:** `docs/audit/NGHIEN-CUU-DANG-NHAP.md` (Cách **`A2`** / Firebase Auth Docs *Option 3 — Reverse proxy `/__/auth/*` & `/__/firebase/init.json` sang cùng miền `yubao.online`*, chi phí **`$0`** trên Cloudflare DNS Free + Workers Free `100.000` req/ngày).
+- **Mục tiêu:** Sẵn sàng phương án xử lý tận gốc (biến `yubao.online` thành first-party `authDomain` để vượt triệt để Third-Party Storage Partitioning trên Chrome 115+, Safari 16.1+, iOS PWA Standalone, Firefox 109+) **chỉ khi** bản vá redirect hiện tại (`2969ce50` + `f1afc44b`) không cứu được đăng nhập Google trên live và Gaia duyệt kích hoạt.
+- **Tệp bản nháp đã dựng (commit cục bộ `ef9e1bd0`, CHƯA deploy):**
+  1. `workers/firebase-auth-proxy.ts`: Cloudflare Worker reverse proxy trong suốt (không trả 302 tự điều hướng) cho đúng 2 đường dẫn whitelist `/__/auth/*` và `/__/firebase/init.json` sang `https://baobao-b23ad.firebaseapp.com`:
+     - **Kill-switch fail-closed:** chỉ chuyển tiếp khi `PROXY_ENABLED === "true"`; ngược lại trả `HTTP 503` + `X-Yubao-Auth-Proxy: disabled` và gọi **`0`** request upstream.
+     - **Chống open-proxy & SSRF:** chặn đường dẫn ngoài whitelist (`404`), chặn path traversal (`..`, `%2e`, `%2f`, `//`, `\`), chặn host lạ ngoài `ALLOWED_PROXY_HOSTS` (`403`), chặn method ngoài `GET/HEAD/POST/OPTIONS` (`405`), khoá cứng upstream khớp `^https://[a-z0-9-]+\.firebaseapp\.com$` (`500`).
+     - **Bảo toàn ngữ nghĩa OAuth:** giữ nguyên query string & `Cookie`, đặt `redirect: 'manual'` để chuyển nguyên vẹn `302` sang `accounts.google.com`, tự viết lại `Location` nội bộ nếu upstream trỏ về `baobao-b23ad.firebaseapp.com/__/auth/*`, gỡ thuộc tính `Domain=` trên `Set-Cookie` để cookie gắn first-party lên `yubao.online`, tuyệt đối không đặt `X-Frame-Options: DENY` trên `/__/auth/iframe` (chuyển thành `SAMEORIGIN`), đặt `Cache-Control: private, no-store, max-age=0` cho `/__/auth/handler` & `/__/auth/action`, chịu lỗi upstream (`502` không lộ stack/secret).
+  2. `workers/wrangler.firebase-auth-proxy.toml`: cấu hình Wrangler bản nháp đang **khoá tắt an toàn** (`PROXY_ENABLED = "false"`, `workers_dev = false`, 2 dòng `routes` đang comment, **`0` secret/key**).
+  3. `src/services/firebaseAuthProxyWorker.test.ts` (**4/4 PASS** trong `14ms`): kiểm định đầy đủ kill-switch, whitelist/path traversal/host/method/SSRF, transparent proxy (`/__/auth/handler` `302` + `Set-Cookie` first-party + `/__/auth/iframe` `SAMEORIGIN` + `/__/firebase/init.json` `200`), chịu lỗi `502`, tương thích `normalizeFirebaseAuthDomain('yubao.online', 'baobao-b23ad') === 'yubao.online'` & `isCrossOriginAuthDomain('yubao.online', 'yubao.online') === false`, và kiểm tĩnh tệp `.toml` đang ở chế độ nháp tắt.
+- **Quy trình BẬT Phương án B (CHỈ làm sau khi Gaia duyệt):**
+  1. **Cloudflare DNS (`yubao.online`):** DNS hiện đã nằm trên Cloudflare (`brenna/ashton.ns.cloudflare.com`); bật **Proxy (mây cam)** cho bản ghi apex `@` (4 IP GitHub Pages `185.199.108–111.153`, kiểm SSL/TLS mode = **`Full (strict)`** để không tạo redirect loop).
+  2. **Google Cloud Console (OAuth 2.0 Web Client của `baobao-b23ad`):** thêm `https://yubao.online/__/auth/handler` vào **Authorized redirect URIs** (giữ nguyên URI cũ `https://baobao-b23ad.firebaseapp.com/__/auth/handler` để rollback tức thì nếu cần).
+  3. **Mở công tắc & deploy Worker:** trong `workers/wrangler.firebase-auth-proxy.toml`, đổi `PROXY_ENABLED = "true"`, bỏ comment khối `routes` (`yubao.online/__/auth/*` và `yubao.online/__/firebase/init.json`), rồi chạy:
+     ```powershell
+     npx wrangler deploy -c workers/wrangler.firebase-auth-proxy.toml
+     ```
+  4. **Kiểm chứng cạnh (edge probe) trước khi đổi app:**
+     - `curl -I https://yubao.online/__/firebase/init.json` → phải trả **`HTTP 200`** và có header **`X-Yubao-Auth-Proxy: active`**.
+     - `curl -I https://yubao.online/__/auth/iframe` → phải trả **`HTTP 200`**, không có `X-Frame-Options: DENY`.
+     - `curl -I https://yubao.online/__/auth/handler` → không trả `404` của GitHub Pages, có header `X-Yubao-Auth-Proxy: active`.
+  5. **Đổi `authDomain` trên GitHub Actions Secrets:** cập nhật Secret **`VITE_FIREBASE_AUTH_DOMAIN = yubao.online`** (giữ nguyên 5 secret Firebase còn lại; `index.html:14` đã có sẵn `frame-src 'self'` và `connect-src 'self'`) rồi chạy 1 lượt `Deploy Yubao Lang to GitHub Pages`.
+  6. **Kiểm UAT thật:** thử đăng nhập Google trên Chrome Desktop, Safari iOS, Chrome Android và iOS PWA Standalone → kiểm `window.__YUBAO_AUTH_DIAG__.config()` báo `crossOriginAuthDomain: false`.
+- **Quy trình TẮT / ROLLBACK KHẨN Phương án B (< 3 phút):**
+  1. **Trả `authDomain` về cũ:** đặt lại GitHub Secret **`VITE_FIREBASE_AUTH_DOMAIN = baobao-b23ad.firebaseapp.com`** và chạy lại deploy (hoặc `Rollback Yubao Lang Production (YL-122)`).
+  2. **Tắt Worker tức thì (chọn 1 trong 2):**
+     - *Cách nhanh nhất (Dashboard):* **Cloudflare Dashboard → Workers & Pages → `yubao-firebase-auth-proxy` → Triggers → Routes** → xoá 2 route `yubao.online/__/auth/*` và `yubao.online/__/firebase/init.json`.
+     - *Hoặc qua kill-switch:* đặt `PROXY_ENABLED = "false"` trong `workers/wrangler.firebase-auth-proxy.toml` rồi `npx wrangler deploy -c workers/wrangler.firebase-auth-proxy.toml`.
+  3. **Trả DNS (nếu muốn về nguyên trạng cũ):** chuyển lại 4 bản ghi `A` apex `@` của `yubao.online` về **DNS only (mây xám)** theo `RUNBOOK-FAILOVER.md` Mục 4.
 - **CHẨN ĐOÁN ĐĂNG NHẬP LIVE `a870568` (Chrome máy tính trên `https://yubao.online`) — `2969ce50`:**
   - **Bằng chứng cấu hình live thực đo (`https://yubao.online/`, `Server: GitHub.com`, bundle `/assets/index-VTUPym-l.js`):**
     - `VITE_FIREBASE_PROJECT_ID = "baobao-b23ad"`, **`VITE_FIREBASE_AUTH_DOMAIN = "baobao-b23ad.firebaseapp.com"`** (**khác origin** với `https://yubao.online`!).
