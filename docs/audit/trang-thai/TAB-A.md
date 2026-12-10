@@ -14,11 +14,103 @@
 > - Cụm hồi quy & sinh đề chuyên sâu phần engine (`wave1EngineGuards` `7/7` + `deepSessionAudit` `2/2` [`7.056` câu: `2.346` ZH + `4.710` EN/JA, `0` bugs] + `wave2Cluster1..3` `20/20` + `wave3GradingAndFsrs` `12/12` + `firebaseAuthProxyWorker` `4/4`): **PASS**
 > - Cụm cổng vận hành & workflow (`deployMirrorWorkflowGuard` `1/1` + `blockKReleaseGates` `7/7` + `securityWave3Gates` `5/5` + `wave4BlockKGates` `3/3` + `groupARegressionGates` `16/16` + `releaseOpsGates` `9/9` với `GIT_EXECUTABLE` + `qa:secrets` `0/331` + `qa:xss` `0/141` + `qa:twa` PASS + `qa:anonymity` PASS): **PASS**
 
-- **Cập nhật lần cuối:** 10/12/2026 (~13:47, **HỒ SƠ ĐỐI CHIẾU `RECHECK-LIVE-2026-12-09` (`D1`, `D6`)** + vá gốc D1 tầng `db.ts` & `[data-switch-track]` tại **`9d4f3919`**: xác minh trực tiếp trên cây code mới nhất — **D6: `ĐÃ HẾT`** (`173c7332`, `0/2.350` câu ZH rò đáp án trong đề), **D1: `VẪN CÒN`** nhánh tầng `db.ts` & đổi lộ trình Trung `[data-switch-track]` trên `fd979ba3` (dù vế router `ef2280d1` đã xong) → **ĐÃ SỬA GỐC & KHÓA tại `9d4f3919`** (**8/8 tệp · 40/40 ca PASS**, `tsc = 0`)).
+- **Cập nhật lần cuối:** 10/12/2026 (~14:00, **HỒ SƠ BẰNG CHỨNG LƯỢT 12 (CHỈ ĐỌC + CHẠY TEST, 0 SỬA CODE)** cho 4 mã giữ chờ **`YL-011`**, **`YL-154(b)`**, **`YL-154(d)`**, **`YL-042/127`** trên `HEAD = 6e9bc180`: **8/8 tệp · 34/34 ca PASS (`7,98s`)** + `yl042_courseDataCertLabels = 72/72, 0 lỗi`; phát hiện **2 lỗi thật chưa nối hoàn chỉnh ở tầng UI** báo Gaia định tuyến Tab B — `YL-154(b)` câu `listen-recall` trên `ProfileScreen.ts:355-378` thiếu nút/luồng phát âm thanh và `YL-154(d)` `LangLabScreen.ts:368,805` chưa nạp `referencePeaks64` từ manifest `peaks-*.json` của Tab C).
 
 ---
 
-## 0. ĐỢT MỚI — TAB 1 (`10/12/2026`, `HEAD = 9d4f3919`)
+## 0. ĐỢT MỚI — TAB 1 (`10/12/2026`, `HEAD = 6e9bc180`)
+
+### 0.0-HỒ-SƠ-4-MÃ-GIỮ-CHỜ — Hồ Sơ Bằng Chứng Lượt 12 (Chỉ Đọc + Chạy Test, Không Sửa Code): `YL-011`, `YL-154(b)`, `YL-154(d)`, `YL-042/127`
+
+> **Phạm vi & kỷ luật xác minh (`10/12/2026 ~13:57`, `HEAD = 6e9bc180`):** Chỉ đọc mã nguồn thật và chạy lại toàn bộ test/probe tại chỗ (**0 sửa code UI/engine**). Tổng chạy kiểm cụm 4 mã: **8/8 tệp Vitest · 34/34 ca PASS (`7,98s`)** + cổng `verify-content-readings.mjs` (`yl042_courseDataCertLabels`: **`checked = 72, errors = 0`**).
+
+| Mã | Đường production hiện tại | Test / Probe chạy thật (`6e9bc180`) | Lỗi thật phát hiện (báo Gaia định tuyến) | Nhận định điều kiện khép Lượt 12 |
+|---|---|---|---|---|
+| **`YL-011`** *(AppShell bán Streak Freeze)* | Đã gỡ sạch `[data-buy-freeze]` & `buyStreakFreezeWithGems()` trên `AppShell.ts`; `streakDisplayService.ts:87` hết câu rủ mua; `learningPenaltyPolicy.ts` nối đủ `DuoLessonScreen`/`LangLessonScreen` | `yl011NoPenaltyPolicy` (**2/2**) · `yl011NoPenaltyUi` (**4/4**) · `wave2Cluster2Economy` (**5/5**) | **0 lỗi thật** | **Đủ tiêu chí code/test** — chỉ còn bước Gaia nghiệm thu & kiểm live sau khi đẩy |
+| **`YL-154(b)`** *(Retention Check 14 ngày)* | Engine `retentionCheck14Day.ts` + đồng bộ `db.ts`/`securityGuard.ts`/`authService.ts` + caller `DuoLessonScreen:1237`, `LangLessonScreen:1083`, `ProfileScreen:118-169,325-382,659-706` | `yl154RetentionAndDrillsEngine` (**3/3**) · `yl154RetentionWaveformDrillsUi` (**3/3**) | **CÓ LỖI THẬT P1 (chặn khép):** câu `listen-recall` (3/5 câu) trên `ProfileScreen.ts:355-378` **không có nút nghe & không phát audio** → người học phải đoán mù; thêm 2 lỗi biên (chấm chuỗi cứng + lệch track/mốc ghi sớm) | **CHƯA ĐỦ ĐK KHÉP** — cần định tuyến Tab B sửa nút/luồng phát âm `listen-recall` + chấm mềm + nạp đúng track `unitKey` |
+| **`YL-154(d)`** *(Drill EN âm cuối + JA độ dài)* | `enFinalConsonantDrill.ts` → `LangLabScreen.ts:62,75,249-375,444-475` (`5. Giữ âm cuối`); `jaDurationDrill.ts` → `LangLabScreen.ts:513,527,695-812,877-905` (`6. Độ dài là nghĩa`) + `ShadowingWaveformOverlay.ts` | `yl154RetentionAndDrillsEngine` (**3/3**) · `yl154RetentionWaveformDrillsUi` (**3/3**) · `yl154ExtensiveListening` (**2/2**) | **CÓ LỖI THẬT (thiếu nối dây):** `LangLabScreen.ts:368,805` **không truyền `referencePeaks64`** và toàn `src/` có **`0` caller fetch `peaks-*.json`** → 100% sóng âm mẫu đang vẽ bằng hàm giả lập `buildFallbackReferencePeaks(text)` | **CHƯA ĐỦ ĐK KHÉP TRỌN VẸN** — cần định tuyến Tab B nạp manifest `peaks` thật của Tab C vào `ShadowingWaveformOverlay` + UAT mic/audio trên máy thật |
+| **`YL-042/127`** *(nhãn dải & chứng chỉ giả)* | `yubaoScore.ts:242-244,351-354` (3 lớp `coverage`/`verified`/`canDo`, `certLabel`/`levelBand` sạch) → `AppShell.ts:446`, `ProfileScreen.ts:293-324`, `MockTestScreen.ts:383`, `ParentAreaScreen.ts:197`, `OnboardingScreen.ts:41-82`, `LangLabScreen.ts:1003,1103,1147-1148` | `yl042ThreeLayerProgress` (**5/5**) · `wave2Cluster3Remaining` (**10/10**) · `verify-content-readings.mjs` `yl042_courseDataCertLabels` (**72/72, `0` lỗi**) | **0 lỗi ở nhãn dải UI & metadata khoá học** *(ghi chú 2 điểm văn bản hội thoại trong `japaneseCourse.ts:1157,1410` nhắc `JLPT N3` / `khóa N3` để Gaia quyết giữ làm ngữ cảnh hay sửa)* | **Đủ tiêu chí code/UI nhãn dải** — chờ Gaia chốt 2 dòng ngữ cảnh `japaneseCourse.ts:1157,1410` và nghiệm thu trên live |
+
+---
+
+#### 1) `YL-011` — Chính sách 0 phạt & gỡ bán Streak Freeze trên `AppShell`
+1. **Trạng thái code hiện tại (`file:line`):**
+   - `src/services/learningPenaltyPolicy.ts:15-73`: định nghĩa `LEARNING_PENALTY_POLICY` (`disableHeartsPenalty: true`, `blockSessionOnZeroHearts: false`, `chargeGemsForHeartRefillInLessons: false`, `requireGemsToProtectStreak: false`, `recoverHeartModeIsFreeReviewOnly: true`).
+   - `src/components/AppShell.ts:506-525, 603-645`: **0 nút `[data-buy-freeze]`** và **0 lời gọi `buyStreakFreezeWithGems()`** trên toàn `AppShell.ts` lẫn toàn `src/screens/`. Thay vào đó dòng `:511-513` hiển thị `[data-free-streak-cushion]`: `"Bảo vệ chuỗi miễn phí: còn X/2 lượt ân hạn tự động (0 bán bằng Ngọc)"`; `[data-gem-shop]` chỉ còn `XP Boost ×2` (`data-buy-boost`) và `Gói Luyện Tuần` (`data-buy-pass`).
+   - `src/services/streakDisplayService.ts:84-87`: tooltip khi còn 0 lượt đã bỏ hoàn toàn câu rủ mua Ngọc (`:87`: `"Hiện có 0/2 lượt Bảo vệ chuỗi — học không phạt, không cần mua bằng Ngọc; quay lại học bất cứ lúc nào."`).
+   - `src/screens/DuoLessonScreen.ts:974,1732` và `src/screens/LangLessonScreen.ts:873,1791`: gọi `shouldDeductHeartOnWrongAnswer()`, hiển thị `[data-no-hearts-penalty]`, không trừ Tim khi sai và không chặn khi hết Tim.
+   - `src/services/srsEngine.ts:532-559`: hàm `buyStreakFreezeWithGems()` có **`0` caller production** (chỉ giữ export để tương thích ngược bộ test `DT2-071` `wave2Cluster2Economy.test.ts` theo đúng tiêu chí Lượt 11 của Gaia).
+2. **Bằng chứng chạy gần nhất (`6e9bc180`):**
+   - `src/services/yl011NoPenaltyPolicy.test.ts`: **2/2 PASS (`5ms`)**
+   - `src/services/yl011NoPenaltyUi.test.ts`: **4/4 PASS (`599ms`)**
+   - `src/services/wave2Cluster2Economy.test.ts`: **5/5 PASS (`335ms`)**
+3. **Điều kiện khép mã Lượt 12 còn thiếu:**
+   - Không còn tiêu chí code/test nào thiếu so với danh sách giữ chờ Lượt 11 (`AppShell.ts` hết nút/handler bán freeze + `streakDisplayService.ts:87` hết rủ mua); chỉ chờ Gaia xác nhận trên live sau khi đẩy.
+4. **Lỗi thật phát hiện:** **Không có.** *(Lưu ý kỹ thuật nhỏ: thuộc tính HTML thông báo lỗi ở `AppShell.ts:524` vẫn mang tên `data-freeze-msg data-gem-shop-msg` cho vùng báo mua Boost/Gói Tuần — không hiển thị ra người dùng.)*
+
+---
+
+#### 2) `YL-154(b)` — Kiểm tra trí nhớ trì hoãn 14 ngày (`retentionCheck14Day.ts` + `ProfileScreen.ts`)
+1. **Trạng thái code hiện tại (`file:line`):**
+   - **Engine & đồng bộ:** `src/services/retentionCheck14Day.ts:70` (`recordUnitCompletedAt`), `:94` (`getDue14DayRetentionUnits`), `:132` (`build14DayRetentionCheckSession`), `:229` (`record14DayRetentionCheckResult`), `:289` (`computeDelayedRetentionStats`); lưu trữ `src/services/db.ts:83,85`, lọc đầu vào `src/services/securityGuard.ts:590-615,727-728`, gộp đồng bộ cloud `src/services/authService.ts:949-969`.
+   - **Caller production:**
+     - Ghi mốc hoàn thành: `src/screens/DuoLessonScreen.ts:1237` (`recordUnitCompletedAt("zh:${track}:t${topicId}")`), `src/screens/LangLessonScreen.ts:1083` (`recordUnitCompletedAt("${lang}:u${unit.id}")`).
+     - UI làm bài & thống kê: `src/screens/ProfileScreen.ts:118-169` (`startDue14DayRetentionCheck`), `:325-382` (khối `[data-pr-delayed-retention]`, `[data-pr-due-retention-banner]`, `[data-pr-retention-runner]`), `:659-706` (`submitRetentionAnswer`).
+2. **Bằng chứng chạy gần nhất (`6e9bc180`):**
+   - `src/services/yl154RetentionAndDrillsEngine.test.ts`: **3/3 PASS (`90ms`)**
+   - `src/services/yl154RetentionWaveformDrillsUi.test.ts`: **3/3 PASS (`614ms`)**
+3. **Điều kiện khép mã Lượt 12 còn thiếu:**
+   - **Chưa đủ điều kiện khép:** còn lỗi chức năng nghiêm trọng trên UI `ProfileScreen.ts` khiến câu `listen-recall` không thể nghe được, kèm 2 điểm biên về chấm bài `active-production` và tải đúng track/mốc hoàn thành unit.
+4. **Lỗi thật phát hiện (KHÔNG tự sửa — gửi Gaia định tuyến Tab B):**
+   - **Lỗi thật #1 (Nghiêm trọng — chặn khép `YL-154(b)`): Câu `listen-recall` (3/5 câu trong bài kiểm tra 14 ngày) trên `ProfileScreen.ts:355-378` KHÔNG có nút nghe mẫu và KHÔNG tự phát âm thanh.**
+     - *Chi tiết:* `retentionCheck14Day.ts:165-177,200-212` sinh `listen-recall` yêu cầu `"nghe không gợi ý và chọn nghĩa đúng:"` (ẩn `targetText`, gắn `audio` + 4 nghĩa tiếng Việt). Tuy nhiên `ProfileScreen.ts:355-378` chỉ in câu lệnh `curRetQ.promptVi` và 4 nút `[data-pr-ret-pick]` — **0 nút loa, 0 gọi `audioService.play()` / `speakChineseTts()` / `speakLangText()`** (`speakLangText` ở `ProfileScreen.ts:788,795` chỉ phục vụ 2 nút thử giọng EN/JA).
+     - *Cách tái hiện:* Đặt `progress.unitCompletedAt = { 'zh:co-ban:t1': '2026-11-20' }` (≥ 14 ngày trước) → vào `#/profile` → bấm nút `"Làm bài 14 ngày (zh:co-ban:t1 ...)"` → Câu `1/5` hiện `"Kiểm tra trí nhớ sau 14 ngày — nghe không gợi ý và chọn nghĩa đúng:"` kèm 4 đáp án tiếng Việt nhưng **im lặng hoàn toàn và không có nút nghe nào**, buộc người học đoán mù. *(Test `yl154RetentionWaveformDrillsUi.test.ts` không bắt ra vì chỉ bấm thẳng nút `[data-pr-ret-pick]` đầu tiên.)*
+   - **Lỗi thật #2 (Biên chấm bài `active-production`): `ProfileScreen.ts:671-672`** dùng so sánh chuỗi thô `norm(userAnswer) === norm(q.answer)`, từ chối Phồn thể/Pinyin với câu ZH và từ chối Kana với từ Kanji JA (không đi qua `gradeChineseAnswer`/`gradeLangTargetAnswer`).
+   - **Lỗi thật #3 (Biên dữ liệu track & mốc unit):**
+     - `ProfileScreen.ts:121-129`: khi `unitKey` là `zh:bct:t1` hoặc `zh:nang-cao:t1`, hàm gọi `loadStageWords(stage)` (theo `currentTrack()` hiện tại) thay vì nạp đúng track nằm trong `unitKey`.
+     - `DuoLessonScreen.ts:1237` & `LangLessonScreen.ts:1083`: gọi `recordUnitCompletedAt()` ngay khi xong **Phần 1** của chủ đề thay vì đợi xong phần cuối của chủ đề (`safeLessonIdx >= totalSubLessons` / `stepIndex >= totalSteps`).
+
+---
+
+#### 3) `YL-154(d)` — Drill đích danh L1 người Việt: EN `5. Giữ âm cuối` & JA `6. Độ dài là nghĩa`
+1. **Trạng thái code hiện tại (`file:line`):**
+   - **Engine:** `src/services/enFinalConsonantDrill.ts:237-320` (`buildEnFinalConsonantDrill`, 5 họ phụ âm cuối `-t/-d`, `-s/-z`, `-k/-g`, `-p/-b`, `-ch/-sh`, lọc cứng MP3 tồn tại thật) & `src/services/jaDurationDrill.ts:191-315` (`buildJaDurationDrill`, trường âm `ー` & âm ngắt `っ`, tính `moraPattern`/`moraCount`, lọc cứng MP3 tồn tại thật).
+   - **Caller production:**
+     - `src/screens/LangLabScreen.ts:62,75,249-375,444-475` (EN tab `5. Giữ âm cuối` tại `#/en/phonics`, nối `mountShadowingWaveformOverlay` ở `:368-373` với `highlightTailFraction: cur.tailHighlightFraction` = `0.3`).
+     - `src/screens/LangLabScreen.ts:513,527,695-812,877-905` (JA tab `6. Độ dài là nghĩa` tại `#/ja/kana`, hiện `moraPattern`/`moraCount`, nối `mountShadowingWaveformOverlay` ở `:805-810` với `durationNoteVi`).
+   - **Cầu nối manifest `peaks-*.json` (Tab C):** **`0` caller trong toàn `src/`** — chưa có hàm/màn hình nào tải `peaks-*.json` để truyền `referencePeaks64` vào `ShadowingWaveformOverlay`.
+2. **Bằng chứng chạy gần nhất (`6e9bc180`):**
+   - `src/services/yl154RetentionAndDrillsEngine.test.ts`: **3/3 PASS (`90ms`)**
+   - `src/services/yl154RetentionWaveformDrillsUi.test.ts`: **3/3 PASS (`614ms`)**
+   - `src/services/yl154ExtensiveListening.test.ts`: **2/2 PASS (`270ms`)**
+3. **Điều kiện khép mã Lượt 12 còn thiếu:**
+   - **Thiếu nối dây manifest `peaks` thật của Tab C vào `ShadowingWaveformOverlay`** (hiện đang chạy đường cong giả lập theo chữ cái), và cần UAT nghe/thu âm thật trên trình duyệt/iPhone cho cả 2 tab EN/JA.
+4. **Lỗi thật phát hiện (KHÔNG tự sửa — gửi Gaia định tuyến Tab B):**
+   - **Lỗi thật: `LangLabScreen.ts:368-373` (EN) & `:805-810` (JA) KHÔNG truyền `referencePeaks64`, còn `src/components/ShadowingWaveformOverlay.ts:119-122` KHÔNG tự nạp `peaks-*.json` theo `opts.audio` → 100% thanh sóng âm mẫu hiển thị là đồ thị giả lập `buildFallbackReferencePeaks(opts.targetText)` (sinh bằng `charCodeAt`), KHÔNG phải biên độ âm thanh thật từ MP3!**
+   - *Cách tái hiện:* Mở `#/en/phonics` → tab `5. Giữ âm cuối` (hoặc `#/ja/kana` → tab `6. Độ dài là nghĩa`) → chọn 1 đáp án để mở `ShadowingWaveformOverlay` → mở tab Network thấy **`0` yêu cầu tải tệp `peaks*.json`**; thanh sóng mẫu phía trên luôn là hình chuông giả lập theo chuỗi ký tự, không phản ánh năng lượng phụ âm cuối 30% thật của EN hay khoảng ngắt `っ` thật của JA.
+
+---
+
+#### 4) `YL-042/127` — Nhãn dải & phân tách 3 lớp tiến độ (gỡ nhãn chứng chỉ giả)
+1. **Trạng thái code hiện tại (`file:line`):**
+   - **Engine 3 lớp tiến độ (`src/services/yubaoScore.ts:175-251, 349-370`):** tách rõ `coverage` (*1. Đã học qua*), `verified` (*2. Đã kiểm chứng*), `canDo` (*3. Mục tiêu Can-do đời thường*); `certLabel` (`:351`) = `"Tiến độ nội bộ · Chặng N (Chương trình Yubao)"` và `levelBand` (`:352-354`) = `"Chặng N · Chưa kiểm chứng"` / `"Chặng N · Kiểm tra nội bộ X%"` — **0 khẳng định HSK/CEFR/JLPT/A1–B2/N5–N3**. *(Trường `cefrBand` ở `:236,285` chỉ giữ tương thích ngược kiểu TypeScript, **`0` caller UI** render trực tiếp trường này.)*
+   - **Caller production đã đối chiếu sạch nhãn dải:**
+     - `src/components/AppShell.ts:446` (hiển thị `yScore.certLabel`), `src/screens/MockTestScreen.ts:383` (hiển thị `scoreInfo.certLabel` + `coveragePct` + `canDo.unlockedCount`).
+     - `src/screens/ProfileScreen.ts:293-324,709` (render đủ 3 lớp `coverage`/`verified`/`canDo` + dòng đính chính `[data-pr-internal-disclaimer]` *"không phải chứng chỉ khảo thí chính thức (HSK / CEFR / JLPT)"*).
+     - `src/screens/ParentAreaScreen.ts:197` (chú thích phụ huynh phân biệt rõ tiến độ ứng dụng ≠ chứng chỉ HSK / CEFR / JLPT).
+     - `src/screens/OnboardingScreen.ts:41-82,118-155` (**0** nhãn `HSK`/`CEFR`/`JLPT`/`A1–B2`/`N5–N3` trên toàn màn hình).
+     - `src/screens/LangLabScreen.ts:1003,1103,1147-1148` (nút lọc & nhãn hiển thị Kanji đổi sang `'Cơ bản (Chặng 1–2)'` và `'Mở rộng (Chặng 3)'`; mã `'N5'`/`'N4'` chỉ còn là khoá lọc nội bộ khớp trường `KanjiItem.jlpt`).
+     - `src/data/lang/englishCourse.ts`, `src/data/lang/japaneseCourse.ts`, `src/data/foundationCourse.ts`, `content/**/curriculum*.json`, `index.html`: **0 nhãn dải chứng chỉ** trên metadata chặng/chủ đề (`yl042_courseDataCertLabels = 72/72, 0 lỗi`).
+2. **Bằng chứng chạy gần nhất (`6e9bc180`):**
+   - `src/services/yl042ThreeLayerProgress.test.ts`: **5/5 PASS (`259ms`)**
+   - `src/services/wave2Cluster3Remaining.test.ts`: **10/10 PASS (`695ms`, gồm `DT2-073`/`DT2-074`)**
+   - `node scripts/verify-content-readings.mjs` → `yl042_courseDataCertLabels`: **`checked: 72, errors: 0`**
+3. **Điều kiện khép mã Lượt 12 còn thiếu:**
+   - Toàn bộ bề mặt UI nhãn dải, màn phụ huynh (`ParentAreaScreen`/`ForParentsScreen`), `OnboardingScreen`, `LangLabScreen` và metadata khoá học đều đã về `0` nhãn chứng chỉ giả. Chỉ còn bước Gaia chốt xem **2 chuỗi văn bản nội dung bài nghe/truyện** ở Mục 4 bên dưới có giữ lại như chủ đề học tự nhiên hay cần bỏ luôn chữ `JLPT N3`/`khóa N3`, và xác nhận trên live.
+4. **Điểm lưu ý phát hiện khi quét sâu (KHÔNG tự sửa — gửi Gaia quyết định):**
+   - Trong `src/data/lang/japaneseCourse.ts` (nằm ở phần nội dung bài Radio/Story, nằm ngoài phạm vi 72 trường metadata của cổng `yl042_courseDataCertLabels`):
+     - Dòng `1157`: `radio.title = 'Radio Tập 13 · Hành trình chinh phục JLPT N3'` (cùng câu thoại `:1160` *"Bí quyết đỗ N3 là gì vậy?"* và ví dụ từ vựng `:862`, `:1131`).
+     - Dòng `1410`: thoại `story.lines` bài tốt nghiệp Unit 16 (`Lễ tốt nghiệp Học Viện Sakura`): `'N3コース完了おめでとうございます！'` — `'Chúc mừng bạn hoàn thành khóa N3! Bạn đã duy trì đến đây thật xuất sắc.'` *(câu này dễ bị hiểu nhầm rằng hoàn thành Chặng 4 là tương đương hoàn thành khoá JLPT N3 — đề xuất Gaia định tuyến Tab C sửa thành "Chặng 4" nếu muốn chặt tuyệt đối tiêu chí `D-09`/`YL-042`)*.
 
 ### 0.0-RECHECK-D1-D6 — Hồ Sơ Đối Chiếu 2 Lỗi Hành Vi `RECHECK-LIVE-2026-12-09` (`D1`, `D6`)
 
