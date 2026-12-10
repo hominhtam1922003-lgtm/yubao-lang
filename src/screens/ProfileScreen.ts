@@ -420,7 +420,18 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                       </div>
                       <div style="padding:8px 10px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);">
                         <div style="color:var(--ac-muted);font-weight:600;">Dự báo vs Thực tế</div>
-                        <strong style="color:var(--ac-ink);font-size:13.5px;">${predPct} / ${obsPct} (${gapText})</strong>
+                        <strong data-pr-fsrs-calibration-value style="color:var(--ac-ink);font-size:13.5px;">${
+                          fsrsTelemetry.cleanSampleCount < 10
+                            ? `Chưa đủ mẫu (${fsrsTelemetry.cleanSampleCount}/10)`
+                            : `${predPct} / ${obsPct} (${gapText})`
+                        }</strong>
+                        <div data-pr-fsrs-calibration-note style="font-size:11px;color:var(--ac-muted);margin-top:2px;line-height:1.35;">
+                          ${
+                            fsrsTelemetry.cleanSampleCount < 10
+                              ? 'Cần ít nhất 10 lượt ôn thực tế để so xác suất nhớ FSRS dự báo với tỉ lệ bạn nhớ thật.'
+                              : 'So sánh tỉ lệ nhớ FSRS ước tính với tỉ lệ trả lời đúng thực tế của bạn.'
+                          }
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -808,8 +819,19 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     body.querySelector('[data-pr-test-en]')?.addEventListener('click', () => {
       speakLangText('en', 'Hello! Welcome to Yubao Language Academy.', 0.96);
     });
+    const syncShellToggles = () => {
+      const furiBtn = root.querySelector<HTMLElement>('[data-toggle-ja-furi]');
+      if (furiBtn) furiBtn.textContent = `Furigana: ${getJapaneseFuriganaEnabled() ? 'Bật' : 'Tắt'}`;
+      const accBtn = root.querySelector<HTMLElement>('[data-toggle-en-accent]');
+      if (accBtn) accBtn.textContent = getEnglishAccent() === 'en-GB' ? 'Anh-Anh (UK)' : 'Anh-Mỹ (US)';
+      const scriptBtn = root.querySelector<HTMLElement>('[data-toggle-script]');
+      if (scriptBtn) scriptBtn.textContent = getHanziScriptMode() === 'traditional' ? 'Phồn thể 繁' : 'Giản thể 简';
+      const themeBtn = root.querySelector<HTMLElement>('[data-toggle-theme]');
+      if (themeBtn) themeBtn.textContent = settings.theme === 'dark' ? 'Giao diện Sáng' : 'Giao diện Tối';
+    };
     body.querySelector('[data-pr-en-accent]')?.addEventListener('click', () => {
       setEnglishAccent(getEnglishAccent() === 'en-GB' ? 'en-US' : 'en-GB');
+      syncShellToggles();
       render();
     });
     body.querySelector('[data-pr-test-ja]')?.addEventListener('click', () => {
@@ -819,10 +841,12 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       const nextFuri = !getJapaneseFuriganaEnabled();
       setJapaneseFuriganaEnabled(nextFuri);
       setLangHintsPreference('ja', nextFuri);
+      syncShellToggles();
       render();
     });
     body.querySelector('[data-pr-zh-script]')?.addEventListener('click', () => {
       setHanziScriptMode(getHanziScriptMode() === 'traditional' ? 'simplified' : 'traditional');
+      syncShellToggles();
       render();
     });
     body.querySelector('[data-pr-theme]')?.addEventListener('click', async () => {
@@ -830,6 +854,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       settings.theme = next;
       document.documentElement.dataset.theme = next;
       safeStorageSetItem('yubao-lang-theme', next, 'ProfileScreen:theme');
+      syncShellToggles();
       render();
       await saveSettings({ theme: next });
     });

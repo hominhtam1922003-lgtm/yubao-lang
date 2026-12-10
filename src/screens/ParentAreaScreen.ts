@@ -43,7 +43,7 @@ const SESSION_LIMIT_PRESETS = [5, 8, 10, 15, 20, 25, 30] as const;
 
 export async function renderParentAreaScreen(root: HTMLElement): Promise<() => void> {
   const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
-  const body = renderAppShell({ root, progress, settings });
+  let body = renderAppShell({ root, progress, settings });
 
   // Cụm B (P0): Luôn yêu cầu giải phép toán khi vào #/parents — không tự mở khoá ngầm theo phiên cũ
   let unlocked = false;
@@ -140,7 +140,6 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
                 : `<div style="font-size:12.5px;color:var(--ac-ink-2);">Gồm <strong>${worksheet.items.length} từ yếu / đến hạn ôn</strong> từ bài con đã học (Trang 1 cho con làm · Trang 2 đáp án riêng cho phụ huynh).</div>
                    <div data-pa-worksheet-preview style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
                      ${worksheet.items
-                       .slice(0, 4)
                        .map(
                          (it) =>
                            `<span class="yw-room-pill" style="padding:2px 8px;font-size:11.5px;">${escapeHtml(it.term)}</span>`,
@@ -220,7 +219,11 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
   };
 
   const renderDashboard = async () => {
-    const roster = await ensureFamilyRosterInitialized();
+    const [freshProgress, freshSettings, roster] = await Promise.all([
+      ensureProgress(),
+      ensureSettings(),
+      ensureFamilyRosterInitialized(),
+    ]);
     const targetReportId =
       selectedReportProfileId && roster.profiles.some((p) => p.id === selectedReportProfileId)
         ? selectedReportProfileId
@@ -248,6 +251,8 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
       }
     }
 
+    // Cụm I (58): Chỉ dựng lại AppShell ngay trước khi ghi body.innerHTML để 0ms khung trắng & tuổi/phút sidebar luôn khớp 100%
+    body = renderAppShell({ root, progress: freshProgress, settings: freshSettings });
     body.innerHTML = `
       <div data-parent-area-dashboard style="max-width:820px;margin:0 auto;">
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px;">

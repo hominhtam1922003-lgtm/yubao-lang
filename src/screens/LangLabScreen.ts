@@ -34,6 +34,7 @@ import {
   loadLangProgress,
   loadLangStageWords,
   markLangSymbolMastered,
+  recordLangMistake,
 } from '../services/langCourseEngine';
 import {
   getEnglishAccent,
@@ -464,6 +465,15 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
             audioService.playSfx('ok');
           } else {
             audioService.playSfx('err');
+            const cur = quizItems[qIdx];
+            recordLangMistake('en', {
+              id: `en-ipa-${cur.ipa}`,
+              unitId: 1,
+              text: cur.example,
+              phonetic: cur.wordIpa,
+              meaningVi: `${cur.vi} (âm /${cur.ipa}/)`,
+              example: { target: cur.example, vi: cur.vi },
+            });
           }
           qAns = { picked, ok };
           renderEn();
@@ -524,6 +534,8 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
             audioService.playSfx('ok');
           } else {
             audioService.playSfx('err');
+            const targetW = enAllWords.find((w) => w.id === fcQuestions[fcIdx].target.wordId);
+            if (targetW) recordLangMistake('en', targetW);
           }
           fcAns = { wordId: wid, ok };
           renderEn();

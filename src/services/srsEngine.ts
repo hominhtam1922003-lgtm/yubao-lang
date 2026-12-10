@@ -1018,6 +1018,24 @@ export async function addCardToSrs(input: {
     const key = `${input.itemId}:${input.facet}`;
     const existing = await db.get('cards', key);
     if (existing) return existing;
+    // Cụm I (53): Chống trùng 2 thẻ cùng từ & cùng ngôn ngữ (vd "hello" có 2 itemId khác nhau giữa kho unit & stage)
+    const inferLang = (itemId: string, tags?: string[]): 'zh' | 'en' | 'ja' => {
+      if (itemId.startsWith('en-') || tags?.some((t) => t === 'en' || t.startsWith('en-'))) return 'en';
+      if (itemId.startsWith('ja-') || tags?.some((t) => t === 'ja' || t.startsWith('ja-'))) return 'ja';
+      return 'zh';
+    };
+    const targetLang = inferLang(input.itemId, input.tags);
+    const normTerm = input.hanzi.trim().toLowerCase();
+    if (normTerm) {
+      const allCards = await db.getAll('cards');
+      const dup = allCards.find(
+        (c) =>
+          c.facet === input.facet &&
+          inferLang(c.itemId, c.tags) === targetLang &&
+          c.hanzi.trim().toLowerCase() === normTerm,
+      );
+      if (dup) return dup;
+    }
     const now = getTrustedNowDate();
     const rec: SrsCardRecord = {
       key,

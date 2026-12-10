@@ -17,6 +17,7 @@ import { setLangHintsPreference } from '../services/hintPreferenceStore';
 import {
   checkQuotaAndPurgeMediaCaches,
   getStorageDiagnostics,
+  onProgressMutated,
   safeStorageSetItem,
 } from '../services/storageGuard';
 import {
@@ -430,10 +431,10 @@ export function renderAppShell(opts: {
 
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
               <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Mục tiêu hôm nay</div>
-              <span style="font-size:13px;font-weight:800;color:var(--ac-brand-text);">${todayXp}/${dailyGoal} XP</span>
+              <span data-rail-today-xp style="font-size:13px;font-weight:800;color:var(--ac-brand-text);">${todayXp}/${dailyGoal} XP</span>
             </div>
             <div class="progress-track" style="height:10px;margin-bottom:8px;">
-              <div class="progress-fill" style="--p:${goalPct / 100};background:var(--ac-brand);"></div>
+              <div data-rail-goal-fill class="progress-fill" style="--p:${goalPct / 100};background:var(--ac-brand);"></div>
             </div>
             <div style="font-size:12px;color:var(--ac-muted);display:flex;justify-content:space-between;margin-bottom:10px;">
               <span>Chặng ${yScore.coverage.currentStage} · Đã học ${yScore.coverage.coveragePct}%</span>
@@ -464,20 +465,20 @@ export function renderAppShell(opts: {
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
               <div style="padding:8px 10px;border-radius:11px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
                 <div style="font-size:11px;color:var(--ac-muted);font-weight:700;">Bài đã xong</div>
-                <div style="font-size:17px;font-weight:800;color:var(--ac-ink);">${completedCount}</div>
+                <div data-rail-completed-count style="font-size:17px;font-weight:800;color:var(--ac-ink);">${completedCount}</div>
               </div>
               <div style="padding:8px 10px;border-radius:11px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
                 <div style="font-size:11px;color:var(--ac-muted);font-weight:700;">${lang === 'zh' ? 'Chữ Hán viết' : lang === 'en' ? 'Âm IPA' : 'Kana/Kanji'}</div>
-                <div style="font-size:17px;font-weight:800;color:var(--ac-ink);">${masteredCount}</div>
+                <div data-rail-mastered-count style="font-size:17px;font-weight:800;color:var(--ac-ink);">${masteredCount}</div>
               </div>
             </div>
 
-            <div style="padding-top:11px;border-top:1.5px solid var(--ac-border);margin-bottom:12px;">
+            <div data-rail-quests-section style="padding-top:11px;border-top:1.5px solid var(--ac-border);margin-bottom:12px;">
               <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;color:var(--ac-ink);margin-bottom:8px;">
                 <span>Nhiệm vụ hôm nay</span>
-                <span style="font-size:11.5px;color:var(--ac-muted);">${dailyQuests.filter((q) => q.completed).length}/3</span>
+                <span data-rail-quests-count style="font-size:11.5px;color:var(--ac-muted);">${dailyQuests.filter((q) => q.completed).length}/3</span>
               </div>
-              <div style="display:flex;flex-direction:column;gap:8px;">
+              <div data-rail-quests-list style="display:flex;flex-direction:column;gap:8px;">
                 ${dailyQuests
                   .map((q) => {
                     const p = Math.min(100, Math.round((q.current / Math.max(1, q.target)) * 100));
@@ -821,6 +822,90 @@ export function renderAppShell(opts: {
   }
   if (streakPreview.willConsumeFreeze || opts.progress.streak !== effectiveStreak) {
     void reconcileStreakFreezeOnOpen();
+  }
+
+  // Cụm I (50): Cập nhật tại chỗ XP / Mục tiêu / Ngọc / Nhiệm vụ cột phải ngay khi có biến động mà không cần chuyển màn
+  const railProgressEl = opts.root.querySelector<HTMLElement>('[data-rail-block="progress"]');
+  if (railProgressEl) {
+    const bindClaimButtons = (container: ParentNode) => {
+      container.querySelectorAll<HTMLElement>('[data-claim-dq]').forEach((b) => {
+        b.addEventListener('click', async () => {
+          const id = b.dataset.claimDq as 'xp' | 'lesson' | 'mastery';
+          if (id !== 'xp' && id !== 'lesson' && id !== 'mastery') return;
+          const [latestProgress, latestSettings] = await Promise.all([ensureProgress(), ensureSettings()]);
+          const liveTodayXp = getTodayXp(latestProgress);
+          const liveGoal = Math.max(25, (latestSettings.dailyGoalMinutes ?? 10) * 5);
+          const liveQuest = getDailyAcademyQuests(liveTodayXp, liveGoal).find((q) => q.id === id);
+          if (!liveQuest || !liveQuest.completed || liveQuest.claimed) return;
+          if (markDailyQuestClaimed(id, { todayXp: liveTodayXp, dailyGoalXp: liveGoal })) {
+            await earnGems(DAILY_QUEST_REWARDS[id]);
+            if (id === 'mastery') activateXpBoost(15, { source: 'legendary' });
+            void triggerBackgroundSync('DailyQuest:claim');
+            void refreshRailInPlace();
+          }
+        });
+      });
+    };
+    const refreshRailInPlace = async () => {
+      if (!railProgressEl.isConnected) {
+        unsubRailProgress();
+        return;
+      }
+      try {
+        const [freshProg, freshSett] = await Promise.all([ensureProgress(), ensureSettings()]);
+        if (!railProgressEl.isConnected) return;
+        const fGems = getGems(freshProg);
+        const fTodayXp = getTodayXp(freshProg);
+        const fGoal = Math.max(25, (freshSett.dailyGoalMinutes ?? 10) * 5);
+        const fGoalPct = Math.min(100, Math.round((fTodayXp / Math.max(1, fGoal)) * 100));
+        const fScore = getYubaoScore(lang);
+        const fQuests = getDailyAcademyQuests(fTodayXp, fGoal);
+        syncShopBalanceUi(fGems);
+        opts.root.querySelectorAll<HTMLElement>('[data-rail-today-xp]').forEach((el) => {
+          el.textContent = `${fTodayXp} / ${fGoal} XP`;
+        });
+        opts.root.querySelectorAll<HTMLElement>('[data-rail-goal-fill]').forEach((el) => {
+          el.style.setProperty('--p', String(fGoalPct / 100));
+        });
+        const compEl = railProgressEl.querySelector<HTMLElement>('[data-rail-completed-count]');
+        if (compEl) compEl.textContent = String(fScore.coverage.completedSteps);
+        const mastEl = railProgressEl.querySelector<HTMLElement>('[data-rail-mastered-count]');
+        if (mastEl) mastEl.textContent = String(fScore.coverage.symbolsMastered);
+        const qCountEl = railProgressEl.querySelector<HTMLElement>('[data-rail-quests-count]');
+        if (qCountEl) qCountEl.textContent = `${fQuests.filter((q) => q.completed).length}/3`;
+        const qListEl = railProgressEl.querySelector<HTMLElement>('[data-rail-quests-list]');
+        if (qListEl) {
+          qListEl.innerHTML = fQuests
+            .map((q) => {
+              const p = Math.min(100, Math.round((q.current / Math.max(1, q.target)) * 100));
+              return `
+                <div style="font-size:12px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">
+                    <span style="font-weight:700;color:var(--ac-ink-2);">${escapeHtml(q.titleVi)}</span>
+                    ${
+                      q.claimed
+                        ? `<span style="font-size:11px;font-weight:800;color:var(--ac-brand-text);">Đã nhận</span>`
+                        : q.completed
+                          ? `<button type="button" class="btn btn-sm btn-comm" data-claim-dq="${q.id}" data-dq-gem="${q.rewardXu}" style="padding:3px 9px;font-size:11px;">+${q.rewardXu} Ngọc</button>`
+                          : `<span style="font-size:11px;font-weight:700;color:var(--ac-muted);">${q.current}/${q.target}</span>`
+                    }
+                  </div>
+                  <div class="progress-track" style="height:6px;">
+                    <div class="progress-fill" style="--p:${p / 100};background:${q.completed ? 'var(--ac-gold)' : 'var(--ac-brand)'};"></div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+          bindClaimButtons(qListEl);
+        }
+      } catch {
+        // ignore transient refresh error
+      }
+    };
+    const unsubRailProgress = onProgressMutated(() => {
+      void refreshRailInPlace();
+    });
   }
 
   return opts.root.querySelector('[data-shell-body]') as HTMLElement;

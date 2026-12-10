@@ -24,7 +24,7 @@ import {
 } from '../services/foundationProgress';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
-import { recordStudyActivity } from '../services/srsEngine';
+import { addCardToSrs, recordStudyActivity } from '../services/srsEngine';
 import { formatSessionProgressLabel } from '../services/promptFirstFeedback';
 import type { WordItem } from '../types/curriculum';
 import { normalizeSyllableAnswer } from '../services/translationGrader';
@@ -334,6 +334,22 @@ export async function renderFoundationLessonScreen(
         source: 'foundation',
         activityKey: `foundation:${lang}:${lesson.lessonNum}`,
       }).catch(() => {});
+      // Cụm I (53): Nạp tối đa 4 thẻ từ nền tảng vừa học vào kho FSRS
+      const cardsToEnroll = lesson.slides
+        .flatMap((s) => s.cards)
+        .filter((c) => Boolean(c.symbol && (c.meaningVi || c.reading)))
+        .slice(0, 4);
+      for (let i = 0; i < cardsToEnroll.length; i++) {
+        const c = cardsToEnroll[i];
+        await addCardToSrs({
+          itemId: `${lang}-f0-${lesson.lessonNum}-${i + 1}`,
+          facet: 'vocab',
+          hanzi: c.symbol,
+          pinyin: c.reading || c.symbol,
+          meaningVi: c.meaningVi || c.tipVi,
+          tags: [lang === 'zh' ? 'stage-0' : `${lang}-stage-0`, 'foundation'],
+        }).catch(() => {});
+      }
       recordDailyQuestProgress({ lessons: 1, highAcc: acc >= 90 ? 1 : 0, symbols: Math.min(3, correctCount) });
       void triggerBackgroundSync('FoundationLesson:complete');
     }
@@ -422,14 +438,21 @@ export async function renderFoundationLessonScreen(
                 (c, i) => `
               <button type="button" class="yw-match-card" data-f0-card="${i}" style="min-height:96px;padding:12px 13px;align-items:flex-start;text-align:left;gap:4px;">
                 <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;">
-                  <span style="font-size:20px;font-weight:700;font-family:${/[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜü]/.test(c.symbol) ? 'var(--ac-font-pinyin)' : 'var(--ac-font-ui)'};color:${theme.text};">${escapeHtml(c.symbol)}</span>
+                  <span class="${lang === 'en' ? 'ipa-text' : lang === 'ja' ? 'romaji-text' : ''}" style="font-size:20px;font-weight:700;font-family:${lang === 'en' ? 'var(--ac-font-ipa)' : lang === 'ja' ? 'var(--ac-font-romaji)' : /[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜü]/.test(c.symbol) ? 'var(--ac-font-pinyin)' : 'var(--ac-font-ui)'};color:${theme.text};">${escapeHtml(c.symbol)}</span>
                   ${c.tone ? TONE_SVG[c.tone] : `<span style="color:var(--ac-muted);">${ICON_SPEAKER}</span>`}
                 </div>
                 ${
                   c.reading
                     ? (() => {
                         const pureCjk = /^[\u3400-\u9FFF\u3040-\u30FF\s]+$/.test(c.reading);
-                        return `<span style="font-size:${pureCjk ? '24px' : '18px'};font-weight:700;font-family:${pureCjk ? 'var(--ac-font-hanzi)' : 'var(--ac-font-pinyin)'};color:var(--ac-ink);line-height:1.25;">${escapeHtml(c.reading)}</span>`;
+                        const readingFont = pureCjk
+                          ? 'var(--ac-font-hanzi)'
+                          : lang === 'en'
+                            ? 'var(--ac-font-ipa)'
+                            : lang === 'ja'
+                              ? 'var(--ac-font-romaji)'
+                              : 'var(--ac-font-pinyin)';
+                        return `<span class="${pureCjk ? '' : lang === 'en' ? 'ipa-text' : lang === 'ja' ? 'romaji-text' : ''}" style="font-size:${pureCjk ? '24px' : '18px'};font-weight:700;font-family:${readingFont};color:var(--ac-ink);line-height:1.25;">${escapeHtml(c.reading)}</span>`;
                       })()
                     : ''
                 }
@@ -548,7 +571,7 @@ export async function renderFoundationLessonScreen(
         ${
           q.displayBig || hasAudio
             ? `<div style="padding:18px 20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:14px 0 20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;">
-                ${q.displayBig ? `<div style="font-size:30px;font-weight:800;color:var(--ac-ink);letter-spacing:-0.01em;">${escapeHtml(q.displayBig)}</div>` : ''}
+                ${q.displayBig ? `<div class="${lang === 'en' ? 'ipa-text' : lang === 'ja' ? 'romaji-text' : ''}" style="font-size:30px;font-weight:800;color:var(--ac-ink);letter-spacing:-0.01em;">${escapeHtml(q.displayBig)}</div>` : ''}
                 ${q.displaySub ? `<div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(q.displaySub)}</div>` : ''}
                 ${
                   hasAudio
@@ -567,7 +590,13 @@ export async function renderFoundationLessonScreen(
               const isRight = Boolean(feedback && opt.value === q.answer);
               const isEliminated = eliminatedOptValues.includes(opt.value);
               const isMarkedWrong = isEliminated || Boolean(feedback && !feedback.ok && lastWrongOptValue === opt.value);
-              const optFont = /[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜü]/.test(opt.label) ? 'var(--ac-font-pinyin)' : 'var(--ac-font-ui)';
+              const optFont = lang === 'en'
+                ? 'var(--ac-font-ipa)'
+                : lang === 'ja'
+                  ? 'var(--ac-font-romaji)'
+                  : /[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜü]/.test(opt.label)
+                    ? 'var(--ac-font-pinyin)'
+                    : 'var(--ac-font-ui)';
               return `
                 <button type="button" class="yw-match-card ${isRight ? 'is-correct' : isMarkedWrong ? 'is-wrong' : ''}" data-f0-opt="${escapeHtml(opt.value)}" ${isEliminated ? 'data-eliminated="1"' : ''} ${feedback || isEliminated ? 'disabled' : ''} style="padding:14px 16px;text-align:left;align-items:flex-start;gap:4px;${isEliminated && !feedback ? 'opacity:0.5;text-decoration:line-through;' : ''}">
                   <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;">

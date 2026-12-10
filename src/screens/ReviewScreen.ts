@@ -40,6 +40,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   let idx = 0;
   let flipped = false;
   let reviewed = 0;
+  let totalReviewedInVisit = 0;
   let sessionXpEarned = 0;
   let questCreditedForQueue = false;
   let queueGeneration = 0;
@@ -102,6 +103,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       if (myGen !== queueGeneration) return;
 
       reviewed += 1;
+      totalReviewedInVisit += 1;
       sessionXpEarned += res.xpAwarded;
       if (!questCreditedForQueue && (res.wasDue || reviewed >= 3)) {
         questCreditedForQueue = true;
@@ -143,8 +145,16 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     const zhCount = allCards.filter((c) => cardLang(c) === 'zh').length;
     const enCount = allCards.filter((c) => cardLang(c) === 'en').length;
     const jaCount = allCards.filter((c) => cardLang(c) === 'ja').length;
-    const masteredCount = langScoped.filter((c) => c.card.state === State.Review && c.card.stability >= 7).length;
-    const learningCount = langScoped.filter((c) => c.card.state === State.Learning || c.card.state === State.Relearning).length;
+    // Cụm I (53): Chấm Dễ 1 lần (reps === 1) chỉ là "Đang củng cố", cần >= 2 lần ôn đạt & stability >= 7 ngày mới tính "Thành thạo"
+    const masteredCount = langScoped.filter(
+      (c) => c.card.state === State.Review && c.card.stability >= 7 && (c.card.reps ?? 0) >= 2,
+    ).length;
+    const learningCount = langScoped.filter(
+      (c) =>
+        c.card.state === State.Learning ||
+        c.card.state === State.Relearning ||
+        (c.card.state === State.Review && (c.card.stability < 7 || (c.card.reps ?? 0) < 2)),
+    ).length;
     const newCount = Math.max(0, langScoped.length - masteredCount - learningCount);
     const cur = queue[idx];
 
@@ -246,7 +256,6 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       bindFilters();
       body.querySelector('[data-rv-quick-all]')?.addEventListener('click', () => {
         filter = 'all';
-        reviewed = 0;
         rebuildQueue(false);
         render();
       });
@@ -264,7 +273,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         <div style="width:100%;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--ac-muted);margin-bottom:6px;">
           <span data-rv-queue-counter>${filter === 'due' ? `Thẻ ${idx + 1}/${queue.length} (còn ${Math.max(0, queue.length - idx)} đến hạn)` : `Thẻ ${idx + 1}/${queue.length}`}</span>
           <span class="yw-room-pill" style="padding:2px 9px;font-size:11px;">${langTag}</span>
-          <span data-rv-reviewed-counter>Đã ôn: ${reviewed}</span>
+          <span data-rv-reviewed-counter>Đã ôn: ${totalReviewedInVisit}</span>
         </div>
 
         <div class="${cl === 'zh' ? 'hanzi' : ''}" style="font-size:44px;font-weight:800;color:var(--ac-ink);">${escapeHtml(displayFront)}</div>

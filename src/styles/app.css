@@ -49,10 +49,23 @@
   --ac-err-deep: #B91C1C;
   --ac-err-soft: #FEF2F2;
 
-  --ac-font-ui: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Yubao Noto SC', 'Yubao Noto JP', sans-serif;
-  --ac-font-pinyin: 'Segoe UI', Arial, system-ui, sans-serif;
+  --ac-font-ui: 'Be Vietnam Pro', 'Yubao IPA', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Yubao Noto SC', 'Yubao Noto JP', sans-serif;
+  --ac-font-pinyin: 'Yubao IPA', 'Segoe UI', Arial, system-ui, sans-serif;
+  --ac-font-ipa: 'Yubao IPA', 'Charis SIL', 'Doulos SIL', 'Gentium Plus', 'Noto Sans', 'DejaVu Sans', 'Segoe UI', serif;
+  --ac-font-romaji: 'Yubao IPA', 'Verdana', 'Tahoma', 'DejaVu Sans', 'Noto Sans', sans-serif;
   --ac-font-hanzi: 'Yubao Noto SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --ac-font-ja: 'Yubao Noto JP', 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+}
+
+.ipa-text {
+  font-family: var(--ac-font-ipa);
+  font-weight: 600;
+  letter-spacing: 0.015em;
+}
+
+.romaji-text {
+  font-family: var(--ac-font-romaji);
+  letter-spacing: 0.01em;
 }
 
 /* Phân tách hình chữ Hán Giản thể (SC) và Kanji Shinjitai Nhật (JP) — YL-111 / DT2-020 */
@@ -1786,6 +1799,16 @@ summary:focus-visible,
 
 html.ac-font-large {
   font-size: 115%;
+}
+
+html.ac-font-large body {
+  zoom: 1.15;
+}
+
+@supports not (zoom: 1.15) {
+  html.ac-font-large .yw-study-stage {
+    font-size: 1.15rem;
+  }
 }
 
 html.ac-font-large .yw-study-stage {

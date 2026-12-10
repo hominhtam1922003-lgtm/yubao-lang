@@ -32,9 +32,9 @@ import {
   type ExtensiveListeningEval,
 } from '../services/extensiveListeningCoverage';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
-import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds, markDuoNodeCompleted } from '../services/mistakeBank';
+import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds, markDuoNodeCompleted, recordMistake } from '../services/mistakeBank';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
-import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
+import { addCardToSrs, ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import type { ExerciseItem, LessonItem, WordItem } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
@@ -402,6 +402,18 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
             source: 'radio',
             activityKey: `radio:zh:t${topicId}`,
           });
+          // Cụm I (53): Nạp tối đa 6 từ chủ đề vào kho FSRS khi hoàn thành Radio
+          for (const w of topicWords.slice(0, 6)) {
+            await addCardToSrs({
+              itemId: w.id,
+              facet: 'vocab',
+              hanzi: w.hanzi,
+              pinyin: w.pinyin,
+              meaningVi: w.meaningVi,
+              audio: w.audio,
+              tags: [`topic-${topicId}`, 'radio'],
+            }).catch(() => {});
+          }
           coinsDelta = Math.max(0, getGems(after) - getGems(before));
           if (!disposed) render();
         })();
@@ -757,6 +769,17 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           }
         } else {
           audioService.playSfx('err');
+          const rpWord = topicWords[rpIdx % Math.max(1, topicWords.length)];
+          if (rpWord) {
+            recordMistake({
+              itemId: rpWord.id,
+              hanzi: rpWord.hanzi,
+              pinyin: rpWord.pinyin,
+              meaningVi: rpWord.meaningVi,
+              topicId,
+              audio: rpWord.audio,
+            });
+          }
         }
         rpAnswered = { picked: b.dataset.rpPick ?? '', ok, expected: turn.expectedHanzi };
         render();

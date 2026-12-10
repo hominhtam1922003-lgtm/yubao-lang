@@ -16,9 +16,9 @@ import {
   sortForExtensiveListening,
   type ExtensiveListeningEval,
 } from '../services/extensiveListeningCoverage';
-import { loadLangCourse, loadLangProgress, markLangStepDone } from '../services/langCourseEngine';
+import { loadLangCourse, loadLangProgress, markLangStepDone, recordLangMistake } from '../services/langCourseEngine';
 import { getJapaneseFuriganaEnabled, preloadLangAudioManifest, renderAudioSourceChipHtml, speakLangText, stopLangSpeech } from '../services/langSpeech';
-import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
+import { addCardToSrs, ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { escapeHtml } from '../utils/html';
 import { shuffleWithSeed } from '../utils/shuffle';
@@ -185,6 +185,17 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
             source: 'radio',
             activityKey: `radio:${lang}:u${unit.id}`,
           });
+          // Cụm I (53): Nạp tối đa 6 từ chủ đề vào kho FSRS khi hoàn thành Radio EN/JA
+          for (const w of unit.words.slice(0, 6)) {
+            await addCardToSrs({
+              itemId: w.id,
+              facet: 'vocab',
+              hanzi: w.text,
+              pinyin: w.reading ? `${w.reading} · ${w.phonetic}` : w.phonetic,
+              meaningVi: w.meaningVi,
+              tags: [`${lang}-u${unit.id}`, 'radio'],
+            }).catch(() => {});
+          }
           coinsDelta = Math.max(0, getGems(after) - getGems(before));
           if (!disposed) render();
         })();
@@ -399,6 +410,8 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
           speakLangText(lang, b.dataset.lrpPick ?? '', 0.96);
         } else {
           audioService.playSfx('err');
+          const rpWord = unit.words[rpIdx % Math.max(1, unit.words.length)];
+          if (rpWord) recordLangMistake(lang, rpWord);
         }
         const expected = turn.options.find((x) => x.correct)?.target ?? '';
         rpAns = { picked: b.dataset.lrpPick ?? '', ok, expected };

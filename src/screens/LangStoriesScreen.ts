@@ -10,9 +10,9 @@ import {
   sortForExtensiveListening,
   type ExtensiveListeningEval,
 } from '../services/extensiveListeningCoverage';
-import { loadLangCourse, loadLangProgress, markLangStepDone } from '../services/langCourseEngine';
+import { loadLangCourse, loadLangProgress, markLangStepDone, recordLangMistake } from '../services/langCourseEngine';
 import { getJapaneseFuriganaEnabled, speakLangText, stopLangSpeech } from '../services/langSpeech';
-import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
+import { addCardToSrs, ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { escapeHtml } from '../utils/html';
 import { shuffleWithSeed } from '../utils/shuffle';
@@ -144,6 +144,17 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
             source: 'story',
             activityKey: `story:${lang}:u${unit.id}`,
           });
+          // Cụm I (53): Nạp tối đa 6 từ chủ đề vào kho FSRS khi hoàn thành Truyện EN/JA
+          for (const w of unit.words.slice(0, 6)) {
+            await addCardToSrs({
+              itemId: w.id,
+              facet: 'vocab',
+              hanzi: w.text,
+              pinyin: w.reading ? `${w.reading} · ${w.phonetic}` : w.phonetic,
+              meaningVi: w.meaningVi,
+              tags: [`${lang}-u${unit.id}`, 'story'],
+            }).catch(() => {});
+          }
           coinsDelta = Math.max(0, getGems(after) - getGems(before));
           if (!disposed) render();
         })();
@@ -282,6 +293,10 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
         if (!q || qAns.has(qid)) return;
         const ok = oi === q.answer;
         audioService.playSfx(ok ? 'ok' : 'err');
+        if (!ok) {
+          const w = unit.words[0];
+          if (w) recordLangMistake(lang, w);
+        }
         qAns.set(qid, { picked: oi, ok });
         render();
       });

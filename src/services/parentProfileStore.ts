@@ -46,6 +46,8 @@ export interface ChildProfileMeta {
   avatarColor: string;
   ageBand: AgeBand;
   sessionLimitMinutes?: number;
+  /** True nếu phụ huynh đã tự chọn mức phút phiên riêng (giữ lại khi đổi nhóm tuổi — Cụm I #58). */
+  sessionLimitCustom?: boolean;
   lockedTracks: CurriculumTrack[];
   voiceCloudAllowed: boolean;
   createdAt: string;
@@ -149,12 +151,42 @@ export function clearFamilyRosterForTests(): void {
  */
 export async function ensureFamilyRosterInitialized(): Promise<FamilyRosterState> {
   const roster = loadFamilyRoster();
+  const liveSettings = await ensureSettings();
+  const band = resolveEffectiveAgeBand(liveSettings);
+  const liveVoiceAllowed = isChildAgeBand(band)
+    ? liveSettings.voiceCloudAllowed === true
+    : isVoiceCloudAllowedForSettings(liveSettings);
   if (roster.profiles.length > 0) {
+    // Cụm I (58): Luôn đồng bộ hồ sơ đang hoạt động với liveSettings để không lệch tuổi / phút / Web Speech với sidebar
+    const activeIdx = roster.profiles.findIndex((p) => p.id === roster.activeProfileId);
+    if (activeIdx >= 0) {
+      const cur = roster.profiles[activeIdx];
+      const nextLimit = liveSettings.sessionLimitMinutes ?? cur.sessionLimitMinutes;
+      const changed =
+        cur.ageBand !== band ||
+        cur.sessionLimitMinutes !== nextLimit ||
+        cur.voiceCloudAllowed !== liveVoiceAllowed ||
+        cur.name !== sanitizeLearnerName(liveSettings.learnerName || cur.name);
+      if (changed) {
+        const synced: ChildProfileMeta = {
+          ...cur,
+          name: sanitizeLearnerName(liveSettings.learnerName || cur.name),
+          ageBand: band,
+          sessionLimitMinutes: nextLimit,
+          voiceCloudAllowed: liveVoiceAllowed,
+          lockedTracks: Array.isArray(liveSettings.lockedTracks) ? [...liveSettings.lockedTracks] : cur.lockedTracks,
+          updatedAt: getTrustedNowIso(),
+        };
+        const profiles = [...roster.profiles];
+        profiles[activeIdx] = synced;
+        const nextRoster: FamilyRosterState = { ...roster, profiles };
+        saveFamilyRoster(nextRoster);
+        return nextRoster;
+      }
+    }
     return roster;
   }
-  const liveSettings = await ensureSettings();
   const nowIso = getTrustedNowIso();
-  const band = resolveEffectiveAgeBand(liveSettings);
   const first: ChildProfileMeta = {
     id: `prof-${Date.now().toString(36)}-1`,
     name: sanitizeLearnerName(liveSettings.learnerName || 'Bé 1'),
@@ -162,7 +194,7 @@ export async function ensureFamilyRosterInitialized(): Promise<FamilyRosterState
     ageBand: band,
     sessionLimitMinutes: liveSettings.sessionLimitMinutes,
     lockedTracks: Array.isArray(liveSettings.lockedTracks) ? [...liveSettings.lockedTracks] : [],
-    voiceCloudAllowed: isVoiceCloudAllowedForSettings(liveSettings),
+    voiceCloudAllowed: liveVoiceAllowed,
     createdAt: nowIso,
     updatedAt: nowIso,
   };
@@ -376,24 +408,34 @@ export async function updateChildProfileControls(
 
   const prev = roster.profiles[idx];
   const nextBand = patch.ageBand ?? prev.ageBand;
+  const hasExplicitCustomLimit = Boolean(prev.sessionLimitCustom && typeof prev.sessionLimitMinutes === 'number');
   const nextLimit =
     patch.sessionLimitMinutes !== undefined
       ? Math.max(MIN_SESSION_LIMIT_MINUTES, Math.min(MAX_SESSION_LIMIT_MINUTES, Math.round(patch.sessionLimitMinutes)))
       : patch.ageBand && patch.ageBand !== prev.ageBand
-        ? getAgeBandPolicy(nextBand).defaultSessionLimitMinutes
+        ? hasExplicitCustomLimit
+          ? prev.sessionLimitMinutes
+          : getAgeBandPolicy(nextBand).defaultSessionLimitMinutes
         : prev.sessionLimitMinutes;
+  const nextLimitCustom = patch.sessionLimitMinutes !== undefined ? true : prev.sessionLimitCustom;
   const nextLocked =
     patch.lockedTracks !== undefined
       ? Array.from(new Set(patch.lockedTracks.filter((t): t is CurriculumTrack => t === 'bct' || t === 'nang-cao')))
       : prev.lockedTracks;
+  // Cụm I (58): Khi chuyển sang nhóm tuổi trẻ em mà phụ huynh chưa đồng ý tường minh, Web Speech mặc định TẮT an toàn
   const nextVoice =
-    patch.voiceCloudAllowed !== undefined ? patch.voiceCloudAllowed : prev.voiceCloudAllowed;
+    patch.voiceCloudAllowed !== undefined
+      ? patch.voiceCloudAllowed
+      : patch.ageBand && isChildAgeBand(nextBand) && !isChildAgeBand(prev.ageBand)
+        ? false
+        : prev.voiceCloudAllowed;
 
   const updated: ChildProfileMeta = {
     ...prev,
     name: patch.name !== undefined ? sanitizeLearnerName(patch.name) : prev.name,
     ageBand: nextBand,
     sessionLimitMinutes: nextLimit,
+    sessionLimitCustom: nextLimitCustom,
     lockedTracks: nextLocked,
     voiceCloudAllowed: nextVoice,
     updatedAt: getTrustedNowIso(),

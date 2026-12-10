@@ -23,10 +23,11 @@ import {
   loadLangCourse,
   loadLangProgress,
   loadLangStageWords,
+  recordLangMistake,
 } from '../services/langCourseEngine';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
-import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds } from '../services/mistakeBank';
+import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds, recordMistake } from '../services/mistakeBank';
 import {
   buildMockExamBlueprint,
   gradeMockExamAttempt,
@@ -253,6 +254,34 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
     const graded = gradeMockExamAttempt(activeBlueprint, answers);
     lastGradeResult = graded;
     isNewBest = graded.shouldRecordVerifiedStage ? saveMockBestScore(lang, graded.scorePct, stage) : false;
+
+    // Cụm I (54): Ghi câu trả lời sai trong đề thi thử vào kho Sửa lỗi sai để ôn lại đúng điểm vấp
+    const qLookup = new Map(questions.map((q) => [q.id, q]));
+    for (const item of graded.items) {
+      if (item.correct || item.selectedValue === null) continue;
+      const qObj = qLookup.get(item.questionId);
+      if (!qObj) continue;
+      const term = (qObj.speakText || qObj.correctLabel || qObj.promptVi).slice(0, 60);
+      if (lang === 'zh') {
+        recordMistake({
+          itemId: qObj.sourceItemId || qObj.id,
+          hanzi: term,
+          pinyin: '',
+          meaningVi: qObj.correctLabel || qObj.explainVi,
+          topicId: 1,
+          audio: qObj.audioPath,
+        });
+      } else {
+        recordLangMistake(lang, {
+          id: qObj.sourceItemId || qObj.id,
+          unitId: 1,
+          text: term,
+          phonetic: '',
+          meaningVi: qObj.correctLabel || qObj.explainVi,
+          example: { target: term, vi: qObj.explainVi },
+        });
+      }
+    }
 
     if (graded.hasGradedItems && graded.scorePct >= 70) {
       confetti({ particleCount: 90, spread: 75, origin: { y: 0.65 } });

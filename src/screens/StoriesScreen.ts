@@ -23,7 +23,7 @@ import {
   type ExtensiveListeningEval,
 } from '../services/extensiveListeningCoverage';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
-import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds, markDuoNodeCompleted } from '../services/mistakeBank';
+import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds, markDuoNodeCompleted, recordMistake } from '../services/mistakeBank';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import {
   addCardToSrs,
@@ -291,6 +291,18 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
             source: 'story',
             activityKey: `story:zh:${reading.id}`,
           });
+          // Cụm I (53): Nạp tối đa 6 từ khóa chủ đề vào kho FSRS khi hoàn thành Truyện
+          for (const w of topicWords.slice(0, 6)) {
+            await addCardToSrs({
+              itemId: w.id,
+              facet: 'vocab',
+              hanzi: w.hanzi,
+              pinyin: w.pinyin,
+              meaningVi: w.meaningVi,
+              audio: w.audio,
+              tags: [`topic-${topicId}`, 'story'],
+            }).catch(() => {});
+          }
           coinsDelta = Math.max(0, getGems(after) - getGems(before));
           if (!disposed) render();
         })();
@@ -547,6 +559,17 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
         mpSelL = null;
         mpSelR = null;
         audioService.playSfx('err');
+        const wrongW = topicWords.find((x) => x.id === lId);
+        if (wrongW) {
+          recordMistake({
+            itemId: wrongW.id,
+            hanzi: wrongW.hanzi,
+            pinyin: wrongW.pinyin,
+            meaningVi: wrongW.meaningVi,
+            topicId,
+            audio: wrongW.audio,
+          });
+        }
       }
       render();
     };
