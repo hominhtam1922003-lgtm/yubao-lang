@@ -1131,9 +1131,10 @@ export function renderLearnMoreDetailsHtml(
   band: AgeBand,
   escapeHtmlFn: (s: string) => string,
 ): string {
-  if (!deeperVi || band === '4-6' || band === 'adult') return '';
-  return `<details data-child-learn-more style="margin-top:8px;font-size:12.5px;color:var(--ac-muted);background:rgba(255,255,255,0.65);border:1px solid var(--ac-border);border-radius:10px;padding:6px 10px;">
-    <summary style="cursor:pointer;font-weight:700;color:var(--ac-ink-2);list-style:none;">📖 Tìm hiểu thêm (cho ba mẹ &amp; anh chị lớn)</summary>
-    <div style="margin-top:6px;line-height:1.5;color:var(--ac-ink-2);">${escapeHtmlFn(deeperVi)}</div>
+  const clean = (deeperVi ?? '').trim();
+  if (!clean || band === '4-6' || band === 'adult') return '';
+  return `<details data-child-learn-more style="margin-top:8px;font-size:12.5px;color:var(--ac-ink);background:var(--ac-surface);border:1.5px solid var(--ac-border);border-radius:10px;padding:7px 11px;text-align:left;">
+    <summary style="cursor:pointer;font-weight:700;color:var(--ac-ink);">📖 Tìm hiểu thêm (cho ba mẹ &amp; anh chị lớn)</summary>
+    <div data-child-learn-more-body style="margin-top:6px;line-height:1.55;color:var(--ac-ink);font-weight:500;">${escapeHtmlFn(clean)}</div>
   </details>`;
 }

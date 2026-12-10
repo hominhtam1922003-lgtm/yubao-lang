@@ -136,11 +136,28 @@ export async function renderFoundationLessonScreen(
     speakLangText(lang, clean, rate);
   };
 
+  let phase: 'guide' | 'practice' | 'done' = 'guide';
+  let slideIdx = 0;
+  let savedPracticeIdx: number | null = null;
+  let disposed = false;
+
+  const queue: (FoundationQuestion & { isRetry?: boolean })[] = [...lesson.questions];
+  const plannedQuestionCount = Math.max(1, queue.length);
+  let qIdx = 0;
+  let correctCount = 0;
+  let attemptCount = 0;
+  let feedback: { ok: boolean; msg: string } | null = null;
+  let eliminatedOptValues: string[] = [];
+  let retryPromptHint = '';
+  let lastWrongOptValue: string | null = null;
+  let recordedDone = false;
+
   const shell = renderFocusShell({
     root,
     progressPct: 6,
     accentVar: theme.brand,
     backHref: theme.pathHref,
+    confirmExitIf: () => phase === 'practice' && (qIdx > 0 || attemptCount > 0),
   });
 
   // Áp bảng màu chuẩn theo ngôn ngữ lên vỏ Focus Shell
@@ -151,18 +168,6 @@ export async function renderFoundationLessonScreen(
     stageEl.style.setProperty('--ac-brand-soft', theme.soft);
     stageEl.style.setProperty('--ac-brand-text', theme.text);
   }
-
-  let phase: 'guide' | 'practice' | 'done' = 'guide';
-  let slideIdx = 0;
-  let disposed = false;
-
-  const queue: (FoundationQuestion & { isRetry?: boolean })[] = [...lesson.questions];
-  const plannedQuestionCount = Math.max(1, queue.length);
-  let qIdx = 0;
-  let correctCount = 0;
-  let attemptCount = 0;
-  let feedback: { ok: boolean; msg: string } | null = null;
-  let recordedDone = false;
 
   // State cho câu trắc nghiệm đã xáo đáp án (tránh auto đáp án A luôn đúng!)
   const sessionShuffleSalt = Math.floor(Math.random() * 100000);
@@ -182,6 +187,9 @@ export async function renderFoundationLessonScreen(
 
   const initQuestionState = (q?: FoundationQuestion) => {
     feedback = null;
+    eliminatedOptValues = [];
+    retryPromptHint = '';
+    lastWrongOptValue = null;
     shuffledOptions = [];
     buildChosen = [];
     buildPool = [];
@@ -413,9 +421,16 @@ export async function renderFoundationLessonScreen(
                 ? `<button type="button" class="btn btn-soft" data-f0-prev-slide>← Xem lại phần trước</button>`
                 : `<a href="${escapeHtml(theme.pathHref)}" class="btn btn-soft">← Lộ trình</a>`
             }
-            <button type="button" class="btn btn-comm" data-f0-next-slide style="background:${theme.brand};border-color:${theme.brand};border-bottom-color:${theme.deep};min-width:210px;">
-              ${slideIdx + 1 < totalSlides ? 'Tiếp tục hướng dẫn →' : `Vào thực hành (${lesson.questions.length} câu) →`}
-            </button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${
+                savedPracticeIdx !== null
+                  ? `<button type="button" class="btn btn-soft" data-f0-resume-practice>Quay lại câu ${Math.min(savedPracticeIdx + 1, plannedQuestionCount)}/${plannedQuestionCount} →</button>`
+                  : ''
+              }
+              <button type="button" class="btn btn-comm" data-f0-next-slide style="background:${theme.brand};border-color:${theme.brand};border-bottom-color:${theme.deep};min-width:210px;">
+                ${slideIdx + 1 < totalSlides ? 'Tiếp tục hướng dẫn →' : savedPracticeIdx !== null ? `Quay lại bài thực hành (câu ${Math.min(savedPracticeIdx + 1, plannedQuestionCount)}/${plannedQuestionCount}) →` : `Vào thực hành (${lesson.questions.length} câu) →`}
+              </button>
+            </div>
           </div>
         </section>
       `;
@@ -432,20 +447,32 @@ export async function renderFoundationLessonScreen(
         render();
       });
 
+      const enterOrResumePractice = () => {
+        phase = 'practice';
+        if (savedPracticeIdx !== null) {
+          qIdx = Math.max(0, Math.min(savedPracticeIdx, queue.length - 1));
+          savedPracticeIdx = null;
+          render();
+          return;
+        }
+        qIdx = 0;
+        initQuestionState(queue[0]);
+        render();
+        if (queue[0]?.speakText && (queue[0].kind === 'sound-listen' || queue[0].kind === 'syllable-build')) {
+          window.setTimeout(() => {
+            if (!disposed) playSound(queue[0].speakText!, 0.9);
+          }, 200);
+        }
+      };
+
+      shell.body.querySelector('[data-f0-resume-practice]')?.addEventListener('click', enterOrResumePractice);
+
       shell.body.querySelector('[data-f0-next-slide]')?.addEventListener('click', () => {
         if (slideIdx + 1 < totalSlides) {
           slideIdx += 1;
           render();
         } else {
-          phase = 'practice';
-          qIdx = 0;
-          initQuestionState(queue[0]);
-          render();
-          if (queue[0]?.speakText && (queue[0].kind === 'sound-listen' || queue[0].kind === 'syllable-build')) {
-            window.setTimeout(() => {
-              if (!disposed) playSound(queue[0].speakText!, 0.9);
-            }, 200);
-          }
+          enterOrResumePractice();
         }
       });
 
@@ -493,10 +520,12 @@ export async function renderFoundationLessonScreen(
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;">
           ${(shuffledOptions.length > 0 ? shuffledOptions : (q.options ?? []))
             .map((opt) => {
-              const isRight = feedback && opt.value === q.answer;
+              const isRight = Boolean(feedback && opt.value === q.answer);
+              const isEliminated = eliminatedOptValues.includes(opt.value);
+              const isMarkedWrong = isEliminated || Boolean(feedback && !feedback.ok && lastWrongOptValue === opt.value);
               const optFont = /[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜü]/.test(opt.label) ? 'var(--ac-font-pinyin)' : 'var(--ac-font-ui)';
               return `
-                <button type="button" class="yw-match-card ${isRight ? 'is-correct' : ''}" data-f0-opt="${escapeHtml(opt.value)}" ${feedback ? 'disabled' : ''} style="padding:14px 16px;text-align:left;align-items:flex-start;gap:4px;">
+                <button type="button" class="yw-match-card ${isRight ? 'is-correct' : isMarkedWrong ? 'is-wrong' : ''}" data-f0-opt="${escapeHtml(opt.value)}" ${isEliminated ? 'data-eliminated="1"' : ''} ${feedback || isEliminated ? 'disabled' : ''} style="padding:14px 16px;text-align:left;align-items:flex-start;gap:4px;${isEliminated && !feedback ? 'opacity:0.5;text-decoration:line-through;' : ''}">
                   <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;">
                     <span style="font-size:15.5px;font-weight:700;font-family:${optFont};color:var(--ac-ink);">${escapeHtml(opt.label)}</span>
                     ${opt.tone ? TONE_SVG[opt.tone] : ''}
@@ -507,6 +536,11 @@ export async function renderFoundationLessonScreen(
             })
             .join('')}
         </div>
+        ${
+          retryPromptHint && !feedback
+            ? `<div data-f0-retry-hint role="status" style="margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.45);color:var(--ac-gold-deep);font-size:13.5px;font-weight:700;">${escapeHtml(retryPromptHint)}</div>`
+            : ''
+        }
       `;
     } else if (q.kind === 'syllable-build') {
       const slotsCount = q.buildSlotsCount ?? 2;
@@ -615,6 +649,7 @@ export async function renderFoundationLessonScreen(
     // Gắn sự kiện tương tác
     shell.body.querySelector('[data-f0-review-guide]')?.addEventListener('click', () => {
       clearFeedbackBar();
+      savedPracticeIdx = qIdx;
       phase = 'guide';
       slideIdx = 0;
       render();
@@ -630,7 +665,23 @@ export async function renderFoundationLessonScreen(
       b.addEventListener('click', () => {
         if (feedback) return;
         const val = b.dataset.f0Opt ?? '';
-        finishAnswer(val === q.answer, q.explainVi);
+        if (eliminatedOptValues.includes(val)) return;
+        if (val === q.answer) {
+          finishAnswer(true, q.explainVi);
+          return;
+        }
+        // Cụm E: Thống nhất Prompt-First như bài Trung — sai lần 1 ở MCQ đánh dấu phương án sai + cho thử lại, chưa lộ đáp án!
+        const optCount = (shuffledOptions.length > 0 ? shuffledOptions : (q.options ?? [])).length;
+        if (!q.isRetry && eliminatedOptValues.length === 0 && optCount >= 3) {
+          eliminatedOptValues = [...eliminatedOptValues, val];
+          lastWrongOptValue = val;
+          retryPromptHint = 'Chưa đúng — phương án bạn vừa chọn đã được đánh dấu sai. Hãy nghe/đọc kỹ lại rồi chọn lại 1 lần nữa nhé!';
+          audioService.playSfx('err');
+          render();
+          return;
+        }
+        lastWrongOptValue = val;
+        finishAnswer(false, q.explainVi);
       });
     });
 

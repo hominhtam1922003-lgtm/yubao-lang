@@ -86,7 +86,7 @@ export interface FoundationCourseMeta {
 const ZH_FOUNDATION: FoundationCourseMeta = {
   lang: 'zh',
   stageTitleVi: 'Chặng 0 · Nhập môn Pinyin & Thanh điệu',
-  stageSubtitleVi: 'Hiểu bản chất Pinyin, 4 dấu thanh điệu, cách đánh vần ghép âm & 3 biến điệu trước khi học chữ Hán',
+  stageSubtitleVi: 'Hiểu bản chất Pinyin, 5 thanh điệu (4 thanh có dấu + thanh nhẹ), cách đánh vần ghép âm & 3 biến điệu trước khi học chữ Hán',
   skipLabelVi: 'Tôi đã biết Pinyin — Bỏ qua Chặng 0',
   afterStageHref: '#/duo/unit/1/1',
   afterStageLabelVi: 'Vào Chủ đề 1 · Chữ Hán đầu tiên →',
@@ -232,8 +232,8 @@ const ZH_FOUNDATION: FoundationCourseMeta = {
       lessonNum: 2,
       lang: 'zh',
       titleVi: '4 Thanh điệu + Thanh nhẹ & Quy tắc đặt dấu Pinyin',
-      shortLabelVi: '4 dấu thanh điệu & đặt dấu',
-      subtitleVi: 'Nhận biết 5 thanh điệu đổi nghĩa hoàn toàn & biết dấu thanh đặt lên chữ cái nào',
+      shortLabelVi: '5 thanh điệu & cách đặt dấu',
+      subtitleVi: 'Nhận biết 5 thanh điệu (4 thanh có dấu + thanh nhẹ) đổi nghĩa hoàn toàn & biết dấu thanh đặt lên chữ cái nào',
       durationMin: 3,
       slides: [
         {

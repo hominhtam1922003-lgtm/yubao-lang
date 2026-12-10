@@ -425,11 +425,15 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     questions = buildPlacementTestSession([w1, w2, w3, w4], curriculum).questions;
   }
 
+  let exitGuardEnabled = false;
   const shell = renderFocusShell({
     root,
     progressPct: 6,
     accentVar: isLegendary ? 'var(--ac-purple)' : isComponents || opts.mode === 'placement' ? 'var(--ac-sky)' : 'var(--ac-brand)',
+    backHref: '#/path',
+    confirmExitIf: () => exitGuardEnabled && !done && (qIdx > 0 || attemptCount > 0 || earnedXp > 0),
   });
+  exitGuardEnabled = true;
   void titleLabel;
   const stageRootEl = root.querySelector<HTMLElement>('.yw-study-stage');
   if (stageRootEl) {
@@ -637,16 +641,30 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     </div>`;
   };
 
-  const renderPeekPopoverHtml = (showPinyin: boolean): string => {
+  const renderPeekPopoverHtml = (_showPinyin: boolean, curQ?: DuoQuestion): string => {
     if (!peekToken) return '';
+    // Cụm E: Tra từ luôn hiện Pinyin (đúng nhãn "Chạm để tra Pinyin & nghĩa", trừ chế độ Huyền thoại),
+    // và KHÔNG lộ nguyên đáp án nghĩa tiếng Việt trước khi người học trả lời câu hỏi chọn/dịch nghĩa!
+    const normVi = peekToken.vi.trim().toLowerCase();
+    const normAns = (curQ?.answer ?? '').trim().toLowerCase();
+    const isSpoilerBeforeAnswer =
+      !feedback &&
+      Boolean(
+        curQ &&
+          (curQ.kind === 'listen-meaning' || curQ.kind === 'translate-zh-vi') &&
+          (peekToken.hanzi === curQ.hanzi || (normAns.length > 0 && normVi === normAns)),
+      );
+    const displayMeaning = isSpoilerBeforeAnswer
+      ? 'Nghe phát âm & xem Pinyin — chọn nghĩa đúng bên dưới để xem đáp án đầy đủ.'
+      : peekToken.vi;
     return `
-      <div class="ac-peek-popover">
+      <div class="ac-peek-popover" ${isSpoilerBeforeAnswer ? 'data-peek-meaning-masked="1"' : ''}>
         <div>
           <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
             <span class="hanzi" style="font-size:22px;">${escapeHtml(formatHanziForDisplay(peekToken.hanzi))}</span>
-            ${showPinyin && peekToken.pinyin ? `<span class="pinyin" style="font-size:15px;">${colorizeTonePinyin(peekToken.pinyin)}</span>` : ''}
+            ${!isLegendary && peekToken.pinyin ? `<span class="pinyin" data-peek-pinyin style="font-size:15px;">${colorizeTonePinyin(peekToken.pinyin)}</span>` : ''}
           </div>
-          <div style="font-size:13.5px;color:var(--ac-ink-2);font-weight:600;margin-top:2px;">${escapeHtml(peekToken.vi)}</div>
+          <div data-peek-meaning style="font-size:13.5px;color:var(--ac-ink-2);font-weight:600;margin-top:2px;">${escapeHtml(displayMeaning)}</div>
         </div>
         <div style="display:flex;gap:6px;">
           <button type="button" class="btn btn-sm btn-listen" data-peek-play>${UI_SVG.speaker} Nghe</button>
@@ -1625,7 +1643,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           ${
             !isPreschool && topicId === 1 && lessonIndex === 1
               ? `<div style="padding:11px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-                  <div style="font-size:12.5px;color:var(--ac-ink-2);font-weight:700;">Chưa rõ cách ghép Pinyin hay 4 dấu thanh điệu?</div>
+                  <div style="font-size:12.5px;color:var(--ac-ink-2);font-weight:700;">Chưa rõ cách ghép Pinyin hay 5 thanh điệu (4 thanh có dấu + thanh nhẹ)?</div>
                   <a href="#/duo/foundation/1" class="btn btn-sm btn-soft" style="white-space:nowrap;">Học Chặng 0 Pinyin →</a>
                 </div>`
               : ''
@@ -1781,6 +1799,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
     if (q.kind === 'listen-meaning') {
       const py = q.pinyin || (q.hanzi ? pinyinForHanzi(q.hanzi) : '');
+      const isBlindListen =
+        (Boolean(q.hidePinyinBeforeAnswer) || isPreschool) &&
+        !feedback &&
+        questionPinyinOverride !== true &&
+        !getAccessibilityPrefs().deafFriendlyMode;
       bodyHtml = `
         <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0 22px;">
           <div style="display:flex;flex-direction:column;gap:12px;flex:1;min-width:220px;">
@@ -1789,15 +1812,19 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               <button type="button" class="btn btn-soft" data-duo-play="0.72" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''}>${UI_SVG.slow} Nghe chậm</button>
             </div>
             ${
-              q.hanzi
-                ? `<div class="yw-transcript-box" style="align-self:flex-start;">
-                    ${effectiveShowPy && py ? `<div class="pinyin" style="font-size:17.5px;">${colorizeTonePinyin(py)}</div>` : ''}
-                    ${renderPeekableSentence(q.hanzi, 38)}
-                    ${!isPreschool && q.isNewWord && q.sourceWord?.literalVi ? `<div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(q.sourceWord.literalVi)}</div>` : ''}
+              isBlindListen
+                ? `<div class="yw-transcript-box" data-blind-listen-notice style="align-self:flex-start;font-size:14px;font-weight:700;color:var(--ac-muted);">
+                    ${isPreschool ? 'Bấm loa để nghe rồi chạm đúng hình nhé!' : 'Chế độ Nghe mù — nghe kỹ âm thanh rồi chọn nghĩa đúng bên dưới (chữ & Pinyin sẽ hiện sau khi trả lời).'}
                   </div>`
-                : ''
+                : q.hanzi
+                  ? `<div class="yw-transcript-box" style="align-self:flex-start;">
+                      ${effectiveShowPy && py ? `<div class="pinyin" style="font-size:17.5px;">${colorizeTonePinyin(py)}</div>` : ''}
+                      ${renderPeekableSentence(q.hanzi, 38)}
+                      ${!isPreschool && q.isNewWord && q.sourceWord?.literalVi ? `<div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(q.sourceWord.literalVi)}</div>` : ''}
+                    </div>`
+                  : ''
             }
-            ${renderPeekPopoverHtml(effectiveShowPy)}
+            ${isBlindListen ? '' : renderPeekPopoverHtml(effectiveShowPy, q)}
           </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(${isPreschool ? '180px' : '220px'},1fr));gap:12px;">
@@ -1887,7 +1914,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               <button type="button" class="btn btn-sm btn-soft" data-duo-play="0.72">${UI_SVG.slow} Đọc chậm</button>
             </div>
           </div>
-          ${renderPeekPopoverHtml(effectiveShowPy)}
+          ${renderPeekPopoverHtml(effectiveShowPy, q)}
         </div>
         ${renderWordBankBlock(false)}
       `;
@@ -2120,7 +2147,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             ${renderPeekableSentence(q.hanzi ?? '', 34)}
             <div style="font-size:14.5px;color:var(--ac-muted);">${escapeHtml(q.meaningVi ?? '')}</div>
           </div>
-          ${renderPeekPopoverHtml(effectiveShowPy)}
+          ${renderPeekPopoverHtml(effectiveShowPy, q)}
         </div>
         <div data-mic-state="${micState}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
           <button type="button" class="btn btn-listen" data-duo-play="1">${UI_SVG.speaker} Nghe mẫu</button>
@@ -2153,11 +2180,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           ${recordedUrl ? `<button type="button" class="btn btn-read" data-duo-play-rec>Nghe lại giọng mình</button>` : ''}
         </div>
         ${
-          unsupportedReasonVi && !feedback
+          unsupportedReasonVi && !feedback && !(speakStatus && speakStatusIsErr)
             ? `<div data-mic-unsupported-notice role="status" style="margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;background:var(--ac-gold-soft);border:1.5px solid rgba(217,119,6,0.45);color:var(--ac-ink);line-height:1.45;">${escapeHtml(unsupportedReasonVi)}</div>`
             : ''
         }
-        ${speakStatus ? `<div data-duo-speak-status role="status" style="margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(speakStatus)}</div>` : ''}
+        ${speakStatus && !(micPermissionDenied && !feedback && speakStatusIsErr) ? `<div data-duo-speak-status role="status" style="margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(speakStatus)}</div>` : ''}
         ${!isRecording ? renderMicQualityAdviceHtml(recorder.lastQualityReport) : ''}
         ${micPermissionDenied && !feedback ? renderMicPermissionRecoveryHtml() : ''}
         ${scoreHtml}
@@ -2632,9 +2659,12 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
     shell.body.querySelectorAll<HTMLButtonElement>('[data-duo-opt]').forEach((btn) => {
       const val = btn.dataset.duoOpt ?? '';
+      if (promptState.eliminatedOptionValues.includes(val) || (feedback && !feedback.ok && feedback.userRaw === val)) {
+        btn.classList.add('is-wrong');
+      }
       if (!feedback && promptState.eliminatedOptionValues.includes(val)) {
         btn.disabled = true;
-        btn.style.opacity = '0.42';
+        btn.style.opacity = '0.52';
         btn.style.textDecoration = 'line-through';
         btn.dataset.eliminated = '1';
       }
@@ -2760,6 +2790,38 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
     shell.body.querySelector('[data-duo-cant-listen]')?.addEventListener('click', () => {
       skippedCount += 1;
+      // Cụm E: Khi bỏ qua câu nghe, tự bù 1 câu đọc mặt chữ cho đúng từ vừa bỏ để người học không bị hụt từ!
+      const sw = q.sourceWord;
+      const fallbackId = `${q.id}-visual-fallback`;
+      if (sw && !queue.some((item) => item.id === fallbackId)) {
+        const distractorWords = stageWordsPool
+          .filter((w) => w.hanzi !== sw.hanzi && w.meaningVi !== sw.meaningVi)
+          .slice(0, 3);
+        if (distractorWords.length >= 2) {
+          const optsVisual = [
+            { label: sw.hanzi, value: sw.hanzi, sub: sw.pinyin },
+            ...distractorWords.map((dw) => ({ label: dw.hanzi, value: dw.hanzi, sub: dw.pinyin })),
+          ];
+          // Xáo đơn giản xác định để không luôn đứng đầu
+          const rot = (qIdx + sw.hanzi.length) % optsVisual.length;
+          const rotated = [...optsVisual.slice(rot), ...optsVisual.slice(0, rot)];
+          queue.push({
+            id: fallbackId,
+            kind: 'meaning-to-hanzi',
+            badge: 'Đọc mặt chữ (thay câu nghe vừa bỏ)',
+            promptVi: `Chọn đúng chữ Hán cho nghĩa “${sw.meaningVi}”`,
+            hanzi: sw.hanzi,
+            pinyin: sw.pinyin,
+            meaningVi: sw.meaningVi,
+            audio: sw.audio,
+            options: rotated,
+            answer: sw.hanzi,
+            explainVi: `${sw.hanzi} (${sw.pinyin}) = ${sw.meaningVi}.`,
+            sourceWord: sw,
+            isRetry: false,
+          });
+        }
+      }
       goNext();
     });
 

@@ -239,7 +239,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
 
           <section class="clay-card" style="padding:22px 20px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-              <span class="yw-room-pill">Bước 1/2 · Chỉ 2 chạm là vào học</span>
+              <span class="yw-room-pill">Bước 1/2 · Vào học nhanh trong vài chạm</span>
               <span style="font-size:12px;font-weight:700;color:var(--ac-muted);">Miễn phí · Không quảng cáo · Không phạt Tim</span>
             </div>
             <h1 style="margin:4px 0 6px;font-size:25px;font-weight:800;color:var(--ac-ink);">Ai sẽ học trên hồ sơ này?</h1>

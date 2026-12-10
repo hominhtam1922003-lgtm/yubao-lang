@@ -393,12 +393,15 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     });
   }
 
+  let exitGuardEnabled = false;
   const shell = renderFocusShell({
     root,
     progressPct: 6,
     accentVar: isLegendary ? '#8B5CF6' : course.accentColor,
     backHref: `#/${lang}/path`,
+    confirmExitIf: () => exitGuardEnabled && !done && (qIdx > 0 || attemptCount > 0 || earnedXp > 0),
   });
+  exitGuardEnabled = true;
 
   const stageEl = root.querySelector<HTMLElement>('.yw-study-stage');
   if (stageEl) {
@@ -1515,14 +1518,23 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
 
     if (q.kind === 'listen-meaning') {
       const lmPhonetic = q.phonetic || resolveLangTokenPhonetic(lang, q.targetText ?? '', wordIndex);
+      const isBlindListen =
+        (Boolean(q.hideHintsBeforeAnswer) || isPreschool) &&
+        !feedback &&
+        questionHintsOverride !== true &&
+        !getAccessibilityPrefs().deafFriendlyMode;
       bodyHtml = `
         <div style="margin:14px 0 20px;">
           <div class="yw-transcript-box" style="width:100%;box-sizing:border-box;flex-direction:row;align-items:center;gap:16px;flex-wrap:wrap;">
             ${renderUnitVisualBadgeHtml(q.sourceWord?.unitId ?? unit.id)}
             <div style="flex:1;min-width:190px;">
-              ${effHints && q.reading && q.reading !== q.targetText && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(q.targetText ?? '')) ? `<div data-sentence-phonetic style="font-size:14.5px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(q.reading)}</div>` : ''}
-              <div style="font-size:32px;font-weight:800;color:var(--ac-ink);">${escapeHtml(q.targetText ?? '')}</div>
-              ${effHints && lmPhonetic ? `<div data-sentence-phonetic style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(lmPhonetic)}${q.hanViet ? ` · Hán–Việt: ${escapeHtml(q.hanViet)}` : ''}</div>` : ''}
+              ${
+                isBlindListen
+                  ? `<div data-blind-listen-notice style="font-size:14px;font-weight:700;color:var(--ac-muted);">${isPreschool ? 'Bấm loa để nghe rồi chạm đúng hình nhé!' : 'Chế độ Nghe mù — nghe âm thanh trước rồi chọn nghĩa đúng bên dưới.'}</div>`
+                  : `${effHints && q.reading && q.reading !== q.targetText && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(q.targetText ?? '')) ? `<div data-sentence-phonetic style="font-size:14.5px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(q.reading)}</div>` : ''}
+                     <div style="font-size:32px;font-weight:800;color:var(--ac-ink);">${escapeHtml(q.targetText ?? '')}</div>
+                     ${effHints && lmPhonetic ? `<div data-sentence-phonetic style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(lmPhonetic)}${q.hanViet ? ` · Hán–Việt: ${escapeHtml(q.hanViet)}` : ''}</div>` : ''}`
+              }
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
                 <button type="button" class="btn ${isPreschool ? 'btn-listen' : 'btn-sm btn-listen'}" data-ls-play="1" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''}>Nghe mẫu${isPreschool ? '' : ' (R)'}</button>
                 <button type="button" class="btn ${isPreschool ? 'btn-soft' : 'btn-sm btn-soft'}" data-ls-play="0.72" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''}>Nghe chậm</button>
@@ -1769,7 +1781,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             ? `<div data-mic-unsupported-notice role="status" style="padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;background:var(--ac-gold-soft);border:1.5px solid rgba(217,119,6,0.45);color:var(--ac-ink);line-height:1.45;margin-bottom:10px;">${escapeHtml(unsupportedReasonVi)}</div>`
             : ''
         }
-        ${speakStatus ? `<div data-ls-speak-status role="status" style="padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};margin-bottom:10px;">${escapeHtml(speakStatus)}</div>` : ''}
+        ${speakStatus && !(micPermissionDenied && !feedback && speakStatusIsErr) ? `<div data-ls-speak-status role="status" style="padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};margin-bottom:10px;">${escapeHtml(speakStatus)}</div>` : ''}
         ${!isRecording ? renderMicQualityAdviceHtml(recorder.lastQualityReport) : ''}
         ${micPermissionDenied && !feedback ? renderMicPermissionRecoveryHtml() : ''}
         ${pronReport ? renderPronunciationReportHtml(pronReport, lang) : ''}
@@ -2043,9 +2055,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     });
     shell.body.querySelectorAll<HTMLButtonElement>('[data-ls-opt]').forEach((b) => {
       const val = b.dataset.lsOpt ?? '';
+      if (promptState.eliminatedOptionValues.includes(val) || (feedback && !feedback.ok && feedback.userRaw === val)) {
+        b.classList.add('is-wrong');
+      }
       if (!feedback && promptState.eliminatedOptionValues.includes(val)) {
         b.disabled = true;
-        b.style.opacity = '0.42';
+        b.style.opacity = '0.52';
         b.style.textDecoration = 'line-through';
         b.dataset.eliminated = '1';
       }

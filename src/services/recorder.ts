@@ -208,7 +208,10 @@ export function getRecorderErrorMessage(kind?: RecorderErrorKind | null, userAge
       return 'Trình duyệt chặn Micro trên trang HTTP thường — hãy mở bằng HTTPS hoặc localhost.';
     case 'permission-denied': {
       const guide = getMicPermissionRecoveryGuide({ userAgent });
-      return `${guide.headlineVi} ${guide.stepsVi.join(' ')}`;
+      const stepsClean = guide.stepsVi
+        .map((s) => s.replace(/["“]Tôi đã bật Micro — Thử lại["”]/g, 'nút thử lại'))
+        .join(' ');
+      return `${guide.headlineVi} ${stepsClean}`;
     }
     case 'no-device':
       return 'Không tìm thấy thiết bị Micro (kiểm tra lại tai nghe hoặc micro của máy).';

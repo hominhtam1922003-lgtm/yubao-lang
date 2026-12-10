@@ -753,9 +753,14 @@ export function renderFocusShell(opts: {
   backHref?: string;
   labelRight?: string;
   lang?: ActiveLanguage;
+  /** Cụm E: Khi đang làm dở bài học, hỏi xác nhận trước khi thoát để tránh mất XP ngoài ý muốn. */
+  confirmExitIf?: () => boolean;
+  confirmExitMessageVi?: string;
 }): { body: HTMLElement; setProgress: (pct: number, labelRight?: string) => void } {
   const fallbackBackHref = opts.backHref ?? '#/path';
-  const backHref = getFocusBackHref(fallbackBackHref);
+  // Cụm E: Nếu màn hình bài học truyền tường minh `opts.backHref` (vd `#/path`, `#/en/path`, `#/ja/path`),
+  // nút Quay lại luôn về đúng Lộ trình thay vì lạc sang `#/profile`.
+  const backHref = opts.backHref ? opts.backHref : getFocusBackHref(fallbackBackHref);
   const resolvedLang: ActiveLanguage =
     opts.lang ??
     (fallbackBackHref.startsWith('#/ja') ? 'ja' : fallbackBackHref.startsWith('#/en') ? 'en' : 'zh');
@@ -765,7 +770,7 @@ export function renderFocusShell(opts: {
     <div class="yw-study-stage is-focus-bg" data-active-lang="${resolvedLang}" data-target-dom-lang="${targetDomLang}">
       <div class="focus-shell ${opts.wide ? 'is-wide' : ''}">
         <div class="focus-topbar">
-          <a href="${escapeHtml(backHref)}" class="ac-exit-btn" aria-label="Quay lại">✕</a>
+          <a href="${escapeHtml(backHref)}" class="ac-exit-btn" data-focus-exit aria-label="Quay lại">✕</a>
           <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(opts.progressPct)}">
             <div class="progress-fill" data-focus-fill style="--p:${opts.progressPct / 100};background:${opts.accentVar};"></div>
           </div>
@@ -778,6 +783,41 @@ export function renderFocusShell(opts: {
       </div>
     </div>
   `;
+  const exitBtn = opts.root.querySelector<HTMLAnchorElement>('[data-focus-exit]');
+  if (exitBtn && opts.confirmExitIf) {
+    exitBtn.addEventListener('click', (e) => {
+      if (!opts.confirmExitIf?.()) return;
+      e.preventDefault();
+      if (document.querySelector('[data-exit-lesson-confirm]')) return;
+      const modal = document.createElement('div');
+      modal.className = 'yw-guidebook-modal';
+      modal.setAttribute('data-exit-lesson-confirm', '1');
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      const warnMsg =
+        opts.confirmExitMessageVi ??
+        'Bạn đang làm dở bài học — nếu thoát lúc này, điểm XP của bài chưa hoàn thành sẽ chưa được cộng.';
+      modal.innerHTML = `
+        <div class="yw-guidebook-dialog" style="max-width:440px;">
+          <h3 style="margin:0 0 8px;font-size:18px;font-weight:800;color:var(--ac-ink);">Thoát bài học đang làm dở?</h3>
+          <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">${escapeHtml(warnMsg)}</p>
+          <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-comm" data-exit-stay>Ở lại học tiếp</button>
+            <button type="button" class="btn btn-sm btn-soft" data-exit-leave style="color:var(--ac-err);">Thoát về Lộ trình</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      modal.querySelector('[data-exit-stay]')?.addEventListener('click', () => modal.remove());
+      modal.querySelector('[data-exit-leave]')?.addEventListener('click', () => {
+        modal.remove();
+        window.location.hash = backHref;
+      });
+      modal.addEventListener('click', (ev) => {
+        if (ev.target === modal) modal.remove();
+      });
+    });
+  }
   const fill = opts.root.querySelector('[data-focus-fill]') as HTMLElement;
   const label = opts.root.querySelector('[data-focus-label]') as HTMLElement;
   const track = opts.root.querySelector('.progress-track') as HTMLElement;
