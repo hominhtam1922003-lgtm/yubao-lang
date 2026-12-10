@@ -44,10 +44,37 @@ const ICON_SPEAKER =
 const ICON_SLOW =
   '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
 
-const LANG_ACCENT: Record<ActiveLanguage, { brand: string; deep: string; soft: string; text: string; pathHref: string }> = {
-  zh: { brand: '#0F766E', deep: '#115E59', soft: '#F0FDFA', text: '#0F766E', pathHref: '#/path' },
-  en: { brand: '#2563EB', deep: '#1E40AF', soft: '#EFF6FF', text: '#1D4ED8', pathHref: '#/en/path' },
-  ja: { brand: '#E11D48', deep: '#BE123C', soft: '#FFF1F2', text: '#BE123C', pathHref: '#/ja/path' },
+const LANG_ACCENT: Record<
+  ActiveLanguage,
+  { brand: string; deep: string; soft: string; darkSoft: string; text: string; darkText: string; pathHref: string }
+> = {
+  zh: {
+    brand: '#0F766E',
+    deep: '#115E59',
+    soft: '#F0FDFA',
+    darkSoft: 'rgba(20, 184, 166, 0.16)',
+    text: '#0F766E',
+    darkText: '#5EEAD4',
+    pathHref: '#/path',
+  },
+  en: {
+    brand: '#2563EB',
+    deep: '#1E40AF',
+    soft: '#EFF6FF',
+    darkSoft: 'rgba(59, 130, 246, 0.18)',
+    text: '#1D4ED8',
+    darkText: '#93C5FD',
+    pathHref: '#/en/path',
+  },
+  ja: {
+    brand: '#E11D48',
+    deep: '#BE123C',
+    soft: '#FFF1F2',
+    darkSoft: 'rgba(244, 63, 94, 0.18)',
+    text: '#BE123C',
+    darkText: '#FDA4AF',
+    pathHref: '#/ja/path',
+  },
 };
 
 export async function renderFoundationLessonScreen(
@@ -57,7 +84,13 @@ export async function renderFoundationLessonScreen(
 ): Promise<() => void> {
   const course = getFoundationCourse(lang);
   const lesson = getFoundationLesson(lang, lessonNum);
-  const theme = LANG_ACCENT[lang] ?? LANG_ACCENT.zh;
+  const rawTheme = LANG_ACCENT[lang] ?? LANG_ACCENT.zh;
+  const isDarkTheme = typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark';
+  const theme = {
+    ...rawTheme,
+    soft: isDarkTheme ? rawTheme.darkSoft : rawTheme.soft,
+    text: isDarkTheme ? rawTheme.darkText : rawTheme.text,
+  };
 
   // Nạp toàn bộ bản đồ audio MP3 đóng gói (Chặng 1–4 + câu ví dụ + manifest Chặng 0) cho Tiếng Trung để không bao giờ bị mất tiếng
   const zhAudioByHanzi = new Map<string, string>();

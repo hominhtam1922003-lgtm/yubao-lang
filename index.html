@@ -41,24 +41,41 @@
         }
       } catch (e) {}
     </script>
+    <style>
+      [data-app-splash] {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: #F6F5F0;
+        color: #111827;
+        font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+        padding: 24px;
+        text-align: center;
+      }
+      [data-app-splash] .splash-title { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; color: #0F766E; }
+      [data-app-splash] .splash-sub { font-size: 13.5px; font-weight: 600; color: #6B7280; }
+      html[data-theme='dark'] [data-app-splash] { background: #0A0F1C; color: #F8FAFC; }
+      html[data-theme='dark'] [data-app-splash] .splash-title { color: #2DD4BF; }
+      html[data-theme='dark'] [data-app-splash] .splash-sub { color: #94A3B8; }
+    </style>
   </head>
   <body>
     <div id="app">
-      <div
-        data-app-splash
-        role="status"
-        aria-live="polite"
-        style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#F6F5F0;color:#111827;font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;padding:24px;text-align:center;"
-      >
-        <img
-          src="%BASE_URL%icons/icon-192.png"
-          alt="Biểu tượng Yubao Lang"
-          width="84"
-          height="84"
-          style="border-radius:22px;box-shadow:0 8px 24px rgba(15,118,110,0.18);"
-        />
-        <div style="font-size:22px;font-weight:800;letter-spacing:-0.01em;color:#0F766E;">Yubao Lang</div>
-        <div style="font-size:13.5px;font-weight:600;color:#6B7280;">Đang mở không gian học Tiếng Trung · Anh · Nhật…</div>
+      <div data-app-splash role="status" aria-live="polite">
+        <div
+          aria-hidden="true"
+          style="width:84px;height:84px;border-radius:22px;background:linear-gradient(135deg,#0F766E,#14B8A6);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(15,118,110,0.28);"
+        >
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="8" width="36" height="32" rx="9" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-width="2.6"/>
+            <text x="24" y="31" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="800" font-family="system-ui,sans-serif">语</text>
+          </svg>
+        </div>
+        <div class="splash-title">Yubao Lang</div>
+        <div class="splash-sub">Đang mở không gian học Tiếng Trung · Anh · Nhật…</div>
       </div>
     </div>
     <script type="module" src="/src/main.ts"></script>

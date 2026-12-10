@@ -156,7 +156,9 @@ describe('DT2-010 (UI DOM): Nút in phiếu ôn ở nhà trên ParentAreaScreen 
     await waitUntil(() => capturedBlobs.length >= 1 && Boolean(root.querySelector('[data-pa-notice]')));
 
     expect(openSpy).toHaveBeenCalledTimes(1);
-    expect(openSpy).toHaveBeenLastCalledWith('blob:test-worksheet-1', '_blank', 'noopener,noreferrer');
+    // Cụm F: KHÔNG truyền 'noopener,noreferrer' vào window.open (chuẩn WHATWG buộc trả null gây báo sai "bị chặn popup");
+    // thay vào đó mở blob cùng nguồn và ngắt `win.opener = null` sau khi kiểm tra mở thành công.
+    expect(openSpy).toHaveBeenLastCalledWith('blob:test-worksheet-1', '_blank');
     expect(capturedBlobs.length).toBe(1);
     const htmlAn = await capturedBlobs[0].text();
     expect(htmlAn).toContain('Bé An');

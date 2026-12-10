@@ -19,7 +19,7 @@ import {
   getEffectiveSessionLimitMinutes,
   type AgeBand,
 } from '../services/ageBandPolicy';
-import type { CurriculumTrack } from '../services/db';
+import type { ActiveLanguage, CurriculumTrack } from '../services/db';
 import {
   buildParentHomeWorksheet,
   openPrintableWorksheetWindow,
@@ -50,6 +50,9 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
   let inlineChallenge = generateParentGateChallenge();
   let gateErr = '';
   let selectedReportProfileId: string | null = null;
+  // Cụm F: Mặc định phiếu ôn lọc theo 1 ngôn ngữ (ngôn ngữ đang học của hồ sơ) thay vì trộn cả 3 ngôn ngữ vào 1 phiếu!
+  let selectedWorksheetLang: ActiveLanguage | 'all' = settings.activeLang ?? 'zh';
+  let userPickedWorksheetLang = false;
   let noticeMsg = '';
   let noticeIsErr = false;
 
@@ -113,9 +116,24 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
     const policy = getAgeBandPolicy(report.ageBand);
     const wsBoxHtml = worksheet
       ? `
-        <div data-pa-worksheet-box data-worksheet-profile="${escapeHtml(report.profileId)}" data-worksheet-count="${worksheet.items.length}" style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--ac-surface);border:1.5px solid var(--ac-border-strong);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div data-pa-worksheet-box data-worksheet-profile="${escapeHtml(report.profileId)}" data-worksheet-count="${worksheet.items.length}" data-worksheet-lang="${selectedWorksheetLang}" style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--ac-surface);border:1.5px solid var(--ac-border-strong);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
           <div style="min-width:220px;flex:1;">
-            <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:3px;">Phiếu ôn ở nhà in được (Worksheet · DT2-010)</div>
+            <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:5px;">Phiếu ôn ở nhà in được (Worksheet · DT2-010)</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;" role="tablist" aria-label="Chọn ngôn ngữ cho phiếu ôn">
+              ${(
+                [
+                  ['zh', '中 Hoa'],
+                  ['en', 'EN Anh'],
+                  ['ja', '日 Nhật'],
+                  ['all', 'Tất cả (tách mục)'],
+                ] as const
+              )
+                .map(
+                  ([lId, lLabel]) =>
+                    `<button type="button" class="btn btn-sm ${selectedWorksheetLang === lId ? 'btn-comm' : 'btn-soft'}" data-pa-ws-lang="${lId}" style="padding:2px 8px;font-size:11px;">${lLabel}</button>`,
+                )
+                .join('')}
+            </div>
             ${
               worksheet.isEmpty
                 ? `<div data-pa-worksheet-empty style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(worksheet.emptyMessageVi ?? 'Chưa có từ cần ôn cho hồ sơ này.')}</div>`
@@ -210,9 +228,25 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
     selectedReportProfileId = targetReportId;
     const report = targetReportId ? await buildParentWeeklyReport(targetReportId) : null;
     const selectedProfile = roster.profiles.find((p) => p.id === targetReportId) ?? roster.profiles[0];
-    const worksheet = selectedProfile
-      ? await buildParentHomeWorksheet({ profileId: selectedProfile.id })
-      : null;
+    let worksheet: ParentHomeWorksheet | null = null;
+    if (selectedProfile) {
+      worksheet = await buildParentHomeWorksheet({
+        profileId: selectedProfile.id,
+        lang: selectedWorksheetLang,
+      });
+      // Nếu phụ huynh chưa chủ động chọn ngôn ngữ và ngôn ngữ đang chọn trống -> tự ưu tiên ngôn ngữ đầu tiên có từ yếu (vẫn tách 1 ngôn ngữ gọn gàng)
+      if (!userPickedWorksheetLang && worksheet.isEmpty && selectedWorksheetLang !== 'all') {
+        for (const fallbackLang of ['zh', 'en', 'ja'] as const) {
+          if (fallbackLang === selectedWorksheetLang) continue;
+          const candidate = await buildParentHomeWorksheet({ profileId: selectedProfile.id, lang: fallbackLang });
+          if (!candidate.isEmpty) {
+            selectedWorksheetLang = fallbackLang;
+            worksheet = candidate;
+            break;
+          }
+        }
+      }
+    }
 
     body.innerHTML = `
       <div data-parent-area-dashboard style="max-width:820px;margin:0 auto;">
@@ -440,8 +474,21 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
     });
 
     if (selectedProfile) {
+      body.querySelectorAll<HTMLButtonElement>('[data-pa-ws-lang]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const nextLang = btn.dataset.paWsLang as ActiveLanguage | 'all' | undefined;
+          if (!nextLang) return;
+          selectedWorksheetLang = nextLang;
+          userPickedWorksheetLang = true;
+          await renderDashboard();
+        });
+      });
+
       body.querySelector<HTMLButtonElement>('[data-pa-print-worksheet]')?.addEventListener('click', async () => {
-        const freshWs = await buildParentHomeWorksheet({ profileId: selectedProfile.id });
+        const freshWs = await buildParentHomeWorksheet({
+          profileId: selectedProfile.id,
+          lang: selectedWorksheetLang,
+        });
         const opened = openPrintableWorksheetWindow(freshWs);
         noticeIsErr = !opened;
         if (!opened) {

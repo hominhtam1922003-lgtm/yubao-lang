@@ -256,10 +256,10 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
                       aria-checked="${active}"
                       class="yw-match-card ${active ? 'is-selected' : ''}"
                       data-ob-age-band="${p.band}"
-                      style="padding:14px 13px;align-items:flex-start;text-align:left;min-height:104px;${active ? `border-color:${p.badgeColor};border-bottom-color:${p.badgeColor};background:${p.badgeBg};` : ''}"
+                      style="padding:14px 13px;align-items:flex-start;text-align:left;min-height:104px;${active ? `border-color:${p.badgeColor};border-bottom-color:${p.badgeColor};background:var(--ac-brand-soft);` : ''}"
                     >
                       <div style="display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:5px;">
-                        <span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;color:${p.badgeColor};background:${p.badgeBg};border:1px solid ${p.badgeColor}33;">${escapeHtml(p.shortLabelVi)}</span>
+                        <span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;color:${p.badgeColor};background:var(--ac-bg-soft);border:1px solid ${p.badgeColor}66;">${escapeHtml(p.shortLabelVi)}</span>
                         <span style="font-size:11px;font-weight:700;color:var(--ac-muted);">${p.defaultSessionLimitMinutes}p</span>
                       </div>
                       <div style="font-size:14.5px;font-weight:800;color:var(--ac-ink);margin-bottom:3px;">${escapeHtml(p.labelVi)}</div>
@@ -282,7 +282,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
                 const active = selectedLang === l.id;
                 const isKid = selectedAgeBand ? isChildAgeBand(selectedAgeBand) : false;
                 return `
-                  <div class="yw-match-card ${active ? 'is-selected' : ''}" data-ob-lang="${l.id}" role="button" tabindex="0" style="padding:13px 14px;align-items:flex-start;text-align:left;${active ? `border-color:${l.brand};border-bottom-color:${l.deep};background:${l.soft};` : ''}">
+                  <div class="yw-match-card ${active ? 'is-selected' : ''}" data-ob-lang="${l.id}" role="button" tabindex="0" style="padding:13px 14px;align-items:flex-start;text-align:left;${active ? `border-color:${l.brand};border-bottom-color:${l.deep};background:var(--ac-brand-soft);` : ''}">
                     <div style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
                       <div style="display:flex;align-items:center;gap:9px;">
                         <span style="width:36px;height:36px;border-radius:10px;background:${l.brand};color:#FFF;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;">${l.badge}</span>
@@ -297,10 +297,10 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
             </div>
 
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-soft" data-ob-next ${canContinue ? '' : 'disabled'} style="${canContinue ? '' : 'opacity:0.55;cursor:not-allowed;'}">
+              <button type="button" class="btn btn-soft" data-ob-next ${canContinue ? '' : 'disabled'}>
                 Chọn trình độ / Xếp cấp →
               </button>
-              <button type="button" class="btn btn-comm" data-ob-start ${canContinue ? '' : 'disabled'} style="min-width:220px;${selectedAgeBand === '4-6' ? 'min-height:76px;font-size:18px;' : 'padding:13px 22px;font-size:15.5px;'}${canContinue ? '' : 'opacity:0.55;cursor:not-allowed;'}">
+              <button type="button" class="btn ${canContinue ? 'btn-comm' : 'btn-soft'}" data-ob-start ${canContinue ? '' : 'disabled'} style="min-width:220px;${selectedAgeBand === '4-6' ? 'min-height:76px;font-size:18px;' : 'padding:13px 22px;font-size:15.5px;'}">
                 Vào Bài 1 ngay →
               </button>
             </div>

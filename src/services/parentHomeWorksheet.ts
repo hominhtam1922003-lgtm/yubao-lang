@@ -368,23 +368,109 @@ export function renderPrintableWorksheetHtml(ws: ParentHomeWorksheet): string {
 </html>`;
   }
 
-  const exerciseRows = ws.items
-    .map(
-      (item, idx) => `
-      <tr data-worksheet-item-id="${escapeHtml(item.id)}" data-worksheet-lang="${item.lang}">
-        <td style="width:36px;text-align:center;font-weight:700;">${idx + 1}</td>
-        <td>
-          <div style="font-weight:700;font-size:15px;">${escapeHtml(item.meaningVi)}</div>
-          <div style="font-size:12px;color:#475569;">${escapeHtml(langLabelVi(item.lang))}</div>
-        </td>
-        <td style="width:46%;">
-          <div class="ws-blank-line" aria-label="Ô viết đáp án của con"></div>
-        </td>
-        <td style="width:68px;text-align:center;font-size:18px;">☐</td>
-      </tr>
-    `,
-    )
-    .join('');
+  // Cụm F: Khi phiếu có nhiều ngôn ngữ, gom tách theo từng ngôn ngữ (Trung / Anh / Nhật) thay vì trộn lẫn trong 1 bảng!
+  const langOrder: ActiveLanguage[] = ['zh', 'en', 'ja'];
+  const presentLangs = langOrder.filter((l) => ws.items.some((it) => it.lang === l));
+  const multiLang = presentLangs.length > 1;
+
+  const renderExerciseTable = (itemsList: WorksheetItem[], startIdx: number): string => {
+    const rows = itemsList
+      .map(
+        (item, offset) => `
+        <tr data-worksheet-item-id="${escapeHtml(item.id)}" data-worksheet-lang="${item.lang}">
+          <td style="width:36px;text-align:center;font-weight:700;">${startIdx + offset + 1}</td>
+          <td>
+            <div style="font-weight:700;font-size:15px;">${escapeHtml(item.meaningVi)}</div>
+            <div style="font-size:12px;color:#475569;">${escapeHtml(langLabelVi(item.lang))}</div>
+          </td>
+          <td style="width:46%;">
+            <div class="ws-blank-line" aria-label="Ô viết đáp án của con"></div>
+          </td>
+          <td style="width:68px;text-align:center;font-size:18px;">☐</td>
+        </tr>
+      `,
+      )
+      .join('');
+    return `<table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nghĩa tiếng Việt</th>
+            <th>Con viết hoặc đánh dấu sau khi nói to</th>
+            <th>Đã nhớ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows}
+        </tbody>
+      </table>`;
+  };
+
+  let exerciseCounter = 0;
+  const exerciseSectionsHtml = multiLang
+    ? presentLangs
+        .map((l) => {
+          const groupItems = ws.items.filter((it) => it.lang === l);
+          const html = `<div data-worksheet-lang-section="${l}" style="margin-top:12px;">
+              <h3 style="font-size:14.5px;margin:0 0 6px;color:#0F766E;">${escapeHtml(langLabelVi(l))} (${groupItems.length} từ)</h3>
+              ${renderExerciseTable(groupItems, exerciseCounter)}
+            </div>`;
+          exerciseCounter += groupItems.length;
+          return html;
+        })
+        .join('')
+    : renderExerciseTable(ws.items, 0);
+
+  const renderAnswerTable = (itemsList: WorksheetItem[], startIdx: number): string => {
+    const rows = itemsList
+      .map((item, offset) => {
+        const sourceLabel =
+          item.source === 'both'
+            ? `Hay nhầm (${item.misses} lần) + FSRS đến hạn`
+            : item.source === 'mistake-bank'
+              ? `Hay nhầm (${item.misses} lần)`
+              : 'Thẻ FSRS đến hạn ôn';
+        return `
+          <tr data-worksheet-answer-id="${escapeHtml(item.id)}">
+            <td style="width:36px;text-align:center;font-weight:700;">${startIdx + offset + 1}</td>
+            <td style="font-size:17px;font-weight:800;">${escapeHtml(item.term)}</td>
+            <td style="font-size:13.5px;color:#0F766E;font-weight:700;">${escapeHtml(item.readingOrPhonetic || '—')}</td>
+            <td style="font-size:14px;">${escapeHtml(item.meaningVi)}</td>
+            <td style="font-size:12px;color:#475569;">${escapeHtml(sourceLabel)}</td>
+          </tr>
+        `;
+      })
+      .join('');
+    return `<table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Từ đích</th>
+            <th>Phiên âm / Cách đọc</th>
+            <th>Nghĩa tiếng Việt</th>
+            <th>Nguồn ôn</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows}
+        </tbody>
+      </table>`;
+  };
+
+  let answerCounter = 0;
+  const answerSectionsHtml = multiLang
+    ? presentLangs
+        .map((l) => {
+          const groupItems = ws.items.filter((it) => it.lang === l);
+          const html = `<div data-worksheet-answer-lang-section="${l}" style="margin-top:12px;">
+              <h3 style="font-size:14.5px;margin:0 0 6px;color:#0F766E;">${escapeHtml(langLabelVi(l))} (${groupItems.length} từ)</h3>
+              ${renderAnswerTable(groupItems, answerCounter)}
+            </div>`;
+          answerCounter += groupItems.length;
+          return html;
+        })
+        .join('')
+    : renderAnswerTable(ws.items, 0);
 
   const sentenceItems = ws.items.filter((i) => i.exampleTarget && i.exampleVi).slice(0, 4);
   const sentenceSection =
@@ -413,26 +499,6 @@ export function renderPrintableWorksheetHtml(ws: ParentHomeWorksheet): string {
       </div>
     `,
     )
-    .join('');
-
-  const answerRows = ws.items
-    .map((item, idx) => {
-      const sourceLabel =
-        item.source === 'both'
-          ? `Hay nhầm (${item.misses} lần) + FSRS đến hạn`
-          : item.source === 'mistake-bank'
-            ? `Hay nhầm (${item.misses} lần)`
-            : 'Thẻ FSRS đến hạn ôn';
-      return `
-        <tr data-worksheet-answer-id="${escapeHtml(item.id)}">
-          <td style="width:36px;text-align:center;font-weight:700;">${idx + 1}</td>
-          <td style="font-size:17px;font-weight:800;">${escapeHtml(item.term)}</td>
-          <td style="font-size:13.5px;color:#0F766E;font-weight:700;">${escapeHtml(item.readingOrPhonetic || '—')}</td>
-          <td style="font-size:14px;">${escapeHtml(item.meaningVi)}</td>
-          <td style="font-size:12px;color:#475569;">${escapeHtml(sourceLabel)}</td>
-        </tr>
-      `;
-    })
     .join('');
 
   return `<!doctype html>
@@ -478,20 +544,8 @@ export function renderPrintableWorksheetHtml(ws: ParentHomeWorksheet): string {
     </section>
 
     <section>
-      <h2 style="font-size:16px;margin:0 0 6px;">Phần A · Con tự nhớ lại và viết / đọc to (${ws.items.length} từ)</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Nghĩa tiếng Việt</th>
-            <th>Con viết hoặc đánh dấu sau khi nói to</th>
-            <th>Đã nhớ</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${exerciseRows}
-        </tbody>
-      </table>
+      <h2 style="font-size:16px;margin:0 0 6px;">Phần A · Con tự nhớ lại và viết / đọc to (${ws.items.length} từ${presentLangs.length === 1 ? ` · ${escapeHtml(langLabelVi(presentLangs[0]))}` : ''})</h2>
+      ${exerciseSectionsHtml}
     </section>
 
     ${sentenceSection}
@@ -505,20 +559,7 @@ export function renderPrintableWorksheetHtml(ws: ParentHomeWorksheet): string {
       </div>
       <div style="font-size:13px;font-weight:700;">${ws.items.length} mục</div>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Từ đích</th>
-          <th>Phiên âm / Cách đọc</th>
-          <th>Nghĩa tiếng Việt</th>
-          <th>Nguồn ôn</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${answerRows}
-      </tbody>
-    </table>
+    ${answerSectionsHtml}
   </section>
 </body>
 </html>`;
@@ -532,7 +573,17 @@ export function openPrintableWorksheetWindow(ws: ParentHomeWorksheet): boolean {
   const html = renderPrintableWorksheetHtml(ws);
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
   const blobUrl = URL.createObjectURL(blob);
-  const win = window.open(blobUrl, '_blank', 'noopener,noreferrer');
+  // Cụm F: KHÔNG truyền 'noopener,noreferrer' vào window.open vì theo chuẩn WHATWG HTML,
+  // trình duyệt BẮT BUỘC trả `null` ngay cả khi tab phiếu ôn đã mở thành công (gây báo sai "bị chặn popup").
+  // Thay vào đó mở tab cùng nguồn blob: rồi ngắt `win.opener = null` ngay sau khi kiểm tra mở thành công.
+  const win = window.open(blobUrl, '_blank');
+  if (win) {
+    try {
+      win.opener = null;
+    } catch {
+      // ignore
+    }
+  }
   window.setTimeout(() => {
     try {
       URL.revokeObjectURL(blobUrl);
