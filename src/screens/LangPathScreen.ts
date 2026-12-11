@@ -195,7 +195,17 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
   const sessionLimitMin = getEffectiveSessionLimitMinutes(settings);
   // Wave 15 (#8 & #19): Kẹp activeStage hợp lệ TRƯỚC khi nạp loadLangStageWords để tổng số từ mầm non Anh (17↔78) và tab Nhật không bao giờ lệch theo trạng thái cũ!
   const initStageUnlock = getStageUnlockStatus(lang, settings, progress);
-  const savedLangStage = initLp.lastActiveStage ?? initLp.placedStage;
+  const langStageSessionKey = `yubao-lang-active-stage-v1:${lang}`;
+  let sessionStage = 0;
+  try {
+    sessionStage = Number(typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(langStageSessionKey) : 0) || 0;
+  } catch {
+    sessionStage = 0;
+  }
+  const savedLangStage =
+    sessionStage >= 1 && sessionStage <= 4
+      ? (sessionStage as 1 | 2 | 3 | 4)
+      : initLp.lastActiveStage ?? initLp.placedStage;
   let activeStage: 1 | 2 | 3 | 4 =
     activeBand === '4-6'
       ? 1
@@ -936,6 +946,13 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
           actionLabelVi: `đổi nhóm tuổi hồ sơ sang "${getAgeBandPolicy(nextBand).labelVi}"`,
           requireFresh: true,
           onPass: async () => {
+            try {
+              if (typeof sessionStorage !== 'undefined' && activeBand !== '4-6' && nextBand !== '4-6') {
+                sessionStorage.setItem(langStageSessionKey, String(activeStage));
+              }
+            } catch {
+              // ignore
+            }
             await switchAgeBandSafely(nextBand).catch(() => {});
             void triggerBackgroundSync(`LangPath:switchAge:${nextBand}`);
             window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -970,6 +987,11 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         const mySeq = ++stageSwitchSeq;
         activeStage = targetStage;
         saveLangActiveStage(lang, activeStage);
+        try {
+          if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(langStageSessionKey, String(activeStage));
+        } catch {
+          // ignore
+        }
         openPopoverKey = null;
         const loadedExtra = filterLangWordsForAgeBand(await loadLangStageWords(lang, activeStage), activeBand);
         if (mySeq !== stageSwitchSeq) return;

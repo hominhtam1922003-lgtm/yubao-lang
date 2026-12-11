@@ -16,13 +16,7 @@ export function renderSchoolSwitcherHtml(active: 'zh' | 'en' | 'ja'): string {
       ${items
         .map(
           (it) => `
-        <a href="${safeHref(it.href)}" data-school-lang="${it.id}" aria-label="${escapeHtml(it.aria)}" ${active === it.id ? 'aria-current="page"' : ''} style="display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 4px;border-radius:9px;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap;border:1.5px solid ${
-          active === it.id ? 'var(--ac-brand)' : 'transparent'
-        };${
-          active === it.id
-            ? 'background:var(--ac-surface);color:var(--ac-brand-text);box-shadow:0 1px 4px rgba(14,124,102,0.14);'
-            : 'color:var(--ac-ink-2);'
-        }">
+        <a href="${safeHref(it.href)}" class="yb-school-pill ${active === it.id ? 'is-active' : ''}" data-school-lang="${it.id}" aria-label="${escapeHtml(it.aria)}" ${active === it.id ? 'aria-current="page"' : ''}>
           ${renderLangFlagSvg(it.id)}
           <span>${escapeHtml(it.label)}</span>
         </a>

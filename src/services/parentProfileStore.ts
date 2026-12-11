@@ -373,6 +373,8 @@ function clearCachedStageViews(): void {
       'yubao-zh-active-stage-v1:co-ban',
       'yubao-zh-active-stage-v1:bct',
       'yubao-zh-active-stage-v1:nang-cao',
+      'yubao-lang-active-stage-v1:en',
+      'yubao-lang-active-stage-v1:ja',
       'yubao-lib-stage-zh-stories',
       'yubao-lib-stage-zh-radio',
       'yubao-lib-stage-en-stories',

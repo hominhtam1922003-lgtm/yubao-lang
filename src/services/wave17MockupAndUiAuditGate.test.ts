@@ -474,4 +474,28 @@ describe('Wave 17 — 12 Remaining Bugs + Approved Mockup System + UI Audit Gate
     expect(sessionStorage.getItem('yubao-lib-stage-en-radio')).toBe('1');
     cleanupRadio();
   });
+
+  it('Wave 20 (CI #130 + 21:17 sidebar): SchoolSwitcher fits 3 flags+labels cleanly with minmax(0,1fr) & EN/JA stage preserved across 12+ <-> 7-11', async () => {
+    const css = readFileSync(resolve(process.cwd(), 'src/styles/app.css'), 'utf8');
+    expect(css).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))');
+    expect(css).toContain('.yb-school-pill');
+    expect(css).toContain('.yb-school-switcher .yb-flag-svg');
+    // Must not have a stray duplicate .yb-school-switcher block inside mobile @media
+    expect((css.match(/\.yb-school-switcher\s*\{/g) ?? []).length).toBe(1);
+
+    const html = renderSchoolSwitcherHtml('ja');
+    expect(html).toContain('class="yb-school-pill is-active"');
+    expect(html).toContain('Nhật');
+
+    // EN/JA session stage survives 12+ <-> 7-11 age band switches
+    await saveSettings({ ageBand: '12+', activeLang: 'en', theme: 'light', onboardingDone: true });
+    sessionStorage.setItem('yubao-lang-active-stage-v1:en', '2');
+    sessionStorage.setItem('yubao-lang-active-stage-v1:ja', '3');
+    await switchAgeBandSafely('7-11');
+    expect(sessionStorage.getItem('yubao-lang-active-stage-v1:en')).toBe('2');
+    expect(sessionStorage.getItem('yubao-lang-active-stage-v1:ja')).toBe('3');
+    await switchAgeBandSafely('12+');
+    expect(sessionStorage.getItem('yubao-lang-active-stage-v1:en')).toBe('2');
+    expect(sessionStorage.getItem('yubao-lang-active-stage-v1:ja')).toBe('3');
+  });
 });

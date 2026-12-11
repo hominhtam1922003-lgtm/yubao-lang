@@ -799,3 +799,21 @@
   - 13 cổng QA & kiểm tra tiền-test (`prereq:check`, `qa:content`, `qa:readings`, `qa:audio`, `qa:strokes`, `qa:regression` `176/176 = 100%`, `qa:profile`, `qa:secrets`, `qa:xss`, `qa:assets`, `qa:anonymity`, `qa:fonts`, `qa:display-toggles` `3/14`): **13/13 PASS**.
   - Vitest: 100% test thuộc phạm vi Tab 1 **PASS** (gồm `wave17MockupAndUiAuditGate` `15/15` lúc `tsc` sạch, 11 suite trọng yếu `64/64 PASS` gồm `wave14`, `wave16`, `wave5To10`, `yl042`, `yl064`, `dt2011`, `d1Router`, `yl111`, `yl100`, `domChaosAllScreens`, `allFeaturesE2E`; 3 suite nặng `wave1EngineGuards` `7/7`, `deepSessionAudit` `2/2`, `audioBlockGates` `31/31`: **PASS**; các mục đỏ riêng trong lần chạy chung working tree đều thuộc WIP đang sửa dở của Tab 2 trên `hanziEngine.ts`/`earlyLearnerAdapter.ts`/`LearningPathScreen.ts` — Tab 1 không chạm/không stage file WIP của Tab 2).
   - Build & 4 cổng `dist/` trên worktree sạch: `VITE_BASE=/ npm run build` (`dist/ = 19.979 / 20.000` tệp ≤ trần Cloudflare Pages Free), `qa:strokes:dist` (`1.590/1.590`, HTTP `13/13`), `qa:assets:dist` (`6/6`), `qa:fonts:dist` (`4/4` WOFF2, `0` glyph thiếu), `ops:verify-dist` (`0 issues`): **5/5 PASS**.
+
+
+---
+
+## ĐỢT 20 — KHOÁ NỐT THANH BÊN HOA/ANH/NHẬT KHÔNG CẮT CHỮ (`21:17`) + ĐỔI TUỔI `12+↔7–11` KHÔNG NHẢY CHẶNG TRÊN CẢ 3 NGÔN NGỮ (`21:27 11/12/2026`)
+
+- **Bối cảnh đối chiếu CI #130 & ảnh máy thật `21:17`:**
+  - Các mục đã đạt trên CI #130 (giữ nguyên không phá): cổng phụ huynh tải lại còn khoá, âm thoát màn dừng hẳn, Radio về đúng chặng, nhãn giọng sạch `en-GB`/`ja-JP`, nút thi `"Làm lại từ đầu"`.
+  - 3 mục còn sống xử lý dứt điểm trong Đợt 19 (`8832bbf9`) + Đợt 20:
+    1. **Thanh bên chọn ngôn ngữ `Hoa / Anh / Nhật` bị cắt chữ `"Nhật"` ở mép phải (ảnh máy thật `21:17`):** nguyên nhân gốc do cờ SVG `24×17px` nằm trong lưới `grid-template-columns: repeat(3, 1fr)` (chưa dùng `minmax(0, 1fr)`), cộng thêm 1 khối `.yb-school-switcher` bị trùng trong `@media (max-width: 780px)`. Đã sửa tại `SchoolSwitcher.ts` + `app.css`: chuyển lưới sang `repeat(3, minmax(0, 1fr))`, thu cờ SVG trong thanh bên về `15×11px` (`flex-shrink: 0`), dùng `.yb-school-pill` `min-width: 0; padding: 6px 2px; gap: 3px; font-size: 11.5px;`, xoá khối trùng ở `@media (max-width: 780px)`.
+    2. **Thoát Truyện Chủ đề 3 về sai chặng (giữ chặng cũ):** đã sửa gốc từ Đợt 19 (`8832bbf9` — sau CI #130) ở cả `StoriesScreen.ts` & `LangStoriesScreen.ts` (lưu ngay cấp của truyện vừa mở vào `sessionStorage`), kiểm chứng Chrome thật `activeStageBtn: "1"`.
+    3. **Đổi tuổi `12+ ↔ 7–11` nhảy chặng (cả Hoa + Anh + Nhật):** bổ sung thêm lớp lưu `yubao-lang-active-stage-v1:${lang}` trong `LangPathScreen.ts` + `parentProfileStore.ts` (khớp với `LearningPathScreen.ts` của Hoa), bảo toàn chặng đang xem khi chuyển giữa các nhóm tuổi không phải Mầm non (`7–11 ↔ 12+ ↔ Người lớn`).
+- **Số test trước / sau Đợt 20:** `173 files / 813 tests` → **`173 files / 814 tests` (+1 test mới trong `src/services/wave17MockupAndUiAuditGate.test.ts`: `15 → 16 tests`)**.
+- **Bằng chứng đo Chrome thật (`scratch/wave20/01-desktop-1280-sidebar.png` & `02-desktop-1024-sidebar.png`) & cổng CI worktree sạch:**
+  - Desktop `1280×720` (`sidebarW: 240, boxW: 211`): `Hoa` (`66px`), `Anh` (`66px`), `Nhật` (`66px`, `textRight: 211 <= pillRight: 221 <= boxRight: 225`, `scrollW: 64 === clientW: 64`) → **`boxOverflow: false`, `anyClipped: false`**.
+  - Compact Desktop `1024×768` (`sidebarW: 214, boxW: 185`): `Hoa` (`57px`), `Anh` (`57px`), `Nhật` (`57px`, `textRight: 190 <= pillRight: 195 <= boxRight: 199`, `scrollW: 55 === clientW: 55`) → **`boxOverflow: false`, `anyClipped: false`**.
+  - Thoát Truyện Chủ đề 3 → `#/stories`: `storyTopic3Return: { savedStage: "1", activeStage: "1" }`.
+  - Cổng CI trên worktree sạch đúng commit Đợt 20: `tsc --noEmit` (**PASS**), `prereq:check` (**PASS**), `qa:xss` (`0/155`, **PASS**), `qa:secrets` (**PASS**), `VITE_BASE=/ npm run build` (`dist/ = 19.979 / 20.000`, **PASS**), `qa:strokes:dist` (**PASS**), `qa:assets:dist` (**PASS**), `qa:fonts:dist` (**PASS**), `ops:verify-dist` (**PASS**).
