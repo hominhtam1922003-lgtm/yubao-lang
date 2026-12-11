@@ -3,7 +3,7 @@
  * Mọi lần phát hành mới chỉ cần tăng `RELEASE_NUM` và đồng bộ khớp với 3 hằng đầu `public/sw.js`
  * (được kiểm cứng tự động trong `vite.config.ts` và test `blockKReleaseGates.test.ts`).
  */
-export const RELEASE_NUM = 13;
+export const RELEASE_NUM = 14;
 export const RELEASE_DATE_TAG = '20261211';
 
 export const SW_CACHE_NAME = `yubao-lang-v${RELEASE_NUM}`;

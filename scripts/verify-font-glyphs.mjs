@@ -42,8 +42,8 @@ function readUIntBase128(buf, state) {
   throw new Error('WOFF2_BASE128_TOO_LONG');
 }
 
-/** Giải nén file WOFF2 và trích toàn bộ Unicode codepoint từ bảng `cmap` (Format 4 + Format 12). */
-export function extractWoff2CmapCodepoints(buf) {
+/** Giải nén các bảng OpenType từ buffer WOFF2 thuần Node (0 phụ thuộc ngoài). */
+function unpackWoff2Tables(buf) {
   if (!Buffer.isBuffer(buf) || buf.length < 48) {
     throw new Error('WOFF2_BUFFER_TOO_SHORT');
   }
@@ -51,6 +51,7 @@ export function extractWoff2CmapCodepoints(buf) {
   if (sig !== 'wOF2') {
     throw new Error(`WOFF2_INVALID_SIGNATURE:${sig}`);
   }
+  const flavor = buf.readUInt32BE(4);
   const numTables = buf.readUInt16BE(12);
   const totalCompressedSize = buf.readUInt32BE(20);
 
@@ -87,16 +88,120 @@ export function extractWoff2CmapCodepoints(buf) {
     throw new Error('WOFF2_COMPRESSED_STREAM_TRUNCATED');
   }
   const decompressed = zlib.brotliDecompressSync(buf.subarray(compStart, compEnd));
-
+  const byTag = new Map();
   let cursor = 0;
-  let cmapBuf = null;
   for (const t of tables) {
-    if (t.tag === 'cmap') {
-      cmapBuf = decompressed.subarray(cursor, cursor + t.storedLength);
-      break;
-    }
+    byTag.set(t.tag, {
+      ...t,
+      data: decompressed.subarray(cursor, cursor + t.storedLength),
+    });
     cursor += t.storedLength;
   }
+  return { flavor, tables, byTag };
+}
+
+/**
+ * Kiểm toàn vẹn bảng rasterizer OpenType của file WOFF2 (chặn tuyệt đối lỗi maxp=(0,0) làm tàng hình chữ Hán/Nhật):
+ * - TrueType (`flavor === 0x00010000`) bắt buộc `maxp.maxPoints > 0`, `maxp.maxContours > 0`, `glyf` có stream nét thật.
+ * - `head.unitsPerEm`, `head` bounding box, `hhea.advanceWidthMax` và `OS/2.xAvgCharWidth` phải đồng tỷ lệ UPM.
+ */
+export function inspectWoff2Integrity(buf) {
+  const { flavor, byTag } = unpackWoff2Tables(buf);
+  const issues = [];
+
+  const head = byTag.get('head')?.data;
+  const hhea = byTag.get('hhea')?.data;
+  const maxp = byTag.get('maxp')?.data;
+  const os2 = byTag.get('OS/2')?.data;
+  const glyf = byTag.get('glyf');
+
+  if (!head || head.length < 54) {
+    issues.push('MISSING_OR_SHORT_HEAD');
+    return { ok: false, flavor, issues };
+  }
+  const upem = head.readUInt16BE(18);
+  const xMin = head.readInt16BE(36);
+  const yMin = head.readInt16BE(38);
+  const xMax = head.readInt16BE(40);
+  const yMax = head.readInt16BE(42);
+  if (upem < 16 || upem > 16384) issues.push(`INVALID_UPEM:${upem}`);
+  if (xMax <= xMin || yMax <= yMin) issues.push(`INVALID_HEAD_BBOX:${xMin},${yMin},${xMax},${yMax}`);
+  if (xMax - xMin > upem * 10 || yMax - yMin > upem * 10) {
+    issues.push(`UNSCALED_HEAD_BBOX:upem=${upem},box=${xMin}..${xMax}/${yMin}..${yMax}`);
+  }
+
+  let advMax = 0;
+  if (!hhea || hhea.length < 36) {
+    issues.push('MISSING_OR_SHORT_HHEA');
+  } else {
+    advMax = hhea.readUInt16BE(10);
+    if (advMax <= 0 || advMax > upem * 6) {
+      issues.push(`INVALID_HHEA_ADV_MAX:${advMax}:upem=${upem}`);
+    }
+  }
+
+  let avgCharWidth = 0;
+  if (os2 && os2.length >= 6) {
+    avgCharWidth = os2.readInt16BE(2);
+    if (avgCharWidth <= 0 || avgCharWidth > upem * 4) {
+      issues.push(`INVALID_OS2_AVG_CHAR_WIDTH:${avgCharWidth}:upem=${upem}`);
+    }
+  }
+
+  let numGlyphs = 0;
+  let maxPoints = 0;
+  let maxContours = 0;
+  if (!maxp || maxp.length < 6) {
+    issues.push('MISSING_OR_SHORT_MAXP');
+  } else {
+    numGlyphs = maxp.readUInt16BE(4);
+    if (numGlyphs < 10) issues.push(`TOO_FEW_GLYPHS:${numGlyphs}`);
+    if (flavor === 0x00010000) {
+      if (maxp.length < 14) {
+        issues.push('SHORT_TT_MAXP');
+      } else {
+        maxPoints = maxp.readUInt16BE(6);
+        maxContours = maxp.readUInt16BE(8);
+        if (maxPoints <= 0) issues.push('ZERO_MAXP_MAX_POINTS');
+        if (maxContours <= 0) issues.push('ZERO_MAXP_MAX_CONTOURS');
+      }
+    }
+  }
+
+  let glyfContoursBytes = 0;
+  let glyfOutlineBytes = 0;
+  if (flavor === 0x00010000) {
+    if (!glyf || glyf.data.length < 36) {
+      issues.push('MISSING_OR_SHORT_GLYF');
+    } else if (glyf.transformVersion === 0) {
+      glyfContoursBytes = glyf.data.readUInt32BE(8);
+      glyfOutlineBytes = glyf.data.readUInt32BE(20);
+      if (glyfContoursBytes <= 0 || glyfOutlineBytes <= 0) {
+        issues.push(`EMPTY_GLYF_STREAMS:${glyfContoursBytes}/${glyfOutlineBytes}`);
+      }
+    }
+  }
+
+  return {
+    ok: issues.length === 0,
+    flavor,
+    upem,
+    headBox: [xMin, yMin, xMax, yMax],
+    advMax,
+    avgCharWidth,
+    numGlyphs,
+    maxPoints,
+    maxContours,
+    glyfContoursBytes,
+    glyfOutlineBytes,
+    issues,
+  };
+}
+
+/** Giải nén file WOFF2 và trích toàn bộ Unicode codepoint từ bảng `cmap` (Format 4 + Format 12). */
+export function extractWoff2CmapCodepoints(buf) {
+  const { byTag } = unpackWoff2Tables(buf);
+  const cmapBuf = byTag.get('cmap')?.data || null;
   if (!cmapBuf || cmapBuf.length < 4) {
     throw new Error('WOFF2_MISSING_CMAP_TABLE');
   }
@@ -257,8 +362,13 @@ export function verifyFontGlyphs({ root = DEFAULT_ROOT, checkDist = false } = {}
     else jaBytes += buf.length;
 
     let cmap;
+    let integrity = null;
     try {
       cmap = extractWoff2CmapCodepoints(buf);
+      integrity = inspectWoff2Integrity(buf);
+      if (!integrity.ok) {
+        errors.push(`INVALID_WOFF2_METRICS:${item.name}:${integrity.issues.join(',')}`);
+      }
     } catch (err) {
       errors.push(`INVALID_WOFF2:${item.name}:${err.message}`);
       files[item.name] = { exists: true, bytes: buf.length, cmapCount: 0, missingCount: item.required.length, missingSample: [] };
@@ -275,6 +385,10 @@ export function verifyFontGlyphs({ root = DEFAULT_ROOT, checkDist = false } = {}
         const tcBuf = fs.readFileSync(tcAbs);
         if (tcBuf.length > 65 * 1024) errors.push(`TC_FONT_BUDGET_EXCEEDED:${tcName}:${tcBuf.length}`);
         tcCmap = extractWoff2CmapCodepoints(tcBuf);
+        const tcIntegrity = inspectWoff2Integrity(tcBuf);
+        if (!tcIntegrity.ok) {
+          errors.push(`INVALID_WOFF2_METRICS:${tcName}:${tcIntegrity.issues.join(',')}`);
+        }
       }
     }
 
@@ -295,6 +409,9 @@ export function verifyFontGlyphs({ root = DEFAULT_ROOT, checkDist = false } = {}
       requiredCount: item.required.length,
       missingCount: missing.length,
       missingSample: missing.slice(0, 10).map((c) => `U+${c.toString(16).toUpperCase().padStart(4, '0')}`),
+      maxPoints: integrity?.maxPoints ?? 0,
+      maxContours: integrity?.maxContours ?? 0,
+      upem: integrity?.upem ?? 0,
     };
   }
 
@@ -309,18 +426,50 @@ export function verifyFontGlyphs({ root = DEFAULT_ROOT, checkDist = false } = {}
     errors.push(`COMBINED_FONT_BUDGET_EXCEEDED:${combinedBytes}>${FONT_BUDGETS.maxCombinedBytes}`);
   }
 
-  // Ensure cjk-fonts.css exists & app.css --ac-font-ui falls back to 'Yubao Noto SC' and 'Yubao IPA', plus verify IPA WOFF2 cmap
+  // Ensure cjk-fonts.css & ui-fonts.css use font-display: swap (never block), & app.css has full system fallbacks
   const cssPath = path.join(root, 'src', 'styles', 'cjk-fonts.css');
-  if (!fs.existsSync(cssPath)) errors.push('MISSING_CJK_FONTS_CSS');
+  if (!fs.existsSync(cssPath)) {
+    errors.push('MISSING_CJK_FONTS_CSS');
+  } else {
+    const cjkCss = fs.readFileSync(cssPath, 'utf8');
+    const blocks = cjkCss.match(/@font-face\s*\{[^}]+\}/g) || [];
+    for (const blk of blocks) {
+      if (blk.includes('url(') && !/font-display\s*:\s*swap\b/i.test(blk)) {
+        errors.push('CJK_FONT_FACE_MISSING_SWAP');
+      }
+    }
+  }
+  const uiCssPath = path.join(root, 'src', 'styles', 'ui-fonts.css');
+  if (fs.existsSync(uiCssPath)) {
+    const uiCss = fs.readFileSync(uiCssPath, 'utf8');
+    const blocks = uiCss.match(/@font-face\s*\{[^}]+\}/g) || [];
+    for (const blk of blocks) {
+      if (blk.includes('url(') && !/font-display\s*:\s*swap\b/i.test(blk)) {
+        errors.push('UI_FONT_FACE_MISSING_SWAP');
+      }
+    }
+  }
   const appCssPath = path.join(root, 'src', 'styles', 'app.css');
   if (fs.existsSync(appCssPath)) {
     const appCss = fs.readFileSync(appCssPath, 'utf8');
     const uiFontLine = appCss.match(/--ac-font-ui:[^;]+;/)?.[0] || '';
+    const hanziFontLine = appCss.match(/--ac-font-hanzi:[^;]+;/)?.[0] || '';
+    const jaFontLine = appCss.match(/--ac-font-ja:[^;]+;/)?.[0] || '';
+    const ipaFontLine = appCss.match(/--ac-font-ipa:[^;]+;/)?.[0] || '';
     if (!uiFontLine.includes('Yubao Noto SC')) {
       errors.push('MISSING_YUBAO_NOTO_SC_IN_AC_FONT_UI');
     }
     if (!uiFontLine.includes('Yubao IPA')) {
       errors.push('MISSING_YUBAO_IPA_IN_AC_FONT_UI');
+    }
+    if (!hanziFontLine.includes('PingFang SC') || !hanziFontLine.includes('Microsoft YaHei') || !hanziFontLine.includes('sans-serif')) {
+      errors.push('MISSING_SYSTEM_FALLBACK_IN_AC_FONT_HANZI');
+    }
+    if (!jaFontLine.includes('Hiragino Sans') || !jaFontLine.includes('Yu Gothic') || !jaFontLine.includes('sans-serif')) {
+      errors.push('MISSING_SYSTEM_FALLBACK_IN_AC_FONT_JA');
+    }
+    if (!ipaFontLine.includes('Segoe UI') || !ipaFontLine.includes('sans-serif')) {
+      errors.push('MISSING_SYSTEM_FALLBACK_IN_AC_FONT_IPA');
     }
     if (!appCss.includes('--ac-font-ipa:') || !appCss.includes('--ac-font-romaji:')) {
       errors.push('MISSING_IPA_OR_ROMAJI_FONT_VAR');
@@ -337,6 +486,8 @@ export function verifyFontGlyphs({ root = DEFAULT_ROOT, checkDist = false } = {}
       const ipaCmap = extractWoff2CmapCodepoints(ipaBuf);
       const missIpa = requiredIpaChars.filter((c) => !ipaCmap.has(c.codePointAt(0)));
       if (missIpa.length > 0) errors.push(`MISSING_IPA_GLYPHS:${ipaFile}:${missIpa.join(',')}`);
+      const ipaIntegrity = inspectWoff2Integrity(ipaBuf);
+      if (!ipaIntegrity.ok) errors.push(`INVALID_WOFF2_METRICS:${ipaFile}:${ipaIntegrity.issues.join(',')}`);
     }
   }
 
@@ -359,9 +510,14 @@ export function verifyFontGlyphs({ root = DEFAULT_ROOT, checkDist = false } = {}
   if (checkDist && fs.existsSync(distAssetsDir)) {
     const assets = fs.readdirSync(distAssetsDir);
     distLegacyNotoCount = assets.filter((f) => /noto-sans-sc/i.test(f)).length;
+    const distYubaoFonts = assets.filter((f) => /^yubao-(zh-sc|zh-tc|ja-jp|ipa)-(400|700).*\.woff2$/i.test(f));
     distYubaoWoff2Count = assets.filter((f) => /^yubao-(zh-sc|ja-jp)-(400|700).*\.woff2$/i.test(f)).length;
     if (distLegacyNotoCount > 0) errors.push(`LEGACY_NOTO_SC_IN_DIST:${distLegacyNotoCount}`);
     if (distYubaoWoff2Count < 4) errors.push(`MISSING_YUBAO_WOFF2_IN_DIST:${distYubaoWoff2Count}`);
+    for (const f of distYubaoFonts) {
+      const resInt = inspectWoff2Integrity(fs.readFileSync(path.join(distAssetsDir, f)));
+      if (!resInt.ok) errors.push(`INVALID_DIST_WOFF2_METRICS:${f}:${resInt.issues.join(',')}`);
+    }
   }
 
   return {

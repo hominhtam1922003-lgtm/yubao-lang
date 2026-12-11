@@ -9,7 +9,7 @@
 @font-face {
   font-family: 'Yubao Noto SC';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 100 500;
   font-display: swap;
   src: url('../assets/fonts/yubao-zh-sc-400.woff2') format('woff2');
   unicode-range: U+2E80-2EFF, U+2F00-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF;
@@ -18,7 +18,7 @@
 @font-face {
   font-family: 'Yubao Noto SC';
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600 900;
   font-display: swap;
   src: url('../assets/fonts/yubao-zh-sc-700.woff2') format('woff2');
   unicode-range: U+2E80-2EFF, U+2F00-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF;
@@ -28,7 +28,7 @@
 @font-face {
   font-family: 'Yubao Noto TC';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 100 500;
   font-display: swap;
   src: url('../assets/fonts/yubao-zh-tc-400.woff2') format('woff2');
   unicode-range: U+2E80-2EFF, U+2F00-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF;
@@ -37,7 +37,7 @@
 @font-face {
   font-family: 'Yubao Noto TC';
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600 900;
   font-display: swap;
   src: url('../assets/fonts/yubao-zh-tc-700.woff2') format('woff2');
   unicode-range: U+2E80-2EFF, U+2F00-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF;
@@ -46,7 +46,7 @@
 @font-face {
   font-family: 'Yubao Noto JP';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 100 500;
   font-display: swap;
   src: url('../assets/fonts/yubao-ja-jp-400.woff2') format('woff2');
   unicode-range: U+3000-303F, U+3040-309F, U+30A0-30FF, U+31F0-31FF, U+4E00-9FFF, U+FF00-FFEF;
@@ -55,7 +55,7 @@
 @font-face {
   font-family: 'Yubao Noto JP';
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600 900;
   font-display: swap;
   src: url('../assets/fonts/yubao-ja-jp-700.woff2') format('woff2');
   unicode-range: U+3000-303F, U+3040-309F, U+30A0-30FF, U+31F0-31FF, U+4E00-9FFF, U+FF00-FFEF;
@@ -65,7 +65,7 @@
 @font-face {
   font-family: 'Yubao IPA';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 100 500;
   font-display: swap;
   src: url('../assets/fonts/yubao-ipa-400.woff2') format('woff2');
   unicode-range: U+0020-007E, U+00A0-00FF, U+0100-02AF, U+02B0-02FF, U+0370-03FF;
@@ -74,7 +74,7 @@
 @font-face {
   font-family: 'Yubao IPA';
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600 900;
   font-display: swap;
   src: url('../assets/fonts/yubao-ipa-700.woff2') format('woff2');
   unicode-range: U+0020-007E, U+00A0-00FF, U+0100-02AF, U+02B0-02FF, U+0370-03FF;

@@ -173,7 +173,26 @@ def scale_upm(font: TTFont, target_upm: int):
             setattr(font["hhea"], attr, int(round(getattr(font["hhea"], attr) * scale)))
     if "OS/2" in font:
         os2 = font["OS/2"]
-        for attr in ("sTypoAscender", "sTypoDescender", "sTypoLineGap", "usWinAscent", "usWinDescent", "yStrikeoutPosition", "yStrikeoutSize", "sxHeight", "sCapHeight"):
+        for attr in (
+            "sTypoAscender",
+            "sTypoDescender",
+            "sTypoLineGap",
+            "usWinAscent",
+            "usWinDescent",
+            "yStrikeoutPosition",
+            "yStrikeoutSize",
+            "sxHeight",
+            "sCapHeight",
+            "xAvgCharWidth",
+            "ySubscriptXSize",
+            "ySubscriptYSize",
+            "ySubscriptXOffset",
+            "ySubscriptYOffset",
+            "ySuperscriptXSize",
+            "ySuperscriptYSize",
+            "ySuperscriptXOffset",
+            "ySuperscriptYOffset",
+        ):
             if hasattr(os2, attr):
                 setattr(os2, attr, int(round(getattr(os2, attr) * scale)))
     if "post" in font:
@@ -190,6 +209,63 @@ def scale_upm(font: TTFont, target_upm: int):
                 x, y = coords[i]
                 coords[i] = (int(round(x * scale)), int(round(y * scale)))
             g.recalcBounds(glyf)
+
+
+def recalc_font_metrics(font: TTFont):
+    """Recalculate head bbox, hhea horizontal metrics, OS/2 avg width, and maxp bounds.
+    Prevents DirectWrite/FreeType/CoreText from skipping glyph rasterization when maxp=(0,0).
+    """
+    glyf = font["glyf"]
+    hmtx = font["hmtx"]
+    x_min, y_min, x_max, y_max = 32767, 32767, -32768, -32768
+    max_pts = 0
+    max_contours = 0
+    adv_max = 0
+    min_lsb = 32767
+    min_rsb = 32767
+    xmax_ext = -32768
+    has_bounds = False
+
+    for gname in font.getGlyphOrder():
+        g = glyf[gname]
+        adv, lsb = hmtx[gname]
+        if adv > adv_max:
+            adv_max = adv
+        if g.numberOfContours > 0:
+            g.recalcBounds(glyf)
+            has_bounds = True
+            max_contours = max(max_contours, g.numberOfContours)
+            max_pts = max(max_pts, len(g.coordinates))
+            x_min = min(x_min, g.xMin)
+            y_min = min(y_min, g.yMin)
+            x_max = max(x_max, g.xMax)
+            y_max = max(y_max, g.yMax)
+            min_lsb = min(min_lsb, lsb)
+            width = g.xMax - g.xMin
+            rsb = adv - (lsb + width)
+            min_rsb = min(min_rsb, rsb)
+            xmax_ext = max(xmax_ext, lsb + width)
+
+    if has_bounds:
+        font["head"].xMin = x_min
+        font["head"].yMin = y_min
+        font["head"].xMax = x_max
+        font["head"].yMax = y_max
+        font["hhea"].advanceWidthMax = adv_max
+        font["hhea"].minLeftSideBearing = min_lsb
+        font["hhea"].minRightSideBearing = min_rsb
+        font["hhea"].xMaxExtent = xmax_ext
+
+    font["maxp"].maxPoints = max_pts
+    font["maxp"].maxContours = max_contours
+    font["maxp"].maxCompositePoints = 0
+    font["maxp"].maxCompositeContours = 0
+    font["maxp"].recalc(font)
+    if "OS/2" in font:
+        font["OS/2"].recalcAvgCharWidth(font)
+    assert font["maxp"].maxPoints > 0 and font["maxp"].maxContours > 0, (
+        f"Invalid maxp after recalc: maxPoints={font['maxp'].maxPoints}, maxContours={font['maxp'].maxContours}"
+    )
 
 
 def main():
@@ -243,6 +319,7 @@ def main():
 
         scale_upm(font, 128)
         optimize_glyf(glyf, col_tol=2.5, flat_tol=3.5, mid_tol=2.0)
+        recalc_font_metrics(font)
 
         out_p = OUT_DIR / out_name
         font.flavor = "woff2"

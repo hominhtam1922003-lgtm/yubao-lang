@@ -1,5 +1,5 @@
-const CACHE_NAME = 'yubao-lang-v13';
-const STROKES_CACHE = 'yubao-lang-strokes-v13';
+const CACHE_NAME = 'yubao-lang-v14';
+const STROKES_CACHE = 'yubao-lang-strokes-v14';
 const AUDIO_CACHE = 'yubao-lang-audio-v4';
 const ACTIVE_CACHES = new Set([CACHE_NAME, STROKES_CACHE, AUDIO_CACHE]);
 
