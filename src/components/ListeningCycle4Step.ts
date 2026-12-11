@@ -242,8 +242,13 @@ export function mountListeningCycle4Step(
   let audioErrMsg = '';
   let disposed = false;
   const isChildTileBand = opts.ageBand === '4-6' || opts.ageBand === '7-11';
-  const availableTiles = Array.isArray(opts.tiles) ? opts.tiles.filter(Boolean) : [];
+  const rawTiles = Array.isArray(opts.tiles) ? opts.tiles.filter(Boolean) : [];
+  // Xáo trộn cố định thẻ gợi ý để không lộ nguyên thứ tự đáp án nhưng vẫn giữ nút thẻ chữ đúng như lời nhắc
+  const availableTiles = rawTiles.length > 1
+    ? [...rawTiles].sort((a, b) => ((a.charCodeAt(0) * 31 + a.length) % 97) - ((b.charCodeAt(0) * 31 + b.length) % 97))
+    : rawTiles;
   const useChildTileMode = isChildTileBand && availableTiles.length > 0;
+  const showAdultTileAssist = !useChildTileMode && availableTiles.length > 0;
 
   const playAtRate = async (rate: 1 | 0.75): Promise<boolean> => {
     audioErrMsg = '';
@@ -302,7 +307,20 @@ export function mountListeningCycle4Step(
                         ${chosenTiles.length > 0 ? `<button type="button" class="btn btn-sm btn-soft" data-lc-tile-clear>Xoá chọn</button>` : ''}
                       </div>
                       <div data-lc-tile-output style="min-height:42px;padding:9px 12px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-bg-soft);color:var(--ac-ink);font-size:16px;font-weight:800;margin-bottom:10px;">${escapeHtml(userAnswer || 'Chạm các thẻ phía trên theo thứ tự vừa nghe…')}</div>`
-                    : `<textarea data-lc-dictation-input rows="2" placeholder="${opts.acceptedPinyinAnswer ? 'Gõ chữ Hán hoặc Pinyin (có/không dấu) bạn nghe được…' : 'Nhập câu bạn nghe được…'}" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-bg-soft);color:var(--ac-ink);font-size:15px;font-weight:600;margin-bottom:10px;">${escapeHtml(userAnswer)}</textarea>`
+                    : `${
+                        showAdultTileAssist
+                          ? `<div data-lc-tile-tray style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                              <span style="font-size:12px;font-weight:700;color:var(--ac-muted);">Thẻ chữ chọn nhanh:</span>
+                              ${availableTiles
+                                .map(
+                                  (tile, idx) =>
+                                    `<button type="button" class="btn btn-sm btn-soft" data-lc-tile="${idx}">${escapeHtml(tile)}</button>`,
+                                )
+                                .join('')}
+                              ${userAnswer.trim() ? `<button type="button" class="btn btn-sm btn-soft" data-lc-tile-clear>Xoá</button>` : ''}
+                            </div>`
+                          : ''
+                      }<textarea data-lc-dictation-input rows="2" placeholder="${opts.acceptedPinyinAnswer ? 'Gõ chữ Hán hoặc Pinyin (có/không dấu) bạn nghe được…' : 'Nhập câu bạn nghe được…'}" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-bg-soft);color:var(--ac-ink);font-size:15px;font-weight:600;margin-bottom:10px;">${escapeHtml(userAnswer)}</textarea>`
                 }
                 <button type="button" class="btn btn-sm btn-comm" data-lc-submit-dictation ${!userAnswer.trim() ? 'disabled' : ''}>
                   Nộp &amp; Mở bản chép lời đối chiếu
@@ -376,8 +394,12 @@ export function mountListeningCycle4Step(
         const idx = Number(b.dataset.lcTile);
         const token = availableTiles[idx];
         if (!token) return;
-        chosenTiles.push(token);
-        userAnswer = chosenTiles.join(opts.lang === 'en' ? ' ' : '');
+        if (useChildTileMode) {
+          chosenTiles.push(token);
+          userAnswer = chosenTiles.join(opts.lang === 'en' ? ' ' : '');
+        } else {
+          userAnswer = userAnswer ? `${userAnswer}${opts.lang === 'en' ? ' ' : ''}${token}` : token;
+        }
         render();
       });
     });

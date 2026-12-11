@@ -15,6 +15,11 @@ import { audioService } from './audioPlayer';
 import { stopLangSpeech } from './langSpeech';
 import { VI_UI_AUDIO_BY_TEXT } from '../data/viUiAudioManifest';
 import { BESPOKE_CONCEPT_RULES, viWordRe } from '../data/vocabConceptSvgs';
+import {
+  ensureFluentPackLoaded,
+  getCachedFluentSvg,
+  getFluentPackForCue,
+} from './fluentVisualLoader';
 
 export const PRESCHOOL_TOUCH_MIN_PX = 76;
 export const PRESCHOOL_MAX_CORE_WORDS = 3;
@@ -580,9 +585,20 @@ function matchRuleList(rules: ConceptRule[], probe: string): VisualCue | null {
   return null;
 }
 
+/**
+ * Từ trừu tượng về năm/tuổi/khoảng thời gian (今年, 年, 岁, 时候, 时间, year, age...) KHÔNG ép sang icon đồng hồ hay bánh sinh nhật sai nghĩa.
+ */
+const ABSTRACT_NO_EMOJI_TARGETS = new Set([
+  '今年', '去年', '明年', '年', '岁', '歳', '时候', '时间', '時間',
+  'year', 'years', 'this year', 'last year', 'next year', 'age', 'time',
+]);
+
 export function getVisualCueForMeaning(meaningVi: string, targetText = ''): VisualCue {
   const normTarget = String(targetText ?? '').trim().toLowerCase().replace(/[.!?。！？]+$/g, '');
   if (normTarget) {
+    if (ABSTRACT_NO_EMOJI_TARGETS.has(normTarget)) {
+      return NEUTRAL_WORD_CUE;
+    }
     const exactId = EXACT_TARGET_TO_CUE_ID[normTarget];
     if (exactId) {
       const rule = VISUAL_RULE_BY_ID.get(exactId);
@@ -591,6 +607,9 @@ export function getVisualCueForMeaning(meaningVi: string, targetText = ''): Visu
   }
   const cleanVi = String(meaningVi ?? '').trim();
   if (cleanVi) {
+    if (/^(năm|năm nay|năm ngoái|năm sau|tuổi|số tuổi|tuổi tác|thời gian|lúc|khi)(\s*\([^)]*\))?$/i.test(cleanVi)) {
+      return NEUTRAL_WORD_CUE;
+    }
     // Ưu tiên khớp trên phần nghĩa cốt lõi (bỏ chú thích trong ngoặc đơn để tránh "(của người khác)", "(đồ ăn/đồ uống)", "(đến nơi nào đó)" gây gán nhầm icon!)
     const coreVi = cleanVi.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
     const matchTarget = /trợ từ nghi vấn/i.test(cleanVi) ? cleanVi : (coreVi || cleanVi);
@@ -613,17 +632,34 @@ export function getVisualCueForMeaning(meaningVi: string, targetText = ''): Visu
   return NEUTRAL_WORD_CUE;
 }
 
+function renderVisualSvgPayload(cue: VisualCue): { innerSvg: string; packAttr: string; loadedAttr: string; cls: string } {
+  const cached = getCachedFluentSvg(cue.id);
+  if (cached) {
+    return { innerSvg: cached, packAttr: '', loadedAttr: '1', cls: ' is-fluent-color' };
+  }
+  const pack = getFluentPackForCue(cue.id);
+  if (pack) {
+    void ensureFluentPackLoaded(pack);
+    return { innerSvg: cue.svg, packAttr: ` data-fluent-pack="${pack}"`, loadedAttr: '0', cls: '' };
+  }
+  return { innerSvg: cue.svg, packAttr: '', loadedAttr: '1', cls: '' };
+}
+
 export function renderVisualCueTileHtml(meaningVi: string, targetText = '', sizePx = 58): string {
   const cue = getVisualCueForMeaning(meaningVi, targetText);
+  const { innerSvg, packAttr, loadedAttr, cls } = renderVisualSvgPayload(cue);
+  const padPx = Math.max(4, Math.round(sizePx * 0.1));
   // GỐC 3: Không gắn `title` chứa nghĩa tiếng Việt lên thẻ hình minh hoạ (tránh rê chuột lộ đáp án ở Nghe mù)
-  return `<span class="kids-visual-icon" data-visual-cue="${escapeHtml(cue.id)}" aria-hidden="true" style="width:${sizePx}px;height:${sizePx}px;border-radius:16px;background:${cue.bg};color:${cue.color};border:2px solid ${cue.color}44;display:inline-flex;align-items:center;justify-content:center;flex:none;">${cue.svg}</span>`;
+  return `<span class="kids-visual-icon${cls}" data-visual-cue="${escapeHtml(cue.id)}"${packAttr} data-fluent-loaded="${loadedAttr}" aria-hidden="true" style="width:${sizePx}px;height:${sizePx}px;padding:${padPx}px;box-sizing:border-box;border-radius:16px;background:${cue.bg};color:${cue.color};border:2px solid ${cue.color}44;display:inline-flex;align-items:center;justify-content:center;flex:none;">${innerSvg}</span>`;
 }
 
 /** Hiển thị minh họa khái niệm cho thẻ từ mới 7–11/12+/người lớn khi có hình riêng đúng nghĩa (B5, không gắn title tránh lộ đáp án). */
 export function renderConceptVisualBadgeHtml(meaningVi: string, targetText = '', sizePx = 40): string {
   const cue = getVisualCueForMeaning(meaningVi, targetText);
   if (cue.id === 'word-card') return '';
-  return `<span class="kids-visual-icon" data-visual-cue="${escapeHtml(cue.id)}" aria-hidden="true" style="width:${sizePx}px;height:${sizePx}px;border-radius:12px;background:${cue.bg};color:${cue.color};border:1.5px solid ${cue.color}44;display:inline-flex;align-items:center;justify-content:center;flex:none;">${cue.svg}</span>`;
+  const { innerSvg, packAttr, loadedAttr, cls } = renderVisualSvgPayload(cue);
+  const padPx = Math.max(3, Math.round(sizePx * 0.1));
+  return `<span class="kids-visual-icon${cls}" data-visual-cue="${escapeHtml(cue.id)}"${packAttr} data-fluent-loaded="${loadedAttr}" aria-hidden="true" style="width:${sizePx}px;height:${sizePx}px;padding:${padPx}px;box-sizing:border-box;border-radius:12px;background:${cue.bg};color:${cue.color};border:1.5px solid ${cue.color}44;display:inline-flex;align-items:center;justify-content:center;flex:none;">${innerSvg}</span>`;
 }
 
 /**

@@ -246,7 +246,7 @@ describe('Tab 2 Wave 11/12 (Phần A + Phần B): Cổng khoá hồi quy toàn k
     for (const tid of [1, 2, 3, 4, 5]) {
       const micros = buildTopicMicroLessons(tid, cur.stages[0].topics, filterZhWordsForAgeBand(zhW.filter((w) => w.topicId === tid), '4-6'), zhL);
       for (const m of micros) {
-        const ids = m.words.slice(0, 3).map((w) => getVisualCueForMeaning(w.meaningVi, w.hanzi).id);
+        const ids = m.words.slice(0, 3).map((w) => getVisualCueForMeaning(w.meaningVi, w.hanzi).id).filter((id) => id !== 'word-card');
         if (new Set(ids).size !== ids.length) collisions.push(`ZH-T${tid}-L${m.lessonIndex}:${ids.join(',')}`);
       }
     }

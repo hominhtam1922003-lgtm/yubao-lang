@@ -34,6 +34,7 @@ import {
 } from './parentHomeWorksheet';
 import { gradeVietnameseTranslation } from './translationGrader';
 import { BESPOKE_CONCEPT_RULES } from '../data/vocabConceptSvgs';
+import { FLUENT_ILLUSTRATION_COUNT, FLUENT_PACK_BY_CUE_ID } from '../data/fluentEmojiIndex';
 import { areOptionVisualsDistinct, getVisualCueForMeaning } from './earlyLearnerAdapter';
 import { getDisplayUnitMeta } from '../screens/LangPathScreen';
 import { formatHanziForDisplay, safeRadicalGlyph, toTraditionalHanzi } from '../utils/hanziScript';
@@ -572,26 +573,46 @@ describe('Tab 2 — 12 cổng khoá hồi quy toàn kho sau quét lại 11/12/20
     expect(enU15.radio.title.toLowerCase()).not.toContain('công sở');
   });
 
-  it('16. Phủ 100% tranh khái niệm cho Mầm non 4–6 cả 3 ngôn ngữ (331/331), >=224 SVG đặc thù, chống gán nhầm 36/36 & chống trùng icon cùng câu hỏi', () => {
+  it('16. Phủ 100% tranh khái niệm cho từ cụ thể Mầm non 4–6 cả 3 ngôn ngữ, không ép 今年/年/岁 sang emoji sai nghĩa, >=224 SVG đặc thù & chống gán nhầm 36/36', () => {
     expect(BESPOKE_CONCEPT_RULES.length).toBeGreaterThanOrEqual(224);
 
-    // Kiểm 100% từ mầm non 4-6 cả 3 ngôn ngữ: 0 từ bị rơi fallback
+    // Từ trừu tượng về năm/tuổi/thời gian KHÔNG ép icon đồng hồ hay bánh sinh nhật sai nghĩa
+    for (const [vi, target] of [
+      ['năm nay', '今年'],
+      ['năm (lịch, thời gian)', '年'],
+      ['tuổi', '岁'],
+      ['năm ngoái', '去年'],
+      ['năm sau', '明年'],
+      ['thời gian', '时间'],
+      ['lúc, thời gian, khi', '时候'],
+    ]) {
+      expect(getVisualCueForMeaning(vi, target).id, `Không ép emoji sai nghĩa cho ${target}`).toBe('word-card');
+    }
+
+    // Kiểm 100% từ CỤ THỂ mầm non 4-6 cả 3 ngôn ngữ (chỉ loại trừ đúng 2 từ thời gian/tuổi trừu tượng 年, 岁)
+    const ABSTRACT_KIDS_OK = new Set(['年', '岁', 'year', 'age', 'time']);
     const zhS1 = filterZhWordsForAgeBand(readZhStageWords(1), '4-6');
-    const zhFallbacks = zhS1.filter((w) => getVisualCueForMeaning(w.meaningVi, w.hanzi).id === 'word-card');
+    const zhFallbacks = zhS1.filter(
+      (w) => !ABSTRACT_KIDS_OK.has(w.hanzi) && getVisualCueForMeaning(w.meaningVi, w.hanzi).id === 'word-card',
+    );
     expect(zhFallbacks.map((w) => `${w.hanzi}:${w.meaningVi}`)).toEqual([]);
 
     const enS1Extra = readLangStageWords('en', 1);
     const enKids = ENGLISH_COURSE.units
       .filter((u) => u.stage === 1 && isUnitAllowedForAgeBand('en', 1, u.id, '4-6'))
       .flatMap((u) => filterLangWordsForAgeBand(mergeUnitWords(u, enS1Extra), '4-6'));
-    const enFallbacks = enKids.filter((w) => getVisualCueForMeaning(w.meaningVi, w.text).id === 'word-card');
+    const enFallbacks = enKids.filter(
+      (w) => !ABSTRACT_KIDS_OK.has(w.text.toLowerCase()) && getVisualCueForMeaning(w.meaningVi, w.text).id === 'word-card',
+    );
     expect(enFallbacks.map((w) => `${w.text}:${w.meaningVi}`)).toEqual([]);
 
     const jaS1Extra = readLangStageWords('ja', 1);
     const jaKids = JAPANESE_COURSE.units
       .filter((u) => u.stage === 1 && isUnitAllowedForAgeBand('ja', 1, u.id, '4-6'))
       .flatMap((u) => filterLangWordsForAgeBand(mergeUnitWords(u, jaS1Extra), '4-6'));
-    const jaFallbacks = jaKids.filter((w) => getVisualCueForMeaning(w.meaningVi, w.text).id === 'word-card');
+    const jaFallbacks = jaKids.filter(
+      (w) => !ABSTRACT_KIDS_OK.has(w.text) && getVisualCueForMeaning(w.meaningVi, w.text).id === 'word-card',
+    );
     expect(jaFallbacks.map((w) => `${w.text}:${w.meaningVi}`)).toEqual([]);
 
     // Mở rộng bộ test chống gán nhầm 36/36 (từ 26/26 cũ + 10 ca mới)
@@ -706,6 +727,55 @@ describe('Tab 2 — 12 cổng khoá hồi quy toàn kho sau quét lại 11/12/20
     for (const rel of readingFiles) {
       const raw = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
       expect(raw, `${rel} vẫn sót nhân vật bịa "chị Hà"`).not.toMatch(/chị\s+hà/i);
+    }
+  });
+
+  it('19. Bộ minh hoạ màu Microsoft Fluent Emoji (MIT · 8 gói nạp lười · 251 hình), thẻ chữ chép chính tả mọi tuổi, Radio lọc tuổi có giải thích, tra từ đa chặng/BCT & clip 1 chữ đệm >= 620ms', () => {
+    expect(FLUENT_ILLUSTRATION_COUNT).toBeGreaterThanOrEqual(250);
+    const packs = Array.from(new Set(Object.values(FLUENT_PACK_BY_CUE_ID)));
+    expect(packs.length).toBe(8);
+    for (const p of packs) {
+      const filePath = path.join(REPO_ROOT, 'public/illustrations/fluent', `pack-${p}.json`);
+      expect(fs.existsSync(filePath), `Thiếu gói minh hoạ màu ${p}`).toBe(true);
+      const dict = JSON.parse(fs.readFileSync(filePath, 'utf8')) as Record<string, string>;
+      for (const [id, svg] of Object.entries(dict)) {
+        expect(svg.startsWith('<svg'), `SVG lỗi tại ${p}/${id}`).toBe(true);
+      }
+    }
+    // Giấy phép MIT lưu trong repo, KHÔNG ghi nguồn trên giao diện người học
+    const licenseMd = fs.readFileSync(path.join(REPO_ROOT, 'THIRD_PARTY_LICENSES.md'), 'utf8');
+    expect(licenseMd).toContain('MIT License');
+    expect(licenseMd).toContain('Microsoft Corporation');
+    const learnerScreens = [
+      'src/screens/LearningPathScreen.ts',
+      'src/screens/LangPathScreen.ts',
+      'src/screens/DuoLessonScreen.ts',
+      'src/screens/LangLessonScreen.ts',
+      'src/screens/ReviewScreen.ts',
+    ];
+    for (const rel of learnerScreens) {
+      const src = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
+      expect(src).not.toMatch(/Fluent Emoji|Microsoft/i);
+    }
+
+    // Chép chính tả có thẻ chữ cho cả 12+/adult; Radio giải thích lọc tuổi; tra từ đa chặng + BCT
+    const lcSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/components/ListeningCycle4Step.ts'), 'utf8');
+    expect(lcSrc).toContain('showAdultTileAssist');
+    const rdSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/RadioScreen.ts'), 'utf8');
+    expect(rdSrc).toContain('data-rd-age-filter-note');
+    const zhPathSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/LearningPathScreen.ts'), 'utf8');
+    expect(zhPathSrc).toContain("loadStageWords(1, 'bct')");
+    const langPathSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/LangPathScreen.ts'), 'utf8');
+    expect(langPathSrc).toContain('ensureLangExtraSearchWords');
+
+    // Clip 1 chữ lõi đã đệm 120ms hai đầu: không còn clip 1 chữ cực ngắn < 600ms (喝/地/え/う/お)
+    for (const rel of [
+      'public/audio/teacher-9377fc0625af.mp3',
+      'public/audio/teacher-468b35e22800.mp3',
+      'public/audio/ja/a60311a2fc88.mp3',
+      'public/audio/ja/af2b29a995c7.mp3',
+    ]) {
+      expect(fs.statSync(path.join(REPO_ROOT, rel)).size, `Clip 1 chữ chưa đệm: ${rel}`).toBeGreaterThanOrEqual(4500);
     }
   });
 });

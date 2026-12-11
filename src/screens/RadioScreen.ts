@@ -178,10 +178,13 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       }
       // Lỗi 110 + A1: Giữ thứ tự chủ đề tăng dần và lọc sạch chủ đề vượt tuổi (4–6 chỉ T1–T5, không mua sắm/gọi món/hỏi đường)
       const sortedTopics = [...allowedTopics].sort((a, b) => a.id - b.id);
+      const hiddenByAgeCount = Math.max(0, stage.topics.length - allowedTopics.length);
+      const isChildBand = ageBand === '4-6' || ageBand === '7-11';
       body.innerHTML = `
         <div style="margin-bottom:16px;">
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Đài Radio & Nhập Vai Thực Chiến</h1>
           <div style="font-size:14px;color:var(--ac-muted);">${ageBand === '4-6' ? 'Các đoạn nghe ngắn phù hợp lứa tuổi mầm non (chào hỏi, gia đình, số đếm, thời gian) kèm 2 tốc độ.' : 'Đoạn nghe hội thoại 2 tốc độ (ẩn phụ đề mặc định) kết hợp kịch bản đối đáp nhập vai.'}</div>
+          ${hiddenByAgeCount > 0 ? `<div data-rd-age-filter-note style="font-size:12.5px;color:var(--ac-brand-text);font-weight:700;margin-top:4px;">Đã lọc ẩn ${hiddenByAgeCount} chủ đề mua sắm/công sở người lớn để phù hợp nhóm tuổi ${escapeHtml(ageBand)}.</div>` : ''}
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
@@ -206,7 +209,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
             .map((t, idx) => {
               const isDone = doneNodes.has(`${track}:t${t.id}:radio`);
               const ev = evalMap.get(t.id)!;
-              const topicBadgeLabel = t.id >= 100 ? `Tập ${idx + 1}` : `Chủ đề ${t.id}`;
+              const topicBadgeLabel = t.id >= 100 || isChildBand ? `Chủ đề ${idx + 1}` : `Chủ đề ${t.id}`;
               return `
                 <article class="clay-card" data-rd-card-href="#/radio/${t.id}" style="padding:16px;display:flex;flex-direction:column;gap:8px;cursor:pointer;">
                   <div style="display:flex;justify-content:space-between;align-items:center;">
