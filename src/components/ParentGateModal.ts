@@ -6,6 +6,7 @@
  * - Hỗ trợ thêm bước giữ nút xác nhận hoặc xác nhận trực tiếp sau khi giải đúng phép toán.
  */
 
+import { safeStorageGetItem, safeStorageRemoveItem, safeStorageSetItem } from '../services/storageGuard';
 import { escapeHtml } from '../utils/html';
 
 export interface ParentGateChallenge {
@@ -29,14 +30,46 @@ const CHALLENGES: ParentGateChallenge[] = [
 let activeGateModalEl: HTMLElement | null = null;
 let activeGateKeyHandler: ((e: KeyboardEvent) => void) | null = null;
 let activeCooldownInterval: ReturnType<typeof setInterval> | null = null;
+let activeGatePrevFocus: HTMLElement | null = null;
 let sessionUnlockedUntilMs = 0;
 let challengeSeq = 0;
 let wrongAttemptsCount = 0;
 let cooldownUntilMs = 0;
 
 const GATE_SESSION_TTL_MS = 5 * 60_000; // 5 phút trong RAM phiên
+const GATE_LOCK_STORAGE_KEY = 'yubao-parent-gate-lock-v1';
 export const MAX_PARENT_GATE_ATTEMPTS = 3;
 export const PARENT_GATE_COOLDOWN_MS = 15_000;
+
+function hydrateParentGateLockState(): void {
+  try {
+    const raw = safeStorageGetItem(GATE_LOCK_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as { wrongAttemptsCount?: unknown; cooldownUntilMs?: unknown };
+    const storedCooldown = typeof parsed.cooldownUntilMs === 'number' && Number.isFinite(parsed.cooldownUntilMs) ? parsed.cooldownUntilMs : 0;
+    const storedWrong = typeof parsed.wrongAttemptsCount === 'number' && Number.isFinite(parsed.wrongAttemptsCount) ? parsed.wrongAttemptsCount : 0;
+    if (storedCooldown > cooldownUntilMs) cooldownUntilMs = storedCooldown;
+    if (storedCooldown > Date.now()) {
+      wrongAttemptsCount = 0;
+    } else if (storedWrong > wrongAttemptsCount) {
+      wrongAttemptsCount = Math.min(MAX_PARENT_GATE_ATTEMPTS - 1, Math.max(0, Math.floor(storedWrong)));
+    }
+  } catch {
+    // ignore malformed storage
+  }
+}
+
+function persistParentGateLockState(): void {
+  if (wrongAttemptsCount <= 0 && cooldownUntilMs <= Date.now()) {
+    safeStorageRemoveItem(GATE_LOCK_STORAGE_KEY, 'ParentGate:clear');
+    return;
+  }
+  safeStorageSetItem(
+    GATE_LOCK_STORAGE_KEY,
+    JSON.stringify({ wrongAttemptsCount, cooldownUntilMs }),
+    'ParentGate:persistLock',
+  );
+}
 
 export function generateParentGateChallenge(seed?: number, excludeQuestion?: string): ParentGateChallenge {
   let idx =
@@ -63,6 +96,7 @@ export function resetParentGateSession(): void {
   sessionUnlockedUntilMs = 0;
   wrongAttemptsCount = 0;
   cooldownUntilMs = 0;
+  safeStorageRemoveItem(GATE_LOCK_STORAGE_KEY, 'ParentGate:reset');
 }
 
 export function closeParentGateModal(): void {
@@ -76,6 +110,9 @@ export function closeParentGateModal(): void {
   }
   activeGateModalEl?.remove();
   activeGateModalEl = null;
+  const toRestore = activeGatePrevFocus;
+  activeGatePrevFocus = null;
+  toRestore?.focus?.();
 }
 
 export interface ParentGateOptions {
@@ -100,6 +137,8 @@ export function openParentGateModal(opts: ParentGateOptions): void {
   }
 
   closeParentGateModal();
+  hydrateParentGateLockState();
+  activeGatePrevFocus = typeof document !== 'undefined' && document.activeElement instanceof HTMLElement ? document.activeElement : null;
   let challenge = generateParentGateChallenge(opts.challengeSeed);
   let errorMsg = '';
   const isTestEnv = (import.meta as unknown as { env?: { MODE?: string } }).env?.MODE === 'test';
@@ -114,6 +153,24 @@ export function openParentGateModal(opts: ParentGateOptions): void {
   const cancelAndClose = () => {
     closeParentGateModal();
     opts.onCancel?.();
+  };
+
+  const ensureCooldownTicker = () => {
+    if (Date.now() >= cooldownUntilMs) return;
+    if (activeCooldownInterval !== null) clearInterval(activeCooldownInterval);
+    activeCooldownInterval = setInterval(() => {
+      if (!activeGateModalEl) {
+        if (activeCooldownInterval !== null) clearInterval(activeCooldownInterval);
+        activeCooldownInterval = null;
+        return;
+      }
+      if (Date.now() >= cooldownUntilMs) {
+        if (activeCooldownInterval !== null) clearInterval(activeCooldownInterval);
+        activeCooldownInterval = null;
+        persistParentGateLockState();
+      }
+      render();
+    }, 1000);
   };
 
   const render = () => {
@@ -177,14 +234,21 @@ export function openParentGateModal(opts: ParentGateOptions): void {
       e.preventDefault();
       if (Date.now() < cooldownUntilMs) return;
       const raw = inputEl?.value ?? '';
-      if (!raw.trim()) {
+      const trimmed = raw.trim();
+      if (!trimmed) {
         errorMsg = 'Phụ huynh hãy nhập đáp án bằng số trước khi xác nhận nhé.';
         render();
         return;
       }
-      if (verifyParentGateAnswer(challenge, raw)) {
+      if (!/^-?\d+$/.test(trimmed)) {
+        errorMsg = 'Phụ huynh hãy chỉ nhập số nguyên (không nhập chữ hoặc ký tự đặc biệt) nhé.';
+        render();
+        return;
+      }
+      if (verifyParentGateAnswer(challenge, trimmed)) {
         wrongAttemptsCount = 0;
         cooldownUntilMs = 0;
+        persistParentGateLockState();
         sessionUnlockedUntilMs = Date.now() + GATE_SESSION_TTL_MS;
         closeParentGateModal();
         void opts.onPass();
@@ -194,21 +258,11 @@ export function openParentGateModal(opts: ParentGateOptions): void {
         if (wrongAttemptsCount >= MAX_PARENT_GATE_ATTEMPTS) {
           wrongAttemptsCount = 0;
           cooldownUntilMs = Date.now() + PARENT_GATE_COOLDOWN_MS;
+          persistParentGateLockState();
           errorMsg = '';
-          if (activeCooldownInterval !== null) clearInterval(activeCooldownInterval);
-          activeCooldownInterval = setInterval(() => {
-            if (!activeGateModalEl) {
-              if (activeCooldownInterval !== null) clearInterval(activeCooldownInterval);
-              activeCooldownInterval = null;
-              return;
-            }
-            if (Date.now() >= cooldownUntilMs) {
-              if (activeCooldownInterval !== null) clearInterval(activeCooldownInterval);
-              activeCooldownInterval = null;
-            }
-            render();
-          }, 1000);
+          ensureCooldownTicker();
         } else {
+          persistParentGateLockState();
           errorMsg = `Đáp án chưa khớp (${wrongAttemptsCount}/${MAX_PARENT_GATE_ATTEMPTS}) — thử lại với phép tính mới bên trên nhé.`;
         }
         render();
@@ -241,6 +295,9 @@ export function openParentGateModal(opts: ParentGateOptions): void {
   render();
   document.body.appendChild(modal);
   activeGateModalEl = modal;
+  if (Date.now() < cooldownUntilMs) {
+    ensureCooldownTicker();
+  }
 }
 
 /**

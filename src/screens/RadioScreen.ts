@@ -208,7 +208,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
               const ev = evalMap.get(t.id)!;
               const topicBadgeLabel = t.id >= 100 ? `Tập ${idx + 1}` : `Chủ đề ${t.id}`;
               return `
-                <article class="clay-card" style="padding:16px;display:flex;flex-direction:column;gap:8px;">
+                <article class="clay-card" data-rd-card-href="#/radio/${t.id}" style="padding:16px;display:flex;flex-direction:column;gap:8px;cursor:pointer;">
                   <div style="display:flex;justify-content:space-between;align-items:center;">
                     <span class="chip" style="font-size:11.5px;">${topicBadgeLabel}</span>
                     ${isDone ? `<span style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Đã nghe</span>` : ''}
@@ -226,6 +226,13 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
             .join('')}
         </div>
       `;
+      body.querySelectorAll<HTMLElement>('[data-rd-card-href]').forEach((card) => {
+        card.addEventListener('click', (e) => {
+          if ((e.target as HTMLElement | null)?.closest('a,button')) return;
+          const href = card.dataset.rdCardHref;
+          if (href) window.location.hash = href;
+        });
+      });
       body.querySelectorAll<HTMLElement>('[data-rd-stage]').forEach((b) => {
         b.addEventListener('click', () => {
           activeStage = Number(b.dataset.rdStage) || 1;

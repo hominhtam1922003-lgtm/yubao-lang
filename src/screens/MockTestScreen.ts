@@ -212,8 +212,8 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   const lang: ActiveLanguage = forcedLang ?? settings.activeLang ?? 'zh';
   const ageBand = resolveEffectiveAgeBand(settings);
   const backHref = lang === 'zh' ? '#/path' : `#/${lang}/path`;
-  // Cụm N (96): Không dùng màu đỏ cho thanh tiến độ/thời gian thi thử Nhật ở trạng thái bình thường (chỉ chuyển đỏ khi sắp hết giờ <= 60s)
-  const accent = lang === 'zh' ? '#0F766E' : lang === 'en' ? '#2563EB' : '#7C3AED';
+  // Hệ thiết kế 1 màu nhấn duy nhất #0E7C66 (chỉ chuyển đỏ khi sắp hết giờ <= 60s)
+  const accent = '#0E7C66';
   let stageUnlock = getStageUnlockStatus(lang, settings, progress);
   let phase: 'setup' | 'exam' | 'result' = 'setup';
   // Cụm L (82) + Wave 14 (GỐC 5): Thoát phòng thi luôn về đúng Lộ trình nguồn (không rơi vào Radio/Truyện); khi đang thi hỏi xác nhận & tự lưu nháp
@@ -472,7 +472,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
           ${lastResultBannerHtml}
           ${renderContentLoadErrorBanner(examLoadErrors, 'Lỗi tải đề kiểm tra')}
           <div style="margin-bottom:10px;"><span class="yw-room-pill">Bài Kiểm Tra Tổng Hợp · ${lang === 'zh' ? 'Tiếng Trung' : lang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'}</span></div>
-          <h1 style="margin:0 0 8px;font-size:25px;color:var(--ac-ink);">Đề Kiểm Tra 4 Kỹ Năng (8 phút)</h1>
+          <h1 style="margin:0 0 8px;font-size:25px;color:var(--ac-ink);">Đề Kiểm Tra 4&nbsp;Kỹ&nbsp;Năng (8 phút)</h1>
           <p style="margin:0 0 12px;font-size:14.5px;color:var(--ac-muted);line-height:1.55;">
             16 câu cân bằng 4×4: <strong>Nghe hiểu · Từ vựng · Ngữ pháp · Đọc hiểu</strong>. Đạt từ <strong>70%</strong> trở lên trên các câu thuộc phạm vi đã học để mở khoá chặng tiếp theo (Đã học qua: <strong>${scoreInfo.coverage.coveragePct}%</strong> · Cao nhất: <strong>${scoreInfo.verified.mockBestPct}%</strong>).
           </p>
@@ -494,9 +494,9 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
           </div>
           ${
             stageLockNotice
-              ? `<div data-mt-lock-notice role="status" style="margin-bottom:16px;padding:9px 12px;border-radius:11px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:12.5px;font-weight:700;text-align:left;">🔒 ${escapeHtml(stageLockNotice)}</div>`
+              ? `<div data-mt-lock-notice role="status" style="margin-bottom:16px;padding:9px 12px;border-radius:11px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:12.5px;font-weight:700;text-align:left;">${escapeHtml(stageLockNotice)}</div>`
               : lockedStages.length > 0
-                ? `<div data-mt-lock-caption style="margin-bottom:16px;font-size:12px;color:var(--ac-muted);text-align:left;">🔒 ${escapeHtml(stageUnlock.lockReasonVi(lockedStages[0]))}</div>`
+                ? `<div data-mt-lock-caption style="margin-bottom:16px;font-size:12px;color:var(--ac-muted);text-align:left;">${escapeHtml(stageUnlock.lockReasonVi(lockedStages[0]))}</div>`
                 : ''
           }
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">

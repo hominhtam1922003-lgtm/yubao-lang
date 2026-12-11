@@ -20,7 +20,6 @@ import {
   getStorageDiagnostics,
   onProgressMutated,
   safeStorageGetItem,
-  safeStorageSetItem,
 } from '../services/storageGuard';
 import {
   buildSevenDayStreakCalendar,
@@ -93,11 +92,14 @@ import {
   subscribeAppInstallChange,
 } from './AppInstallPrompt';
 import { renderSchoolSwitcherHtml } from './SchoolSwitcher';
+import { applyThemeEverywhere, THEME_CHANGE_EVENT, THEME_MOON_SVG, THEME_SUN_SVG } from '../services/themeSync';
+import { UI_STROKE_ICONS } from './uiFlags';
+import { loadFamilyRoster } from '../services/parentProfileStore';
 
 export function formatDailyGoalXpLabel(todayXp: number, dailyGoal: number): string {
   const cap = ECONOMY_CONFIG.dailyActivityXpCap;
   if (todayXp >= cap) {
-    return `Đạt mục tiêu · Trần ${cap}/ngày (${todayXp} XP)`;
+    return `Đã đạt giới hạn hôm nay (${todayXp} XP)`;
   }
   if (todayXp >= dailyGoal) {
     return `Đạt mục tiêu (${dailyGoal} XP) · ${todayXp}/${cap} XP`;
@@ -143,42 +145,42 @@ const LANG_THEME: Record<
 > = {
   zh: {
     name: 'Yubao Hoa Ngữ',
-    sub: 'Lộ trình 4 chặng · 4 Kỹ năng',
+    sub: '4 chặng · 4\u00A0Kỹ\u00A0năng',
     mark: '中',
-    brand: '#0F766E',
-    deep: '#115E59',
-    soft: '#E6FAF5',
-    text: '#0F766E',
-    darkBrand: '#14B8A6',
-    darkDeep: '#0D9488',
-    darkSoft: 'rgba(20, 184, 166, 0.20)',
+    brand: '#0E7C66',
+    deep: '#095C4C',
+    soft: '#E9F5F2',
+    text: '#0A6351',
+    darkBrand: '#1FA88A',
+    darkDeep: '#0E7C66',
+    darkSoft: 'rgba(14, 124, 102, 0.22)',
     darkText: '#5EEAD4',
   },
   en: {
     name: 'Yubao Anh Ngữ',
-    sub: 'Lộ trình 4 chặng · 44 IPA',
+    sub: '4 chặng · 44\u00A0âm\u00A0IPA',
     mark: 'EN',
-    brand: '#2563EB',
-    deep: '#1E40AF',
-    soft: '#E8F1FF',
-    text: '#1D4ED8',
-    darkBrand: '#3B82F6',
-    darkDeep: '#2563EB',
-    darkSoft: 'rgba(59, 130, 246, 0.22)',
-    darkText: '#93C5FD',
+    brand: '#0E7C66',
+    deep: '#095C4C',
+    soft: '#E9F5F2',
+    text: '#0A6351',
+    darkBrand: '#1FA88A',
+    darkDeep: '#0E7C66',
+    darkSoft: 'rgba(14, 124, 102, 0.22)',
+    darkText: '#5EEAD4',
   },
   ja: {
     name: 'Yubao Nhật Ngữ',
-    sub: 'Lộ trình 4 chặng · Kana & Kanji',
+    sub: '4 chặng · Kana & Kanji',
     mark: '日',
-    brand: '#BE123C',
-    deep: '#9F1239',
-    soft: '#FFE4EA',
-    text: '#9F1239',
-    darkBrand: '#F43F5E',
-    darkDeep: '#E11D48',
-    darkSoft: 'rgba(244, 63, 94, 0.22)',
-    darkText: '#FDA4AF',
+    brand: '#0E7C66',
+    deep: '#095C4C',
+    soft: '#E9F5F2',
+    text: '#0A6351',
+    darkBrand: '#1FA88A',
+    darkDeep: '#0E7C66',
+    darkSoft: 'rgba(14, 124, 102, 0.22)',
+    darkText: '#5EEAD4',
   },
 };
 
@@ -313,9 +315,17 @@ export function renderAppShell(opts: {
   const healHref = lang === 'zh' ? '#/duo/recover-heart' : `#/${lang}/recover-heart`;
 
   const targetDomLang = resolveDomLangForActiveLanguage(lang);
+  const rosterSnap = loadFamilyRoster();
+  const activeRosterProfile = rosterSnap.profiles.find((p) => p.id === rosterSnap.activeProfileId);
+  const activeProfileDisplayName =
+    (opts.settings.learnerName && opts.settings.learnerName.trim()) ||
+    activeRosterProfile?.name ||
+    'Khách';
+  const profileContextLabel = `${activeProfileDisplayName} · ${agePolicy.shortLabelVi}`;
 
   opts.root.innerHTML = `
     <div class="yw-study-stage" data-active-lang="${lang}" data-target-dom-lang="${targetDomLang}" style="${accentStyle}">
+      <a href="#main-content" class="yb-skip-link">Bỏ qua thanh điều hướng, vào nội dung chính</a>
       ${inAppBannerHtml}
       <header class="ac-mobile-header" aria-label="Thanh trạng thái di động">
         <div class="ac-mobile-langs" role="navigation" aria-label="Đổi ngôn ngữ">
@@ -326,8 +336,8 @@ export function renderAppShell(opts: {
         <div class="ac-mobile-stats">
           ${
             showShopAndStats
-              ? `<span class="ac-stat-chip" data-streak-chip="mobile" style="padding:4px 7px;font-size:13px;" title="Chuỗi ngày">${NAV_ICONS.flame}<span data-streak-value="mobile">${effectiveStreak}</span></span>
-                 <span class="ac-stat-chip" style="padding:4px 7px;font-size:13px;" title="Ngọc">${NAV_ICONS.gem}<span data-shell-gem-count>${gems.toLocaleString('en-US')}</span></span>`
+              ? `<span class="ac-stat-chip" data-streak-chip="mobile" style="padding:4px 7px;font-size:13px;" title="Chuỗi ngày · ${escapeHtml(profileContextLabel)}">${NAV_ICONS.flame}<span data-streak-value="mobile">${effectiveStreak}</span></span>
+                 <span class="ac-stat-chip" style="padding:4px 7px;font-size:13px;" title="Ngọc · ${escapeHtml(profileContextLabel)}">${NAV_ICONS.gem}<span data-shell-gem-count>${gems.toLocaleString('en-US')}</span></span>`
               : `<span class="ac-stat-chip" style="padding:4px 7px;font-size:12px;">Mầm non</span>`
           }
           <a href="#/profile" class="ac-stat-chip" style="padding:4px 7px;font-size:12px;">Hồ sơ</a>
@@ -335,7 +345,7 @@ export function renderAppShell(opts: {
       </header>
       <div class="ac-layout">
         <aside class="ac-sidebar" aria-label="Điều hướng chính">
-          <a href="${lang === 'zh' ? '#/path' : `#/${lang}/path`}" class="ac-brand">
+          <a href="${lang === 'zh' ? '#/path' : `#/${lang}/path`}" class="ac-brand" style="flex-shrink:0;padding:4px 8px 12px;margin-bottom:2px;">
             <span class="ac-brand-mark" lang="${targetDomLang}">${theme.mark}</span>
             <div>
               <div class="ac-brand-title">${escapeHtml(theme.name)}</div>
@@ -345,29 +355,31 @@ export function renderAppShell(opts: {
 
           ${renderSchoolSwitcherHtml(lang)}
 
-          ${navItems
-            .map(
-              (n) => `
-              <a href="${safeHref(n.href)}" class="ac-nav-item ${n.active ? 'is-active' : ''} ${n.mobileCore ? 'is-mobile-core' : ''}">
-                ${n.icon}
-                <span class="ac-nav-label-full">${escapeHtml(n.label)}</span>
-                <span class="ac-nav-label-short">${escapeHtml(n.short)}</span>
-              </a>
-            `,
-            )
-            .join('')}
+          <nav class="ac-nav-scroll" aria-label="Danh mục học">
+            ${navItems
+              .map(
+                (n) => `
+                <a href="${safeHref(n.href)}" class="ac-nav-item ${n.active ? 'is-active' : ''} ${n.mobileCore ? 'is-mobile-core' : ''}" ${n.active ? 'aria-current="page"' : ''}>
+                  ${n.icon}
+                  <span class="ac-nav-label-full">${escapeHtml(n.label)}</span>
+                  <span class="ac-nav-label-short">${escapeHtml(n.short)}</span>
+                </a>
+              `,
+              )
+              .join('')}
+          </nav>
 
           <div class="ac-sidebar-foot">
-            <div data-shell-age-badge style="font-size:11.5px;font-weight:700;color:${agePolicy.badgeColor};background:${agePolicy.badgeBg};border:1px solid ${agePolicy.badgeColor}33;border-radius:10px;padding:6px 10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-              <span data-rail-profile-pill>${escapeHtml(agePolicy.shortLabelVi)}${isChildProfile ? ` · ${sessionLimitMin}p` : ''}</span>
-              <a href="#/parents" style="color:${agePolicy.badgeColor};font-weight:800;text-decoration:none;font-size:11px;">Phụ huynh →</a>
+            <div data-shell-age-badge style="font-size:11.5px;font-weight:700;color:var(--ac-brand-text);background:var(--ac-brand-soft);border:1px solid var(--ac-brand);border-radius:10px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span data-rail-profile-pill style="white-space:nowrap;">${escapeHtml(agePolicy.shortLabelVi)}${isChildProfile ? ` · ${sessionLimitMin}p` : ''}</span>
+              <a href="#/parents" style="color:var(--ac-brand-text);font-weight:800;text-decoration:none;font-size:11px;white-space:nowrap;">Phụ huynh&nbsp;→</a>
             </div>
             <div style="display:flex;gap:8px;align-items:center;">
               ${
                 lang === 'zh'
                   ? `<button type="button" class="ac-back-city" data-toggle-script>
-                      <span class="hanzi" style="font-size:15px;">${scriptMode === 'traditional' ? '繁' : '简'}</span>
-                      <span>${scriptMode === 'traditional' ? 'Phồn thể' : 'Giản thể'}</span>
+                      <span class="hanzi" data-toggle-script-glyph style="font-size:15px;">${scriptMode === 'traditional' ? '繁' : '简'}</span>
+                      <span data-toggle-script-label>${scriptMode === 'traditional' ? 'Phồn thể' : 'Giản thể'}</span>
                     </button>`
                   : lang === 'en'
                     ? `<button type="button" class="ac-back-city" data-toggle-en-accent>
@@ -377,14 +389,14 @@ export function renderAppShell(opts: {
                         <span>Furigana: ${jaFuri ? 'Bật' : 'Tắt'}</span>
                       </button>`
               }
-              <button type="button" class="ac-back-city" data-toggle-theme title="${isDark ? 'Đang chế độ Tối · Bấm chuyển sang Sáng' : 'Đang chế độ Sáng · Bấm chuyển sang Tối'}" aria-label="${isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}" aria-pressed="${isDark}" style="flex:none;width:42px;padding:9px 0;">
-                ${isDark ? NAV_ICONS.sun : NAV_ICONS.moon}
+              <button type="button" class="ac-back-city" data-toggle-theme data-theme-state="${isDark ? 'dark' : 'light'}" title="${isDark ? 'Đang chế độ Tối · Bấm chuyển sang Sáng' : 'Đang chế độ Sáng · Bấm chuyển sang Tối'}" aria-label="${isDark ? 'Đang chế độ Tối · Chuyển sang giao diện Sáng' : 'Đang chế độ Sáng · Chuyển sang giao diện Tối'}" aria-pressed="${isDark}" style="flex:none;width:42px;padding:9px 0;">
+                ${isDark ? THEME_SUN_SVG : THEME_MOON_SVG}
               </button>
             </div>
           </div>
         </aside>
 
-        <main class="ac-main" data-shell-body></main>
+        <main class="ac-main" id="main-content" tabindex="-1" data-shell-body></main>
 
         <aside class="ac-rail" aria-label="Tiến độ & Nhiệm vụ">
           <div data-shell-install-slot>${renderAppInstallBannerHtml({ ageBand: opts.settings.ageBand })}</div>
@@ -398,7 +410,7 @@ export function renderAppShell(opts: {
                     minute: '2-digit',
                   });
                   return `<div class="ac-rail-card" data-speaking-muted-banner style="padding:10px 12px;background:var(--ac-gold-soft);border-color:rgba(245,158,11,0.45);display:flex;flex-direction:column;gap:6px;">
-                    <div style="font-size:12px;font-weight:800;color:var(--ac-ink);">🔇 Tạm bỏ qua bài nói theo lựa chọn của bạn</div>
+                    <div style="font-size:12px;font-weight:800;color:var(--ac-ink);display:flex;align-items:center;gap:6px;">${UI_STROKE_ICONS.mute}<span>Tạm bỏ qua bài nói theo lựa chọn của bạn</span></div>
                     <div style="font-size:11.5px;color:var(--ac-ink-2);line-height:1.4;">Tự mở lại sau <strong>${muteRemMin} phút</strong> (lúc ${escapeHtml(reopenTime)}).</div>
                     <button type="button" class="btn btn-sm btn-soft" data-unmute-speaking style="padding:4px 9px;font-size:11.5px;align-self:flex-start;">Bật lại ngay</button>
                   </div>`;
@@ -444,7 +456,7 @@ export function renderAppShell(opts: {
                   <button type="button" class="btn btn-sm btn-comm" data-itp-open-auth style="width:100%;">Đăng nhập lưu đám mây</button>
                   <button type="button" class="btn btn-sm btn-soft" data-itp-show-a2hs style="width:100%;">Thêm vào Màn hình chính</button>
                   <div data-itp-a2hs-steps style="display:none;padding:9px 10px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);font-size:11.5px;color:var(--ac-ink-2);line-height:1.5;text-align:left;">
-                    <div><strong>Bước 1:</strong> ${isCriOs ? 'Mở đường dẫn này bằng Safari, sau đó chạm nút <strong>Chia sẻ (□↑)</strong> ở thanh dưới.' : 'Chạm nút <strong>Chia sẻ (□↑)</strong> ở thanh dưới Safari.'}</div>
+                    <div><strong>Bước 1:</strong> ${isCriOs ? `Mở đường dẫn này bằng Safari, sau đó chạm nút <strong>Chia sẻ ${UI_STROKE_ICONS.share}</strong> ở thanh dưới.` : `Chạm nút <strong>Chia sẻ ${UI_STROKE_ICONS.share}</strong> ở thanh dưới Safari.`}</div>
                     <div><strong>Bước 2:</strong> Chọn <strong>"Thêm vào MH chính" (Add to Home Screen)</strong>.</div>
                     <div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--ac-border);color:var(--ac-warn-deep, #92400E);font-weight:700;">
                       Lưu ý: bản ngoài Màn hình chính dùng kho riêng với tab Safari — hãy đăng nhập hoặc <a href="#/profile" style="color:var(--ac-brand-text);font-weight:800;">Tải tệp sao lưu</a> trước khi cài để mang theo toàn bộ bài đã học.
@@ -460,7 +472,7 @@ export function renderAppShell(opts: {
           ${
             cdnStatus.mode !== 'online'
               ? `<div class="ac-rail-card" data-shell-cdn-outage style="background:var(--ac-warn-soft, #FFFBEB);border-color:var(--ac-warn, #D97706);">
-                  <div style="font-size:13px;font-weight:800;color:var(--ac-warn-deep, #92400E);margin-bottom:4px;">${cdnStatus.mode === 'offline' ? '📡 Đang học ngoại tuyến (Offline)' : '⚠ Máy chủ nội dung tạm gián đoạn'}</div>
+                  <div style="font-size:13px;font-weight:800;color:var(--ac-warn-deep, #92400E);margin-bottom:4px;display:flex;align-items:center;gap:6px;">${cdnStatus.mode === 'offline' ? `${UI_STROKE_ICONS.offline}<span>Đang học ngoại tuyến</span>` : `${UI_STROKE_ICONS.warn}<span>Máy chủ nội dung tạm gián đoạn</span>`}</div>
                   <div style="font-size:12px;color:var(--ac-ink-2);margin-bottom:8px;">${escapeHtml(cdnStatus.message)}</div>
                   <div style="display:flex;gap:6px;">
                     <button type="button" class="btn btn-sm btn-soft" onclick="window.location.reload()" style="flex:1;">Thử kết nối lại</button>
@@ -518,10 +530,14 @@ export function renderAppShell(opts: {
           ${
             showShopAndStats
               ? `<div class="ac-rail-card" data-rail-block="progress">
+            <div data-rail-active-profile-label style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 9px;margin-bottom:10px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:11.5px;font-weight:700;color:var(--ac-ink-2);">
+              <span style="display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${UI_STROKE_ICONS.userBadge}<span data-rail-profile-name>Hồ sơ: ${escapeHtml(profileContextLabel)}</span></span>
+              <a href="#/profile" style="color:var(--ac-brand-text);font-weight:800;text-decoration:none;white-space:nowrap;flex:none;">Đổi</a>
+            </div>
             <div class="ac-stats-bar" style="margin-bottom:12px;">
               <span class="ac-stat-chip" data-streak-chip="rail" title="Chuỗi ngày học liên tiếp">${NAV_ICONS.flame}<span data-streak-value="rail">${effectiveStreak}</span></span>
               <span class="ac-stat-chip" data-freeze-chip title="${escapeHtml(streakPreview.freezeTooltipVi)}">${NAV_ICONS.freeze}<span data-freeze-count>${effectiveFreezesLeft}</span></span>
-              <span class="ac-stat-chip" title="Ngọc học tập">${NAV_ICONS.gem}<span data-gem-shop-balance>${gems.toLocaleString('en-US')} Ngọc</span></span>
+              <span class="ac-stat-chip" title="Ngọc học tập · ${escapeHtml(profileContextLabel)}">${NAV_ICONS.gem}<span data-gem-shop-balance>${gems.toLocaleString('en-US')} Ngọc</span></span>
             </div>
 
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
@@ -583,10 +599,10 @@ export function renderAppShell(opts: {
                         <span style="font-weight:700;color:var(--ac-ink-2);">${escapeHtml(q.titleVi)}</span>
                         ${
                           q.claimed
-                            ? `<span style="font-size:11px;font-weight:800;color:var(--ac-brand-text);">Đã nhận</span>`
+                            ? `<span class="yb-nowrap" style="font-size:11px;font-weight:800;color:var(--ac-brand-text);">Đã&nbsp;nhận</span>`
                             : q.completed
-                              ? `<button type="button" class="btn btn-sm btn-comm" data-claim-dq="${q.id}" data-dq-gem="${q.rewardXu}" style="padding:3px 9px;font-size:11px;">+${q.rewardXu} Ngọc</button>`
-                              : `<span style="font-size:11px;font-weight:700;color:var(--ac-muted);">${q.current}/${q.target}</span>`
+                              ? `<button type="button" class="btn btn-sm btn-comm yb-nowrap" data-claim-dq="${q.id}" data-dq-gem="${q.rewardXu}" style="padding:3px 9px;font-size:11px;">+${q.rewardXu}&nbsp;Ngọc</button>`
+                              : `<span class="yb-nowrap" style="font-size:11px;font-weight:700;color:var(--ac-muted);">${q.current}/${q.target}</span>`
                         }
                       </div>
                       <div class="progress-track" style="height:6px;">
@@ -600,38 +616,61 @@ export function renderAppShell(opts: {
             </div>
 
             <div data-gem-shop style="padding-top:11px;border-top:1.5px solid var(--ac-border);">
-              <div style="font-size:12px;font-weight:800;color:var(--ac-ink-2);margin-bottom:4px;">Cửa hàng Ngọc</div>
-              <div data-free-streak-cushion style="font-size:11.5px;color:var(--ac-muted);font-weight:700;margin-bottom:4px;">
-                Bảo vệ chuỗi miễn phí: còn ${effectiveFreezesLeft}/${MAX_STREAK_FREEZES} lượt ân hạn tự động (0 bán bằng Ngọc)
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+                <span style="font-size:12.5px;font-weight:800;color:var(--ac-ink);">Cửa hàng Ngọc</span>
+                <span class="yb-nowrap" style="font-size:11px;font-weight:700;color:var(--ac-muted);">${escapeHtml(activeProfileDisplayName)}</span>
               </div>
-              ${
-                boostSec > 0
-                  ? `<div data-xp-boost-active style="font-size:11.5px;color:var(--ac-gold-deep);font-weight:700;margin-top:5px;">✓ XP Boost ×2 đang bật · còn ${Math.ceil(boostSec / 60)} phút</div>`
-                  : opts.progress.lastBoostShopDate !== todayIsoDate()
-                    ? `<button type="button" class="btn btn-sm btn-soft" data-buy-boost style="width:100%;margin-top:5px;">Mua XP Boost ×2 · 15p (${XP_BOOST_GEM_PRICE} Ngọc)</button>`
-                    : `<div data-xp-boost-expired style="font-size:11.5px;color:var(--ac-muted);font-weight:700;margin-top:5px;">XP Boost ×2 hôm nay đã hết 15 phút · Mở lại vào ngày mai</div>`
-              }
+              <div data-free-streak-cushion style="font-size:11.5px;color:var(--ac-ink-2);font-weight:600;padding:7px 9px;border-radius:10px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);line-height:1.4;">
+                Bảo vệ chuỗi miễn&nbsp;phí: còn <strong>${effectiveFreezesLeft}/${MAX_STREAK_FREEZES}</strong> lượt tự động (không tốn Ngọc).
+              </div>
+              <div class="yb-shop-item" data-shop-item="xp-boost">
+                <div class="yb-shop-item-head">
+                  <span style="font-size:12.5px;font-weight:800;color:var(--ac-ink);">XP Boost ×2 · 15 phút</span>
+                  <span class="yb-shop-price-pill">${XP_BOOST_GEM_PRICE}&nbsp;Ngọc</span>
+                </div>
+                <div style="font-size:11.5px;color:var(--ac-muted);line-height:1.4;">Nhân đôi XP bài học và ôn tập trong 15 phút (1 lượt/ngày).</div>
+                ${
+                  boostSec > 0
+                    ? `<div data-xp-boost-active style="font-size:11.5px;color:var(--ac-brand-text);font-weight:800;">✓ Đang bật · còn ${Math.ceil(boostSec / 60)} phút</div>`
+                    : opts.progress.lastBoostShopDate !== todayIsoDate()
+                      ? `<button type="button" class="btn btn-sm ${gems >= XP_BOOST_GEM_PRICE ? 'btn-comm' : 'btn-soft'}" data-buy-boost style="width:100%;">Mua ngay (${XP_BOOST_GEM_PRICE}&nbsp;Ngọc)</button>`
+                      : `<div data-xp-boost-expired style="font-size:11.5px;color:var(--ac-muted);font-weight:700;">Hôm nay đã dùng hết 15 phút · Mở lại vào ngày mai</div>`
+                }
+              </div>
               ${(() => {
                 const passStatus = getWeeklyPracticePassStatus(opts.progress);
                 if (passStatus.state === 'active') {
-                  return `<div data-practice-pass-active style="margin-top:6px;padding:9px 10px;border-radius:11px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);font-size:11.5px;color:var(--ac-ink);line-height:1.45;">
-                       <div style="font-weight:800;color:var(--ac-brand-text);">✓ Gói Luyện Tuần đang mở · Hạn: hết Chủ nhật (${escapeHtml(passStatus.expiryDateIso)})</div>
-                       <div style="color:var(--ac-ink-2);margin-top:2px;">Quyền lợi: +50% XP ôn tập (+3 XP/thẻ) · Áp dụng trọn kho 3 ngôn ngữ Hoa–Anh–Nhật.</div>
-                       <a href="#/review" class="btn btn-sm btn-comm" data-open-weekly-pass style="width:100%;margin-top:6px;box-sizing:border-box;text-align:center;">Vào Gói Luyện Tuần ngay →</a>
+                  return `<div class="yb-shop-item" data-practice-pass-active style="background:var(--ac-brand-soft);border-color:var(--ac-brand);color:var(--ac-ink);">
+                       <div class="yb-shop-item-head">
+                         <span style="font-size:12.5px;font-weight:800;color:var(--ac-brand-text);">Gói Luyện Tuần đang mở</span>
+                         <span class="yb-shop-price-pill">+50%&nbsp;XP</span>
+                       </div>
+                       <div style="font-size:11.5px;color:var(--ac-ink-2);line-height:1.4;">Quyền lợi +50% XP ôn tập · Hạn: hết Chủ nhật (${escapeHtml(passStatus.expiryDateIso)}). Áp dụng trọn kho 3 ngôn ngữ Hoa–Anh–Nhật.</div>
+                       <a href="#/review?pass=weekly" class="btn btn-sm btn-comm yb-nowrap" data-open-weekly-pass style="width:100%;box-sizing:border-box;text-align:center;">Vào Gói Luyện Tuần ngay&nbsp;→</a>
                      </div>`;
                 }
                 if (passStatus.state === 'expired') {
-                  return `<div data-practice-pass-expired style="margin-top:6px;padding:9px 10px;border-radius:11px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);font-size:11.5px;color:var(--ac-ink);line-height:1.45;">
-                       <div style="font-weight:800;color:var(--ac-err-deep);">Gói Luyện Tuần đã hết hạn (${escapeHtml(passStatus.lastExpiredDateIso ?? '')})</div>
-                       <div style="color:var(--ac-ink-2);margin-top:2px;">Quyền lợi +50% XP ôn tập đã khoá. Gia hạn tuần mới (hết Chủ nhật ${escapeHtml(passStatus.expiryDateIso)}) để tiếp tục.</div>
-                       <button type="button" class="btn btn-sm btn-comm" data-buy-pass style="width:100%;margin-top:6px;">Gia hạn Gói Luyện Tuần (${PRACTICE_PASS_GEM_PRICE} Ngọc)</button>
+                  return `<div class="yb-shop-item" data-practice-pass-expired style="background:var(--ac-err-soft);border-color:var(--ac-err);color:var(--ac-ink);">
+                       <div class="yb-shop-item-head">
+                         <span style="font-size:12.5px;font-weight:800;color:var(--ac-err-deep);">Gói Luyện Tuần đã hết hạn</span>
+                         <span class="yb-shop-price-pill">${PRACTICE_PASS_GEM_PRICE}&nbsp;Ngọc</span>
+                       </div>
+                       <div style="font-size:11.5px;color:var(--ac-ink-2);line-height:1.4;">Hết hạn ngày ${escapeHtml(passStatus.lastExpiredDateIso ?? '')}. Gia hạn đến hết Chủ nhật (${escapeHtml(passStatus.expiryDateIso)}) để nhận +50% XP ôn tập.</div>
+                       <button type="button" class="btn btn-sm btn-comm" data-buy-pass style="width:100%;">Gia hạn ngay (${PRACTICE_PASS_GEM_PRICE}&nbsp;Ngọc)</button>
                      </div>`;
                 }
-                return `<button type="button" class="btn btn-sm btn-soft" data-buy-pass style="width:100%;margin-top:5px;">Mở Gói Luyện Tuần · +50% XP ôn tập (${PRACTICE_PASS_GEM_PRICE} Ngọc)</button>`;
+                return `<div class="yb-shop-item" data-shop-item="weekly-pass">
+                  <div class="yb-shop-item-head">
+                    <span style="font-size:12.5px;font-weight:800;color:var(--ac-ink);">Gói Luyện Tuần</span>
+                    <span class="yb-shop-price-pill">${PRACTICE_PASS_GEM_PRICE}&nbsp;Ngọc</span>
+                  </div>
+                  <div style="font-size:11.5px;color:var(--ac-muted);line-height:1.4;">+50% XP cho mọi thẻ ôn tập đến hạn (hết Chủ nhật ${escapeHtml(passStatus.expiryDateIso)}).</div>
+                  <button type="button" class="btn btn-sm ${gems >= PRACTICE_PASS_GEM_PRICE ? 'btn-comm' : 'btn-soft'}" data-buy-pass style="width:100%;">Mở gói ngay (${PRACTICE_PASS_GEM_PRICE}&nbsp;Ngọc)</button>
+                </div>`;
               })()}
-              <div data-freeze-msg data-gem-shop-msg style="font-size:12px;display:none;margin-top:6px;"></div>
+              <div data-freeze-msg data-gem-shop-msg role="status" aria-live="polite" style="font-size:12px;font-weight:700;display:none;margin-top:8px;padding:7px 9px;border-radius:9px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);"></div>
               <div style="margin-top:8px;font-size:11px;color:var(--ac-muted);line-height:1.4;">
-                Ngọc thưởng miễn phí 0 đồng · <a href="#/terms" data-shop-terms-link style="color:var(--ac-brand-text);font-weight:700;text-decoration:underline;">Điều khoản &amp; Hoàn tiền</a>
+                Ngọc thưởng miễn&nbsp;phí 0 đồng · <a href="#/terms" data-shop-terms-link style="color:var(--ac-brand-text);font-weight:700;text-decoration:underline;">Điều khoản &amp; Hoàn tiền</a>
               </div>
             </div>
           </div>`
@@ -664,7 +703,7 @@ export function renderAppShell(opts: {
             }
             <a href="${safeHref(healHref)}" class="ac-rail-link" data-free-review-link>
               <span>${escapeHtml(resolvePracticeSessionMode('recover-heart').labelVi)}</span>
-              <span class="ac-rail-sub" style="color:var(--ac-brand-text);">Miễn phí</span>
+              <span class="ac-rail-sub yb-nowrap" style="color:var(--ac-brand-text);">Miễn&nbsp;phí</span>
             </a>
             ${
               auth.kind === 'signed-in'
@@ -705,20 +744,30 @@ export function renderAppShell(opts: {
       }
     });
   });
+  const syncStageThemeVars = (next: 'light' | 'dark') => {
+    const stageEl = opts.root.querySelector<HTMLElement>('.yw-study-stage');
+    if (!stageEl) return;
+    stageEl.style.setProperty('--ac-brand', next === 'dark' ? theme.darkBrand : theme.brand);
+    stageEl.style.setProperty('--ac-brand-deep', next === 'dark' ? theme.darkDeep : theme.deep);
+    stageEl.style.setProperty('--ac-brand-soft', next === 'dark' ? theme.darkSoft : theme.soft);
+    stageEl.style.setProperty('--ac-brand-text', next === 'dark' ? theme.darkText : theme.text);
+  };
+  const onExternalThemeChange = (ev: Event) => {
+    const stageEl = opts.root.querySelector<HTMLElement>('.yw-study-stage');
+    if (!stageEl || !stageEl.isConnected) {
+      window.removeEventListener(THEME_CHANGE_EVENT, onExternalThemeChange);
+      return;
+    }
+    const detail = (ev as CustomEvent<{ theme?: 'light' | 'dark' }>).detail;
+    syncStageThemeVars(detail?.theme === 'dark' ? 'dark' : 'light');
+  };
+  window.addEventListener(THEME_CHANGE_EVENT, onExternalThemeChange);
   opts.root.querySelector('[data-toggle-theme]')?.addEventListener('click', async () => {
     const curDark = document.documentElement.dataset.theme === 'dark';
     const next: 'light' | 'dark' = curDark ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    const stageEl = opts.root.querySelector<HTMLElement>('.yw-study-stage');
-    if (stageEl) {
-      stageEl.style.setProperty('--ac-brand', next === 'dark' ? theme.darkBrand : theme.brand);
-      stageEl.style.setProperty('--ac-brand-deep', next === 'dark' ? theme.darkDeep : theme.deep);
-      stageEl.style.setProperty('--ac-brand-soft', next === 'dark' ? theme.darkSoft : theme.soft);
-      stageEl.style.setProperty('--ac-brand-text', next === 'dark' ? theme.darkText : theme.text);
-    }
-    safeStorageSetItem('yubao-lang-theme', next, 'AppShell:theme');
+    applyThemeEverywhere(next, 'AppShell:theme');
+    syncStageThemeVars(next);
     await saveSettings({ theme: next }).catch(() => {});
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
   });
   opts.root.querySelector('[data-toggle-script]')?.addEventListener('click', () => {
     const nextMode = getHanziScriptMode() === 'traditional' ? 'simplified' : 'traditional';
@@ -726,10 +775,10 @@ export function renderAppShell(opts: {
     // Cụm L (73): Cho phép màn hình đang làm bài (vd HanziLab Luyện ghép bộ) tự render tại chỗ giữ nguyên tiến trình thay vì reload route
     const ev = new CustomEvent('yubao-hanzi-script-changed', { cancelable: true, detail: { mode: nextMode } });
     window.dispatchEvent(ev);
-    const scriptSpan = opts.root.querySelector<HTMLElement>('[data-toggle-script] span');
-    if (scriptSpan) {
-      scriptSpan.textContent = nextMode === 'traditional' ? 'Phồn thể (繁體)' : 'Giản thể (简体)';
-    }
+    const glyphSpan = opts.root.querySelector<HTMLElement>('[data-toggle-script-glyph]');
+    const labelSpan = opts.root.querySelector<HTMLElement>('[data-toggle-script-label]');
+    if (glyphSpan) glyphSpan.textContent = nextMode === 'traditional' ? '繁' : '简';
+    if (labelSpan) labelSpan.textContent = nextMode === 'traditional' ? 'Phồn thể' : 'Giản thể';
     if (!ev.defaultPrevented) {
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     }
@@ -776,13 +825,24 @@ export function renderAppShell(opts: {
       // ignore private mode
     }
     if (window.location.hash === '#/review' || window.location.hash.startsWith('#/review?')) {
-      const targetSec = document.getElementById('weekly-pass-section');
-      if (targetSec) {
-        ev.preventDefault();
-        targetSec.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
-        targetSec.style.outline = '2px solid var(--ac-brand)';
-        return;
+      ev.preventDefault();
+      const targetSec = document.getElementById('weekly-pass-section') ?? document.querySelector<HTMLElement>('[data-shell-body]');
+      const shopMsg = opts.root.querySelector<HTMLElement>('[data-freeze-msg]');
+      if (shopMsg) {
+        shopMsg.style.display = 'block';
+        shopMsg.style.color = 'var(--ac-brand-text)';
+        shopMsg.textContent = 'Bạn đang ở khu vực Ôn tập Gói Luyện Tuần (+50% XP ôn tập đang áp dụng).';
       }
+      if (targetSec) {
+        targetSec.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+        targetSec.style.outline = '2.5px solid var(--ac-brand)';
+        targetSec.style.outlineOffset = '4px';
+        window.setTimeout(() => {
+          targetSec.style.outline = '';
+          targetSec.style.outlineOffset = '';
+        }, 2200);
+      }
+      return;
     }
     void ensureProgress().then((liveP) => {
       if (!hasActiveWeeklyPracticePass(liveP)) {
@@ -825,9 +885,11 @@ export function renderAppShell(opts: {
         </div>
       </div>
     `;
+    const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const close = () => {
       document.removeEventListener('keydown', onEsc);
       modal.remove();
+      prevFocus?.focus?.();
     };
     const onEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close();

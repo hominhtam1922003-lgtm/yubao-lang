@@ -321,7 +321,7 @@ describe('Wave 14 · GỐC 1..8 Regression Gates', () => {
     const stageEl = root.querySelector<HTMLElement>('.yw-study-stage');
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(stageEl?.getAttribute('style') ?? '').not.toContain('#FFF1F2');
-    expect(stageEl?.getAttribute('style') ?? '').toContain('rgba(244, 63, 94');
+    expect(stageEl?.getAttribute('style') ?? '').toContain('rgba(14, 124, 102');
   });
 
   it('GỐC 6 & 7: ParentAreaScreen dùng novalidate tiếng Việt, từ chối tên toàn khoảng trắng & bỏ nhãn DT2-010/FSRS', async () => {

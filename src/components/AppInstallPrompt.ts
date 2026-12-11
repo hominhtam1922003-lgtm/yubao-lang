@@ -12,6 +12,7 @@ import {
   safeStorageRemoveItem,
   safeStorageSetItem,
 } from '../services/storageGuard';
+import { UI_STROKE_ICONS } from './uiFlags';
 import { escapeHtml } from '../utils/html';
 
 export interface BeforeInstallPromptEventLike extends Event {
@@ -232,7 +233,7 @@ export function renderAppInstallCardHtml(opts?: {
     badgeBg = 'var(--ac-sky-soft, #E0F2FE)';
     badgeColor = 'var(--ac-sky-deep, #0369A1)';
     descHtml =
-      'Trên Safari iPhone/iPad: chạm nút <strong>Chia sẻ (□↑)</strong> ở thanh dưới rồi chọn <strong>"Thêm vào Màn hình chính"</strong> để dùng ở chế độ toàn màn hình.';
+      `Trên Safari iPhone/iPad: chạm nút <strong>Chia sẻ ${UI_STROKE_ICONS.share}</strong> ở thanh dưới rồi chọn <strong>"Thêm vào Màn hình chính"</strong> để dùng ở chế độ toàn màn hình.`;
   }
 
   return `

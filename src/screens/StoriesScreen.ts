@@ -517,7 +517,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
                       <span class="chip" style="font-size:11.5px;">Đoạn ${st.idx + 1}/${reading.paragraphs.length}</span>
                       <button type="button" class="btn btn-sm btn-listen" data-st-play="${st.idx}">Nghe đoạn</button>
                       <button type="button" class="btn btn-sm btn-soft" data-st-play-slow="${st.idx}">Chậm</button>
-                      <button type="button" class="btn btn-sm btn-soft" data-st-tone-breakdown="${st.idx}">🔍 Bóc thanh câu này</button>
+                      <button type="button" class="btn btn-sm btn-soft" data-st-tone-breakdown="${st.idx}">Bóc thanh câu này</button>
                     </div>
                     <div style="display:flex;flex-wrap:wrap;gap:6px 4px;line-height:1.5;margin-bottom:6px;">
                       ${(p.tokens ?? [])
@@ -525,7 +525,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
                           const isHan = /[\u4e00-\u9fff]/.test(tk.w);
                           if (!isHan) return `<span style="font-size:20px;align-self:flex-end;">${escapeHtml(tk.w)}</span>`;
                           return `
-                            <button type="button" data-st-tok="${escapeHtml(tk.w)}" data-st-tok-py="${escapeHtml(tk.pinyin)}" style="border:none;background:${tk.isNew ? '#FEF3C7' : 'transparent'};border-bottom:2px dotted #94A3B8;border-radius:8px;padding:2px 4px;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;">
+                            <button type="button" tabindex="-1" data-st-tok="${escapeHtml(tk.w)}" data-st-tok-py="${escapeHtml(tk.pinyin)}" style="border:none;background:${tk.isNew ? 'var(--ac-gold-soft)' : 'transparent'};border-bottom:2px dotted var(--ac-border-strong);border-radius:8px;padding:2px 4px;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;">
                               ${showPinyin && tk.pinyin ? `<span class="pinyin" style="font-size:11.5px;font-weight:800;">${colorizeTonePinyin(tk.pinyin)}</span>` : ''}
                               <span class="hanzi" style="font-size:22px;font-weight:800;">${escapeHtml(formatHanziForDisplay(tk.w))}</span>
                             </button>
@@ -533,7 +533,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
                         })
                         .join('')}
                     </div>
-                    ${showVi ? `<div style="font-size:13.5px;color:var(--ac-muted);margin-top:4px;">🇻🇳 ${escapeHtml(p.vi)}</div>` : ''}
+                    ${showVi ? `<div style="font-size:13.5px;color:var(--ac-muted);margin-top:4px;">${escapeHtml(p.vi)}</div>` : ''}
                   </div>
                 </article>
               `;

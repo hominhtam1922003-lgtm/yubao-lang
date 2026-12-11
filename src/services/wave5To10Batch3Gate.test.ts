@@ -80,7 +80,7 @@ describe('Wave 5–10 Batch 3 Gate (lỗi 145, 147, 149, 151, 152)', () => {
     document.body.appendChild(root);
     renderAppShell({ root, progress: prog, settings: sett });
     const todayXpEl = root.querySelector('[data-rail-today-xp]')?.textContent ?? '';
-    expect(todayXpEl).toContain(`Trần ${ECONOMY_CONFIG.dailyActivityXpCap}/ngày`);
+    expect(todayXpEl).toContain(`Đã đạt giới hạn hôm nay (${ECONOMY_CONFIG.dailyActivityXpCap} XP)`);
 
     const storiesSrc = readFileSync(resolve(process.cwd(), 'src/screens/StoriesScreen.ts'), 'utf8');
     const radioSrc = readFileSync(resolve(process.cwd(), 'src/screens/RadioScreen.ts'), 'utf8');

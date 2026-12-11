@@ -1,4 +1,6 @@
 import { renderAppShell } from '../components/AppShell';
+import { renderLangFlagSvg, UI_STROKE_ICONS } from '../components/uiFlags';
+import { applyThemeEverywhere, getActiveTheme, THEME_CHANGE_EVENT } from '../services/themeSync';
 import { renderCloudSyncIndicatorHtml } from '../components/CloudSyncIndicator';
 import {
   bindAppInstallControls,
@@ -25,7 +27,6 @@ import {
   type Retention14DayQuestion,
 } from '../services/retentionCheck14Day';
 import { resolveAnonymousContentTelemetryOptIn } from '../services/weaknessProfile';
-import { safeStorageSetItem } from '../services/storageGuard';
 import { setLangHintsPreference } from '../services/hintPreferenceStore';
 import { requestDeleteAccountFlow } from '../components/DeleteAccountModal';
 import { openParentGateModal } from '../components/ParentGateModal';
@@ -254,6 +255,8 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     },
   ];
 
+  let expandedBadgeId: string | null = null;
+
   const render = () => {
     const curAuth = getAuthState();
     const isSignedIn = curAuth.kind === 'signed-in';
@@ -264,7 +267,9 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     const enAccent = getEnglishAccent();
     const jaFuri = getJapaneseFuriganaEnabled();
     const zhScript = getHanziScriptMode();
-    const isDark = settings.theme === 'dark';
+    const isDark = getActiveTheme() === 'dark';
+    settings.theme = isDark ? 'dark' : 'light';
+    const nameCharCount = (settings.learnerName ?? '').length;
     const envDiag = getAudioEnvironmentDiagnostics();
 
     body.innerHTML = `
@@ -318,9 +323,9 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
           ${([
-            { langCode: 'zh' as const, label: 'TIẾNG TRUNG', color: '#0F766E', bg: 'rgba(15,118,110,0.08)', border: 'rgba(15,118,110,0.3)', symUnit: 'Hán tự', s: zhScore },
-            { langCode: 'en' as const, label: 'TIẾNG ANH', color: '#2563EB', bg: 'rgba(37,99,235,0.08)', border: 'rgba(37,99,235,0.3)', symUnit: 'IPA', s: enScore },
-            { langCode: 'ja' as const, label: 'TIẾNG NHẬT', color: '#BE123C', bg: 'rgba(190,18,60,0.08)', border: 'rgba(190,18,60,0.3)', symUnit: 'Kana/Kanji', s: jaScore },
+            { langCode: 'zh' as const, label: 'TIẾNG TRUNG', color: 'var(--ac-brand-text)', bg: 'var(--ac-brand-soft)', border: 'var(--ac-brand)', symUnit: 'Hán tự', s: zhScore },
+            { langCode: 'en' as const, label: 'TIẾNG ANH', color: 'var(--ac-brand-text)', bg: 'var(--ac-brand-soft)', border: 'var(--ac-brand)', symUnit: 'IPA', s: enScore },
+            { langCode: 'ja' as const, label: 'TIẾNG NHẬT', color: 'var(--ac-brand-text)', bg: 'var(--ac-brand-soft)', border: 'var(--ac-brand)', symUnit: 'Kana/Kanji', s: jaScore },
           ] as const)
             .map((item) => {
               const unlockInfo = getStageUnlockStatus(item.langCode, settings, progress);
@@ -394,8 +399,8 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                       ${
                         curRetQ.kind === 'listen-recall' && curRetQ.options
                           ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
-                              <button type="button" class="btn btn-sm btn-listen" data-pr-ret-play="1">🔊 Nghe mẫu</button>
-                              <button type="button" class="btn btn-sm btn-soft" data-pr-ret-play="0.72">🐢 Nghe chậm</button>
+                              <button type="button" class="btn btn-sm btn-listen" data-pr-ret-play="1">${UI_STROKE_ICONS.speaker}<span>Nghe mẫu</span></button>
+                              <button type="button" class="btn btn-sm btn-soft" data-pr-ret-play="0.72">Nghe chậm</button>
                             </div>
                             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">
                               ${curRetQ.options
@@ -434,7 +439,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                   <div data-pr-fsrs-telemetry data-fsrs-mode="${escapeHtml(fsrsTelemetry.mode)}" style="margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
                       <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Lịch ôn thông minh (Cá nhân hoá tốc độ nhớ)</div>
-                      <span class="yw-room-pill" data-pr-fsrs-mode-badge>${isCalibrated ? `Đã hiệu chỉnh · ${escapeHtml(fsrsTelemetry.mode)}` : 'Mặc định FSRS-5'}</span>
+                      <span class="yw-room-pill" data-pr-fsrs-mode-badge>${isCalibrated ? 'Đã hiệu chỉnh theo nhịp nhớ' : 'Lịch ôn chuẩn'}</span>
                     </div>
                     <div data-pr-fsrs-status style="font-size:12.5px;color:var(--ac-ink-2);line-height:1.5;margin-bottom:8px;">
                       ${escapeHtml(fsrsTelemetry.statusTextVi.replace(/\bFSRS\b/g, 'Lịch ôn thông minh'))}
@@ -477,10 +482,13 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         }
       </section>
 
-      <!-- Huy hiệu Thành tích chuẩn Duolingo -->
+      <!-- Huy hiệu Thành tích (tương tác mở chi tiết + nhãn hồ sơ rõ ràng) -->
       <section class="clay-card" style="padding:20px;margin-bottom:18px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <h2 style="margin:0;font-size:16.5px;color:var(--ac-ink);">Huy hiệu Thành tích</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0;font-size:16.5px;color:var(--ac-ink);">Huy hiệu Thành tích</h2>
+            <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">Hồ sơ: <strong>${escapeHtml(settings.learnerName)}</strong> · ${escapeHtml(getAgeBandPolicy(resolveEffectiveAgeBand(settings)).shortLabelVi)} · Chạm huy hiệu để xem cách mở khoá</div>
+          </div>
           <span class="yw-room-pill">${achievements.filter((a) => a.cur >= a.target).length}/${achievements.length} đã mở</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
@@ -488,20 +496,33 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             .map((a) => {
               const pct = Math.min(100, Math.round((a.cur / Math.max(1, a.target)) * 100));
               const unlocked = a.cur >= a.target;
+              const isExpanded = expandedBadgeId === a.id;
+              const remaining = Math.max(0, a.target - a.cur);
               return `
-              <div data-pr-badge="${a.id}" style="padding:13px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid ${unlocked ? a.color : 'var(--ac-border)'};">
+              <button type="button" class="yb-badge-card" data-pr-badge="${a.id}" aria-expanded="${isExpanded ? 'true' : 'false'}" style="padding:13px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid ${unlocked ? 'var(--ac-brand)' : 'var(--ac-border)'};font-family:inherit;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
                   <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-                    <span data-pr-badge-icon style="width:32px;height:32px;border-radius:10px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:${unlocked ? a.color : 'var(--ac-surface)'};color:${unlocked ? '#FFFFFF' : a.color};border:1.5px solid ${a.color};">${a.iconSvg}</span>
+                    <span data-pr-badge-icon style="width:32px;height:32px;border-radius:10px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:${unlocked ? 'var(--ac-brand)' : 'var(--ac-surface)'};color:${unlocked ? '#FFFFFF' : 'var(--ac-brand-text)'};border:1.5px solid var(--ac-brand);">${a.iconSvg}</span>
                     <strong style="font-size:14px;color:var(--ac-ink);">${escapeHtml(a.title)}</strong>
                   </div>
-                  <span style="font-size:11.5px;font-weight:800;flex-shrink:0;color:${unlocked ? a.color : 'var(--ac-muted)'};">${unlocked ? '✓ Đạt' : `${Math.min(a.cur, a.target)}/${a.target}`}</span>
+                  <span class="yb-nowrap" style="font-size:11.5px;font-weight:800;flex-shrink:0;color:${unlocked ? 'var(--ac-brand-text)' : 'var(--ac-muted)'};">${unlocked ? '✓ Đạt' : `${Math.min(a.cur, a.target)}/${a.target}`}</span>
                 </div>
                 <div style="font-size:12px;color:var(--ac-muted);margin-bottom:8px;">${escapeHtml(a.desc)}</div>
                 <div class="progress-track" style="height:7px;">
-                  <div class="progress-fill" style="--p:${pct / 100};background:${a.color};"></div>
+                  <div class="progress-fill" style="--p:${pct / 100};background:var(--ac-brand);"></div>
                 </div>
-              </div>
+                ${
+                  isExpanded
+                    ? `<div data-pr-badge-detail="${a.id}" style="margin-top:9px;padding-top:8px;border-top:1px dashed var(--ac-border-strong);font-size:12px;color:var(--ac-ink-2);line-height:1.45;">
+                         ${
+                           unlocked
+                             ? `<strong style="color:var(--ac-brand-text);">Đã hoàn thành trên hồ sơ ${escapeHtml(settings.learnerName)}!</strong> Bạn đã đạt ${a.cur}/${a.target}.`
+                             : `Tiến độ hiện tại: <strong>${a.cur}/${a.target}</strong> (${pct}%). Còn thiếu <strong>${remaining}</strong> nữa để mở khoá huy hiệu này.`
+                         }
+                       </div>`
+                    : ''
+                }
+              </button>
             `;
             })
             .join('')}
@@ -514,35 +535,35 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         <div style="display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
             <div>
-              <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Tiếng Anh · Giọng ${enAccent === 'en-GB' ? 'Anh–Anh (UK)' : 'Anh–Mỹ (US)'}</div>
-              <div style="font-size:12px;color:var(--ac-muted);">Giọng Neural tự chọn: ${escapeHtml(getActiveVoiceLabel('en'))}</div>
+              <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);display:flex;align-items:center;gap:7px;">${renderLangFlagSvg('en')}<span>Tiếng Anh · Giọng ${enAccent === 'en-GB' ? 'Anh–Anh (UK)' : 'Anh–Mỹ (US)'}</span></div>
+              <div style="font-size:12px;color:var(--ac-muted);">Giọng đọc mẫu tự chọn: ${escapeHtml(getActiveVoiceLabel('en'))}</div>
             </div>
             <div style="display:flex;gap:6px;">
-              <button type="button" class="btn btn-sm btn-listen" data-pr-test-en>Nghe thử</button>
+              <button type="button" class="btn btn-sm btn-listen" data-pr-test-en>${UI_STROKE_ICONS.speaker}<span>Nghe thử</span></button>
               <button type="button" class="btn btn-sm btn-soft" data-pr-en-accent>Đổi ${enAccent === 'en-GB' ? 'sang US' : 'sang UK'}</button>
             </div>
           </div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
             <div>
-              <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Tiếng Nhật · Furigana: ${jaFuri ? 'Đang bật' : 'Đang ẩn'}</div>
-              <div style="font-size:12px;color:var(--ac-muted);">Giọng Neural tự chọn: ${escapeHtml(getActiveVoiceLabel('ja'))}</div>
+              <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);display:flex;align-items:center;gap:7px;">${renderLangFlagSvg('ja')}<span>Tiếng Nhật · Furigana: ${jaFuri ? 'Đang bật' : 'Đang ẩn'}</span></div>
+              <div style="font-size:12px;color:var(--ac-muted);">Giọng đọc mẫu tự chọn: ${escapeHtml(getActiveVoiceLabel('ja'))}</div>
             </div>
             <div style="display:flex;gap:6px;">
-              <button type="button" class="btn btn-sm btn-listen" data-pr-test-ja>Nghe thử</button>
+              <button type="button" class="btn btn-sm btn-listen" data-pr-test-ja>${UI_STROKE_ICONS.speaker}<span>Nghe thử</span></button>
               <button type="button" class="btn btn-sm btn-soft" data-pr-ja-furi>${jaFuri ? 'Ẩn Furigana' : 'Bật Furigana'}</button>
             </div>
           </div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
             <div>
-              <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Chữ Hán & Giao diện</div>
-              <div style="font-size:12px;color:var(--ac-muted);">Hán tự: ${zhScript === 'traditional' ? 'Phồn thể (繁體)' : 'Giản thể (简体)'} · Giao diện: ${isDark ? 'Tối (Dark)' : 'Sáng (Light)'}</div>
+              <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);display:flex;align-items:center;gap:7px;">${renderLangFlagSvg('zh')}<span>Chữ Hán &amp; Giao diện</span></div>
+              <div style="font-size:12px;color:var(--ac-muted);">Hán tự: ${zhScript === 'traditional' ? 'Phồn thể (繁體)' : 'Giản thể (简体)'} · Giao diện: <strong data-pr-theme-label>${isDark ? 'Tối' : 'Sáng'}</strong></div>
             </div>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="btn btn-sm btn-listen" data-pr-test-zh>Nghe thử</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-listen" data-pr-test-zh>${UI_STROKE_ICONS.speaker}<span>Nghe thử</span></button>
               <button type="button" class="btn btn-sm btn-soft" data-pr-zh-script>Đổi ${zhScript === 'traditional' ? 'Giản thể' : 'Phồn thể'}</button>
-              <button type="button" class="btn btn-sm btn-soft" data-pr-theme>Đổi ${isDark ? 'Sáng' : 'Tối'}</button>
+              <button type="button" class="btn btn-sm btn-soft" data-pr-theme data-theme-state="${isDark ? 'dark' : 'light'}" aria-pressed="${isDark ? 'true' : 'false'}">${isDark ? 'Đổi sang Sáng' : 'Đổi sang Tối'}</button>
             </div>
           </div>
 
@@ -582,8 +603,8 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                         : 'Lưu cục bộ trên thiết bị';
               return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:${envDiag.warningsVi.length ? '8px' : '0'};">
                 <span class="chip" data-pr-storage-tier="${itp.tier}">Lưu bền tiến độ: ${storageTierText}</span>
-                <span class="chip">HTTPS/An toàn: ${envDiag.isSecureContext ? '✓' : '✕'}</span>
-                <span class="chip">Micro WAV: ${envDiag.hasMicrophoneApi ? '✓' : '✕'}</span>
+                <span class="chip">Kết nối an toàn: ${envDiag.isSecureContext ? '✓' : '✕'}</span>
+                <span class="chip">Micro thu âm: ${envDiag.hasMicrophoneApi ? '✓' : '✕'}</span>
                 <span class="chip" data-pr-mic-perm="${currentMicPerm}">Quyền Micro: ${currentMicPerm === 'granted' ? 'Đã cấp ✓' : currentMicPerm === 'denied' ? 'Đang bị chặn ✕' : 'Sẽ hỏi khi học'}</span>
                 <span class="chip">Nhận dạng giọng nói: ${envDiag.hasSpeechRecognition ? '✓' : 'Thu âm tự nghe'}</span>
                 <span class="chip">Đọc mẫu giọng nói: ${envDiag.hasSpeechSynthesis ? '✓' : '✕'}</span>
@@ -622,7 +643,10 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       <section class="clay-card" style="padding:20px;margin-bottom:18px;">
         <h2 style="margin:0 0 12px;font-size:16.5px;color:var(--ac-ink);">Cài đặt học tập & Sao lưu</h2>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:${nameNotice ? '6px' : '14px'};">
-          <input type="text" maxlength="40" data-pr-name value="${escapeHtml(settings.learnerName)}" placeholder="Tên hiển thị (tối đa 40 ký tự)" style="flex:1;min-width:200px;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:700;" />
+          <div style="flex:1;min-width:200px;position:relative;display:flex;align-items:center;">
+            <input type="text" maxlength="40" data-pr-name value="${escapeHtml(settings.learnerName)}" placeholder="Tên hiển thị (tối đa 40 ký tự)" style="width:100%;padding:10px 54px 10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:700;" />
+            <span data-pr-name-count style="position:absolute;right:12px;font-size:11.5px;font-weight:700;color:var(--ac-muted);pointer-events:none;">${nameCharCount}/40</span>
+          </div>
           <button type="button" class="btn btn-sm btn-comm" data-pr-save-name>Lưu tên</button>
         </div>
         ${nameNotice ? `<div data-pr-name-msg role="status" style="margin-bottom:14px;font-size:12.5px;font-weight:700;color:${nameNoticeIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(nameNotice)}</div>` : ''}
@@ -633,16 +657,17 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;" data-pr-age-bands>
           ${getAllAgeBandPolicies()
-            .map(
-              (p) => `
-            <button type="button" class="btn btn-sm ${resolveEffectiveAgeBand(settings) === p.band ? 'btn-comm' : 'btn-soft'}" data-pr-age-band="${p.band}">${escapeHtml(p.shortLabelVi)} (${p.defaultSessionLimitMinutes}p)</button>
-          `,
-            )
+            .map((p) => {
+              const isCurBand = resolveEffectiveAgeBand(settings) === p.band;
+              return `
+            <button type="button" class="btn btn-sm ${isCurBand ? 'btn-comm' : 'btn-soft'}" data-pr-age-band="${p.band}" aria-pressed="${isCurBand ? 'true' : 'false'}">${escapeHtml(p.shortLabelVi)} (${p.defaultSessionLimitMinutes}p)</button>
+          `;
+            })
             .join('')}
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);margin-bottom:12px;">
           <div>
-            <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Gửi giọng nói chấm phát âm Web Speech (Apple/Google)</div>
+            <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Chấm đọc tự động (Apple/Google)</div>
             <div style="font-size:12px;color:var(--ac-muted);">Trạng thái: <strong data-pr-voice-state>${isVoiceCloudAllowedForSettings(settings) ? 'Đang bật' : 'Đang tắt'}</strong> · Cần Cổng phụ huynh để thay đổi</div>
           </div>
           <button type="button" class="btn btn-sm btn-soft" data-pr-toggle-voice-cloud>${isVoiceCloudAllowedForSettings(settings) ? 'Tắt gửi giọng' : 'Bật gửi giọng'}</button>
@@ -894,18 +919,36 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         openConfirm();
       }
     });
+    body.querySelectorAll<HTMLButtonElement>('[data-pr-badge]').forEach((badgeBtn) => {
+      badgeBtn.addEventListener('click', () => {
+        const id = badgeBtn.dataset.prBadge ?? null;
+        expandedBadgeId = expandedBadgeId === id ? null : id;
+        render();
+      });
+    });
+    const nameInputEl = body.querySelector<HTMLInputElement>('[data-pr-name]');
+    const nameCountEl = body.querySelector<HTMLElement>('[data-pr-name-count]');
+    nameInputEl?.addEventListener('input', () => {
+      if (nameCountEl) nameCountEl.textContent = `${nameInputEl.value.length}/40`;
+      if (nameNoticeIsErr && nameInputEl.value.trim().length > 0) {
+        nameNotice = '';
+        nameNoticeIsErr = false;
+        body.querySelector('[data-pr-name-msg]')?.remove();
+      }
+    });
     body.querySelector('[data-pr-test-en]')?.addEventListener('click', () => {
       speakLangText('en', 'Hello! Welcome to Yubao Language Academy.', 0.96, undefined, undefined, 'audio/en/c82bf3bf6d21.mp3');
     });
     const syncShellToggles = () => {
-      const furiBtn = root.querySelector<HTMLElement>('[data-toggle-ja-furi]');
+      const furiBtn = root.querySelector<HTMLElement>('[data-toggle-ja-furi] span');
       if (furiBtn) furiBtn.textContent = `Furigana: ${getJapaneseFuriganaEnabled() ? 'Bật' : 'Tắt'}`;
-      const accBtn = root.querySelector<HTMLElement>('[data-toggle-en-accent]');
-      if (accBtn) accBtn.textContent = getEnglishAccent() === 'en-GB' ? 'Anh-Anh (UK)' : 'Anh-Mỹ (US)';
-      const scriptBtn = root.querySelector<HTMLElement>('[data-toggle-script]');
-      if (scriptBtn) scriptBtn.textContent = getHanziScriptMode() === 'traditional' ? 'Phồn thể 繁' : 'Giản thể 简';
-      const themeBtn = root.querySelector<HTMLElement>('[data-toggle-theme]');
-      if (themeBtn) themeBtn.textContent = settings.theme === 'dark' ? 'Giao diện Sáng' : 'Giao diện Tối';
+      const accBtn = root.querySelector<HTMLElement>('[data-toggle-en-accent] span');
+      if (accBtn) accBtn.textContent = getEnglishAccent() === 'en-GB' ? 'Giọng UK' : 'Giọng US';
+      const glyphSpan = root.querySelector<HTMLElement>('[data-toggle-script-glyph]');
+      const labelSpan = root.querySelector<HTMLElement>('[data-toggle-script-label]');
+      const isTrad = getHanziScriptMode() === 'traditional';
+      if (glyphSpan) glyphSpan.textContent = isTrad ? '繁' : '简';
+      if (labelSpan) labelSpan.textContent = isTrad ? 'Phồn thể' : 'Giản thể';
     };
     body.querySelector('[data-pr-en-accent]')?.addEventListener('click', () => {
       setEnglishAccent(getEnglishAccent() === 'en-GB' ? 'en-US' : 'en-GB');
@@ -936,11 +979,9 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       render();
     });
     body.querySelector('[data-pr-theme]')?.addEventListener('click', async () => {
-      const next: 'light' | 'dark' = settings.theme === 'dark' ? 'light' : 'dark';
+      const next: 'light' | 'dark' = getActiveTheme() === 'dark' ? 'light' : 'dark';
       settings.theme = next;
-      document.documentElement.dataset.theme = next;
-      safeStorageSetItem('yubao-lang-theme', next, 'ProfileScreen:theme');
-      syncShellToggles();
+      applyThemeEverywhere(next, 'ProfileScreen:theme');
       render();
       await saveSettings({ theme: next });
     });
@@ -993,6 +1034,8 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       b.addEventListener('click', () => {
         const nextBand = normalizeAgeBand(b.dataset.prAgeBand);
         if (!nextBand) return;
+        // Audit P1: Bấm lại đúng nhóm tuổi đang chọn thì không mở Cổng phụ huynh / không báo đổi giả
+        if (nextBand === resolveEffectiveAgeBand(settings)) return;
         openParentGateModal({
           actionLabelVi: `đổi nhóm tuổi hồ sơ sang "${getAgeBandPolicy(nextBand).labelVi}"`,
           requireFresh: true,
@@ -1140,11 +1183,22 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   const unsubInstall = subscribeAppInstallChange(() => {
     if (!disposed) render();
   });
+  const onThemeChanged = (ev: Event) => {
+    if (disposed) return;
+    const detail = (ev as CustomEvent<{ theme?: 'light' | 'dark' }>).detail;
+    const next = detail?.theme === 'dark' ? 'dark' : 'light';
+    if (settings.theme !== next) {
+      settings.theme = next;
+      render();
+    }
+  };
+  window.addEventListener(THEME_CHANGE_EVENT, onThemeChanged);
   render();
   return () => {
     disposed = true;
     unsubAuth();
     unsubInstall();
+    window.removeEventListener(THEME_CHANGE_EVENT, onThemeChanged);
     stopLangSpeech();
   };
 }

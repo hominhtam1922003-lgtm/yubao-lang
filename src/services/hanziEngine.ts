@@ -369,14 +369,14 @@ export function buildRadicalAssemblyChallenge(
     const radicalPosition: 0 | 1 = parsed.parts.indexOf(semanticPart) === 0 ? 0 : 1;
 
     const ownerWord = wordByHanzi.get(ch) ?? words.find((w) => w.hanzi.includes(ch));
-    const maskedOwner = ownerWord ? ownerWord.hanzi.split(ch).join('□') : '';
+    const maskedOwner = ownerWord ? ownerWord.hanzi.split(ch).join('___') : '';
     const rawMeaningVi = wordByHanzi.get(ch)?.meaningVi ?? (ownerWord ? `trong "${maskedOwner}" (${ownerWord.meaningVi})` : '');
-    // Bug 155: Đảm bảo dòng nghĩa gợi ý không bao giờ vô tình chứa sẵn chữ đích hoặc mảnh đáp án `semanticPart`
+    // Bug 155 + Wave 17 (#12): Không lộ chữ đích / mảnh đáp án và KHÔNG dùng ký tự ô vuông '□' dễ nhầm lỗi phông
     const meaningVi = rawMeaningVi
       .split(ch)
-      .join('□')
+      .join('___')
       .split(semanticPart)
-      .join('□');
+      .join('___');
     if (!meaningVi) continue;
 
     const distractors = shuffleWithSeed(

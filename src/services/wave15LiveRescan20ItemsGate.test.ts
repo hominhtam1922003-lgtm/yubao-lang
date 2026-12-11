@@ -527,7 +527,7 @@ describe('Wave 15 — 20-Item Live Audit Regression Gate', () => {
   it('#13 Honest XP cap label: never displays "600/100 XP"', () => {
     const atCap = formatDailyGoalXpLabel(ECONOMY_CONFIG.dailyActivityXpCap, 100);
     expect(atCap).not.toContain('600/100');
-    expect(atCap).toContain('Trần 600/ngày');
+    expect(atCap).toContain('Đã đạt giới hạn hôm nay');
     const aboveGoal = formatDailyGoalXpLabel(150, 50);
     expect(aboveGoal).not.toContain('150/50');
     expect(aboveGoal).toContain('150/600');

@@ -647,3 +647,63 @@
   - 3 suite nặng tuần tự: `wave1EngineGuards` (`7/7`), `deepSessionAudit` (`2/2` — `2.355 ZH + 4.727 EN/JA`, `bugs=0`), `audioBlockGates` (`31/31`): **3/3 PASS**.
   - Build & 4 cổng hậu-build trên worktree sạch `102acac8`: `VITE_BASE=/ npm run build` (`dist/ = 19.971/20.000`), `qa:strokes:dist`, `qa:assets:dist`, `qa:fonts:dist`, `ops:verify-dist` (`releaseNum: 14`, `yubao-lang-v14`): **5/5 PASS**.
 - **Chrome Headless thật trên `dist/` (`102acac8`):** **9/9 ca PASS** (`obDark` nền tối hợp lệ, `zhPathCheck` `452 === 452` + `nihaoHits: 1`, `lockDuo25=true`, `lockJaUnit16=true`, `termsCheck` 3/3, `fpCheck` 2/2, `largeFontCheck` `zoom="1.15"` trên cả MockTest & 404).
+
+
+---
+
+## ĐỢT 17 — 12 LỖI CÒN LẠI + HỆ GIAO DIỆN MOCKUP MỚI TOÀN WEB + RÀ SOÁT UI TOÀN DIỆN (`11/12/2026`)
+
+- **Phạm vi gộp trong 1 đợt:**
+  1. **12 lỗi còn lại sau đợt 20 mục** (kiểm chứng trên live `yubao-lang-v14:18399d4` trước khi sửa).
+  2. **Áp hệ thiết kế mockup mới đã duyệt toàn web**: 1 màu nhấn duy nhất teal `#0E7C66`, nền sáng trắng ấm `#F7F6F3`, chế độ tối đầy đủ tương phản cao (hết chữ đỏ trên nền xanh đậm ở Lộ trình Nhật), cờ SVG cho 3 ngôn ngữ Trung/Anh/Nhật, hệ icon nét SVG đồng bộ (bỏ emoji làm icon UI), hệ nút chính/phụ/nguy hiểm thống nhất trên cả hộp thoại, giữ nguyên vị trí tranh minh hoạ từ của Tab 2.
+  3. **10 phần rà soát UI toàn diện (`PROMPT-TAB1-UI-TOANDIEN-2026-12-11.md`)**: nguồn trạng thái duy nhất, phản hồi tức thì mọi nút/thẻ/âm thanh, Cổng phụ huynh khoá 3 lần sai bền qua tải lại, bỏ nhãn kỹ thuật (`FSRS-5`, `Micro WAV`, `MP3 đóng gói`, `Trần 600/ngày`, `#/for-parents` trần), hỗ trợ bàn phím (`skip-link`, phím mũi tên tablist, không kẹt Tab trên từng chữ truyện).
+- **Trạng thái:** **CHỜ NGHIỆM THU** — đã commit local (chưa push, chờ user bấm **Push origin**), chạy đủ **23/23 cổng CI PASS** và kiểm bấm + chụp 12 màn hình Chrome sáng/tối trên bản đóng gói `dist/`. Không tự đóng mã trước khi CI xanh + live đúng bản + Gaia quét lại + user phán trên máy thật.
+
+### 1. Đối chiếu live trước sửa & kết quả sửa từng mục (12 lỗi còn lại + Hệ thiết kế + Rà soát UI)
+
+| Hạng mục | Trạng thái đo trên live trước sửa | Cách sửa gốc (file) | Test khoá & Bằng chứng Chrome `dist/` |
+|---|---|---|---|
+| **#1 Chọn ngôn ngữ Onboarding kẹt Trung** | **CÒN SỐNG** — bấm thẻ ngoài `[data-ob-lang-card="en"]` vẫn giữ `zhSelected=true, enSelected=false` | `OnboardingScreen.ts`: gắn click + phím Enter/Space lên trọn thẻ `[data-ob-lang-card]` (bỏ qua nút Nghe thử), đặt lại `selectedLevel=1` & `entryMode='scratch'` khi đổi ngôn ngữ, thay cờ SVG 3 nước | `wave17MockupAndUiAuditGate` + Chrome: `flags=3`, `enSelected=true`, `jaSelected=true`, bấm `Vào Bài 1 ngay` → `#/en/lesson/1/1?autostart=1` |
+| **#2 Phản hồi tức thì toàn web** | **CÒN SỐNG** — nút nghe im lặng không báo đang phát, bấm "Vào Bài 1" không báo đang mở, bấm lại tuổi đang chọn vẫn mở cổng, nút hạng tuần/huy hiệu im lặng | `app.css` (`[data-audio-playing="1"]`), `OnboardingScreen.ts` (`Đang mở Bài 1…`, `Đang phát`), `HanziLabScreen.ts` (`playCharAudio` tra `resolvePackagedAudioPath` + `charOwnerWord` + trạng thái đang phát/dừng), `LangLabScreen.ts` (Kana thường/chậm huỷ âm cũ + trạng thái phát), `ProfileScreen.ts` (bấm lại tuổi hiện tại không mở cổng), `RadioScreen.ts` & `LangRadioScreen.ts` (bấm thân thẻ mở tập Radio), `LeaderboardScreen.ts` (chip mốc XP bấm xem chi tiết), `SessionDiagnosticSummary.ts` (báo rõ khi chưa đủ từ) | `wave17MockupAndUiAuditGate` + Chrome `dist/` |
+| **#3 Hai nút Sáng/Tối ghi ngược & mất icon** | **CÒN SỐNG** — `ProfileScreen.ts:908` ghi đè `textContent` phá mất icon SVG thanh bên và đảo nhãn | Tạo nguồn duy nhất `src/services/themeSync.ts` (`applyThemeEverywhere`, `syncThemeControlsInDom`, `THEME_CHANGE_EVENT`), nối cả `AppShell.ts` và `ProfileScreen.ts` | `wave17MockupAndUiAuditGate` + Chrome: Tối↔Sáng đồng bộ tức thì hai nơi, `sideSvgBefore=true`, `sideSvgAfter=true` |
+| **#4 Shop không rõ mua / Gói Tuần vòng về ôn tập** | **CÒN SỐNG** — món chỉ 1 nút mờ, bấm Gói Tuần trên `#/review` im lặng | `AppShell.ts`: tách thẻ `XP Boost ×2` & `Gói Luyện Tuần` có giá Ngọc + nút `btn-comm` / `btn-soft` rõ ràng + hộp xác nhận có Huỷ; bấm `Vào Gói Luyện Tuần ngay →` đi `#/review?pass=weekly` và khi đang ở `#/review` cuộn nổi bật `#weekly-pass-section` + báo trạng thái rõ | `wave17MockupAndUiAuditGate` + `wave5To10Batch2Gate` + `inventoryKnownBugsFixGate` |
+| **#5 Nút hộp thoại xám thô** | **CÒN SỐNG** — `.btn` chỉ bọc trong `.yw-study-stage`, mọi modal gắn vào `document.body` bị nút HTML xám mặc định | `app.css`: mở rộng toàn bộ `.btn`, `.btn-sm`, `.btn-comm`, `.btn-soft`, `.btn-danger` cho `.yw-guidebook-modal` và `[data-sw-update-banner]`; `ConfirmActionModal.ts` dùng `.btn-danger` cho hành động xoá + khôi phục focus khi đóng/Escape | `wave17MockupAndUiAuditGate` + Chrome `09-parents-gate-light.png` (`radius: 12px`, `bg: rgb(14, 124, 102)`) |
+| **#6 Tương phản tối (đỏ trên xanh đậm Nhật, rương mờ)** | **CÒN SỐNG** — lộ trình Nhật tối dùng `#9F1239` / `rgba(244,63,94)` & banner hồng-tím, thẻ rương khoá `opacity: 0.55` mờ khó đọc | `app.css` + `AppShell.ts` + `LangPathScreen.ts`: thống nhất toàn web 1 màu nhấn teal `#0E7C66` (sáng) / `#1FA88A` & `#5EEAD4` (tối) cho cả 3 ngôn ngữ & bài học; nâng độ rõ `.yb-milestone-card:disabled` trong chế độ tối (`opacity: 0.86`, `#E2E8F0`/`#CBD5E1`) | `wave17MockupAndUiAuditGate` + `wave14Root1To8Gate` + Chrome `05-ja-path-dark.png`, `06-ja-lesson-dark.png`, `07-profile-dark.png` |
+| **#7 Huy hiệu im lặng & icon thẻ xong thành dấu tích giống hệt** | **CÒN SỐNG** — huy hiệu là `<div>` tĩnh; thẻ chủ đề xong thay toàn bộ icon thành `NODE_SVG.check` | `ProfileScreen.ts`: đổi huy hiệu thành `<button class="yb-badge-card">` có hover + bấm mở chi tiết tiến độ; `LearningPathScreen.ts` & `LangPathScreen.ts`: giữ nguyên icon riêng của từng mục và gắn huy hiệu dấu tích góc `.yw-path-node-done-badge` | `wave17MockupAndUiAuditGate` (`badgeExpanded=true`) + Chrome `07-profile-dark.png` |
+| **#8 Gãy dòng xấu (`4 Kỹ/năng`, `Đã/nhận`, `Miễn/phí`, `ngay/→`)** | **CÒN SỐNG** | `AppShell.ts` + `MockTestScreen.ts` + `app.css`: dùng `&nbsp;` và `.yb-nowrap` cho các cụm nhãn ngắn & mũi tên CTA | Chrome `03-zh-path-light.png`, `11-mocktest-light.png` |
+| **#9 Chân thanh bên chìm dưới màn laptop** | **CÒN SỐNG** — đo thật `winH=613`, `footBottom=801.5` (`footClippedBelowFold=true`) | `app.css` + `AppShell.ts`: cố định `.ac-sidebar` (`max-height: 100vh; overflow: hidden`) với vùng cuộn `.ac-nav-scroll` (`flex: 1; min-height: 0; overflow-y: auto`) để `.ac-sidebar-foot` luôn ghim trong tầm mắt | Chrome `1280×720`: `footBottom=706 <= 720` (`footVisibleInFold=true`) trên cả `03-zh-path-light.png` và `05-ja-path-dark.png` |
+| **#10 Đổi ngôn ngữ nháy trắng trang** | **CÒN SỐNG** | `router.ts`: `showRouteLoadingIndicator(root)` hiển thị ngay thẻ tải tại chỗ `[data-route-loading-card]` trong `[data-shell-body]` giữ nguyên khung thanh bên, không trắng trang hoặc lộ nội dung cũ dưới thanh tải | `router.ts` + `qa:display-toggles` (14/14 PASS) |
+| **#11 Số Ngọc/Huy hiệu thiếu nhãn hồ sơ** | **CÒN SỐNG** | `AppShell.ts` + `ProfileScreen.ts` + `LeaderboardScreen.ts`: gắn rõ nhãn `Hồ sơ: <Tên> · <Nhóm tuổi>` ngay trên khối Ngọc/XP cột phải, tooltip di động, mục Huy hiệu và Tiến độ tuần | `wave17MockupAndUiAuditGate` + Chrome (`profileLabel: "Hồ sơ: Bạn mới · Người lớn"`) |
+| **#12 Ghép mảnh hiện ô vuông `□`** | **CÒN SỐNG** — `hanziEngine.ts:372,377,379` chèn `'□'` & `AppInstallPrompt`/`AppShell` chèn `(□↑)` | `hanziEngine.ts`: đổi `'□'` → `'___'`; `AppInstallPrompt.ts` & `AppShell.ts`: thay `(□↑)` bằng icon SVG chia sẻ `UI_STROKE_ICONS.share` | `wave17MockupAndUiAuditGate` + Chrome `12-hanzilab-light.png` (`textHasTofu=false`, `asmHasTofu=false`) |
+| **Audit P4–P9 bổ sung** | Cổng phụ huynh mất khoá sau tải lại, chữ thường đốt lượt thử; SW banner không nhớ `Để sau`; FSRS xem nhanh hiện lịch đổi ngày; còn `FSRS-5`, `Micro WAV`, `MP3 đóng gói`, `Trần 600/ngày`, `#/for-parents` trần; thiếu bộ đếm `0/40`, `skip-link`, mũi tên tablist | `ParentGateModal.ts` (lưu bền khoá 3 lần sai `yubao-parent-gate-lock-v1`, chặn chữ không đốt lượt, bỏ `"vui lòng"`), `swUpdateBanner.ts` (nền `var(--ac-surface)` đọc rõ sáng/tối + nhớ `Để sau` trong session), `ReviewScreen.ts` (xem nhanh hiện `Giữ lịch cũ`), `ProfileScreen.ts` & `ParentAreaScreen.ts` (`0/40` + xoá lỗi khi sửa + bỏ `FSRS-5`/`Micro WAV`), `langSpeech.ts` (`Giọng mẫu chuẩn`), `PrivacyScreen.ts` & `public/privacy/index.html` (link bấm được thay đường dẫn `#/` trần), `StoriesScreen.ts` (`tabindex="-1"` cho từng từ nội dòng), `AppShell.ts` (`.yb-skip-link`), `LearningPathScreen.ts`/`LangPathScreen.ts` (phím mũi tên trái/phải cho `tablist`) | `wave17MockupAndUiAuditGate` (10/10 PASS) + `moi12bFriendlyUiCopy` + `yl140CoppaCompliance` + `qa:xss` (0 lỗi/153 file) |
+
+### 2. Phạm vi màn hình đã áp hệ thiết kế mới (`#0E7C66` · `#F7F6F3` · SVG cờ & icon nét)
+- **Đã áp đồng bộ toàn web:** Onboarding, Lộ trình Hoa/Anh/Nhật mọi nhóm tuổi (Chặng 0 + Chặng 1–4), Bài học 3 ngôn ngữ (giữ nguyên vị trí minh hoạ của Tab 2), Radio & Truyện 3 ngôn ngữ, Lab Hán tự/Pinyin/IPA/Kana/Kanji, Ôn tập thông minh, Kiểm tra tổng hợp, Tiến độ tuần, Hồ sơ & Cài đặt, Khu vực phụ huynh, Chính sách bảo mật / Điều khoản, Cửa hàng Ngọc & Hộp thoại xác nhận / Cổng phụ huynh / Thanh cập nhật nóng.
+- **Ảnh chụp màn hình Chrome sáng/tối đối chiếu (`dist/`):** 12 ảnh (`01-onboarding-light` → `12-hanzilab-light`, gồm cả `05-ja-path-dark`, `06-ja-lesson-dark`, `07-profile-dark`) lưu trong thư mục scratch của phiên để Gaia đối chiếu.
+
+### 3. Kết quả chạy đủ 23/23 cổng CI (chạy liền 1 lượt, 0 bỏ cổng)
+- **Số test trước / sau Đợt 17:** `171 files / 792 tests` → **`173 files / 808 tests`** *(gồm `+1 file / +10 tests` mới trong `src/services/wave17MockupAndUiAuditGate.test.ts` của Tab 1 và `+1 file / +6 tests` trong `tab2LiveReaudit12Gates.test.ts` từ commit `fcd83b34` của Tab 2)* — **100% PASS, 0 failed**.
+- **Chi tiết 23/23 cổng CI:**
+  1. `tsc --noEmit`: **PASS**
+  2. `npm run prereq:check`: **PASS** (`checksum=9c0491420e5dd5c1`)
+  3. `npm run qa:content`: **PASS**
+  4. `npm run qa:readings`: **PASS**
+  5. `npm run qa:audio`: **PASS**
+  6. `npm run qa:strokes`: **PASS** (`1590/1590`)
+  7. `npm run qa:regression`: **PASS**
+  8. `npm run qa:profile`: **PASS**
+  9. `npm run qa:secrets`: **PASS**
+  10. `npm run qa:xss`: **PASS** (`0 findings / 153 files`)
+  11. `npm run qa:assets`: **PASS** (`6/6`)
+  12. `npm run qa:anonymity`: **PASS**
+  13. `npm run qa:fonts`: **PASS**
+  14. `npm run qa:display-toggles`: **PASS** (`3 files / 14 tests`)
+  15. Parallel Vitest suite: **PASS** (`167 files / 754 tests`)
+  16. `wave1EngineGuards.test.ts`: **PASS** (`1 file / 7 tests`)
+  17. `deepSessionAudit.test.ts`: **PASS** (`1 file / 2 tests`)
+  18. `audioBlockGates.test.ts`: **PASS** (`1 file / 31 tests`)
+  19. `VITE_BASE=/ npm run build`: **PASS** (`dist/ file count: 19971/20000`)
+  20. `npm run qa:strokes:dist`: **PASS** (`1590/1590`, HTTP `13/13`)
+  21. `npm run qa:assets:dist`: **PASS** (`6/6`)
+  22. `npm run qa:fonts:dist`: **PASS** (`4/4` WOFF2 `cmap` + `maxp>0`)
+  23. `npm run ops:verify-dist`: **PASS** (`0 issues`).

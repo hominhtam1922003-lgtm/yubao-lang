@@ -1,9 +1,10 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderAppShell } from '../components/AppShell';
+import { UI_STROKE_ICONS } from '../components/uiFlags';
 import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { filterZhWordsForAgeBand } from '../services/ageContentGate';
 import { audioService } from '../services/audioPlayer';
-import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
+import { preloadLangAudioManifest, resolvePackagedAudioPath, speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import {
   loadRadicals,
   loadStageWords,
@@ -34,10 +35,6 @@ import { matchesAccentInsensitive } from '../utils/vietnameseSearch';
 import { colorizeTonePinyin, pinyinForHanzi } from '../utils/pinyinLookup';
 import { shuffleWithSeed } from '../utils/shuffle';
 
-function speakZh(text: string, rate = 0.9): void {
-  speakChineseTts(text, rate);
-}
-
 export async function renderHanziLabScreen(root: HTMLElement): Promise<() => void> {
   const loadErrors: ContentLoadFailure[] = [];
   const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
@@ -60,6 +57,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
   const [bundle, w1] = await Promise.all([
     loadRadicals(),
     withContentFallback('HanziLabScreen', 'stage-1/words.json', loadStageWords(1), [] as WordItem[], loadErrors),
+    preloadLangAudioManifest('zh').catch(() => {}),
   ]);
 
   const activeBand = resolveEffectiveAgeBand(settings);
@@ -104,16 +102,43 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
   };
   rebuildCharCatalog();
 
-  const playCharAudio = (ch: string) => {
+  let activeSpeakBtn: HTMLButtonElement | null = null;
+  let activeSpeakTimer: number | null = null;
+  const resetActiveSpeakBtn = () => {
+    if (activeSpeakTimer !== null) {
+      window.clearTimeout(activeSpeakTimer);
+      activeSpeakTimer = null;
+    }
+    if (activeSpeakBtn) {
+      activeSpeakBtn.removeAttribute('data-audio-playing');
+      activeSpeakBtn.innerHTML = `${UI_STROKE_ICONS.speaker}<span>Nghe âm</span>`;
+      activeSpeakBtn = null;
+    }
+  };
+  const playCharAudio = (ch: string, triggerBtn?: HTMLButtonElement | null) => {
+    const toggleOff = Boolean(triggerBtn && triggerBtn === activeSpeakBtn && triggerBtn.dataset.audioPlaying === '1');
+    resetActiveSpeakBtn();
     stopLangSpeech();
+    audioService.stop();
+    if (toggleOff) return;
+    if (triggerBtn) {
+      activeSpeakBtn = triggerBtn;
+      triggerBtn.dataset.audioPlaying = '1';
+      triggerBtn.innerHTML = `${UI_STROKE_ICONS.stop}<span>Đang phát</span>`;
+      activeSpeakTimer = window.setTimeout(resetActiveSpeakBtn, 3200);
+    }
     const exact = wordByHanzi.get(ch);
-    if (exact?.audio) {
-      void audioService.play(exact.audio, 0.95).then((ok) => {
-        if (!ok) speakChineseTts(ch, 0.9);
+    const owner = charOwnerWord.get(ch);
+    const packagedPath = exact?.audio ?? resolvePackagedAudioPath('zh', ch) ?? owner?.audio;
+    if (packagedPath) {
+      void audioService.playDetailed(packagedPath, { rate: 0.95, onEnd: resetActiveSpeakBtn }).then((res) => {
+        if (!res.ok && res.reason !== 'superseded') {
+          speakChineseTts(ch, 0.9, resetActiveSpeakBtn);
+        }
       });
       return;
     }
-    speakZh(ch, 0.9);
+    speakChineseTts(ch, 0.9, resetActiveSpeakBtn);
   };
 
   let activeTab: 'radicals' | 'assemble' | 'write' | 'lookalikes' = 'radicals';
@@ -238,7 +263,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
           markHanziMastered(selectedChar);
           recordDailyQuestProgress({ symbols: 1 });
           audioService.playSfx('ok');
-          setStatusUi(`🎉 Hoàn thành viết chữ "${selectedChar}" (Mức ${writeLevel})! Đã lưu vào kho thành thạo — bấm "Viết lại" để luyện thêm.`);
+          setStatusUi(`Hoàn thành viết chữ "${selectedChar}" (Mức ${writeLevel})! Đã lưu vào kho thành thạo — bấm "Viết lại" để luyện thêm.`);
           await recordStudyActivity({
             xpEarned: 8,
             writingCorrectAdd: 1,
@@ -468,7 +493,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
             <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
               <div data-hl-hw class="ac-mizige"></div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-                <button type="button" class="btn btn-sm btn-listen" data-hl-speak="${escapeHtml(selectedChar)}">Nghe âm</button>
+                <button type="button" class="btn btn-sm btn-listen" data-hl-speak="${escapeHtml(selectedChar)}">${UI_STROKE_ICONS.speaker}<span>Nghe âm</span></button>
                 <button type="button" class="btn btn-sm btn-soft" data-hl-hw-anim>Xem nét</button>
                 <button type="button" class="btn btn-sm btn-soft" data-hl-hw-reset>Viết lại</button>
               </div>
@@ -482,7 +507,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
               <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:6px;">
                 ${
                   writeLevel === 3
-                    ? `<span data-hl-recall-hidden class="yw-room-pill" style="font-size:13px;padding:6px 12px;">🔒 Tự nhớ (ẩn chữ mẫu)</span>`
+                    ? `<span data-hl-recall-hidden class="yw-room-pill" style="font-size:13px;padding:6px 12px;">Tự nhớ (ẩn chữ mẫu)</span>`
                     : `<span data-hl-ref-hanzi class="hanzi" style="font-size:44px;">${escapeHtml(formatHanziForDisplay(analysis.char))}</span>`
                 }
                 ${settings.pinyinMode !== 'off' ? `<span class="pinyin" style="font-size:20px;">${colorizeTonePinyin(analysis.pinyin.toLowerCase())}</span>` : ''}
@@ -555,22 +580,22 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
       const drillHtml =
         lkQuiz.length > 0
           ? lkDone
-            ? `<div style="padding:18px;border-radius:16px;background:#ECFDF5;border:2px solid #16A34A;text-align:center;margin-bottom:16px;">
-                <h3 style="margin:0 0 6px;">🏆 Hoàn thành Đấu Trường Phân Biệt Chữ! Đúng ${lkScore}/${lkQuiz.length} câu</h3>
-                <button type="button" class="btn btn-sm btn-comm" data-hl-start-lk>↻ Đấu lại 8 câu mới</button>
+            ? `<div style="padding:18px;border-radius:16px;background:var(--ac-brand-soft);border:2px solid var(--ac-brand);text-align:center;margin-bottom:16px;">
+                <h3 style="margin:0 0 6px;color:var(--ac-ink);">Hoàn thành Đấu Trường Phân Biệt Chữ! Đúng ${lkScore}/${lkQuiz.length} câu</h3>
+                <button type="button" class="btn btn-sm btn-comm" data-hl-start-lk>Đấu lại 8 câu mới</button>
               </div>`
             : (() => {
                 const q = lkQuiz[lkIdx];
                 return `
-                  <div style="padding:18px;border-radius:18px;background:#EFF6FF;border:2px solid #3B82F6;margin-bottom:16px;">
+                  <div style="padding:18px;border-radius:18px;background:var(--ac-bg-soft);border:2px solid var(--ac-brand);margin-bottom:16px;">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
-                      <span class="yw-room-pill" style="background:#2563EB;">👀 PHÂN BIỆT ${lkIdx + 1}/${lkQuiz.length}</span>
+                      <span class="yw-room-pill">${UI_STROKE_ICONS.eye} PHÂN BIỆT ${lkIdx + 1}/${lkQuiz.length}</span>
                       <div style="display:flex;align-items:center;gap:10px;">
-                        <span style="font-weight:900;color:#1D4ED8;">Đúng: ${lkScore}</span>
+                        <span style="font-weight:900;color:var(--ac-brand-text);">Đúng: ${lkScore}</span>
                         <button type="button" class="btn btn-sm btn-soft" data-hl-exit-lk>Thoát đấu nhanh</button>
                       </div>
                     </div>
-                    <h3 style="margin:0 0 10px;font-size:18px;">Chữ nào có nghĩa “${escapeHtml(q.target.vi)}”${settings.pinyinMode !== 'off' ? ` (${colorizeTonePinyin(q.target.pinyin)})` : ''}?</h3>
+                    <h3 style="margin:0 0 10px;font-size:18px;color:var(--ac-ink);">Chữ nào có nghĩa “${escapeHtml(q.target.vi)}”${settings.pinyinMode !== 'off' ? ` (${colorizeTonePinyin(q.target.pinyin)})` : ''}?</h3>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;">
                       ${q.options
                         .map(
@@ -585,8 +610,8 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                     </div>
                     ${
                       lkAnswered
-                        ? `<div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;font-weight:700;">
-                            <span>${lkAnswered.ok ? '🎉 Chính xác!' : '💡 Ghi nhớ:'} ${escapeHtml(formatHanziForDisplay(q.target.hanzi))} — ${escapeHtml(formatHanziForDisplay(q.target.tipVi))}</span>
+                        ? `<div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;font-weight:700;color:var(--ac-ink);">
+                            <span>${lkAnswered.ok ? 'Chính xác!' : 'Ghi nhớ:'} ${escapeHtml(formatHanziForDisplay(q.target.hanzi))} — ${escapeHtml(formatHanziForDisplay(q.target.tipVi))}</span>
                             <button type="button" class="btn btn-sm btn-comm" data-hl-lk-next>${lkIdx + 1 >= lkQuiz.length ? 'Xem kết quả' : 'Câu tiếp →'}</button>
                           </div>`
                         : ''
@@ -595,7 +620,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                 `;
               })()
           : `<div style="margin-bottom:14px;display:flex;justify-content:flex-end;">
-              <button type="button" class="btn btn-comm" data-hl-start-lk>⚡ Đấu nhanh 8 câu phân biệt chữ giống nhau →</button>
+              <button type="button" class="btn btn-comm" data-hl-start-lk>${UI_STROKE_ICONS.spark}<span>Đấu nhanh 8 câu phân biệt chữ giống nhau →</span></button>
             </div>`;
 
       const isLkDrillActive = lkQuiz.length > 0 && !lkDone;
@@ -684,8 +709,8 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
       });
     });
 
-    body.querySelectorAll<HTMLElement>('[data-hl-speak]').forEach((b) => {
-      b.addEventListener('click', () => playCharAudio(b.dataset.hlSpeak ?? selectedChar));
+    body.querySelectorAll<HTMLButtonElement>('[data-hl-speak]').forEach((b) => {
+      b.addEventListener('click', () => playCharAudio(b.dataset.hlSpeak ?? selectedChar, b));
     });
 
     body.querySelector('[data-hl-goto-write]')?.addEventListener('click', (e) => {

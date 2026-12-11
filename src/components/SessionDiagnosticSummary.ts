@@ -100,7 +100,7 @@ export function mountSessionDiagnosticSummary(
       // Nhóm 4-6 tuổi: giữ thông điệp ngắn gọn, ấm áp, không bới lỗi
       host.innerHTML = `
         <section data-session-diagnostic-card data-preschool-diag="1" style="margin:0 0 18px;padding:14px 16px;border-radius:16px;background:var(--ac-brand-soft);border:1.5px solid rgba(15,118,110,0.3);text-align:left;">
-          <div style="font-size:14px;font-weight:800;color:var(--ac-brand-text);">✨ Bé đã nghe & chọn rất chăm chỉ!</div>
+          <div style="font-size:14px;font-weight:800;color:var(--ac-brand-text);">Bé đã nghe &amp; chọn rất chăm chỉ!</div>
           <div style="font-size:13px;color:var(--ac-ink-2);margin-top:4px;">Hoàn thành ${summary.firstTryAttempts} câu trong buổi này. Nghỉ một chút rồi chơi tiếp nhé!</div>
         </section>
       `;
@@ -257,7 +257,7 @@ export function mountSessionDiagnosticSummary(
                         ${escapeHtml(w.example.summaryVi)}
                       </div>
                       <div data-diag-tip style="font-size:12.5px;color:var(--ac-brand-text);font-weight:700;line-height:1.45;margin-bottom:8px;">
-                        💡 ${escapeHtml(w.tipVi)}
+                        Gợi ý: ${escapeHtml(w.tipVi)}
                       </div>
                       <button type="button" class="btn btn-sm btn-soft" data-diag-drill-btn="${escapeHtml(w.diagCode)}" style="font-size:12px;padding:5px 10px;">
                         Luyện nhanh điểm này (5 câu) →
@@ -276,7 +276,7 @@ export function mountSessionDiagnosticSummary(
         ${
           improved.length > 0
             ? `<div data-diag-improved style="margin-bottom:12px;padding:10px 12px;border-radius:12px;background:var(--ac-brand-soft);border:1px solid rgba(15,118,110,0.28);">
-                <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);margin-bottom:4px;">🎉 Đã tiến bộ rõ rệt</div>
+                <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);margin-bottom:4px;">Đã tiến bộ rõ rệt</div>
                 ${improved
                   .map(
                     (it) => `<div style="font-size:12.5px;color:var(--ac-ink);line-height:1.45;">• <strong>${escapeHtml(it.titleVi)}</strong> — đúng 100% lần đầu (${it.sessionCorrectCount} câu)</div>`,
@@ -297,7 +297,7 @@ export function mountSessionDiagnosticSummary(
             : ''
         }
 
-        ${drillNotice ? `<div data-diag-drill-notice style="margin-bottom:10px;font-size:12.5px;color:var(--ac-muted);font-weight:700;">${escapeHtml(drillNotice)}</div>` : ''}
+        ${drillNotice ? `<div data-diag-drill-notice role="status" style="margin-bottom:10px;padding:9px 12px;border-radius:10px;background:var(--ac-gold-soft);border:1px solid var(--ac-gold);font-size:12.5px;color:var(--ac-ink);font-weight:700;">${escapeHtml(drillNotice)}</div>` : ''}
 
         ${
           summary.recommendedDrillCode && weaknesses.length > 0

@@ -100,7 +100,7 @@ describe('P2 Tab B: LangShell CloudSyncIndicator (EN/JA) & ProfileScreen YL-155 
       const panel = root.querySelector<HTMLElement>('[data-pr-fsrs-telemetry]');
       expect(panel).not.toBeNull();
       expect(panel?.dataset.fsrsMode).toBe('default');
-      expect(root.querySelector('[data-pr-fsrs-mode-badge]')?.textContent).toContain('Mặc định FSRS-5');
+      expect(root.querySelector('[data-pr-fsrs-mode-badge]')?.textContent).toContain('Lịch ôn chuẩn');
       expect(root.querySelector('[data-pr-fsrs-samples]')?.textContent).toContain('0 /');
       expect(root.querySelector('[data-pr-fsrs-target]')?.textContent).toContain('90% / 85%');
       expect(root.querySelector('[data-pr-fsrs-status]')?.textContent?.trim().length).toBeGreaterThan(10);
@@ -151,7 +151,7 @@ describe('P2 Tab B: LangShell CloudSyncIndicator (EN/JA) & ProfileScreen YL-155 
     try {
       const panel = root.querySelector<HTMLElement>('[data-pr-fsrs-telemetry]');
       expect(panel?.dataset.fsrsMode).toBe('optimized-v1');
-      expect(root.querySelector('[data-pr-fsrs-mode-badge]')?.textContent).toContain('optimized-v1');
+      expect(root.querySelector('[data-pr-fsrs-mode-badge]')?.textContent).toContain('Đã hiệu chỉnh theo nhịp nhớ');
       expect(root.querySelector('[data-pr-fsrs-samples]')?.textContent).toContain('3 /');
     } finally {
       cleanupCalibrated();

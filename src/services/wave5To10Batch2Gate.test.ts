@@ -109,7 +109,7 @@ describe('Wave 5–10 Batch 2 Gate (lỗi 131, 134, 135, 136, 137, 141, 142, 143
     expect(activeBox?.textContent).toMatch(/Hạn:/i);
     const cta = root.querySelector<HTMLAnchorElement>('[data-open-weekly-pass]');
     expect(cta).not.toBeNull();
-    expect(cta?.getAttribute('href')).toBe('#/review');
+    expect(cta?.getAttribute('href')).toMatch(/^#\/review(\?pass=weekly)?$/);
   });
 
   it('137: Onboarding KHÔNG lồng nút "Nghe thử" bên trong một <button> hoặc role="button" khác', async () => {

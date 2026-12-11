@@ -93,7 +93,7 @@ function renderStageLockedCard(root: HTMLElement, stage: number, reasonVi: strin
   root.innerHTML = `
     <div class="yw-study-stage" style="min-height:100vh;padding:24px 16px;background:var(--ac-bg);">
       <div data-stage-deeplink-locked="${stage}" style="max-width:520px;margin:32px auto;padding:28px 24px;text-align:center;" class="clay-card">
-        <div class="yw-room-pill" style="margin-bottom:10px;">🔒 Chặng ${stage} đang khoá</div>
+        <div class="yw-room-pill" style="margin-bottom:10px;">Chặng ${stage} đang khoá</div>
         <h1 style="margin:0 0 8px;font-size:21px;font-weight:800;color:var(--ac-ink);">Bài học này chưa mở khoá</h1>
         <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">${escapeHtml(reasonVi)}</p>
         <a href="${escapeHtml(backHref)}" class="btn btn-comm">Về Lộ trình học</a>
@@ -102,17 +102,33 @@ function renderStageLockedCard(root: HTMLElement, stage: number, reasonVi: strin
   `;
 }
 
-function showRouteLoadingIndicator(): () => void {
+function showRouteLoadingIndicator(root?: HTMLElement): () => void {
   if (typeof document === 'undefined' || !document.body) return () => {};
   let bar: HTMLElement | null = null;
+  let card: HTMLElement | null = null;
   const timer = window.setTimeout(() => {
-    if (document.querySelector('[data-route-loading-bar]')) return;
-    bar = document.createElement('div');
-    bar.className = 'yb-route-loading-bar';
-    bar.setAttribute('data-route-loading-bar', '1');
-    bar.setAttribute('role', 'progressbar');
-    bar.setAttribute('aria-label', 'Đang tải màn hình');
-    document.body.appendChild(bar);
+    if (!document.querySelector('[data-route-loading-bar]')) {
+      bar = document.createElement('div');
+      bar.className = 'yb-route-loading-bar';
+      bar.setAttribute('data-route-loading-bar', '1');
+      bar.setAttribute('role', 'progressbar');
+      bar.setAttribute('aria-label', 'Đang tải màn hình');
+      document.body.appendChild(bar);
+    }
+    // Item #10 + Audit P7: Hiển thị trạng thái tải tại chỗ trên khung chính để không trắng trang hoặc để nội dung cũ gây hiểu nhầm
+    const mainSlot = root?.querySelector<HTMLElement>('[data-shell-body]');
+    if (mainSlot && !mainSlot.querySelector('[data-route-loading-card]')) {
+      card = document.createElement('div');
+      card.setAttribute('data-route-loading-card', '1');
+      card.setAttribute('role', 'status');
+      card.setAttribute('aria-live', 'polite');
+      card.className = 'clay-card';
+      card.style.cssText =
+        'padding:24px 20px;text-align:center;margin-bottom:14px;background:var(--ac-surface);border:1.5px solid var(--ac-brand);color:var(--ac-ink);';
+      card.innerHTML =
+        '<div style="font-size:15px;font-weight:800;color:var(--ac-brand-text);margin-bottom:4px;">Đang mở nội dung…</div><div style="font-size:12.5px;color:var(--ac-muted);">Vui lòng chờ trong giây lát.</div>';
+      mainSlot.replaceChildren(card);
+    }
   }, 40);
   return () => {
     window.clearTimeout(timer);
@@ -121,6 +137,10 @@ function showRouteLoadingIndicator(): () => void {
       bar = null;
     } else {
       document.querySelector('[data-route-loading-bar]')?.remove();
+    }
+    if (card) {
+      card.remove();
+      card = null;
     }
   };
 }
@@ -343,7 +363,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         activeFocusBackHref = lastReturnableRouteHash;
       }
 
-      const stopLoadingBar = showRouteLoadingIndicator();
+      const stopLoadingBar = showRouteLoadingIndicator(root);
       try {
         let cleanup: (() => void) | void = undefined;
         const curSettings = await ensureSettings();

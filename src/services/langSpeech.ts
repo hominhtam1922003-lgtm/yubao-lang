@@ -142,8 +142,8 @@ export function getAudioSourceBadge(source: AudioPlaybackSource): AudioSourceBad
   if (source === 'packaged-mp3') {
     return {
       source,
-      labelVi: 'Nguồn âm thanh: MP3 đóng gói',
-      shortLabelVi: 'MP3 đóng gói',
+      labelVi: 'Nguồn âm thanh: Giọng mẫu chuẩn',
+      shortLabelVi: 'Giọng mẫu chuẩn',
       isPackagedMp3: true,
     };
   }

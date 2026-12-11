@@ -213,7 +213,7 @@ describe('YL-140: Tuân thủ COPPA & bảo vệ dữ liệu trẻ em', () => {
     const txt = coppaEl!.textContent ?? '';
     expect(txt).toContain('COPPA');
     expect(txt).toContain('Children');
-    expect(txt).toContain('#/for-parents');
+    expect(coppaEl?.querySelector('a[href="#/for-parents"]')).not.toBeNull();
     expect(txt).toContain(PRIVACY_CONTACT_EMAIL);
     cleanup();
   });

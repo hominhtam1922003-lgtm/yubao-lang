@@ -387,7 +387,10 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
           ${
             roster.profiles.length < MAX_CHILD_PROFILES
               ? `<form data-pa-create-form novalidate style="padding:14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px dashed var(--ac-border-strong);display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-                  <input type="text" maxlength="40" data-pa-new-name placeholder="Tên hồ sơ mới (tối đa 40 ký tự, vd: Bé Bông)" style="flex:1;min-width:170px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:700;" />
+                  <div style="flex:1;min-width:190px;position:relative;display:flex;align-items:center;">
+                    <input type="text" maxlength="40" data-pa-new-name placeholder="Tên hồ sơ mới (vd: Bé Bông)" style="width:100%;padding:9px 50px 9px 12px;border-radius:10px;border:1.5px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:700;" />
+                    <span data-pa-new-name-count style="position:absolute;right:10px;font-size:11px;font-weight:700;color:var(--ac-muted);pointer-events:none;">0/40</span>
+                  </div>
                   <select data-pa-new-band aria-label="Nhóm tuổi hồ sơ mới" style="padding:9px 12px;border-radius:10px;border:1.5px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:700;">
                     ${getAllAgeBandPolicies()
                       .map((pol) => `<option value="${pol.band}">${escapeHtml(pol.labelVi)}</option>`)
@@ -466,7 +469,7 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
 
                       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:11px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
                         <div>
-                          <div style="font-size:13.5px;font-weight:700;color:var(--ac-ink);">Nhận dạng giọng nói Web Speech (gửi giọng tới máy chủ Apple/Google)</div>
+                          <div style="font-size:13.5px;font-weight:700;color:var(--ac-ink);">Chấm đọc tự động (gửi giọng tới Apple/Google)</div>
                           <div style="font-size:12px;color:var(--ac-muted);" data-pa-voice-desc>
                             ${selectedProfile.voiceCloudAllowed ? 'Đang bật — giọng đọc khi chấm nói được gửi tới Apple (Safari/iOS) hoặc Google (Chrome)' : 'Đang tắt an toàn (mặc định cho trẻ) — không gửi giọng nói ra máy chủ ngoài'}
                           </div>
@@ -521,6 +524,16 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
       await renderDashboard();
     });
 
+    const paNewNameInput = body.querySelector<HTMLInputElement>('[data-pa-new-name]');
+    const paNewNameCount = body.querySelector<HTMLElement>('[data-pa-new-name-count]');
+    paNewNameInput?.addEventListener('input', () => {
+      if (paNewNameCount) paNewNameCount.textContent = `${paNewNameInput.value.length}/40`;
+      if (noticeIsErr && paNewNameInput.value.trim().length > 0) {
+        noticeMsg = '';
+        noticeIsErr = false;
+        body.querySelector('[data-pa-notice]')?.remove();
+      }
+    });
     body.querySelectorAll<HTMLElement>('[data-pa-select]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         selectedReportProfileId = btn.dataset.paSelect ?? null;

@@ -18,6 +18,7 @@ export interface ConfirmActionModalOptions {
 export function openConfirmActionModal(opts: ConfirmActionModalOptions): void {
   if (typeof document === 'undefined') return;
   document.querySelector(`[data-confirm-modal="${opts.modalKey}"]`)?.remove();
+  const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
   const modal = document.createElement('div');
   modal.className = 'yw-guidebook-modal';
@@ -30,7 +31,7 @@ export function openConfirmActionModal(opts: ConfirmActionModalOptions): void {
       <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">${escapeHtml(opts.bodyVi)}</p>
       <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
         <button type="button" class="btn btn-sm btn-soft" data-confirm-cancel>${escapeHtml(opts.cancelLabelVi ?? 'Huỷ')}</button>
-        <button type="button" class="btn btn-sm ${opts.danger ? 'btn-soft' : 'btn-comm'}" data-confirm-ok ${opts.danger ? 'style="color:var(--ac-err);border-color:var(--ac-err);"' : ''}>${escapeHtml(opts.confirmLabelVi)}</button>
+        <button type="button" class="btn btn-sm ${opts.danger ? 'btn-danger' : 'btn-comm'}" data-confirm-ok>${escapeHtml(opts.confirmLabelVi)}</button>
       </div>
     </div>
   `;
@@ -44,6 +45,7 @@ export function openConfirmActionModal(opts: ConfirmActionModalOptions): void {
   const close = () => {
     document.removeEventListener('keydown', onEsc);
     modal.remove();
+    prevFocus?.focus?.();
   };
 
   document.addEventListener('keydown', onEsc);
@@ -56,4 +58,5 @@ export function openConfirmActionModal(opts: ConfirmActionModalOptions): void {
     await opts.onConfirm();
   });
   document.body.appendChild(modal);
+  modal.querySelector<HTMLButtonElement>('[data-confirm-ok]')?.focus?.();
 }

@@ -528,7 +528,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
                      ([r, lbl, cls]) => `
                    <button type="button" class="btn btn-sm ${cls}" data-rv-rate="${r}" style="flex-direction:column;gap:2px;padding:10px 6px;">
                      <span>${lbl}</span>
-                     <span style="font-size:11px;opacity:0.85;">${intervals[r]}</span>
+                     ${!isCurDue && filter === 'all' ? '<span style="font-size:11px;opacity:0.85;">Giữ lịch cũ</span>' : `<span style="font-size:11px;opacity:0.85;">${intervals[r]}</span>`}
                    </button>
                  `,
                    )

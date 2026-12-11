@@ -18,11 +18,36 @@ export interface SwUpdateBannerOptions {
 import { flushRamBufferToStorage } from './storageGuard';
 
 const BANNER_ATTR = 'data-sw-update-banner';
+const DISMISS_SESSION_KEY = 'yubao-sw-update-dismissed-v1';
 let pendingWaitingWorker: (Pick<ServiceWorker, 'postMessage'> & { state?: string }) | null = null;
 let userRequestedApply = false;
 let swLifecycleBound = false;
 let activeApplyTimeout: number | null = null;
 let activeReloadFn: () => void = () => window.location.reload();
+
+function isSwBannerDismissedThisSession(): boolean {
+  try {
+    return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(DISMISS_SESSION_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markSwBannerDismissedThisSession(): void {
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(DISMISS_SESSION_KEY, '1');
+  } catch {
+    // ignore private mode
+  }
+}
+
+function clearSwBannerDismissed(): void {
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(DISMISS_SESSION_KEY);
+  } catch {
+    // ignore
+  }
+}
 
 function clearApplyTimeout(): void {
   if (activeApplyTimeout !== null) {
@@ -39,6 +64,7 @@ export function hideSwUpdateBanner(): void {
 
 export function showSwUpdateBanner(opts: SwUpdateBannerOptions): HTMLElement | null {
   if (typeof document === 'undefined' || !document.body) return null;
+  if (isSwBannerDismissedThisSession()) return null;
   pendingWaitingWorker = opts.waitingWorker;
   if (opts.reloadFn) activeReloadFn = opts.reloadFn;
 
@@ -50,12 +76,12 @@ export function showSwUpdateBanner(opts: SwUpdateBannerOptions): HTMLElement | n
   bar.setAttribute('role', 'status');
   bar.setAttribute('aria-live', 'polite');
   bar.style.cssText =
-    'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9998;max-width:min(94vw,520px);width:max-content;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:var(--ac-ink,#111827);color:#FFFFFF;box-shadow:0 12px 32px rgba(0,0,0,0.24);font-size:13.5px;font-weight:700;';
+    'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9998;max-width:min(94vw,540px);width:max-content;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 15px;border-radius:14px;background:var(--ac-surface,#FFFFFF);color:var(--ac-ink,#111827);border:2px solid var(--ac-brand,#0E7C66);box-shadow:0 14px 36px rgba(15,23,42,0.22);font-size:13.5px;font-weight:700;';
   bar.innerHTML = `
-    <span data-sw-update-text style="flex:1;min-width:190px;">Có bản cập nhật mới — bấm để áp dụng (tiến độ và hồ sơ hiện tại được giữ nguyên)</span>
-    <div style="display:flex;gap:6px;align-items:center;">
-      <button type="button" class="btn btn-sm btn-comm" data-sw-update-apply style="padding:6px 12px;font-size:12.5px;">Áp dụng ngay</button>
-      <button type="button" class="btn btn-sm btn-soft" data-sw-update-dismiss style="padding:6px 10px;font-size:12px;">Để sau</button>
+    <span data-sw-update-text style="flex:1;min-width:190px;color:var(--ac-ink);line-height:1.45;">Có bản cập nhật mới — bấm để áp dụng (tiến độ và hồ sơ hiện tại được giữ nguyên)</span>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button type="button" class="btn btn-sm btn-comm" data-sw-update-apply style="padding:7px 13px;font-size:12.5px;">Áp dụng ngay</button>
+      <button type="button" class="btn btn-sm btn-soft" data-sw-update-dismiss style="padding:7px 11px;font-size:12.5px;">Để sau</button>
     </div>
   `;
 
@@ -123,6 +149,7 @@ export function showSwUpdateBanner(opts: SwUpdateBannerOptions): HTMLElement | n
   bar.querySelector<HTMLButtonElement>('[data-sw-update-dismiss]')?.addEventListener('click', () => {
     clearApplyTimeout();
     userRequestedApply = false;
+    markSwBannerDismissedThisSession();
     bar.remove();
     opts.onDismiss?.();
   });
@@ -217,6 +244,7 @@ export function initSwHotUpdate(baseUrl: string): void {
 
 export function resetSwUpdateBannerForTests(): void {
   clearApplyTimeout();
+  clearSwBannerDismissed();
   pendingWaitingWorker = null;
   userRequestedApply = false;
   swLifecycleBound = false;

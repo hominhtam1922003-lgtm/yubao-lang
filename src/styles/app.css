@@ -8,23 +8,23 @@
  * ========================================================================== */
 
 :root {
-  /* Yubao Atelier — Giấy ngà ấm áp · Ngọc Bích · Chàm Hoàng Gia · Sơn Trà */
-  --ac-bg: #F6F5F0;
-  --ac-bg-soft: #EFECE4;
+  /* Hệ thiết kế Yubao Lang — Trắng ấm #F7F6F3 · Một màu nhấn Ngọc Bích #0E7C66 */
+  --ac-bg: #F7F6F3;
+  --ac-bg-soft: #EFECE5;
   --ac-surface: #FFFFFF;
-  --ac-surface-soft: #F3F2EC;
+  --ac-surface-soft: #F3F1EB;
   --ac-border: #E5E2D9;
-  --ac-border-strong: #D0CCC0;
+  --ac-border-strong: #CEC9BC;
   --ac-ink: #111827;
   --ac-ink-2: #374151;
-  --ac-muted: #6B7280;
+  --ac-muted: #5B6472;
 
-  /* Hệ màu bản sắc riêng Yubao Atelier */
-  --ac-brand: #0F766E;
-  --ac-brand-deep: #115E59;
-  --ac-brand-text: #0F766E;
-  --ac-brand-soft: #F0FDFA;
-  --ac-brand-ring: rgba(15, 118, 110, 0.2);
+  /* Một màu nhấn duy nhất toàn web: Teal #0E7C66 */
+  --ac-brand: #0E7C66;
+  --ac-brand-deep: #095C4C;
+  --ac-brand-text: #0A6351;
+  --ac-brand-soft: #E9F5F2;
+  --ac-brand-ring: rgba(14, 124, 102, 0.22);
 
   --ac-sky: #0284C7;
   --ac-sky-deep: #0369A1;
@@ -148,11 +148,11 @@ html[data-theme='dark'] {
   --ac-ink-2: #CBD5E1;
   --ac-muted: #94A3B8;
 
-  --ac-brand: #14B8A6;
-  --ac-brand-deep: #0D9488;
-  --ac-brand-text: #2DD4BF;
-  --ac-brand-soft: rgba(20, 184, 166, 0.16);
-  --ac-brand-ring: rgba(20, 184, 166, 0.28);
+  --ac-brand: #1FA88A;
+  --ac-brand-deep: #0E7C66;
+  --ac-brand-text: #5EEAD4;
+  --ac-brand-soft: rgba(14, 124, 102, 0.22);
+  --ac-brand-ring: rgba(31, 168, 138, 0.30);
 
   --ac-sky-deep: #38BDF8;
   --ac-sky-soft: rgba(14, 165, 233, 0.16);
@@ -166,28 +166,29 @@ html[data-theme='dark'] {
   --ac-err-soft: rgba(239, 68, 68, 0.22);
 }
 
+html:not([data-theme='dark']) .yw-study-stage[data-active-lang='zh'],
+html:not([data-theme='dark']) .yw-study-stage[data-active-lang='en'],
+html:not([data-theme='dark']) .yw-study-stage[data-active-lang='ja'] {
+  --ac-brand: #0E7C66 !important;
+  --ac-brand-deep: #095C4C !important;
+  --ac-brand-soft: #E9F5F2 !important;
+  --ac-brand-text: #0A6351 !important;
+}
+
+.focus-topbar .progress-fill {
+  background: var(--ac-brand) !important;
+}
+
 html[data-theme='dark'] .yw-study-stage[data-active-lang='zh'],
-html[data-theme='dark'] .ac-layout[data-lang='zh'] {
-  --ac-brand: #14B8A6 !important;
-  --ac-brand-deep: #0D9488 !important;
-  --ac-brand-soft: rgba(20, 184, 166, 0.20) !important;
-  --ac-brand-text: #5EEAD4 !important;
-}
-
+html[data-theme='dark'] .ac-layout[data-lang='zh'],
 html[data-theme='dark'] .yw-study-stage[data-active-lang='en'],
-html[data-theme='dark'] .ac-layout[data-lang='en'] {
-  --ac-brand: #3B82F6 !important;
-  --ac-brand-deep: #2563EB !important;
-  --ac-brand-soft: rgba(59, 130, 246, 0.22) !important;
-  --ac-brand-text: #93C5FD !important;
-}
-
+html[data-theme='dark'] .ac-layout[data-lang='en'],
 html[data-theme='dark'] .yw-study-stage[data-active-lang='ja'],
 html[data-theme='dark'] .ac-layout[data-lang='ja'] {
-  --ac-brand: #F43F5E !important;
-  --ac-brand-deep: #E11D48 !important;
-  --ac-brand-soft: rgba(244, 63, 94, 0.22) !important;
-  --ac-brand-text: #FDA4AF !important;
+  --ac-brand: #1FA88A !important;
+  --ac-brand-deep: #0E7C66 !important;
+  --ac-brand-soft: rgba(14, 124, 102, 0.22) !important;
+  --ac-brand-text: #5EEAD4 !important;
 }
 
 html[data-theme='dark'] .yw-room-pill {
@@ -481,13 +482,51 @@ html[data-theme='dark'] .yw-study-stage .tone-5, html[data-theme='dark'] .yw-gui
   position: sticky;
   top: 0;
   height: 100vh;
+  max-height: 100vh;
   border-right: 1.5px solid var(--ac-border);
   background: var(--ac-surface);
-  padding: 20px 14px;
+  padding: 16px 14px 14px;
   display: flex;
   flex-direction: column;
   gap: 5px;
+  overflow: hidden;
+}
+
+.ac-nav-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 2px;
+  scrollbar-width: thin;
+}
+
+.yb-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 9999;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--ac-brand);
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(14, 124, 102, 0.35);
+}
+
+.yb-skip-link:focus {
+  left: 12px;
+}
+
+.yb-flag-svg {
+  display: inline-block;
+  flex: none;
+  border-radius: 3px;
+  vertical-align: middle;
 }
 
 .ac-brand {
@@ -563,8 +602,10 @@ html[data-theme='dark'] .yw-study-stage .tone-5, html[data-theme='dark'] .yw-gui
 
 .ac-sidebar-foot {
   margin-top: auto;
-  padding-top: 14px;
+  flex-shrink: 0;
+  padding-top: 12px;
   border-top: 1.5px solid var(--ac-border);
+  background: var(--ac-surface);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -718,7 +759,9 @@ html[data-theme='dark'] .yw-study-stage .tone-5, html[data-theme='dark'] .yw-gui
   to { opacity: 1; transform: scale(1); }
 }
 
-.yw-study-stage .btn {
+.yw-study-stage .btn,
+.yw-guidebook-modal .btn,
+[data-sw-update-banner] .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -726,6 +769,7 @@ html[data-theme='dark'] .yw-study-stage .tone-5, html[data-theme='dark'] .yw-gui
   font-family: var(--ac-font-ui);
   font-weight: 700;
   font-size: 14px;
+  line-height: 1.25;
   border-radius: 12px;
   border: 1.5px solid var(--ac-border-strong);
   border-bottom: 3px solid var(--ac-border-strong);
@@ -738,24 +782,34 @@ html[data-theme='dark'] .yw-study-stage .tone-5, html[data-theme='dark'] .yw-gui
   transition: transform 0.09s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
-.yw-study-stage .btn-sm {
+.yw-study-stage .btn-sm,
+.yw-guidebook-modal .btn-sm,
+[data-sw-update-banner] .btn-sm {
   font-size: 13.5px;
   padding: 7px 14px;
   border-radius: 11px;
   border-bottom-width: 3px;
 }
 
-.yw-study-stage .btn:hover:not(:disabled) {
+.yw-study-stage .btn:hover:not(:disabled),
+.yw-guidebook-modal .btn:hover:not(:disabled),
+[data-sw-update-banner] .btn:hover:not(:disabled) {
   background: var(--ac-surface-soft);
+  border-color: var(--ac-brand);
 }
 
-.yw-study-stage .btn:active:not(:disabled) {
-  transform: translateY(2px);
+.yw-study-stage .btn:active:not(:disabled),
+.yw-guidebook-modal .btn:active:not(:disabled),
+[data-sw-update-banner] .btn:active:not(:disabled) {
+  transform: translateY(1.5px);
   border-bottom-width: 2px;
 }
 
 .yw-study-stage .btn-comm,
-.yw-study-stage .btn-read {
+.yw-study-stage .btn-read,
+.yw-guidebook-modal .btn-comm,
+.yw-guidebook-modal .btn-read,
+[data-sw-update-banner] .btn-comm {
   background: var(--ac-brand);
   border-color: var(--ac-brand);
   border-bottom-color: var(--ac-brand-deep);
@@ -763,46 +817,72 @@ html[data-theme='dark'] .yw-study-stage .tone-5, html[data-theme='dark'] .yw-gui
 }
 
 .yw-study-stage .btn-comm:hover:not(:disabled),
-.yw-study-stage .btn-read:hover:not(:disabled) {
-  background: #0EA874;
-  border-color: #0EA874;
+.yw-study-stage .btn-read:hover:not(:disabled),
+.yw-guidebook-modal .btn-comm:hover:not(:disabled),
+.yw-guidebook-modal .btn-read:hover:not(:disabled),
+[data-sw-update-banner] .btn-comm:hover:not(:disabled) {
+  background: #0B6B58;
+  border-color: #0B6B58;
   border-bottom-color: var(--ac-brand-deep);
 }
 
-.yw-study-stage .btn-listen {
-  background: var(--ac-sky);
-  border-color: var(--ac-sky);
-  border-bottom-color: var(--ac-sky-deep);
+.yw-study-stage .btn-listen,
+.yw-guidebook-modal .btn-listen {
+  background: var(--ac-brand);
+  border-color: var(--ac-brand);
+  border-bottom-color: var(--ac-brand-deep);
   color: #FFFFFF;
 }
 
-.yw-study-stage .btn-listen:hover:not(:disabled) {
-  background: #0295D8;
-  border-color: #0295D8;
-  border-bottom-color: var(--ac-sky-deep);
+.yw-study-stage .btn-listen:hover:not(:disabled),
+.yw-guidebook-modal .btn-listen:hover:not(:disabled) {
+  background: #0B6B58;
+  border-color: #0B6B58;
+  border-bottom-color: var(--ac-brand-deep);
 }
 
-.yw-study-stage .btn-write {
-  background: var(--ac-purple);
-  border-color: var(--ac-purple);
-  border-bottom-color: var(--ac-purple-deep);
+.yw-study-stage .btn-write,
+.yw-guidebook-modal .btn-write {
+  background: var(--ac-brand);
+  border-color: var(--ac-brand);
+  border-bottom-color: var(--ac-brand-deep);
   color: #FFFFFF;
 }
 
-.yw-study-stage .btn-write:hover:not(:disabled) {
-  background: #7C3AED;
-  border-color: #7C3AED;
-  border-bottom-color: var(--ac-purple-deep);
+.yw-study-stage .btn-write:hover:not(:disabled),
+.yw-guidebook-modal .btn-write:hover:not(:disabled) {
+  background: #0B6B58;
+  border-color: #0B6B58;
+  border-bottom-color: var(--ac-brand-deep);
 }
 
-.yw-study-stage .btn-soft {
+.yw-study-stage .btn-danger,
+.yw-guidebook-modal .btn-danger {
+  background: var(--ac-err);
+  border-color: var(--ac-err);
+  border-bottom-color: var(--ac-err-deep);
+  color: #FFFFFF;
+}
+
+.yw-study-stage .btn-danger:hover:not(:disabled),
+.yw-guidebook-modal .btn-danger:hover:not(:disabled) {
+  background: #B91C1C;
+  border-color: #B91C1C;
+  border-bottom-color: #991B1B;
+}
+
+.yw-study-stage .btn-soft,
+.yw-guidebook-modal .btn-soft,
+[data-sw-update-banner] .btn-soft {
   background: var(--ac-surface);
-  border-color: var(--ac-border);
+  border-color: var(--ac-border-strong);
   border-bottom-color: var(--ac-border-strong);
-  color: var(--ac-ink-2);
+  color: var(--ac-ink);
 }
 
 .yw-study-stage .btn:disabled,
+.yw-guidebook-modal .btn:disabled,
+[data-sw-update-banner] .btn:disabled,
 .btn:disabled {
   background: var(--ac-bg-soft);
   color: var(--ac-muted);
@@ -812,6 +892,103 @@ html[data-theme='dark'] .yw-study-stage .tone-5, html[data-theme='dark'] .yw-gui
   opacity: 0.72;
   cursor: not-allowed;
   transform: none;
+}
+
+/* Phản hồi tức thì cho nút nghe đang phát âm */
+[data-audio-playing='1'] {
+  background: var(--ac-brand-soft) !important;
+  border-color: var(--ac-brand) !important;
+  color: var(--ac-brand-text) !important;
+  box-shadow: 0 0 0 3px var(--ac-brand-ring);
+}
+
+/* Mục cửa hàng Ngọc & huy hiệu tương tác */
+.yb-shop-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: var(--ac-bg-soft);
+  border: 1.5px solid var(--ac-border);
+  margin-top: 8px;
+}
+
+.yb-shop-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.yb-shop-price-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ac-brand-soft);
+  border: 1px solid var(--ac-brand);
+  color: var(--ac-brand-text);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.yb-badge-card {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.yb-badge-card:hover {
+  border-color: var(--ac-brand) !important;
+  box-shadow: 0 4px 12px rgba(14, 124, 102, 0.12);
+  transform: translateY(-1px);
+}
+
+.yb-badge-card:active {
+  transform: translateY(0);
+}
+
+.yb-badge-card[aria-expanded='true'] {
+  border-color: var(--ac-brand) !important;
+  box-shadow: 0 0 0 2px var(--ac-brand-ring);
+}
+
+.yb-nowrap {
+  white-space: nowrap;
+}
+
+.yw-path-node-done-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--ac-brand);
+  color: #FFFFFF;
+  border: 2.5px solid var(--ac-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+  pointer-events: none;
+}
+
+html[data-theme='dark'] .yw-path-node:disabled {
+  opacity: 0.86;
+  background: #1E293B;
+  color: #CBD5E1;
+  border: 1.5px solid #475569;
+  box-shadow: 0 5px 0 #0F172A;
+}
+
+html[data-theme='dark'] .yw-path-node-sub {
+  color: #CBD5E1;
 }
 
 /* Segmented control & 4 tab Cấp độ luôn 1 hàng thẳng tắp */
@@ -1174,11 +1351,15 @@ html[data-theme='dark'] .yw-study-stage .tone-5, html[data-theme='dark'] .yw-gui
   box-shadow: 0 10px 26px rgba(17, 24, 39, 0.08);
 }
 
-/* 4 tông màu bản sắc Yubao Atelier (Ngọc Bích · Chàm Sâu · Tím Thạch Anh · Hổ Phách) */
-.yw-path-unit-header.stage-1 { background-color: #0F766E; border-bottom-color: #115E59; }
-.yw-path-unit-header.stage-2 { background-color: #1D4ED8; border-bottom-color: #1E3A8A; }
-.yw-path-unit-header.stage-3 { background-color: #6D28D9; border-bottom-color: #4C1D95; }
-.yw-path-unit-header.stage-4 { background-color: #B45309; border-bottom-color: #78350F; }
+/* Một màu nhấn thống nhất toàn web: hệ sắc độ Ngọc Bích (#0E7C66) rõ nét cả Sáng lẫn Tối */
+.yw-path-unit-header.stage-1 { background-color: #0E7C66; border-bottom-color: #095C4C; }
+.yw-path-unit-header.stage-2 { background-color: #0B6B58; border-bottom-color: #074C3F; }
+.yw-path-unit-header.stage-3 { background-color: #0A5E4E; border-bottom-color: #064236; }
+.yw-path-unit-header.stage-4 { background-color: #084F42; border-bottom-color: #05362D; }
+
+.yb-milestone-ring-wrap {
+  position: relative;
+}
 
 /* Yubao Milestone Track — Bố cục thẻ bước tiến 2 cột gọn sang, tách biệt hoàn toàn với đường rắn zíc-zắc Duolingo */
 .yb-milestone-grid {
@@ -1226,8 +1407,21 @@ html[data-theme='dark'] .yw-study-stage .tone-5, html[data-theme='dark'] .yw-gui
 }
 
 .yb-milestone-card:disabled {
-  opacity: 0.55;
+  opacity: 0.78;
   cursor: not-allowed;
+  background: var(--ac-bg-soft);
+}
+
+html[data-theme='dark'] .yb-milestone-card:disabled {
+  opacity: 0.86;
+  background: #1B2538;
+  border-color: #3B4963;
+  color: #E2E8F0;
+}
+
+html[data-theme='dark'] .yb-milestone-card:disabled div[style*='--ac-muted'],
+html[data-theme='dark'] .yb-milestone-card:disabled span[style*='--ac-muted'] {
+  color: #CBD5E1 !important;
 }
 
 .yb-milestone-ring-wrap {
@@ -1810,6 +2004,7 @@ html[data-theme='dark'] .feedback-bar.is-err {
     right: 0;
     bottom: 0;
     height: auto;
+    max-height: none;
     z-index: 90;
     border-right: none;
     border-top: 1.5px solid var(--ac-border);
@@ -1817,6 +2012,9 @@ html[data-theme='dark'] .feedback-bar.is-err {
     flex-direction: row;
     justify-content: space-around;
     overflow: hidden;
+  }
+  .ac-nav-scroll {
+    display: contents;
   }
   .ac-brand,
   .ac-sidebar-foot,

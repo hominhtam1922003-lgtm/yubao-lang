@@ -173,7 +173,7 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
       expect(resolveLangAudioSource('en', backedKey)).toBe('packaged-mp3');
       const backedChip = renderAudioSourceChipHtml('en', backedKey);
       expect(backedChip).toContain('data-audio-source="packaged-mp3"');
-      expect(backedChip).toContain('MP3 đóng gói');
+      expect(backedChip).toContain('Giọng mẫu chuẩn');
       expect(backedChip).not.toMatch(/bản xứ/i);
 
       // Synthetic phrase NOT in manifest -> device-tts (honest fallback label!)

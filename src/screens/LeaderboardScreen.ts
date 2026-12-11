@@ -100,68 +100,89 @@ export async function renderLeaderboardScreen(root: HTMLElement): Promise<() => 
   const nextLeague = LEAGUES[myLeagueIdx + 1];
   const weekKey = currentWeekKey();
   const realRows = buildWeeklyLeagueStandings(myLeagueIdx, progress.weeklyXp, settings.learnerName || 'Bạn', weekKey);
+  let selectedLeagueIdx = myLeagueIdx;
 
-  body.innerHTML = `
-    <div data-real-learner-board>
-      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
-        <div>
-          <h1 style="margin:0 0 4px;font-size:23px;font-weight:800;color:var(--ac-ink);">Tiến Độ Tuần Cá Nhân</h1>
-          <div style="font-size:14px;color:var(--ac-muted);">Chỉ hiển thị dữ liệu học thật của bạn — không dùng đối thủ giả hay XP mô phỏng.</div>
-        </div>
-        <span class="yw-room-pill">${escapeHtml(getWeeklyResetCountdown())}</span>
-      </div>
-
-      <div class="clay-card" style="padding:18px 20px;margin-bottom:18px;">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
-          ${LEAGUES.map(
-            (lg, i) => `
-            <div style="padding:8px 13px;border-radius:12px;white-space:nowrap;font-size:12.5px;font-weight:800;border:2px solid ${i === myLeagueIdx ? lg.color : 'var(--ac-border)'};background:${i === myLeagueIdx ? 'var(--ac-brand-soft)' : 'var(--ac-bg-soft)'};color:${i === myLeagueIdx ? lg.color : 'var(--ac-muted)'};">
-              ${escapeHtml(lg.name)}
-            </div>
-          `,
-          ).join('')}
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+  const renderBoard = () => {
+    const inspected = LEAGUES[selectedLeagueIdx] ?? myLeague;
+    const xpNeeded = Math.max(0, inspected.minXp - progress.xp);
+    body.innerHTML = `
+      <div data-real-learner-board>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
           <div>
-            <div style="font-size:18px;font-weight:800;color:${myLeague.color};">${escapeHtml(myLeague.name)} · Cột mốc cá nhân</div>
-            <div style="font-size:13px;color:var(--ac-muted);margin-top:2px;">
-              Tuần này: <strong>${progress.weeklyXp} XP</strong> · Tổng tích lũy: <strong>${progress.xp} XP</strong> · Ngày đã học: <strong>${progress.activeDates.length}</strong>
-            </div>
+            <h1 style="margin:0 0 4px;font-size:23px;font-weight:800;color:var(--ac-ink);">Tiến Độ Tuần Cá Nhân</h1>
+            <div style="font-size:14px;color:var(--ac-muted);">Hồ sơ: <strong>${escapeHtml(settings.learnerName || 'Bạn')}</strong> · Chỉ hiển thị dữ liệu học thật, không đối thủ giả.</div>
+          </div>
+          <span class="yw-room-pill">${escapeHtml(getWeeklyResetCountdown())}</span>
+        </div>
+
+        <div class="clay-card" style="padding:18px 20px;margin-bottom:18px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;" role="tablist" aria-label="Cột mốc XP cá nhân">
+            ${LEAGUES.map(
+              (lg, i) => `
+              <button type="button" role="tab" aria-selected="${i === selectedLeagueIdx ? 'true' : 'false'}" data-league-chip="${i}" style="padding:8px 13px;border-radius:12px;white-space:nowrap;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;border:2px solid ${i === selectedLeagueIdx ? 'var(--ac-brand)' : 'var(--ac-border)'};background:${i === selectedLeagueIdx ? 'var(--ac-brand-soft)' : 'var(--ac-bg-soft)'};color:${i === selectedLeagueIdx ? 'var(--ac-brand-text)' : 'var(--ac-ink-2)'};">
+                ${escapeHtml(lg.name)}${i === myLeagueIdx ? ' · Hiện tại' : ''}
+              </button>
+            `,
+            ).join('')}
+          </div>
+          <div data-league-chip-detail role="status" style="margin-bottom:14px;padding:9px 12px;border-radius:11px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12.5px;color:var(--ac-ink-2);">
+            <strong>${escapeHtml(inspected.name)}</strong> (mốc từ ${inspected.minXp.toLocaleString('en-US')} XP tổng):
             ${
-              nextLeague
-                ? `<div style="margin-top:8px;max-width:340px;">
-                     <div style="font-size:11.5px;font-weight:700;color:var(--ac-muted);margin-bottom:4px;">Tiến tới ${escapeHtml(nextLeague.name)} (${progress.xp}/${nextLeague.minXp} XP tổng)</div>
-                     <div class="progress-track" style="height:8px;"><div class="progress-fill" style="--p:${Math.min(1, progress.xp / nextLeague.minXp)};background:${nextLeague.color};"></div></div>
-                   </div>`
-                : ''
+              xpNeeded === 0
+                ? `<strong style="color:var(--ac-brand-text);">Bạn đã đạt mốc này (${progress.xp.toLocaleString('en-US')} XP)!</strong>`
+                : `Cần thêm <strong>${xpNeeded.toLocaleString('en-US')} XP</strong> nữa để đạt mốc này.`
             }
           </div>
-          <a href="${settings.activeLang === 'zh' ? '#/path' : `#/${settings.activeLang}/path`}" class="btn btn-sm btn-comm">Tiếp tục học →</a>
-        </div>
-      </div>
-
-      <div class="clay-card" style="padding:16px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <strong style="font-size:14.5px;color:var(--ac-ink);">Học viên thật trên tài khoản này</strong>
-          <span class="yw-room-pill" data-real-only-badge>100% dữ liệu thật · 0 đối thủ giả</span>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          ${realRows
-            .map(
-              (p) => `
-              <div data-leaderboard-row="real-me" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--ac-brand);background:var(--ac-brand-soft);">
-                <div>
-                  <div style="font-weight:800;font-size:14.5px;color:var(--ac-ink);">${escapeHtml(p.name)} <span class="yw-room-pill" style="margin-left:6px;padding:1px 7px;font-size:10.5px;">Người học thật</span></div>
-                  <div style="font-size:12px;color:var(--ac-muted);">${escapeHtml(p.lang)}</div>
-                </div>
-                <strong style="font-size:14.5px;color:var(--ac-brand-text);">${p.xp} XP</strong>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <div style="font-size:18px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(myLeague.name)} · Cột mốc cá nhân</div>
+              <div style="font-size:13px;color:var(--ac-muted);margin-top:2px;">
+                Tuần này: <strong>${progress.weeklyXp} XP</strong> · Tổng tích lũy: <strong>${progress.xp} XP</strong> · Ngày đã học: <strong>${progress.activeDates.length}</strong>
               </div>
-            `,
-            )
-            .join('')}
+              ${
+                nextLeague
+                  ? `<div style="margin-top:8px;max-width:340px;">
+                       <div style="font-size:11.5px;font-weight:700;color:var(--ac-muted);margin-bottom:4px;">Tiến tới ${escapeHtml(nextLeague.name)} (${progress.xp}/${nextLeague.minXp} XP tổng)</div>
+                       <div class="progress-track" style="height:8px;"><div class="progress-fill" style="--p:${Math.min(1, progress.xp / nextLeague.minXp)};background:var(--ac-brand);"></div></div>
+                     </div>`
+                  : ''
+              }
+            </div>
+            <a href="${settings.activeLang === 'zh' ? '#/path' : `#/${settings.activeLang}/path`}" class="btn btn-sm btn-comm">Tiếp tục học →</a>
+          </div>
+        </div>
+
+        <div class="clay-card" style="padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <strong style="font-size:14.5px;color:var(--ac-ink);">Học viên thật trên tài khoản này</strong>
+            <span class="yw-room-pill" data-real-only-badge>100% dữ liệu thật · 0 đối thủ giả</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${realRows
+              .map(
+                (p) => `
+                <div data-leaderboard-row="real-me" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--ac-brand);background:var(--ac-brand-soft);">
+                  <div>
+                    <div style="font-weight:800;font-size:14.5px;color:var(--ac-ink);">${escapeHtml(p.name)} <span class="yw-room-pill" style="margin-left:6px;padding:1px 7px;font-size:10.5px;">Người học thật</span></div>
+                    <div style="font-size:12px;color:var(--ac-muted);">${escapeHtml(p.lang)}</div>
+                  </div>
+                  <strong style="font-size:14.5px;color:var(--ac-brand-text);">${p.xp} XP</strong>
+                </div>
+              `,
+              )
+              .join('')}
+          </div>
         </div>
       </div>
-    </div>
-  `;
+    `;
+    body.querySelectorAll<HTMLButtonElement>('[data-league-chip]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedLeagueIdx = Number(btn.dataset.leagueChip) || 0;
+        renderBoard();
+      });
+    });
+  };
+
+  renderBoard();
   return () => {};
 }

@@ -7,6 +7,7 @@
  */
 
 import { renderMemoryFallbackBannerHtml } from '../components/AppShell';
+import { renderLangFlagSvg, UI_STROKE_ICONS } from '../components/uiFlags';
 import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
 import {
   getAllAgeBandPolicies,
@@ -52,9 +53,9 @@ const LANG_CARDS: {
     sub: '4 chặng · Pinyin & giao tiếp',
     kidSub: 'Nghe & chạm hình tiếng Trung vui nhộn',
     samplePhrase: '你好！欢迎来到 Yubao。',
-    brand: '#10B981',
-    deep: '#059669',
-    soft: '#ECFDF5',
+    brand: '#0E7C66',
+    deep: '#095C4C',
+    soft: '#E9F5F2',
   },
   {
     id: 'en',
@@ -63,9 +64,9 @@ const LANG_CARDS: {
     sub: '4 chặng · 44 âm IPA',
     kidSub: 'Nghe giọng chuẩn & chọn hình sinh động',
     samplePhrase: 'Hello! Welcome to Yubao Language Academy.',
-    brand: '#2563EB',
-    deep: '#1D4ED8',
-    soft: '#EFF6FF',
+    brand: '#0E7C66',
+    deep: '#095C4C',
+    soft: '#E9F5F2',
   },
   {
     id: 'ja',
@@ -74,9 +75,9 @@ const LANG_CARDS: {
     sub: '4 chặng · Kana & Kanji',
     kidSub: 'Nghe tiếng Nhật & làm quen chào hỏi',
     samplePhrase: 'こんにちは！はじめまして。',
-    brand: '#E11D48',
-    deep: '#BE123C',
-    soft: '#FFF1F2',
+    brand: '#0E7C66',
+    deep: '#095C4C',
+    soft: '#E9F5F2',
   },
 ];
 
@@ -336,7 +337,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
             ${
               isReonboarding
                 ? `<div data-ob-reonboard-warn style="margin-bottom:14px;padding:10px 13px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:13px;line-height:1.5;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                     <span>⚠️ <strong>Bạn đang thiết lập lại hồ sơ đang học:</strong> Đổi nhóm tuổi hoặc ngôn ngữ sẽ cập nhật chế độ học, giới hạn phiên và chặng hiển thị của hồ sơ hiện tại (đã chọn sẵn cài đặt hiện tại ở dưới; dữ liệu đã học vẫn được giữ an toàn).</span>
+                     <span>${UI_STROKE_ICONS.warn} <strong>Bạn đang thiết lập lại hồ sơ đang học:</strong> Đổi nhóm tuổi hoặc ngôn ngữ sẽ cập nhật chế độ học, giới hạn phiên và chặng hiển thị của hồ sơ hiện tại (đã chọn sẵn cài đặt hiện tại ở dưới; dữ liệu đã học vẫn được giữ an toàn).</span>
                      <a href="${currentPathHref}" class="btn btn-sm btn-soft" data-ob-keep-current>Giữ hiện tại &amp; về Lộ trình</a>
                    </div>`
                 : ''
@@ -374,18 +375,18 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
             }
 
             <div style="font-size:14px;font-weight:800;color:var(--ac-ink);margin:10px 0 8px;">Ngôn ngữ bắt đầu (mặc định Tiếng Trung — đổi bất kỳ lúc nào):</div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:18px;">
+            <div role="radiogroup" aria-label="Chọn ngôn ngữ học" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:18px;">
               ${LANG_CARDS.map((l) => {
                 const active = selectedLang === l.id;
                 const isKid = selectedAgeBand ? isChildAgeBand(selectedAgeBand) : false;
                 return `
-                  <div class="yw-match-card ${active ? 'is-selected' : ''}" data-ob-lang-card="${l.id}" style="padding:13px 14px;align-items:flex-start;text-align:left;${active ? `border-color:${l.brand};border-bottom-color:${l.deep};background:color-mix(in srgb, ${l.brand} 16%, var(--ac-surface));` : ''}">
+                  <div class="yw-match-card ${active ? 'is-selected' : ''}" data-ob-lang-card="${l.id}" role="radio" aria-checked="${active ? 'true' : 'false'}" tabindex="0" style="padding:13px 14px;align-items:flex-start;text-align:left;cursor:pointer;${active ? `border-color:var(--ac-brand);border-bottom-color:var(--ac-brand-deep);background:var(--ac-brand-soft);box-shadow:0 0 0 2px var(--ac-brand-ring);` : ''}">
                     <div style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
                       <button type="button" data-ob-lang="${l.id}" aria-pressed="${active ? 'true' : 'false'}" style="flex:1;display:flex;align-items:center;gap:9px;background:transparent;border:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit;">
-                        <span style="width:36px;height:36px;border-radius:10px;background:${l.brand};color:#FFF;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0;">${l.badge}</span>
+                        <span style="width:36px;height:36px;border-radius:10px;background:var(--ac-surface);border:1.5px solid ${active ? 'var(--ac-brand)' : 'var(--ac-border)'};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${renderLangFlagSvg(l.id)}</span>
                         <span style="font-size:16px;font-weight:800;color:var(--ac-ink);">${escapeHtml(l.name)}</span>
                       </button>
-                      <button type="button" class="btn btn-sm btn-soft" data-ob-hear="${l.id}" style="padding:3px 8px;font-size:11px;flex-shrink:0;">Nghe thử</button>
+                      <button type="button" class="btn btn-sm btn-soft" data-ob-hear="${l.id}" style="padding:4px 9px;font-size:11.5px;flex-shrink:0;">${UI_STROKE_ICONS.speaker}<span>Nghe thử</span></button>
                     </div>
                     <div style="font-size:12px;color:var(--ac-muted);">${escapeHtml(isKid ? l.kidSub : l.sub)}</div>
                   </div>
@@ -570,11 +571,17 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
       });
     });
 
-    root.querySelector('[data-ob-start]')?.addEventListener('click', () => {
+    root.querySelector<HTMLButtonElement>('[data-ob-start]')?.addEventListener('click', (ev) => {
       if (!selectedAgeBand) {
         ageBandError = 'Vui lòng chọn nhóm tuổi của người học trước khi vào học.';
         render();
         return;
+      }
+      const btn = ev.currentTarget as HTMLButtonElement | null;
+      if (btn) {
+        btn.disabled = true;
+        btn.setAttribute('aria-busy', 'true');
+        btn.textContent = 'Đang mở Bài 1…';
       }
       void commitAndGo('lesson1', true);
     });
@@ -604,32 +611,71 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
         render();
       });
     });
-    root.querySelectorAll<HTMLElement>('[data-ob-hear]').forEach((b) => {
+    root.querySelectorAll<HTMLButtonElement>('[data-ob-hear]').forEach((b) => {
       b.addEventListener('click', (e) => {
         e.stopPropagation();
         const id = b.dataset.obHear as ActiveLanguage;
         const meta = LANG_CARDS.find((x) => x.id === id);
         if (!meta) return;
+        const wasPlaying = b.dataset.audioPlaying === '1';
+        root.querySelectorAll<HTMLButtonElement>('[data-ob-hear]').forEach((other) => {
+          other.removeAttribute('data-audio-playing');
+          other.innerHTML = `${UI_STROKE_ICONS.speaker}<span>Nghe thử</span>`;
+        });
+        stopLangSpeech();
+        if (wasPlaying) return;
+        b.dataset.audioPlaying = '1';
+        b.innerHTML = `${UI_STROKE_ICONS.stop}<span>Đang phát</span>`;
+        const clearPlaying = () => {
+          if (b.dataset.audioPlaying === '1') {
+            b.removeAttribute('data-audio-playing');
+            b.innerHTML = `${UI_STROKE_ICONS.speaker}<span>Nghe thử</span>`;
+          }
+        };
+        const resetTimer = window.setTimeout(clearPlaying, 4500);
+        const onEnd = () => {
+          window.clearTimeout(resetTimer);
+          clearPlaying();
+        };
         if (id === 'en') {
-          speakLangText('en', meta.samplePhrase, 0.95, undefined, undefined, 'audio/en/c82bf3bf6d21.mp3');
+          speakLangText('en', meta.samplePhrase, 0.95, onEnd, undefined, 'audio/en/c82bf3bf6d21.mp3');
         } else if (id === 'ja') {
-          speakLangText('ja', meta.samplePhrase, 0.95, undefined, undefined, 'audio/ja/96443de0c347.mp3');
+          speakLangText('ja', meta.samplePhrase, 0.95, onEnd, undefined, 'audio/ja/96443de0c347.mp3');
         } else {
-          speakChineseTts(meta.samplePhrase, 0.92);
+          speakChineseTts(meta.samplePhrase, 0.92, onEnd);
+        }
+      });
+    });
+    const selectLanguageAndReset = (nextLang: ActiveLanguage) => {
+      if (selectedLang !== nextLang) {
+        selectedLang = nextLang;
+        // Audit P1: Đổi ngôn ngữ không giữ lại trình độ/chế độ từ ngôn ngữ cũ
+        selectedLevel = 1;
+        entryMode = 'scratch';
+      }
+      render();
+    };
+    root.querySelectorAll<HTMLElement>('[data-ob-lang-card]').forEach((card) => {
+      const id = card.dataset.obLangCard as ActiveLanguage | undefined;
+      if (!id) return;
+      card.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement | null)?.closest('[data-ob-hear]')) return;
+        selectLanguageAndReset(id);
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          if ((e.target as HTMLElement | null)?.closest('[data-ob-hear]')) return;
+          e.preventDefault();
+          selectLanguageAndReset(id);
         }
       });
     });
     root.querySelectorAll<HTMLElement>('[data-ob-lang]').forEach((b) => {
-      const pickLang = () => {
-        selectedLang = b.dataset.obLang as ActiveLanguage;
-        render();
-      };
-      b.addEventListener('click', pickLang);
-      b.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          pickLang();
-        }
+      const id = b.dataset.obLang as ActiveLanguage | undefined;
+      if (!id) return;
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectLanguageAndReset(id);
       });
     });
     root.querySelectorAll<HTMLElement>('[data-ob-level]').forEach((b) => {
