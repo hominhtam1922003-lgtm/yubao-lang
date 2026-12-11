@@ -312,3 +312,141 @@
 | 22 | `npm run ops:verify-dist` | **PASS** | `releaseId = yubao-lang-v13`, `0` issues |
 
 > **Tổng cộng Vitest:** **`165/165` tệp · `721/721` test PASS** (tăng `+15` test so với `706` test ở mốc `f31c5862`). Chờ User bấm **Push origin**, CI triển khai xanh lên cả GitHub Pages và gương Cloudflare Pages, đổi DNS theo Mục PHẦN 2, sau đó Gaia đối chiếu live và User phán trên máy thật để đóng đợt.
+
+
+---
+
+# HỒ SƠ TỔNG KẾT & CLAIM ĐỢT 14 (CHIỀU 11/12/2026) — SỬA THEO GỐC 1–8 (8 MUSE LIVE AUDIT) — TAB 1
+
+> **Tuân thủ Luật Chung:** Chỉ ghi claim vào `docs/audit/trang-thai/TAB-1.md` (**KHÔNG sửa `docs/audit/BANG-TRANG-THAI.md`**). Commit local tại **`9db88c19`** — **KHÔNG tự push**, chờ user bấm **Push origin**. Ngân sách **0 đồng** (không thêm dependency/dịch vụ tốn phí). **Không tự kết luận "đạt"** — chờ Gaia quét lại 8 Muse trên live và user phán trên máy thật mới đóng.
+
+- **Commit code Đợt 14 (local):** `9db88c19` (trên nền Đợt 13 sáng `b8d7623d` / `f64fa71f`)
+- **Số test Vitest Trước → Sau:**
+  - **Trước (Đợt 13 `b8d7623d`):** `165 tệp / 721 test` *(và `166 tệp / 731 test` ngay trước khi thêm tệp Wave 14 trên nhánh hiện tại)*
+  - **Sau (Đợt 14 `9db88c19`):** **`167 tệp / 749 test PASS (100%)`** *(tăng `+18` test khoá hồi quy mới tại `src/services/wave14Root1To8Gate.test.ts`, 0 skip, 0 fail)*
+- **Độ phủ 22/22 cổng CI:** **22/22 PASS** (chạy trọn `tsc --noEmit`, 13 cổng `qa:*` + `prereq:check`, parallel suite `161/161` tệp / `695/695` test, 3 heavy suites tuần tự `wave1EngineGuards` + `deepSessionAudit` + `audioBlockGates`, `npm run build` với `dist/` = `19.969 / 20.000` tệp, và 4 cổng `*:dist`).
+- **Kiểm chứng bấm tay thực tế trên bản dựng `dist/` (Chrome thật vai Khách):** **14/14 ca PASS**.
+
+---
+
+## TỔNG HỢP TỪNG GỐC (GỐC 1 – GỐC 8)
+
+### GỐC 1 — TUỔI / HỒ SƠ / NGÔN NGỮ MỘT NGUỒN SỰ THẬT — **ĐÃ SỬA GỐC (`9db88c19`) · CHỜ NGHIỆM THU**
+- **Đã chết từ đợt sáng `b8d7623d` (đã kiểm lại):** Số dư Ngọc đồng bộ tức thì sau mở rương/thưởng/tiêu qua `emitProgressMutated` + `syncShopBalanceUi()` (`wave13Live14BugsAndPlatformGate.test.ts` #13).
+- **Sửa gốc mới tại `9db88c19`:**
+  1. `src/router.ts` & `src/components/AppShell.ts`: `await saveSettings({ activeLang })` đồng bộ trên mọi tuyến đổi ngôn ngữ & nút đổi trường (dứt lỗi race làm tiêu đề trường/tuổi nhảy sai).
+  2. `src/services/sessionDraft.ts`, `DuoLessonScreen.ts`, `LangLessonScreen.ts`, `MockTestScreen.ts`: gắn `profileId` + `ageBand` vào mọi bản nháp phiên — nháp hồ sơ/nhóm tuổi cũ bị loại bỏ khi sang hồ sơ mới.
+  3. `src/screens/StoriesScreen.ts`, `RadioScreen.ts`, `LangStoriesScreen.ts`, `LangRadioScreen.ts`: tách khoá tiến độ tuyệt đối (`:t(\d+):(?:l\d+|legendary)$`, `^u(\d+):s\d+$`) → mở Truyện 25 không bao giờ chạm Radio 25.
+  4. `src/screens/LangLabScreen.ts` & `src/screens/HanziLabScreen.ts`: gỡ bỏ việc chấm hoàn thành thụ động (`markLangSymbolMastered` / `markRadicalCompleted`) khi chỉ bấm xem thẻ — thưởng/tiến độ chỉ cộng khi hoàn thành bài thật.
+  5. `src/services/authService.ts`: `applyBackupLocallyUnlocked(..., { replace: true })` xoá sạch thêm `fsrsReviewLog`, `sessionDraft`, `yubao-retention-check-v1`, `yubao-fsrs-reviewed-today-v1`, `yubao-xp-boost-until-v1`; `onAuthStateChanged(null)` đặt lại `setActiveAccountScope(null)`; `mergeFullBackups` kẹp trần `dailyXp <= 600`.
+  6. `src/screens/ProfileScreen.ts` & `src/components/AppShell.ts`: đồng bộ tổng thẻ ôn `getAllCards().length` khớp màn Ôn tập (`[data-pr-total-cards]`), cập nhật tức thì chuỗi ngày + đóng băng + Ngọc ở cột phải và thanh di động, `onAuthState` nạp lại dữ liệu tươi thay vì dùng bản cũ.
+  7. `src/services/ageBandPolicy.ts` & `src/services/parentProfileStore.ts`: kẹp trần phiên kế thừa `>= 25p` của nhóm `4-6` về `<= 8p`, giữ nguyên `activeLang` khi tạo hồ sơ con.
+- **Bằng chứng test & bấm thật Chrome:**
+  - `wave14Root1To8Gate.test.ts` (GỐC 1: `sessionDraft` cô lập theo `ageBand`, kẹp phiên `4-6` về `8p`, `mergeFullBackups` kẹp trần 600 XP).
+  - Chrome thật `dist/`: chuyển qua lại 10 màn (`#/stories`, `#/radio`, `#/en/path`, `#/ja/path`, `#/profile`, `#/review`, `#/path`...) → Ngọc giữ nguyên `50 → 50`, XP không tự tăng.
+
+### GỐC 2 — CỔNG PHỤ HUYNH VÀ NỘI DUNG THEO TUỔI — **ĐÃ SỬA GỐC (`9db88c19`) · CHỜ NGHIỆM THU**
+- **Đã chết từ đợt sáng `b8d7623d` (đã kiểm lại):** Phòng lý thuyết `#/en/phonics` & `#/pinyin-lab` đã khoá/ẩn với nhóm `4-6` (`wave13Live14BugsAndPlatformGate.test.ts` #3, #4).
+- **Sửa gốc mới tại `9db88c19`:**
+  1. `src/components/ParentGateModal.ts` & `src/screens/ParentAreaScreen.ts`: sai 3 lần liên tiếp đổi phép toán mới không trùng + khoá giãn thử 15 giây (`[data-pg-cooldown]`, `[data-pa-gate-cooldown]`), đóng nhất quán bằng phím `Escape` (bắt trên `document`) / backdrop / nút Đóng; thuộc tính `data-pg-expected` / `data-pa-gate-expected` chỉ xuất khi `MODE === 'test'`.
+  2. `src/router.ts`, `ProfileScreen.ts`, `ForParentsScreen.ts`, `VoiceConsentModal.ts`: yêu cầu Cổng phụ huynh tươi (`requireFresh: true`) cho mọi thao tác nhạy cảm (đổi tuổi, chạy lại `#/welcome` khi đã chọn nhóm tuổi, bật/tắt gửi giọng, xuất/nhập/xoá dữ liệu).
+  3. `src/router.ts`, `AppShell.ts`, `LearningPathScreen.ts`, `LangPathScreen.ts`, `StoriesScreen.ts`, `RadioScreen.ts`, `LangStoriesScreen.ts`, `LangRadioScreen.ts`, `ageBandPolicy.ts`: lọc và chặn toàn diện nội dung người lớn cho `4-6` ở cả điều hướng lẫn deep link (`#/hanzi-lab`, `#/ja/kana`, `#/ja/kanji`, `#/mock-test`, `#/en/mock-test`, `#/ja/mock-test`, `#/*/ai-tutor`, `#/*/placement`, `#/*/legendary`, `#/duo/components`, `#/*/match-madness`, `#/*/foundation`, Chặng 2–4, Truyện/Radio chủ đề người lớn) kèm thẻ `[data-preschool-lab-locked]`.
+- **Bằng chứng test & bấm thật Chrome:**
+  - `wave14Root1To8Gate.test.ts` (GỐC 2: sai 3 lần → cooldown + disabled submit + `Escape` đóng modal; lọc chủ đề mầm non 3 ngôn ngữ).
+  - Chrome thật `dist/`: hồ sơ `4–6 tuổi` ẩn shop Ngọc, ẩn IPA & thi thử, hiện `Phiên 8p`; deep link `#/en/phonics`, `#/hanzi-lab`, `#/welcome` đều bị chặn (`phonics=true, hanzi=true, welcome=true`).
+
+### GỐC 3 — NGHE MÙ VÀ LỘ ĐÁP ÁN — **ĐÃ SỬA GỐC (`9db88c19`) · CHỜ NGHIỆM THU**
+- **Đã chết từ đợt sáng `b8d7623d` (đã kiểm lại):** Nghe mù ẩn chữ/pinyin/nghĩa cho tới khi trả lời xong; nút `"Nghe âm đọc"` ở kiểm tra Kana bị ẩn/khoá cho tới khi trả lời xong (`wave13Live14BugsAndPlatformGate.test.ts` #2, #10).
+- **Sửa gốc mới tại `9db88c19`:**
+  1. `src/services/langCourseEngine.ts` & `src/services/duoSessionGenerator.ts`: bỏ việc nối gloss `= nghĩa Việt` (vd `next to = bên cạnh`) vào nút đáp án ngữ pháp trước khi trả lời.
+  2. `src/screens/DuoLessonScreen.ts` & `src/screens/LangLessonScreen.ts`: ẩn nghĩa gợi ý trên câu `listen-tap` khi chưa trả lời; ẩn nút `"Nghe gợi ý"` / `"Nghe câu mẫu"` và khoá phím tắt `R` trên các dạng điền/dịch trước khi chấm xong.
+  3. `src/services/earlyLearnerAdapter.ts`: gỡ thuộc tính `title="${cue.labelVi}"` khỏi thẻ hình ảnh mầm non tránh lộ đáp án khi rê chuột.
+  4. `src/screens/LangLabScreen.ts`: ẩn ví dụ kèm nghĩa ở bài kiểm tra nghe IPA trước khi trả lời, hiển thị rõ cảnh báo `"✕ Chưa đúng! Đáp án đúng: ..."` (`role="alert"`) khi chọn sai; ẩn `radicalVi`, `onyomi`, nút nghe trên câu kiểm tra Kanji cho tới khi đã chọn.
+- **Bằng chứng test:** `wave14Root1To8Gate.test.ts` (GỐC 3: `pattern-cloze` 0 gloss `= `, `renderVisualCueTileHtml` 0 `title=` lộ đáp án, `LangLabScreen` có báo sai IPA) + `qa:display-toggles` `14/14 PASS`.
+
+### GỐC 4 — CHẤM ĐIỂM / THƯỞNG — **ĐÃ SỬA GỐC (`9db88c19`) · CHỜ NGHIỆM THU**
+- **Đã chết từ đợt sáng `b8d7623d` (đã kiểm lại):** Ghép cặp sai có phản hồi thị giác + âm thanh rõ trên cả 6 màn; bóc câu Pinyin kiểm định dạng chặt, từ chối rác `"xyz123 rác"` (`wave13Live14BugsAndPlatformGate.test.ts` #7, #11).
+- **Sửa gốc mới tại `9db88c19`:**
+  1. `src/services/srsEngine.ts` & `src/screens/ReviewScreen.ts`: hoàn tác thẻ ôn (`restoreCardSnapshotForUndo`) trừ chính xác XP, Ngọc, `totalReviews`, `dailyActivityCounts`, `fsrsReviewLog` và `sessionXpEarned` (chặn hoàn toàn lỗi cày XP vô hạn).
+  2. `src/screens/DuoLessonScreen.ts`, `LangLessonScreen.ts`, `FoundationLessonScreen.ts`: chỉ đánh dấu hoàn thành bài khi `correctCount > 0`; màn tổng kết hiển thị độ chính xác lần đầu thật (`firstTryAccuracyPct`), không báo `"100%"` hoặc thưởng hoàn hảo khi đã có câu sai.
+  3. `src/screens/StoriesScreen.ts`, `RadioScreen.ts`, `LangStoriesScreen.ts`, `LangRadioScreen.ts`, `FoundationLessonScreen.ts`, `srsEngine.ts`: nối `getXpBoostMultiplier()` xuyên suốt các nguồn thưởng XP và thống nhất thời lượng XP Boost 15 phút.
+  4. `src/services/promptFirstFeedback.ts`: nâng cấp `buildMaskedDiffHint` sang đối sánh LCS theo từ cho câu có khoảng trắng (đúng 5/6 từ chấm 5/6 thay vì 0/6), giữ nguyên đối sánh ký tự cho tiếng Trung.
+  5. `src/services/freeProductionGrader.ts` & `src/services/translationGrader.ts`: siết kiểm tra câu tự do tiếng Nhật từ chối chuỗi vô nghĩa/chữ số rác; sửa regex biên Unicode trong `matchesAllowedVietnameseReorder` chấp nhận trật tự tự nhiên (`Tôi tên là...` ↔ `Tên tôi là...`).
+  6. `src/services/mockExamGenerator.ts` & `src/screens/MockTestScreen.ts`: thêm cảnh báo bỏ qua câu trống `[data-mt-skip-warn]`; thêm cooldown tránh 2 câu liên tiếp trùng nguyên bộ nhiễu; bù nhiễu ngữ pháp cùng loại (trợ từ Nhật/giới từ Anh/trợ từ Trung) thay vì danh từ ngẫu nhiên; bảo đảm 100% câu Đọc hiểu có đủ **4 lựa chọn riêng biệt**.
+- **Bằng chứng test & bấm thật Chrome:**
+  - `wave14Root1To8Gate.test.ts` (GỐC 4: Undo FSRS trừ đúng XP + `totalReviews`; LCS `5/6`; JA junk `ok=false`; `Tôi tên là Minh` `ok=true`; đề thi thử EN/JA 16/16 câu đủ 4 đáp án riêng biệt).
+  - Chrome thật `dist/`: vào `#/ja/mock-test`, bấm tiếp khi chưa chọn → hiện `[data-mt-skip-warn]`, câu có đủ `4` lựa chọn.
+
+### GỐC 5 — KHOÁ CHẶNG / ĐỊNH TUYẾN — **ĐÃ SỬA GỐC (`9db88c19`) · CHỜ NGHIỆM THU**
+- **Đã chết từ đợt sáng `b8d7623d` (đã kiểm lại):** Gói Luyện Tuần hết hạn khoá đúng thực tế theo mốc Chủ nhật tuần + kèm đường gia hạn (`wave13Live14BugsAndPlatformGate.test.ts` #14).
+- **Sửa gốc mới tại `9db88c19`:**
+  1. `src/services/stageUnlockPolicy.ts`: sửa đúng dải chủ đề thực tế ZH (`28` chủ đề: `1..8`, `9..16`, `17..24`, `25..28` + regex `(?:^|:)t${tid}:(?:l\d+|legendary|comp)$`) và EN/JA (`16` chủ đề: `1..4`, `5..8`, `9..12`, `13..16` + regex `^u${uid}:s\d+$`) → Chặng 4 Trung và Chặng 3–4 Anh/Nhật mở khoá đúng theo tiến độ.
+  2. `src/screens/LangPathScreen.ts`, `LearningPathScreen.ts`, `LangLessonScreen.ts`, `LangMatchMadnessScreen.ts`, `MockTestScreen.ts`: kẹp `activeStage` TRƯỚC khi dựng `stageUnits` (tab luôn khớp 100% nội dung); EN/JA dùng `lp.placedStage` thay vì `startingLevel` của Trung; nhớ chặng đang xem qua `sessionStorage`; chặng trống có thẻ hướng dẫn `[data-path-empty-stage]`; nút Rương chỉ sáng & nhận được khi hoàn thành chặng nền tảng thật.
+  3. `src/services/stageChunkLoader.ts`, `duoSessionGenerator.ts`, `LearningPathScreen.ts`: truyền tường minh `track`, tách từ `co-ban` khỏi BCT/Nâng cao, không áp `Chặng 0 Pinyin` hay `GREETING_OPENERS` lên khóa Công sở BCT.
+  4. `src/screens/MockTestScreen.ts` & `src/screens/OnboardingScreen.ts`: thoát phòng thi thử luôn về đúng Lộ trình (`preferExplicitBackHref: true`), hiện sẵn giải thích khoá chặng `[data-mt-lock-caption]`, lưu nháp khi rời giữa chừng; Onboarding lưu lựa chọn qua reload (`sessionStorage`) và nút `"Vào thẳng Lộ trình"` ép điều hướng dù đang ở `#/path`.
+  5. `src/components/AppShell.ts` & `src/screens/ReviewScreen.ts`: lối vào `"Tiến độ tuần"` (`#/leaderboard`) mở cho hồ sơ Người lớn, ẩn với trẻ em; gia hạn/mua gói luôn qua hộp xác nhận `openConfirmActionModal`.
+- **Bằng chứng test & bấm thật Chrome:**
+  - `wave14Root1To8Gate.test.ts` (GỐC 5: mở Chặng 4 ZH, Chặng 3–4 EN/JA, khoá Chặng 3–4 cho `4-6`; BCT Chủ đề 1 không kéo bài chào hỏi cơ bản).
+  - Chrome thật `dist/`: reload giữa Onboarding giữ nguyên tuổi `4-6` & ngôn ngữ `EN`; bấm `"Vào thẳng Lộ trình"` mở thẳng màn Lộ trình; `#/ja/mock-test` hiện `[data-mt-lock-caption]`.
+
+### GỐC 6 — HIỂN THỊ — **ĐÃ SỬA GỐC (`9db88c19`) · CHỜ NGHIỆM THU**
+- **Sửa gốc tại `9db88c19`:**
+  1. `src/components/AppShell.ts` & `src/styles/app.css`: bổ sung đầy đủ bộ màu chế độ tối riêng cho từng ngôn ngữ (`darkBrand`, `darkDeep`, `darkSoft`, `darkText`) và cập nhật trực tiếp CSS variables trên `.yw-study-stage` khi gạt sáng/tối → diệt tận gốc lỗi chữ trắng trên nền hồng nhạt `#FFF1F2` ở Tiếng Nhật và thẻ trắng trên trắng ở `.yw-room-pill` / `.yb-milestone-card.is-current` / `.yw-match-card.is-wrong`; cho phép `.yw-room-pill` xuống dòng sạch không đè chữ.
+  2. `src/router.ts` & `src/components/AppShell.ts`: đồng bộ `document.documentElement.dataset.theme` trên mọi tuyến điều hướng & cả `renderFocusShell` (chế độ tối không bao giờ tụt khi vào bài hoặc reload); nhãn nút sáng/tối ở thanh bên khớp trạng thái thật.
+  3. Dọn toàn bộ thuật ngữ nội bộ còn sót (`DT2-010`, `Chấm giọng ASR`, `TTS Neural`, `(IRT)`, `FSRS`, `NỘI BỘ`, `thiếu ASR`) trên `ParentAreaScreen.ts`, `ProfileScreen.ts`, `AppShell.ts`, `LearningPathScreen.ts`, `LangPathScreen.ts`, `LangStoriesScreen.ts`, `DuoLessonScreen.ts`, `LangLessonScreen.ts`, `MockTestScreen.ts`, `parentHomeWorksheet.ts`; xác nhận `0` lần xuất hiện `privacy@yubao.online` trên toàn mã nguồn.
+  4. Gắn `novalidate` + thông báo tiếng Việt trên toàn bộ `<form>` (`ParentAreaScreen.ts`, `ParentGateModal.ts`) thay thông báo tiếng Anh của trình duyệt.
+- **Bằng chứng test & bấm thật Chrome:**
+  - `wave14Root1To8Gate.test.ts` (GỐC 6: Dark mode JA dùng `rgba(244, 63, 94, 0.22)` / `rgb(253, 164, 175)`, không còn `#FFF1F2`; `ParentAreaScreen` có `novalidate` và 0 `DT2-010`/0 `FSRS`).
+  - Chrome thật `dist/`: bật Dark mode ở `#/ja/path` + reload → giữ `theme="dark"`, `hasLightPink=false`, `pillBg="rgba(244, 63, 94, 0.22)"`, `pillColor="rgb(253, 164, 175)"`; màn 404 có nút `.btn` và thông báo tiếng Việt.
+
+### GỐC 7 — TRA TỪ / SỔ TAY / PHIẾU / CÀI ĐẶT / CHÍNH SÁCH — **ĐÃ SỬA GỐC (`9db88c19`) · CHỜ NGHIỆM THU**
+- **Sửa gốc tại `9db88c19`:**
+  1. `src/screens/LangPathScreen.ts`, `LearningPathScreen.ts`, `HanziLabScreen.ts`, `LangLabScreen.ts`: tách vùng kết quả tìm kiếm riêng (`[data-lang-search-results]`, `[data-zh-search-results]`, `[data-hl-char-grid]`, `[data-kj-list-container]`) + lắng nghe `compositionstart`/`compositionend` — **không phá huỷ phần tử `<input>` khi gõ**, chấm dứt hoàn toàn lỗi gõ bộ gõ tiếng Việt `"cà phê"` hỏng thành `"c\`à ph^ê"`; bổ sung ô tra nhanh cho Tiếng Trung.
+  2. `src/utils/vietnameseSearch.ts`: thêm `foldIpaForSearch` bỏ dấu `/` và dấu trọng âm `ˈˌː` để tra nhanh IPA (`/həˈloʊ/`, `həloʊ`) khớp thật như placeholder hứa.
+  3. `src/screens/StoriesScreen.ts`: bổ sung ghép nghĩa từng chữ khi bấm soi từ ghép không có sẵn trong từ điển ngắn để popup soi nghĩa không bao giờ trống.
+  4. `src/services/parentHomeWorksheet.ts` & `src/screens/ParentAreaScreen.ts`: khi chọn `"Tất cả (tách mục)"`, phân bổ vòng tròn công bằng qua cả Trung/Anh/Nhật (không đẩy mất mục Tiếng Trung) và luôn tách rõ từng mục kèm tiêu đề ngôn ngữ; hồ sơ Người lớn gọi đúng `"hồ sơ học tập"` (không gọi `"hồ sơ con"`).
+  5. `src/services/parentProfileStore.ts`: kiểm tên rỗng/chỉ khoảng trắng trước khi `sanitizeLearnerName` (không báo nhầm lỗi trùng tên).
+  6. `src/screens/ProfileScreen.ts`: áp ngay mục tiêu 5 phút (`25 XP`) tại chỗ + thông báo xác nhận; `await saveSettings` ngay khi bật/tắt đóng góp ẩn danh; nút nghe thử tiếng Nhật phát đúng từ đóng gói `"こんにちは"` (không rơi về giọng Anh); nút xoá tiến độ có hộp xác nhận `openConfirmActionModal` + lưu thông báo kết quả qua `sessionStorage`.
+  7. `src/screens/PrivacyScreen.ts` & `public/privacy/index.html`: bổ sung **Mục Điều khoản sử dụng & Chính sách hoàn tiền (Miễn phí 0 đồng)**, ghi rõ mầm non 4–6 tuổi ẩn cửa hàng Ngọc & thống kê, đồng nhất nội dung giọng nói và đầu mối `admin@yubao.online`.
+- **Bằng chứng test & bấm thật Chrome:**
+  - `wave14Root1To8Gate.test.ts` (GỐC 7: `matchesAccentInsensitive` khớp `"cà phê"` + `həloʊ`; tên khoảng trắng không báo trùng; phiếu in `"all"` có đủ `zh`/`en`/`ja` tách mục; `PrivacyScreen` có Mục 8 `0 đồng` + `admin@yubao.online`).
+  - Chrome thật `dist/`: tra nhanh Trung & Anh giữ nguyên node `<input>` (`sameNode: true`), khớp nghĩa Việt & IPA (`ipaHits: 1`); bấm mục tiêu 5 phút áp ngay `/25 XP` trên giao diện (`goal5Active: true, has25XpGoal: true`); `#/privacy` có đủ Mục 8 `0 đồng` & `admin@yubao.online` (`hasDeadMail: false`).
+
+### GỐC 8 — LAB / TƯƠNG TÁC — **ĐÃ SỬA GỐC (`9db88c19`) · CHỜ NGHIỆM THU**
+- **Đã chết từ đợt sáng `b8d7623d` (đã kiểm lại):** Font IPA `Yubao IPA` nhúng đúng glyph, sửa nhãn `Ʃ/Ʒ` → `ʃ/ʒ`, furigana `<ruby>` cho Kanji cốt lõi, công tắc Pinyin áp dụng cả popup tra từ truyện (`wave13Live14BugsAndPlatformGate.test.ts` #5, #6, #9, #12).
+- **Sửa gốc mới tại `9db88c19`:**
+  1. `src/utils/hanziWriterHelper.ts` & `src/screens/LangLabScreen.ts`: sửa `animateAndResume()` xếp hàng phát nét kể cả khi bấm trước lúc tải xong dữ liệu nét hoặc sau khi hoàn thành; thêm bảng vẽ `<canvas data-kj-fallback-canvas>` + xoá/viết lại thật khi dùng fallback; thay furigana ngoặc ở kết quả tìm kiếm `LangPathScreen.ts` sang `renderJapaneseRubyHtml`.
+  2. `src/screens/HanziLabScreen.ts`: gắn `lang="zh-Hans"` + `font-family: var(--ac-font-hanzi); font-weight: 700` cho thẻ bộ thủ để `亻` hiển thị đúng chữ Hán `Yubao Noto SC` (không hiện như số `"1"` hay rơi về `Arial`); tuân thủ `settings.pinyinMode !== 'off'` trên lưới tập viết.
+- **Bằng chứng test & bấm thật Chrome:**
+  - `wave14Root1To8Gate.test.ts` (GỐC 8) + Chrome thật `dist/`: bộ thủ `亻` dùng `lang="zh-Hans"` với computed `fontFamily: "\"Yubao Noto SC\", ..."` thật; Phòng Kanji `#/ja/kanji` tìm `"NHẬT"` giữ nguyên input (`sameInput: true`, `matchCount: 2`), đủ nút `"Xem nét"` (`[data-kj-anim]`) và `"Viết lại"` (`[data-kj-reset]`).
+
+---
+
+## BẢNG RÀ TRỌN BỘ 22/22 CỔNG CI TRÊN ĐỢT 14 (`9db88c19`)
+
+| # | Cổng CI (`.github/workflows/deploy-pages.yml`) | Kết quả | Chi tiết |
+|---:|---|---|---|
+| 1 | `npx tsc --noEmit` + `npm run prereq:check` | **PASS** | `0` lỗi TS, `checksum=c970323054cc17e4` |
+| 2 | `npm run qa:content` | **PASS** | `4.337` từ, `0` lỗi đọc/audio/tuổi/alignment |
+| 3 | `npm run qa:readings` | **PASS** | `errors: 0` toàn bộ ZH/EN/JA |
+| 4 | `npm run qa:audio` | **PASS** | `18.247` MP3 hợp lệ, `0` lỗi |
+| 5 | `npm run qa:strokes` | **PASS** | `1.590` file nét, `223/223` bộ thủ |
+| 6 | `npm run qa:regression` | **PASS** | `100%` khoá hồi quy |
+| 7 | `npm run qa:profile` | **PASS** | Khớp `100%` tồn kho |
+| 8 | `npm run qa:secrets` | **PASS** | `0` bí mật lộ |
+| 9 | `npm run qa:xss` | **PASS** | `0` điểm nội suy chưa escape |
+| 10 | `npm run qa:assets` | **PASS** | `6/6` icon + OG/Twitter hợp lệ |
+| 11 | `npm run qa:anonymity` | **PASS** | `k >= 10`, `0` rò rỉ PII |
+| 12 | `npm run qa:fonts` | **PASS** | `0` thiếu glyph ZH/JA, trong ngân sách |
+| 13 | `npm run qa:display-toggles` | **PASS** | **`3/3` tệp · `14/14` test** |
+| 14 | `vitest run` (Parallel suite — chuẩn CI) | **PASS** | **`161/161` tệp · `695/695` test** *(gồm `wave14Root1To8Gate.test.ts`: 18/18)* |
+| 15 | `vitest run wave1EngineGuards.test.ts` | **PASS** | **`1/1` tệp · `7/7` test** |
+| 16 | `vitest run deepSessionAudit.test.ts` | **PASS** | **`1/1` tệp · `2/2` test** |
+| 17 | `vitest run audioBlockGates.test.ts` | **PASS** | **`1/1` tệp · `31/31` test** |
+| 18 | `npm run build` | **PASS** | `0` lỗi TS, **`dist/` = `19.969 / 20.000` tệp** |
+| 19 | `npm run qa:strokes:dist` | **PASS** | `1.590` file nét, `13/13` mẫu HTTP PASS |
+| 20 | `npm run qa:assets:dist` | **PASS** | `6/6` icon hợp lệ |
+| 21 | `npm run qa:fonts:dist` | **PASS** | `0` thiếu glyph, `0` font Noto cũ |
+| 22 | `npm run ops:verify-dist` | **PASS** | `releaseId = yubao-lang-v13`, `0` issues |
+
+> **Trạng thái hiện tại:** Đã commit local tại **`9db88c19`** (chưa push — chờ user bấm **Push origin**). Chờ Gaia quét lại 8 Muse trên live và user phán trên máy thật để đóng đợt.
