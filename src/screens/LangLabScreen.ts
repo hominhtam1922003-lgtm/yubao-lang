@@ -1037,7 +1037,11 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
         });
       });
       body.querySelectorAll<HTMLElement>('[data-kana-speak]').forEach((b) => {
-        b.addEventListener('click', () => speakLangText('ja', b.dataset.kanaSpeak ?? '', 0.9));
+        b.addEventListener('click', () => {
+          const txt = b.dataset.kanaSpeak ?? '';
+          const explicit = resolvePackagedAudioPath('ja', txt);
+          speakLangText('ja', txt, 0.9, undefined, undefined, explicit);
+        });
       });
       body.querySelectorAll<HTMLElement>('[data-kana-qpick]').forEach((b) => {
         b.addEventListener('click', () => {
@@ -1523,6 +1527,26 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
         renderKanji();
       });
     });
+    const speakKanjiCardReading = (card: (typeof JAPANESE_KANJI_CARDS)[number]) => {
+      const directMp3 = resolvePackagedAudioPath('ja', card.char);
+      if (directMp3) {
+        speakLangText('ja', card.char, 0.92, undefined, undefined, directMp3);
+        return;
+      }
+      const kata2hira = (s: string) => s.replace(/[\u30A1-\u30F6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+      const readingCandidates = [
+        ...card.kunyomi.split(/[·・、,/]/).map((x) => x.replace(/[()（）—\-\s]/g, '')),
+        ...card.onyomi.split(/[·・、,/]/).map((x) => kata2hira(x.replace(/[()（）—\-\s]/g, ''))),
+      ].filter(Boolean);
+      for (const r of readingCandidates) {
+        const mp3 = resolvePackagedAudioPath('ja', r);
+        if (mp3) {
+          speakLangText('ja', r, 0.92, undefined, undefined, mp3);
+          return;
+        }
+      }
+      speakLangText('ja', card.char, 0.92);
+    };
     const bindPickKj = (scope: ParentNode) => {
       scope.querySelectorAll<HTMLElement>('[data-pick-kj]').forEach((b) => {
         b.addEventListener('click', () => {
@@ -1530,7 +1554,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           if (found) {
             selectedKanji = found;
             writeMsg = `Sẵn sàng viết chữ "${found.char}" (${found.hanViet})!`;
-            speakLangText('ja', found.compounds[0]?.word ?? found.char, 0.92);
+            speakKanjiCardReading(found);
             renderKanji();
           }
         });
@@ -1590,7 +1614,15 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
     });
     bindPickKj(body);
     body.querySelectorAll<HTMLElement>('[data-kj-speak]').forEach((b) => {
-      b.addEventListener('click', () => speakLangText('ja', b.dataset.kjSpeak ?? '', 0.92));
+      b.addEventListener('click', () => {
+        const txt = b.dataset.kjSpeak ?? '';
+        if (txt === selectedKanji.char) {
+          speakKanjiCardReading(selectedKanji);
+          return;
+        }
+        const explicit = resolvePackagedAudioPath('ja', txt);
+        speakLangText('ja', txt, 0.92, undefined, undefined, explicit);
+      });
     });
     body.querySelector('[data-kj-anim]')?.addEventListener('click', () => {
       writerInst?.animateAndResume(

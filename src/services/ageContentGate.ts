@@ -110,14 +110,14 @@ const GATE_RULES: GateRule[] = [
     minAllowedBand: '12+',
     reasonVi: 'Nội dung công sở, tài chính, thuế, đàm phán hoặc phỏng vấn người lớn (chặn ở nhóm 4–6 và 7–11 tuổi)',
     pattern:
-      /信用卡|负债|合同|订单|报价|发票|预算|利润|名片|加班|工资|辞职|面试|老板|经理|同事|公司|会议|办公室|护照|签证|契約|見積もり|残業|昇進|転職|履歴書|消費税|領収書|為替|請求書|会社員|出張|名刺|会議|通訳|パスポート|税関|\bclient(s)?\b|\bmilestone(s)?\b|\bbudget(s)?\b|\bpriority\b|\bproposal(s)?\b|\bcompromise(s)?\b|\bnegotiate(s|d|ing)?\b|\bpassport(s)?\b|\bvisa(s)?\b|\bcontract(s)?\b|\bagenda\b|\binternship\b|\bdeadline\b|\bsalary\b|\bretire\b|\bresign\b|\brecruiter\b|\bovertime\b|\bmerger\b|\bsubsidiary\b|\bmonetize\b|\binvoice\b|\binflation\b|\baudit\b|\brevenue\b|\bprofit\b|hợp đồng lao động|điều khoản hợp đồng|bảng báo giá|thẻ tín dụng|quy định rõ trong hợp đồng|nghỉ hưu|từ chức|sáp nhập doanh nghiệp|khách hàng doanh nghiệp/iu,
+      /信用卡|负债|合同|订单|报价|发票|预算|利润|名片|加班|工资|辞职|面试|老板|经理|同事|公司|会议|办公室|护照|签证|契約|見積もり|残業|昇進|転職|履歴書|消費税|領収書|為替|請求書|会社員|出張|名刺|会議|通訳|パスポート|税関|\bclient(s)?\b|\bmilestone(s)?\b|\bbudget(s)?\b|\bpriority\b|\bproposal(s)?\b|\bcompromise(s)?\b|\bnegotiate(s|d|ing)?\b|\bpassport(s)?\b|\bvisa(s)?\b|\bcontract(s)?\b|\bagenda\b|\binternship\b|\bdeadline\b|\bsalary\b|\bretire\b|\bresign\b|\brecruiter\b|\bovertime\b|\bmerger\b|\bsubsidiary\b|\bmonetize\b|\binvoice\b|\binflation\b|\baudit\b|\brevenue\b|\bprofit\b|\bsustainable\b|hợp đồng lao động|điều khoản hợp đồng|bảng báo giá|thẻ tín dụng|quy định rõ trong hợp đồng|nghỉ hưu|từ chức|sáp nhập doanh nghiệp|khách hàng doanh nghiệp/iu,
   },
   {
     category: 'business-adult',
     minAllowedBand: '7-11',
     reasonVi: 'Nội dung thương mại, mua bán, giá cả, quán cà phê/ramen chưa phù hợp trẻ mầm non 4–6 tuổi',
     pattern:
-      /确实|多少钱|便宜|付钱|奶茶|咖啡|ラーメン|カフェ|店員|お会計|値段|割引|レシート|\bprice\b|\bdiscount\b|\breceipt\b|\bwaiter\b|\bcoffee\b|\bcafe\b/iu,
+      /确实|多少钱|便宜|付钱|奶茶|咖啡|ラーメン|すし|カフェ|店員|お会計|値段|割引|レシート|コンビニ|いくら|お金|レジ|\bprice\b|\bdiscount\b|\breceipt\b|\bwaiter\b|\bcoffee\b|\bcafe\b|\bexcuse me\b|\bcheap\b|\bexpensive\b|\bcash\b|\bbill\b|\bmenu\b/iu,
   },
 ];
 

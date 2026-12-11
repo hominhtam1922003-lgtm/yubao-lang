@@ -1160,7 +1160,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             if (until) boostUnlocked = true;
           }
         }
-        for (const w of buildLangMicroLessons(unit, stageExtraWords, lang)[stepIndex - 1]?.words ?? []) {
+        for (const w of buildLangMicroLessons(filteredUnit, stageExtraWords, lang, { ageBand })[stepIndex - 1]?.words ?? []) {
           await addCardToSrs({
             itemId: w.id,
             facet: 'vocab',
@@ -1373,7 +1373,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
 
     const freeProdHost = shell.body.querySelector<HTMLElement>('[data-yl153-free-prod-host]');
     if (freeProdHost && opts.mode === 'unit' && !isPreschool) {
-      const microWords = buildLangMicroLessons(unit, stageExtraWords, lang)[stepIndex - 1]?.words ?? unit.words;
+      const microWords = buildLangMicroLessons(filteredUnit, stageExtraWords, lang, { ageBand })[stepIndex - 1]?.words ?? filteredUnit.words;
       const targetW = microWords[0];
       if (targetW) {
         const fpPrompt = buildFreeProductionPromptFromWord({
