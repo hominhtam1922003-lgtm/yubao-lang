@@ -557,7 +557,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       const scoreInfo = getYubaoScore(lang);
       const qById = new Map(questions.map((q) => [q.id, q]));
 
-      shell.setProgress(100, `${graded.scorePct}%`);
+      shell.setProgress(graded.scorePct, `${graded.scorePct}%`);
       shell.body.innerHTML = `
         <section class="clay-card" data-mt-result-screen style="padding:30px 26px;max-width:660px;margin:12px auto 0;text-align:center;">
           <div style="margin-bottom:10px;">
@@ -718,7 +718,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
         ${
           pendingSubmitConfirm
             ? `<div data-mt-submit-confirm role="alert" style="margin-bottom:14px;padding:12px 14px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                <span>⚠ ${answers.size === 0 ? 'Bạn chưa trả lời câu nào (nộp trống sẽ 0 điểm & 0 XP).' : `Bạn còn ${questions.length - answers.size}/${questions.length} câu chưa trả lời.`} Bạn vẫn muốn nộp bài chứ?</span>
+                <span>${answers.size === 0 ? 'Bạn chưa trả lời câu nào (nộp trống sẽ 0 điểm & 0 XP).' : `Bạn còn ${questions.length - answers.size}/${questions.length} câu chưa trả lời.`} Bạn vẫn muốn nộp bài chứ?</span>
                 <div style="display:flex;gap:8px;">
                   <button type="button" class="btn btn-sm btn-soft" data-mt-cancel-submit>Quay lại làm tiếp</button>
                   <button type="button" class="btn btn-sm btn-comm" data-mt-confirm-submit>Vẫn nộp bài</button>
@@ -730,7 +730,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
         ${
           pendingSkipWarn
             ? `<div data-mt-skip-warn role="alert" style="margin-bottom:12px;padding:10px 14px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:13px;font-weight:700;">
-                ⚠ Bạn chưa chọn đáp án cho Câu ${qIdx + 1}. Chọn một đáp án ở trên hoặc bấm <strong>"Vẫn bỏ qua →"</strong> để sang câu tiếp.
+                Bạn chưa chọn đáp án cho Câu ${qIdx + 1}. Chọn một đáp án ở trên hoặc bấm <strong>"Vẫn bỏ qua →"</strong> để sang câu tiếp.
               </div>`
             : ''
         }

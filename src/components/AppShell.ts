@@ -93,7 +93,7 @@ import {
 } from './AppInstallPrompt';
 import { renderSchoolSwitcherHtml } from './SchoolSwitcher';
 import { applyThemeEverywhere, THEME_CHANGE_EVENT, THEME_MOON_SVG, THEME_SUN_SVG } from '../services/themeSync';
-import { UI_STROKE_ICONS } from './uiFlags';
+import { BRAND_MARK_SVG, renderLangFlagSvg, UI_STROKE_ICONS } from './uiFlags';
 import { loadFamilyRoster } from '../services/parentProfileStore';
 
 export function formatDailyGoalXpLabel(todayXp: number, dailyGoal: number): string {
@@ -329,24 +329,26 @@ export function renderAppShell(opts: {
       ${inAppBannerHtml}
       <header class="ac-mobile-header" aria-label="Thanh trạng thái di động">
         <div class="ac-mobile-langs" role="navigation" aria-label="Đổi ngôn ngữ">
-          <a href="#/path" data-school-lang="zh" lang="zh-Hans" class="ac-mobile-lang ${lang === 'zh' ? 'is-active' : ''}">中</a>
-          <a href="#/en/path" data-school-lang="en" lang="en" class="ac-mobile-lang ${lang === 'en' ? 'is-active' : ''}">EN</a>
-          <a href="#/ja/path" data-school-lang="ja" lang="ja" class="ac-mobile-lang ${lang === 'ja' ? 'is-active' : ''}">日</a>
+          <a href="#/path" data-school-lang="zh" lang="zh-Hans" aria-label="Tiếng Trung" class="ac-mobile-lang ${lang === 'zh' ? 'is-active' : ''}">${renderLangFlagSvg('zh')}<span>Hoa</span></a>
+          <a href="#/en/path" data-school-lang="en" lang="en" aria-label="Tiếng Anh" class="ac-mobile-lang ${lang === 'en' ? 'is-active' : ''}">${renderLangFlagSvg('en')}<span>Anh</span></a>
+          <a href="#/ja/path" data-school-lang="ja" lang="ja" aria-label="Tiếng Nhật" class="ac-mobile-lang ${lang === 'ja' ? 'is-active' : ''}">${renderLangFlagSvg('ja')}<span>Nhật</span></a>
         </div>
         <div class="ac-mobile-stats">
           ${
             showShopAndStats
-              ? `<span class="ac-stat-chip" data-streak-chip="mobile" style="padding:4px 7px;font-size:13px;" title="Chuỗi ngày · ${escapeHtml(profileContextLabel)}">${NAV_ICONS.flame}<span data-streak-value="mobile">${effectiveStreak}</span></span>
-                 <span class="ac-stat-chip" style="padding:4px 7px;font-size:13px;" title="Ngọc · ${escapeHtml(profileContextLabel)}">${NAV_ICONS.gem}<span data-shell-gem-count>${gems.toLocaleString('en-US')}</span></span>`
-              : `<span class="ac-stat-chip" style="padding:4px 7px;font-size:12px;">Mầm non</span>`
+              ? `<span class="ac-stat-chip" data-streak-chip="mobile" style="padding:4px 6px;font-size:12.5px;" title="Chuỗi ngày · ${escapeHtml(profileContextLabel)}">${NAV_ICONS.flame}<span data-streak-value="mobile">${effectiveStreak}</span></span>
+                 <span class="ac-stat-chip" style="padding:4px 6px;font-size:12.5px;" title="Ngọc · ${escapeHtml(profileContextLabel)}">${NAV_ICONS.gem}<span data-shell-gem-count>${gems.toLocaleString('en-US')}</span></span>`
+              : `<span class="ac-stat-chip" style="padding:4px 6px;font-size:12px;">Mầm non</span>`
           }
-          <a href="#/profile" class="ac-stat-chip" style="padding:4px 7px;font-size:12px;">Hồ sơ</a>
+          <button type="button" class="ac-stat-chip" data-toggle-theme data-theme-state="${isDark ? 'dark' : 'light'}" title="${isDark ? 'Đang chế độ Tối · Bấm chuyển sang Sáng' : 'Đang chế độ Sáng · Bấm chuyển sang Tối'}" aria-label="${isDark ? 'Đang chế độ Tối · Chuyển sang giao diện Sáng' : 'Đang chế độ Sáng · Chuyển sang giao diện Tối'}" aria-pressed="${isDark}" style="background:var(--ac-bg-soft);border:1px solid var(--ac-border);cursor:pointer;padding:5px 7px;">
+            ${isDark ? THEME_SUN_SVG : THEME_MOON_SVG}
+          </button>
         </div>
       </header>
       <div class="ac-layout">
         <aside class="ac-sidebar" aria-label="Điều hướng chính">
           <a href="${lang === 'zh' ? '#/path' : `#/${lang}/path`}" class="ac-brand" style="flex-shrink:0;padding:4px 8px 12px;margin-bottom:2px;">
-            <span class="ac-brand-mark" lang="${targetDomLang}">${theme.mark}</span>
+            <span class="ac-brand-mark" lang="${targetDomLang}">${BRAND_MARK_SVG}</span>
             <div>
               <div class="ac-brand-title">${escapeHtml(theme.name)}</div>
               <div class="ac-brand-sub">${escapeHtml(theme.sub)}</div>
@@ -762,12 +764,14 @@ export function renderAppShell(opts: {
     syncStageThemeVars(detail?.theme === 'dark' ? 'dark' : 'light');
   };
   window.addEventListener(THEME_CHANGE_EVENT, onExternalThemeChange);
-  opts.root.querySelector('[data-toggle-theme]')?.addEventListener('click', async () => {
-    const curDark = document.documentElement.dataset.theme === 'dark';
-    const next: 'light' | 'dark' = curDark ? 'light' : 'dark';
-    applyThemeEverywhere(next, 'AppShell:theme');
-    syncStageThemeVars(next);
-    await saveSettings({ theme: next }).catch(() => {});
+  opts.root.querySelectorAll('[data-toggle-theme]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const curDark = document.documentElement.dataset.theme === 'dark';
+      const next: 'light' | 'dark' = curDark ? 'light' : 'dark';
+      applyThemeEverywhere(next, 'AppShell:theme');
+      syncStageThemeVars(next);
+      await saveSettings({ theme: next }).catch(() => {});
+    });
   });
   opts.root.querySelector('[data-toggle-script]')?.addEventListener('click', () => {
     const nextMode = getHanziScriptMode() === 'traditional' ? 'simplified' : 'traditional';

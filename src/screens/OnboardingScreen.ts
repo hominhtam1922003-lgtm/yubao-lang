@@ -7,7 +7,7 @@
  */
 
 import { renderMemoryFallbackBannerHtml } from '../components/AppShell';
-import { renderLangFlagSvg, UI_STROKE_ICONS } from '../components/uiFlags';
+import { BRAND_MARK_SVG, renderLangFlagSvg, UI_STROKE_ICONS } from '../components/uiFlags';
 import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
 import {
   getAllAgeBandPolicies,
@@ -316,7 +316,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
         <div data-ob-screen="1" style="max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:18px;">
           <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
             <div style="display:flex;align-items:center;gap:11px;">
-              <span class="ac-brand-mark" style="background:#0F766E;box-shadow:0 3px 0 #115E59;">玉</span>
+              <span class="ac-brand-mark" style="background:#0E7C66;box-shadow:0 3px 0 #095C4C;">${BRAND_MARK_SVG}</span>
               <div>
                 <div style="font-size:17px;font-weight:800;color:var(--ac-ink);line-height:1.15;">Yubao Lang</div>
                 <div style="font-size:12px;color:var(--ac-muted);font-weight:600;">Học thử ngay không cần tài khoản · Vào Bài 1 dưới 60 giây</div>

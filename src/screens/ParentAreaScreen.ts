@@ -7,9 +7,14 @@
  */
 
 import { renderAppShell } from '../components/AppShell';
+import { renderLangFlagSvg } from '../components/uiFlags';
 import {
+  clearParentGateLockState,
   generateParentGateChallenge,
+  MAX_PARENT_GATE_ATTEMPTS,
   openParentGateModal,
+  readParentGateLockState,
+  recordParentGateWrongAttempt,
   verifyParentGateAnswer,
 } from '../components/ParentGateModal';
 import {
@@ -47,12 +52,10 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
   const activeLang = settings.activeLang ?? 'zh';
   let body = renderAppShell({ root, lang: activeLang, progress, settings });
 
-  // Cụm B (P0) + Wave 14 (GỐC 2): Luôn yêu cầu giải phép toán khi vào #/parents; sai 3 lần đổi phép toán + giãn thử 15s
+  // Cụm B (P0) + Wave 14/18: Luôn yêu cầu giải phép toán khi vào #/parents; dùng chung kho khoá bền qua reload của ParentGateModal
   let unlocked = false;
   let inlineChallenge = generateParentGateChallenge();
   let gateErr = '';
-  let gateWrongCount = 0;
-  let gateLockedUntilMs = 0;
   let gateCooldownTimer: number | null = null;
   let selectedReportProfileId: string | null = null;
   // Cụm F: Mặc định phiếu ôn lọc theo 1 ngôn ngữ (ngôn ngữ đang học của hồ sơ) thay vì trộn cả 3 ngôn ngữ vào 1 phiếu!
@@ -69,16 +72,29 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
       gateCooldownTimer = null;
     }
   };
+  const ensureInlineCooldownTimer = () => {
+    if (!readParentGateLockState().isLocked) return;
+    if (gateCooldownTimer !== null) return;
+    gateCooldownTimer = window.setInterval(() => {
+      const st = readParentGateLockState();
+      if (!st.isLocked) {
+        clearGateCooldownTimer();
+        gateErr = '';
+      }
+      if (!unlocked) renderLockedGate();
+    }, 1000);
+  };
   const renderLockedGate = () => {
-    const now = Date.now();
-    const isLocked = gateLockedUntilMs > now;
-    const remSec = isLocked ? Math.max(1, Math.ceil((gateLockedUntilMs - now) / 1000)) : 0;
+    const lockState = readParentGateLockState();
+    const isLocked = lockState.isLocked;
+    const remSec = lockState.remainingSec;
+    if (isLocked) ensureInlineCooldownTimer();
     body.innerHTML = `
       <section class="clay-card" data-parent-area-locked style="max-width:480px;margin:20px auto 0;padding:28px 24px;">
         <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Khu vực phụ huynh · Đang khoá</div>
         <h1 style="margin:0 0 8px;font-size:23px;font-weight:800;color:var(--ac-ink);">Xác minh người lớn trước khi vào</h1>
         <p style="margin:0 0 16px;font-size:14px;color:var(--ac-muted);line-height:1.55;">
-          Khu vực phụ huynh chứa hồ sơ học tập, báo cáo tiến bộ tuần, giới hạn thời gian và khoá nội dung. Vui lòng giải nhanh phép toán dưới đây để mở khoá.
+          Khu vực phụ huynh chứa hồ sơ học tập, báo cáo tiến bộ tuần, giới hạn thời gian và khoá nội dung. Phụ huynh giải nhanh phép toán dưới đây để mở khoá nhé.
         </p>
 
         <div style="padding:16px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);text-align:center;margin-bottom:14px;">
@@ -95,18 +111,15 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
             autocomplete="off"
             data-pa-gate-input
             ${isLocked ? 'disabled' : ''}
-            placeholder="Nhập kết quả số..."
+            placeholder="${isLocked ? `Tạm khoá ${remSec} giây...` : 'Nhập kết quả số...'}"
             style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:18px;font-weight:800;text-align:center;"
           />
           ${
-            gateErr
-              ? `<div data-pa-gate-error role="alert" style="padding:9px 12px;border-radius:10px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:12.5px;font-weight:700;">${escapeHtml(gateErr)}</div>`
-              : ''
-          }
-          ${
             isLocked
-              ? `<div data-pa-gate-cooldown role="status" style="padding:9px 12px;border-radius:10px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:12.5px;font-weight:700;">⏳ Sai 3 lần liên tiếp — vui lòng đợi ${remSec} giây trước khi thử phép toán mới.</div>`
-              : ''
+              ? `<div data-pa-gate-cooldown role="status" style="padding:9px 12px;border-radius:10px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:12.5px;font-weight:700;">Bạn đã nhập sai ${MAX_PARENT_GATE_ATTEMPTS} lần liên tiếp — đợi <strong>${remSec} giây</strong> trước khi thử phép toán mới nhé.</div>`
+              : gateErr
+                ? `<div data-pa-gate-error role="alert" style="padding:9px 12px;border-radius:10px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:12.5px;font-weight:700;">${escapeHtml(gateErr)}</div>`
+                : ''
           }
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -122,36 +135,37 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
 
     body.querySelector<HTMLFormElement>('[data-pa-gate-form]')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (gateLockedUntilMs > Date.now()) return;
+      if (readParentGateLockState().isLocked) return;
       const raw = body.querySelector<HTMLInputElement>('[data-pa-gate-input]')?.value ?? '';
-      if (verifyParentGateAnswer(inlineChallenge, raw)) {
+      const trimmed = raw.trim();
+      if (!trimmed) {
+        gateErr = 'Phụ huynh hãy nhập đáp án bằng số trước khi xác nhận nhé.';
+        renderLockedGate();
+        return;
+      }
+      if (!/^-?\d+$/.test(trimmed)) {
+        gateErr = 'Phụ huynh hãy chỉ nhập số nguyên (không nhập chữ hoặc ký tự đặc biệt) nhé.';
+        renderLockedGate();
+        return;
+      }
+      if (verifyParentGateAnswer(inlineChallenge, trimmed)) {
         clearGateCooldownTimer();
+        clearParentGateLockState();
         unlocked = true;
         gateErr = '';
-        gateWrongCount = 0;
         void renderDashboard();
       } else {
-        gateWrongCount += 1;
-        let nextChallenge = generateParentGateChallenge();
+        let nextChallenge = generateParentGateChallenge(undefined, inlineChallenge.questionText);
         for (let tries = 0; tries < 5 && nextChallenge.questionText === inlineChallenge.questionText; tries += 1) {
-          nextChallenge = generateParentGateChallenge();
+          nextChallenge = generateParentGateChallenge(undefined, inlineChallenge.questionText);
         }
         inlineChallenge = nextChallenge;
-        if (gateWrongCount >= 3) {
-          gateWrongCount = 0;
-          gateLockedUntilMs = Date.now() + 15_000;
-          gateErr = 'Đã nhập sai 3 lần liên tiếp — hệ thống đã đổi phép toán mới và tạm khóa 15 giây.';
-          clearGateCooldownTimer();
-          gateCooldownTimer = window.setInterval(() => {
-            if (Date.now() >= gateLockedUntilMs) {
-              clearGateCooldownTimer();
-              gateLockedUntilMs = 0;
-              gateErr = '';
-            }
-            renderLockedGate();
-          }, 1000);
+        const res = recordParentGateWrongAttempt();
+        if (res.triggeredLock) {
+          gateErr = '';
+          ensureInlineCooldownTimer();
         } else {
-          gateErr = `Kết quả chưa đúng (sai ${gateWrongCount}/3 lần) — vui lòng thử lại với phép toán mới nhé.`;
+          gateErr = `Kết quả chưa đúng (sai ${res.wrongAttemptsCount}/${MAX_PARENT_GATE_ATTEMPTS} lần) — thử lại với phép toán mới nhé.`;
         }
         renderLockedGate();
       }
@@ -178,10 +192,10 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
             <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;" role="tablist" aria-label="Chọn ngôn ngữ cho phiếu ôn">
               ${(
                 [
-                  ['zh', '中 Hoa'],
-                  ['en', 'EN Anh'],
-                  ['ja', '日 Nhật'],
-                  ['all', 'Tất cả (tách mục)'],
+                  ['zh', `${renderLangFlagSvg('zh')}<span>Hoa</span>`],
+                  ['en', `${renderLangFlagSvg('en')}<span>Anh</span>`],
+                  ['ja', `${renderLangFlagSvg('ja')}<span>Nhật</span>`],
+                  ['all', '<span>Tất cả (tách mục)</span>'],
                 ] as const
               )
                 .map(

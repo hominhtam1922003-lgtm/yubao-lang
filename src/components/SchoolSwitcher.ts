@@ -12,7 +12,7 @@ export function renderSchoolSwitcherHtml(active: 'zh' | 'en' | 'ja'): string {
     { id: 'ja', href: '#/ja/path', label: 'Nhật', aria: 'Tiếng Nhật' },
   ];
   return `
-    <div class="yb-school-switcher" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:12px;background:var(--ac-surface-soft);border:1.5px solid var(--ac-border);margin-bottom:8px;flex-shrink:0;" aria-label="Chuyển Trường Ngoại Ngữ">
+    <div class="yb-school-switcher" aria-label="Chuyển Trường Ngoại Ngữ">
       ${items
         .map(
           (it) => `

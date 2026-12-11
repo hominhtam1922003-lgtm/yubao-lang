@@ -1,4 +1,5 @@
 import { renderAppShell } from '../components/AppShell';
+import { renderLangFlagSvg } from '../components/uiFlags';
 import { openConfirmActionModal } from '../components/ConfirmActionModal';
 import { openParentGateModal } from '../components/ParentGateModal';
 import { getFoundationCourse } from '../data/foundationCourse';
@@ -611,9 +612,9 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
       <div class="ac-path-controls">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
           <div class="ac-segment" role="tablist" aria-label="Đổi ngôn ngữ học" data-path-lang-switcher>
-            <button type="button" role="tab" aria-selected="true" class="ac-segment-btn is-active" data-path-switch-lang="zh">中 Hoa</button>
-            <button type="button" role="tab" aria-selected="false" class="ac-segment-btn" data-path-switch-lang="en">EN Anh</button>
-            <button type="button" role="tab" aria-selected="false" class="ac-segment-btn" data-path-switch-lang="ja">日 Nhật</button>
+            <button type="button" role="tab" aria-selected="true" class="ac-segment-btn is-active" data-path-switch-lang="zh">${renderLangFlagSvg('zh')}<span>Hoa</span></button>
+            <button type="button" role="tab" aria-selected="false" class="ac-segment-btn" data-path-switch-lang="en">${renderLangFlagSvg('en')}<span>Anh</span></button>
+            <button type="button" role="tab" aria-selected="false" class="ac-segment-btn" data-path-switch-lang="ja">${renderLangFlagSvg('ja')}<span>Nhật</span></button>
           </div>
           <div class="ac-segment" role="tablist" aria-label="Đổi nhóm tuổi" data-path-age-switcher>
             ${getAllAgeBandPolicies()
@@ -659,7 +660,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         </div>
 
         <div style="position:relative;margin-top:8px;">
-          <input type="search" data-zh-search value="${escapeHtml(searchQuery)}" placeholder="Tra nhanh từ Chặng ${stage.id} (chữ Hán, Pinyin hoặc nghĩa tiếng Việt)…" style="width:100%;box-sizing:border-box;padding:10px 14px;border-radius:13px;border:2px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:600;" />
+          <input type="search" data-zh-search value="${escapeHtml(searchQuery)}" placeholder="Tra nhanh Chặng ${stage.id}: chữ Hán, Pinyin, nghĩa…" style="width:100%;box-sizing:border-box;padding:10px 14px;border-radius:13px;border:2px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:600;" />
           <div data-zh-search-results></div>
         </div>
       </div>
@@ -952,6 +953,54 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
 
     const zhSearchBox = body.querySelector<HTMLInputElement>('[data-zh-search]');
     const zhSearchResultsEl = body.querySelector<HTMLElement>('[data-zh-search-results]');
+    let zhExtraSearchCache: WordItem[] | null = null;
+    let zhExtraSearchLoading = false;
+    const matchZhWord = (w: WordItem, q: string) =>
+      matchesAccentInsensitive(w.hanzi, q) ||
+      matchesAccentInsensitive(formatHanziForDisplay(w.hanzi), q) ||
+      matchesAccentInsensitive(w.pinyin, q) ||
+      matchesAccentInsensitive(w.meaningVi, q);
+
+    const ensureZhExtraSearchWords = () => {
+      if (zhExtraSearchCache !== null || zhExtraSearchLoading) return;
+      zhExtraSearchLoading = true;
+      const stagesToLoad = activeBand === '4-6' ? [] : [1, 2, 3, 4].filter((s) => s !== stage.id);
+      const promises: Array<Promise<WordItem[]>> = stagesToLoad.map((s) =>
+        withContentFallback(
+          'LearningPathScreen:extraSearch',
+          `stage-${s}/words.json`,
+          loadStageWords(s),
+          [] as WordItem[],
+        ),
+      );
+      // Với hồ sơ 12+/adult, cho phép tra thêm từ BCT Cấp 1 (vd: qiye -> 企业)
+      if (activeBand === '12+' || activeBand === 'adult') {
+        promises.push(
+          withContentFallback(
+            'LearningPathScreen:extraSearch',
+            'bct/stage-1/words.json',
+            loadStageWords(1, 'bct'),
+            [] as WordItem[],
+          ),
+        );
+      }
+      void Promise.all(promises).then((chunks) => {
+        const seen = new Set(stageVisibleWords.map((w) => w.id));
+        const extra: WordItem[] = [];
+        for (const list of chunks) {
+          for (const w of filterZhWordsForAgeBand(list, activeBand)) {
+            if (!seen.has(w.id)) {
+              seen.add(w.id);
+              extra.push(w);
+            }
+          }
+        }
+        zhExtraSearchCache = extra;
+        zhExtraSearchLoading = false;
+        if (searchQuery.trim().length >= 1) renderZhSearchResults();
+      });
+    };
+
     const renderZhSearchResults = () => {
       if (!zhSearchResultsEl) return;
       const trimmed = searchQuery.trim();
@@ -960,15 +1009,14 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         return;
       }
       const allowedWords = stageVisibleWords;
-      const hits = allowedWords
-        .filter(
-          (w) =>
-            matchesAccentInsensitive(w.hanzi, trimmed) ||
-            matchesAccentInsensitive(formatHanziForDisplay(w.hanzi), trimmed) ||
-            matchesAccentInsensitive(w.pinyin, trimmed) ||
-            matchesAccentInsensitive(w.meaningVi, trimmed),
-        )
-        .slice(0, 12);
+      let hits = allowedWords.filter((w) => matchZhWord(w, trimmed)).slice(0, 12);
+      if (hits.length === 0 && trimmed.length >= 2) {
+        if (zhExtraSearchCache) {
+          hits = zhExtraSearchCache.filter((w) => matchZhWord(w, trimmed)).slice(0, 12);
+        } else {
+          ensureZhExtraSearchWords();
+        }
+      }
       const showPy = activeBand === '4-6' || settings.pinyinMode !== 'off';
       if (hits.length === 0) {
         const fuzzy = findFuzzySuggestions(trimmed, allowedWords, (w) => [w.hanzi, w.pinyin, w.meaningVi], 4);
@@ -1198,7 +1246,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
     });
 
     body.querySelectorAll<HTMLElement>('[data-claim-chest]').forEach((b) => {
-      b.addEventListener('click', async () => {
+      b.addEventListener('click', () => {
         const cKey = b.dataset.claimChest;
         if (!cKey) return;
         if (!eligibleChestKeys.has(cKey)) {
@@ -1206,25 +1254,35 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
           render();
           return;
         }
-        // Kiểm tra tươi & chốt nhận rương nguyên tử (chống nhận trùng từ tab thứ 2 / render cũ — DT2-073 H200/H201)
-        if (!tryClaimPathChest(cKey)) {
-          toastMsg = 'Rương thưởng này đã được nhận rồi.';
-          render();
-          return;
-        }
-        const boostBefore = getXpBoostRemainingSec();
-        activateXpBoost(15, { source: 'legendary' });
-        const boostAfter = getXpBoostRemainingSec();
-        progress = await earnGems(25);
-        void triggerBackgroundSync('LearningPath:claimChest');
-        audioService.playSfx('coin');
-        toastMsg =
-          boostAfter > 0
-            ? boostBefore > 0
-              ? `Đã mở Rương Thưởng: +25 Ngọc và gia hạn XP Boost ×2 (còn ${Math.ceil(boostAfter / 60)} phút).`
-              : 'Đã mở Rương Thưởng: +25 Ngọc và kích hoạt XP Boost ×2 trong 15 phút.'
-            : 'Đã mở Rương Thưởng: +25 Ngọc (XP Boost ×2 hôm nay đã dùng hết giới hạn).';
-        render();
+        // Part 4: Xác nhận trước khi mở Rương thưởng
+        openConfirmActionModal({
+          modalKey: `open-chest-${cKey}`,
+          titleVi: 'Mở Rương Ngọc & Boost ×2?',
+          bodyVi: 'Bạn sẽ nhận ngay +25 Ngọc học tập và kích hoạt XP Boost ×2 trong 15 phút cho tài khoản này.',
+          confirmLabelVi: 'Mở rương ngay (+25 Ngọc)',
+          cancelLabelVi: 'Để sau',
+          onConfirm: async () => {
+            // Kiểm tra tươi & chốt nhận rương nguyên tử (chống nhận trùng từ tab thứ 2 / render cũ — DT2-073 H200/H201)
+            if (!tryClaimPathChest(cKey)) {
+              toastMsg = 'Rương thưởng này đã được nhận rồi.';
+              render();
+              return;
+            }
+            const boostBefore = getXpBoostRemainingSec();
+            activateXpBoost(15, { source: 'legendary' });
+            const boostAfter = getXpBoostRemainingSec();
+            progress = await earnGems(25);
+            void triggerBackgroundSync('LearningPath:claimChest');
+            audioService.playSfx('coin');
+            toastMsg =
+              boostAfter > 0
+                ? boostBefore > 0
+                  ? `Đã mở Rương Thưởng: +25 Ngọc và gia hạn XP Boost ×2 (còn ${Math.ceil(boostAfter / 60)} phút).`
+                  : 'Đã mở Rương Thưởng: +25 Ngọc và kích hoạt XP Boost ×2 trong 15 phút.'
+                : 'Đã mở Rương Thưởng: +25 Ngọc (XP Boost ×2 hôm nay đã dùng hết giới hạn).';
+            render();
+          },
+        });
       });
     });
   };

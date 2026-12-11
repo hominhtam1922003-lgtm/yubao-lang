@@ -581,8 +581,13 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             }
           } else if (sub === 'stories') {
             const targetId = parts[2] ? Number(parts[2]) || undefined : undefined;
+            const targetStage = targetId ? ((targetId <= 4 ? 1 : targetId <= 8 ? 2 : targetId <= 12 ? 3 : 4) as 1 | 2 | 3 | 4) : 1;
+            const curProgressSt = targetId ? await ensureProgress().catch(() => ({ completedLessons: [] as string[] })) : null;
+            const stUnlock = curProgressSt ? getStageUnlockStatus(lang, curSettings, curProgressSt) : null;
             if (isPreschoolProfile && targetId && !isTopicAllowedForPreschool(lang, targetId, 'story')) {
               renderPreschoolBlockedCard(root, `${lang}-story-${targetId}`, `Truyện Chủ đề ${targetId}`, `#/${lang}/stories`);
+            } else if (targetId && stUnlock && !stUnlock.isStageUnlocked(targetStage)) {
+              renderStageLockedCard(root, targetStage, stUnlock.lockReasonVi(targetStage), `#/${lang}/stories`);
             } else if (!isFeatureEnabled('stories')) {
               renderDisabledFeatureCard(root, 'stories', 'Truyện tương tác', langHome);
             } else {
@@ -592,8 +597,13 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             }
           } else if (sub === 'radio') {
             const targetId = parts[2] ? Number(parts[2]) || undefined : undefined;
+            const targetStage = targetId ? ((targetId <= 4 ? 1 : targetId <= 8 ? 2 : targetId <= 12 ? 3 : 4) as 1 | 2 | 3 | 4) : 1;
+            const curProgressRd = targetId ? await ensureProgress().catch(() => ({ completedLessons: [] as string[] })) : null;
+            const rdUnlock = curProgressRd ? getStageUnlockStatus(lang, curSettings, curProgressRd) : null;
             if (isPreschoolProfile && targetId && !isTopicAllowedForPreschool(lang, targetId, 'radio')) {
               renderPreschoolBlockedCard(root, `${lang}-radio-${targetId}`, `Radio Chủ đề ${targetId}`, `#/${lang}/radio`);
+            } else if (targetId && rdUnlock && !rdUnlock.isStageUnlocked(targetStage)) {
+              renderStageLockedCard(root, targetStage, rdUnlock.lockReasonVi(targetStage), `#/${lang}/radio`);
             } else if (!isFeatureEnabled('radio')) {
               renderDisabledFeatureCard(root, 'radio', 'Radio & Nhập vai', langHome);
             } else {
@@ -704,15 +714,24 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             cleanup = await renderHanziLabScreen(root);
           }
         } else if (parts[0] === 'pinyin-lab') {
-          if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
-          if (seq !== navSeq) return;
-          const { renderPinyinLabScreen } = await safeDynamicImport(() => import('./screens/PinyinLabScreen'));
-          if (seq !== navSeq) return;
-          cleanup = await renderPinyinLabScreen(root);
+          if (isPreschoolProfile) {
+            renderPreschoolBlockedCard(root, 'pinyin-lab', 'Phòng Pinyin & Thanh điệu', '#/path');
+          } else {
+            if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
+            if (seq !== navSeq) return;
+            const { renderPinyinLabScreen } = await safeDynamicImport(() => import('./screens/PinyinLabScreen'));
+            if (seq !== navSeq) return;
+            cleanup = await renderPinyinLabScreen(root);
+          }
         } else if (parts[0] === 'stories') {
           const targetId = parts[1] ? Number(parts[1]) || undefined : undefined;
+          const zhSt = targetId && targetId < 100 ? ((targetId <= 8 ? 1 : targetId <= 16 ? 2 : targetId <= 24 ? 3 : 4) as 1 | 2 | 3 | 4) : 1;
+          const curProgressZhSt = targetId && targetId < 100 ? await ensureProgress().catch(() => ({ completedLessons: [] as string[] })) : null;
+          const zhStUnlock = curProgressZhSt ? getStageUnlockStatus('zh', curSettings, curProgressZhSt) : null;
           if (isPreschoolProfile && targetId && !isTopicAllowedForPreschool('zh', targetId, 'story')) {
             renderPreschoolBlockedCard(root, `zh-story-${targetId}`, `Truyện Chủ đề ${targetId}`, '#/stories');
+          } else if (targetId && targetId < 100 && zhStUnlock && !zhStUnlock.isStageUnlocked(zhSt)) {
+            renderStageLockedCard(root, zhSt, zhStUnlock.lockReasonVi(zhSt), '#/stories');
           } else if (!isFeatureEnabled('stories')) {
             renderDisabledFeatureCard(root, 'stories', 'Truyện tương tác', '#/path');
           } else {
@@ -724,8 +743,13 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           }
         } else if (parts[0] === 'radio') {
           const targetId = parts[1] ? Number(parts[1]) || undefined : undefined;
+          const zhRd = targetId && targetId < 100 ? ((targetId <= 8 ? 1 : targetId <= 16 ? 2 : targetId <= 24 ? 3 : 4) as 1 | 2 | 3 | 4) : 1;
+          const curProgressZhRd = targetId && targetId < 100 ? await ensureProgress().catch(() => ({ completedLessons: [] as string[] })) : null;
+          const zhRdUnlock = curProgressZhRd ? getStageUnlockStatus('zh', curSettings, curProgressZhRd) : null;
           if (isPreschoolProfile && targetId && !isTopicAllowedForPreschool('zh', targetId, 'radio')) {
             renderPreschoolBlockedCard(root, `zh-radio-${targetId}`, `Radio Chủ đề ${targetId}`, '#/radio');
+          } else if (targetId && targetId < 100 && zhRdUnlock && !zhRdUnlock.isStageUnlocked(zhRd)) {
+            renderStageLockedCard(root, zhRd, zhRdUnlock.lockReasonVi(zhRd), '#/radio');
           } else if (!isFeatureEnabled('radio')) {
             renderDisabledFeatureCard(root, 'radio', 'Radio & Nhập vai', '#/path');
           } else {

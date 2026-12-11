@@ -549,8 +549,7 @@ html[data-theme='dark'] .yw-study-stage .tone-5, html[data-theme='dark'] .yw-gui
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--ac-font-hanzi);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   flex: none;
 }
@@ -566,6 +565,18 @@ html[data-theme='dark'] .yw-study-stage .tone-5, html[data-theme='dark'] .yw-gui
   font-size: 11.5px;
   color: var(--ac-muted);
   font-weight: 600;
+}
+
+.yb-school-switcher {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--ac-surface-soft);
+  border: 1.5px solid var(--ac-border);
+  margin-bottom: 8px;
+  flex-shrink: 0;
 }
 
 .ac-nav-item {
@@ -1001,21 +1012,26 @@ html[data-theme='dark'] .yw-path-node-sub {
 
 .ac-segment {
   display: inline-flex;
+  flex-wrap: wrap;
   padding: 4px;
   border-radius: 13px;
   background: var(--ac-surface-soft);
   border: 1.5px solid var(--ac-border);
   gap: 4px;
+  max-width: 100%;
 }
 
 .ac-segment-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   border: none;
   background: transparent;
   color: var(--ac-muted);
   font-family: var(--ac-font-ui);
   font-size: 13.5px;
   font-weight: 700;
-  padding: 7px 14px;
+  padding: 7px 12px;
   border-radius: 9px;
   cursor: pointer;
   white-space: nowrap;
@@ -1967,16 +1983,27 @@ html[data-theme='dark'] .feedback-bar.is-err {
     border: 1.5px solid var(--ac-border);
   }
   .ac-mobile-lang {
-    padding: 4px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 8px;
     border-radius: 8px;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 800;
-    color: var(--ac-muted);
+    color: var(--ac-ink-2);
     text-decoration: none;
+    white-space: nowrap;
+  }
+  .ac-mobile-lang .yb-flag-svg {
+    width: 18px;
+    height: 13px;
   }
   .ac-mobile-lang.is-active {
     background: var(--ac-brand);
     color: #FFFFFF;
+  }
+  .yb-milestone-grid {
+    grid-template-columns: 1fr;
   }
   .ac-mobile-stats {
     display: flex;
@@ -2020,7 +2047,7 @@ html[data-theme='dark'] .feedback-bar.is-err {
   .ac-sidebar-foot,
   .ac-sidebar .yb-school-switcher,
   .ac-sidebar .ac-nav-item:not(.is-mobile-core) {
-    display: none;
+    display: none !important;
   }
   .ac-nav-label-full {
     display: none;
@@ -2028,7 +2055,19 @@ html[data-theme='dark'] .feedback-bar.is-err {
   .ac-nav-label-short {
     display: inline;
   }
-  .ac-nav-item {
+  .yb-school-switcher {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--ac-surface-soft);
+  border: 1.5px solid var(--ac-border);
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.ac-nav-item {
     flex: 1;
     justify-content: center;
     flex-direction: column;
@@ -2167,4 +2206,17 @@ html.ac-font-large .yw-study-stage,
 html.ac-font-large .focus-shell,
 html.ac-font-large .clay-card {
   line-height: 1.55;
+}
+
+/* Minh hoạ màu Fluent Emoji trên nền Sáng / Tối: sắc nét, không chói ô trắng trong Dark Mode */
+.kids-visual-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+html[data-theme='dark'] .kids-visual-icon.is-fluent-color,
+html[data-theme='dark'] .kids-visual-icon {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
 }

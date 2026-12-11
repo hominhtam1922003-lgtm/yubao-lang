@@ -1,6 +1,7 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { State } from 'ts-fsrs';
 import { renderAppShell } from '../components/AppShell';
+import { renderLangFlagSvg } from '../components/uiFlags';
 import { openConfirmActionModal } from '../components/ConfirmActionModal';
 import { audioService } from '../services/audioPlayer';
 import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
@@ -258,6 +259,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       saveReviewedTodayCount(totalReviewedInVisit);
       flipped = true;
       undoNotice = `Đã hoàn tác chấm thẻ "${snap.cardBefore.hanzi}" — bạn có thể chấm lại ngay.`;
+      scheduleNoticeExpiry();
     } finally {
       ratingBusy = false;
       if (!disposed) render();
@@ -267,6 +269,19 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   let liveProgress = progress;
   let passRenewNotice = '';
   let passRenewErr = false;
+  let noticeExpireTimer: number | null = null;
+  const scheduleNoticeExpiry = () => {
+    if (noticeExpireTimer !== null) window.clearTimeout(noticeExpireTimer);
+    noticeExpireTimer = window.setTimeout(() => {
+      noticeExpireTimer = null;
+      if (disposed) return;
+      if (undoNotice || passRenewNotice) {
+        undoNotice = '';
+        passRenewNotice = '';
+        render();
+      }
+    }, 5000);
+  };
 
   const render = () => {
     const passStatus = getWeeklyPracticePassStatus(liveProgress);
@@ -333,9 +348,9 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         ${(
           [
             ['all', `Tất cả 3 ngôn ngữ (${allCards.length})`],
-            ['zh', `中 Hoa (${zhCount})`],
-            ['en', `EN Anh (${enCount})`],
-            ['ja', `日 Nhật (${jaCount})`],
+            ['zh', `${renderLangFlagSvg('zh')}<span>Hoa (${zhCount})</span>`],
+            ['en', `${renderLangFlagSvg('en')}<span>Anh (${enCount})</span>`],
+            ['ja', `${renderLangFlagSvg('ja')}<span>Nhật (${jaCount})</span>`],
           ] as const
         )
           .map(
@@ -383,6 +398,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
           if (curGems < PRACTICE_PASS_GEM_PRICE) {
             passRenewErr = true;
             passRenewNotice = `Cần ${PRACTICE_PASS_GEM_PRICE} Ngọc để mở Gói Luyện Tuần (bạn hiện có ${curGems} Ngọc).`;
+            scheduleNoticeExpiry();
             render();
             return;
           }
@@ -401,6 +417,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
                 passRenewErr = true;
                 passRenewNotice = res.error ?? 'Không thể gia hạn Gói Luyện Tuần lúc này.';
               }
+              scheduleNoticeExpiry();
               render();
             },
           });
@@ -590,6 +607,10 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   render();
   return () => {
     disposed = true;
+    if (noticeExpireTimer !== null) {
+      window.clearTimeout(noticeExpireTimer);
+      noticeExpireTimer = null;
+    }
     window.removeEventListener('keydown', onKey);
     audioService.stop();
     stopLangSpeech();

@@ -309,9 +309,14 @@ export function pickBestNeuralVoice(lang: LangCode, role: SpeakerRole = 'default
 }
 
 export function getActiveVoiceLabel(lang: LangCode): string {
+  const accentLabel = getEnglishAccent() === 'en-GB' ? 'Anh–Anh' : 'Anh–Mỹ';
   const v = pickBestNeuralVoice(lang, 'default');
-  if (!v) return lang === 'en' ? `Mặc định trình duyệt (${getEnglishAccent()})` : 'Mặc định trình duyệt (ja-JP)';
-  return `${v.name} (${v.lang})`;
+  if (!v) {
+    return lang === 'en'
+      ? `Giọng mặc định trình duyệt (${accentLabel})`
+      : 'Giọng mặc định trình duyệt (Tiếng Nhật)';
+  }
+  return lang === 'en' ? `${v.name} (${accentLabel})` : `${v.name} (Tiếng Nhật)`;
 }
 
 export function getEnglishAccent(): EnglishAccent {

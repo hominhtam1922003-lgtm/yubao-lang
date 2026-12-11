@@ -24,7 +24,8 @@ import { renderProfileScreen } from '../screens/ProfileScreen';
 import { renderLeaderboardScreen } from '../screens/LeaderboardScreen';
 import { resetDbHandle } from './db';
 import { buildRadicalAssemblyChallenge } from './hanziEngine';
-import { getAudioSourceBadge } from './langSpeech';
+import { getActiveVoiceLabel, getAudioSourceBadge } from './langSpeech';
+import { renderParentAreaScreen } from '../screens/ParentAreaScreen';
 import { clearFamilyRosterForTests } from './parentProfileStore';
 import { ensureProgress, ensureSettings, saveSettings } from './srsEngine';
 import { resetSwUpdateBannerForTests, showSwUpdateBanner } from './swUpdateBanner';
@@ -306,6 +307,52 @@ describe('Wave 17 — 12 Remaining Bugs + Approved Mockup System + UI Audit Gate
       expect(root.querySelector('[data-league-chip-detail]')?.textContent).toContain('400 XP');
     } finally {
       cleanup();
+    }
+  });
+
+  it('Wave 18 (Part 4, 6, 7): zero CJK glyphs on Onboarding brand/nav, no en-GB/ja-JP voice codes, ParentArea inline gate persists 3-wrong lock', async () => {
+    // Part 7: Onboarding landing screen has ZERO CJK characters in DOM (no heavy ZH/JA WOFF2 downloaded on landing)
+    const obRoot = document.createElement('div');
+    document.body.appendChild(obRoot);
+    const cleanupOb = await renderOnboardingScreen(obRoot);
+    try {
+      const obText = obRoot.textContent ?? '';
+      expect(/[\u3040-\u30ff\u4e00-\u9fff]/.test(obText)).toBe(false);
+    } finally {
+      cleanupOb();
+      obRoot.remove();
+    }
+
+    // Part 6: getActiveVoiceLabel never leaks raw BCP-47 en-US / en-GB / ja-JP codes
+    expect(getActiveVoiceLabel('en')).not.toMatch(/en-US|en-GB/);
+    expect(getActiveVoiceLabel('ja')).not.toContain('ja-JP');
+
+    // Part 4: ParentAreaScreen inline gate rejects non-numeric without burning attempt and persists 3-wrong lock across remount
+    const paRoot = document.createElement('div');
+    document.body.appendChild(paRoot);
+    const cleanupPa1 = await renderParentAreaScreen(paRoot);
+    try {
+      const submitPa = (val: string) => {
+        const inp = paRoot.querySelector<HTMLInputElement>('[data-pa-gate-input]')!;
+        inp.value = val;
+        paRoot.querySelector<HTMLFormElement>('[data-pa-gate-form]')!.dispatchEvent(new Event('submit', { cancelable: true }));
+      };
+      submitPa('abc');
+      expect(paRoot.querySelector('[data-pa-gate-error]')?.textContent).toContain('số nguyên');
+      expect(paRoot.querySelector('[data-pa-gate-cooldown]')).toBeNull();
+      for (let i = 0; i < MAX_PARENT_GATE_ATTEMPTS; i++) submitPa('99999');
+      expect(paRoot.querySelector('[data-pa-gate-cooldown]')).not.toBeNull();
+    } finally {
+      cleanupPa1();
+    }
+
+    // Remount ParentAreaScreen (simulating reload) -> MUST still be locked!
+    const cleanupPa2 = await renderParentAreaScreen(paRoot);
+    try {
+      expect(paRoot.querySelector('[data-pa-gate-cooldown]')).not.toBeNull();
+      expect(paRoot.querySelector<HTMLInputElement>('[data-pa-gate-input]')?.disabled).toBe(true);
+    } finally {
+      cleanupPa2();
     }
   });
 });

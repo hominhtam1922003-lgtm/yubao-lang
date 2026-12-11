@@ -6,7 +6,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderAppShell } from '../components/AppShell';
-import { openParentGateModal } from '../components/ParentGateModal';
+import { openParentGateModal, resetParentGateSession } from '../components/ParentGateModal';
 import {
   allowShopAndStatsForAgeBand,
   getEffectiveSessionLimitMinutes,
@@ -77,6 +77,7 @@ function clearAllStorage(): void {
 describe('Wave 14 · GỐC 1..8 Regression Gates', () => {
   beforeEach(async () => {
     clearAllStorage();
+    resetParentGateSession();
     await clearAllDbStores().catch(() => {});
     resetDbHandle();
   });

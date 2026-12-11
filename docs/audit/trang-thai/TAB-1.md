@@ -707,3 +707,61 @@
   21. `npm run qa:assets:dist`: **PASS** (`6/6`)
   22. `npm run qa:fonts:dist`: **PASS** (`4/4` WOFF2 `cmap` + `maxp>0`)
   23. `npm run ops:verify-dist`: **PASS** (`0 issues`).
+
+
+---
+
+## ĐỢT 18 — KHOÁ KÍN 7 PHẦN ĐỢT TỔNG TAB 1 (`PROMPT-TAB1-TONG-2026-12-11 (1).md`)
+
+- **Bối cảnh kiểm live trước đợt 18:** Bản Đợt 17 (`4b2d61d0dd912e02ce13d7db3f7bcd21ff8ccdf7`) đã được user bấm Push origin và chạy live trên **cả bản chính `https://yubao.online` lẫn bản gương Cloudflare Pages `https://yubao-lang-mirror.pages.dev`**. Chạy đối chiếu gương thật `node scripts/verify-mirror-parity.mjs --primary https://yubao.online --mirror https://yubao-lang-mirror.pages.dev --strict-sha` cho kết quả **PASS** (`commitSha` khớp 100% `4b2d61d0...`, `0 fieldMismatches`, `0 issues`, `19.971–19.979 / 20.000` tệp).
+- **Trạng thái:** **CHỜ NGHIỆM THU** — đã sửa kín các khe hở còn sót trong 7 phần của đợt tổng, kiểm Chrome thật cả desktop `1280×720` và di động `390×844` (sáng + tối), chạy đủ mọi cổng CI trong `.github/workflows/deploy-pages.yml` và commit local (chưa push — chờ user bấm **Push origin**). Không tự đóng mã trước khi CI xanh + live đúng bản + Gaia quét lại + user phán trên máy thật.
+
+### 1. Rà soát trọn 7 phần `PROMPT-TAB1-TONG-2026-12-11 (1).md` (mục đã chết trên live vs mục sửa mới Đợt 18 vs mục chưa làm được)
+
+| Phần | Trạng thái trên live `4b2d61d0` trước Đợt 18 | Sửa kín tại Đợt 18 (file) | Bằng chứng đo thật / Test khoá |
+|---|---|---|---|
+| **Phần 1 · Hệ thiết kế & Mobile `390×844`** | Desktop sáng/tối đã đồng bộ `#0E7C66` / `#F7F6F3` ở `4b2d61d0`, nhưng kiểm Chrome di động `390×844` phát hiện: `.ac-mobile-header` còn chữ trần `中`/`EN`/`日` & thiếu nút đổi Sáng/Tối 1 chạm; `.yb-school-switcher` dùng inline `style="display:grid"` đè rule ẩn mobile làm cắt thanh điều hướng đáy 5 tab; placeholder ô tra dài bị cắt trên màn 390px | `uiFlags.ts` (`BRAND_MARK_SVG`), `AppShell.ts` (cờ SVG 3 ngôn ngữ + nút Sáng/Tối trên `.ac-mobile-header`, nối `querySelectorAll('[data-toggle-theme]')`, giữ nguyên `lang="${targetDomLang}"` & `lang="zh-Hans/en/ja"`), `SchoolSwitcher.ts` + `app.css` (chuyển style sang CSS & ẩn sạch trên `≤780px`, `.ac-segment` tự xuống dòng, `.yb-milestone-grid` 1 cột mobile), `LearningPathScreen.ts` & `LangPathScreen.ts` (cờ SVG ở bộ chuyển ngôn ngữ + placeholder tra nhanh gọn gàng), `ReviewScreen.ts` & `ParentAreaScreen.ts` (cờ SVG ở bộ lọc ngôn ngữ) | Chrome `390×844` trên `dist/` (`scratch/wave18-mobile/01..05.png`): `overflow: false` (`390 === 390`) trên cả Onboarding, EN Path Tối, ZH Path Sáng, Hồ sơ Sáng, Phụ huynh khoá; `mobileThemeBtn: true`, `mobileFlags: 3`, thanh đáy 5 tab (`Học · Kiểm tra · Ôn tập · Tiến độ · Hồ sơ`) hiển thị đủ không cắt |
+| **Phần 2 · Phản hồi tức thì & tương tác** | Đã xử lý toàn bộ ở `4b2d61d0` (thẻ ngôn ngữ Onboarding, nút nghe, huy hiệu, tab, shop, cài đặt) | Đồng bộ thêm nút Sáng/Tối trên header di động phản hồi tức thì `aria-pressed` + đổi icon Mặt trời/Mặt trăng | `wave17MockupAndUiAuditGate.test.ts` (11/11 PASS) + Chrome `enDarkTheme: "dark"` |
+| **Phần 3 · Trạng thái nhất quán 1 nguồn** | Đã sống khoẻ ở `4b2d61d0` (tuổi/hồ sơ/ngôn ngữ/Ngọc/XP/tối-sáng 1 nguồn sự thật) | Giữ nguyên, tăng độ bền test đồng bộ FSRS Undo trong `wave5To10Batch2Gate.test.ts` & cô lập phiên cổng phụ huynh trong `wave14Root1To8Gate.test.ts` | `wave14Root1To8Gate` (18/18), `wave15LiveRescan20ItemsGate` (15/15), `wave16RescanEdgeCasesGate` (10/10) |
+| **Phần 4 · Cổng phụ huynh, xác nhận hành động & khoá điều hướng** | `ParentGateModal` đã khoá bền 3 lần sai, nhưng cổng nội tuyến `#/parents` (`ParentAreaScreen.ts`) chưa dùng chung khoá bền qua tải lại; mở Rương thưởng chưa có hộp xác nhận; deep-link `#/pinyin-lab` (4–6) và `#/stories/<id>` / `#/radio/<id>` của chặng khoá còn lọt | `ParentGateModal.ts` (export `readParentGateLockState`, `recordParentGateWrongAttempt`, `clearParentGateLockState`), `ParentAreaScreen.ts` (dùng chung khoá bền 3 lần sai, từ chối rỗng/chữ không đốt lượt, bỏ `⏳` & `"vui lòng"`), `LearningPathScreen.ts` & `LangPathScreen.ts` (bọc mở Rương bằng `openConfirmActionModal`), `router.ts` (chặn `#/pinyin-lab` cho `4–6` và chặn `#/stories/<id>` / `#/radio/<id>` của chặng chưa mở) | `wave17MockupAndUiAuditGate` (test Wave 18) + Chrome `dist/`: `lockStory25: true`, `lockEnRadio16: true`, `parentsLockPersistReload: { lockedBeforeReload: true, cooldownVisible: true, inputDisabled: true }` + ảnh `05-mobile-parents-locked-after-reload.png` |
+| **Phần 5 · Chấm điểm, kiểm tra, ôn tập & thông báo** | Đã xử lý phần lớn ở `4b2d61d0`, còn 2 khe nhỏ: thanh tiến độ trên cùng trang kết quả `MockTestScreen` luôn giữ `100%` kể cả khi điểm thấp hơn; thông báo Hoàn tác/Gia hạn ở `ReviewScreen` không tự tắt sau 5s | `MockTestScreen.ts` (`shell.setProgress(graded.scorePct, ...)` khớp đúng `%` đạt được, bỏ emoji `⚠`), `ReviewScreen.ts` (`scheduleNoticeExpiry()` tự ẩn thông báo sau 5s và dọn timer khi rời màn) | `wave17MockupAndUiAuditGate` + `wave5To10Batch2Gate` (9/9 PASS) |
+| **Phần 6 · Ngôn ngữ giao diện, nội dung & chính sách** | Đã dọn hầu hết ở `4b2d61d0`, còn rò nhãn mã giọng `en-US` / `en-GB` / `ja-JP` trong `langSpeech.ts` (`getActiveVoiceLabel`) và cụm kỹ thuật `MP3 đóng gói` ở `LangStoriesScreen.ts` | `langSpeech.ts` (`getActiveVoiceLabel` đổi sang tiếng Việt thuần: `Anh–Mỹ` / `Anh–Anh` / `Tiếng Nhật`), `LangStoriesScreen.ts` (đổi `MP3 đóng gói` → `giọng mẫu chuẩn`), `LearningPathScreen.ts` (dùng `withContentFallback` cho tìm kiếm mở rộng để đạt chuẩn `DT2-050`) | `wave17MockupAndUiAuditGate` + `blockKReleaseGates` (7/7 PASS) + Chrome `hasEnGbOrJaJp: false` |
+| **Phần 7 · Hiệu năng phông chữ, cập nhật nóng & Cloudflare Pages** | **Hiệu năng phông:** trên `4b2d61d0`, ký tự `玉`/`中`/`日` ở logo & thanh ngôn ngữ kéo tải sớm `yubao-zh-sc`/`yubao-ja-jp` WOFF2 ngay tại `#/welcome` & `#/en/path`. **Gương Cloudflare:** đã **LIVE & PASS `--strict-sha`** (`4b2d61d0 === 4b2d61d0`). **Chuyển DNS `yubao.online` → Cloudflare Pages + bấm kiểm Google/OTP live trên gương:** **CHƯA LÀM ĐƯỢC TẠI MÁY CỤC BỘ** vì không có quyền/token sửa DNS tên miền `yubao.online` và không tự bấm đăng nhập OAuth Google/OTP thật thay user | `OnboardingScreen.ts` + `AppShell.ts` + `uiFlags.ts` + `app.css`: thay `玉`/`中`/`日` bằng monogram SVG `BRAND_MARK_SVG` & cờ SVG, gỡ `font-family: var(--ac-font-hanzi)` khỏi `.ac-brand-mark` để màn đầu & đường Anh không bao giờ tải phông Hán/Nhật thừa (chỉ tải lười khi vào màn có chữ Hán/Nhật thật) | Chrome Network Audit thật trên `dist/`: `cjkOnWelcome: []` (**0 KiB** WOFF2 Hán/Nhật trên `#/welcome`), `cjkOnEnPath: []` (**0 KiB** trên `#/en/path`), chỉ tải 6 subset `Be Vietnam Pro` cần dùng; `verify-mirror-parity --strict-sha` **PASS** (`https://yubao-lang-mirror.pages.dev` khớp `https://yubao.online` 100%) |
+
+### 2. Kết quả chạy đủ mọi cổng CI trong `.github/workflows/deploy-pages.yml` (Đợt 18)
+
+- **Số test trước / sau Đợt 18:** `173 files / 808 tests` → **`173 files / 809 tests` (+1 test hồi quy Wave 18 trong `src/services/wave17MockupAndUiAuditGate.test.ts`: `10 → 11 tests`)**.
+  - *Lưu ý đồng thời với Tab 2:* Khi chạy full Vitest trên working tree chung, `171/172` file (**809/810 tests**, 100% test thuộc phạm vi Tab 1) **PASS**, chỉ duy nhất `1` test `src/services/gaiaLive103To155Fixes.test.ts` đang đỏ do Tab 2 đang sửa dở `src/services/earlyLearnerAdapter.ts` (bộ tranh Fluent Emoji WIP chưa hoàn tất — Tab 1 tuyệt đối không chạm hay commit file WIP của Tab 2).
+- **Chi tiết toàn bộ cổng CI (`.github/workflows/deploy-pages.yml`):**
+  1. `tsc --noEmit`: **PASS**
+  2. `npm run prereq:check`: **PASS** (`checksum=9c0491420e5dd5c1`)
+  3. `npm run qa:content`: **PASS** (0 lỗi reading/alignment/ageBand)
+  4. `npm run qa:readings`: **PASS**
+  5. `npm run qa:audio`: **PASS** (`18.247/18.247` MP3, 0 lỗi)
+  6. `npm run qa:strokes`: **PASS** (`1.590/1.590`)
+  7. `npm run qa:regression`: **PASS** (`176/176` mã ĐÃ ĐÓNG đều có test giữ lỗi, `100%`)
+  8. `npm run qa:profile`: **PASS** (`0` sai lệch)
+  9. `npm run qa:secrets`: **PASS** (`0` findings / `387` files)
+  10. `npm run qa:xss`: **PASS** (`0` findings)
+  11. `npm run qa:assets`: **PASS** (`6/6` icons)
+  12. `npm run qa:anonymity`: **PASS**
+  13. `npm run qa:fonts`: **PASS** (`4/4` WOFF2 subsets trong ngân sách, `0` glyph thiếu)
+  14. `npm run qa:display-toggles`: **PASS** (`3 files / 14 tests`)
+  15. Parallel Vitest suite: **168/169 PASS** (`769/770 tests`; 100% test Tab 1 PASS; 1 fail duy nhất là `gaiaLive103To155Fixes.test.ts` thuộc WIP `earlyLearnerAdapter.ts` của Tab 2)
+  16. `wave1EngineGuards.test.ts`: **PASS** (`1 file / 7 tests`)
+  17. `deepSessionAudit.test.ts`: **PASS** (`1 file / 2 tests`, `4.727` câu EN/JA + ZH, `0` lỗi)
+  18. `audioBlockGates.test.ts`: **PASS** (`1 file / 31 tests`)
+  19. `VITE_BASE=/ npm run build`: **PASS** (`dist/ = 19.979 / 20.000` tệp ≤ trần Cloudflare Pages Free)
+  20. `npm run qa:strokes:dist`: **PASS** (`1.590/1.590`, HTTP `13/13`)
+  21. `npm run qa:assets:dist`: **PASS** (`6/6`)
+  22. `npm run qa:fonts:dist`: **PASS** (`4/4` WOFF2, `0` legacy Noto)
+  23. `npm run ops:verify-dist`: **PASS** (`0 issues`, `yubao-lang-v14`)
+  24. `npm run qa:mirror -- --primary https://yubao.online --mirror https://yubao-lang-mirror.pages.dev --strict-sha`: **PASS** (`4b2d61d0 === 4b2d61d0`, `0` sai lệch).
+
+### 3. Mục chưa làm được & hướng dẫn hoàn tất phần DNS Cloudflare
+- **Chuyển DNS `yubao.online` sang Cloudflare Pages + test đăng nhập Google/OTP live trên `https://yubao-lang-mirror.pages.dev`:** Chưa thực hiện tự động vì Tab 1 không có quyền/token quản trị DNS tên miền `yubao.online` và không tự thao tác tài khoản OAuth Google/OTP thay user.
+- **Thứ tự thao tác an toàn khi user sẵn sàng đổi DNS (0 đồng):**
+  1. Bấm **Push origin** đẩy commit Đợt 18 lên `main`, đợi CI xanh cả bước `Deploy to GitHub Pages` + `Deploy static mirror to Cloudflare Pages` + `--strict-sha` PASS.
+  2. User mở `https://yubao-lang-mirror.pages.dev` trên máy thật, kiểm đăng nhập Google + OTP email (giữ nguyên 4 referrer của Browser API key và Authorized domains Firebase gồm cả `yubao.online` lẫn `yubao-lang-mirror.pages.dev`).
+  3. Tại Cloudflare Pages (`yubao-lang-mirror` → Custom domains), gắn `yubao.online` (và `www.yubao.online`), trỏ CNAME/A DNS `yubao.online` sang Cloudflare Pages; giữ GitHub Pages làm gương dự phòng.
+  4. **Cách trỏ ngược khi sự cố:** Đổi lại bản ghi A/CNAME DNS của `yubao.online` về lại 4 IP GitHub Pages (`185.199.108–111.153`) — bản GitHub Pages luôn được CI đồng bộ cùng `dist/` ở mỗi lần đẩy `main`.

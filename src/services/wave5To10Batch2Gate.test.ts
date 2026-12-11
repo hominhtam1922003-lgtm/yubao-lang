@@ -198,12 +198,19 @@ describe('Wave 5–10 Batch 2 Gate (lỗi 131, 134, 135, 136, 137, 141, 142, 143
     // Lật và chấm 1 thẻ -> phải xuất hiện nút Hoàn tác
     root.querySelector<HTMLButtonElement>('[data-rv-flip]')?.click();
     root.querySelector<HTMLButtonElement>('[data-rv-rate="Good"]')?.click();
-    await new Promise((r) => setTimeout(r, 30));
+    let undoBtn: HTMLButtonElement | null = null;
+    for (let i = 0; i < 25; i += 1) {
+      undoBtn = root.querySelector<HTMLButtonElement>('[data-rv-undo]');
+      if (undoBtn) break;
+      await new Promise((r) => setTimeout(r, 15));
+    }
 
-    const undoBtn = root.querySelector<HTMLButtonElement>('[data-rv-undo]');
     expect(undoBtn).not.toBeNull();
     undoBtn!.click();
-    await new Promise((r) => setTimeout(r, 30));
+    for (let i = 0; i < 25; i += 1) {
+      if (root.querySelector('[data-rv-undo-notice]')) break;
+      await new Promise((r) => setTimeout(r, 15));
+    }
     expect(root.querySelector('[data-rv-undo-notice]')?.textContent).toMatch(/Đã hoàn tác/i);
     cleanup();
   });

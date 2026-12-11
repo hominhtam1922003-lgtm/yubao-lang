@@ -71,6 +71,55 @@ function persistParentGateLockState(): void {
   );
 }
 
+/**
+ * API dùng chung giữa `ParentGateModal` và cổng nội tuyến của `ParentAreaScreen` (`#/parents`)
+ * để số lần sai và thời gian khoá 15s đồng nhất 100% và bền qua tải lại / đóng mở.
+ */
+export function readParentGateLockState(nowMs = Date.now()): {
+  wrongAttemptsCount: number;
+  cooldownUntilMs: number;
+  isLocked: boolean;
+  remainingSec: number;
+} {
+  hydrateParentGateLockState();
+  const isLocked = cooldownUntilMs > nowMs;
+  if (!isLocked && cooldownUntilMs > 0) {
+    cooldownUntilMs = 0;
+    persistParentGateLockState();
+  }
+  const remainingSec = isLocked ? Math.max(1, Math.ceil((cooldownUntilMs - nowMs) / 1000)) : 0;
+  return { wrongAttemptsCount, cooldownUntilMs, isLocked, remainingSec };
+}
+
+export function recordParentGateWrongAttempt(nowMs = Date.now()): {
+  wrongAttemptsCount: number;
+  cooldownUntilMs: number;
+  triggeredLock: boolean;
+  remainingSec: number;
+} {
+  hydrateParentGateLockState();
+  wrongAttemptsCount += 1;
+  if (wrongAttemptsCount >= MAX_PARENT_GATE_ATTEMPTS) {
+    wrongAttemptsCount = 0;
+    cooldownUntilMs = nowMs + PARENT_GATE_COOLDOWN_MS;
+    persistParentGateLockState();
+    return {
+      wrongAttemptsCount: 0,
+      cooldownUntilMs,
+      triggeredLock: true,
+      remainingSec: Math.ceil(PARENT_GATE_COOLDOWN_MS / 1000),
+    };
+  }
+  persistParentGateLockState();
+  return { wrongAttemptsCount, cooldownUntilMs, triggeredLock: false, remainingSec: 0 };
+}
+
+export function clearParentGateLockState(): void {
+  wrongAttemptsCount = 0;
+  cooldownUntilMs = 0;
+  persistParentGateLockState();
+}
+
 export function generateParentGateChallenge(seed?: number, excludeQuestion?: string): ParentGateChallenge {
   let idx =
     typeof seed === 'number' && Number.isFinite(seed)

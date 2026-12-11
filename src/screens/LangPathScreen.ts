@@ -1,4 +1,5 @@
 import { renderLangAppShell } from '../components/LangShell';
+import { renderLangFlagSvg } from '../components/uiFlags';
 import { openConfirmActionModal } from '../components/ConfirmActionModal';
 import { openParentGateModal } from '../components/ParentGateModal';
 import { formatEnIpaForAccent } from '../data/lang/englishIpaData';
@@ -6,6 +7,7 @@ import { getFoundationCourse } from '../data/foundationCourse';
 import type { LangCode, LangUnit, LangVocabItem } from '../data/lang/langTypes';
 import { audioService } from '../services/audioPlayer';
 import { triggerBackgroundSync } from '../services/authService';
+import { withContentFallback } from '../services/contentLoader';
 import {
   getCompletedFoundationNumbers,
   getFoundationGateState,
@@ -540,9 +542,9 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
       <div class="ac-path-controls">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
           <div class="ac-segment" role="tablist" aria-label="Đổi ngôn ngữ học" data-path-lang-switcher>
-            <button type="button" role="tab" aria-selected="false" class="ac-segment-btn" data-path-switch-lang="zh">中 Hoa</button>
-            <button type="button" role="tab" aria-selected="${lang === 'en'}" class="ac-segment-btn ${lang === 'en' ? 'is-active' : ''}" data-path-switch-lang="en">EN Anh</button>
-            <button type="button" role="tab" aria-selected="${lang === 'ja'}" class="ac-segment-btn ${lang === 'ja' ? 'is-active' : ''}" data-path-switch-lang="ja">日 Nhật</button>
+            <button type="button" role="tab" aria-selected="false" class="ac-segment-btn" data-path-switch-lang="zh">${renderLangFlagSvg('zh')}<span>Hoa</span></button>
+            <button type="button" role="tab" aria-selected="${lang === 'en'}" class="ac-segment-btn ${lang === 'en' ? 'is-active' : ''}" data-path-switch-lang="en">${renderLangFlagSvg('en')}<span>Anh</span></button>
+            <button type="button" role="tab" aria-selected="${lang === 'ja'}" class="ac-segment-btn ${lang === 'ja' ? 'is-active' : ''}" data-path-switch-lang="ja">${renderLangFlagSvg('ja')}<span>Nhật</span></button>
           </div>
           <div class="ac-segment" role="tablist" aria-label="Đổi nhóm tuổi" data-path-age-switcher>
             ${getAllAgeBandPolicies()
@@ -587,7 +589,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         </div>
 
         <div style="position:relative;">
-          <input type="search" data-lang-search value="${escapeHtml(searchQuery)}" placeholder="Tra nhanh ${totalStageWords} từ trong Chặng ${activeStage} (${lang === 'en' ? 'từ Anh, IPA hoặc nghĩa Việt' : 'Kanji, Hiragana, Romaji, Hán–Việt hoặc nghĩa Việt'})…" style="width:100%;box-sizing:border-box;padding:10px 14px;border-radius:13px;border:2px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:600;" />
+          <input type="search" data-lang-search value="${escapeHtml(searchQuery)}" placeholder="Tra nhanh Chặng ${activeStage}: ${lang === 'en' ? 'từ Anh, IPA, nghĩa…' : 'Kanji, Kana, Romaji, nghĩa…'}" style="width:100%;box-sizing:border-box;padding:10px 14px;border-radius:13px;border:2px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:600;" />
           <div data-lang-search-results></div>
         </div>
       </div>
@@ -995,6 +997,34 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         });
       });
     };
+    let extraLangSearchCache: LangVocabItem[] | null = null;
+    let extraLangSearchLoading = false;
+    const ensureLangExtraSearchWords = () => {
+      if (extraLangSearchCache !== null || extraLangSearchLoading || activeBand === '4-6') return;
+      extraLangSearchLoading = true;
+      const otherStages = ([1, 2, 3, 4] as const).filter((s) => s !== activeStage);
+      void Promise.all(
+        otherStages.map((s) =>
+          withContentFallback('LangPathScreen:search', `content/${lang}/stage-${s}/words.json`, loadLangStageWords(lang, s), [] as LangVocabItem[]),
+        ),
+      ).then(
+        (chunks) => {
+          const seen = new Set(stageAllWords.map((w) => w.id));
+          const out: LangVocabItem[] = [];
+          for (const list of chunks) {
+            for (const w of filterLangWordsForAgeBand(list, activeBand)) {
+              if (!seen.has(w.id)) {
+                seen.add(w.id);
+                out.push(w);
+              }
+            }
+          }
+          extraLangSearchCache = out;
+          extraLangSearchLoading = false;
+          if (searchQuery.trim().length >= 1) renderLangSearchResults();
+        },
+      );
+    };
     const renderLangSearchResults = () => {
       if (!searchResultsEl) return;
       const trimmed = searchQuery.trim();
@@ -1030,6 +1060,14 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
           }
         }
         hits = allAllowedWords.filter(matchWord).slice(0, 12);
+        if (hits.length === 0) {
+          const cachedExtra = extraLangSearchCache as LangVocabItem[] | null;
+          if (cachedExtra) {
+            hits = cachedExtra.filter(matchWord).slice(0, 12);
+          } else {
+            ensureLangExtraSearchWords();
+          }
+        }
       }
       const showJaFuri = lang !== 'ja' || getJapaneseFuriganaEnabled();
       const showHints = getLangHintsPreference(lang);
@@ -1174,7 +1212,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
     });
 
     body.querySelectorAll<HTMLElement>('[data-lang-chest]').forEach((b) => {
-      b.addEventListener('click', async () => {
+      b.addEventListener('click', () => {
         const uid = Number(b.dataset.langChest);
         if (!uid) return;
         if (!eligibleLangChestUnitIds.has(uid)) {
@@ -1182,25 +1220,35 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
           render();
           return;
         }
-        // Kiểm tra tươi & chốt nhận rương nguyên tử (chống nhận trùng từ tab thứ 2 / render cũ — DT2-073 H200/H201)
-        if (!tryClaimLangChest(lang, uid)) {
-          toastMsg = 'Rương thưởng này đã được nhận rồi.';
-          render();
-          return;
-        }
-        const boostBefore = getXpBoostRemainingSec();
-        activateXpBoost(15, { source: 'legendary' });
-        const boostAfter = getXpBoostRemainingSec();
-        await earnGems(25);
-        void triggerBackgroundSync(`LangPath:${lang}:claimChest`);
-        audioService.playSfx('coin');
-        toastMsg =
-          boostAfter > 0
-            ? boostBefore > 0
-              ? `Đã mở Rương Thưởng: +25 Ngọc và gia hạn XP Boost ×2 (còn ${Math.ceil(boostAfter / 60)} phút).`
-              : 'Đã mở Rương Thưởng: +25 Ngọc và kích hoạt XP Boost ×2 trong 15 phút.'
-            : 'Đã mở Rương Thưởng: +25 Ngọc (XP Boost ×2 hôm nay đã dùng hết giới hạn).';
-        render();
+        // Part 4: Xác nhận trước khi mở Rương thưởng
+        openConfirmActionModal({
+          modalKey: `open-lang-chest-${lang}-${uid}`,
+          titleVi: 'Mở Rương Ngọc & Boost ×2?',
+          bodyVi: 'Bạn sẽ nhận ngay +25 Ngọc học tập và kích hoạt XP Boost ×2 trong 15 phút cho tài khoản này.',
+          confirmLabelVi: 'Mở rương ngay (+25 Ngọc)',
+          cancelLabelVi: 'Để sau',
+          onConfirm: async () => {
+            // Kiểm tra tươi & chốt nhận rương nguyên tử (chống nhận trùng từ tab thứ 2 / render cũ — DT2-073 H200/H201)
+            if (!tryClaimLangChest(lang, uid)) {
+              toastMsg = 'Rương thưởng này đã được nhận rồi.';
+              render();
+              return;
+            }
+            const boostBefore = getXpBoostRemainingSec();
+            activateXpBoost(15, { source: 'legendary' });
+            const boostAfter = getXpBoostRemainingSec();
+            await earnGems(25);
+            void triggerBackgroundSync(`LangPath:${lang}:claimChest`);
+            audioService.playSfx('coin');
+            toastMsg =
+              boostAfter > 0
+                ? boostBefore > 0
+                  ? `Đã mở Rương Thưởng: +25 Ngọc và gia hạn XP Boost ×2 (còn ${Math.ceil(boostAfter / 60)} phút).`
+                  : 'Đã mở Rương Thưởng: +25 Ngọc và kích hoạt XP Boost ×2 trong 15 phút.'
+                : 'Đã mở Rương Thưởng: +25 Ngọc (XP Boost ×2 hôm nay đã dùng hết giới hạn).';
+            render();
+          },
+        });
       });
     });
   };

@@ -82,7 +82,7 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
       body.innerHTML = `
         <div style="margin-bottom:16px;">
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Truyện Tương Tác · ${escapeHtml(course.schoolNameVi)}</h1>
-          <div style="font-size:14px;color:var(--ac-muted);">Đọc từng lượt thoại kèm âm thanh 2 tốc độ (MP3 đóng gói hoặc giọng thiết bị) và trả lời câu hỏi hiểu ý sau khi đọc xong truyện.</div>
+          <div style="font-size:14px;color:var(--ac-muted);">Đọc từng lượt thoại kèm âm thanh 2 tốc độ (giọng mẫu chuẩn hoặc giọng thiết bị) và trả lời câu hỏi hiểu ý sau khi đọc xong truyện.</div>
         </div>
         <div class="ac-stage-bar" style="margin-bottom:18px;">
           ${allowedStages
