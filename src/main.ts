@@ -1,15 +1,7 @@
-import '@fontsource/be-vietnam-pro/vietnamese-400.css';
-import '@fontsource/be-vietnam-pro/vietnamese-500.css';
-import '@fontsource/be-vietnam-pro/vietnamese-600.css';
-import '@fontsource/be-vietnam-pro/vietnamese-700.css';
-import '@fontsource/be-vietnam-pro/vietnamese-800.css';
-import '@fontsource/be-vietnam-pro/latin-400.css';
-import '@fontsource/be-vietnam-pro/latin-500.css';
-import '@fontsource/be-vietnam-pro/latin-600.css';
-import '@fontsource/be-vietnam-pro/latin-700.css';
-import '@fontsource/be-vietnam-pro/latin-800.css';
+import './styles/ui-fonts.css';
 import './styles/cjk-fonts.css';
 import './styles/app.css';
+import { loadRemoteFeatureFlags } from './config/featureFlags';
 import { audioService } from './services/audioPlayer';
 import { installGlobalAudioUnlockHook } from './services/audioUnlock';
 import { bootstrapAppAuthAndRouter } from './services/appBootstrap';
@@ -20,15 +12,14 @@ import {
   installVoiceLifecyclePurgeHooks,
 } from './services/recorder';
 import { probeStorageEphemerality } from './services/storageGuard';
+import { initSwHotUpdate } from './services/swUpdateBanner';
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    void navigator.serviceWorker
-      .register(`${import.meta.env.BASE_URL}sw.js`)
-      .then((reg) => reg.update().catch(() => {}))
-      .catch(() => {});
-  });
+if (import.meta.env.PROD) {
+  initSwHotUpdate(import.meta.env.BASE_URL);
 }
+
+// PHẦN 6: Nạp công tắc tắt tính năng từ xa (không chặn khởi động, mặc định mọi tính năng giữ nguyên)
+void loadRemoteFeatureFlags().catch(() => {});
 
 // DT2-019: Xin quyền lưu bền (navigator.storage.persist) sau tương tác đầu & đọc chẩn đoán bộ nhớ
 initStoragePersistenceHooks();

@@ -48,6 +48,8 @@ import {
   ensureSettings,
   getGems,
   getTodayXp,
+  getWeeklyPracticePassStatus,
+  hasActiveWeeklyPracticePass,
   MAX_STREAK_FREEZES,
   PRACTICE_PASS_GEM_PRICE,
   saveSettings,
@@ -184,7 +186,7 @@ export function renderAppShell(opts: {
           { href: '#/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/stories'), mobileCore: false },
           { href: '#/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/radio'), mobileCore: false },
           { href: '#/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/mock-test'), mobileCore: true },
-          { href: '#/review', label: 'Ôn tập FSRS', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
+          { href: '#/review', label: 'Ôn tập thông minh', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
           { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
           { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true },
         ]
@@ -195,7 +197,7 @@ export function renderAppShell(opts: {
             { href: '#/en/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/en/stories'), mobileCore: false },
             { href: '#/en/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/en/radio'), mobileCore: false },
             { href: '#/en/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/en/mock-test'), mobileCore: true },
-            { href: '#/review', label: 'Ôn tập FSRS', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
+            { href: '#/review', label: 'Ôn tập thông minh', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
             { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
             { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true },
           ]
@@ -206,12 +208,14 @@ export function renderAppShell(opts: {
             { href: '#/ja/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/ja/stories'), mobileCore: false },
             { href: '#/ja/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/ja/radio'), mobileCore: false },
             { href: '#/ja/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/ja/mock-test'), mobileCore: true },
-            { href: '#/review', label: 'Ôn tập FSRS', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
+            { href: '#/review', label: 'Ôn tập thông minh', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
             { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
             { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true },
           ];
   const navItems = allNavItems.filter((n) => {
     if (!agePolicy.allowLeaderboard && n.href === '#/leaderboard') return false;
+    // Lỗi 3 & 4: Khoá/ẩn phòng lý thuyết 44 Âm IPA & Thì và Lab Pinyin & Thanh điệu khỏi mầm non 4–6
+    if (!agePolicy.allowTheoryLabs && (n.href === '#/en/phonics' || n.href === '#/pinyin-lab')) return false;
     if (activeAgeBand === '4-6' && (n.href === '#/mock-test' || n.href === '#/en/mock-test' || n.href === '#/ja/mock-test')) return false;
     return true;
   });
@@ -241,12 +245,8 @@ export function renderAppShell(opts: {
         </div>
         <div class="ac-mobile-stats">
           <span class="ac-stat-chip" data-streak-chip="mobile" style="padding:4px 7px;font-size:13px;" title="Chuỗi ngày">${NAV_ICONS.flame}<span data-streak-value="mobile">${effectiveStreak}</span></span>
-          <span class="ac-stat-chip" style="padding:4px 7px;font-size:13px;" title="Ngọc">${NAV_ICONS.gem}<span>${gems.toLocaleString('en-US')}</span></span>
-          ${
-            auth.kind !== 'signed-in'
-              ? `<button type="button" class="btn btn-sm btn-comm" data-open-auth style="padding:5px 10px;font-size:12px;">Đăng nhập</button>`
-              : `<a href="#/profile" class="ac-stat-chip" style="padding:4px 7px;font-size:12px;">Hồ sơ</a>`
-          }
+          <span class="ac-stat-chip" style="padding:4px 7px;font-size:13px;" title="Ngọc">${NAV_ICONS.gem}<span data-shell-gem-count>${gems.toLocaleString('en-US')}</span></span>
+          <a href="#/profile" class="ac-stat-chip" style="padding:4px 7px;font-size:12px;">Hồ sơ</a>
         </div>
       </header>
       <div class="ac-layout">
@@ -439,7 +439,7 @@ export function renderAppShell(opts: {
             </div>
             <div style="font-size:12px;color:var(--ac-muted);display:flex;justify-content:space-between;margin-bottom:10px;">
               <span>Chặng ${yScore.coverage.currentStage} · Đã học ${yScore.coverage.coveragePct}%</span>
-              ${boostSec > 0 ? `<strong style="color:var(--ac-gold-deep);">XP ×2 · ${Math.ceil(boostSec / 60)}p</strong>` : `<span data-streak-value="goal">${effectiveStreak} ngày liên tiếp</span>`}
+              <span data-rail-boost-slot>${boostSec > 0 ? `<strong style="color:var(--ac-gold-deep);">XP ×2 · ${Math.ceil(boostSec / 60)}p</strong>` : `<span data-streak-value="goal">${effectiveStreak} ngày liên tiếp</span>`}</span>
             </div>
 
             <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px;">
@@ -513,22 +513,33 @@ export function renderAppShell(opts: {
               ${
                 opts.progress.lastBoostShopDate !== todayIsoDate()
                   ? `<button type="button" class="btn btn-sm btn-soft" data-buy-boost style="width:100%;margin-top:5px;">Mua XP Boost ×2 · 15p (${XP_BOOST_GEM_PRICE} Ngọc)</button>`
-                  : `<div data-xp-boost-active style="font-size:11.5px;color:var(--ac-gold-deep);font-weight:700;margin-top:5px;">✓ Đã mua XP Boost ×2 hôm nay</div>`
+                  : boostSec > 0
+                    ? `<div data-xp-boost-active style="font-size:11.5px;color:var(--ac-gold-deep);font-weight:700;margin-top:5px;">✓ XP Boost ×2 đang bật · còn ${Math.ceil(boostSec / 60)} phút</div>`
+                    : `<div data-xp-boost-expired style="font-size:11.5px;color:var(--ac-muted);font-weight:700;margin-top:5px;">XP Boost ×2 hôm nay đã hết 15 phút · Mở lại vào ngày mai</div>`
               }
-              ${
-                !(opts.progress.purchasedPasses ?? []).includes(`weekly-drill:${currentWeekKey()}`)
-                  ? `<button type="button" class="btn btn-sm btn-soft" data-buy-pass style="width:100%;margin-top:5px;">Mở Gói Luyện Tuần · +50% XP ôn FSRS (${PRACTICE_PASS_GEM_PRICE} Ngọc)</button>`
-                  : `<div data-practice-pass-active style="margin-top:6px;padding:9px 10px;border-radius:11px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);font-size:11.5px;color:var(--ac-ink);line-height:1.45;">
-                       <div style="font-weight:800;color:var(--ac-brand-text);">✓ Gói Luyện Tuần đang mở · Hạn: hết Chủ nhật (${escapeHtml(currentWeekKey())})</div>
-                       <div style="color:var(--ac-ink-2);margin-top:2px;">Quyền lợi: +50% XP ôn FSRS (+3 XP/thẻ) · Áp dụng trọn kho 3 ngôn ngữ Hoa–Anh–Nhật.</div>
+              ${(() => {
+                const passStatus = getWeeklyPracticePassStatus(opts.progress);
+                if (passStatus.state === 'active') {
+                  return `<div data-practice-pass-active style="margin-top:6px;padding:9px 10px;border-radius:11px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);font-size:11.5px;color:var(--ac-ink);line-height:1.45;">
+                       <div style="font-weight:800;color:var(--ac-brand-text);">✓ Gói Luyện Tuần đang mở · Hạn: hết Chủ nhật (${escapeHtml(passStatus.expiryDateIso)})</div>
+                       <div style="color:var(--ac-ink-2);margin-top:2px;">Quyền lợi: +50% XP ôn tập (+3 XP/thẻ) · Áp dụng trọn kho 3 ngôn ngữ Hoa–Anh–Nhật.</div>
                        <a href="#/review" class="btn btn-sm btn-comm" data-open-weekly-pass style="width:100%;margin-top:6px;box-sizing:border-box;text-align:center;">Vào Gói Luyện Tuần ngay →</a>
-                     </div>`
-              }
+                     </div>`;
+                }
+                if (passStatus.state === 'expired') {
+                  return `<div data-practice-pass-expired style="margin-top:6px;padding:9px 10px;border-radius:11px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);font-size:11.5px;color:var(--ac-ink);line-height:1.45;">
+                       <div style="font-weight:800;color:var(--ac-err-deep);">Gói Luyện Tuần đã hết hạn (${escapeHtml(passStatus.lastExpiredDateIso ?? '')})</div>
+                       <div style="color:var(--ac-ink-2);margin-top:2px;">Quyền lợi +50% XP ôn tập đã khoá. Gia hạn tuần mới (hết Chủ nhật ${escapeHtml(passStatus.expiryDateIso)}) để tiếp tục.</div>
+                       <button type="button" class="btn btn-sm btn-comm" data-buy-pass style="width:100%;margin-top:6px;">Gia hạn Gói Luyện Tuần (${PRACTICE_PASS_GEM_PRICE} Ngọc)</button>
+                     </div>`;
+                }
+                return `<button type="button" class="btn btn-sm btn-soft" data-buy-pass style="width:100%;margin-top:5px;">Mở Gói Luyện Tuần · +50% XP ôn tập (${PRACTICE_PASS_GEM_PRICE} Ngọc)</button>`;
+              })()}
               <div data-freeze-msg data-gem-shop-msg style="font-size:12px;display:none;margin-top:6px;"></div>
             </div>
           </div>
 
-          <!-- Khối 2/2 cột phải: Luyện tập nhanh & Đồng bộ tài khoản -->
+          <!-- Khối 2/2 cột phải: Luyện tập nhanh -->
           <div class="ac-rail-card" data-rail-block="practice-and-account">
             <div class="ac-rail-title"><span>Luyện tập nhanh</span></div>
             <a href="${safeHref(mistakesHref)}" class="ac-rail-link">
@@ -547,21 +558,21 @@ export function renderAppShell(opts: {
               <span>${escapeHtml(resolvePracticeSessionMode('recover-heart').labelVi)}</span>
               <span class="ac-rail-sub" style="color:var(--ac-brand-text);">Miễn phí</span>
             </a>
-
-            <div style="margin-top:12px;padding-top:12px;border-top:1.5px solid var(--ac-border);">
-              ${renderCloudSyncIndicatorHtml(syncSnap, { variant: 'shell' })}
-              ${
-                auth.kind !== 'signed-in'
-                  ? `<div style="font-size:12px;color:var(--ac-muted);margin-bottom:8px;">Đăng nhập Google hoặc Email để lưu tiến độ đa thiết bị.</div>
-                     <button type="button" class="btn btn-sm btn-comm" data-open-auth style="width:100%;">Đăng nhập / Tạo tài khoản</button>`
-                  : auth.lastSyncError
-                    ? `<div data-shell-sync-error style="margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--ac-err-soft);border:1px solid var(--ac-err);font-size:11.5px;color:var(--ac-err-deep);">
-                         <strong>⚠ Đồng bộ gặp lỗi:</strong> ${escapeHtml(auth.lastSyncError)}
-                         <div style="margin-top:6px;"><a href="#/profile" class="btn btn-sm btn-soft" style="width:100%;text-align:center;">Kiểm tra & Thử lại</a></div>
-                       </div>`
-                    : ''
-              }
-            </div>
+            ${
+              auth.kind === 'signed-in'
+                ? `<div style="margin-top:12px;padding-top:12px;border-top:1.5px solid var(--ac-border);">
+                     ${renderCloudSyncIndicatorHtml(syncSnap, { variant: 'shell' })}
+                     ${
+                       auth.lastSyncError
+                         ? `<div data-shell-sync-error style="margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--ac-err-soft);border:1px solid var(--ac-err);font-size:11.5px;color:var(--ac-err-deep);">
+                              <strong>⚠ Đồng bộ gặp lỗi:</strong> ${escapeHtml(auth.lastSyncError)}
+                              <div style="margin-top:6px;"><a href="#/profile" class="btn btn-sm btn-soft" style="width:100%;text-align:center;">Kiểm tra &amp; Thử lại</a></div>
+                            </div>`
+                         : ''
+                     }
+                   </div>`
+                : ''
+            }
           </div>
         </aside>
       </div>
@@ -616,12 +627,30 @@ export function renderAppShell(opts: {
     setLangHintsPreference('ja', nextFuri);
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   });
-  const syncShopBalanceUi = (gems?: number) => {
-    if (typeof gems !== 'number') return;
+  const syncShopBalanceUi = (gemsVal?: number) => {
+    if (typeof gemsVal !== 'number') return;
+    const formatted = gemsVal.toLocaleString('en-US');
     opts.root.querySelectorAll<HTMLElement>('[data-gem-shop-balance]').forEach((balEl) => {
-      balEl.textContent = `${gems} Ngọc`;
+      balEl.textContent = `${formatted} Ngọc`;
+    });
+    opts.root.querySelectorAll<HTMLElement>('[data-shell-gem-count]').forEach((cntEl) => {
+      cntEl.textContent = formatted;
     });
   };
+  // Lỗi 14: Kiểm tra hạn Gói Luyện Tuần trực tiếp tại thời điểm bấm nút (không cho vào nếu đã sang tuần mới)
+  opts.root.querySelector<HTMLAnchorElement>('[data-open-weekly-pass]')?.addEventListener('click', (ev) => {
+    const activeCard = opts.root.querySelector<HTMLElement>('[data-practice-pass-active]');
+    if (!hasActiveWeeklyPracticePass(opts.progress)) {
+      ev.preventDefault();
+      if (activeCard) {
+        const st = getWeeklyPracticePassStatus(opts.progress);
+        activeCard.outerHTML = `<div data-practice-pass-expired style="margin-top:6px;padding:9px 10px;border-radius:11px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);font-size:11.5px;color:var(--ac-ink);line-height:1.45;">
+          <div style="font-weight:800;color:var(--ac-err-deep);">Gói Luyện Tuần đã hết hạn (${escapeHtml(st.lastExpiredDateIso ?? '')})</div>
+          <div style="color:var(--ac-ink-2);margin-top:2px;">Hãy tải lại hoặc bấm Gia hạn trong Cửa hàng Ngọc để mở tuần mới.</div>
+        </div>`;
+      }
+    }
+  });
   const openGemShopConfirmModal = (cfg: {
     itemKey: 'xp-boost' | 'weekly-pass';
     titleVi: string;
@@ -883,6 +912,14 @@ export function renderAppShell(opts: {
         const fScore = getYubaoScore(lang);
         const fQuests = getDailyAcademyQuests(fTodayXp, fGoal);
         syncShopBalanceUi(fGems);
+        const fBoostSec = getXpBoostRemainingSec();
+        const boostSlot = railProgressEl.querySelector<HTMLElement>('[data-rail-boost-slot]');
+        if (boostSlot) {
+          boostSlot.innerHTML =
+            fBoostSec > 0
+              ? `<strong style="color:var(--ac-gold-deep);">XP ×2 · ${Math.ceil(fBoostSec / 60)}p</strong>`
+              : `<span data-streak-value="goal">${effectiveStreak} ngày liên tiếp</span>`;
+        }
         opts.root.querySelectorAll<HTMLElement>('[data-rail-today-xp]').forEach((el) => {
           el.textContent = `${fTodayXp}/${fGoal} XP${fTodayXp >= ECONOMY_CONFIG.dailyActivityXpCap ? ` · Trần ${ECONOMY_CONFIG.dailyActivityXpCap}/ngày` : ''}`;
         });

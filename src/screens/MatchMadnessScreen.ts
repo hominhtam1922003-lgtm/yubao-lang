@@ -9,11 +9,12 @@ import {
 } from '../services/contentLoader';
 import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { filterZhWordsForAgeBand } from '../services/ageContentGate';
-import { isGuestMode } from '../services/authService';
+import { currentTrack, loadPrereqMap } from '../services/contentLoader';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import { getMatchMadnessBest, saveMatchMadnessRun } from '../services/mistakeBank';
 import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds } from '../services/mistakeBank';
+import { getTaughtSet, resolveTaughtWordPool } from '../services/prereqGraph';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import type { WordItem } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
@@ -31,11 +32,14 @@ const VISIBLE_ROWS = 5;
 
 export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() => void> {
   const loadErrors: ContentLoadFailure[] = [];
-  const [settings, stage1, stage2] = await Promise.all([
+  const [settings, stage1, stage2, track, prereqMap] = await Promise.all([
     ensureSettings(),
     withContentFallback('MatchMadnessScreen', 'stage-1/words.json', loadStageWords(1), [] as WordItem[], loadErrors),
     withContentFallback('MatchMadnessScreen', 'stage-2/words.json', loadStageWords(2), [] as WordItem[], loadErrors),
+    currentTrack(),
+    loadPrereqMap(),
   ]);
+  const zhPrereqNodes = prereqMap?.tracks?.zh?.[track] ?? [];
 
   const stageCache = new Map<number, WordItem[]>([
     [1, stage1],
@@ -72,6 +76,19 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
   let rightSlots: (BoardSlot | null)[] = [];
   let pickedLeftIdx: number | null = null;
   let pickedRightIdx: number | null = null;
+  let wrongFeedbackMsg = '';
+  let pairLocked = false;
+  let noTaughtPoolNotice = false;
+
+  const getProfileTaughtIds = (): Set<string> =>
+    getTaughtSet({
+      prereqNodes: zhPrereqNodes,
+      track,
+      completedNodeKeys: getDuoCompletedNodeKeys(),
+      completedUnitIds: getDuoCompletedUnitIds(),
+    });
+
+  const hasAnyTaughtWords = (): boolean => getProfileTaughtIds().size >= 2;
 
   const stopTimer = () => {
     if (timerId !== null) {
@@ -81,43 +98,38 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
   };
 
   const loadWordsForSelection = async (): Promise<WordItem[]> => {
+    const taughtIds = getProfileTaughtIds();
+    if (taughtIds.size === 0) return [];
+    const loadStageSafe = async (s: number): Promise<WordItem[]> => {
+      if (!stageCache.has(s)) {
+        stageCache.set(
+          s,
+          await withContentFallback('MatchMadnessScreen', `stage-${s}/words.json`, loadStageWords(s), [] as WordItem[], loadErrors),
+        );
+      }
+      return stageCache.get(s) ?? [];
+    };
+    let scoped: WordItem[];
     if (isPreschool) {
-      return filterZhWordsForAgeBand(stage1, '4-6');
-    }
-    if (selectedStage === 'all') {
+      scoped = filterZhWordsForAgeBand(stage1, '4-6');
+    } else if (selectedStage === 'all') {
       const list: WordItem[] = [];
       for (const s of [1, 2, 3, 4]) {
-        if (!stageCache.has(s)) {
-          stageCache.set(
-            s,
-            await withContentFallback('MatchMadnessScreen', `stage-${s}/words.json`, loadStageWords(s), [] as WordItem[], loadErrors),
-          );
-        }
-        list.push(...(stageCache.get(s) ?? []));
+        list.push(...(await loadStageSafe(s)));
       }
-      return filterZhWordsForAgeBand(list, activeBand);
+      scoped = filterZhWordsForAgeBand(list, activeBand);
+    } else {
+      scoped = filterZhWordsForAgeBand(await loadStageSafe(selectedStage), activeBand);
     }
-    if (!stageCache.has(selectedStage)) {
-      stageCache.set(
-        selectedStage,
-        await withContentFallback(
-          'MatchMadnessScreen',
-          `stage-${selectedStage}/words.json`,
-          loadStageWords(selectedStage),
-          [] as WordItem[],
-          loadErrors,
-        ),
-      );
+    // Lỗi 8: Tuyệt đối chỉ lấy từ trong taught_set của hồ sơ hiện tại, không kéo từ chưa học
+    const taughtInScope = resolveTaughtWordPool(scoped, taughtIds);
+    if (taughtInScope.length >= 2) return taughtInScope;
+    // Nếu chặng đang chọn chưa có từ đã học nhưng hồ sơ đã học ở chặng khác -> lấy từ đã học toàn khóa (vẫn 100% thuộc taught_set)
+    const allStages: WordItem[] = [];
+    for (const s of [1, 2, 3, 4]) {
+      allStages.push(...(await loadStageSafe(s)));
     }
-    const rawList = filterZhWordsForAgeBand(stageCache.get(selectedStage) ?? stage1, activeBand);
-    // Cụm J (64): Ưu tiên ghép từ trong các chủ đề người học đã học qua trước (khi có >= 6 từ đã học)
-    const doneTopicIds = new Set<number>(getDuoCompletedUnitIds());
-    for (const k of getDuoCompletedNodeKeys()) {
-      const m = k.match(/:t(\d+):/);
-      if (m) doneTopicIds.add(Number(m[1]));
-    }
-    const taught = rawList.filter((w) => w.topicId !== undefined && doneTopicIds.has(w.topicId));
-    return taught.length >= 6 ? taught : rawList;
+    return resolveTaughtWordPool(filterZhWordsForAgeBand(allStages, activeBand), taughtIds);
   };
 
   const takeNextWord = (excludeIds: Set<string>, excludeMeanings: Set<string>): WordItem | null => {
@@ -213,6 +225,15 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
       if (!uniqMap.has(w.hanzi) && w.meaningVi) uniqMap.set(w.hanzi, w);
     }
     pool = shuffleWithSeed(Array.from(uniqMap.values()), Date.now() % 100000);
+    if (pool.length < 2) {
+      noTaughtPoolNotice = true;
+      phase = 'ready';
+      render();
+      return;
+    }
+    noTaughtPoolNotice = false;
+    wrongFeedbackMsg = '';
+    pairLocked = false;
     poolCursor = 0;
     leftSlots = Array(VISIBLE_ROWS).fill(null);
     rightSlots = Array(VISIBLE_ROWS).fill(null);
@@ -253,6 +274,7 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
     if (!lSlot || !rSlot) return;
 
     if (lSlot.word.id === rSlot.word.id) {
+      wrongFeedbackMsg = '';
       matchedPairs += 1;
       combo += 1;
       maxCombo = Math.max(maxCombo, combo);
@@ -274,16 +296,19 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
     } else {
       combo = 0;
       misses += 1;
+      pairLocked = true;
+      wrongFeedbackMsg = 'Chưa khớp rồi — hãy nhìn kỹ cặp từ và thử lại nhé!';
       audioService.playSfx('err');
       lSlot.flash = 'err';
       rSlot.flash = 'err';
       render();
       window.setTimeout(() => {
         if (disposed || phase !== 'playing') return;
+        pairLocked = false;
         if (leftSlots[lIdx]) leftSlots[lIdx]!.flash = undefined;
         if (rightSlots[rIdx]) rightSlots[rIdx]!.flash = undefined;
         render();
-      }, 280);
+      }, 420);
     }
   };
 
@@ -292,6 +317,23 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
 
     if (phase === 'ready') {
       shell.setProgress(100);
+      const canStartMatch = hasAnyTaughtWords() && !noTaughtPoolNotice;
+      if (!canStartMatch) {
+        shell.body.innerHTML = `
+          <section class="clay-card" data-quick-practice-empty="1" style="padding:32px 26px;max-width:560px;margin:16px auto 0;text-align:center;">
+            ${renderContentLoadErrorBanner(loadErrors, 'Lỗi tải từ vựng Ghép cặp')}
+            <div style="margin-bottom:12px;"><span class="yw-room-pill is-legendary">Ghép cặp 60 giây</span></div>
+            <h1 style="margin:0 0 8px;font-size:24px;color:var(--ac-ink);">Chưa có từ đã học để luyện nhanh</h1>
+            <p style="margin:0 0 20px;color:var(--ac-muted);font-size:14.5px;line-height:1.55;">
+              Phòng Ghép cặp chỉ sử dụng các từ vựng bạn đã học để không trộn từ lạ. Hãy hoàn thành bài đầu tiên trên Lộ trình rồi quay lại thử thách 60 giây nhé!
+            </p>
+            <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+              <a href="#/path" class="btn btn-comm">Bắt đầu học trên Lộ trình →</a>
+            </div>
+          </section>
+        `;
+        return;
+      }
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:32px 26px;max-width:620px;margin:16px auto 0;text-align:center;">
           ${renderContentLoadErrorBanner(loadErrors, 'Lỗi tải từ vựng Match Madness')}
@@ -372,7 +414,6 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
           </div>
 
           ${earnedCoins > 0 ? `<div style="margin-bottom:14px;"><span class="yw-room-pill">+${earnedCoins} Ngọc</span></div>` : ''}
-          ${isGuestMode() ? `<div style="font-size:12.5px;color:var(--ac-muted);margin-bottom:14px;">Bạn đang ở chế độ Khách — vào Hồ sơ để đăng nhập Google/SĐT và đồng bộ đám mây!</div>` : ''}
 
           <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
             <button type="button" class="btn btn-comm" data-mm-again>Chơi lại phá kỷ lục</button>
@@ -420,7 +461,7 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
                         ? 'is-selected'
                         : '';
                 return `
-                  <button type="button" class="yw-match-card ${cls}" data-mm-left="${i}">
+                  <button type="button" class="yw-match-card ${cls}" data-mm-left="${i}" ${slot.flash === 'ok' ? 'disabled' : ''}>
                     ${showPinyin ? `<span class="pinyin" style="font-size:12.5px;">${colorizeTonePinyin(slot.word.pinyin)}</span>` : ''}
                     <span class="hanzi" style="font-size:22px;">${escapeHtml(formatHanziForDisplay(slot.word.hanzi))}</span>
                   </button>
@@ -443,7 +484,7 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
                         ? 'is-selected'
                         : '';
                 return `
-                  <button type="button" class="yw-match-card ${cls}" data-mm-right="${i}">
+                  <button type="button" class="yw-match-card ${cls}" data-mm-right="${i}" ${slot.flash === 'ok' ? 'disabled' : ''}>
                     <span style="font-size:15px;">${escapeHtml(slot.word.meaningVi)}</span>
                   </button>
                 `;
@@ -451,6 +492,7 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
               .join('')}
           </div>
         </div>
+        ${wrongFeedbackMsg ? `<div data-mp-wrong-feedback role="alert" style="margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:13px;font-weight:700;text-align:center;">${escapeHtml(wrongFeedbackMsg)}</div>` : ''}
       </section>
     `;
 
@@ -462,9 +504,10 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
 
     shell.body.querySelectorAll<HTMLElement>('[data-mm-left]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (pairLocked) return;
         const idx = Number(btn.dataset.mmLeft);
         const slot = leftSlots[idx];
-        if (!slot) return;
+        if (!slot || slot.flash === 'ok') return;
         pickedLeftIdx = idx;
         stopLangSpeech();
         if (slot.word.audio) {
@@ -484,8 +527,9 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
 
     shell.body.querySelectorAll<HTMLElement>('[data-mm-right]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (pairLocked) return;
         const idx = Number(btn.dataset.mmRight);
-        if (!rightSlots[idx]) return;
+        if (!rightSlots[idx] || rightSlots[idx]?.flash === 'ok') return;
         pickedRightIdx = idx;
         if (pickedLeftIdx !== null) {
           tryResolvePair();

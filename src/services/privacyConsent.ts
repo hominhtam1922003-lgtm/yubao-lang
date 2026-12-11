@@ -14,9 +14,8 @@ export const CURRENT_PRIVACY_POLICY_VERSION = '2026-12-v1';
 
 /**
  * Đầu mối liên hệ tiếp nhận yêu cầu bảo vệ dữ liệu cá nhân / phụ huynh (cấu hình tập trung 1 chỗ duy nhất).
- * Chủ sản phẩm cập nhật email thực tế tại đây trước khi phát hành quy mô rộng.
  */
-export const PRIVACY_CONTACT_EMAIL = 'privacy@yubao.online';
+export const PRIVACY_CONTACT_EMAIL = 'admin@yubao.online';
 
 export type PrivacyConsentChannel = 'google' | 'email';
 

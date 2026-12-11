@@ -72,3 +72,86 @@ export function evaluateD08CalibrationGate(report: D08CalibrationReport | null |
   }
   return { passed: failedReasons.length === 0, failedReasons };
 }
+
+/**
+ * Công tắc tắt/mở tính năng từ xa đọc từ tệp cấu hình tĩnh `/flags.json` hoặc Cloudflare Worker (PHẦN 6):
+ * - Mặc định mọi cờ đều `true` (khớp trạng thái hiện tại).
+ * - Khi có sự cố khẩn cấp, chỉ cần đổi giá trị về `false` trong `flags.json` (hoặc Worker) để tắt ngay
+ *   không cần đẩy bản build mới.
+ * - Tuyệt đối KHÔNG cho phép cờ từ xa ghi đè `ENABLE_AUTO_F0_TONE_GRADING` (luật bất biến D-08).
+ */
+export const REMOTE_FEATURE_FLAG_DEFAULTS = Object.freeze({
+  aiTutor: true,
+  voiceScoring: true,
+  cloudSync: true,
+  weeklyPracticePass: true,
+  stories: true,
+  radio: true,
+  matchMadness: true,
+  mockTest: true,
+});
+
+export type RemoteFeatureFlagKey = keyof typeof REMOTE_FEATURE_FLAG_DEFAULTS;
+export type RemoteFeatureFlagsMap = Record<RemoteFeatureFlagKey, boolean>;
+
+let activeRemoteFlags: RemoteFeatureFlagsMap = { ...REMOTE_FEATURE_FLAG_DEFAULTS };
+let remoteFlagsLoaded = false;
+
+export function getRemoteFeatureFlagsSnapshot(): Readonly<RemoteFeatureFlagsMap> {
+  return { ...activeRemoteFlags };
+}
+
+export function isFeatureEnabled(key: RemoteFeatureFlagKey): boolean {
+  return activeRemoteFlags[key] !== false;
+}
+
+export function hasLoadedRemoteFeatureFlags(): boolean {
+  return remoteFlagsLoaded;
+}
+
+export function applyRemoteFeatureFlagsPayload(payload: unknown): RemoteFeatureFlagsMap {
+  const next: RemoteFeatureFlagsMap = { ...REMOTE_FEATURE_FLAG_DEFAULTS };
+  if (payload && typeof payload === 'object') {
+    const rawFlags = (payload as { flags?: unknown }).flags;
+    if (rawFlags && typeof rawFlags === 'object') {
+      const rec = rawFlags as Record<string, unknown>;
+      for (const k of Object.keys(REMOTE_FEATURE_FLAG_DEFAULTS) as RemoteFeatureFlagKey[]) {
+        if (typeof rec[k] === 'boolean') {
+          next[k] = rec[k] as boolean;
+        }
+      }
+    }
+  }
+  activeRemoteFlags = next;
+  return { ...activeRemoteFlags };
+}
+
+export async function loadRemoteFeatureFlags(opts?: {
+  url?: string;
+  fetchImpl?: typeof fetch;
+}): Promise<RemoteFeatureFlagsMap> {
+  const fetchFn = opts?.fetchImpl ?? (typeof fetch === 'function' ? fetch : undefined);
+  if (!fetchFn) {
+    remoteFlagsLoaded = true;
+    return getRemoteFeatureFlagsSnapshot();
+  }
+  const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/').replace(/\/?$/, '/');
+  const targetUrl = opts?.url ?? `${base}flags.json`;
+  try {
+    const res = await fetchFn(targetUrl, { cache: 'no-store' });
+    if (res.ok) {
+      const json: unknown = await res.json();
+      applyRemoteFeatureFlagsPayload(json);
+    }
+  } catch {
+    // Offline hoặc lỗi mạng -> giữ nguyên giá trị mặc định an toàn
+  } finally {
+    remoteFlagsLoaded = true;
+  }
+  return getRemoteFeatureFlagsSnapshot();
+}
+
+export function resetRemoteFeatureFlagsForTests(): void {
+  activeRemoteFlags = { ...REMOTE_FEATURE_FLAG_DEFAULTS };
+  remoteFlagsLoaded = false;
+}

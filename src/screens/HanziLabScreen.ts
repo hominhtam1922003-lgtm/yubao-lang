@@ -40,51 +40,69 @@ function speakZh(text: string, rate = 0.9): void {
 
 export async function renderHanziLabScreen(root: HTMLElement): Promise<() => void> {
   const loadErrors: ContentLoadFailure[] = [];
-  const [progress, settings, bundle, w1, w2, w3, w4] = await Promise.all([
-    ensureProgress(),
-    ensureSettings(),
+  const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
+
+  const body = renderAppShell({
+    root,
+    progress,
+    settings,
+  });
+
+  // PHẦN 3: Hiện chỉ báo tải ngay lập tức (< 50ms), không để màn hình đứng yên ~1,3s
+  body.innerHTML = `
+    <section class="clay-card" data-hanzi-lab-loading role="status" aria-live="polite" style="padding:28px 22px;text-align:center;">
+      <div style="font-size:15px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">Đang mở phòng Hán tự &amp; Bộ thủ…</div>
+      <div style="font-size:13px;color:var(--ac-muted);">Đang nạp bảng bộ thủ và danh mục chữ Hán cơ bản.</div>
+    </section>
+  `;
+
+  let disposed = false;
+  const [bundle, w1] = await Promise.all([
     loadRadicals(),
     withContentFallback('HanziLabScreen', 'stage-1/words.json', loadStageWords(1), [] as WordItem[], loadErrors),
-    withContentFallback('HanziLabScreen', 'stage-2/words.json', loadStageWords(2), [] as WordItem[], loadErrors),
-    withContentFallback('HanziLabScreen', 'stage-3/words.json', loadStageWords(3), [] as WordItem[], loadErrors),
-    withContentFallback('HanziLabScreen', 'stage-4/words.json', loadStageWords(4), [] as WordItem[], loadErrors),
   ]);
 
   const activeBand = resolveEffectiveAgeBand(settings);
   const isPreschool = activeBand === '4-6';
-  const stageWordLists = isPreschool
-    ? [filterZhWordsForAgeBand(w1, '4-6'), [] as WordItem[], [] as WordItem[], [] as WordItem[]]
-    : [
-        filterZhWordsForAgeBand(w1, activeBand),
-        filterZhWordsForAgeBand(w2, activeBand),
-        filterZhWordsForAgeBand(w3, activeBand),
-        filterZhWordsForAgeBand(w4, activeBand),
-      ];
-  const allWords = stageWordLists.flat();
+  const stageWordLists: WordItem[][] = [
+    filterZhWordsForAgeBand(w1, activeBand),
+    [] as WordItem[],
+    [] as WordItem[],
+    [] as WordItem[],
+  ];
+  let allWords: WordItem[] = [];
   const wordByHanzi = new Map<string, WordItem>();
-  for (const w of allWords) {
-    if (!wordByHanzi.has(w.hanzi)) wordByHanzi.set(w.hanzi, w);
-  }
-
-  // Xây danh mục 729+ chữ Hán độc nhất theo chặng
   const uniqueCharsByStage: Map<number, string[]> = new Map();
   const seenGlobal = new Set<string>();
   const charOwnerWord = new Map<string, WordItem>();
-  stageWordLists.forEach((list, idx) => {
-    const stChars: string[] = [];
-    for (const w of list) {
-      for (const ch of Array.from(w.hanzi)) {
-        if (!/[\u4e00-\u9fff]/.test(ch)) continue;
-        if (!charOwnerWord.has(ch)) charOwnerWord.set(ch, w);
-        if (!seenGlobal.has(ch)) {
-          seenGlobal.add(ch);
-          stChars.push(ch);
+  let totalUniqueChars = 0;
+
+  const rebuildCharCatalog = () => {
+    allWords = stageWordLists.flat();
+    wordByHanzi.clear();
+    for (const w of allWords) {
+      if (!wordByHanzi.has(w.hanzi)) wordByHanzi.set(w.hanzi, w);
+    }
+    uniqueCharsByStage.clear();
+    seenGlobal.clear();
+    charOwnerWord.clear();
+    stageWordLists.forEach((list, idx) => {
+      const stChars: string[] = [];
+      for (const w of list) {
+        for (const ch of Array.from(w.hanzi)) {
+          if (!/[\u4e00-\u9fff]/.test(ch)) continue;
+          if (!charOwnerWord.has(ch)) charOwnerWord.set(ch, w);
+          if (!seenGlobal.has(ch)) {
+            seenGlobal.add(ch);
+            stChars.push(ch);
+          }
         }
       }
-    }
-    uniqueCharsByStage.set(idx + 1, stChars);
-  });
-  const totalUniqueChars = seenGlobal.size;
+      uniqueCharsByStage.set(idx + 1, stChars);
+    });
+    totalUniqueChars = seenGlobal.size;
+  };
+  rebuildCharCatalog();
 
   const playCharAudio = (ch: string) => {
     stopLangSpeech();
@@ -97,12 +115,6 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
     }
     speakZh(ch, 0.9);
   };
-
-  const body = renderAppShell({
-    root,
-    progress,
-    settings,
-  });
 
   let activeTab: 'radicals' | 'assemble' | 'write' | 'lookalikes' = 'radicals';
   let activeGroupId = RADICAL_THEME_GROUPS[0].id;
@@ -833,7 +845,25 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
   window.addEventListener('yubao-hanzi-script-changed', onHanziScriptChanged);
 
   render();
+
+  // Nạp lười Chặng 2–4 ở nền sau khi đã hiển thị ngay Chặng 1 & Bộ thủ
+  if (!isPreschool) {
+    void Promise.all([
+      withContentFallback('HanziLabScreen', 'stage-2/words.json', loadStageWords(2), [] as WordItem[], loadErrors),
+      withContentFallback('HanziLabScreen', 'stage-3/words.json', loadStageWords(3), [] as WordItem[], loadErrors),
+      withContentFallback('HanziLabScreen', 'stage-4/words.json', loadStageWords(4), [] as WordItem[], loadErrors),
+    ]).then(([w2, w3, w4]) => {
+      if (disposed) return;
+      stageWordLists[1] = filterZhWordsForAgeBand(w2, activeBand);
+      stageWordLists[2] = filterZhWordsForAgeBand(w3, activeBand);
+      stageWordLists[3] = filterZhWordsForAgeBand(w4, activeBand);
+      rebuildCharCatalog();
+      if (activeTab === 'write') render();
+    });
+  }
+
   return () => {
+    disposed = true;
     window.removeEventListener('yubao-hanzi-script-changed', onHanziScriptChanged);
     writerInstance?.dispose();
     writerInstance = null;

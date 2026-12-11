@@ -510,6 +510,7 @@ export async function earnGems(amount: number): Promise<ProgressRecord> {
       updatedAt: nowIso,
     };
     await safeDbPut(db, 'progress', next, 'srsEngine:earnGems');
+    emitProgressMutated('srsEngine:earnGems');
     return next;
   });
 }
@@ -536,6 +537,7 @@ export async function spendGems(amount: number): Promise<{ ok: boolean; error?: 
       updatedAt: nowIso,
     };
     await safeDbPut(db, 'progress', next, 'srsEngine:spendGems');
+    emitProgressMutated('srsEngine:spendGems');
     return { ok: true, progress: next };
   });
 }
@@ -568,6 +570,7 @@ export async function buyStreakFreezeWithGems(): Promise<{ ok: boolean; error?: 
       updatedAt: nowIso,
     };
     await safeDbPut(db, 'progress', next, 'srsEngine:buyStreakFreezeWithGems');
+    emitProgressMutated('srsEngine:buyStreakFreezeWithGems');
     return { ok: true, progress: next };
   });
 }
@@ -609,12 +612,21 @@ export async function buyXpBoostWithGems(minutes = 15): Promise<{
       updatedAt: nowIso,
     };
     await safeDbPut(db, 'progress', next, 'srsEngine:buyXpBoostWithGems');
+    emitProgressMutated('srsEngine:buyXpBoostWithGems');
     return { ok: true, progress: next, boostUntil };
   });
 }
 
-/** Thưởng thêm XP cho mỗi thẻ ôn FSRS đến hạn khi người học đang kích hoạt Gói Luyện Tuần (YL-011). */
+/** Thưởng thêm XP cho mỗi thẻ ôn đến hạn khi người học đang kích hoạt Gói Luyện Tuần (YL-011). */
 export const WEEKLY_PASS_REVIEW_BONUS_XP = 3;
+
+export interface WeeklyPracticePassStatus {
+  state: 'active' | 'expired' | 'none';
+  weekKey: string;
+  expiryDateIso: string;
+  lastExpiredWeekKey?: string;
+  lastExpiredDateIso?: string;
+}
 
 /** Kiểm tra người học có đang sở hữu Gói Luyện Tuần cho tuần hiện tại hay không (`weekly-drill:YYYY-MM-DD`). */
 export function hasActiveWeeklyPracticePass(
@@ -624,9 +636,36 @@ export function hasActiveWeeklyPracticePass(
   return (progress.purchasedPasses ?? []).includes(`weekly-drill:${weekKey}`);
 }
 
+/** Trạng thái đầy đủ của Gói Luyện Tuần (đang mở / đã hết hạn tuần trước / chưa mua) kèm đúng ngày Chủ nhật hết hạn. */
+export function getWeeklyPracticePassStatus(
+  progress: Pick<ProgressRecord, 'purchasedPasses'>,
+  weekKey = currentWeekKey(),
+): WeeklyPracticePassStatus {
+  const expiryDateIso = shiftIsoDate(weekKey, 6);
+  const owned = progress.purchasedPasses ?? [];
+  if (owned.includes(`weekly-drill:${weekKey}`)) {
+    return { state: 'active', weekKey, expiryDateIso };
+  }
+  const pastWeeks = owned
+    .map((id) => /^weekly-drill:(\d{4}-\d{2}-\d{2})$/.exec(id)?.[1] ?? '')
+    .filter((wk) => wk.length === 10 && wk < weekKey)
+    .sort();
+  if (pastWeeks.length > 0) {
+    const lastWk = pastWeeks[pastWeeks.length - 1];
+    return {
+      state: 'expired',
+      weekKey,
+      expiryDateIso,
+      lastExpiredWeekKey: lastWk,
+      lastExpiredDateIso: shiftIsoDate(lastWk, 6),
+    };
+  }
+  return { state: 'none', weekKey, expiryDateIso };
+}
+
 /**
  * Sink lặp lại theo tuần/gói: mua Gói Luyện Tuần bằng Ngọc (DT2-071 / YL-011).
- * Khi đang kích hoạt trong tuần, mỗi thẻ ôn FSRS đến hạn được cộng thêm `+WEEKLY_PASS_REVIEW_BONUS_XP` (+50% XP ôn tập).
+ * Khi đang kích hoạt trong tuần, mỗi thẻ ôn đến hạn được cộng thêm `+WEEKLY_PASS_REVIEW_BONUS_XP` (+50% XP ôn tập).
  */
 export async function buyPracticePassWithGems(
   passId: string,
@@ -635,6 +674,10 @@ export async function buyPracticePassWithGems(
   return withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
     const cleanId = passId.trim().slice(0, 64);
     if (!cleanId) return { ok: false, error: 'Mã gói thực hành không hợp lệ.' };
+    const wkMatch = /^weekly-drill:(\d{4}-\d{2}-\d{2})$/.exec(cleanId);
+    if (wkMatch && wkMatch[1] < currentWeekKey()) {
+      return { ok: false, error: 'Gói Luyện Tuần của tuần cũ đã hết hạn — hãy mua gói cho tuần hiện tại.' };
+    }
     const cost = Math.max(10, Math.round(price));
     const { db, rec: cur } = await readOrInitProgressUnlocked();
     const owned = cur.purchasedPasses ?? [];
@@ -659,6 +702,7 @@ export async function buyPracticePassWithGems(
       updatedAt: nowIso,
     };
     await safeDbPut(db, 'progress', next, 'srsEngine:buyPracticePassWithGems');
+    emitProgressMutated('srsEngine:buyPracticePassWithGems');
     return { ok: true, progress: next };
   });
 }

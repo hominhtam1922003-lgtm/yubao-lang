@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Cổng kiểm định glyph CJK & ngân sách dung lượng font WOFF2 (YL-111 / DT2-020 — `npm run qa:fonts`):
  * - Đọc trực tiếp bảng `cmap` (Format 4 + Format 12) từ 4 file `.woff2` trong `src/assets/fonts/`

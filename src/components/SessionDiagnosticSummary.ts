@@ -174,7 +174,7 @@ export function mountSessionDiagnosticSummary(
             drillPicked
               ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:${drillPicked.isCorrect ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};">
                   <span style="font-size:13px;font-weight:800;color:${drillPicked.isCorrect ? 'var(--ac-brand-text)' : 'var(--ac-err-deep)'};">
-                    ${drillPicked.isCorrect ? 'Chính xác!' : `Đáp án đúng: ${escapeHtml(cur.answer)}${cur.promptPhonetic ? ` (${escapeHtml(cur.promptPhonetic)})` : ''}`}
+                    ${drillPicked.isCorrect ? 'Chính xác!' : `Đáp án đúng: ${escapeHtml(cur.answer)}${cur.promptPhonetic ? ` (<span class="${summary.lang === 'en' ? 'ipa-text' : summary.lang === 'ja' ? 'romaji-text' : 'pinyin'}">${escapeHtml(cur.promptPhonetic)}</span>)` : ''}`}
                   </span>
                   <button type="button" class="btn btn-sm btn-comm" data-drill-next>${drillIdx + 1 >= drillQuestions.length ? 'Hoàn thành Drill' : 'Câu tiếp →'}</button>
                 </div>`

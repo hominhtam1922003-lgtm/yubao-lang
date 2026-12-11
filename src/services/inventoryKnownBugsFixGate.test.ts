@@ -254,6 +254,6 @@ describe('Inventory Known Bugs Fix Gate — YL-154(b), YL-154(d), YL-011', () =>
     const settings = await ensureSettings();
     renderAppShell({ root, progress: latestProgress, settings });
     const activeEl = root.querySelector('[data-practice-pass-active]');
-    expect(activeEl?.textContent).toContain('+50% XP ôn FSRS');
+    expect(activeEl?.textContent).toContain('+50% XP ôn tập');
   });
 });

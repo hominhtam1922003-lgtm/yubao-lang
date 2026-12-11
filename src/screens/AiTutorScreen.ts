@@ -59,7 +59,7 @@ export async function renderAiTutorScreen(root: HTMLElement, forcedLang?: Active
             <div style="font-size:22px;font-weight:800;color:var(--ac-ink);margin-top:3px;">${completedSteps}</div>
           </div>
           <div style="padding:13px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
-            <div style="font-size:11.5px;font-weight:800;color:var(--ac-muted);">TỪ ĐÃ NẠP VÀO FSRS</div>
+            <div style="font-size:11.5px;font-weight:800;color:var(--ac-muted);">TỪ ĐÃ LƯU ÔN TẬP</div>
             <div style="font-size:22px;font-weight:800;color:var(--ac-ink);margin-top:3px;">${langCardCount}</div>
           </div>
           <div style="padding:13px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">

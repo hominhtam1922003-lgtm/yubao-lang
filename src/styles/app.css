@@ -49,9 +49,9 @@
   --ac-err-deep: #B91C1C;
   --ac-err-soft: #FEF2F2;
 
-  --ac-font-ui: 'Be Vietnam Pro', 'Yubao IPA', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Yubao Noto SC', 'Yubao Noto TC', 'Yubao Noto JP', sans-serif;
+  --ac-font-ui: 'Be Vietnam Pro', 'Be Vietnam Pro Fallback', 'Yubao IPA', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Yubao Noto SC', 'Yubao Noto TC', 'Yubao Noto JP', sans-serif;
   --ac-font-pinyin: 'Yubao IPA', 'Segoe UI', Arial, system-ui, sans-serif;
-  --ac-font-ipa: 'Yubao IPA', 'Charis SIL', 'Doulos SIL', 'Gentium Plus', 'Noto Sans', 'DejaVu Sans', 'Segoe UI', serif;
+  --ac-font-ipa: 'Yubao IPA', 'Charis SIL', 'Doulos SIL', 'Gentium Plus', 'Noto Sans', 'DejaVu Sans', 'Segoe UI', sans-serif;
   --ac-font-romaji: 'Yubao IPA', 'Verdana', 'Tahoma', 'DejaVu Sans', 'Noto Sans', sans-serif;
   --ac-font-hanzi: 'Yubao Noto SC', 'Yubao Noto TC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --ac-font-ja: 'Yubao Noto JP', 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
@@ -59,8 +59,64 @@
 
 .ipa-text {
   font-family: var(--ac-font-ipa);
-  font-weight: 600;
+  font-style: normal;
+  font-weight: 700;
+  text-transform: none;
+  font-variant-ligatures: none;
   letter-spacing: 0.015em;
+}
+
+.yw-room-pill .ipa-text {
+  text-transform: none;
+  font-style: normal;
+}
+
+ruby.yb-ruby {
+  ruby-position: over;
+  ruby-align: center;
+}
+
+ruby.yb-ruby rt {
+  font-family: var(--ac-font-ja);
+  font-size: 0.56em;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ac-brand-text);
+  user-select: none;
+}
+
+@keyframes ybScreenEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.yb-screen-enter {
+  animation: ybScreenEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.yb-route-loading-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 9999;
+  background: linear-gradient(90deg, var(--ac-brand), #14B8A6, var(--ac-sky));
+  transform-origin: left center;
+  animation: ybRouteBarPulse 900ms ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes ybRouteBarPulse {
+  0% { transform: scaleX(0.15); opacity: 0.9; }
+  55% { transform: scaleX(0.75); opacity: 1; }
+  100% { transform: scaleX(0.95); opacity: 0.85; }
 }
 
 .romaji-text {

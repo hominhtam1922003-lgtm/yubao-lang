@@ -5,21 +5,26 @@ import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { filterLangWordsForAgeBand } from '../services/ageContentGate';
 import { audioService } from '../services/audioPlayer';
 import { loadLangCourse, loadLangProgress, loadLangStageWords, mergeUnitWords, saveLangMatchBest } from '../services/langCourseEngine';
+import { loadPrereqMap } from '../services/contentLoader';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
-import { speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { getJapaneseFuriganaEnabled, speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { getLangTaughtSet, resolveLangTaughtWordPool } from '../services/prereqGraph';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
+import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
 import { shuffleDeranged, shuffleWithSeed } from '../utils/shuffle';
 
 export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: LangCode): Promise<() => void> {
-  const [settings, course, s1, s2, s3, s4] = await Promise.all([
+  const [settings, course, s1, s2, s3, s4, prereqMap] = await Promise.all([
     ensureSettings(),
     loadLangCourse(lang),
     loadLangStageWords(lang, 1),
     loadLangStageWords(lang, 2),
     loadLangStageWords(lang, 3),
     loadLangStageWords(lang, 4),
+    loadPrereqMap(),
   ]);
+  const langPrereqNodes = prereqMap?.tracks?.[lang] ?? [];
   const activeBand = resolveEffectiveAgeBand(settings);
   const isPreschool = activeBand === '4-6';
   const stageExtras: Record<1 | 2 | 3 | 4, LangVocabItem[]> = { 1: s1, 2: s2, 3: s3, 4: s4 };
@@ -62,23 +67,18 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
   let selR: string | null = null;
   let matched = new Set<string>();
   let wrong: { l?: string; r?: string } | null = null;
+  let wrongFeedbackMsg = '';
   let roundSeq = 0;
 
-  const stopTimer = () => {
-    if (timerId !== null) {
-      window.clearInterval(timerId);
-      timerId = null;
-    }
-  };
-
-  const nextRound = () => {
+  const resolveTaughtPoolForScope = (): LangVocabItem[] => {
     const lp = loadLangProgress(lang);
-    const doneUnitIds = new Set<number>();
-    for (const s of lp.completedSteps) {
-      const m = s.match(/^u(\d+):/);
-      if (m) doneUnitIds.add(Number(m[1]));
-    }
-    for (const u of lp.legendaryUnits) doneUnitIds.add(u);
+    const taughtIds = getLangTaughtSet({
+      lang,
+      prereqNodes: langPrereqNodes,
+      completedSteps: lp.completedSteps,
+      completedLegendaryUnits: lp.legendaryUnits,
+    });
+    if (taughtIds.size === 0) return [];
     const basePool = isPreschool
       ? filterLangWordsForAgeBand(
           course.units
@@ -94,9 +94,21 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
               .flatMap((u) => mergeUnitWords(u, stageExtras[u.stage])),
             activeBand,
           );
-    // Cụm J (64): Ưu tiên ghép các từ thuộc chủ đề đã học qua trước khi kéo sang từ mới
-    const taughtInScope = basePool.filter((w) => doneUnitIds.has(w.unitId));
-    const pool = taughtInScope.length >= 5 ? taughtInScope : basePool;
+    const inScope = resolveLangTaughtWordPool(basePool, taughtIds);
+    if (inScope.length >= 2) return inScope;
+    return resolveLangTaughtWordPool(allWords, taughtIds);
+  };
+
+  const stopTimer = () => {
+    if (timerId !== null) {
+      window.clearInterval(timerId);
+      timerId = null;
+    }
+  };
+
+  const nextRound = () => {
+    // Lỗi 8: Chỉ sử dụng từ nằm trong taught_set của hồ sơ hiện tại
+    const pool = resolveTaughtPoolForScope();
     roundSeq += 1;
     const shuffled = shuffleWithSeed(pool, Date.now() % 10000 + roundSeq * 37);
     const picked: LangVocabItem[] = [];
@@ -147,6 +159,12 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
   };
 
   const startGame = () => {
+    if (resolveTaughtPoolForScope().length < 2) {
+      phase = 'ready';
+      render();
+      return;
+    }
+    wrongFeedbackMsg = '';
     score = 0;
     combo = 0;
     maxCombo = 0;
@@ -170,6 +188,7 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
     if (!selL || !selR) return;
     if (selL === selR) {
       matched.add(selL);
+      wrongFeedbackMsg = '';
       combo += 1;
       maxCombo = Math.max(maxCombo, combo);
       const mult = combo >= 12 ? 5 : combo >= 8 ? 4 : combo >= 5 ? 3 : combo >= 3 ? 2 : 1;
@@ -186,6 +205,7 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
       combo = 0;
       misses += 1;
       wrong = { l: selL, r: selR };
+      wrongFeedbackMsg = 'Chưa khớp rồi — hãy nhìn kỹ cặp từ và thử ghép lại nhé!';
       audioService.playSfx('err');
       render();
       window.setTimeout(() => {
@@ -194,7 +214,7 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
         selL = null;
         selR = null;
         render();
-      }, 280);
+      }, 420);
     }
   };
 
@@ -203,6 +223,21 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
 
     if (phase === 'ready') {
       shell.setProgress(100, '60s');
+      if (resolveTaughtPoolForScope().length < 2) {
+        shell.body.innerHTML = `
+          <section class="clay-card" data-quick-practice-empty="1" style="padding:32px 26px;max-width:560px;margin:16px auto 0;text-align:center;">
+            <div style="margin-bottom:10px;"><span class="yw-room-pill">Ghép cặp 60 giây</span></div>
+            <h1 style="margin:0 0 8px;font-size:24px;color:var(--ac-ink);">Chưa có từ đã học để luyện nhanh</h1>
+            <p style="margin:0 0 20px;color:var(--ac-muted);font-size:14.5px;line-height:1.55;">
+              Phòng Ghép cặp chỉ lấy các từ bạn đã học trên Lộ trình ${escapeHtml(course.schoolNameVi)} để không trộn từ lạ. Hãy hoàn thành bài học đầu tiên rồi quay lại nhé!
+            </p>
+            <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+              <a href="#/${lang}/path" class="btn btn-comm">Bắt đầu học trên Lộ trình →</a>
+            </div>
+          </section>
+        `;
+        return;
+      }
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:32px 26px;max-width:600px;margin:16px auto 0;text-align:center;">
           <div style="margin-bottom:10px;"><span class="yw-room-pill">Match Madness · 60 giây</span></div>
@@ -284,10 +319,10 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
               .map((w) => {
                 const m = matched.has(w.id);
                 const cls = m ? 'is-matched' : wrong?.l === w.id ? 'is-wrong' : selL === w.id ? 'is-selected' : '';
+                const showJaFuri = lang === 'ja' && getJapaneseFuriganaEnabled();
                 return `
                   <button type="button" class="yw-match-card ${cls}" data-mm-l="${escapeHtml(w.id)}" ${m ? 'disabled' : ''}>
-                    ${lang === 'ja' && w.reading && w.reading !== w.text && /[\u4E00-\u9FFF]/.test(w.text) ? `<span style="font-size:11.5px;color:var(--ac-brand-text);">${escapeHtml(w.reading)}</span>` : ''}
-                    <span style="font-size:18px;font-weight:800;">${escapeHtml(w.text)}</span>
+                    <span lang="${lang === 'ja' ? 'ja' : 'en'}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:18px;font-weight:800;">${showJaFuri && w.reading && w.reading !== w.text && /[\u4E00-\u9FFF]/.test(w.text) ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
                   </button>
                 `;
               })
@@ -307,6 +342,7 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
               .join('')}
           </div>
         </div>
+        ${wrongFeedbackMsg ? `<div data-mp-wrong-feedback role="alert" style="margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:13px;font-weight:700;text-align:center;">${escapeHtml(wrongFeedbackMsg)}</div>` : ''}
       </div>
     `;
 

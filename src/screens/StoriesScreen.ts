@@ -206,7 +206,10 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
     };
 
     renderLib();
-    return () => audioService.stop();
+    return () => {
+      stopLangSpeech();
+      audioService.stop();
+    };
   }
 
   // TRÌNH PHÁT TRUYỆN TƯƠNG TÁC TỪNG DÒNG (DUOLINGO STORIES)
@@ -304,6 +307,9 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
   let mpRight: { id: string; vi: string }[] = [];
   let mpSelL: string | null = null;
   let mpSelR: string | null = null;
+  let mpWrong: { l: string; r: string } | null = null;
+  let mpWrongTimer: ReturnType<typeof setTimeout> | null = null;
+  let mpWrongFeedback = '';
   let mpMatched = new Set<string>();
   let done = false;
   let recorded = false;
@@ -311,6 +317,13 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
   let actualXpDelta = 40;
   let xpCapped = false;
   let disposed = false;
+  let storyAudioToken = 0;
+
+  const cancelStoryAudio = () => {
+    storyAudioToken += 1;
+    stopLangSpeech();
+    audioService.stop();
+  };
 
   const matchStep = steps.find((s): s is Extract<StoryStep, { kind: 'match' }> => s.kind === 'match');
   if (matchStep) {
@@ -319,11 +332,14 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
   }
 
   const playParaAudio = (idx: number, rate = 1) => {
-    stopLangSpeech();
+    if (disposed) return;
+    cancelStoryAudio();
+    const token = storyAudioToken;
     const src = reading.paragraphs[idx]?.audio ?? reading.audioSentences?.[idx];
     const text = reading.paragraphs[idx]?.hanzi;
     if (src) {
       void audioService.play(src, rate).then((ok) => {
+        if (disposed || token !== storyAudioToken) return;
         if (!ok && text) speakChineseTts(text, rate);
       });
       return;
@@ -404,14 +420,14 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
           ? `<div class="ac-peek-popover" style="margin-bottom:14px;">
               <div>
                 <span class="hanzi" style="font-size:23px;">${escapeHtml(formatHanziForDisplay(peekWord.w))}</span>
-                <span class="pinyin" style="font-size:15px;margin:0 8px;">${colorizeTonePinyin(peekWord.py)}</span>
+                ${showPinyin && peekWord.py ? `<span class="pinyin" style="font-size:15px;margin:0 8px;">${colorizeTonePinyin(peekWord.py)}</span>` : ''}
                 <strong style="font-size:14.5px;color:var(--ac-ink);">= ${escapeHtml(peekWord.vi)}</strong>
               </div>
               <div style="display:flex;gap:6px;">
                 ${peekWord.audio ? `<button type="button" class="btn btn-sm btn-listen" data-st-peek-audio>Nghe</button>` : ''}
                 ${
                   peekWord.canSave
-                    ? `<button type="button" class="btn btn-sm btn-comm" data-st-peek-save ${peekWord.saved ? 'disabled' : ''}>${peekWord.saved ? 'Đã lưu FSRS' : '+ Lưu FSRS'}</button>`
+                    ? `<button type="button" class="btn btn-sm btn-comm" data-st-peek-save ${peekWord.saved ? 'disabled' : ''}>${peekWord.saved ? 'Đã lưu ôn' : '+ Lưu ôn tập'}</button>`
                     : ''
                 }
               </div>
@@ -491,7 +507,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
                     ${mpLeft
                       .map(
                         (it) => `
-                        <button type="button" class="yw-match-card ${mpMatched.has(it.id) ? 'is-matched' : mpSelL === it.id ? 'is-selected' : ''}" data-st-mpl="${escapeHtml(it.id)}" ${mpMatched.has(it.id) ? 'disabled' : ''}>
+                        <button type="button" class="yw-match-card ${mpMatched.has(it.id) ? 'is-matched' : mpWrong?.l === it.id ? 'is-wrong' : mpSelL === it.id ? 'is-selected' : ''}" data-st-mpl="${escapeHtml(it.id)}" ${mpMatched.has(it.id) ? 'disabled' : ''}>
                           ${showPinyin ? `<span class="pinyin" style="font-size:12.5px;">${colorizeTonePinyin(it.pinyin)}</span>` : ''}
                           <span class="hanzi" style="font-size:22px;">${escapeHtml(formatHanziForDisplay(it.hanzi))}</span>
                         </button>
@@ -503,7 +519,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
                     ${mpRight
                       .map(
                         (it) => `
-                        <button type="button" class="yw-match-card ${mpMatched.has(it.id) ? 'is-matched' : mpSelR === it.id ? 'is-selected' : ''}" data-st-mpr="${escapeHtml(it.id)}" ${mpMatched.has(it.id) ? 'disabled' : ''}>
+                        <button type="button" class="yw-match-card ${mpMatched.has(it.id) ? 'is-matched' : mpWrong?.r === it.id ? 'is-wrong' : mpSelR === it.id ? 'is-selected' : ''}" data-st-mpr="${escapeHtml(it.id)}" ${mpMatched.has(it.id) ? 'disabled' : ''}>
                           <span style="font-size:15px;">${escapeHtml(it.vi)}</span>
                         </button>
                       `,
@@ -511,6 +527,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
                       .join('')}
                   </div>
                 </div>
+                ${mpWrongFeedback ? `<div data-mp-wrong-feedback role="alert" style="margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:13px;font-weight:700;text-align:center;">${escapeHtml(mpWrongFeedback)}</div>` : ''}
               </article>
             `;
           })
@@ -565,8 +582,11 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
           audio: found?.audio,
           canSave: Boolean(realVi),
         };
+        cancelStoryAudio();
+        const token = storyAudioToken;
         if (found?.audio) {
           void audioService.play(found.audio, 0.95).then((ok) => {
+            if (disposed || token !== storyAudioToken) return;
             if (!ok) speakChineseTts(w, 0.92);
           });
         } else {
@@ -576,13 +596,17 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
       });
     });
     shell.body.querySelector('[data-st-peek-audio]')?.addEventListener('click', () => {
-      if (!peekWord) return;
+      if (!peekWord || disposed) return;
+      cancelStoryAudio();
+      const token = storyAudioToken;
+      const targetW = peekWord.w;
       if (peekWord.audio) {
         void audioService.play(peekWord.audio, 0.95).then((ok) => {
-          if (!ok && peekWord) speakChineseTts(peekWord.w, 0.92);
+          if (disposed || token !== storyAudioToken) return;
+          if (!ok) speakChineseTts(targetW, 0.92);
         });
       } else {
-        speakChineseTts(peekWord.w, 0.92);
+        speakChineseTts(targetW, 0.92);
       }
     });
     shell.body.querySelector('[data-st-peek-save]')?.addEventListener('click', async () => {
@@ -617,13 +641,22 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
 
     const checkMp = () => {
       if (!mpSelL || !mpSelR) return;
+      if (mpWrongTimer !== null) {
+        clearTimeout(mpWrongTimer);
+        mpWrongTimer = null;
+      }
       if (mpSelL === mpSelR) {
         mpMatched.add(mpSelL);
         mpSelL = null;
         mpSelR = null;
+        mpWrong = null;
+        mpWrongFeedback = '';
         audioService.playSfx('ok');
       } else {
         const wrongLeftId = mpSelL;
+        const wrongRightId = mpSelR;
+        mpWrong = { l: wrongLeftId, r: wrongRightId };
+        mpWrongFeedback = 'Chưa khớp rồi — hãy nhìn lại cặp từ và thử ghép lại nhé!';
         mpSelL = null;
         mpSelR = null;
         audioService.playSfx('err');
@@ -638,15 +671,24 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
             audio: wrongW.audio,
           });
         }
+        mpWrongTimer = setTimeout(() => {
+          mpWrongTimer = null;
+          mpWrong = null;
+          if (!disposed) render();
+        }, 550);
       }
       render();
     };
     shell.body.querySelectorAll<HTMLElement>('[data-st-mpl]').forEach((b) => {
       b.addEventListener('click', () => {
+        mpWrong = null;
         mpSelL = b.dataset.stMpl ?? null;
         const item = mpLeft.find((x) => x.id === mpSelL);
+        cancelStoryAudio();
+        const token = storyAudioToken;
         if (item?.audio) {
           void audioService.play(item.audio, 1).then((ok) => {
+            if (disposed || token !== storyAudioToken) return;
             if (!ok && item.hanzi) speakChineseTts(item.hanzi, 0.95);
           });
         } else if (item?.hanzi) {
@@ -657,6 +699,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
     });
     shell.body.querySelectorAll<HTMLElement>('[data-st-mpr]').forEach((b) => {
       b.addEventListener('click', () => {
+        mpWrong = null;
         mpSelR = b.dataset.stMpr ?? null;
         checkMp();
       });
@@ -680,8 +723,11 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
   playParaAudio(0, 1);
   return () => {
     disposed = true;
+    if (mpWrongTimer !== null) {
+      clearTimeout(mpWrongTimer);
+      mpWrongTimer = null;
+    }
     closeSentenceToneBreakdownModal();
-    stopLangSpeech();
-    audioService.stop();
+    cancelStoryAudio();
   };
 }

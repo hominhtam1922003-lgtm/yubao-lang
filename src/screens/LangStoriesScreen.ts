@@ -326,9 +326,10 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
   };
 
   render();
-  if (story.lines[0]) speakLangText(lang, story.lines[0].target, 0.96, undefined, story.lines[0].speaker);
+  if (!disposed && story.lines[0]) speakLangText(lang, story.lines[0].target, 0.96, undefined, story.lines[0].speaker);
   return () => {
     disposed = true;
     stopLangSpeech();
+    audioService.stop();
   };
 }

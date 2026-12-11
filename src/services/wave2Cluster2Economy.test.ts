@@ -243,7 +243,6 @@ describe('Khối A Đợt 2 — Cụm 2: Kinh tế Xu/Ngọc & Đồng hồ tin 
 
     let totalWeeklySources = 0;
     let totalWeeklySinks = 0;
-    const weekKey = currentWeekKey();
 
     for (let day = 0; day < 7; day++) {
       if (day > 0) {
@@ -296,13 +295,14 @@ describe('Khối A Đợt 2 — Cụm 2: Kinh tế Xu/Ngọc & Đồng hồ tin 
         expect(refill.ok).toBe(true);
         totalWeeklySinks += HEART_REFILL_GEM_PRICE;
       }
-      // - Ngày 5: mở gói luyện chuyên sâu / đề thi thử tuần (60 Ngọc)
+      // - Ngày 5: mở gói luyện chuyên sâu / đề thi thử tuần (60 Ngọc) cho tuần hiện tại
       if (day === 5) {
-        const passRes = await buyPracticePassWithGems(`weekly-drill:${weekKey}`);
+        const curWeekKey = currentWeekKey();
+        const passRes = await buyPracticePassWithGems(`weekly-drill:${curWeekKey}`);
         expect(passRes.ok).toBe(true);
         totalWeeklySinks += PRACTICE_PASS_GEM_PRICE;
         // Mua trùng cùng passId bị chặn
-        const dupPass = await buyPracticePassWithGems(`weekly-drill:${weekKey}`);
+        const dupPass = await buyPracticePassWithGems(`weekly-drill:${curWeekKey}`);
         expect(dupPass.ok).toBe(false);
       }
     }

@@ -64,15 +64,31 @@ describe('P2 Tab B: LangShell CloudSyncIndicator (EN/JA) & ProfileScreen YL-155 
     document.body.innerHTML = '';
   });
 
-  it('1. LangShell (renderLangAppShell) hiển thị CloudSyncIndicator thật trên cả EN và JA', async () => {
+  it('1. LangShell (renderLangAppShell) ẩn banner Khách thừa ở chế độ Khách và hiện CloudSyncIndicator khi đã đăng nhập (EN & JA)', async () => {
+    const authMod = await import('./authService');
     const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
 
     for (const lang of ['en', 'ja'] as const) {
       root.innerHTML = '';
       window.location.hash = `#/${lang}/path`;
       renderLangAppShell({ root, lang, progress, settings });
+      // PHẦN 5: Ở chế độ Khách không rải banner "Chưa sao lưu đám mây" ngoài Hồ sơ
+      expect(root.querySelector('[data-shell-sync-indicator]')).toBeNull();
+    }
+
+    vi.spyOn(authMod, 'getAuthState').mockReturnValue({
+      kind: 'signed-in',
+      user: { uid: 'u-155', email: 'test@yubao.local', displayName: 'Test', provider: 'google', phoneNumber: null, photoURL: null },
+      syncStatus: 'ok',
+      lastSyncAt: '2026-12-11T10:00:00.000Z',
+      lastSyncError: null,
+    });
+    for (const lang of ['en', 'ja'] as const) {
+      root.innerHTML = '';
+      window.location.hash = `#/${lang}/path`;
+      renderLangAppShell({ root, lang, progress, settings });
       const indicator = root.querySelector('[data-shell-sync-indicator]');
-      expect(indicator, `LangShell (${lang}) must mount CloudSyncIndicator`).not.toBeNull();
+      expect(indicator, `LangShell (${lang}) signed-in must mount CloudSyncIndicator`).not.toBeNull();
       expect(indicator?.textContent?.trim().length).toBeGreaterThan(5);
     }
   });

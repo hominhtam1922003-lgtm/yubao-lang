@@ -48,6 +48,8 @@ export interface AgeBandPolicy {
   allowAnonymousTelemetry: boolean;
   /** Cấm cứng bật AI đối thoại trực tiếp cho tới khi hoàn tất bộ lọc an toàn trẻ em (YL-140 / DT2-012). */
   allowLiveAiConversation: boolean;
+  /** Cho phép mở phòng lý thuyết chuyên sâu (44 Âm IPA & Thì, Pinyin & Thanh điệu) — luôn khoá với mầm non 4–6 tuổi. */
+  allowTheoryLabs: boolean;
 }
 
 const POLICIES: Record<AgeBand, AgeBandPolicy> = {
@@ -70,6 +72,7 @@ const POLICIES: Record<AgeBand, AgeBandPolicy> = {
     exemptFromAntiGuessing: true,
     allowAnonymousTelemetry: false,
     allowLiveAiConversation: false,
+    allowTheoryLabs: false,
   },
   '7-11': {
     band: '7-11',
@@ -90,6 +93,7 @@ const POLICIES: Record<AgeBand, AgeBandPolicy> = {
     exemptFromAntiGuessing: false,
     allowAnonymousTelemetry: false,
     allowLiveAiConversation: false,
+    allowTheoryLabs: true,
   },
   '12+': {
     band: '12+',
@@ -110,6 +114,7 @@ const POLICIES: Record<AgeBand, AgeBandPolicy> = {
     exemptFromAntiGuessing: false,
     allowAnonymousTelemetry: false,
     allowLiveAiConversation: false,
+    allowTheoryLabs: true,
   },
   adult: {
     band: 'adult',
@@ -130,6 +135,7 @@ const POLICIES: Record<AgeBand, AgeBandPolicy> = {
     exemptFromAntiGuessing: false,
     allowAnonymousTelemetry: false,
     allowLiveAiConversation: false,
+    allowTheoryLabs: true,
   },
 };
 

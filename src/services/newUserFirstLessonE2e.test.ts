@@ -17,6 +17,7 @@ import { startRouter, stopRouter, waitForRouterIdle } from '../router';
 import { clearAllDbStores, resetDbHandle } from './db';
 import { ensureProgress, ensureSettings, getAllCards } from './srsEngine';
 import { resetStorageDiagnosticsForTests } from './storageGuard';
+import { resetTrustedClockForTests } from './trustedClock';
 
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
 
@@ -287,6 +288,7 @@ describe('E2E Luồng người mới lần đầu -> hoàn thành Bài học 1 -
     resetDbHandle();
     resetStorageDiagnosticsForTests();
     installCleanStorage();
+    resetTrustedClockForTests();
     installDiskFetch();
     await clearAllDbStores();
     document.body.innerHTML = '<div id="app"></div>';
@@ -438,7 +440,7 @@ describe('E2E Luồng người mới lần đầu -> hoàn thành Bài học 1 -
     // Bước 4: Vào #/review ôn tập FSRS thật trên các thẻ vừa tạo từ Bài 1
     const reviewsBefore = (await ensureProgress()).totalReviews;
     await navigateHash('#/review');
-    expect(root.textContent).toContain('Ôn tập Thông minh FSRS');
+    expect(root.textContent).toContain('Ôn tập thông minh');
 
     // Nếu thẻ mới học chưa đến hạn due -> bấm nút ôn tất cả (`[data-rv-quick-all]` hoặc `[data-rv-f="all"]`)
     if (!root.querySelector('[data-rv-flip]')) {
@@ -453,9 +455,12 @@ describe('E2E Luồng người mới lần đầu -> hoàn thành Bài học 1 -
     const rateBtn = root.querySelector<HTMLButtonElement>('[data-rv-rate="Good"]');
     expect(rateBtn).not.toBeNull();
     rateBtn!.click();
-    await flush(60);
-
-    const progressAfterReview = await ensureProgress();
-    expect(progressAfterReview.totalReviews).toBeGreaterThan(reviewsBefore);
+    await vi.waitFor(
+      async () => {
+        const progressAfterReview = await ensureProgress();
+        expect(progressAfterReview.totalReviews).toBeGreaterThan(reviewsBefore);
+      },
+      { timeout: 3000 },
+    );
   }, 30000);
 });

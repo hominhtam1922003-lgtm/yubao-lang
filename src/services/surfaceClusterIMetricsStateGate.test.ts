@@ -136,7 +136,7 @@ describe('Surface Cluster I Gate — Metrics, FSRS & State Integrity (50, 53, 54
       await vi.waitFor(
         () => {
           expect(root.querySelector<HTMLButtonElement>('[data-rv-quick-all]')).not.toBeNull();
-          expect(root.textContent ?? '').toContain('1 thẻ FSRS');
+          expect(root.textContent ?? '').toContain('1 thẻ đã học');
         },
         { timeout: 2000 },
       );

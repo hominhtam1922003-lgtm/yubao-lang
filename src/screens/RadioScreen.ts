@@ -317,8 +317,23 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   let actualXpDelta = 45;
   let xpCapped = false;
   let disposed = false;
+  let radioQueueToken = 0;
+  let radioSeqTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const cancelRadioQueue = () => {
+    radioQueueToken += 1;
+    if (radioSeqTimer !== null) {
+      clearTimeout(radioSeqTimer);
+      radioSeqTimer = null;
+    }
+    stopLangSpeech();
+    audioService.stop();
+  };
 
   const playTrackSeq = (idx: number) => {
+    if (disposed) return;
+    cancelRadioQueue();
+    const token = radioQueueToken;
     if (idx < 0 || idx >= tracks.length) {
       if (idx >= tracks.length && tracks.length > 0) {
         blindListenCount += 1;
@@ -339,11 +354,13 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     const tr = tracks[idx];
     const src = speed === 0.75 && tr.audioSlow ? tr.audioSlow : tr.audio;
     const nextAfter = () => {
-      if (playingIdx === idx) {
-        window.setTimeout(() => {
-          if (playingIdx === idx) playTrackSeq(idx + 1);
-        }, 350);
-      }
+      if (disposed || token !== radioQueueToken || playingIdx !== idx) return;
+      radioSeqTimer = setTimeout(() => {
+        radioSeqTimer = null;
+        if (!disposed && token === radioQueueToken && playingIdx === idx) {
+          playTrackSeq(idx + 1);
+        }
+      }, 350);
     };
     if (!src) {
       if (tr.hanzi) {
@@ -353,20 +370,22 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       playTrackSeq(idx + 1);
       return;
     }
-    stopLangSpeech();
-    void audioService.play(src, speed === 0.75 && !tr.audioSlow ? 0.75 : 1, nextAfter).then((ok) => {
-      if (ok || playingIdx !== idx) return;
-      // YL-064 + YL-043/YL-154: Có MP3 thật -> TUYỆT ĐỐI không rơi tự động sang giọng máy TTS!
-      const reason = audioService.getLastFailureReason();
-      pausedAtIdx = idx;
-      playingIdx = -1;
-      if (reason === 'autoplay-blocked') {
-        autoplayBlockedNotice = true;
-      } else {
-        audioErrorNotice = 'Chưa tải được file âm thanh mẫu MP3 (kiểm tra kết nối mạng) — hãy bấm thử lại.';
-      }
-      if (!disposed) render();
-    });
+    void audioService
+      .play(src, speed === 0.75 && !tr.audioSlow ? 0.75 : 1, nextAfter, false)
+      .then((ok) => {
+        if (disposed || token !== radioQueueToken || ok || playingIdx !== idx) return;
+        const reason = audioService.getLastFailureReason();
+        if (reason === 'superseded') return;
+        // YL-064 + YL-043/YL-154: Có MP3 thật -> TUYỆT ĐỐI không rơi tự động sang giọng máy TTS!
+        pausedAtIdx = idx;
+        playingIdx = -1;
+        if (reason === 'autoplay-blocked') {
+          autoplayBlockedNotice = true;
+        } else {
+          audioErrorNotice = 'Chưa tải được file âm thanh mẫu MP3 (kiểm tra kết nối mạng) — hãy bấm thử lại.';
+        }
+        if (!disposed) render();
+      });
   };
 
   const render = () => {
@@ -588,7 +607,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       });
       shell.body.querySelector('[data-rd-play-all]')?.addEventListener('click', () => {
         if (playingIdx >= 0) {
-          audioService.stop();
+          cancelRadioQueue();
           pausedAtIdx = playingIdx;
           playingIdx = -1;
           render();
@@ -597,7 +616,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         playTrackSeq(pausedAtIdx >= 0 ? pausedAtIdx : 0);
       });
       shell.body.querySelector('[data-rd-stop-all]')?.addEventListener('click', () => {
-        audioService.stop();
+        cancelRadioQueue();
         playingIdx = -1;
         pausedAtIdx = -1;
         render();
@@ -638,11 +657,14 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           const i = Number(b.dataset.rdOne);
           const tr = tracks[i];
           if (!tr) return;
+          cancelRadioQueue();
+          const token = radioQueueToken;
           playingIdx = i;
           const src = speed === 0.75 && tr.audioSlow ? tr.audioSlow : tr.audio;
           const playRate = speed === 0.75 && !tr.audioSlow ? 0.75 : 1;
           if (src) {
             void audioService.play(src, playRate).then((ok) => {
+              if (disposed || token !== radioQueueToken) return;
               if (!ok) {
                 pausedAtIdx = i;
                 playingIdx = -1;
@@ -661,7 +683,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         });
       });
       shell.body.querySelector('[data-rd-goto-dictation]')?.addEventListener('click', () => {
-        audioService.stop();
+        cancelRadioQueue();
         playingIdx = -1;
         dictationIdx = 0;
         mode = 'dictation';
@@ -669,7 +691,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       });
       shell.body.querySelector('[data-rd-goto-rp]')?.addEventListener('click', () => {
         if (!transcriptUnlocked) return;
-        audioService.stop();
+        cancelRadioQueue();
         playingIdx = -1;
         mode = 'roleplay';
         render();
@@ -682,7 +704,8 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       });
       shell.body.querySelector('[data-rd-finish]')?.addEventListener('click', () => {
         if (!transcriptUnlocked) return;
-        audioService.stop();
+        cancelRadioQueue();
+        playingIdx = -1;
         mode = 'done';
         render();
       });
@@ -854,6 +877,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
 
   const unsubOsInterrupt = audioService.onOsInterrupted(() => {
     if (disposed || mode !== 'radio' || playingIdx < 0) return;
+    cancelRadioQueue();
     pausedAtIdx = playingIdx;
     playingIdx = -1;
     render();
@@ -867,7 +891,6 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     disposeDictation = null;
     unsubOsInterrupt();
     playingIdx = -1;
-    stopLangSpeech();
-    audioService.stop();
+    cancelRadioQueue();
   };
 }

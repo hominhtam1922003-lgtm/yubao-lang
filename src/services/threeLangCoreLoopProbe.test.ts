@@ -611,7 +611,7 @@ describe('3-Language Core Loop Runtime Probe (ZH / EN / JA): Sinh bài → Chấ
     await addCardToSrs({ itemId: 'ja-u1-x1', facet: 'vocab', hanzi: 'こんにちは', pinyin: 'konnichiwa', meaningVi: 'xin chào', tags: ['ja-u1'] });
     const disposeRev = await renderReviewScreen(root);
     await flush();
-    expect(root.textContent).toContain('Ôn tập Thông minh FSRS');
+    expect(root.textContent).toContain('Ôn tập thông minh');
     expect(root.textContent).toContain('Hoa (1)');
     expect(root.textContent).toContain('Anh (1)');
     expect(root.textContent).toContain('Nhật (1)');

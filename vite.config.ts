@@ -392,6 +392,26 @@ function contentStaticPlugin(base: string): Plugin {
         audioManifestCount: Object.keys(audioManifests).length,
       };
       fs.writeFileSync(path.join(outDir, 'release-meta.json'), `${JSON.stringify(releaseMeta, null, 2)}\n`, 'utf8');
+
+      // YL-119 Cloudflare Pages Guard: trần cứng 20.000 tệp mỗi lần deploy Cloudflare Pages Free
+      const countAllFiles = (dir: string): number => {
+        if (!fs.existsSync(dir)) return 0;
+        let total = 0;
+        for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+          const p = path.join(dir, e.name);
+          if (e.isDirectory()) total += countAllFiles(p);
+          else total += 1;
+        }
+        return total;
+      };
+      const totalDistFiles = countAllFiles(outDir);
+      const CF_PAGES_MAX_FILES = 20000;
+      if (totalDistFiles > CF_PAGES_MAX_FILES) {
+        throw new Error(
+          `[Yubao Cloudflare Pages Guard] dist/ có ${totalDistFiles} tệp, vượt trần ${CF_PAGES_MAX_FILES} tệp của Cloudflare Pages Free!`,
+        );
+      }
+      console.log(`[Yubao Cloudflare Pages Guard] dist/ file count: ${totalDistFiles}/${CF_PAGES_MAX_FILES} (OK)`);
     },
   };
 }
@@ -405,6 +425,82 @@ export default defineConfig(({ command }) => {
     build: {
       outDir: 'dist',
       sourcemap: false,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            const norm = id.replace(/\\/g, '/');
+            if (norm.includes('/node_modules/firebase/') || norm.includes('/node_modules/@firebase/')) {
+              return 'vendor-firebase';
+            }
+            if (norm.includes('/node_modules/pinyin-pro/')) {
+              return 'vendor-pinyin';
+            }
+            if (norm.includes('/node_modules/hanzi-writer/')) {
+              return 'vendor-hanzi';
+            }
+            if (norm.includes('/src/data/lang/english') || norm.includes('/src/data/lang/enSentence')) {
+              return 'lang-en-data';
+            }
+            if (norm.includes('/src/data/lang/japanese') || norm.includes('/src/data/lang/jaSingle')) {
+              return 'lang-ja-data';
+            }
+            // Tách rõ phần lõi khởi động nhỏ nhẹ để Rollup không hút code chung vào `screens-leaf` (giữ LCP thấp).
+            if (
+              norm.includes('/src/config/') ||
+              norm.includes('/src/router.ts') ||
+              norm.includes('/src/services/db.ts') ||
+              norm.includes('/src/services/srsEngine.ts') ||
+              norm.includes('/src/services/storageGuard.ts') ||
+              norm.includes('/src/services/trustedClock.ts') ||
+              norm.includes('/src/services/authService.ts') ||
+              norm.includes('/src/services/appBootstrap.ts') ||
+              norm.includes('/src/services/cloudSyncQueue.ts') ||
+              norm.includes('/src/services/cacheBudgetManager.ts') ||
+              norm.includes('/src/services/audioPlayer.ts') ||
+              norm.includes('/src/services/audioUnlock.ts') ||
+              norm.includes('/src/services/recorder.ts') ||
+              norm.includes('/src/services/swUpdateBanner.ts') ||
+              norm.includes('/src/services/ageBandPolicy.ts') ||
+              norm.includes('/src/services/progressBackup.ts') ||
+              norm.includes('/src/services/langProgressStore.ts') ||
+              norm.includes('/src/services/mistakeBank.ts') ||
+              norm.includes('/src/services/childComplianceGuard.ts') ||
+              norm.includes('/src/services/langSpeech.ts') ||
+              norm.includes('/src/services/accessibilityPrefs.ts') ||
+              norm.includes('/src/services/platformEnv.ts') ||
+              norm.includes('/src/services/yubaoScore.ts') ||
+              norm.includes('/src/components/AppShell.ts') ||
+              norm.includes('/src/components/AuthModal.ts') ||
+              norm.includes('/src/components/BrandMark.ts') ||
+              norm.includes('/src/components/CloudSyncIndicator.ts') ||
+              norm.includes('/src/utils/uiIcons.ts') ||
+              norm.includes('/src/utils/html.ts')
+            ) {
+              return 'app-boot';
+            }
+            // Gom nhóm các màn lá (leaf screens) ít dùng để giữ dist/ < 20.000 file (Cloudflare Pages Free)
+            // mà 0 vòng lặp chunk và 0 tải thừa ở màn khởi động đầu tiên.
+            if (
+              norm.includes('/src/screens/PrivacyScreen') ||
+              norm.includes('/src/screens/ForParentsScreen') ||
+              norm.includes('/src/screens/ParentAreaScreen') ||
+              norm.includes('/src/screens/StatusScreen') ||
+              norm.includes('/src/screens/LeaderboardScreen') ||
+              norm.includes('/src/screens/AiTutorScreen') ||
+              norm.includes('/src/screens/MockTestScreen') ||
+              norm.includes('/src/screens/MatchMadnessScreen') ||
+              norm.includes('/src/screens/LangMatchMadnessScreen') ||
+              norm.includes('/src/screens/LangStoriesScreen') ||
+              norm.includes('/src/screens/LangRadioScreen') ||
+              norm.includes('/src/screens/StoriesScreen') ||
+              norm.includes('/src/screens/RadioScreen')
+            ) {
+              return 'screens-leaf';
+            }
+            return undefined;
+          },
+        },
+      },
     },
   };
 });

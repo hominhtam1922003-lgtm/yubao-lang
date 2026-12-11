@@ -232,8 +232,6 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <a href="#/for-parents" class="btn btn-sm btn-soft" data-ob-for-parents>Dành cho phụ huynh</a>
-              <button type="button" class="btn btn-sm btn-soft" data-ob-login style="color:#0F766E;">Đăng nhập</button>
-              <button type="button" class="btn btn-sm btn-soft" data-ob-signup>Đăng ký</button>
             </div>
           </header>
 

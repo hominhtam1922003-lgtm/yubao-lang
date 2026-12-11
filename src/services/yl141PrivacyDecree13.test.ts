@@ -249,11 +249,13 @@ describe('YL-141: Tuân thủ kỹ thuật Nghị định 13/2023/NĐ-CP', () =>
     expect(root.querySelector('a[href="#/privacy"]')).not.toBeNull();
     cleanPr();
 
-    // Trang tĩnh public/privacy/index.html (CHECKLIST-NOP-STORE A3 & A6) + sạch metadata C2/C3
+    // Trang tĩnh public/privacy/index.html (CHECKLIST-NOP-STORE A3 & A6) + sạch thuật ngữ kỹ thuật & email thật (PHẦN 4)
     const staticPrivacy = fs.readFileSync(path.join(REPO_ROOT, 'public', 'privacy', 'index.html'), 'utf8');
     expect(staticPrivacy).toContain(CURRENT_PRIVACY_POLICY_VERSION);
     expect(staticPrivacy).toContain('COPPA');
-    expect(staticPrivacy).toContain('backup_v3');
+    expect(staticPrivacy).toContain('admin@yubao.online');
+    expect(staticPrivacy).not.toContain('privacy@yubao.online');
+    expect(staticPrivacy).not.toContain('backup_v3');
     expect(staticPrivacy).toContain('Account &amp; Data Deletion');
 
     const manifest = fs.readFileSync(path.join(REPO_ROOT, 'public', 'manifest.webmanifest'), 'utf8');

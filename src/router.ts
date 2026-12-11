@@ -1,8 +1,89 @@
+import { isFeatureEnabled, type RemoteFeatureFlagKey } from './config/featureFlags';
 import { audioService } from './services/audioPlayer';
 import { CURRENT_ONBOARDING_VERSION, resetDbHandle } from './services/db';
 import { stopLangSpeech } from './services/langSpeech';
 import { ensureSettings, saveSettings } from './services/srsEngine';
 import { escapeHtml } from './utils/html';
+
+const prefetchedRoutes = new Set<string>();
+
+/** PHẦN 3: Nạp trước mã nguồn màn kế tiếp khi người học rê chuột/focus vào liên kết hoặc lúc rảnh. */
+export function prefetchRouteModule(hash: string): void {
+  const { parts } = parseHashRoute(hash);
+  const p0 = parts[0] ?? '';
+  const p1 = parts[1] ?? '';
+  const key = p0 === 'en' || p0 === 'ja' ? `${p0}/${p1 || 'path'}` : p0 || 'path';
+  if (prefetchedRoutes.has(key)) return;
+  prefetchedRoutes.add(key);
+  const noop = () => {};
+  if (p0 === 'path' || p0 === '') {
+    void import('./screens/LearningPathScreen').catch(noop);
+  } else if (p0 === 'hanzi-lab') {
+    void import('./screens/HanziLabScreen').catch(noop);
+  } else if (p0 === 'pinyin-lab') {
+    void import('./screens/PinyinLabScreen').catch(noop);
+  } else if (p0 === 'duo') {
+    if (p1 === 'foundation') void import('./screens/FoundationLessonScreen').catch(noop);
+    else void import('./screens/DuoLessonScreen').catch(noop);
+  } else if (p0 === 'stories') {
+    void import('./screens/StoriesScreen').catch(noop);
+  } else if (p0 === 'radio') {
+    void import('./screens/RadioScreen').catch(noop);
+  } else if (p0 === 'review') {
+    void import('./screens/ReviewScreen').catch(noop);
+  } else if (p0 === 'profile') {
+    void import('./screens/ProfileScreen').catch(noop);
+  } else if (p0 === 'en' || p0 === 'ja') {
+    if (p1 === 'foundation') void import('./screens/FoundationLessonScreen').catch(noop);
+    else if (p1 === 'lesson' || p1 === 'legendary' || p1 === 'mistakes' || p1 === 'recover-heart') {
+      void import('./screens/LangLessonScreen').catch(noop);
+    } else if (p1 === 'phonics' || p1 === 'kana' || p1 === 'kanji' || p1 === 'lab') {
+      void import('./screens/LangLabScreen').catch(noop);
+    } else if (p1 === 'stories') {
+      void import('./screens/LangStoriesScreen').catch(noop);
+    } else if (p1 === 'radio') {
+      void import('./screens/LangRadioScreen').catch(noop);
+    } else {
+      void import('./screens/LangPathScreen').catch(noop);
+    }
+  }
+}
+
+function renderDisabledFeatureCard(root: HTMLElement, flagKey: RemoteFeatureFlagKey, featureLabelVi: string, backHref: string): void {
+  root.innerHTML = `
+    <div data-feature-disabled-notice="${escapeHtml(flagKey)}" style="max-width:520px;margin:48px auto;padding:28px 24px;text-align:center;" class="clay-card">
+      <div class="yw-room-pill" style="margin-bottom:10px;">Tạm bảo trì</div>
+      <h1 style="margin:0 0 8px;font-size:21px;font-weight:800;color:var(--ac-ink);">${escapeHtml(featureLabelVi)} đang tạm dừng</h1>
+      <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">
+        Tính năng này đang được tạm ngưng để kiểm tra kỹ thuật. Các bài học chính trên Lộ trình vẫn hoạt động bình thường và tiến độ của bạn luôn được giữ an toàn.
+      </p>
+      <a href="${escapeHtml(backHref)}" class="btn btn-comm">Quay về Lộ trình học</a>
+    </div>
+  `;
+}
+
+function showRouteLoadingIndicator(): () => void {
+  if (typeof document === 'undefined' || !document.body) return () => {};
+  let bar: HTMLElement | null = null;
+  const timer = window.setTimeout(() => {
+    if (document.querySelector('[data-route-loading-bar]')) return;
+    bar = document.createElement('div');
+    bar.className = 'yb-route-loading-bar';
+    bar.setAttribute('data-route-loading-bar', '1');
+    bar.setAttribute('role', 'progressbar');
+    bar.setAttribute('aria-label', 'Đang tải màn hình');
+    document.body.appendChild(bar);
+  }, 40);
+  return () => {
+    window.clearTimeout(timer);
+    if (bar) {
+      bar.remove();
+      bar = null;
+    } else {
+      document.querySelector('[data-route-loading-bar]')?.remove();
+    }
+  };
+}
 
 /**
  * MỚI-12H: Dừng triệt để mọi âm thanh MP3, Web Speech API (`speechSynthesis`) và thẻ `<audio>` rời
@@ -221,6 +302,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         activeFocusBackHref = lastReturnableRouteHash;
       }
 
+      const stopLoadingBar = showRouteLoadingIndicator();
       try {
         let cleanup: (() => void) | void = undefined;
         const curSettings = await ensureSettings();
@@ -274,13 +356,21 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           if (seq !== navSeq) return;
           cleanup = await renderReviewScreen(root);
         } else if (parts[0] === 'ai-tutor') {
-          const { renderAiTutorScreen } = await safeDynamicImport(() => import('./screens/AiTutorScreen'));
-          if (seq !== navSeq) return;
-          cleanup = await renderAiTutorScreen(root, 'zh');
+          if (!isFeatureEnabled('aiTutor')) {
+            renderDisabledFeatureCard(root, 'aiTutor', 'Trợ lý luyện hội thoại', '#/path');
+          } else {
+            const { renderAiTutorScreen } = await safeDynamicImport(() => import('./screens/AiTutorScreen'));
+            if (seq !== navSeq) return;
+            cleanup = await renderAiTutorScreen(root, 'zh');
+          }
         } else if (parts[0] === 'mock-test') {
-          const { renderMockTestScreen } = await safeDynamicImport(() => import('./screens/MockTestScreen'));
-          if (seq !== navSeq) return;
-          cleanup = await renderMockTestScreen(root, 'zh');
+          if (!isFeatureEnabled('mockTest')) {
+            renderDisabledFeatureCard(root, 'mockTest', 'Kiểm tra tổng hợp', '#/path');
+          } else {
+            const { renderMockTestScreen } = await safeDynamicImport(() => import('./screens/MockTestScreen'));
+            if (seq !== navSeq) return;
+            cleanup = await renderMockTestScreen(root, 'zh');
+          }
         } else if (parts[0] === 'en' || parts[0] === 'ja') {
           const lang = parts[0];
           // Không chặn render màn hình bằng ghi IDB nền (tránh kẹt đổi ngôn ngữ / vào bài EN-JA chỉ đổi URL)
@@ -304,30 +394,50 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             else if (sub === 'legendary') cleanup = await renderLangLessonScreen(root, { lang, mode: 'legendary', unitId: Number(parts[2]) || 1 });
             else cleanup = await renderLangLessonScreen(root, { lang, mode: 'unit', unitId: Number(parts[2]) || 1, stepIndex: Number(parts[3]) || 1 });
           } else if (sub === 'match-madness') {
-            const { renderLangMatchMadnessScreen } = await safeDynamicImport(() => import('./screens/LangMatchMadnessScreen'));
-            if (seq !== navSeq) return;
-            cleanup = await renderLangMatchMadnessScreen(root, lang);
+            if (!isFeatureEnabled('matchMadness')) {
+              renderDisabledFeatureCard(root, 'matchMadness', 'Ghép cặp 60 giây', `#/${lang}/path`);
+            } else {
+              const { renderLangMatchMadnessScreen } = await safeDynamicImport(() => import('./screens/LangMatchMadnessScreen'));
+              if (seq !== navSeq) return;
+              cleanup = await renderLangMatchMadnessScreen(root, lang);
+            }
           } else if (sub === 'phonics' || sub === 'kana' || sub === 'kanji' || sub === 'lab') {
             const { renderLangLabScreen } = await safeDynamicImport(() => import('./screens/LangLabScreen'));
             if (seq !== navSeq) return;
             const mode = sub === 'lab' ? (lang === 'en' ? 'en-phonics' : 'ja-kana') : sub === 'phonics' ? 'en-phonics' : sub === 'kana' ? 'ja-kana' : 'ja-kanji';
             cleanup = await renderLangLabScreen(root, mode);
           } else if (sub === 'stories') {
-            const { renderLangStoriesScreen } = await safeDynamicImport(() => import('./screens/LangStoriesScreen'));
-            if (seq !== navSeq) return;
-            cleanup = await renderLangStoriesScreen(root, lang, parts[2] ? Number(parts[2]) || undefined : undefined);
+            if (!isFeatureEnabled('stories')) {
+              renderDisabledFeatureCard(root, 'stories', 'Truyện tương tác', `#/${lang}/path`);
+            } else {
+              const { renderLangStoriesScreen } = await safeDynamicImport(() => import('./screens/LangStoriesScreen'));
+              if (seq !== navSeq) return;
+              cleanup = await renderLangStoriesScreen(root, lang, parts[2] ? Number(parts[2]) || undefined : undefined);
+            }
           } else if (sub === 'radio') {
-            const { renderLangRadioScreen } = await safeDynamicImport(() => import('./screens/LangRadioScreen'));
-            if (seq !== navSeq) return;
-            cleanup = await renderLangRadioScreen(root, lang, parts[2] ? Number(parts[2]) || undefined : undefined);
+            if (!isFeatureEnabled('radio')) {
+              renderDisabledFeatureCard(root, 'radio', 'Radio & Nhập vai', `#/${lang}/path`);
+            } else {
+              const { renderLangRadioScreen } = await safeDynamicImport(() => import('./screens/LangRadioScreen'));
+              if (seq !== navSeq) return;
+              cleanup = await renderLangRadioScreen(root, lang, parts[2] ? Number(parts[2]) || undefined : undefined);
+            }
           } else if (sub === 'ai-tutor') {
-            const { renderAiTutorScreen } = await safeDynamicImport(() => import('./screens/AiTutorScreen'));
-            if (seq !== navSeq) return;
-            cleanup = await renderAiTutorScreen(root, lang);
+            if (!isFeatureEnabled('aiTutor')) {
+              renderDisabledFeatureCard(root, 'aiTutor', 'Trợ lý luyện hội thoại', `#/${lang}/path`);
+            } else {
+              const { renderAiTutorScreen } = await safeDynamicImport(() => import('./screens/AiTutorScreen'));
+              if (seq !== navSeq) return;
+              cleanup = await renderAiTutorScreen(root, lang);
+            }
           } else if (sub === 'mock-test') {
-            const { renderMockTestScreen } = await safeDynamicImport(() => import('./screens/MockTestScreen'));
-            if (seq !== navSeq) return;
-            cleanup = await renderMockTestScreen(root, lang);
+            if (!isFeatureEnabled('mockTest')) {
+              renderDisabledFeatureCard(root, 'mockTest', 'Kiểm tra tổng hợp', `#/${lang}/path`);
+            } else {
+              const { renderMockTestScreen } = await safeDynamicImport(() => import('./screens/MockTestScreen'));
+              if (seq !== navSeq) return;
+              cleanup = await renderMockTestScreen(root, lang);
+            }
           } else {
             const { renderLangPathScreen } = await safeDynamicImport(() => import('./screens/LangPathScreen'));
             if (seq !== navSeq) return;
@@ -376,23 +486,35 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           if (seq !== navSeq) return;
           cleanup = await renderPinyinLabScreen(root);
         } else if (parts[0] === 'stories') {
-          if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
-          if (seq !== navSeq) return;
-          const { renderStoriesScreen } = await safeDynamicImport(() => import('./screens/StoriesScreen'));
-          if (seq !== navSeq) return;
-          cleanup = await renderStoriesScreen(root, parts[1] ? Number(parts[1]) || undefined : undefined);
+          if (!isFeatureEnabled('stories')) {
+            renderDisabledFeatureCard(root, 'stories', 'Truyện tương tác', '#/path');
+          } else {
+            if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
+            if (seq !== navSeq) return;
+            const { renderStoriesScreen } = await safeDynamicImport(() => import('./screens/StoriesScreen'));
+            if (seq !== navSeq) return;
+            cleanup = await renderStoriesScreen(root, parts[1] ? Number(parts[1]) || undefined : undefined);
+          }
         } else if (parts[0] === 'radio') {
-          if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
-          if (seq !== navSeq) return;
-          const { renderRadioScreen } = await safeDynamicImport(() => import('./screens/RadioScreen'));
-          if (seq !== navSeq) return;
-          cleanup = await renderRadioScreen(root, parts[1] ? Number(parts[1]) || undefined : undefined);
+          if (!isFeatureEnabled('radio')) {
+            renderDisabledFeatureCard(root, 'radio', 'Radio & Nhập vai', '#/path');
+          } else {
+            if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
+            if (seq !== navSeq) return;
+            const { renderRadioScreen } = await safeDynamicImport(() => import('./screens/RadioScreen'));
+            if (seq !== navSeq) return;
+            cleanup = await renderRadioScreen(root, parts[1] ? Number(parts[1]) || undefined : undefined);
+          }
         } else if (parts[0] === 'match-madness') {
-          if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
-          if (seq !== navSeq) return;
-          const { renderMatchMadnessScreen } = await safeDynamicImport(() => import('./screens/MatchMadnessScreen'));
-          if (seq !== navSeq) return;
-          cleanup = await renderMatchMadnessScreen(root);
+          if (!isFeatureEnabled('matchMadness')) {
+            renderDisabledFeatureCard(root, 'matchMadness', 'Ghép cặp 60 giây', '#/path');
+          } else {
+            if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
+            if (seq !== navSeq) return;
+            const { renderMatchMadnessScreen } = await safeDynamicImport(() => import('./screens/MatchMadnessScreen'));
+            if (seq !== navSeq) return;
+            cleanup = await renderMatchMadnessScreen(root);
+          }
         } else {
           // Cụm A (P0): Không âm thầm đổi hash về #/path gây bẫy kẹt nút Back trình duyệt!
           // Hiển thị màn 404 rõ ràng kèm nút Quay lại và nút về Lộ trình học.
@@ -436,8 +558,15 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         if (isReturnableAppRoute(settledHash)) {
           lastReturnableRouteHash = settledHash;
         }
-        // Cụm H (44): Luôn cuộn về đầu trang khi chuyển màn hình mới để tránh kẹt ở vùng trắng cuối màn trước
+        // PHẦN 3: Chuyển cảnh mượt CSS thuần ~280ms (tôn trọng prefers-reduced-motion) & cuộn về đầu trang
         if (didChangeRoute && typeof window !== 'undefined') {
+          const animTarget =
+            root.querySelector<HTMLElement>('[data-shell-body]') ??
+            (root.firstElementChild as HTMLElement | null);
+          if (animTarget) {
+            animTarget.classList.remove('yb-screen-enter');
+            animTarget.classList.add('yb-screen-enter');
+          }
           try {
             window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
           } catch {
@@ -515,6 +644,8 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             recoverTo(href);
           });
         });
+      } finally {
+        stopLoadingBar();
       }
     })();
 
@@ -554,13 +685,24 @@ export async function startRouter(root: HTMLElement): Promise<void> {
     }
   };
 
+  const onLinkIntent = (ev: Event) => {
+    const target = ev.target as HTMLElement | null;
+    const anchor = target?.closest?.('a[href^="#/"]') as HTMLAnchorElement | null;
+    const href = anchor?.getAttribute('href');
+    if (href) prefetchRouteModule(href);
+  };
+
   window.addEventListener('hashchange', onHashChange);
   window.addEventListener('popstate', onHashChange);
   document.addEventListener('click', onSameHashClick);
+  document.addEventListener('pointerenter', onLinkIntent, true);
+  document.addEventListener('focusin', onLinkIntent, true);
   teardownActiveRouter = () => {
     window.removeEventListener('hashchange', onHashChange);
     window.removeEventListener('popstate', onHashChange);
     document.removeEventListener('click', onSameHashClick);
+    document.removeEventListener('pointerenter', onLinkIntent, true);
+    document.removeEventListener('focusin', onLinkIntent, true);
   };
   await navigate();
 }

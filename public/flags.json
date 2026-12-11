@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-11T00:00:00Z",
+  "flags": {
+    "aiTutor": true,
+    "voiceScoring": true,
+    "cloudSync": true,
+    "weeklyPracticePass": true,
+    "stories": true,
+    "radio": true,
+    "matchMadness": true,
+    "mockTest": true
+  }
+}

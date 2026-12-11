@@ -1,6 +1,6 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
+import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
 import { renderFocusShell } from '../components/AppShell';
-import { renderPostLessonSyncPromptHtml } from '../components/CloudSyncIndicator';
 import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
 import {
   buildFreeProductionPromptFromWord,
@@ -44,7 +44,6 @@ import {
   renderMicQualityAdviceHtml,
   updateLiveMicMeterDom,
 } from '../services/audioQualityAnalyzer';
-import { isGuestMode } from '../services/authService';
 import {
   resolveNextHeartsAfterWrongAnswer,
   resolvePracticeSessionMode,
@@ -342,7 +341,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       completedLegendaryUnits: langProg.legendaryUnits,
     });
     const allowedPool = resolveLangTaughtWordPool(allWords, taughtIds);
-    questions = buildLangHeartRecoverySession(course, allowedPool.length >= 4 ? allowedPool : undefined);
+    questions = allowedPool.length > 0 ? buildLangHeartRecoverySession(course, allowedPool) : [];
   } else {
     const lp = langProg;
     const mistakeWords: LangVocabItem[] = lp.mistakes.map(
@@ -364,9 +363,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       completedLegendaryUnits: lp.legendaryUnits,
       currentStepWords: mistakeWords,
     });
-    const fallbackFirstStep = buildLangMicroLessons(course.units[0], [], lang)[0]?.words ?? course.units[0].words.slice(0, 6);
-    const rawAllowed = resolveLangTaughtWordPool(allWords, taughtIds, mistakeWords);
-    const allowedPool = rawAllowed.length >= 4 ? rawAllowed : resolveLangTaughtWordPool(allWords, taughtIds, [...mistakeWords, ...fallbackFirstStep]);
+    const allowedPool = resolveLangTaughtWordPool(allWords, taughtIds, mistakeWords);
 
     questions = lp.mistakes.slice(0, 6).map((m, idx) => {
       const mWord = mistakeWords[idx];
@@ -439,13 +436,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   }
 
   if (questions.length === 0) {
+    const isRecoverHeartEmpty = opts.mode === 'recover-heart';
     shell.body.innerHTML = `
-      <section class="clay-card" style="padding:34px 26px;text-align:center;max-width:540px;margin:20px auto 0;">
-        <h2 style="margin:0 0 8px;font-size:22px;">Kho lỗi sai đang trống sạch</h2>
-        <p style="color:var(--ac-muted);margin:0 0 20px;">Bạn chưa có lỗi nào cần sửa. Quay lại Lộ trình hoặc thử thách Ghép cặp 60 giây nhé.</p>
+      <section class="clay-card" ${isRecoverHeartEmpty ? 'data-quick-practice-empty="1"' : ''} style="padding:34px 26px;text-align:center;max-width:540px;margin:20px auto 0;">
+        <h2 style="margin:0 0 8px;font-size:22px;">${isRecoverHeartEmpty ? 'Chưa có từ đã học để luyện nhanh' : 'Kho lỗi sai đang trống sạch'}</h2>
+        <p style="color:var(--ac-muted);margin:0 0 20px;">${isRecoverHeartEmpty ? 'Hồ sơ hiện tại chưa hoàn thành bài học nào. Luyện nhanh chỉ lấy các từ bạn đã học để tránh gặp từ lạ — hãy bắt đầu Bài 1 trên Lộ trình trước nhé!' : 'Bạn chưa có lỗi nào cần sửa. Quay lại Lộ trình hoặc thử thách Ghép cặp 60 giây nhé.'}</p>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-          <a href="#/${lang}/path" class="btn btn-comm">Về Lộ trình</a>
-          <a href="#/${lang}/match-madness" class="btn btn-listen">Ghép cặp 60 giây</a>
+          <a href="#/${lang}/path" class="btn btn-comm">${isRecoverHeartEmpty ? 'Bắt đầu học trên Lộ trình →' : 'Về Lộ trình'}</a>
+          ${isRecoverHeartEmpty ? '' : `<a href="#/${lang}/match-madness" class="btn btn-listen">Ghép cặp 60 giây</a>`}
         </div>
       </section>
     `;
@@ -536,6 +534,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let mpSelR: string | null = null;
   let mpMatched = new Set<string>();
   let mpWrong: { l?: string; r?: string } | null = null;
+  let mpWrongFeedback = '';
 
   let wbChosen: { idx: number; text: string }[] = [];
   let wbPool: { idx: number; text: string }[] = [];
@@ -627,6 +626,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     mpSelR = null;
     mpMatched = new Set();
     mpWrong = null;
+    mpWrongFeedback = '';
     wbChosen = [];
     wbPool = (q.bankTiles ?? []).map((text, idx) => ({ idx, text }));
     useKeyboard = false;
@@ -1208,9 +1208,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           ${
             opts.mode === 'placement'
               ? `Kết quả từng cấp: C1 (${placementStageCorrect[1]}/2) · C2 (${placementStageCorrect[2]}/2) · C3 (${placementStageCorrect[3]}/2) · C4 (${placementStageCorrect[4]}/2). ${placedStageResult > 1 ? `Đã đặt vị trí bắt đầu tại Chặng ${placedStageResult} (các bài chặng trước được giữ nguyên chưa học để bạn ôn bất kỳ lúc nào).` : 'Bắt đầu vững chắc từ Chặng 1.'}`
-              : !isGuestMode()
-                ? 'Từ mới đã tự động đưa vào lịch ôn FSRS và đồng bộ với tài khoản của bạn.'
-                : 'Từ mới đã tự động đưa vào lịch ôn FSRS trên thiết bị này — đăng nhập để sao lưu đám mây.'
+              : 'Từ mới đã tự động đưa vào lịch ôn tập để nhắc lại đúng lúc.'
           }
         </p>
 
@@ -1261,12 +1259,6 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             return pills.join('');
           })()}
         </div>
-
-        ${renderPostLessonSyncPromptHtml({
-          xp: totalXp,
-          isSignedIn: !isGuestMode(),
-          authBtnAttr: 'data-ls-guest-auth',
-        })}
 
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">
           <a href="${escapeHtml(nextHref)}" class="btn btn-comm">${escapeHtml(opts.mode === 'placement' ? `Vào ngay ${placedMeta.shortLabel} →` : nextLabel)}</a>
@@ -1459,8 +1451,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                             <span style="font-size:12.5px;color:var(--ac-muted);font-weight:700;">${escapeHtml(w.meaningVi)}</span>
                           </button>`
                         : `<button type="button" class="yw-match-card ${activeLsIntroWordIdx === idx ? 'is-selected' : ''}" data-ls-intro-word="${idx}" aria-pressed="${activeLsIntroWordIdx === idx ? 'true' : 'false'}" ${activeLsIntroWordIdx === idx ? 'data-vocab-active="1"' : ''} style="min-height:80px;padding:10px 12px;text-align:left;align-items:flex-start;">
-                            ${lang === 'ja' && w.reading && w.reading !== w.text && /[\u4E00-\u9FFF]/.test(w.text) ? `<span style="font-size:12px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(w.reading)}</span>` : ''}
-                            <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)}</span>
+                            <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);">${lang === 'ja' && w.reading && /[\u4E00-\u9FFF]/.test(w.text) ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
                             <span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:12px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(formatDisplayPhonetic(w.phonetic, w.text))}</span>
                             <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
                           </button>`,
@@ -1479,8 +1470,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                   </div>
                   <p style="margin:0 0 8px;font-size:14px;line-height:1.55;color:var(--ac-ink-2);">${escapeHtml(g.explainVi)}</p>
                   <div style="padding:9px 12px;border-radius:10px;background:var(--ac-surface);border:1.5px solid var(--ac-border);">
-                    ${lang === 'ja' && g.example.reading && g.example.reading !== g.example.target && /[\u4E00-\u9FFF]/.test(g.example.target) ? `<div style="font-size:13px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(g.example.reading)}</div>` : ''}
-                    <div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);margin:2px 0;">${escapeHtml(g.example.target)}</div>
+                    <div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);margin:2px 0;">${lang === 'ja' && g.example.reading && /[\u4E00-\u9FFF]/.test(g.example.target) ? renderJapaneseRubyHtml(g.example.target, g.example.reading) : escapeHtml(g.example.target)}</div>
                     <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(g.example.vi)}</div>
                   </div>
                 </div>`
@@ -1538,19 +1528,32 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     shell.setProgress(progressDisplay.pct, progressDisplay.label);
     // Mini-Birdbrain Adaptive Hard Mode: chỉ ẩn gợi ý ở cấp >= 2 để người mới Cấp 1 luôn giữ Pinyin/Furigana/IPA
     const isHardBirdbrain = combo >= 4 && !q.isRetry && unit.stage >= 2 && userPinnedHints !== true;
-    const effectiveToggleHints = q.hideHintsBeforeAnswer
-      ? questionHintsOverride !== null
-        ? questionHintsOverride
-        : false
-      : userPinnedHints !== null
-        ? userPinnedHints
-        : supportAutoHints
-          ? true
-          : showHints && !isHardBirdbrain;
+    const effectiveToggleHints = isLegendary
+      ? false
+      : q.hideHintsBeforeAnswer
+        ? questionHintsOverride !== null
+          ? questionHintsOverride
+          : false
+        : userPinnedHints !== null
+          ? userPinnedHints
+          : supportAutoHints
+            ? true
+            : showHints && !isHardBirdbrain;
     // D2: Giữ đúng trạng thái công tắc IPA/Phiên âm ngay cả sau khi trả lời (kể cả khung phản hồi & tra cứu chạm chữ).
-    const effHints = isPlacement
-      ? Boolean(feedback || !q.hideHintsBeforeAnswer)
-      : effectiveToggleHints;
+    const effHints = isLegendary
+      ? false
+      : isPlacement
+        ? Boolean(feedback || !q.hideHintsBeforeAnswer)
+        : effectiveToggleHints;
+    const isDeafMode = getAccessibilityPrefs().deafFriendlyMode;
+    const isBlindListenQuestion =
+      (q.kind === 'listen-meaning' || q.kind === 'listen-target' || q.kind === 'listen-tap') &&
+      (Boolean(q.hideHintsBeforeAnswer) || isPreschool || isLegendary);
+    const isBlindListenActive =
+      isBlindListenQuestion &&
+      !feedback &&
+      !isDeafMode &&
+      (isLegendary || isPreschool || questionHintsOverride !== true);
 
     let bodyHtml = '';
 
@@ -1558,17 +1561,17 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       const lmPhonetic =
         formatDisplayPhonetic(q.phonetic, q.targetText) ||
         resolveLangTokenPhonetic(lang, q.targetText ?? '', wordIndex, activeEnAccent);
-      const isBlindListen =
-        (Boolean(q.hideHintsBeforeAnswer) || isPreschool) &&
-        !feedback &&
-        questionHintsOverride !== true &&
-        !getAccessibilityPrefs().deafFriendlyMode;
+      const isBlindListen = isBlindListenActive;
       const meaningCue = !isBlindListen
         ? getVisualCueForMeaning(q.meaningVi ?? q.sourceWord?.meaningVi ?? '', q.targetText ?? '')
         : null;
       const meaningCueHtml = meaningCue && meaningCue.id !== 'word-card'
         ? `<div class="yw-unit-visual" style="width:52px;height:52px;border-radius:14px;background:${meaningCue.bg};border:1.5px solid ${meaningCue.color}33;display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-hidden="true">${meaningCue.svg}</div>`
         : '';
+      const lmTargetHtml =
+        lang === 'ja' && effHints && q.reading && q.reading !== q.targetText && /[\u4E00-\u9FFF]/.test(q.targetText ?? '')
+          ? `<span data-sentence-phonetic>${renderJapaneseRubyHtml(q.targetText ?? '', q.reading)}</span>`
+          : escapeHtml(q.targetText ?? '');
       bodyHtml = `
         <div style="margin:14px 0 20px;">
           <div class="yw-transcript-box" style="width:100%;box-sizing:border-box;flex-direction:row;align-items:center;gap:16px;flex-wrap:wrap;">
@@ -1576,9 +1579,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             <div style="flex:1;min-width:190px;">
               ${
                 isBlindListen
-                  ? `<div data-blind-listen-notice style="font-size:14px;font-weight:700;color:var(--ac-muted);">${isPreschool ? 'Bấm loa để nghe rồi chạm đúng hình nhé!' : 'Chế độ Nghe mù — nghe âm thanh trước rồi chọn nghĩa đúng bên dưới.'}</div>`
-                  : `${effHints && q.reading && q.reading !== q.targetText && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(q.targetText ?? '')) ? `<div data-sentence-phonetic style="font-size:14.5px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(q.reading)}</div>` : ''}
-                     <div style="font-size:32px;font-weight:800;color:var(--ac-ink);">${escapeHtml(q.targetText ?? '')}</div>
+                  ? `<div data-blind-listen-notice style="font-size:14px;font-weight:700;color:var(--ac-muted);">${isPreschool ? 'Bấm loa để nghe rồi chạm đúng hình nhé!' : 'Chế độ Nghe mù — nghe âm thanh trước rồi chọn nghĩa đúng bên dưới (chữ & phiên âm sẽ hiện sau khi trả lời).'}</div>`
+                  : `<div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:32px;font-weight:800;color:var(--ac-ink);">${lmTargetHtml}</div>
                      ${effHints && lmPhonetic ? `<div class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-sentence-phonetic style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(lmPhonetic)}${q.hanViet ? ` · Hán–Việt: ${escapeHtml(q.hanViet)}` : ''}</div>` : ''}`
               }
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
@@ -1691,8 +1693,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                   resolveLangTokenPhonetic(lang, it.target, wordIndex, activeEnAccent);
                 return `
                   <button type="button" class="yw-match-card ${cls}" data-lmp-l="${escapeHtml(it.id)}" ${m || feedback ? 'disabled' : ''}>
-                    ${effHints && it.reading && it.reading !== it.target && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(it.target)) ? `<span data-tile-phonetic style="font-size:12px;color:var(--ac-brand-text);">${escapeHtml(it.reading)}</span>` : ''}
-                    <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;">${escapeHtml(it.target)}</span>
+                    <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;">${lang === 'ja' && effHints && it.reading && it.reading !== it.target && /[\u4E00-\u9FFF]/.test(it.target) ? `<span data-tile-phonetic>${renderJapaneseRubyHtml(it.target, it.reading)}</span>` : escapeHtml(it.target)}</span>
                     ${effHints && mpPh ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-tile-phonetic style="font-size:11.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(mpPh)}</span>` : ''}
                   </button>
                 `;
@@ -1713,6 +1714,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               .join('')}
           </div>
         </div>
+        ${mpWrongFeedback ? `<div data-mp-wrong-feedback role="alert" style="margin-top:10px;padding:9px 12px;border-radius:11px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:13.5px;font-weight:700;text-align:center;">${escapeHtml(mpWrongFeedback)}</div>` : ''}
       `;
     } else if (q.kind === 'translate-to-vi' || q.kind === 'translate-to-target' || q.kind === 'listen-tap') {
       const toVi = q.kind === 'translate-to-vi';
@@ -1743,7 +1745,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           <div class="yw-transcript-box" style="width:100%;box-sizing:border-box;">
             ${
               isListenTap
-                ? `<div style="font-size:13.5px;font-weight:700;color:var(--ac-muted);">Nghe kỹ cả câu (Nghĩa: “${escapeHtml(q.sentenceVi ?? '')}”)</div>
+                ? `${
+                    isBlindListenActive
+                      ? `<div data-blind-listen-notice style="font-size:13.5px;font-weight:700;color:var(--ac-muted);">Chế độ Nghe mù — nghe kỹ cả câu rồi xếp thẻ theo đúng thứ tự (nghĩa tiếng Việt sẽ hiện sau khi trả lời).</div>`
+                      : `<div style="font-size:13.5px;font-weight:700;color:var(--ac-muted);">Nghe kỹ cả câu (Nghĩa: “${escapeHtml(q.sentenceVi ?? '')}”)</div>`
+                  }
                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
                      <button type="button" class="btn btn-sm btn-listen" data-ls-play="1">Nghe cả câu</button>
                      <button type="button" class="btn btn-sm btn-soft" data-ls-play="0.72">Nghe chậm</button>
@@ -1812,8 +1818,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             : '';
       bodyHtml = `
         <div class="yw-transcript-box" style="width:100%;box-sizing:border-box;margin:14px 0 18px;">
-          ${effHints && q.reading && q.reading !== q.targetText && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(q.targetText ?? '')) ? `<div data-sentence-phonetic style="font-size:14.5px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(q.reading)}</div>` : ''}
-          <div style="font-size:26px;font-weight:800;color:var(--ac-ink);">${escapeHtml(q.targetText ?? '')}</div>
+          <div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:26px;font-weight:800;color:var(--ac-ink);">${lang === 'ja' && effHints && q.reading && q.reading !== q.targetText && /[\u4E00-\u9FFF]/.test(q.targetText ?? '') ? `<span data-sentence-phonetic>${renderJapaneseRubyHtml(q.targetText ?? '', q.reading)}</span>` : escapeHtml(q.targetText ?? '')}</div>
           ${effHints && speakFallbackPh ? `<div class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-sentence-phonetic style="font-size:14px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(speakFallbackPh)}</div>` : ''}
           <div style="font-size:14.5px;color:var(--ac-muted);">${escapeHtml(q.meaningVi ?? '')}</div>
         </div>
@@ -1828,7 +1833,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                 : `<button type="button" class="btn btn-comm" data-ls-asr ${feedback || isRecording ? 'disabled' : ''}>${pronReport ? 'Nói lại để chấm điểm' : 'Nói để chấm điểm'}</button>`
               : ''
           }
-          ${canRec ? `<button type="button" class="btn ${isRecording ? 'btn-write' : 'btn-soft'}" data-ls-rec ${isListeningAsr || feedback ? 'disabled' : ''}>${isRecording ? 'Dừng thu WAV' : recordedUrl ? 'Thu lại WAV' : 'Thu âm tự nghe'}</button>${isRecording ? renderLiveMicMeterHtml() : ''}` : ''}
+          ${canRec ? `<button type="button" class="btn ${isRecording ? 'btn-write' : 'btn-soft'}" data-ls-rec ${isListeningAsr || feedback ? 'disabled' : ''}>${isRecording ? 'Dừng thu âm' : recordedUrl ? 'Thu lại giọng' : 'Thu âm tự nghe'}</button>${isRecording ? renderLiveMicMeterHtml() : ''}` : ''}
           ${!hasAsr && !canRec ? `<button type="button" class="btn btn-soft" data-ls-mic-unavailable ${feedback ? 'disabled' : ''}>Micro không khả dụng</button>` : ''}
           ${recordedUrl ? `<button type="button" class="btn btn-soft" data-ls-playrec>Nghe lại giọng mình</button>` : ''}
         </div>
@@ -1897,12 +1902,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         </div>
         <div style="margin-bottom:10px;"><span class="yw-room-pill ${isLegendary ? 'is-legendary' : ''}">${escapeHtml(adaptBadgeForAgeBand(q.badge, ageBand))}</span></div>
         ${
-          q.kind === 'listen-meaning' || q.kind === 'listen-target' || q.kind === 'listen-tap'
+          isBlindListenQuestion
             ? renderListeningCycleStepperHtml({
                 step: feedback ? 'replay' : 'blind',
                 blindListenCount: feedback ? 1 : 0,
                 replayCompleted: false,
-                deafAssistMode: getAccessibilityPrefs().deafFriendlyMode,
+                deafAssistMode: isDeafMode,
               })
             : ''
         }
@@ -2146,6 +2151,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         mpSelL = null;
         mpSelR = null;
         mpWrong = null;
+        mpWrongFeedback = '';
         audioService.playSfx('ok');
         if (q.pairs && mpMatched.size >= q.pairs.length) {
           finishQ(true, q);
@@ -2154,7 +2160,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         render();
       } else {
         mpWrong = { l: mpSelL, r: mpSelR };
+        mpWrongFeedback = 'Chưa khớp rồi — hãy nhìn lại cặp từ và thử ghép lại nhé!';
         audioService.playSfx('err');
+        const wrongWord = allWords.find((w) => w.id === mpSelL);
+        if (wrongWord) recordLangMistake(lang, wrongWord);
         render();
         const myTok = questionToken;
         window.setTimeout(() => {
@@ -2163,7 +2172,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           mpSelL = null;
           mpSelR = null;
           render();
-        }, 360);
+        }, 460);
       }
     };
     shell.body.querySelectorAll<HTMLElement>('[data-lmp-l]').forEach((b) => {

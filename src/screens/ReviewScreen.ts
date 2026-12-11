@@ -8,10 +8,14 @@ import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/lang
 import { emitProgressMutated, safeScopedGetItem, safeScopedSetItem } from '../services/storageGuard';
 import { getTrustedIsoDate } from '../services/trustedClock';
 import {
+  buyPracticePassWithGems,
+  currentWeekKey,
   ensureProgress,
   ensureSettings,
   filterDueCards,
   getAllCards,
+  getWeeklyPracticePassStatus,
+  PRACTICE_PASS_GEM_PRICE,
   previewIntervals,
   restoreCardSnapshotForUndo,
   reviewCardAndAward,
@@ -19,6 +23,7 @@ import {
 import type { ReviewRating } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
+import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
 import { colorizeTonePinyin } from '../utils/pinyinLookup';
 
 function cardLang(c: SrsCardRecord): 'zh' | 'en' | 'ja' {
@@ -227,7 +232,13 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     }
   };
 
+  let liveProgress = progress;
+  let passRenewNotice = '';
+  let passRenewErr = false;
+
   const render = () => {
+    const passStatus = getWeeklyPracticePassStatus(liveProgress);
+    const requestedWeeklyPass = typeof window !== 'undefined' && window.location.hash.includes('pass=weekly');
     const langScoped = getLangFiltered();
     const dueCount = filterDueCards(langScoped, 'due').length;
     const weakCount = filterDueCards(langScoped, 'weak').length;
@@ -247,11 +258,28 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     const newCount = Math.max(0, langScoped.length - masteredCount - learningCount);
     const cur = queue[idx];
 
+    const weeklyPassBannerHtml =
+      passStatus.state === 'active'
+        ? `<div data-rv-pass-active style="margin-bottom:14px;padding:10px 14px;border-radius:12px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);font-size:13px;font-weight:700;color:var(--ac-brand-text);">
+             ✓ Gói Luyện Tuần đang bật (+50% XP mỗi thẻ đến hạn) · Hạn dùng: hết Chủ nhật (${escapeHtml(passStatus.expiryDateIso)}).
+           </div>`
+        : passStatus.state === 'expired' || requestedWeeklyPass
+          ? `<div data-rv-pass-expired style="margin-bottom:14px;padding:12px 14px;border-radius:12px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);font-size:13px;color:var(--ac-ink);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+               <div>
+                 <div style="font-weight:800;color:var(--ac-err-deep);">Gói Luyện Tuần đã hết hạn${passStatus.lastExpiredDateIso ? ` (hết ngày ${escapeHtml(passStatus.lastExpiredDateIso)})` : ''}</div>
+                 <div style="font-size:12.5px;color:var(--ac-ink-2);margin-top:2px;">Quyền lợi +50% XP ôn thẻ đã tạm khoá. Gia hạn cho tuần mới (hạn hết Chủ nhật ${escapeHtml(passStatus.expiryDateIso)}) để tiếp tục nhận thưởng.</div>
+               </div>
+               <button type="button" class="btn btn-sm btn-comm" data-rv-renew-pass>Gia hạn ngay · ${PRACTICE_PASS_GEM_PRICE} Ngọc</button>
+             </div>`
+          : '';
+
     const headerHtml = `
       <div style="margin-bottom:16px;">
-        <h1 style="margin:0 0 4px;font-size:23px;font-weight:800;color:var(--ac-ink);">Ôn tập Thông minh FSRS</h1>
-        <div style="font-size:14px;color:var(--ac-muted);">Thuật toán lặp ngắt quãng FSRS tự động gom thẻ từ cả 3 ngôn ngữ Trung · Anh · Nhật. Phím tắt: <strong>Space</strong> lật · <strong>1–4</strong> chấm · <strong>R</strong> nghe lại.</div>
+        <h1 style="margin:0 0 4px;font-size:23px;font-weight:800;color:var(--ac-ink);">Ôn tập Thông minh</h1>
+        <div style="font-size:14px;color:var(--ac-muted);">Tự động nhắc ôn đúng lúc cho cả 3 ngôn ngữ Trung · Anh · Nhật. Phím tắt: <strong>Space</strong> lật · <strong>1–4</strong> chấm · <strong>R</strong> nghe lại.</div>
       </div>
+      ${weeklyPassBannerHtml}
+      ${passRenewNotice ? `<div data-rv-pass-notice role="status" style="margin-bottom:12px;padding:9px 12px;border-radius:10px;background:${passRenewErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};border:1px solid ${passRenewErr ? 'var(--ac-err)' : 'var(--ac-brand)'};font-size:12.5px;font-weight:700;color:${passRenewErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(passRenewNotice)}</div>` : ''}
 
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">
         <div class="clay-card" style="padding:12px 14px;">
@@ -317,12 +345,42 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       body.querySelector('[data-rv-undo]')?.addEventListener('click', () => {
         void undoLastRating();
       });
+      body.querySelector('[data-rv-renew-pass]')?.addEventListener('click', async () => {
+        const res = await buyPracticePassWithGems(`weekly-drill:${currentWeekKey()}`, PRACTICE_PASS_GEM_PRICE);
+        if (res.ok && res.progress) {
+          liveProgress = res.progress;
+          passRenewErr = false;
+          passRenewNotice = 'Đã gia hạn Gói Luyện Tuần thành công (+50% XP ôn thẻ đến hạn)!';
+        } else {
+          passRenewErr = true;
+          passRenewNotice = res.error ?? 'Không thể gia hạn Gói Luyện Tuần lúc này.';
+        }
+        render();
+      });
     };
+
+    if (requestedWeeklyPass && passStatus.state !== 'active') {
+      body.innerHTML = `
+        ${headerHtml}
+        <section class="clay-card" data-rv-weekly-pass-locked style="padding:32px 24px;text-align:center;">
+          <h2 style="margin:0 0 8px;font-size:21px;color:var(--ac-ink);">Gói Luyện Tuần đã hết hạn</h2>
+          <p style="margin:0 0 18px;font-size:14.5px;color:var(--ac-muted);">
+            Gói Luyện Tuần của tuần trước đã kết thúc nên không thể tiếp tục vào chế độ thưởng +50% XP. Bạn có thể gia hạn gói tuần mới ở nút phía trên hoặc ôn thẻ thường miễn phí.
+          </p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-comm" data-rv-renew-pass>Gia hạn Gói Luyện Tuần (${PRACTICE_PASS_GEM_PRICE} Ngọc)</button>
+            <a href="#/review" class="btn btn-soft">Mở Ôn tập thường miễn phí</a>
+          </div>
+        </section>
+      `;
+      bindFilters();
+      return;
+    }
 
     if (!cur) {
       const emptyHeading =
         reviewed > 0
-          ? `Xuất sắc! Đã ôn xong ${reviewed} thẻ FSRS${sessionXpEarned > 0 ? ` (+${sessionXpEarned} XP)` : ''}`
+          ? `Xuất sắc! Đã ôn xong ${reviewed} thẻ${sessionXpEarned > 0 ? ` (+${sessionXpEarned} XP)` : ''}`
           : langScoped.length === 0
             ? 'Chưa có thẻ nào trong mục này'
             : filter === 'weak'
@@ -330,7 +388,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
               : 'Bạn đã hoàn thành toàn bộ thẻ đến hạn!';
       const emptyDesc =
         langScoped.length === 0
-          ? 'Hoàn thành Bài 1 ở bất kỳ ngôn ngữ nào để tự động nạp thẻ vào kho FSRS.'
+          ? 'Hoàn thành Bài 1 ở bất kỳ ngôn ngữ nào để tự động nạp thẻ vào kho ôn tập.'
           : filter === 'weak' && reviewed === 0
             ? 'Tuyệt vời — chưa có thẻ nào bị trả lời sai hoặc đánh dấu khó trong mục này. Chuyển sang "Đến hạn" hoặc "Tất cả" để tiếp tục ôn.'
             : 'Chuyển sang tab "Tất cả" để ôn sớm hoặc tiếp tục Lộ trình học.';
@@ -375,12 +433,16 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         ${
           !isCurDue && filter === 'all'
             ? `<div data-rv-early-practice-note style="width:100%;max-width:520px;padding:8px 12px;border-radius:11px;background:var(--ac-gold-soft);border:1px solid var(--ac-gold);color:var(--ac-ink);font-size:12.5px;font-weight:700;">
-                 Thẻ này chưa đến hạn ôn — chế độ xem lại nhanh (0 XP, không làm thay đổi lịch FSRS).
+                 Thẻ này chưa đến hạn ôn — chế độ xem lại nhanh (0 XP, không làm thay đổi lịch ôn).
                </div>`
             : ''
         }
 
-        <div class="${cl === 'zh' ? 'hanzi' : ''}" style="font-size:44px;font-weight:800;color:var(--ac-ink);">${escapeHtml(displayFront)}</div>
+        <div lang="${cl === 'zh' ? 'zh-Hans' : cl}" class="${cl === 'zh' ? 'hanzi' : cl === 'ja' ? 'ja-text' : ''}" style="font-size:44px;font-weight:800;color:var(--ac-ink);">${
+          cl === 'ja' && flipped && /[\u4E00-\u9FFF]/.test(cur.hanzi)
+            ? renderJapaneseRubyHtml(cur.hanzi, cur.pinyin.split(' · ')[0] ?? cur.pinyin)
+            : escapeHtml(displayFront)
+        }</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
           <button type="button" class="btn btn-sm btn-listen" data-rv-play="0.96">Nghe phát âm (R)</button>
           <button type="button" class="btn btn-sm btn-soft" data-rv-play="0.72">Nghe chậm</button>
@@ -389,11 +451,11 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         ${
           flipped
             ? `<div style="margin-top:8px;padding:16px 20px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);width:100%;max-width:480px;">
-                 <div class="pinyin" style="font-size:17px;color:var(--ac-brand-text);margin-bottom:4px;">${
+                 <div class="${cl === 'zh' ? 'pinyin' : cl === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:17px;color:var(--ac-brand-text);margin-bottom:4px;">${
                    cl === 'zh'
                      ? colorizeTonePinyin(cur.pinyin)
                      : escapeHtml(
-                         cl === 'ja' && !/[\u4E00-\u9FFF]/.test(cur.hanzi) && cur.pinyin.includes(' · ')
+                         cl === 'ja' && cur.pinyin.includes(' · ')
                            ? cur.pinyin.split(' · ').slice(1).join(' · ')
                            : cur.pinyin,
                        )

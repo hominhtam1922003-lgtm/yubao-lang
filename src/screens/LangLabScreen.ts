@@ -48,23 +48,49 @@ import {
   stopLangSpeech,
   type EnglishAccent,
 } from '../services/langSpeech';
+import { getAgeBandPolicy, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { ensureProgress, ensureSettings, recordStudyActivity } from '../services/srsEngine';
 import { createManagedHanziWriter, type ManagedHanziWriter } from '../utils/hanziWriterHelper';
 import { escapeHtml } from '../utils/html';
+import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
 import { matchesAccentInsensitive } from '../utils/vietnameseSearch';
 import { shuffleWithSeed } from '../utils/shuffle';
 
 export type LangLabKind = 'en-phonics' | 'ja-kana' | 'ja-kanji';
 
+function formatFamilyLabelWithIpa(labelVi: string): string {
+  const idx = labelVi.indexOf('/');
+  if (idx < 0) return escapeHtml(labelVi);
+  const prefix = labelVi.slice(0, idx);
+  const ipaPart = labelVi.slice(idx);
+  return `${escapeHtml(prefix)}<span class="ipa-text" style="text-transform:none;">${escapeHtml(ipaPart)}</span>`;
+}
+
 export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind): Promise<() => void> {
   const lang = kind === 'en-phonics' ? 'en' : 'ja';
   const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
   const body = renderLangAppShell({ root, lang, progress, settings });
+  const ageBand = resolveEffectiveAgeBand(settings);
+  const agePolicy = getAgeBandPolicy(ageBand);
 
   // =========================================================================
   // 1. PHÒNG 44 ÂM IPA TIẾNG ANH (`#/en/phonics`)
   // =========================================================================
   if (kind === 'en-phonics') {
+    // Lỗi 3: Khoá phòng lý thuyết 44 Âm IPA & Thì khỏi nhóm Mầm non 4–6 tuổi
+    if (!agePolicy.allowTheoryLabs) {
+      body.innerHTML = `
+        <section class="clay-card" data-preschool-lab-locked="en-phonics" style="padding:32px 24px;text-align:center;max-width:540px;margin:20px auto 0;">
+          <div style="margin-bottom:10px;"><span class="yw-room-pill">Dành cho từ 7 tuổi trở lên</span></div>
+          <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:var(--ac-ink);">Phòng 44 Âm IPA &amp; Thì đang tạm ẩn cho bé 4–6 tuổi</h1>
+          <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);line-height:1.55;">
+            Ở độ tuổi 4–6, bé học tự nhiên qua nghe tiếng và chạm hình lớn trên Lộ trình, chưa cần học ký hiệu phiên âm IPA hay bảng ngữ pháp Thì.
+          </p>
+          <a href="#/en/path" class="btn btn-comm">Quay về Lộ trình học của bé →</a>
+        </section>
+      `;
+      return () => stopLangSpeech();
+    }
     const [enCourse, , enS1, enS2, enS3, enS4] = await Promise.all([
       loadLangCourse('en'),
       preloadLangAudioManifest('en'),
@@ -136,7 +162,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
         mainHtml = `
           <div class="clay-card" style="padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--ac-surface-soft);">
             <div style="font-size:13px;font-weight:700;color:var(--ac-ink-2);">
-              Hệ phiên âm đang hiển thị: <strong class="ipa-text" style="color:var(--ac-brand-text);">${enAccent === 'en-GB' ? 'Anh–Anh (RP · /əʊ/, /\u0252/, /ɪə eə ʊə/)' : 'Anh–Mỹ (GenAm · /oʊ/, /ɑː/, /ɪr er ʊr/)'}</strong>
+              Hệ phiên âm đang hiển thị: <strong style="color:var(--ac-brand-text);">${enAccent === 'en-GB' ? 'Anh–Anh (RP · ' : 'Anh–Mỹ (GenAm · '}<span class="ipa-text">${enAccent === 'en-GB' ? '/əʊ/, /\u0252/, /ɪə eə ʊə/' : '/oʊ/, /ɑː/, /ɪr er ʊr/'}</span>)</strong>
             </div>
             <div style="display:flex;gap:6px;">
               <button type="button" class="btn btn-sm ${enAccent === 'en-US' ? 'btn-comm' : 'btn-soft'}" data-ipa-accent="en-US">Giọng Mỹ (US)</button>
@@ -336,7 +362,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
               ${families
                 .map(
                   (f) =>
-                    `<button type="button" class="btn btn-sm ${fcFamily === f.id ? 'btn-comm' : 'btn-soft'}" data-en-fc-fam="${f.id}">${escapeHtml(f.ipaLabel)}</button>`,
+                    `<button type="button" class="btn btn-sm ${fcFamily === f.id ? 'btn-comm' : 'btn-soft'} ipa-text" data-en-fc-fam="${f.id}">${escapeHtml(f.ipaLabel)}</button>`,
                 )
                 .join('')}
             </div>
@@ -350,7 +376,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                 : cur
                   ? `<div>
                       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-                        <span class="yw-room-pill">Câu ${fcIdx + 1}/${fcQuestions.length} · ${escapeHtml(cur.familyLabelVi)}</span>
+                        <span class="yw-room-pill" data-en-fc-family-pill>Câu ${fcIdx + 1}/${fcQuestions.length} · ${formatFamilyLabelWithIpa(cur.familyLabelVi)}</span>
                         <span style="font-size:13px;font-weight:800;color:var(--ac-brand-text);">Đúng: ${fcScore}</span>
                       </div>
                       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
@@ -382,7 +408,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                         fcAns
                           ? `<div data-en-fc-feedback style="padding:11px 13px;border-radius:12px;background:${fcAns.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};margin-bottom:10px;">
                               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-                                <strong style="font-size:14px;color:var(--ac-ink);">${fcAns.ok ? 'Chuẩn xác!' : 'Đáp án đúng:'} ${escapeHtml(cur.target.text)} (${escapeHtml(formatEnIpaForAccent(cur.target.phonetic, enAccent, cur.target.text))}) · âm cuối ${escapeHtml(cur.target.finalPhoneme)}</strong>
+                                <strong style="font-size:14px;color:var(--ac-ink);">${fcAns.ok ? 'Chuẩn xác!' : 'Đáp án đúng:'} ${escapeHtml(cur.target.text)} (<span class="ipa-text">${escapeHtml(formatEnIpaForAccent(cur.target.phonetic, enAccent, cur.target.text))}</span>) · âm cuối <span class="ipa-text">${escapeHtml(cur.target.finalPhoneme)}</span></strong>
                                 <button type="button" class="btn btn-sm btn-comm" data-en-fc-next>${fcIdx + 1 >= fcQuestions.length ? 'Hoàn thành' : 'Câu tiếp →'}</button>
                               </div>
                               <div style="font-size:12.5px;color:var(--ac-ink-2);">💡 ${escapeHtml(cur.tipVi)}</div>
@@ -737,8 +763,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                 <div style="padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
                     <div>
-                      <strong style="font-size:17px;color:var(--ac-ink);">${escapeHtml(v.dict)}</strong>
-                      <span style="font-size:13px;color:var(--ac-brand-text);font-weight:700;margin:0 6px;">(${escapeHtml(v.reading)})</span>
+                      <strong lang="ja" class="ja-text" style="font-size:18px;color:var(--ac-ink);margin-right:6px;">${renderJapaneseRubyHtml(v.dict, v.reading)}</strong>
                       <span style="font-size:13.5px;color:var(--ac-muted);">= ${escapeHtml(v.vi)}</span>
                     </div>
                     <span class="chip" style="font-size:11px;">${escapeHtml(v.group)}</span>
@@ -805,8 +830,12 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                 <span class="yw-room-pill">Chữ ${qIdx + 1}/${quizItems.length}</span>
                 <span style="font-weight:800;color:var(--ac-brand-text);">Đúng: ${qScore}</span>
               </div>
-              <div style="font-size:64px;font-weight:800;color:var(--ac-ink);margin:8px 0;">${escapeHtml(cur.kana)}</div>
-              <button type="button" class="btn btn-sm btn-listen" data-kana-speak="${escapeHtml(cur.kana)}" style="margin-bottom:18px;">Nghe âm đọc</button>
+              <div lang="ja" class="ja-text" style="font-size:64px;font-weight:800;color:var(--ac-ink);margin:8px 0;">${escapeHtml(cur.kana)}</div>
+              ${
+                qAns
+                  ? `<button type="button" class="btn btn-sm btn-listen" data-kana-speak="${escapeHtml(cur.kana)}" style="margin-bottom:18px;">Nghe âm đọc</button>`
+                  : `<div data-kana-quiz-audio-locked style="font-size:12.5px;font-weight:600;color:var(--ac-muted);margin-bottom:16px;">Chọn cách đọc đúng bên dưới — nút nghe âm sẽ mở sau khi bạn trả lời.</div>`
+              }
               <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
                 ${opts
                   .map((o) => {
@@ -881,7 +910,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                             return `
                               <button type="button" class="yw-match-card ${cls}" data-ja-dur-pick="${escapeHtml(opt.wordId)}" ${durAns ? 'disabled' : ''} style="padding:10px 12px;">
                                 <span style="font-size:15px;font-weight:800;color:var(--ac-ink);">${escapeHtml(opt.meaningVi)}</span>
-                                ${durAns ? `<span lang="ja" class="ja-text" style="font-size:16px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(opt.text)} (${escapeHtml(opt.reading)})</span>` : ''}
+                                ${durAns ? `<span lang="ja" class="ja-text" style="font-size:16px;font-weight:800;color:var(--ac-brand-text);">${renderJapaneseRubyHtml(opt.text, opt.reading)}</span>` : ''}
                                 ${durAns ? `<span data-ja-mora-pattern style="font-size:12px;font-weight:800;color:var(--ac-ink-2);">${escapeHtml(opt.moraPattern)} (${opt.moraCount} phách)</span>` : ''}
                               </button>
                             `;
@@ -892,7 +921,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                         durAns
                           ? `<div data-ja-dur-feedback style="padding:11px 13px;border-radius:12px;background:${durAns.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};margin-bottom:10px;">
                               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-                                <strong style="font-size:14px;color:var(--ac-ink);">${durAns.ok ? 'Chuẩn xác!' : 'Đáp án đúng:'} <span lang="ja" class="ja-text">${escapeHtml(cur.target.text)}</span> (${escapeHtml(cur.target.reading)}) · Nhịp: <span data-ja-target-mora>${escapeHtml(cur.target.moraPattern)}</span> (${cur.target.moraCount} phách)</strong>
+                                <strong style="font-size:14px;color:var(--ac-ink);">${durAns.ok ? 'Chuẩn xác!' : 'Đáp án đúng:'} <span lang="ja" class="ja-text">${renderJapaneseRubyHtml(cur.target.text, cur.target.reading)}</span> · Nhịp: <span data-ja-target-mora>${escapeHtml(cur.target.moraPattern)}</span> (${cur.target.moraCount} phách)</strong>
                                 <button type="button" class="btn btn-sm btn-comm" data-ja-dur-next>${durIdx + 1 >= durQuestions.length ? 'Hoàn thành' : 'Câu tiếp →'}</button>
                               </div>
                               <div style="font-size:12.5px;color:var(--ac-ink-2);">💡 ${escapeHtml(cur.tipVi)}</div>
@@ -1304,7 +1333,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                 .map(
                   (c) => `
                   <button type="button" class="btn btn-sm btn-soft" data-kj-speak="${escapeHtml(c.word)}">
-                    <strong lang="ja" class="ja-text">${escapeHtml(c.word)}</strong> (<span lang="ja" class="ja-text">${escapeHtml(c.reading)}</span>) · ${escapeHtml(c.vi)}
+                    <strong lang="ja" class="ja-text">${renderJapaneseRubyHtml(c.word, c.reading)}</strong> · ${escapeHtml(c.vi)}
                   </button>
                 `,
                 )

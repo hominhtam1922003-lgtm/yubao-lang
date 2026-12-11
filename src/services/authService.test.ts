@@ -108,9 +108,11 @@ describe('Gỡ bỏ hoàn toàn đăng nhập SMS (giữ Google + Email/mật kh
     window.location.hash = '#/profile';
     const cleanup = await renderProfileScreen(root);
     try {
-      const prAuthBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pr-auth]')).map((b) => b.dataset.prAuth);
-      expect(Array.from(new Set(prAuthBtns))).toEqual(['google', 'email']);
-      expect(prAuthBtns).not.toContain('phone');
+      // Đợt 13 (PHẦN 5): Hồ sơ gom thành 1 nút duy nhất "Đăng nhập / Tạo tài khoản" mở modal gồm đúng 2 tab Google & Email (0 SMS)
+      const prAuthBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pr-auth]'));
+      expect(prAuthBtns.length).toBe(1);
+      expect(prAuthBtns[0].textContent).toContain('Đăng nhập / Tạo tài khoản');
+      expect(prAuthBtns.map((b) => b.dataset.prAuth)).not.toContain('phone');
       expect(root.querySelector('[data-pr-auth="phone"]')).toBeNull();
       expect(root.textContent ?? '').not.toMatch(/\bSMS\b|Xác minh SĐT/i);
     } finally {

@@ -241,24 +241,24 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
 
     body.innerHTML = `
       <div style="margin-bottom:18px;">
-        <h1 style="margin:0 0 4px;font-size:23px;font-weight:800;color:var(--ac-ink);">Hồ sơ & Cài đặt tài khoản</h1>
-        <div style="font-size:14px;color:var(--ac-muted);">Quản lý đăng nhập Google / Email, Huy hiệu thành tích, giọng đọc Neural và sao lưu dữ liệu.</div>
+        <h1 style="margin:0 0 4px;font-size:23px;font-weight:800;color:var(--ac-ink);">Hồ sơ &amp; Cài đặt</h1>
+        <div style="font-size:14px;color:var(--ac-muted);">Quản lý tài khoản, tiến độ học, giọng đọc và cài đặt hiển thị.</div>
       </div>
 
-      <!-- Khối tài khoản & đồng bộ -->
-      <section class="clay-card" style="padding:22px;margin-bottom:18px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px;">
+      <!-- Khối Tài khoản duy nhất (PHẦN 5) -->
+      <section class="clay-card" data-pr-account-card style="padding:22px;margin-bottom:18px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;${isSignedIn ? 'margin-bottom:14px;' : ''}">
           <div style="display:flex;align-items:center;gap:14px;">
             <div style="width:56px;height:56px;border-radius:18px;background:var(--ac-brand);color:#FFF;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;">
               ${escapeHtml((settings.learnerName || 'B')[0].toUpperCase())}
             </div>
             <div>
-              <div style="font-size:18px;font-weight:800;color:var(--ac-ink);">${escapeHtml(userLabel)}</div>
-              <div style="font-size:13px;color:var(--ac-muted);">
+              <div data-pr-account-name style="font-size:18px;font-weight:800;color:var(--ac-ink);">${escapeHtml(userLabel)}</div>
+              <div data-pr-account-sub style="font-size:13px;color:var(--ac-muted);">
                 ${
                   curAuth.kind === 'signed-in'
-                    ? `Đã kết nối qua ${curAuth.user.provider === 'google' ? 'Google' : 'Email'}${curAuth.lastSyncAt ? ` · Đồng bộ gần nhất: ${new Date(curAuth.lastSyncAt).toLocaleString('vi-VN')}` : ' · Chưa đồng bộ đám mây'}`
-                    : 'Đang lưu cục bộ trên máy này — đăng nhập để không mất dữ liệu khi đổi thiết bị.'
+                    ? `${curAuth.user.email ? `${escapeHtml(curAuth.user.email)} · ` : ''}Đã kết nối qua ${curAuth.user.provider === 'google' ? 'Google' : 'Email'}${curAuth.lastSyncAt ? ` · Đồng bộ gần nhất: ${new Date(curAuth.lastSyncAt).toLocaleString('vi-VN')}` : ''}`
+                    : 'Dữ liệu học hiện nằm trên máy này.'
                 }
               </div>
             </div>
@@ -267,16 +267,16 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             ${
               isSignedIn
                 ? `<button type="button" class="btn btn-sm btn-comm" data-pr-sync>Đồng bộ ngay</button>
-                   <button type="button" class="btn btn-sm btn-soft" data-pr-logout>Đăng xuất</button>`
-                : `<button type="button" class="btn btn-sm btn-comm" data-pr-auth="google">Đăng nhập Google</button>
-                   <button type="button" class="btn btn-sm btn-soft" data-pr-auth="email">Email</button>`
+                   <button type="button" class="btn btn-sm btn-soft" data-pr-logout>Đăng xuất</button>
+                   <button type="button" class="btn btn-sm btn-soft" style="color:#FFFFFF;background:#DC2626;border-color:#B91C1C;font-weight:800;" data-pr-delete-account>Xoá tài khoản</button>`
+                : `<button type="button" class="btn btn-sm btn-comm" data-pr-auth="google" data-pr-account-signin>Đăng nhập / Tạo tài khoản</button>`
             }
           </div>
         </div>
-        ${renderCloudSyncIndicatorHtml(getCloudSyncStatusSnapshot(), { variant: 'profile' })}
+        ${isSignedIn ? renderCloudSyncIndicatorHtml(getCloudSyncStatusSnapshot(), { variant: 'profile' }) : ''}
         ${
           curAuth.kind === 'signed-in' && curAuth.lastSyncError
-            ? `<div data-pr-sync-error style="padding:10px 12px;margin-bottom:8px;border-radius:11px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:13px;font-weight:700;">⚠ Chưa lưu lên mây được: ${escapeHtml(curAuth.lastSyncError)} (bài học trên máy vẫn an toàn).</div>`
+            ? `<div data-pr-sync-error style="padding:10px 12px;margin-bottom:8px;border-radius:11px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:13px;font-weight:700;">⚠ Chưa đồng bộ được lúc này: ${escapeHtml(curAuth.lastSyncError)} (bài học trên máy vẫn an toàn).</div>`
             : ''
         }
         ${syncNotice ? `<div style="padding:10px 12px;border-radius:11px;background:var(--ac-brand-soft);color:var(--ac-brand-text);font-size:13px;font-weight:700;">${escapeHtml(syncNotice)}</div>` : ''}
@@ -641,17 +641,12 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
           <a href="#/parents" class="btn btn-sm btn-comm" data-pr-parent-area>Khu vực phụ huynh</a>
           <a href="#/for-parents" class="btn btn-sm btn-soft" data-pr-for-parents>Dành cho phụ huynh</a>
           <a href="#/privacy" class="btn btn-sm btn-soft" data-pr-privacy-link>Chính sách bảo mật</a>
-          <button type="button" class="btn btn-sm btn-soft" data-pr-re-onboard>Chạy lại chọn nhóm tuổi & ngôn ngữ</button>
-          <button type="button" class="btn btn-sm btn-soft" data-pr-reset-brain>Đặt lại mức độ thích ứng (IRT)</button>
-          <button type="button" class="btn btn-sm btn-soft" data-pr-export>Tải file sao lưu JSON</button>
-          <button type="button" class="btn btn-sm btn-soft" data-pr-import-btn>Nhập file sao lưu JSON (Gộp an toàn)</button>
+          <button type="button" class="btn btn-sm btn-soft" data-pr-re-onboard>Chạy lại chọn nhóm tuổi &amp; ngôn ngữ</button>
+          <button type="button" class="btn btn-sm btn-soft" data-pr-reset-brain>Đặt lại độ khó bài học</button>
+          <button type="button" class="btn btn-sm btn-soft" data-pr-export>Tải bản sao lưu</button>
+          <button type="button" class="btn btn-sm btn-soft" data-pr-import-btn>Nhập bản sao lưu</button>
           <input type="file" accept=".json" data-pr-import style="display:none;" />
           <button type="button" class="btn btn-sm btn-soft" style="color:var(--ac-err);" data-pr-reset-all>Xóa toàn bộ tiến độ</button>
-          ${
-            getAuthState().kind === 'signed-in'
-              ? `<button type="button" class="btn btn-sm btn-soft" style="color:#FFFFFF;background:#DC2626;border-color:#B91C1C;font-weight:800;" data-pr-delete-account>Xoá vĩnh viễn tài khoản</button>`
-              : ''
-          }
         </div>
       </section>
     `;

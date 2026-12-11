@@ -52,18 +52,19 @@ describe('YL-156: 4-state Cloud Sync Indicator & Post-Lesson-1 Safari Prompt (Ta
     expect(mainSrc).toContain('installCloudSyncQueueHooks()');
   });
 
-  it('AppShell renders all 4 honest sync states (guest-local, syncing, pending-offline, synced)', async () => {
+  it('AppShell hides redundant guest backup banner (Part 5) and renders signed-in sync states (syncing, pending-offline, synced)', async () => {
     const root = document.getElementById('app')!;
     const progress = await ensureProgress();
     const settings = await ensureSettings();
 
-    // 1. guest-local
+    // 1. guest-local: PHẦN 5 gom đăng nhập về duy nhất Hồ sơ, không hiện banner "Chưa sao lưu đám mây" rải rác ở AppShell
     vi.spyOn(authService, 'getAuthState').mockReturnValue({
       kind: 'guest',
     });
     renderAppShell({ root, lang: 'zh', progress, settings });
-    expect(root.querySelector('[data-shell-sync-indicator="guest-local"]')).toBeTruthy();
-    expect(root.querySelector('[data-shell-sync-indicator="guest-local"] [data-open-auth]')).toBeTruthy();
+    expect(root.querySelector('[data-shell-sync-indicator="guest-local"]')).toBeNull();
+    expect(root.textContent).not.toContain('Chưa sao lưu đám mây');
+    expect(root.textContent).not.toContain('Bật sao lưu');
 
     // 2. syncing
     vi.spyOn(authService, 'getAuthState').mockReturnValue({

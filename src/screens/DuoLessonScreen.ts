@@ -1,6 +1,5 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
-import { renderPostLessonSyncPromptHtml } from '../components/CloudSyncIndicator';
 import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
 import {
   buildFreeProductionPromptFromWord,
@@ -65,7 +64,6 @@ import {
 import { loadTopicScopedStageBundle } from '../services/stageChunkLoader';
 import { classifyDiagnosticCode, type DistractorRelationTag } from '../services/distractorDiagnostics';
 import { getTaughtSet, resolveTaughtWordPool } from '../services/prereqGraph';
-import { isGuestMode } from '../services/authService';
 import {
   resolveNextHeartsAfterWrongAnswer,
   resolvePracticeSessionMode,
@@ -379,11 +377,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   } else if (opts.mode === 'mistakes') {
     titleLabel = 'Phòng Sửa Lỗi Sai';
     subtitleLabel = 'Đúng 2 lần mỗi từ để xóa khỏi danh sách hay nhầm';
-    const [w1, w2] = await Promise.all([
+    const [w1, w2, w3, w4] = await Promise.all([
       withContentFallback('DuoLessonScreen:mistakes', 'stage-1/words.json', loadStageWords(1), [] as WordItem[], loadErrors),
       withContentFallback('DuoLessonScreen:mistakes', 'stage-2/words.json', loadStageWords(2), [] as WordItem[], loadErrors),
+      withContentFallback('DuoLessonScreen:mistakes', 'stage-3/words.json', loadStageWords(3), [] as WordItem[], loadErrors),
+      withContentFallback('DuoLessonScreen:mistakes', 'stage-4/words.json', loadStageWords(4), [] as WordItem[], loadErrors),
     ]);
-    stageWordsPool = [...w1, ...w2];
+    stageWordsPool = [...w1, ...w2, ...w3, ...w4];
     for (const w of stageWordsPool) if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
     const mistakeList = listMistakes();
     const taughtIds = getTaughtSet({
@@ -394,13 +394,20 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     });
     for (const m of mistakeList) taughtIds.add(m.id);
     const allowedPool = resolveTaughtWordPool(stageWordsPool, taughtIds);
-    questions = buildVariedMistakeSession(mistakeList, stageWordsPool, allowedPool.length >= 4 ? allowedPool : undefined);
+    questions = mistakeList.length > 0 && allowedPool.length > 0
+      ? buildVariedMistakeSession(mistakeList, allowedPool, allowedPool)
+      : [];
   } else if (opts.mode === 'recover-heart') {
     titleLabel = resolvePracticeSessionMode(opts.mode).labelVi;
-    subtitleLabel = 'Hoàn thành 5 câu nhanh để hồi lại Tim học tập miễn phí';
-    const w1 = await withContentFallback('DuoLessonScreen:recover-heart', 'stage-1/words.json', loadStageWords(1), [] as WordItem[], loadErrors);
-    stageWordsPool = w1;
-    for (const w of w1) if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
+    subtitleLabel = 'Hoàn thành 5 câu nhanh từ các từ đã học để củng cố kiến thức';
+    const [w1, w2, w3, w4] = await Promise.all([
+      withContentFallback('DuoLessonScreen:recover-heart', 'stage-1/words.json', loadStageWords(1), [] as WordItem[], loadErrors),
+      withContentFallback('DuoLessonScreen:recover-heart', 'stage-2/words.json', loadStageWords(2), [] as WordItem[], loadErrors),
+      withContentFallback('DuoLessonScreen:recover-heart', 'stage-3/words.json', loadStageWords(3), [] as WordItem[], loadErrors),
+      withContentFallback('DuoLessonScreen:recover-heart', 'stage-4/words.json', loadStageWords(4), [] as WordItem[], loadErrors),
+    ]);
+    stageWordsPool = [...w1, ...w2, ...w3, ...w4];
+    for (const w of stageWordsPool) if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
     const mistakeList = listMistakes();
     const taughtIds = getTaughtSet({
       prereqNodes: zhPrereqNodes,
@@ -408,9 +415,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       completedNodeKeys,
       completedUnitIds,
     });
-    for (const m of mistakeList) taughtIds.add(m.id);
-    const allowedPool = resolveTaughtWordPool(w1, taughtIds);
-    questions = buildHeartRecoverySession(mistakeList, w1, allowedPool.length >= 4 ? allowedPool : undefined);
+    const allowedPool = resolveTaughtWordPool(stageWordsPool, taughtIds);
+    const taughtMistakes = mistakeList.filter((m) => taughtIds.has(m.id));
+    questions = allowedPool.length > 0
+      ? buildHeartRecoverySession(taughtMistakes, allowedPool, allowedPool)
+      : [];
   } else {
     titleLabel = 'Kiểm tra xếp trình độ';
     subtitleLabel = '12 câu trải đều 4 cấp độ — vượt cấp nào mở khóa ngay cấp đó';
@@ -467,24 +476,28 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       return () => {};
     }
     const emptyTitle =
-      opts.mode === 'mistakes'
-        ? 'Kho lỗi sai đang trống sạch'
-        : opts.mode === 'components'
-          ? 'Chủ đề này chưa có bài ghép hình chữ phù hợp'
-          : 'Chủ đề này chưa có câu hỏi phù hợp độ tuổi';
+      opts.mode === 'recover-heart'
+        ? 'Chưa có từ đã học để luyện nhanh'
+        : opts.mode === 'mistakes'
+          ? 'Kho lỗi sai đang trống sạch'
+          : opts.mode === 'components'
+            ? 'Chủ đề này chưa có bài ghép hình chữ phù hợp'
+            : 'Chủ đề này chưa có câu hỏi phù hợp độ tuổi';
     const emptyDesc =
-      opts.mode === 'mistakes'
-        ? 'Bạn chưa có câu sai nào cần ôn lại. Hãy tiếp tục Lộ trình học hoặc thử thách Ghép cặp 60 giây.'
-        : 'Các từ trong chủ đề này đã được lọc theo nhóm tuổi hiện tại. Bạn hãy quay về Lộ trình học để chọn chủ đề phù hợp nhé.';
+      opts.mode === 'recover-heart'
+        ? 'Hồ sơ hiện tại chưa hoàn thành bài học nào. Luyện nhanh chỉ lấy các từ bạn đã học để không gặp từ lạ — hãy bắt đầu Bài 1 trên Lộ trình trước nhé!'
+        : opts.mode === 'mistakes'
+          ? 'Bạn chưa có câu sai nào cần ôn lại. Hãy tiếp tục Lộ trình học hoặc thử thách Ghép cặp 60 giây.'
+          : 'Các từ trong chủ đề này đã được lọc theo nhóm tuổi hiện tại. Bạn hãy quay về Lộ trình học để chọn chủ đề phù hợp nhé.';
     shell.body.innerHTML = `
-      <section class="clay-card" data-duo-empty-mode="${escapeHtml(opts.mode)}" style="padding:36px 28px;text-align:center;max-width:540px;margin:24px auto 0;">
+      <section class="clay-card" data-duo-empty-mode="${escapeHtml(opts.mode)}" ${opts.mode === 'recover-heart' ? 'data-quick-practice-empty="1"' : ''} style="padding:36px 28px;text-align:center;max-width:540px;margin:24px auto 0;">
         <div style="width:60px;height:60px;border-radius:18px;background:var(--ac-brand-soft);color:var(--ac-brand-text);display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;">
           ${UI_SVG.checkCircle}
         </div>
         <h2 style="margin:0 0 8px;font-size:22px;">${escapeHtml(emptyTitle)}</h2>
         <p style="color:var(--ac-muted);margin:0 0 22px;font-size:14.5px;">${escapeHtml(emptyDesc)}</p>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-          <a href="#/path" class="btn btn-comm">Mở Lộ trình học</a>
+          <a href="#/path" class="btn btn-comm">${opts.mode === 'recover-heart' ? 'Bắt đầu học trên Lộ trình →' : 'Mở Lộ trình học'}</a>
           ${opts.mode === 'mistakes' ? '<a href="#/match-madness" class="btn btn-listen">Ghép cặp 60 giây</a>' : ''}
         </div>
       </section>
@@ -1425,12 +1438,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             opts.mode === 'placement'
               ? `Kết quả: Chặng 1 (${placementStageCorrect[1]}/3) · Chặng 2 (${placementStageCorrect[2]}/3) · Chặng 3 (${placementStageCorrect[3]}/3) · Chặng 4 (${placementStageCorrect[4]}/3).`
               : opts.mode === 'unit'
-                ? `${escapeHtml(subtitleLabel)} · ${lessonWords.length} từ đã được đưa vào lịch ôn FSRS.`
+                ? `${escapeHtml(subtitleLabel)} · ${lessonWords.length} từ đã được đưa vào lịch ôn tập.`
                 : opts.mode === 'mistakes'
                   ? `Đã xử lý hoàn chỉnh ${resolvedMistakesCount} từ hay nhầm.`
-                  : !isGuestMode()
-                    ? 'Tiến độ đã được lưu và đồng bộ tài khoản, sẵn sàng bước tiếp chặng mới.'
-                    : 'Tiến độ đã được lưu cục bộ trên máy này — đăng nhập để sao lưu đám mây khi đổi thiết bị.'
+                  : 'Tiến độ đã được lưu lại an toàn, sẵn sàng bước tiếp chặng mới.'
           }
         </p>
 
@@ -1481,16 +1492,6 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             return pills.join('');
           })()}
         </div>
-
-        ${
-          !isPreschool
-            ? renderPostLessonSyncPromptHtml({
-                xp: Math.max(progress.xp, totalXp),
-                isSignedIn: !isGuestMode(),
-                authBtnAttr: 'data-duo-guest-auth',
-              })
-            : ''
-        }
 
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">
           ${
@@ -1842,6 +1843,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
     const isToneQuiz = q.kind === 'tone-identify' || q.kind === 'tone-pair';
     const resolveEffectiveTogglePy = (targetQ: DuoQuestion): boolean => {
+      if (isLegendary) return false;
       if (targetQ.kind === 'tone-identify' || targetQ.kind === 'tone-pair') return false;
       // Chế độ Nghe thuần (`hidePinyinBeforeAnswer`): mặc định Tắt, nhưng bấm nút gạt/phím P áp hiệu lực TỨC THÌ ngay trong câu!
       if (targetQ.hidePinyinBeforeAnswer) {
@@ -1858,12 +1860,23 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     };
     const effectiveTogglePy = resolveEffectiveTogglePy(q);
     // D2: Tôn trọng công tắc Pinyin ở cả trước lẫn sau khi trả lời (kể cả khung phản hồi & tra cứu chạm chữ).
-    // Chỉ riêng bài xếp lớp (không có nút gạt) và bài nhận diện thanh điệu (khoá D-07 trước khi trả lời) mới tự mở sau khi chấm.
-    const effectiveShowPy = isPlacement
-      ? Boolean(feedback || !q.hidePinyinBeforeAnswer)
-      : isToneQuiz
-        ? Boolean(feedback)
-        : effectiveTogglePy;
+    // Riêng Huyền Thoại luôn ẩn Pinyin đúng như thẻ "Ẩn Pinyin · Huyền Thoại"; xếp lớp/thanh điệu tự mở sau khi chấm.
+    const effectiveShowPy = isLegendary
+      ? false
+      : isPlacement
+        ? Boolean(feedback || !q.hidePinyinBeforeAnswer)
+        : isToneQuiz
+          ? Boolean(feedback)
+          : effectiveTogglePy;
+    const isDeafMode = getAccessibilityPrefs().deafFriendlyMode;
+    const isBlindListenQuestion =
+      (q.kind === 'listen-meaning' || q.kind === 'listen-hanzi' || q.kind === 'listen-tap') &&
+      (Boolean(q.hidePinyinBeforeAnswer) || isPreschool || isLegendary);
+    const isBlindListenActive =
+      isBlindListenQuestion &&
+      !feedback &&
+      !isDeafMode &&
+      (isLegendary || isPreschool || questionPinyinOverride !== true);
     const retryBanner = q.isRetry
       ? `<div style="padding:10px 14px;border-radius:14px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.4);font-size:13.5px;font-weight:700;color:var(--ac-gold-deep);margin-bottom:14px;">Ôn lại câu vừa nhầm — hoàn thành đúng để ghi nhớ chắc chắn.</div>`
       : '';
@@ -1872,11 +1885,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
     if (q.kind === 'listen-meaning') {
       const py = q.pinyin || (q.hanzi ? pinyinForHanzi(q.hanzi) : '');
-      const isBlindListen =
-        (Boolean(q.hidePinyinBeforeAnswer) || isPreschool) &&
-        !feedback &&
-        questionPinyinOverride !== true &&
-        !getAccessibilityPrefs().deafFriendlyMode;
+      const isBlindListen = isBlindListenActive;
       bodyHtml = `
         <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0 22px;">
           <div style="display:flex;flex-direction:column;gap:12px;flex:1;min-width:220px;">
@@ -1887,7 +1896,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             ${
               isBlindListen
                 ? `<div class="yw-transcript-box" data-blind-listen-notice style="align-self:flex-start;font-size:14px;font-weight:700;color:var(--ac-muted);">
-                    ${isPreschool ? 'Bấm loa để nghe rồi chạm đúng hình nhé!' : 'Chế độ Nghe mù — nghe kỹ âm thanh rồi chọn nghĩa đúng bên dưới (chữ & Pinyin sẽ hiện sau khi trả lời).'}
+                    ${isPreschool ? 'Bấm loa để nghe rồi chạm đúng hình nhé!' : 'Chế độ Nghe mù — nghe kỹ âm thanh rồi chọn nghĩa đúng bên dưới (chữ, Pinyin và giải thích sẽ hiện sau khi trả lời).'}
                   </div>`
                 : q.hanzi
                   ? `<div class="yw-transcript-box" style="align-self:flex-start;">
@@ -1964,9 +1973,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         ${!feedback && !isPreschool ? `<div style="margin-top:14px;text-align:right;"><button type="button" class="btn btn-sm btn-soft" data-duo-cant-listen>Hiện không nghe được (bỏ qua)</button></div>` : ''}
       `;
     } else if (q.kind === 'listen-tap') {
+      const hideListenTapMeaning = isBlindListenActive;
       bodyHtml = `
         <div style="padding:18px 20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:16px 0 20px;">
-          <div style="font-size:14px;font-weight:600;color:var(--ac-muted);margin-bottom:10px;">Nghĩa gợi ý: “${escapeHtml(q.sentenceVi ?? '')}”</div>
+          ${
+            hideListenTapMeaning
+              ? `<div data-blind-listen-notice style="font-size:14px;font-weight:700;color:var(--ac-muted);margin-bottom:10px;">Chế độ Nghe mù — nghe kỹ cả câu rồi xếp thẻ theo đúng thứ tự (nghĩa tiếng Việt sẽ hiện sau khi trả lời).</div>`
+              : `<div style="font-size:14px;font-weight:600;color:var(--ac-muted);margin-bottom:10px;">Nghĩa gợi ý: “${escapeHtml(q.sentenceVi ?? '')}”</div>`
+          }
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button type="button" class="btn btn-listen" data-duo-play="1">${UI_SVG.speaker} Nghe cả câu</button>
             <button type="button" class="btn btn-soft" data-duo-play="0.72">${UI_SVG.slow} Đọc chậm</button>
@@ -2402,15 +2416,21 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         ${retryBanner}
 
         <div style="margin-bottom:10px;">
-          <span class="yw-room-pill ${isLegendary ? 'is-legendary' : isComponents ? 'is-sky' : ''}">${escapeHtml(adaptBadgeForAgeBand(q.badge, ageBand))}</span>
+          ${(() => {
+            const rawBadge = adaptBadgeForAgeBand(q.badge, ageBand);
+            const truthfulBadge = effectiveShowPy
+              ? rawBadge.replace(/Không Pinyin|Ẩn Pinyin/gi, 'Đang bật Pinyin')
+              : rawBadge;
+            return `<span class="yw-room-pill ${isLegendary ? 'is-legendary' : isComponents ? 'is-sky' : ''}">${escapeHtml(truthfulBadge)}</span>`;
+          })()}
         </div>
         ${
-          q.kind === 'listen-meaning' || q.kind === 'listen-hanzi' || q.kind === 'listen-tap'
+          isBlindListenQuestion
             ? renderListeningCycleStepperHtml({
                 step: feedback ? 'replay' : 'blind',
                 blindListenCount: feedback ? 1 : 0,
                 replayCompleted: false,
-                deafAssistMode: getAccessibilityPrefs().deafFriendlyMode,
+                deafAssistMode: isDeafMode,
               })
             : ''
         }

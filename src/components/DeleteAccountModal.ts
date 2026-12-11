@@ -119,18 +119,18 @@ export function openDeleteAccountModal(opts?: DeleteAccountModalOptions): void {
             Tài khoản sắp bị xoá vĩnh viễn: ${escapeHtml(label)}
           </div>
           <ul style="margin:0;padding-left:18px;display:grid;gap:4px;">
-            <li>Xoá vĩnh viễn định danh đăng nhập (Google / Email) khỏi hệ thống xác thực.</li>
-            <li>Xoá cứng bản sao lưu đám mây (Firestore) của tài khoản này.</li>
-            <li>Dọn sạch 100% tiến độ học, thẻ FSRS và cài đặt gắn với tài khoản này trên thiết bị.</li>
+            <li>Xoá vĩnh viễn tài khoản đăng nhập (Google / Email) khỏi ứng dụng.</li>
+            <li>Xoá toàn bộ bản sao lưu tiến độ đang lưu trên đám mây của tài khoản này.</li>
+            <li>Xoá sạch 100% bài đã học, danh sách từ ôn tập, điểm thưởng và cài đặt gắn với tài khoản này trên thiết bị.</li>
           </ul>
         </div>
 
         <div style="padding:12px 14px;border-radius:13px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
           <div style="font-size:13px;color:var(--ac-ink-2);flex:1;min-width:180px;">
-            <strong style="color:var(--ac-ink);">Bước 1 (Khuyên dùng):</strong> Lưu sẵn bản sao lưu JSON về máy trước khi xoá.
+            <strong style="color:var(--ac-ink);">Bước 1 (Khuyên dùng):</strong> Lưu sẵn một bản sao tiến độ về máy trước khi xoá.
           </div>
           <button type="button" class="btn btn-sm btn-soft" data-del-export-json ${busy ? 'disabled' : ''}>
-            ${exportDone ? 'Đã tải JSON ✓' : 'Tải bản sao lưu JSON về máy trước'}
+            ${exportDone ? 'Đã tải bản sao lưu ✓' : 'Tải bản sao lưu về máy trước'}
           </button>
         </div>
 

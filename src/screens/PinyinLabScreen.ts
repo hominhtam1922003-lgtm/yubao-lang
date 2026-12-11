@@ -7,7 +7,9 @@ import {
   ALL_20_TONE_PAIRS,
   getWordSurfaceTonePair,
   pickConfusableTonePairDistractors,
+  validatePinyinBreakdownInput,
 } from '../services/toneBreakdown';
+import { getAgeBandPolicy, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import {
   loadStageWords,
@@ -350,6 +352,25 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
     settings,
   });
 
+  // Lỗi 4: Khoá Lab lý thuyết "Pinyin & Thanh điệu" khỏi nhóm Mầm non 4–6 tuổi
+  const agePolicy = getAgeBandPolicy(resolveEffectiveAgeBand(settings));
+  if (!agePolicy.allowTheoryLabs) {
+    body.innerHTML = `
+      <section class="clay-card" data-preschool-lab-locked="pinyin-lab" style="padding:32px 24px;text-align:center;max-width:540px;margin:20px auto 0;">
+        <div style="margin-bottom:10px;"><span class="yw-room-pill">Dành cho từ 7 tuổi trở lên</span></div>
+        <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:var(--ac-ink);">Phòng Pinyin &amp; Thanh điệu đang tạm ẩn cho bé 4–6 tuổi</h1>
+        <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);line-height:1.55;">
+          Ở độ tuổi 4–6, bé học phát âm tự nhiên qua nghe tiếng và chạm hình lớn trên Lộ trình, chưa cần học bảng ghép vần Pinyin hay quy tắc biến điệu lý thuyết.
+        </p>
+        <a href="#/path" class="btn btn-comm">Quay về Lộ trình học của bé →</a>
+      </section>
+    `;
+    return () => {
+      stopLangSpeech();
+      audioService.stop();
+    };
+  }
+
   let tab: 'tones' | 'chart' | 'minimal' | 'tone-pairs' | 'breakdown' | 'quiz' = 'tones';
   let toneGroupIdx = 0;
   let activeSymbol = 'b';
@@ -357,6 +378,8 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
   let breakdownError = '';
   let customHanzi = BREAKDOWN_PRESETS[0].hanzi;
   let customPinyin = BREAKDOWN_PRESETS[0].pinyin;
+  let draftHanzi = customHanzi;
+  let draftPinyin = customPinyin;
   let customVi = BREAKDOWN_PRESETS[0].vi;
   let breakdownCleanup: (() => void) | null = null;
 
@@ -833,8 +856,8 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
             ).join('')}
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:10px;">
-            <input type="text" data-py-bd-hanzi value="${escapeHtml(customHanzi)}" placeholder="Nhập câu Hán tự (vd: 老师很忙)" lang="zh-Hans" style="padding:8px 12px;border-radius:10px;border:1.5px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:14px;" />
-            <input type="text" data-py-bd-pinyin value="${escapeHtml(customPinyin)}" placeholder="Pinyin (để trống sẽ tự suy)" style="padding:8px 12px;border-radius:10px;border:1.5px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:14px;" />
+            <input type="text" data-py-bd-hanzi value="${escapeHtml(draftHanzi)}" placeholder="Nhập câu Hán tự (vd: 老师很忙)" lang="zh-Hans" style="padding:8px 12px;border-radius:10px;border:1.5px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:14px;" />
+            <input type="text" data-py-bd-pinyin value="${escapeHtml(draftPinyin)}" placeholder="Pinyin (để trống sẽ tự suy)" style="padding:8px 12px;border-radius:10px;border:1.5px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:14px;" />
             <button type="button" class="btn btn-sm btn-comm" data-py-bd-apply>Bóc câu</button>
           </div>
           ${
@@ -934,7 +957,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
     breakdownCleanup = null;
     if (tab === 'breakdown') {
       const bdHost = body.querySelector<HTMLElement>('[data-py-breakdown-host]');
-      if (bdHost) {
+      if (bdHost && !breakdownError) {
         breakdownCleanup = mountSentenceToneBreakdown(bdHost, {
           hanzi: customHanzi,
           pinyin: customPinyin,
@@ -950,6 +973,8 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
           breakdownError = '';
           customHanzi = preset.hanzi;
           customPinyin = preset.pinyin;
+          draftHanzi = preset.hanzi;
+          draftPinyin = preset.pinyin;
           customVi = preset.vi;
           render();
         });
@@ -959,32 +984,14 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
         const pIn = body.querySelector<HTMLInputElement>('[data-py-bd-pinyin]');
         const nextH = (hIn?.value ?? '').trim();
         const nextP = (pIn?.value ?? '').trim();
-        // Cụm N (76): Kiểm đầu vào chặt trước khi bóc câu — chặn tiếng Việt, Latin trần ("ma ma ma"), hoặc pinyin lệch số âm tiết
-        const VI_ONLY_CHAR_RE = /[ăâđêôơưĂÂĐÊÔƠƯạảãằắặẳẵầấậẩẫẹẻẽềếệểễịỉĩọỏõồốộổỗờớợởỡụủũừứựửữỳýỵỷỹ]/;
-        const hanziChars = nextH.match(/[\u4E00-\u9FFF]/g) ?? [];
-        if (!nextH) {
-          breakdownError = 'Bạn hãy nhập một câu chữ Hán (ví dụ: 老师很忙) hoặc chọn một câu mẫu ở trên nhé.';
+        draftHanzi = nextH;
+        draftPinyin = nextP;
+        // Lỗi 11 + Cụm N (76): Kiểm định dạng Hán tự & từng âm tiết Pinyin chuẩn — chặn mọi chuỗi rác ("xyz123 rác", số, tiếng Việt)
+        const check = validatePinyinBreakdownInput(nextH, nextP);
+        if (!check.ok) {
+          breakdownError = check.errorVi;
           render();
           return;
-        }
-        if (VI_ONLY_CHAR_RE.test(nextH) || hanziChars.length === 0) {
-          breakdownError =
-            'Ô Hán tự chỉ nhận chữ Hán tiếng Trung (ví dụ: 你好吗, 老师很忙) — không nhập chữ Latin hay tiếng Việt vào ô này nhé.';
-          render();
-          return;
-        }
-        if (nextP) {
-          if (VI_ONLY_CHAR_RE.test(nextP)) {
-            breakdownError = 'Ô Pinyin có ký tự tiếng Việt không hợp lệ — hãy nhập Pinyin chuẩn (ví dụ: lǎo shī hěn máng) hoặc để trống để hệ thống tự suy.';
-            render();
-            return;
-          }
-          const pyTokens = nextP.split(/\s+/).filter(Boolean);
-          if (pyTokens.length !== hanziChars.length) {
-            breakdownError = `Số âm tiết Pinyin (${pyTokens.length}) chưa khớp số chữ Hán (${hanziChars.length}) — hãy kiểm tra lại hoặc để trống ô Pinyin để tự suy nhé.`;
-            render();
-            return;
-          }
         }
         breakdownError = '';
         breakdownPresetIdx = -1;

@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Trích xuất waveform peaks 64 cột chuẩn hoá [0..100] offline cho Shadowing Overlay (`YL-154(c)` / `SPEC-VONG-HOC.md` Mục 3.3):
  * - Thuật toán khớp 1–1 với `extractWaveformPeaks64()` trong `src/components/ShadowingWaveformOverlay.ts`:

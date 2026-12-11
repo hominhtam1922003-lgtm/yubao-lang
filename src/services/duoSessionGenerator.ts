@@ -1980,7 +1980,7 @@ export function buildHeartRecoverySession(
 ): DuoQuestion[] {
   const seed = seedOverride ?? Date.now() % 10000;
   const qs: DuoQuestion[] = [];
-  const sourcePool = allowedPool && allowedPool.length >= 4 ? allowedPool : stageWords;
+  const sourcePool = allowedPool && allowedPool.length > 0 ? allowedPool : stageWords;
   const wordById = new Map(stageWords.map((w) => [w.id, w]));
   const wordByHanzi = new Map(stageWords.map((w) => [w.hanzi.trim(), w]));
   const chosen: { id: string; hanzi: string; pinyin: string; meaningVi: string; audio?: string; mistakeId?: string; word?: WordItem }[] = [];

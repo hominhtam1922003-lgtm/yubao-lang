@@ -645,8 +645,15 @@ describe('Giả lập 300+ người học thật sự xuyên suốt 3 ngôn ng�
     cleanLRd();
     setDeafFriendlyMode(false);
 
+    const cleanLmmEmpty = await renderLangMatchMadnessScreen(root, 'en');
+    // Đợt 13 (Lỗi 8): Hồ sơ EN chưa học bài nào -> hiện trạng thái trống có hướng dẫn (0 kéo từ chưa học)
+    expect(root.querySelector('[data-quick-practice-empty="1"]')).not.toBeNull();
+    cleanLmmEmpty();
+
+    // Sau khi hoàn thành bước đầu của Unit 1 -> Ghép cặp mở bình thường & mặc định lọc Cấp 1 (không bị ném từ B2 vào!)
+    const { markLangStepDone } = await import('./langProgressStore');
+    markLangStepDone('en', 'u1:s1');
     const cleanLmm = await renderLangMatchMadnessScreen(root, 'en');
-    // Người mới lv1 mặc định lọc ở Cấp 1 (không bị ném từ B2 vào!)
     expect(root.querySelector('[data-lmm-st="1"]')?.className).toContain('btn-comm');
     cleanLmm();
 

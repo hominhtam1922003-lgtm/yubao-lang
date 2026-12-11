@@ -93,38 +93,46 @@ export async function renderFoundationLessonScreen(
     text: isDarkTheme ? rawTheme.darkText : rawTheme.text,
   };
 
-  // Nạp toàn bộ bản đồ audio MP3 đóng gói (Chặng 1–4 + câu ví dụ + manifest Chặng 0) cho Tiếng Trung để không bao giờ bị mất tiếng
+  // Nạp bản đồ audio MP3 đóng gói ở nền (không chặn render đầu — giúp Bài 0.1 hiển thị tức thì < 50ms)
   const zhAudioByHanzi = new Map<string, string>();
   if (lang === 'zh') {
     const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/').replace(/\/?$/, '/');
-    const [zhManifest, ...stages] = await Promise.all([
-      typeof fetch === 'function'
-        ? fetch(`${base}audio/zh/manifest.json`).then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : null)).catch(() => null)
-        : Promise.resolve(null),
-      withContentFallback('FoundationLessonScreen', 'stage-1/words.json', loadStageWords(1), [] as WordItem[]),
-      withContentFallback('FoundationLessonScreen', 'stage-2/words.json', loadStageWords(2), [] as WordItem[]),
-      withContentFallback('FoundationLessonScreen', 'stage-3/words.json', loadStageWords(3), [] as WordItem[]),
-      withContentFallback('FoundationLessonScreen', 'stage-4/words.json', loadStageWords(4), [] as WordItem[]),
-    ]);
-    if (zhManifest) {
-      for (const [k, v] of Object.entries(zhManifest)) {
-        if (k && v && !zhAudioByHanzi.has(k)) zhAudioByHanzi.set(k, v);
-      }
-    }
-    for (const stageWords of stages) {
-      for (const w of stageWords) {
-        if (w.audio && !zhAudioByHanzi.has(w.hanzi)) {
-          zhAudioByHanzi.set(w.hanzi, w.audio);
-        }
-        if (Array.isArray(w.examples)) {
-          for (const ex of w.examples) {
-            if (ex.audio && ex.hanzi && !zhAudioByHanzi.has(ex.hanzi)) {
-              zhAudioByHanzi.set(ex.hanzi, ex.audio);
+    void (async () => {
+      try {
+        if (typeof fetch === 'function') {
+          const zhManifest = await fetch(`${base}audio/zh/manifest.json`)
+            .then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : null))
+            .catch(() => null);
+          if (zhManifest) {
+            for (const [k, v] of Object.entries(zhManifest)) {
+              if (k && v && !zhAudioByHanzi.has(k)) zhAudioByHanzi.set(k, v);
             }
           }
         }
+        const stages = await Promise.all([
+          withContentFallback('FoundationLessonScreen', 'stage-1/words.json', loadStageWords(1), [] as WordItem[]),
+          withContentFallback('FoundationLessonScreen', 'stage-2/words.json', loadStageWords(2), [] as WordItem[]),
+          withContentFallback('FoundationLessonScreen', 'stage-3/words.json', loadStageWords(3), [] as WordItem[]),
+          withContentFallback('FoundationLessonScreen', 'stage-4/words.json', loadStageWords(4), [] as WordItem[]),
+        ]);
+        for (const stageWords of stages) {
+          for (const w of stageWords) {
+            if (w.audio && !zhAudioByHanzi.has(w.hanzi)) {
+              zhAudioByHanzi.set(w.hanzi, w.audio);
+            }
+            if (Array.isArray(w.examples)) {
+              for (const ex of w.examples) {
+                if (ex.audio && ex.hanzi && !zhAudioByHanzi.has(ex.hanzi)) {
+                  zhAudioByHanzi.set(ex.hanzi, ex.audio);
+                }
+              }
+            }
+          }
+        }
+      } catch {
+        // ignore background audio map preload errors
       }
-    }
+    })();
   }
 
   const hasBrowserZhVoice = (): boolean => {
@@ -219,6 +227,7 @@ export async function renderFoundationLessonScreen(
   let mpSelRight: string | null = null;
   let mpMatched = new Set<string>();
   let mpWrong = false;
+  let mpWrongFeedback = '';
 
   const initQuestionState = (q?: FoundationQuestion) => {
     feedback = null;
@@ -234,6 +243,7 @@ export async function renderFoundationLessonScreen(
     mpSelRight = null;
     mpMatched = new Set();
     mpWrong = false;
+    mpWrongFeedback = '';
 
     if (!q) return;
     if ((q.kind === 'concept-pick' || q.kind === 'sound-listen') && q.options) {
@@ -725,6 +735,7 @@ export async function renderFoundationLessonScreen(
               .join('')}
           </div>
         </div>
+        ${mpWrongFeedback ? `<div data-mp-wrong-feedback role="alert" style="margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:13px;font-weight:700;text-align:center;">${escapeHtml(mpWrongFeedback)}</div>` : ''}
       `;
     }
 
@@ -824,6 +835,7 @@ export async function renderFoundationLessonScreen(
         mpMatched.add(mpSelLeft);
         mpSelLeft = null;
         mpSelRight = null;
+        mpWrongFeedback = '';
         audioService.playSfx('ok');
         if (q.pairs && mpMatched.size >= q.pairs.length) {
           finishAnswer(true, q.explainVi);
@@ -832,6 +844,7 @@ export async function renderFoundationLessonScreen(
         render();
       } else {
         mpWrong = true;
+        mpWrongFeedback = 'Chưa khớp rồi — hãy nhìn lại cặp thẻ và thử ghép lại nhé!';
         audioService.playSfx('err');
         render();
         window.setTimeout(() => {
@@ -840,7 +853,7 @@ export async function renderFoundationLessonScreen(
           mpSelRight = null;
           mpWrong = false;
           render();
-        }, 420);
+        }, 460);
       }
     };
 

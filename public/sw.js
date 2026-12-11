@@ -1,5 +1,5 @@
-const CACHE_NAME = 'yubao-lang-v12';
-const STROKES_CACHE = 'yubao-lang-strokes-v12';
+const CACHE_NAME = 'yubao-lang-v13';
+const STROKES_CACHE = 'yubao-lang-strokes-v13';
 const AUDIO_CACHE = 'yubao-lang-audio-v4';
 const ACTIVE_CACHES = new Set([CACHE_NAME, STROKES_CACHE, AUDIO_CACHE]);
 
@@ -66,12 +66,19 @@ async function trimCacheLru(cacheName, budget) {
 }
 
 self.addEventListener('install', (event) => {
-  // YL-119: Đệm sẵn khung ứng dụng cốt lõi để mở lại vẫn chạy offline khi GitHub Pages/CDN sập
+  // YL-119 + Cập nhật nóng (PHẦN 6): Đệm sẵn khung ứng dụng cốt lõi.
+  // Không ép skipWaiting() khi đã có phiên cũ đang chạy (để người học không bị giật tải lại giữa bài);
+  // bản mới chờ ở trạng thái `waiting` và áp ngay khi người dùng bấm thanh thông báo (`YUBAO_SKIP_WAITING`).
   event.waitUntil(
     caches
       .open(CACHE_NAME)
       .then((cache) => cache.addAll(['./', './index.html']).catch(() => {}))
-      .then(() => self.skipWaiting()),
+      .then(() => {
+        if (!self.registration || !self.registration.active) {
+          return self.skipWaiting();
+        }
+        return undefined;
+      }),
   );
 });
 
@@ -88,9 +95,11 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// YL-118: Khi client phát hiện lệch bản phát hành nguyên tử, cho phép xóa sạch mọi cache SW trước khi nạp lại trọn bộ
+// YL-118 + Cập nhật nóng: hỗ trợ áp bản mới theo yêu cầu người học (`YUBAO_SKIP_WAITING`), xoá cache nguyên tử và quản lý trần dung lượng
 self.addEventListener('message', (event) => {
-  if (event?.data?.type === 'YUBAO_ATOMIC_PURGE') {
+  if (event?.data?.type === 'YUBAO_SKIP_WAITING') {
+    event.waitUntil(self.skipWaiting());
+  } else if (event?.data?.type === 'YUBAO_ATOMIC_PURGE') {
     event.waitUntil(
       caches
         .keys()
@@ -120,13 +129,40 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // YL-040: Metadata phát hành & sw.js luôn đi thẳng mạng (no-store), không bao giờ lưu vào CACHE_NAME
+  // YL-040 + Cờ tính năng từ xa: Metadata phát hành, flags.json & sw.js luôn đi thẳng mạng (no-store), không bao giờ lưu vào CACHE_NAME
   if (
     url.pathname.endsWith('/release-meta.json') ||
     url.pathname.endsWith('/release-manifest.json') ||
+    url.pathname.endsWith('/flags.json') ||
     url.pathname.endsWith('/sw.js')
   ) {
     event.respondWith(fetch(req, { cache: 'no-store' }));
+    return;
+  }
+
+  // Tài nguyên tĩnh có hash nội dung trong /assets/ (.js, .css, .woff2): cache-first để chuyển màn/mở lại tức thì 0ms
+  if (
+    url.pathname.includes('/assets/') &&
+    (url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || url.pathname.endsWith('.woff2'))
+  ) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(req).then((hit) => {
+          if (hit) {
+            void touchCacheEntry(cache, req, hit);
+            return hit;
+          }
+          return fetch(req).then((res) => {
+            if (res.ok && res.status === 200) {
+              cache
+                .put(req, res.clone())
+                .then(() => trimCacheLru(CACHE_NAME, CACHE_BUDGET.shell));
+            }
+            return res;
+          });
+        }),
+      ),
+    );
     return;
   }
 

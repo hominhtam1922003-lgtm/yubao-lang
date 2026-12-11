@@ -1,8 +1,9 @@
 /*
- * YL-111 / DT2-020 — Tự host 4 file WOFF2 subset CJK (Noto Sans CJK SC + JP, SIL OFL 1.1)
- * - Tách bạch hoàn toàn `'Yubao Noto SC'` (Giản thể zh-Hans + bộ thủ radicals.json + Phồn thể hanziScript.ts)
+ * YL-111 / DT2-020 — Tự host 4 file WOFF2 subset CJK (Noto Sans CJK SC + JP, SIL OFL 1.1) + TC + IPA
+ * - Tách bạch hoàn toàn `'Yubao Noto SC'` (Giản thể zh-Hans + bộ thủ radicals.json)
  *   và `'Yubao Noto JP'` (Shinjitai Nhật ja + Hiragana/Katakana).
- * - Trình duyệt chỉ tải font của ngôn ngữ đang hiển thị (0 tải chéo, 0 CDN Google Fonts, khớp CSP font-src 'self').
+ * - Gắn `unicode-range` chính xác trên mọi `@font-face`: trình duyệt chỉ tải lười font Hán tự / Kana / IPA
+ *   khi màn hình thực sự hiển thị ký tự thuộc dải đó (0 tải thừa ở màn đầu, 0 CDN Google Fonts, khớp CSP font-src 'self').
  */
 
 @font-face {
@@ -11,6 +12,7 @@
   font-weight: 400;
   font-display: swap;
   src: url('../assets/fonts/yubao-zh-sc-400.woff2') format('woff2');
+  unicode-range: U+2E80-2EFF, U+2F00-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF;
 }
 
 @font-face {
@@ -19,6 +21,7 @@
   font-weight: 700;
   font-display: swap;
   src: url('../assets/fonts/yubao-zh-sc-700.woff2') format('woff2');
+  unicode-range: U+2E80-2EFF, U+2F00-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF;
 }
 
 /* Bổ sung 258 glyph Phồn thể (Noto Sans TC, SIL OFL 1.1) cho chế độ Phồn thể 100% phủ kho (72) */
@@ -28,6 +31,7 @@
   font-weight: 400;
   font-display: swap;
   src: url('../assets/fonts/yubao-zh-tc-400.woff2') format('woff2');
+  unicode-range: U+2E80-2EFF, U+2F00-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF;
 }
 
 @font-face {
@@ -36,6 +40,7 @@
   font-weight: 700;
   font-display: swap;
   src: url('../assets/fonts/yubao-zh-tc-700.woff2') format('woff2');
+  unicode-range: U+2E80-2EFF, U+2F00-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF;
 }
 
 @font-face {
@@ -44,6 +49,7 @@
   font-weight: 400;
   font-display: swap;
   src: url('../assets/fonts/yubao-ja-jp-400.woff2') format('woff2');
+  unicode-range: U+3000-303F, U+3040-309F, U+30A0-30FF, U+31F0-31FF, U+4E00-9FFF, U+FF00-FFEF;
 }
 
 @font-face {
@@ -52,15 +58,17 @@
   font-weight: 700;
   font-display: swap;
   src: url('../assets/fonts/yubao-ja-jp-700.woff2') format('woff2');
+  unicode-range: U+3000-303F, U+3040-309F, U+30A0-30FF, U+31F0-31FF, U+4E00-9FFF, U+FF00-FFEF;
 }
 
-/* Tự host subset SIL OFL 1.1 Charis SIL (~35 KB) phủ 100% IPA & phân biệt rõ I/l/i/ɪ (Romaji "ie" vs "le") */
+/* Tự host subset SIL OFL 1.1 (~18 KB) phủ 100% IPA & phân biệt rõ I/l/i/ɪ (Romaji "ie" vs "le") */
 @font-face {
   font-family: 'Yubao IPA';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
   src: url('../assets/fonts/yubao-ipa-400.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0100-02AF, U+02B0-02FF, U+0370-03FF;
 }
 
 @font-face {
@@ -69,4 +77,5 @@
   font-weight: 700;
   font-display: swap;
   src: url('../assets/fonts/yubao-ipa-700.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0100-02AF, U+02B0-02FF, U+0370-03FF;
 }

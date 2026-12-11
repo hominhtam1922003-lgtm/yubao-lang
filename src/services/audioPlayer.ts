@@ -105,12 +105,14 @@ class AudioService {
       onEnd?: () => void;
       timeoutMs?: number;
       maxRetries?: number;
+      callOnEndOnFailure?: boolean;
     },
   ): Promise<AudioPlayResult> {
     const rate = opts?.rate ?? 1;
     const onEnd = opts?.onEnd;
     const timeoutMs = Math.max(20, opts?.timeoutMs ?? DEFAULT_STALLED_TIMEOUT_MS);
     const maxRetries = opts?.maxRetries ?? 1;
+    const callOnEndOnFailure = opts?.callOnEndOnFailure ?? true;
 
     this.stop();
     const seq = this.playSeq;
@@ -118,7 +120,7 @@ class AudioService {
 
     if (typeof Audio === 'undefined' || !relPath || !isSafeInternalAssetPath(relPath)) {
       this.lastFailureReason = 'invalid-path';
-      onEnd?.();
+      if (callOnEndOnFailure) onEnd?.();
       return { ok: false, reason: 'invalid-path', retried: false };
     }
 
@@ -330,15 +332,21 @@ class AudioService {
       res = await attemptOnce(true);
     }
 
-    if (!res.ok && res.reason !== 'superseded' && res.reason !== 'autoplay-blocked' && seq === this.playSeq) {
+    if (
+      callOnEndOnFailure &&
+      !res.ok &&
+      res.reason !== 'superseded' &&
+      res.reason !== 'autoplay-blocked' &&
+      seq === this.playSeq
+    ) {
       onEnd?.();
     }
     return res;
   }
 
   /** Giữ 100% tương thích ngược cho mọi caller hiện hành; clip bị cắt chủ đích (`superseded`) không rơi sang TTS! */
-  async play(relPath: string, rate = 1, onEnd?: () => void): Promise<boolean> {
-    const res = await this.playDetailed(relPath, { rate, onEnd });
+  async play(relPath: string, rate = 1, onEnd?: () => void, callOnEndOnFailure = true): Promise<boolean> {
+    const res = await this.playDetailed(relPath, { rate, onEnd, callOnEndOnFailure });
     if (res.reason === 'superseded') return true;
     return res.ok;
   }

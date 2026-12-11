@@ -374,7 +374,7 @@ export function speakLangText(
   const mySeq = speechSeq;
 
   const playOrFallback = (relPath: string) => {
-    void audioService.playDetailed(relPath, { rate, onEnd }).then((res) => {
+    void audioService.playDetailed(relPath, { rate, onEnd, callOnEndOnFailure: false }).then((res) => {
       if (mySeq !== speechSeq) return;
       if (!res.ok && res.reason !== 'superseded' && res.reason !== 'autoplay-blocked') {
         void playLiveDevTtsOrFallback(lang, clean, rate, mySeq, onEnd, speakerName);
@@ -417,7 +417,7 @@ async function playLiveDevTtsOrFallback(
   if (mySeq !== speechSeq) return;
   if (import.meta.env?.DEV && typeof Audio !== 'undefined' && typeof window !== 'undefined') {
     const devUrl = `/api/tts?lang=${lang}&text=${encodeURIComponent(clean)}`;
-    const res = await audioService.playDetailed(devUrl, { rate, onEnd });
+    const res = await audioService.playDetailed(devUrl, { rate, onEnd, callOnEndOnFailure: false });
     if (mySeq !== speechSeq || res.ok || res.reason === 'superseded' || res.reason === 'autoplay-blocked') return;
   }
   speakLangViaWebSpeech(lang, clean, rate, mySeq, onEnd, speakerName);
@@ -507,7 +507,7 @@ export function speakChineseTts(text: string, rate = 1, onEnd?: () => void): voi
   const mySeq = speechSeq;
 
   const playZhOrFallback = (relPath: string) => {
-    void audioService.playDetailed(relPath, { rate, onEnd }).then((res) => {
+    void audioService.playDetailed(relPath, { rate, onEnd, callOnEndOnFailure: false }).then((res) => {
       if (mySeq !== speechSeq) return;
       if (!res.ok && res.reason !== 'superseded' && res.reason !== 'autoplay-blocked') {
         void playLiveZhDevTtsOrFallback(clean, rate, mySeq, onEnd);
@@ -544,7 +544,7 @@ async function playLiveZhDevTtsOrFallback(
   if (mySeq !== speechSeq) return;
   if (import.meta.env?.DEV && typeof Audio !== 'undefined' && typeof window !== 'undefined') {
     const devUrl = `/api/tts?lang=zh&text=${encodeURIComponent(clean)}`;
-    const res = await audioService.playDetailed(devUrl, { rate, onEnd });
+    const res = await audioService.playDetailed(devUrl, { rate, onEnd, callOnEndOnFailure: false });
     if (mySeq !== speechSeq || res.ok || res.reason === 'superseded' || res.reason === 'autoplay-blocked') return;
   }
   speakChineseViaWebSpeech(clean, rate, mySeq, onEnd);

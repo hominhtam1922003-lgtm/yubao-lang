@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Trích xuất contour F0 mẫu offline cho Stage 1–4 ZH (`YL-143` / `SPEC-THANH-DIEU.md` Mục 3.2):
  * - Quét toàn bộ từ đơn, từ ghép và câu ví dụ ngắn (<= 6 chữ Hán) trong `content/stage-{1..4}/words.json`.

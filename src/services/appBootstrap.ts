@@ -62,8 +62,11 @@ export async function bootstrapAppAuthAndRouter(
       const targetHash = pending.returnHash || (getAuthState().kind === 'signed-in' ? '#/profile' : '#/path');
       window.location.hash = targetHash;
     }
-  } else {
-    void initAuthService();
   }
   await startRouter(root);
+  // PHẦN 3: Trên lượt mở app bình thường (không có redirect Google đang chờ), khởi chạy Firebase Auth
+  // SAU khi màn hình đầu đã sơn xong để gói SDK xác thực không tranh băng thông 4G với LCP.
+  if (!pending) {
+    void initAuthService();
+  }
 }

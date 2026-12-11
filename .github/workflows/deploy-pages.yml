@@ -169,6 +169,12 @@ jobs:
             echo "::error::[YL-119] Thiếu ./dist/release-meta.json sau khi tải artifact build cho gương Cloudflare Pages."
             exit 1
           fi
+          DIST_FILE_COUNT="$(find ./dist -type f | wc -l | tr -d ' ')"
+          echo "[YL-119] Cloudflare Pages dist file count: ${DIST_FILE_COUNT}/20000"
+          if [ "${DIST_FILE_COUNT}" -gt 20000 ]; then
+            echo "::error::[YL-119] dist/ có ${DIST_FILE_COUNT} tệp (> 20.000 giới hạn Cloudflare Pages Free)."
+            exit 1
+          fi
           npx --yes wrangler pages deploy ./dist --project-name="${CF_PAGES_PROJECT}" --branch=main --commit-dirty=true
       - name: Verify Cloudflare Pages mirror parity (--strict-sha)
         env:

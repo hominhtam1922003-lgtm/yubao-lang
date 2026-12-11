@@ -222,13 +222,13 @@ describe('Surface Cluster J Gate — Lesson Behaviors & Polish (51, 52, 55, 56, 
     }
   });
 
-  it('(67) Japanese Furigana renders inline <ruby><rt> directly over Kanji runs only', () => {
+  it('(67) Japanese Furigana renders inline per-Kanji <ruby><rt> directly over Kanji only', () => {
     const ruby = renderJapaneseRubyHtml('日本語を勉強します', 'にほんごをべんきょうします');
-    expect(ruby).toContain('<ruby>日本語<rt>にほんご</rt></ruby>');
-    expect(ruby).toContain('<ruby>勉強<rt>べんきょう</rt></ruby>');
+    expect(ruby).toContain('<ruby class="yb-ruby">日<rt>に</rt></ruby><ruby class="yb-ruby">本<rt>ほん</rt></ruby><ruby class="yb-ruby">語<rt>ご</rt></ruby>');
+    expect(ruby).toContain('<ruby class="yb-ruby">勉<rt>べん</rt></ruby><ruby class="yb-ruby">強<rt>きょう</rt></ruby>');
     expect(ruby).toContain('を');
     expect(ruby).toContain('します');
-    expect(ruby).not.toContain('<ruby>します');
+    expect(ruby).not.toContain('<ruby class="yb-ruby">します');
   });
 
   it('(69) AuthModal Email tab clearly states passwordless recovery, 10-minute expiry & data terms', () => {

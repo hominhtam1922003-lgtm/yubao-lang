@@ -74,11 +74,6 @@
         color: #0f172a;
         border: 1px solid #cbd5e1;
       }
-      code {
-        background: #f1f5f9;
-        padding: 1px 5px;
-        border-radius: 5px;
-      }
     </style>
   </head>
   <body>
@@ -86,60 +81,57 @@
       <header>
         <h1>Chính sách Bảo vệ Dữ liệu Cá nhân &amp; Quyền riêng tư — Yubao Lang</h1>
         <p class="meta">
-          Phiên bản chính sách: <strong>2026-12-v1</strong> · Áp dụng cho ứng dụng web / PWA <strong>Yubao Lang</strong>
-          (<code>https://yubao.online</code>) và các bản phân phối di động chính thức.
+          Phiên bản chính sách: <strong>2026-12-v1</strong> · Áp dụng công khai cho ứng dụng học ngoại ngữ <strong>Yubao Lang</strong>
+          (https://yubao.online) và các bản phân phối di động chính thức.
         </p>
         <div class="actions">
-          <a class="btn" href="../#/privacy">Mở trong ứng dụng (#/privacy)</a>
-          <a class="btn btn-soft" href="../#/for-parents">Dành cho phụ huynh (#/for-parents)</a>
-          <a class="btn btn-soft" href="../#/profile">Hồ sơ &amp; Xoá tài khoản (#/profile)</a>
+          <a class="btn" href="../#/privacy">Mở trong ứng dụng</a>
+          <a class="btn btn-soft" href="../#/for-parents">Dành cho phụ huynh</a>
+          <a class="btn btn-soft" href="../#/profile">Hồ sơ &amp; Xoá tài khoản</a>
         </div>
       </header>
 
       <section id="controller">
-        <h2>1. Đơn vị kiểm soát dữ liệu &amp; Đầu mối liên hệ</h2>
+        <h2>1. Đơn vị quản lý &amp; Đầu mối liên hệ</h2>
         <ul>
           <li><strong>Sản phẩm:</strong> Yubao Lang — Ứng dụng tự học Tiếng Trung, Tiếng Anh và Tiếng Nhật cho người Việt.</li>
-          <li><strong>Email tiếp nhận yêu cầu dữ liệu cá nhân &amp; quyền phụ huynh:</strong> <strong>privacy@yubao.online</strong>.</li>
+          <li><strong>Email tiếp nhận yêu cầu về dữ liệu cá nhân &amp; quyền phụ huynh:</strong> <strong>admin@yubao.online</strong>.</li>
           <li><strong>Thời gian phản hồi yêu cầu:</strong> Trong vòng <strong>72 giờ</strong> kể từ khi nhận yêu cầu hợp lệ (đáp ứng Nghị định 13/2023/NĐ-CP và COPPA).</li>
         </ul>
       </section>
 
       <section id="collected-data">
-        <h2>2. Dữ liệu được xử lý và dữ liệu tuyệt đối không thu thập</h2>
+        <h2>2. Dữ liệu học tập nằm ở đâu và ứng dụng không thu thập gì?</h2>
         <ul>
           <li>
-            <strong>Chế độ Khách (mặc định — không cần tài khoản):</strong> Tên hiển thị tự đặt, nhóm tuổi thô
-            (<code>4–6</code>, <code>7–11</code>, <code>12+</code>, <code>Người lớn</code> — không thu ngày sinh chính xác),
-            tiến độ bài học, lịch ôn FSRS và cài đặt được lưu <strong>100% cục bộ trên trình duyệt</strong> (IndexedDB mã hoá
-            AES-256-GCM &amp; localStorage bọc phong bì <code>ybsec1</code>), <strong>0 gửi về máy chủ</strong>.
+            <strong>Học không cần tài khoản (mặc định):</strong> Dữ liệu nằm trên máy của con (tên hiển thị tự đặt, khoảng tuổi
+            4–6, 7–11, 12+ hoặc Người lớn — không hỏi ngày sinh, bài đã học, lịch ôn tập và cài đặt). Toàn bộ chỉ lưu ngay
+            trên thiết bị, không gửi về máy chủ.
           </li>
           <li>
-            <strong>Khi tự nguyện đăng nhập đồng bộ:</strong> Chỉ sau khi người dùng (hoặc cha/mẹ đối với hồ sơ trẻ em) tích chọn
-            đồng ý tường minh, ứng dụng mới lưu thông tin xác thực qua <strong>Google Firebase Authentication</strong> (Google /
-            SMS OTP kèm reCAPTCHA ẩn / Email &amp; Mật khẩu băm bảo mật) cùng bản sao lưu tiến độ <code>backup_v3</code> trên
-            Google Cloud Firestore thuộc quyền truy cập riêng của chính tài khoản đó.
+            <strong>Khi tự nguyện đăng nhập đồng bộ:</strong> Chỉ sau khi người học (hoặc cha/mẹ đối với hồ sơ trẻ em) chủ động
+            đồng ý đăng nhập bằng Google hoặc Email, ứng dụng mới lưu thông tin đăng nhập qua <strong>Google Firebase</strong>
+            cùng bản sao lưu tiến độ học trong vùng lưu trữ riêng của chính tài khoản đó để học trên nhiều máy.
           </li>
           <li>
-            <strong>Không thu thập:</strong> Không vị trí GPS, không danh bạ, không camera/ảnh, không thông tin thanh toán,
-            không quảng cáo, không Google Analytics / Facebook Pixel hay SDK theo dõi bên thứ ba.
+            <strong>Ứng dụng không dùng camera, vị trí, danh bạ hay thanh toán:</strong> Không quảng cáo, không theo dõi người
+            dùng và không gắn công cụ phân tích của bên thứ ba.
           </li>
         </ul>
       </section>
 
       <section id="voice-lifecycle">
-        <h2>3. Chính sách vòng đời dữ liệu giọng nói (Cam kết D-13)</h2>
+        <h2>3. Giọng nói khi luyện phát âm được xử lý thế nào?</h2>
         <ul>
           <li>
-            <strong>Bản thu tự nghe WAV &amp; phân tích thanh điệu trên máy:</strong> Chỉ nằm tạm trong bộ nhớ RAM trình duyệt
-            (<strong>0 giây</strong> trên máy chủ Yubao/Firebase, <strong>0 byte</strong> ghi đĩa). Tối đa 1 bản thu sống; tự
-            động zero-fill và thu hồi <code>URL.revokeObjectURL</code> ngay khi chuyển câu, rời màn hình, khoá máy/đóng tab, đăng
-            xuất, đổi hồ sơ con hoặc sau tối đa <strong>5 phút</strong>.
+            <strong>Thu âm tự nghe lại trên máy:</strong> Chỉ giữ tạm trên máy trong lúc luyện câu hiện tại, không lưu thành
+            tệp trên máy và không bao giờ gửi lên máy chủ. Bản thu tự xoá sạch ngay khi chuyển câu, rời màn hình, khoá máy/đóng
+            trang, đổi hồ sơ con hoặc sau tối đa <strong>5 phút</strong>.
           </li>
           <li>
-            <strong>Nhận dạng giọng nói Web Speech API (tuỳ chọn):</strong> Khi tự bật, trình duyệt gửi đoạn thoại trực tiếp tới
-            máy chủ <strong>Apple (Safari/iOS)</strong> hoặc <strong>Google (Chrome)</strong>. Mặc định <strong>TẮT</strong> cho
-            mọi hồ sơ trẻ em (<code>4–6</code>, <code>7–11</code>, <code>12+</code>) và chỉ mở sau Cổng phụ huynh.
+            <strong>Chấm đọc tự động bằng trình duyệt (tuỳ chọn):</strong> Khi tự bật, trình duyệt gửi đoạn nói ngắn tới
+            <strong>Apple (Safari/iPhone/iPad)</strong> hoặc <strong>Google (Chrome)</strong> để chuyển thành chữ. Tính năng này
+            luôn <strong>tắt mặc định</strong> với mọi hồ sơ trẻ em (4–6, 7–11, 12+) và chỉ mở sau Cổng phụ huynh.
           </li>
         </ul>
       </section>
@@ -147,27 +139,28 @@
       <section id="cross-border">
         <h2>4. Chuyển dữ liệu ra nước ngoài (Điều 25 Nghị định 13/2023/NĐ-CP)</h2>
         <ul>
-          <li>Chế độ Khách + tắt Web Speech: không có dữ liệu cá nhân nào rời khỏi thiết bị.</li>
-          <li>Đăng nhập đồng bộ: dữ liệu tài khoản &amp; <code>backup_v3</code> xử lý trên hạ tầng <strong>Google Firebase (Google LLC)</strong> ngoài Việt Nam.</li>
-          <li>Web Speech API (nếu tự bật): xử lý bởi <strong>Apple Inc.</strong> (Safari/iOS) hoặc <strong>Google LLC</strong> (Chrome).</li>
-          <li>Tài nguyên tĩnh: phân phối qua <strong>GitHub Pages</strong> / Cloudflare (không đính kèm dữ liệu cá nhân).</li>
+          <li>Khi học không đăng nhập và tắt chấm đọc tự động: không có dữ liệu cá nhân nào rời khỏi thiết bị.</li>
+          <li>Khi tự nguyện đăng nhập đồng bộ: thông tin tài khoản và bản sao lưu tiến độ học được lưu trên hệ thống của <strong>Google Firebase (Google LLC)</strong> ngoài Việt Nam.</li>
+          <li>Khi tự bật chấm đọc tự động: đoạn giọng nói được gửi trực tiếp tới <strong>Apple Inc.</strong> (Safari/iPhone/iPad) hoặc <strong>Google LLC</strong> (Chrome).</li>
+          <li>Nội dung bài học chung được tải từ máy chủ phân phối nội dung toàn cầu, không đính kèm thông tin cá nhân người học.</li>
         </ul>
       </section>
 
       <section id="children-coppa">
         <h2>5. Bảo vệ dữ liệu trẻ em (Điều 20 NĐ 13 &amp; COPPA / Children's Privacy Notice)</h2>
         <ul>
-          <li>Không thu thập ngày sinh thật, không quảng cáo, không bảng xếp hạng so sánh, ẩn nội dung người lớn cho nhóm <code>4–6</code> và <code>7–11</code>.</li>
-          <li>Mọi thao tác nhạy cảm và tạo/đăng nhập tài khoản đồng bộ cho hồ sơ <code>4–6</code>/<code>7–11</code> bắt buộc vượt <strong>Cổng phụ huynh</strong> và tích xác nhận đồng ý phụ huynh.</li>
+          <li>Không hỏi ngày sinh, không quảng cáo, không bảng xếp hạng so sánh, tự động ẩn nội dung người lớn cho nhóm 4–6 và 7–11 tuổi.</li>
+          <li>Mọi thao tác quan trọng và tạo/đăng nhập tài khoản đồng bộ cho hồ sơ 4–6 và 7–11 tuổi đều cần cha/mẹ xác nhận qua <strong>Cổng phụ huynh</strong> kèm sự đồng ý của phụ huynh.</li>
         </ul>
         <p class="meta">
           <strong>English Summary (COPPA — 16 CFR Part 312):</strong> Yubao Lang does not collect exact birthdates, location,
-          photos, contacts, or behavioral advertising identifiers from children under 13. The app has zero third-party ad or
-          analytics SDKs and works 100% locally in Guest Mode. Optional cloud sync accounts for child profiles (4–6, 7–11)
-          require passing the Parental Gate and explicit parental consent. Practice audio stays in ephemeral device RAM only (0s
-          server retention) and Web Speech is OFF by default for child profiles. Parents may review, export (JSON), withdraw
-          consent, or permanently delete all local data, cloud backups, and Firebase Auth accounts via
-          <code>#/for-parents</code> or by emailing <strong>privacy@yubao.online</strong> (72h response).
+          camera/photos, contacts, payments, or behavioral advertising identifiers from children under 13. The app has zero ads
+          and zero third-party trackers, and keeps learning progress on the child's device by default. Optional cloud sync
+          accounts for child profiles (4–6, 7–11) require passing the Parental Gate and explicit parental consent. Practice
+          recordings stay temporarily on the device only (never uploaded to our servers) and are erased when leaving the
+          exercise or after 5 minutes; external voice recognition (Apple/Google) is OFF by default for child profiles. Parents
+          may review, export, withdraw consent, or permanently delete all local data, cloud backups, and sign-in accounts via
+          <strong>#/for-parents</strong>, <strong>#/profile</strong>, or by emailing <strong>admin@yubao.online</strong> (72h response).
         </p>
       </section>
 
@@ -175,10 +168,10 @@
         <h2>6. Hướng dẫn xoá vĩnh viễn tài khoản &amp; dữ liệu (Account &amp; Data Deletion)</h2>
         <ol>
           <li>Mở ứng dụng Yubao Lang và vào mục <strong>Hồ sơ</strong> (<code>#/profile</code>) hoặc <strong>Dành cho phụ huynh</strong> (<code>#/for-parents</code>).</li>
-          <li>Bấm nút <strong>"Xoá vĩnh viễn tài khoản"</strong> và vượt qua xác minh Cổng phụ huynh.</li>
-          <li>(Tuỳ chọn) Tải bản sao lưu JSON trước khi xoá, sau đó gõ <code>XOA</code> để xác nhận.</li>
-          <li>Hệ thống thực thi xoá tức thì toàn bộ tài liệu sao lưu đám mây (<code>backup_v3</code> trên Firestore), tài khoản xác thực (Firebase Auth <code>deleteUser</code>) và dữ liệu cục bộ trên thiết bị.</li>
-          <li>Nếu bạn không thể đăng nhập ứng dụng, gửi email tới <strong>privacy@yubao.online</strong> từ địa chỉ email đã đăng ký — yêu cầu được xử lý trong vòng <strong>72 giờ</strong>.</li>
+          <li>Bấm nút <strong>"Xoá tài khoản"</strong> và vượt qua xác minh Cổng phụ huynh.</li>
+          <li>(Tuỳ chọn) Tải bản sao lưu về máy trước khi xoá, sau đó gõ <code>XOA</code> vào hộp xác nhận nêu rõ các dữ liệu sẽ bị xoá.</li>
+          <li>Hệ thống xoá tức thì toàn bộ dữ liệu học trên thiết bị, bản sao lưu đám mây và tài khoản đăng nhập.</li>
+          <li>Nếu bạn không thể đăng nhập ứng dụng, gửi email tới <strong>admin@yubao.online</strong> từ địa chỉ email đã đăng ký — yêu cầu được xử lý trong vòng <strong>72 giờ</strong>.</li>
         </ol>
       </section>
     </main>

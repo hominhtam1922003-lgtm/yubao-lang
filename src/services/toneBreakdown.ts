@@ -111,6 +111,98 @@ const VOWEL_TONE_TABLE: Record<string, [string, string, string, string, string]>
 const PINYIN_VALID_SYLLABLE_RE =
   /^(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?(?:iang|iong|uang|ueng|ang|eng|ing|ong|iao|ian|uan|van|üan|uai|uei|iou|ia|ie|ua|uo|ue|ve|üe|ai|ei|ao|ou|an|en|in|un|vn|ün|ui|iu|er|a|e|i|o|u|v|ü)r?$/i;
 
+const VI_NON_PINYIN_CHAR_RE = /[ăâđêôơưĂÂĐÊÔƠƯạảãằắặẳẵầấậẩẫẹẻẽềếệểễịỉĩọỏõồốộổỗờớợởỡụủũừứựửữỳýỵỷỹ]/;
+
+/**
+ * Kiểm tra nghiêm ngặt một âm tiết Pinyin tiếng Trung chuẩn (chặn rác như `xyz123`, `rác`, số thừa, chữ tiếng Việt).
+ * Hỗ trợ dấu thanh Unicode (`nǐ`, `lǚ`) và thanh số (`ni3`, `lv3`, `ma5`).
+ */
+export function isValidPinyinSyllable(raw: string): boolean {
+  const cleaned = String(raw ?? '')
+    .trim()
+    .replace(/^['’"“”‘’([{\s]+|['’"“”‘’)\]}.,!?;:，。？！；：、\s]+$/g, '');
+  if (!cleaned || VI_NON_PINYIN_CHAR_RE.test(cleaned)) return false;
+
+  // Chỉ cho phép tối đa 1 chữ số thanh điệu 1..5 ở cuối (chặn xyz123, ma12, 123)
+  let body = cleaned;
+  const trailingDigit = body.match(/([0-9]+)$/);
+  if (trailingDigit) {
+    if (trailingDigit[1].length !== 1 || !/^[1-5]$/.test(trailingDigit[1])) return false;
+    body = body.slice(0, -1);
+  }
+  if (!body || /[0-9]/.test(body)) return false;
+
+  // Quy đổi các nguyên âm mang dấu thanh Pinyin về chữ gốc (tối đa 1 dấu thanh trong 1 âm tiết)
+  let toneMarks = 0;
+  let plain = '';
+  for (const ch of Array.from(body)) {
+    const mapped = TONE_MARK_TO_BASE_AND_TONE[ch];
+    if (mapped) {
+      toneMarks += 1;
+      plain += mapped.base;
+    } else {
+      plain += ch;
+    }
+  }
+  if (toneMarks > 1) return false;
+  if (toneMarks === 1 && trailingDigit) return false;
+  if (!/^[a-zü]+$/i.test(plain)) return false;
+
+  const lower = plain.toLowerCase();
+  if (lower.includes('v') && !/^[ln]v/.test(lower)) return false;
+  return PINYIN_VALID_SYLLABLE_RE.test(lower);
+}
+
+export function validatePinyinBreakdownInput(
+  rawHanzi: string,
+  rawPinyin: string,
+): { ok: true; hanziChars: string[]; pinyinTokens: string[] } | { ok: false; errorVi: string } {
+  const nextH = String(rawHanzi ?? '').trim();
+  const nextP = String(rawPinyin ?? '').trim();
+  const hanziChars = nextH.match(/[\u4E00-\u9FFF]/g) ?? [];
+  if (!nextH) {
+    return {
+      ok: false,
+      errorVi: 'Bạn hãy nhập một câu chữ Hán (ví dụ: 老师很忙) hoặc chọn một câu mẫu ở trên nhé.',
+    };
+  }
+  if (VI_NON_PINYIN_CHAR_RE.test(nextH) || hanziChars.length === 0 || /[A-Za-z0-9]/.test(nextH)) {
+    return {
+      ok: false,
+      errorVi:
+        'Ô Hán tự chỉ nhận chữ Hán tiếng Trung và dấu câu (ví dụ: 你好吗, 老师很忙) — không nhập chữ Latin, số hay tiếng Việt vào ô này nhé.',
+    };
+  }
+  if (!nextP) {
+    return { ok: true, hanziChars, pinyinTokens: [] };
+  }
+  if (VI_NON_PINYIN_CHAR_RE.test(nextP)) {
+    return {
+      ok: false,
+      errorVi:
+        'Ô Pinyin có ký tự tiếng Việt không hợp lệ — hãy nhập Pinyin chuẩn (ví dụ: lǎo shī hěn máng) hoặc để trống để hệ thống tự suy.',
+    };
+  }
+  const pyTokens = nextP
+    .split(/[\s']+/)
+    .map((t) => t.replace(/^[.,!?;:，。？！；：、]+|[.,!?;:，。？！；：、]+$/g, ''))
+    .filter(Boolean);
+  const invalidTokens = pyTokens.filter((t) => !isValidPinyinSyllable(t));
+  if (invalidTokens.length > 0) {
+    return {
+      ok: false,
+      errorVi: `Âm tiết Pinyin không hợp lệ: "${invalidTokens.slice(0, 3).join(', ')}" — hãy nhập Pinyin tiếng Trung chuẩn (ví dụ: nǐ hǎo, lǎo shī) hoặc để trống để hệ thống tự suy.`,
+    };
+  }
+  if (pyTokens.length !== hanziChars.length) {
+    return {
+      ok: false,
+      errorVi: `Số âm tiết Pinyin (${pyTokens.length}) chưa khớp số chữ Hán (${hanziChars.length}) — hãy kiểm tra lại hoặc để trống ô Pinyin để tự suy nhé.`,
+    };
+  }
+  return { ok: true, hanziChars, pinyinTokens: pyTokens };
+}
+
 const CLAUSE_BREAK_RE = /[，。？！；：、,.!?;:—–…]/;
 const CHINESE_DIGIT_CHARS = new Set(['零', '〇', '一', '二', '两', '三', '四', '五', '六', '七', '八', '九', '十', '百', '千', '万']);
 

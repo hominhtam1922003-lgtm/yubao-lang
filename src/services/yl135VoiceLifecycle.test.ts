@@ -253,13 +253,13 @@ describe('SPEC-YL-135 (D-13): Vòng đời bản thu giọng nói & phòng thủ
     expect(table).toBeTruthy();
     const text = table!.textContent ?? '';
     expect(text).toContain('Lưu ở đâu?');
-    expect(text).toContain('RAM');
+    expect(text).toContain('trên máy của con');
     expect(text).toContain('Lưu bao lâu?');
     expect(text).toContain('5 phút');
     expect(text).toContain('Ai nghe được?');
     expect(text).toContain('tắt mặc định');
     expect(text).toContain('Xoá thế nào?');
-    expect(text).toContain('zero-fill');
+    expect(text).toContain('Tự xoá sạch tức thì');
     cleanup();
   });
 

@@ -1,9 +1,9 @@
 /**
- * Trang Thông Tin "Dành cho phụ huynh" (`ForParentsScreen.ts` — DT2-011):
- * Đủ 3 phần minh bạch theo tiêu chí kiểm toán:
- * 1. Ứng dụng dạy gì (3 ngôn ngữ, lộ trình theo nhóm tuổi 4–6 / 7–11 / 12+ / người lớn, không phạt mất Tim, không quảng cáo).
- * 2. Dữ liệu của con gồm gì và đi đâu (lưu cục bộ, đồng bộ Firebase khi phụ huynh đăng nhập, công bố rõ luồng giọng nói Web Speech tới Apple/Google — DT2-007).
- * 3. Cách xuất và xoá toàn bộ dữ liệu của con (đi qua Cổng phụ huynh, thực thi đầy đủ đến hết).
+ * Trang Thông Tin "Dành cho phụ huynh" (`ForParentsScreen.ts` — DT2-011 / PHẦN 4):
+ * Viết gọn gàng, thân thiện đúng 4 điều phụ huynh cần:
+ * 1. Con học gì và mỗi buổi bao lâu
+ * 2. Dữ liệu của con ở đâu & quyền riêng tư giọng nói (Apple/Google Web Speech tắt mặc định)
+ * 3. Cách tải bản sao lưu và xoá toàn bộ dữ liệu của con (qua Cổng phụ huynh)
  */
 
 import { renderAppShell } from '../components/AppShell';
@@ -31,9 +31,9 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
       <div style="max-width:760px;margin:0 auto;">
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
           <div>
-            <span class="yw-room-pill" style="margin-bottom:8px;">Minh bạch & An toàn trẻ em</span>
+            <span class="yw-room-pill" style="margin-bottom:8px;">Minh bạch &amp; An toàn trẻ em</span>
             <h1 style="margin:6px 0 4px;font-size:25px;font-weight:800;color:var(--ac-ink);">Dành cho phụ huynh</h1>
-            <div style="font-size:14px;color:var(--ac-muted);">Giải thích rõ Yubao Lang dạy gì, dữ liệu của con đi đâu và cách phụ huynh kiểm soát hoặc xoá toàn bộ dữ liệu.</div>
+            <div style="font-size:14px;color:var(--ac-muted);">Con học gì, mỗi buổi bao lâu, dữ liệu nằm ở đâu và cách xoá dữ liệu của con.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <a href="#/parents" class="btn btn-sm btn-comm">Mở Khu vực phụ huynh →</a>
@@ -48,76 +48,77 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
             : ''
         }
 
-        <!-- PHẦN 1: ỨNG DỤNG DẠY GÌ -->
+        <!-- PHẦN 1: CON HỌC GÌ & MỖI BUỔI BAO LÂU -->
         <section class="clay-card" data-fp-section="what-we-teach" style="padding:22px;margin-bottom:16px;">
-          <h2 style="margin:0 0 10px;font-size:18px;font-weight:800;color:var(--ac-ink);">1. Ứng dụng dạy gì cho con?</h2>
+          <h2 style="margin:0 0 10px;font-size:18px;font-weight:800;color:var(--ac-ink);">1. Con học gì và mỗi buổi bao lâu?</h2>
           <p style="margin:0 0 12px;font-size:14px;color:var(--ac-ink-2);line-height:1.6;">
-            Yubao Lang dạy 3 ngôn ngữ <strong>Tiếng Trung (4 chặng)</strong>, <strong>Tiếng Anh (4 chặng)</strong> và <strong>Tiếng Nhật (4 chặng)</strong> cho người học Việt Nam, hoàn toàn <strong>miễn phí và không quảng cáo</strong>.
+            Yubao Lang giúp con làm quen 3 ngôn ngữ <strong>Tiếng Trung</strong>, <strong>Tiếng Anh</strong> và <strong>Tiếng Nhật</strong> theo lộ trình chia theo từng độ tuổi, hoàn toàn <strong>miễn phí và không quảng cáo</strong>.
           </p>
           <ul style="margin:0;padding-left:20px;display:grid;gap:7px;font-size:13.5px;color:var(--ac-ink-2);line-height:1.55;">
-            <li><strong>Nhóm 4–6 tuổi (Mầm non):</strong> Học bằng nghe tiếng và chạm hình lớn (nút chạm ≥ 2 cm), mỗi bài chỉ 2–3 từ lõi, <strong>không bắt viết nét hay gõ chữ</strong>; phiên nghỉ tự động sau <strong>8 phút</strong>.</li>
-            <li><strong>Nhóm 7–11 tuổi (Tiểu học):</strong> Ẩn toàn bộ nội dung công sở/người lớn (như BCT thương mại), tắt bảng xếp hạng đối thủ giả; phiên nghỉ tự động sau <strong>15 phút</strong>.</li>
-            <li><strong>Nhóm 12+ & Người lớn:</strong> Lộ trình mở rộng dần theo độ tuổi, nhắc nghỉ mềm sau 25–30 phút.</li>
-            <li><strong>Không cơ chế phạt mất Tim:</strong> Học sai là để ôn lại nhẹ nhàng cùng lịch lặp ngắt quãng FSRS, không trừ điểm hay gây áp lực tâm lý.</li>
+            <li><strong>4–6 tuổi (Mầm non):</strong> Học bằng nghe giọng đọc và chạm hình minh hoạ, mỗi bài ngắn 2–3 từ quen thuộc, không bắt viết hay gõ chữ. Ứng dụng nhắc nghỉ sau <strong>8 phút</strong> mỗi buổi.</li>
+            <li><strong>7–11 tuổi (Tiểu học):</strong> Học từ vựng, câu giao tiếp đời thường, đọc truyện và luyện nghe — ẩn toàn bộ nội dung dành cho người lớn và không có bảng xếp hạng so sánh. Nhắc nghỉ sau <strong>15 phút</strong> mỗi buổi.</li>
+            <li><strong>12+ tuổi &amp; Người lớn:</strong> Mở rộng dần từ vựng, đọc hiểu và hội thoại thực tế; nhắc nghỉ sau <strong>25–30 phút</strong>.</li>
+            <li><strong>Học thoải mái, không phạt:</strong> Khi chọn nhầm, con được ôn lại nhẹ nhàng để nhớ lâu, không trừ điểm hay gây áp lực.</li>
           </ul>
         </section>
 
-        <!-- PHẦN 2: DỮ LIỆU CỦA CON GỒM GÌ VÀ ĐI ĐÂU -->
+        <!-- PHẦN 2: DỮ LIỆU CỦA CON Ở ĐÂU -->
         <section class="clay-card" data-fp-section="data-privacy" style="padding:22px;margin-bottom:16px;">
-          <h2 style="margin:0 0 10px;font-size:18px;font-weight:800;color:var(--ac-ink);">2. Dữ liệu của con gồm gì và đi đâu?</h2>
+          <h2 style="margin:0 0 10px;font-size:18px;font-weight:800;color:var(--ac-ink);">2. Dữ liệu của con ở đâu?</h2>
           <ul style="margin:0 0 14px;padding-left:20px;display:grid;gap:8px;font-size:13.5px;color:var(--ac-ink-2);line-height:1.55;">
-            <li><strong>Dữ liệu học tập:</strong> Tên hiển thị, nhóm tuổi (${escapeHtml(policy.labelVi)}), các bài đã học, lịch ôn từ vựng FSRS và danh sách từ hay nhầm. Mặc định mọi thứ chỉ lưu <strong>cục bộ trên thiết bị này</strong> (IndexedDB & localStorage) ở chế độ Khách.</li>
-            <li><strong>Đồng bộ đám mây (tuỳ chọn):</strong> Chỉ khi phụ huynh chủ động đăng nhập (Google / Email), bản sao lưu mới được gửi lên Firebase Firestore dưới quyền truy cập riêng của chính tài khoản đó.</li>
-            <li><strong>Công bố luồng giọng nói (Web Speech API):</strong> Khi bật tính năng chấm phát âm tự động bằng Web Speech API, trình duyệt sẽ gửi đoạn âm thanh giọng nói tới <strong>máy chủ của Apple (trên Safari/iOS) hoặc Google (trên Chrome)</strong> để nhận dạng văn bản. Bản thu tự nghe WAV chỉ lưu tạm trong bộ nhớ RAM của bài học hiện tại và tự xoá khi rời bài — <strong>không tải lên máy chủ Yubao</strong>.</li>
+            <li><strong>Dữ liệu nằm trên máy của con:</strong> Tên hiển thị, nhóm tuổi (${escapeHtml(policy.labelVi)}), các bài đã học và từ cần ôn đều lưu trực tiếp trên thiết bị này khi học không đăng nhập.</li>
+            <li><strong>Đồng bộ sang máy khác (tuỳ chọn):</strong> Chỉ khi cha/mẹ chủ động đăng nhập tài khoản trong mục Hồ sơ, tiến độ mới được sao lưu lên tài khoản riêng của gia đình.</li>
+            <li><strong>Không dùng camera, vị trí hay thanh toán:</strong> Ứng dụng không xin quyền máy ảnh, định vị, danh bạ hay thu phí.</li>
+            <li><strong>Giọng nói khi luyện phát âm:</strong> Bản thu tự nghe lại chỉ giữ tạm trên máy rồi tự xoá ngay khi rời bài, không tải lên máy chủ. Tính năng chấm đọc tự động qua <strong>Web Speech</strong> của <strong>Apple (Safari/iPhone/iPad)</strong> hoặc <strong>Google (Chrome)</strong> luôn <strong>tắt mặc định</strong> với hồ sơ trẻ em.</li>
           </ul>
 
           <div data-voice-lifecycle-table style="margin-bottom:14px;border-radius:14px;border:1.5px solid var(--ac-border);overflow:hidden;background:var(--ac-surface);">
             <div style="padding:10px 14px;background:var(--ac-bg-soft);border-bottom:1px solid var(--ac-border);font-size:13px;font-weight:800;color:var(--ac-ink);">
-              Chính sách vòng đời bản thu giọng nói của con (4 cam kết kỹ thuật)
+              Cam kết bảo vệ bản thu giọng nói của con
             </div>
             <div style="display:grid;font-size:13px;color:var(--ac-ink-2);line-height:1.55;">
               <div style="display:grid;grid-template-columns:130px 1fr;gap:10px;padding:10px 14px;border-bottom:1px solid var(--ac-border);">
                 <strong style="color:var(--ac-ink);">Lưu ở đâu?</strong>
-                <span>Chỉ trong <strong>RAM tạm thời</strong> của trình duyệt (0 byte ghi xuống localStorage, IndexedDB, Cache Storage hay máy chủ Yubao/Firebase).</span>
+                <span>Chỉ giữ tạm ngay <strong>trên máy của con</strong> trong lúc luyện (không lưu thành tệp trên máy và không gửi lên máy chủ).</span>
               </div>
               <div style="display:grid;grid-template-columns:130px 1fr;gap:10px;padding:10px 14px;border-bottom:1px solid var(--ac-border);">
                 <strong style="color:var(--ac-ink);">Lưu bao lâu?</strong>
-                <span>Tối đa <strong>1 bản thu duy nhất</strong> của câu đang luyện; tự huỷ ngay khi thu câu mới, chuyển câu, rời màn hình, khoá máy/đóng tab, đổi hồ sơ con hoặc quá <strong>5 phút</strong>.</span>
+                <span>Chỉ giữ tối đa <strong>1 câu đang luyện</strong>; tự xoá ngay khi thu câu mới, chuyển câu, rời màn hình, khoá máy/đóng trang, đổi hồ sơ con hoặc sau tối đa <strong>5 phút</strong>.</span>
               </div>
               <div style="display:grid;grid-template-columns:130px 1fr;gap:10px;padding:10px 14px;border-bottom:1px solid var(--ac-border);">
                 <strong style="color:var(--ac-ink);">Ai nghe được?</strong>
-                <span>Chỉ người dùng trực tiếp trên máy. Chấm văn bản Web Speech gửi Apple (Safari/iOS) hoặc Google (Chrome) luôn <strong>tắt mặc định với trẻ em</strong> và chỉ mở khi phụ huynh bật qua Cổng phụ huynh.</span>
+                <span>Chỉ người đang cầm máy. Chấm đọc tự động qua Web Speech của Apple (Safari/iPhone/iPad) hoặc Google (Chrome) luôn <strong>tắt mặc định</strong> với trẻ em và chỉ bật khi cha/mẹ cho phép qua Cổng phụ huynh.</span>
               </div>
               <div style="display:grid;grid-template-columns:130px 1fr;gap:10px;padding:10px 14px;">
                 <strong style="color:var(--ac-ink);">Xoá thế nào?</strong>
-                <span>Tự huỷ tức thì và ghi đè 0 lên vùng nhớ sóng âm (zero-fill) không cần thao tác tay; phụ huynh có thể tắt công tắc Web Speech hoặc xoá toàn bộ dữ liệu bất cứ lúc nào.</span>
+                <span>Tự xoá sạch tức thì ngay khi rời câu học mà không cần thao tác tay; cha/mẹ có thể tắt nhận dạng giọng nói hoặc xoá toàn bộ dữ liệu bất cứ lúc nào.</span>
               </div>
             </div>
           </div>
 
           <div style="padding:13px 15px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
             <div>
-              <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Công tắc gửi giọng nói qua Web Speech (Apple/Google)</div>
+              <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Nhận dạng giọng nói qua trình duyệt (Apple / Google)</div>
               <div style="font-size:12.5px;color:var(--ac-muted);">Trạng thái hiện tại: <strong data-fp-voice-state>${voiceAllowed ? 'Đang bật' : 'Đang tắt (an toàn cho trẻ)'}</strong></div>
             </div>
             <button type="button" class="btn btn-sm ${voiceAllowed ? 'btn-soft' : 'btn-comm'}" data-fp-toggle-voice>
-              ${voiceAllowed ? 'Tắt gửi giọng nói' : 'Bật gửi giọng nói'}
+              ${voiceAllowed ? 'Tắt nhận dạng giọng nói' : 'Bật nhận dạng giọng nói'}
             </button>
           </div>
         </section>
 
-        <!-- PHẦN 3: CÁCH XUẤT & XOÁ DỮ LIỆU CỦA CON -->
+        <!-- PHẦN 3: CÁCH TẢI & XOÁ DỮ LIỆU CỦA CON -->
         <section class="clay-card" data-fp-section="export-delete" style="padding:22px;margin-bottom:18px;">
-          <h2 style="margin:0 0 10px;font-size:18px;font-weight:800;color:var(--ac-ink);">3. Cách xuất và xoá dữ liệu của con</h2>
+          <h2 style="margin:0 0 10px;font-size:18px;font-weight:800;color:var(--ac-ink);">3. Xoá dữ liệu của con như thế nào?</h2>
           <p style="margin:0 0 14px;font-size:14px;color:var(--ac-ink-2);line-height:1.6;">
-            Phụ huynh có toàn quyền xuất toàn bộ lịch sử học thành tệp JSON để lưu trữ riêng, hoặc <strong>xoá sạch vĩnh viễn</strong> toàn bộ dữ liệu học trên máy này và trên đám mây (kèm dấu xoá chống hồi sinh từ thiết bị cũ). Mọi thao tác đều đi qua <strong>Cổng phụ huynh</strong>.
+            Cha/mẹ có thể tải bản sao lưu tiến độ về máy để cất giữ, hoặc <strong>xoá sạch vĩnh viễn</strong> toàn bộ dữ liệu học của con trên máy này (và bản đồng bộ nếu đã đăng nhập). Mọi thao tác đều có <strong>Cổng phụ huynh</strong> xác nhận để tránh bấm nhầm.
           </p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-soft" data-fp-export>Xuất bản sao lưu JSON</button>
+            <button type="button" class="btn btn-soft" data-fp-export>Tải bản sao lưu về máy</button>
             <button type="button" class="btn btn-soft" data-fp-delete-all style="color:var(--ac-err);border-color:rgba(239,68,68,0.4);">Xoá toàn bộ dữ liệu của con</button>
             ${
               isSignedIn
-                ? `<button type="button" class="btn btn-soft" data-fp-delete-account style="color:#FFFFFF;background:#DC2626;border-color:#B91C1C;font-weight:800;">Xoá vĩnh viễn tài khoản &amp; toàn bộ dữ liệu</button>`
+                ? `<button type="button" class="btn btn-soft" data-fp-delete-account style="color:#FFFFFF;background:#DC2626;border-color:#B91C1C;font-weight:800;">Xoá tài khoản &amp; toàn bộ dữ liệu</button>`
                 : ''
             }
           </div>
@@ -127,15 +128,15 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
 
     body.querySelector('[data-fp-toggle-voice]')?.addEventListener('click', () => {
       openParentGateModal({
-        actionLabelVi: voiceAllowed ? 'tắt gửi giọng nói qua Web Speech' : 'bật gửi giọng nói qua Web Speech (Apple/Google)',
+        actionLabelVi: voiceAllowed ? 'tắt nhận dạng giọng nói qua trình duyệt' : 'bật nhận dạng giọng nói qua trình duyệt (Apple/Google)',
         onPass: async () => {
           const next = !voiceAllowed;
           await saveSettings({ voiceCloudAllowed: next });
           settings.voiceCloudAllowed = next;
           statusIsErr = false;
           statusMsg = next
-            ? 'Đã bật công tắc nhận dạng giọng nói qua Web Speech (Apple/Google) cho hồ sơ hiện tại.'
-            : 'Đã tắt gửi giọng nói qua Web Speech — hồ sơ sẽ không gửi âm thanh giọng nói tới máy chủ ngoài.';
+            ? 'Đã bật nhận dạng giọng nói qua trình duyệt (Apple/Google) cho hồ sơ hiện tại.'
+            : 'Đã tắt nhận dạng giọng nói — hồ sơ sẽ không gửi âm thanh giọng nói ra ngoài máy.';
           render();
         },
       });
@@ -143,7 +144,7 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
 
     body.querySelector('[data-fp-export]')?.addEventListener('click', () => {
       openParentGateModal({
-        actionLabelVi: 'xuất bản sao lưu dữ liệu JSON của con',
+        actionLabelVi: 'tải bản sao lưu dữ liệu học của con',
         onPass: async () => {
           const data = signBackupEnvelope(await exportFullBackup());
           const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -154,7 +155,7 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
           a.click();
           URL.revokeObjectURL(url);
           statusIsErr = false;
-          statusMsg = 'Đã xuất xong tệp sao lưu JSON dữ liệu học của con.';
+          statusMsg = 'Đã tải xong bản sao lưu dữ liệu học của con.';
           render();
         },
       });
@@ -162,14 +163,14 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
 
     body.querySelector('[data-fp-delete-all]')?.addEventListener('click', () => {
       openParentGateModal({
-        actionLabelVi: 'xoá toàn bộ dữ liệu học của con (cục bộ và đám mây)',
+        actionLabelVi: 'xoá toàn bộ dữ liệu học của con trên máy này và bản đồng bộ',
         requireFresh: true,
         onPass: async () => {
           const res = await resetAllProgressAndCloud();
           statusIsErr = !res.ok;
           statusMsg = res.ok
-            ? 'Đã xoá sạch toàn bộ dữ liệu học của con (cục bộ và đám mây) thành công.'
-            : (res.error ?? 'Đã dọn sạch dữ liệu cục bộ; phần đám mây sẽ cập nhật khi có mạng.');
+            ? 'Đã xoá sạch toàn bộ dữ liệu học của con thành công.'
+            : (res.error ?? 'Đã dọn sạch dữ liệu trên máy; phần đồng bộ sẽ cập nhật khi có mạng.');
           render();
         },
       });
@@ -179,7 +180,7 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
       requestDeleteAccountFlow({
         onDeleted: () => {
           statusIsErr = false;
-          statusMsg = 'Đã xoá vĩnh viễn tài khoản và toàn bộ dữ liệu cục bộ + đám mây. Ứng dụng đã chuyển về chế độ Khách sạch.';
+          statusMsg = 'Đã xoá vĩnh viễn tài khoản và toàn bộ dữ liệu học. Ứng dụng đã trở về trạng thái sạch trên máy.';
           render();
         },
       });
