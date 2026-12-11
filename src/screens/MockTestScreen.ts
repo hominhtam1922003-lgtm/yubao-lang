@@ -479,13 +479,13 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
           <div data-mt-disclaimer style="margin:0 0 16px;padding:10px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12.5px;color:var(--ac-ink-2);line-height:1.5;text-align:left;">
             ${escapeHtml(MOCK_EXAM_DISCLAIMER_VI)} (Bài tự đánh giá trong ứng dụng — không thay thế kỳ thi chứng chỉ quốc tế.)
           </div>
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:${stageLockNotice || lockedStages.length > 0 ? '10px' : '20px'};">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-bottom:${stageLockNotice || lockedStages.length > 0 ? '10px' : '20px'};">
             ${([1, 2, 3, 4] as const)
               .map((st) => {
                 const unlocked = stageUnlock.isStageUnlocked(st);
                 const reason = unlocked ? '' : stageUnlock.lockReasonVi(st);
                 return `
-              <button type="button" class="btn btn-sm ${stage === st ? 'btn-comm' : 'btn-soft'}" data-mt-st="${st}" ${!unlocked ? `data-stage-locked="1" aria-disabled="true" title="${escapeHtml(reason)}" style="opacity:0.62;"` : ''}>
+              <button type="button" class="btn btn-sm ${stage === st ? 'btn-comm' : 'btn-soft'}" data-mt-st="${st}" ${!unlocked ? `data-stage-locked="1" aria-disabled="true" title="${escapeHtml(reason)}" style="opacity:0.62;white-space:nowrap;"` : 'style="white-space:nowrap;"'}>
                 Chặng ${st}
               </button>
             `;
@@ -509,7 +509,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
           </div>
           ${
             savedDraft
-              ? `<div data-mt-anticheat-note style="margin-top:10px;font-size:12px;color:var(--ac-muted);">Để giữ công bằng thời gian làm bài, bạn cần tiếp tục bài đang dở hoặc bấm “Làm mới từ đầu” ở thẻ nhắc phía trên để bỏ bài cũ.</div>`
+              ? `<div data-mt-anticheat-note style="margin-top:10px;font-size:12px;color:var(--ac-muted);">Để giữ công bằng thời gian làm bài, bạn cần tiếp tục bài đang dở hoặc bấm “Làm lại từ đầu” ở thẻ nhắc phía trên để bỏ bài cũ.</div>`
               : ''
           }
         </section>

@@ -202,10 +202,11 @@ function playWordAudio(
   fallbackHanzi?: string,
   rate = 1,
   onAutoplayBlocked?: () => void,
+  autoPlay = false,
 ): void {
   stopLangSpeech();
   if (audio) {
-    void audioService.playDetailed(audio, { rate }).then((res) => {
+    void audioService.playDetailed(audio, { rate, autoPlay }).then((res) => {
       if (res.ok) return;
       if (res.reason === 'autoplay-blocked') {
         // YL-064: Trình duyệt chặn tự phát không phải thiếu file -> tuyệt đối không nhảy sang TTS giọng robot
@@ -574,7 +575,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   // ghi nhớ tuyệt đối lựa chọn đó và KHÔNG tự bật lại đè kể cả khi vào vùng support!
   const isPlacement = opts.mode === 'placement';
   const learnerLevel = settings.startingLevel ?? 1;
-  const userManuallyDisabledPinyin = settings.pinyinMode === 'off';
+  let userManuallyDisabledPinyin = settings.pinyinMode === 'off';
   let showPinyin = isPlacement
     ? true
     : isLegendary
@@ -657,6 +658,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let activeAsrAbort: AbortController | null = null;
   let activeAsrStop: AbortController | null = null;
   let asrScoringWatchdog: ReturnType<typeof setTimeout> | null = null;
+  let autoPlayTimerId: number | null = null;
+  const clearAutoPlayTimer = () => {
+    if (autoPlayTimerId !== null) {
+      window.clearTimeout(autoPlayTimerId);
+      autoPlayTimerId = null;
+    }
+  };
   const clearAsrScoringWatchdog = () => {
     if (asrScoringWatchdog !== null) {
       clearTimeout(asrScoringWatchdog);
@@ -1254,6 +1262,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
   const goNext = () => {
     questionToken += 1;
+    clearAutoPlayTimer();
     stopAllMicCapture();
     closeSentenceToneBreakdownModal();
     document.querySelector('.feedback-bar')?.remove();
@@ -1275,6 +1284,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     initQuestionState(queue[qIdx]);
     render();
     const nextQ = queue[qIdx];
+    const scheduledTok = questionToken;
     if (
       (nextQ?.audio || nextQ?.sentenceHanzi || nextQ?.hanzi) &&
       (nextQ.kind === 'listen-hanzi' ||
@@ -1283,18 +1293,20 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         nextQ.kind === 'tone-pair' ||
         nextQ.kind === 'tone-identify')
     ) {
-      window.setTimeout(() => {
-        if (disposed) return;
+      autoPlayTimerId = window.setTimeout(() => {
+        autoPlayTimerId = null;
+        if (disposed || scheduledTok !== questionToken) return;
         playWordAudio(
           nextQ.sourceWord?.audio && nextQ.audio === nextQ.sourceWord.audio && nextQ.sentenceHanzi && nextQ.sentenceHanzi !== nextQ.sourceWord.hanzi ? undefined : nextQ.audio,
           nextQ.sentenceHanzi ?? nextQ.hanzi,
           1,
           () => {
-            if (!disposed && !feedback) {
+            if (!disposed && scheduledTok === questionToken && !feedback) {
               autoplayBlockedHint = true;
               render();
             }
           },
+          true,
         );
       }, 200);
     }
@@ -1671,6 +1683,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         streak: sessionRestStreak,
         backHref: '#/path',
       });
+      shell.body.querySelector('[data-intro-enable-py]')?.addEventListener('click', () => {
+        settings.pinyinMode = 'all';
+        userManuallyDisabledPinyin = false;
+        userPinnedPinyin = true;
+        showPinyin = true;
+        void saveSettings({ pinyinMode: 'all' });
+        render();
+      });
       shell.body.querySelector('[data-draft-resume]')?.addEventListener('click', () => {
         applyPendingDuoDraft();
       });
@@ -1752,13 +1772,18 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                   </button>
                   <div style="font-size:15px;font-weight:700;color:var(--ac-ink);flex:1;min-width:180px;">${escapeHtml(introAudioInstruction)}</div>
                 </div>`
-              : `<h2 style="margin:0 0 6px;font-size:21px;font-weight:800;color:var(--ac-ink);">Từ vựng trong bài (${introWords.length} từ)</h2>
+              : `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+                   <h2 style="margin:0;font-size:21px;font-weight:800;color:var(--ac-ink);">Từ vựng trong bài (${introWords.length} từ)</h2>
+                   ${userManuallyDisabledPinyin ? `<button type="button" class="btn btn-sm btn-soft" data-intro-enable-py>Hiện Pinyin</button>` : ''}
+                 </div>
                  <div style="font-size:13.5px;color:var(--ac-muted);margin-bottom:12px;">
                    ${escapeHtml(
                      adaptInstructionForAgeBand(
                        isSingleCharLesson
                          ? 'Học chắc từng chữ đơn 1 âm tiết trước — cuối bài bạn sẽ tự ghép ngay chúng thành từ 2–3 chữ!'
-                         : 'Xem mặt chữ, Pinyin và cách ghép từng chữ rồi chạm từng thẻ để nghe phát âm chuẩn:',
+                         : userManuallyDisabledPinyin
+                           ? 'Xem mặt chữ và cách ghép từng chữ rồi chạm từng thẻ để nghe phát âm chuẩn (đang tắt Pinyin — bấm "Hiện Pinyin" ở trên để bật lại):'
+                           : 'Xem mặt chữ, Pinyin và cách ghép từng chữ rồi chạm từng thẻ để nghe phát âm chuẩn:',
                        ageBand,
                      ),
                    )}
@@ -1829,6 +1854,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           </div>
         </section>
       `;
+      shell.body.querySelector('[data-intro-enable-py]')?.addEventListener('click', () => {
+        settings.pinyinMode = 'all';
+        userManuallyDisabledPinyin = false;
+        userPinnedPinyin = true;
+        showPinyin = true;
+        void saveSettings({ pinyinMode: 'all' });
+        render();
+      });
       shell.body.querySelector('[data-draft-resume]')?.addEventListener('click', () => {
         applyPendingDuoDraft();
       });
@@ -2193,15 +2226,26 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         <div style="padding:10px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin:0 0 12px;font-size:12.5px;color:var(--ac-ink-2);font-weight:600;">
           💡 ${
             isChildProfile
-              ? escapeHtml(
-                  adaptInstructionForAgeBand(
-                    'Bộ thủ là phần gợi ý nghĩa của chữ Hán (ví dụ: 氵 liên quan tới nước, 亻 liên quan tới người, 口 liên quan tới miệng/lời nói).',
-                    ageBand,
-                  ),
-                )
-              : '<strong>Bộ thủ</strong> là phần gợi ý nghĩa của chữ Hán (ví dụ: 氵 liên quan tới nước, 亻 liên quan tới người, 口 liên quan tới miệng/lời nói).'
+              ? `Phần gợi nghĩa giúp nhận diện họ chữ (ví dụ: <span class="hanzi">氵</span> liên quan tới nước, <span class="hanzi">亻</span> liên quan tới người, <span class="hanzi">口</span> liên quan tới miệng/lời nói).`
+              : `<strong>Cụm bộ thủ trong suốt</strong> (ví dụ: <span class="hanzi">氵</span> liên quan tới nước, <span class="hanzi">亻</span> liên quan tới người, <span class="hanzi">口</span> liên quan tới miệng/lời nói).`
           }
         </div>
+        ${(() => {
+          const rcFamilyExamples = (rc as { familyExamples?: Array<{ char: string; pinyin: string; meaningVi: string }> }).familyExamples;
+          return rcFamilyExamples && rcFamilyExamples.length > 0
+            ? `<div data-duo-radical-examples style="padding:10px 12px;border-radius:12px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);margin:0 0 12px;font-size:13px;color:var(--ac-ink);">
+                <div style="font-weight:800;color:var(--ac-brand-text);margin-bottom:4px;">Xem cụm ví dụ cùng bộ gợi nghĩa “${escapeHtml(rc.radicalMeaningVi)}” trước:</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  ${rcFamilyExamples
+                    .map(
+                      (ex) =>
+                        `<span style="padding:3px 9px;border-radius:8px;background:var(--ac-surface);border:1px solid var(--ac-border);font-weight:700;"><span class="hanzi">${escapeHtml(formatHanziForDisplay(ex.char))}</span> ${effectiveShowPy ? `(${escapeHtml(ex.pinyin)}) ` : ''}— ${escapeHtml(ex.meaningVi)}</span>`,
+                    )
+                    .join('')}
+                </div>
+              </div>`
+            : '';
+        })()}
         <div style="display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin:12px 0 20px;padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);">
           <div style="display:flex;flex-direction:${isTopBottom ? 'column' : 'row'};align-items:center;gap:10px;">
             ${
@@ -2566,7 +2610,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             char: q.strokeChar,
             size: 244,
             padding: 18,
-            showOutline: true,
+            showOutline: !(q as { hideOutline?: boolean }).hideOutline,
             strokeColor: '#0F172A',
             radicalColor: '#10B981',
             outlineColor: '#CBD5E1',
@@ -2660,10 +2704,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             : 'Thử nghe lại nhé, con sắp làm được rồi!';
       bar.innerHTML = `
         <div class="feedback-bar-inner">
-          <div style="flex:1;min-width:220px;">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+          <div class="feedback-bar-body">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
               ${feedback.ok ? UI_SVG.checkCircle : UI_SVG.xCircle}
-              <strong style="font-size:18px;">${
+              <strong style="font-size:17px;">${
                 feedback.ungraded
                   ? isChildProfile
                     ? 'Con đã luyện đọc to!'
@@ -2682,12 +2726,12 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                         ? 'Thử nghe lại nhé!'
                         : 'Xem lại đáp án nhé'
               }</strong>
-              ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span data-feedback-xp style="padding:2px 9px;border-radius:999px;background:rgba(255,255,255,0.6);font-size:12.5px;font-weight:800;">${lastQuestionXp > 0 ? `+${lastQuestionXp} XP` : 'Đã chạm trần 600 XP/ngày'}</span>` : ''}
+              ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span data-feedback-xp class="feedback-bar-xp-pill">${lastQuestionXp > 0 ? `+${lastQuestionXp} XP` : 'Đã chạm trần ngày'}</span>` : ''}
             </div>
-            <div data-feedback-msg style="font-size:14.5px;font-weight:600;">${escapeHtml(adaptedFeedbackMsg.simpleVi)}</div>
+            <div data-feedback-msg style="font-size:14px;font-weight:600;line-height:1.45;">${escapeHtml(adaptedFeedbackMsg.simpleVi)}</div>
             ${
               adaptedCoach
-                ? `<div data-feedback-coach style="margin-top:8px;padding:8px 12px;border-radius:11px;background:rgba(255,255,255,0.75);color:#0F172A;font-size:13px;font-weight:600;">
+                ? `<div data-feedback-coach style="margin-top:8px;padding:8px 12px;border-radius:11px;background:rgba(255,255,255,0.88);color:#0F172A;font-size:13px;font-weight:600;">
                     ${escapeHtml(adaptedCoach.simpleVi)}
                   </div>`
                 : ''
@@ -2695,13 +2739,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             ${renderLearnMoreDetailsHtml(deeperNote, ageBand, escapeHtml)}
             ${
               feedback.deepExplain && feedback.deepExplain.length > 0
-                ? `<ul data-deep-explain-panel style="margin:8px 0 0;padding:8px 14px 8px 26px;border-radius:11px;background:rgba(255,255,255,0.92);color:#0F172A;font-size:12.5px;font-weight:600;">${feedback.deepExplain
+                ? `<ul data-deep-explain-panel style="margin:8px 0 0;padding:8px 14px 8px 26px;border-radius:11px;background:rgba(255,255,255,0.94);color:#0F172A;font-size:12.5px;font-weight:600;">${feedback.deepExplain
                     .map((b) => `<li style="margin:2px 0;">${escapeHtml(adaptExplanationForAgeBand(stripPinyinIfHidden(b), ageBand).simpleVi)}</li>`)
                     .join('')}</ul>`
                 : ''
             }
           </div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <div class="feedback-bar-actions">
             ${
               isPreschool
                 ? `<button type="button" class="btn btn-listen" data-kids-speak-feedback="${escapeHtml(feedbackSpeech)}" style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;">${UI_SVG.speaker} Nghe</button>`
@@ -2714,7 +2758,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             }
             ${
               !isPreschool && (q.sentenceHanzi || q.hanzi) && /[\u4e00-\u9fff]/.test(q.sentenceHanzi ?? q.hanzi ?? '')
-                ? `<button type="button" class="btn btn-sm btn-soft" data-open-tone-breakdown>🔍 Bóc thanh câu này</button>`
+                ? `<button type="button" class="btn btn-sm btn-soft" data-open-tone-breakdown>Bóc thanh câu này</button>`
                 : ''
             }
             ${
@@ -2722,7 +2766,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                 ? `<button type="button" class="btn btn-sm btn-soft" data-duo-explain ${duoExplainBusy ? 'disabled' : ''}>${duoExplainBusy ? 'Đang phân tích…' : 'Giải thích lỗi sâu'}</button>`
                 : ''
             }
-            <button type="button" class="btn ${feedback.ok ? 'btn-comm' : 'btn-soft'}" data-duo-next style="min-width:150px;${isPreschool ? `min-height:${PRESCHOOL_TOUCH_MIN_PX}px;` : ''}">${isPreschool ? 'Tiếp theo →' : 'Tiếp tục (Enter)'}</button>
+            <button type="button" class="btn ${feedback.ok ? 'btn-comm' : 'btn-danger'}" data-duo-next style="min-width:150px;${isPreschool ? `min-height:${PRESCHOOL_TOUCH_MIN_PX}px;` : ''}">${isPreschool ? 'Tiếp theo →' : 'Tiếp tục (Enter)'}</button>
           </div>
         </div>
       `;
@@ -3427,24 +3471,28 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       queue[0].kind === 'tone-pair' ||
       queue[0].kind === 'tone-identify')
   ) {
-    window.setTimeout(() => {
-      if (disposed) return;
+    const initTok = questionToken;
+    autoPlayTimerId = window.setTimeout(() => {
+      autoPlayTimerId = null;
+      if (disposed || initTok !== questionToken) return;
       playWordAudio(
         queue[0].sourceWord?.audio && queue[0].audio === queue[0].sourceWord.audio && queue[0].sentenceHanzi && queue[0].sentenceHanzi !== queue[0].sourceWord.hanzi ? undefined : queue[0].audio,
         queue[0].sentenceHanzi ?? queue[0].hanzi,
         1,
         () => {
-          if (!disposed && !feedback) {
+          if (!disposed && initTok === questionToken && !feedback) {
             autoplayBlockedHint = true;
             render();
           }
         },
+        true,
       );
     }, 220);
   }
 
   return () => {
     disposed = true;
+    clearAutoPlayTimer();
     if (sessionCheckTimer !== null) window.clearInterval(sessionCheckTimer);
     questionToken += 1;
     stopAllMicCapture();

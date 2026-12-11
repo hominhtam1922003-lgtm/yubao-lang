@@ -41,9 +41,22 @@ const GATE_LOCK_STORAGE_KEY = 'yubao-parent-gate-lock-v1';
 export const MAX_PARENT_GATE_ATTEMPTS = 3;
 export const PARENT_GATE_COOLDOWN_MS = 15_000;
 
+function readRawGateLockJson(): string | null {
+  const fromLs = safeStorageGetItem(GATE_LOCK_STORAGE_KEY);
+  if (fromLs) return fromLs;
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      return sessionStorage.getItem(GATE_LOCK_STORAGE_KEY);
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
 function hydrateParentGateLockState(): void {
   try {
-    const raw = safeStorageGetItem(GATE_LOCK_STORAGE_KEY);
+    const raw = readRawGateLockJson();
     if (!raw) return;
     const parsed = JSON.parse(raw) as { wrongAttemptsCount?: unknown; cooldownUntilMs?: unknown };
     const storedCooldown = typeof parsed.cooldownUntilMs === 'number' && Number.isFinite(parsed.cooldownUntilMs) ? parsed.cooldownUntilMs : 0;
@@ -62,13 +75,20 @@ function hydrateParentGateLockState(): void {
 function persistParentGateLockState(): void {
   if (wrongAttemptsCount <= 0 && cooldownUntilMs <= Date.now()) {
     safeStorageRemoveItem(GATE_LOCK_STORAGE_KEY, 'ParentGate:clear');
+    try {
+      if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(GATE_LOCK_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
     return;
   }
-  safeStorageSetItem(
-    GATE_LOCK_STORAGE_KEY,
-    JSON.stringify({ wrongAttemptsCount, cooldownUntilMs }),
-    'ParentGate:persistLock',
-  );
+  const payload = JSON.stringify({ wrongAttemptsCount, cooldownUntilMs });
+  safeStorageSetItem(GATE_LOCK_STORAGE_KEY, payload, 'ParentGate:persistLock');
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(GATE_LOCK_STORAGE_KEY, payload);
+  } catch {
+    // ignore
+  }
 }
 
 /**

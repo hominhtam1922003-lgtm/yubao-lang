@@ -21,6 +21,7 @@ import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
 import { shuffleWithSeed } from '../utils/shuffle';
 
 export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode, unitId?: number): Promise<() => void> {
+  const entryHash = typeof window !== 'undefined' ? window.location.hash : '';
   const [progress, settings, course] = await Promise.all([ensureProgress(), ensureSettings(), loadLangCourse(lang)]);
   const lp = loadLangProgress(lang);
   const doneSet = new Set(lp.completedSteps);
@@ -140,6 +141,14 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
   }
 
   const unit = course.units.find((u) => u.id === unitId) ?? course.units[0];
+  // Wave 19: Ghi nhớ đúng Chặng của truyện đang mở để bấm Quay lại / X luôn về đúng Chặng đó
+  try {
+    if (typeof sessionStorage !== 'undefined' && unit.stage >= 1 && unit.stage <= 4) {
+      sessionStorage.setItem(`yubao-lib-stage-${lang}-stories`, String(unit.stage));
+    }
+  } catch {
+    // ignore
+  }
   if (!isUnitAllowedForAgeBand(lang, unit.stage, unit.id, ageBand)) {
     const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: course.accentColor, backHref: `#/${lang}/stories`, preferExplicitBackHref: true });
     blockedShell.body.innerHTML = `
@@ -381,10 +390,25 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
     });
   };
 
+  const onHashLeave = () => {
+    disposed = true;
+    stopLangSpeech();
+    audioService.stop();
+  };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('hashchange', onHashLeave);
+  }
   render();
-  if (!disposed && story.lines[0]) speakLangText(lang, story.lines[0].target, 0.96, undefined, story.lines[0].speaker);
+  const stillOnSameStory =
+    typeof window === 'undefined' || !entryHash || window.location.hash === entryHash;
+  if (!disposed && stillOnSameStory && story.lines[0]) {
+    speakLangText(lang, story.lines[0].target, 0.96, undefined, story.lines[0].speaker);
+  }
   return () => {
     disposed = true;
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('hashchange', onHashLeave);
+    }
     stopLangSpeech();
     audioService.stop();
   };

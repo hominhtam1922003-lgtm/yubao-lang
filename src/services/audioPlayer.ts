@@ -14,12 +14,40 @@ const DEFAULT_STALLED_TIMEOUT_MS = 8_000;
 
 class AudioService {
   private current: HTMLAudioElement | null = null;
+  private activeAudios = new Set<HTMLAudioElement>();
   private playSeq = 0;
   private audioCtx: AudioContext | null = null;
   private sfxEnabled = true;
   private stoppedByApp = false;
   private lastFailureReason: AudioPlayFailureReason = 'none';
   private osInterruptListeners = new Set<() => void>();
+  private recentAutoPlayLog = new Map<string, number[]>();
+  private repeatGuardBlockedCount = 0;
+
+  getRepeatGuardStats(): { blockedCount: number } {
+    return { blockedCount: this.repeatGuardBlockedCount };
+  }
+
+  resetRepeatGuardStats(): void {
+    this.recentAutoPlayLog.clear();
+    this.repeatGuardBlockedCount = 0;
+  }
+
+  private hardStopAudioElement(el: HTMLAudioElement): void {
+    this.activeAudios.delete(el);
+    this.stoppedByApp = true;
+    try {
+      el.muted = true;
+      el.pause();
+      el.currentTime = 0;
+      el.removeAttribute?.('src');
+      if (typeof el.load === 'function') el.load();
+    } catch {
+      // ignore mock/DOM audio cleanup errors
+    } finally {
+      this.stoppedByApp = false;
+    }
+  }
 
   setSfxEnabled(enabled: boolean) {
     this.sfxEnabled = enabled;
@@ -72,19 +100,18 @@ class AudioService {
     if (this.current) {
       const el = this.current;
       this.current = null;
-      this.stoppedByApp = true;
-      try {
-        el.pause();
-        el.currentTime = 0;
-      } catch {
-        // ignore
-      } finally {
-        this.stoppedByApp = false;
+      this.hardStopAudioElement(el);
+    }
+    if (this.activeAudios.size > 0) {
+      for (const el of Array.from(this.activeAudios)) {
+        this.hardStopAudioElement(el);
       }
+      this.activeAudios.clear();
     }
     // Cụm C (P0): Xoá luôn hàng đợi Web Speech nền khi cắt âm thanh để 0 bao giờ phát nối đuôi câu cũ
     if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis) {
       try {
+        window.speechSynthesis.pause?.();
         window.speechSynthesis.cancel();
       } catch {
         // ignore
@@ -106,6 +133,7 @@ class AudioService {
       timeoutMs?: number;
       maxRetries?: number;
       callOnEndOnFailure?: boolean;
+      autoPlay?: boolean;
     },
   ): Promise<AudioPlayResult> {
     const rate = opts?.rate ?? 1;
@@ -113,6 +141,20 @@ class AudioService {
     const timeoutMs = Math.max(20, opts?.timeoutMs ?? DEFAULT_STALLED_TIMEOUT_MS);
     const maxRetries = opts?.maxRetries ?? 1;
     const callOnEndOnFailure = opts?.callOnEndOnFailure ?? true;
+
+    // Wave 19: Chặn lặp vô hạn khi cùng 1 clip bị tự động kích phát lặp lại quá 3 lần trong 20 giây
+    if (opts?.autoPlay && relPath) {
+      const now = Date.now();
+      const recent = (this.recentAutoPlayLog.get(relPath) ?? []).filter((ts) => now - ts < 20_000);
+      if (recent.length >= 3) {
+        this.repeatGuardBlockedCount += 1;
+        return { ok: false, reason: 'superseded', retried: false };
+      }
+      recent.push(now);
+      this.recentAutoPlayLog.set(relPath, recent);
+    } else if (relPath) {
+      this.recentAutoPlayLog.delete(relPath);
+    }
 
     this.stop();
     const seq = this.playSeq;
@@ -134,6 +176,7 @@ class AudioService {
         }
         const url = isRetry ? `${this.resolveUrl(relPath)}${relPath.includes('?') ? '&' : '?'}retry=1` : this.resolveUrl(relPath);
         const audio = new Audio(url);
+        audio.loop = false;
         audio.setAttribute?.('playsinline', '');
         audio.playbackRate = Math.max(0.5, Math.min(2, rate));
         const pitchedAudio = audio as HTMLAudioElement & {
@@ -148,6 +191,7 @@ class AudioService {
         } catch {
           // ignore read-only mock Audio properties
         }
+        this.activeAudios.add(audio);
         this.current = audio;
 
         let playSettled = false;
@@ -163,6 +207,7 @@ class AudioService {
 
         const cleanupPlayback = (fireOnEnd: boolean) => {
           clearWatchdog();
+          this.activeAudios.delete(audio);
           if (this.current === audio) this.current = null;
           if (fireOnEnd && !endedHandled) {
             endedHandled = true;
@@ -364,6 +409,7 @@ class AudioService {
       if (seq !== this.playSeq) return false;
       const ok = await new Promise<boolean>((resolve) => {
         const audio = new Audio(this.resolveUrl(relPath));
+        audio.loop = false;
         audio.setAttribute?.('playsinline', '');
         audio.playbackRate = Math.max(0.5, Math.min(2, rate));
         const pitchedAudio = audio as HTMLAudioElement & {
@@ -378,11 +424,13 @@ class AudioService {
         } catch {
           // ignore read-only mock Audio properties
         }
+        this.activeAudios.add(audio);
         this.current = audio;
         let done = false;
         const finish = (success: boolean) => {
           if (done) return;
           done = true;
+          this.activeAudios.delete(audio);
           if (this.current === audio) this.current = null;
           resolve(success);
         };

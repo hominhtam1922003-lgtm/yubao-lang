@@ -201,6 +201,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     if (!clean) return '';
     return lang === 'en' ? formatEnIpaForAccent(clean, activeEnAccent, refText) : clean;
   };
+  const formatExplainForActiveAccent = (raw: string | undefined, refText?: string): string => {
+    const clean = String(raw ?? '');
+    if (!clean || lang !== 'en') return clean;
+    return clean.replace(/\/[^/\n]+\//g, (ipaSpan) => formatEnIpaForAccent(ipaSpan, activeEnAccent, refText));
+  };
   let unit: LangUnit = course.units[0];
   let stageExtraWords: LangVocabItem[] = [];
   if (opts.mode === 'unit' || opts.mode === 'legendary') {
@@ -924,7 +929,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           void resolveMistakeInFsrs(q.sourceWord.id, true);
         }
         const hintTag = correctCategory === 'hint-assisted-correct' ? ' (tự sửa đúng sau gợi ý)' : '';
-        feedback = { ok: true, msg: `${msg ?? q.explainVi}${hintTag}` };
+        feedback = { ok: true, msg: `${formatExplainForActiveAccent(msg ?? q.explainVi, q.targetText ?? q.sentenceTarget)}${hintTag}` };
       }
     } else {
       activePromptHint = null;
@@ -972,7 +977,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         expectedTarget: q.sentenceTarget ?? q.targetText,
         fallbackTip: q.coachTipVi,
       });
-      feedback = { ok: false, msg: msg ?? q.explainVi, coach: isPreschool ? undefined : coach, userRaw };
+      feedback = {
+        ok: false,
+        msg: formatExplainForActiveAccent(msg ?? q.explainVi, q.targetText ?? q.sentenceTarget),
+        coach: isPreschool ? undefined : coach,
+        userRaw,
+      };
     }
     if (isPreschool && feedback) {
       speakVietnamesePrompt(feedback.ok ? 'Giỏi lắm! Con làm đúng rồi!' : 'Thử nghe lại nhé, con sắp làm được rồi!');
@@ -981,7 +991,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       reviewLog.push({
         ok: ok && !isSeenRetryPass,
         title: q.sentenceTarget ?? q.targetText ?? q.badge,
-        answer: q.explainVi,
+        answer: formatExplainForActiveAccent(q.explainVi, q.targetText ?? q.sentenceTarget),
       });
     }
     pendingDraft = null;
@@ -1092,8 +1102,17 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         }, 15_000)
       : null;
 
+  let autoPlayTimerId: number | null = null;
+  const clearAutoPlayTimer = () => {
+    if (autoPlayTimerId !== null) {
+      window.clearTimeout(autoPlayTimerId);
+      autoPlayTimerId = null;
+    }
+  };
+
   const goNext = () => {
     questionToken += 1;
+    clearAutoPlayTimer();
     stopAllMicCapture();
     document.querySelector('.feedback-bar')?.remove();
     stopLangSpeech();
@@ -1115,9 +1134,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     render();
     const nq = queue[qIdx];
     const speakSample = nq?.sentenceTarget ?? nq?.targetText;
+    const scheduledTok = questionToken;
     if (speakSample && (nq.kind === 'listen-meaning' || nq.kind === 'listen-target' || nq.kind === 'listen-tap')) {
-      window.setTimeout(() => {
-        if (!disposed) speakLangText(lang, speakSample, 0.96);
+      autoPlayTimerId = window.setTimeout(() => {
+        autoPlayTimerId = null;
+        if (!disposed && scheduledTok === questionToken) speakLangText(lang, speakSample, 0.96);
       }, 200);
     }
   };
@@ -2068,39 +2089,41 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             : 'Thử nghe lại nhé, con sắp làm được rồi!';
       bar.innerHTML = `
         <div class="feedback-bar-inner">
-          <div style="flex:1;min-width:220px;">
-            <strong style="font-size:18px;">${
-              feedback.ungraded
-                ? isChildProfile
-                  ? 'Con đã luyện đọc to!'
-                  : 'Chưa chấm được (thiếu nhận dạng giọng nói)'
-                : feedback.seenRetry
+          <div class="feedback-bar-body">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
+              <strong style="font-size:17px;">${
+                feedback.ungraded
                   ? isChildProfile
-                    ? 'Con vừa ôn lại rồi!'
-                    : 'Đã ôn lại (đã xem đáp án)'
-                  : feedback.ok
-                    ? isPreschool
-                      ? 'Giỏi lắm!'
-                      : isHardBirdbrain
-                        ? 'Xuất sắc · Thử thách ×2 XP!'
-                        : 'Chính xác!'
-                    : isPreschool
-                      ? 'Thử nghe lại nhé!'
-                      : 'Xem lại đáp án nhé'
-            }</strong>
-            ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span data-feedback-xp style="margin-left:8px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,0.6);font-size:12.5px;font-weight:800;">${lastQuestionXp > 0 ? `+${lastQuestionXp} XP` : 'Đã chạm trần 600 XP/ngày'}</span>` : ''}
-            <div data-feedback-msg style="font-size:14.5px;font-weight:600;margin-top:3px;">${escapeHtml(adaptedFeedbackMsg.simpleVi)}</div>
-            ${adaptedCoach ? `<div data-feedback-coach style="margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.78);color:#0F172A;font-size:13px;font-weight:600;">${escapeHtml(adaptedCoach.simpleVi)}</div>` : ''}
+                    ? 'Con đã luyện đọc to!'
+                    : 'Chưa chấm được (thiếu nhận dạng giọng nói)'
+                  : feedback.seenRetry
+                    ? isChildProfile
+                      ? 'Con vừa ôn lại rồi!'
+                      : 'Đã ôn lại (đã xem đáp án)'
+                    : feedback.ok
+                      ? isPreschool
+                        ? 'Giỏi lắm!'
+                        : isHardBirdbrain
+                          ? 'Xuất sắc · Thử thách ×2 XP!'
+                          : 'Chính xác!'
+                      : isPreschool
+                        ? 'Thử nghe lại nhé!'
+                        : 'Xem lại đáp án nhé'
+              }</strong>
+              ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span data-feedback-xp class="feedback-bar-xp-pill">${lastQuestionXp > 0 ? `+${lastQuestionXp} XP` : 'Đã chạm trần ngày'}</span>` : ''}
+            </div>
+            <div data-feedback-msg style="font-size:14px;font-weight:600;line-height:1.45;">${escapeHtml(adaptedFeedbackMsg.simpleVi)}</div>
+            ${adaptedCoach ? `<div data-feedback-coach style="margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.88);color:#0F172A;font-size:13px;font-weight:600;">${escapeHtml(adaptedCoach.simpleVi)}</div>` : ''}
             ${renderLearnMoreDetailsHtml(deeperNote, ageBand, escapeHtml)}
             ${
               feedback.deepExplain && feedback.deepExplain.length > 0
-                ? `<ul data-deep-explain-panel style="margin:8px 0 0;padding:8px 14px 8px 26px;border-radius:10px;background:rgba(255,255,255,0.92);color:#0F172A;font-size:12.5px;font-weight:600;">${feedback.deepExplain
+                ? `<ul data-deep-explain-panel style="margin:8px 0 0;padding:8px 14px 8px 26px;border-radius:10px;background:rgba(255,255,255,0.94);color:#0F172A;font-size:12.5px;font-weight:600;">${feedback.deepExplain
                     .map((b) => `<li style="margin:2px 0;">${escapeHtml(adaptExplanationForAgeBand(stripPhoneticIfHidden(b), ageBand).simpleVi)}</li>`)
                     .join('')}</ul>`
                 : ''
             }
           </div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <div class="feedback-bar-actions">
             ${
               isPreschool
                 ? `<button type="button" class="btn btn-listen" data-kids-speak-feedback="${escapeHtml(feedbackSpeech)}" style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;">Nghe</button>`
@@ -2111,7 +2134,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                 ? `<button type="button" class="btn btn-sm btn-soft" data-ls-explain ${explainingBusy ? 'disabled' : ''}>${explainingBusy ? 'Đang phân tích…' : 'Giải thích lỗi sâu'}</button>`
                 : ''
             }
-            <button type="button" class="btn ${feedback.ok ? 'btn-comm' : 'btn-soft'}" data-ls-next style="min-width:150px;${isPreschool ? `min-height:${PRESCHOOL_TOUCH_MIN_PX}px;` : ''}">${isPreschool ? 'Tiếp theo →' : 'Tiếp tục (Enter)'}</button>
+            <button type="button" class="btn ${feedback.ok ? 'btn-comm' : 'btn-danger'}" data-ls-next style="min-width:150px;${isPreschool ? `min-height:${PRESCHOOL_TOUCH_MIN_PX}px;` : ''}">${isPreschool ? 'Tiếp theo →' : 'Tiếp tục (Enter)'}</button>
           </div>
         </div>
       `;
@@ -2678,6 +2701,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     document.removeEventListener('keydown', onKey);
     window.removeEventListener('pagehide', onPageHide);
     document.removeEventListener('visibilitychange', onVisChange);
+    clearAutoPlayTimer();
     document.querySelector('.feedback-bar')?.remove();
     stopLangSpeech();
     stopRecordedPlayback();

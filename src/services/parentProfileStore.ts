@@ -33,6 +33,7 @@ import { CURRENT_ONBOARDING_VERSION, type CurriculumTrack } from './db';
 import { purgeAllRecordedBuffers } from './recorder';
 import { sanitizeLearnerName } from './securityGuard';
 import { ensureSettings, saveSettings } from './srsEngine';
+import { applyThemeEverywhere, getActiveTheme } from './themeSync';
 import { emitProgressMutated } from './storageGuard';
 import { safeScopedGetItem, safeScopedRemoveItem, safeScopedSetItem } from './storageGuard';
 import { getTrustedIsoDate, getTrustedNowIso, shiftIsoDate } from './trustedClock';
@@ -386,7 +387,10 @@ function clearCachedStageViews(): void {
   }
 }
 
-export async function switchActiveChildProfile(profileId: string): Promise<{ ok: boolean; error?: string }> {
+export async function switchActiveChildProfile(
+  profileId: string,
+  opts?: { preserveStageView?: boolean },
+): Promise<{ ok: boolean; error?: string }> {
   const roster = await ensureFamilyRosterInitialized();
   const target = roster.profiles.find((p) => p.id === profileId);
   if (!target) {
@@ -395,6 +399,9 @@ export async function switchActiveChildProfile(profileId: string): Promise<{ ok:
   if (roster.activeProfileId === profileId) {
     return { ok: true };
   }
+
+  // Wave 19: Bảo toàn giao diện Sáng/Tối hiện tại của thiết bị — đổi hồ sơ/nhóm tuổi không bao giờ tự lật Sáng↔Tối
+  const preservedTheme = getActiveTheme();
 
   // SPEC-YL-135: Tự huỷ sạch mọi bản thu giọng nói trong RAM trước khi chuyển sang hồ sơ con khác
   purgeAllRecordedBuffers();
@@ -409,6 +416,7 @@ export async function switchActiveChildProfile(profileId: string): Promise<{ ok:
   if (targetSnap) {
     const syncedSettings = {
       ...targetSnap.settings,
+      theme: preservedTheme,
       learnerName: target.name,
       ageBand: target.ageBand,
       sessionLimitMinutes: target.sessionLimitMinutes,
@@ -423,6 +431,7 @@ export async function switchActiveChildProfile(profileId: string): Promise<{ ok:
   } else {
     await clearAllLocalLearningData();
     await saveSettings({
+      theme: preservedTheme,
       learnerName: target.name,
       ageBand: target.ageBand,
       sessionLimitMinutes: target.sessionLimitMinutes,
@@ -434,8 +443,11 @@ export async function switchActiveChildProfile(profileId: string): Promise<{ ok:
     });
   }
 
+  applyThemeEverywhere(preservedTheme);
   saveFamilyRoster({ ...roster, activeProfileId: profileId });
-  clearCachedStageViews();
+  if (!opts?.preserveStageView) {
+    clearCachedStageViews();
+  }
   emitProgressMutated('profile:switch');
   return { ok: true };
 }
@@ -503,26 +515,45 @@ export async function switchAgeBandSafely(
 ): Promise<{ ok: boolean; switchedToProfile?: ChildProfileMeta; updatedProfile?: ChildProfileMeta }> {
   const curSettings = await ensureSettings().catch(() => null);
   const preservedLang = curSettings?.activeLang;
+  const preservedTheme = getActiveTheme();
+  const prevBand = curSettings ? resolveEffectiveAgeBand(curSettings) : 'adult';
+  // Wave 19: Chỉ xoá cache chặng khi chuyển vào/ra nhóm Mầm non 4–6; đổi 12+ ↔ 7–11 ↔ Người lớn giữ nguyên chặng đang xem!
+  const shouldClearStageViews = prevBand === '4-6' || nextBand === '4-6';
   const roster = await ensureFamilyRosterInitialized();
   const matchingOther = roster.profiles.find((p) => p.id !== roster.activeProfileId && p.ageBand === nextBand);
   if (matchingOther) {
-    const sw = await switchActiveChildProfile(matchingOther.id);
-    if (sw.ok && preservedLang) {
-      await saveSettings({ activeLang: preservedLang }, { isNavigation: true }).catch(() => {});
+    const sw = await switchActiveChildProfile(matchingOther.id, { preserveStageView: !shouldClearStageViews });
+    if (sw.ok) {
+      await saveSettings(
+        {
+          ...(preservedLang ? { activeLang: preservedLang } : {}),
+          theme: preservedTheme,
+        },
+        { isNavigation: true },
+      ).catch(() => {});
+      applyThemeEverywhere(preservedTheme);
     }
-    clearCachedStageViews();
+    if (shouldClearStageViews) clearCachedStageViews();
     return { ok: sw.ok, switchedToProfile: matchingOther };
   }
   if (roster.activeProfileId) {
     const upd = await updateChildProfileControls(roster.activeProfileId, { ageBand: nextBand });
-    if (upd.ok && preservedLang) {
-      await saveSettings({ activeLang: preservedLang }, { isNavigation: true }).catch(() => {});
+    if (upd.ok) {
+      await saveSettings(
+        {
+          ...(preservedLang ? { activeLang: preservedLang } : {}),
+          theme: preservedTheme,
+        },
+        { isNavigation: true },
+      ).catch(() => {});
+      applyThemeEverywhere(preservedTheme);
     }
-    clearCachedStageViews();
+    if (shouldClearStageViews) clearCachedStageViews();
     return { ok: upd.ok, updatedProfile: upd.profile };
   }
-  await saveSettings({ ageBand: nextBand });
-  clearCachedStageViews();
+  await saveSettings({ ageBand: nextBand, theme: preservedTheme });
+  applyThemeEverywhere(preservedTheme);
+  if (shouldClearStageViews) clearCachedStageViews();
   return { ok: true };
 }
 

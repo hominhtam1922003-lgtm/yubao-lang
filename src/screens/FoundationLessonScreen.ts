@@ -319,12 +319,14 @@ export async function renderFoundationLessonScreen(
     const bar = document.createElement('div');
     bar.className = `feedback-bar ${feedback.ok ? 'is-ok' : 'is-err'}`;
     bar.innerHTML = `
-      <div class="feedback-bar-inner" style="max-width:740px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
-        <div style="flex:1;min-width:220px;">
+      <div class="feedback-bar-inner">
+        <div class="feedback-bar-body">
           <div style="font-size:16px;font-weight:800;margin-bottom:3px;">${feedback.ok ? 'Chính xác!' : 'Xem lại một chút nhé'}</div>
           <div style="font-size:13.5px;line-height:1.45;opacity:0.95;">${escapeHtml(feedback.msg)}</div>
         </div>
-        <button type="button" class="btn ${feedback.ok ? 'btn-comm' : 'btn-write'}" data-f0-continue style="min-width:140px;">Tiếp tục →</button>
+        <div class="feedback-bar-actions">
+          <button type="button" class="btn ${feedback.ok ? 'btn-comm' : 'btn-danger'}" data-f0-continue style="min-width:140px;">Tiếp tục →</button>
+        </div>
       </div>
     `;
     bar.querySelector('[data-f0-continue]')?.addEventListener('click', advanceQuestion);

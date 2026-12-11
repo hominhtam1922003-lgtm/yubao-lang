@@ -255,6 +255,14 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
 
   // PHIÊN NGHE RADIO + NHẬP VAI CHO CHỦ ĐỀ `topicId`
   const stage = resolveStageForTopic(topicId);
+  // Wave 19: Ghi nhớ đúng Cấp của tập Radio vừa mở để thoát về thư viện luôn đúng Cấp (vd Chủ đề 3 -> Cấp 1)
+  try {
+    if (typeof sessionStorage !== 'undefined' && stage >= 1 && stage <= 4) {
+      sessionStorage.setItem('yubao-lib-stage-zh-radio', String(stage));
+    }
+  } catch {
+    // ignore
+  }
   const ageBand = resolveEffectiveAgeBand(settings);
   if (!isUnitAllowedForAgeBand('zh', stage, topicId, ageBand)) {
     const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: '#0284C7', backHref: '#/radio', preferExplicitBackHref: true });
@@ -662,7 +670,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
                           <div class="hanzi" lang="zh-Hans" style="font-size:21px;">${escapeHtml(formatHanziForDisplay(tr.hanzi))}</div>
                           <div style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(tr.vi)}</div>
                         </button>
-                        <button type="button" class="btn btn-sm btn-soft" data-rd-tone-breakdown="${idx}" style="align-self:center;white-space:nowrap;">🔍 Bóc thanh</button>
+                        <button type="button" class="btn btn-sm btn-soft" data-rd-tone-breakdown="${idx}" style="align-self:center;white-space:nowrap;">Bóc thanh</button>
                       </div>
                     `,
                     )

@@ -379,7 +379,7 @@ export function openSentenceToneBreakdownModal(opts: SentenceToneBreakdownOption
   overlay.innerHTML = `
     <div style="width:100%;max-width:640px;max-height:90dvh;overflow-y:auto;background:var(--ac-bg);border:1.5px solid var(--ac-border);border-radius:20px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,0.28);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-        <strong style="font-size:16px;color:var(--ac-ink);">🔍 Bóc thanh điệu từng âm tiết</strong>
+        <strong style="font-size:16px;color:var(--ac-ink);">Bóc thanh điệu từng âm tiết</strong>
         <button type="button" class="btn btn-sm btn-soft" data-stb-modal-close aria-label="Đóng">✕ Đóng</button>
       </div>
       <div data-stb-modal-host></div>

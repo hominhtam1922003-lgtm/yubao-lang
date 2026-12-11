@@ -807,6 +807,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
 
         if (seq !== navSeq) {
           if (typeof cleanup === 'function') cleanup();
+          stopAllRouteAudio();
           return;
         }
         currentCleanup = typeof cleanup === 'function' ? cleanup : null;
@@ -925,6 +926,8 @@ export async function startRouter(root: HTMLElement): Promise<void> {
   const onHashChange = () => {
     // Bỏ qua sự kiện hashchange trễ trùng đúng hash đang điều hướng dở (tránh tự huỷ navSeq giữa chừng trong happy-dom & trình duyệt)
     if (activeNavPromise && window.location.hash === activeNavHash) return;
+    // Wave 19: Cắt âm thanh tức thì ngay khi đổi hash trước cả bước dựng màn kế tiếp
+    stopAllRouteAudio();
     void navigate();
   };
 

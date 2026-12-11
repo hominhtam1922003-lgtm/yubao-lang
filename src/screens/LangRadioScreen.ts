@@ -160,6 +160,14 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
   }
 
   const unit = course.units.find((u) => u.id === unitId) ?? course.units[0];
+  // Wave 19: Ghi nhớ đúng Chặng của tập Radio đang mở để thoát về danh sách luôn đúng Chặng đó
+  try {
+    if (typeof sessionStorage !== 'undefined' && unit.stage >= 1 && unit.stage <= 4) {
+      sessionStorage.setItem(`yubao-lib-stage-${lang}-radio`, String(unit.stage));
+    }
+  } catch {
+    // ignore
+  }
   if (!isUnitAllowedForAgeBand(lang, unit.stage, unit.id, ageBand)) {
     const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: course.accentColor, backHref: `#/${lang}/radio`, preferExplicitBackHref: true });
     blockedShell.body.innerHTML = `
@@ -672,9 +680,21 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
     render();
   });
 
+  const onHashLeave = () => {
+    disposed = true;
+    playingIdx = -1;
+    cancelLangRadioQueue();
+  };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('hashchange', onHashLeave);
+  }
+
   render();
   return () => {
     disposed = true;
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('hashchange', onHashLeave);
+    }
     unsubOsInterrupt();
     playingIdx = -1;
     cancelLangRadioQueue();

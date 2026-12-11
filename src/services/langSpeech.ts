@@ -316,7 +316,12 @@ export function getActiveVoiceLabel(lang: LangCode): string {
       ? `Giọng mặc định trình duyệt (${accentLabel})`
       : 'Giọng mặc định trình duyệt (Tiếng Nhật)';
   }
-  return lang === 'en' ? `${v.name} (${accentLabel})` : `${v.name} (Tiếng Nhật)`;
+  const cleanName = v.name
+    .replace(/\s*\(?\b(?:en[-_](?:US|GB)|ja[-_]JP)\b\)?/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  const displayName = cleanName || (lang === 'en' ? 'Giọng đọc mẫu' : 'Giọng đọc tiếng Nhật');
+  return lang === 'en' ? `${displayName} (${accentLabel})` : `${displayName} (Tiếng Nhật)`;
 }
 
 export function getEnglishAccent(): EnglishAccent {
@@ -362,9 +367,18 @@ export function stopLangSpeech(): void {
     clearTimeout(speechWatchdog);
     speechWatchdog = null;
   }
-  activeUtteranceRef = null;
+  if (activeUtteranceRef) {
+    try {
+      activeUtteranceRef.onend = null;
+      activeUtteranceRef.onerror = null;
+    } catch {
+      // ignore
+    }
+    activeUtteranceRef = null;
+  }
   try {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.pause?.();
       window.speechSynthesis.cancel();
     }
   } catch {

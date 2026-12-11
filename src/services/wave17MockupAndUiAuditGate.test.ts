@@ -25,8 +25,11 @@ import { renderLeaderboardScreen } from '../screens/LeaderboardScreen';
 import { resetDbHandle } from './db';
 import { buildRadicalAssemblyChallenge } from './hanziEngine';
 import { getActiveVoiceLabel, getAudioSourceBadge } from './langSpeech';
+import { audioService } from './audioPlayer';
 import { renderParentAreaScreen } from '../screens/ParentAreaScreen';
-import { clearFamilyRosterForTests } from './parentProfileStore';
+import { renderLangRadioScreen } from '../screens/LangRadioScreen';
+import { renderLangStoriesScreen } from '../screens/LangStoriesScreen';
+import { clearFamilyRosterForTests, createChildProfile, switchAgeBandSafely } from './parentProfileStore';
 import { ensureProgress, ensureSettings, saveSettings } from './srsEngine';
 import { resetSwUpdateBannerForTests, showSwUpdateBanner } from './swUpdateBanner';
 import { applyThemeEverywhere, getActiveTheme } from './themeSync';
@@ -354,5 +357,121 @@ describe('Wave 17 — 12 Remaining Bugs + Approved Mockup System + UI Audit Gate
     } finally {
       cleanupPa2();
     }
+  });
+
+  it('Wave 19 (CI #129 + Mobile 20:52): .feedback-bar buttons styled in app.css, zero 🔍 emoji, MockTest label matches button', () => {
+    const css = readFileSync(resolve(process.cwd(), 'src/styles/app.css'), 'utf8');
+    expect(css).toContain('.feedback-bar .btn');
+    expect(css).toContain('.feedback-bar .btn-comm');
+    expect(css).toContain('.feedback-bar .btn-danger');
+    expect(css).toContain('.feedback-bar .btn-soft');
+    expect(css).toContain('.feedback-bar-actions');
+    expect(css).toContain('env(safe-area-inset-bottom');
+
+    const duoSrc = readFileSync(resolve(process.cwd(), 'src/screens/DuoLessonScreen.ts'), 'utf8');
+    expect(duoSrc).not.toContain('🔍 Bóc thanh');
+    const mockSrc = readFileSync(resolve(process.cwd(), 'src/screens/MockTestScreen.ts'), 'utf8');
+    expect(mockSrc).toContain('Làm lại từ đầu');
+    expect(mockSrc).not.toContain('Làm mới từ đầu');
+  });
+
+  it('Wave 19 (CI #129): audioService blocks runaway >3 auto-repeats of same clip and strips en-GB/ja-JP even from OS voice name', async () => {
+    audioService.resetRepeatGuardStats();
+    const origAudio = globalThis.Audio;
+    let playCount = 0;
+    let pausedCount = 0;
+    class FakeAudio {
+      src: string;
+      loop = false;
+      muted = false;
+      playbackRate = 1;
+      currentTime = 0;
+      ended = false;
+      constructor(url: string) {
+        this.src = url;
+      }
+      setAttribute() {}
+      removeAttribute() {}
+      load() {}
+      addEventListener() {}
+      pause() {
+        pausedCount += 1;
+      }
+      play() {
+        playCount += 1;
+        return Promise.resolve();
+      }
+    }
+    (globalThis as unknown as { Audio: unknown }).Audio = FakeAudio;
+    try {
+      for (let i = 0; i < 6; i += 1) {
+        await audioService.playDetailed('audio/teacher-liu.mp3', { autoPlay: true });
+      }
+      expect(playCount).toBe(3);
+      expect(audioService.getRepeatGuardStats().blockedCount).toBe(3);
+      audioService.stop();
+      expect(pausedCount).toBeGreaterThanOrEqual(3);
+    } finally {
+      (globalThis as unknown as { Audio: unknown }).Audio = origAudio;
+      audioService.resetRepeatGuardStats();
+    }
+
+    // OS voice name containing raw "(en-GB)" or "(ja-JP)" must still be sanitized
+    const origSynth = window.speechSynthesis;
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        getVoices: () => [
+          { name: 'Google UK English Male (en-GB)', lang: 'en-GB' },
+          { name: 'Google 日本語 (ja-JP)', lang: 'ja-JP' },
+        ],
+        cancel: () => {},
+        pause: () => {},
+      },
+    });
+    try {
+      expect(getActiveVoiceLabel('en')).not.toMatch(/en-GB|en-US/i);
+      expect(getActiveVoiceLabel('ja')).not.toMatch(/ja-JP/i);
+    } finally {
+      Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: origSynth });
+    }
+  });
+
+  it('Wave 19 (CI #129): switching age 12+ <-> 7-11 preserves Light/Dark theme and cached stage view', async () => {
+    await saveSettings({ ageBand: '12+', activeLang: 'zh', theme: 'light', onboardingDone: true });
+    applyThemeEverywhere('light');
+    sessionStorage.setItem('yubao-zh-active-stage-v1:co-ban', '2');
+
+    // Create a 7-11 profile and switch back & forth
+    await createChildProfile({ name: 'Bé 7–11', ageBand: '7-11', activateNow: false });
+    await switchAgeBandSafely('7-11');
+    expect(getActiveTheme()).toBe('light');
+    expect((await ensureSettings()).theme).toBe('light');
+    expect(sessionStorage.getItem('yubao-zh-active-stage-v1:co-ban')).toBe('2');
+
+    applyThemeEverywhere('dark');
+    await saveSettings({ theme: 'dark' });
+    await switchAgeBandSafely('12+');
+    expect(getActiveTheme()).toBe('dark');
+    expect((await ensureSettings()).theme).toBe('dark');
+    expect(sessionStorage.getItem('yubao-zh-active-stage-v1:co-ban')).toBe('2');
+  });
+
+  it('Wave 19 (CI #129): opening Stage-1 Story/Radio (unit 3) saves Stage 1 so exiting returns to Stage 1 instead of Stage 4', async () => {
+    await saveSettings({ ageBand: 'adult', activeLang: 'en', startingLevel: 5, onboardingDone: true });
+    sessionStorage.setItem('yubao-lib-stage-en-stories', '4');
+    sessionStorage.setItem('yubao-lib-stage-en-radio', '4');
+
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+    window.location.hash = '#/en/stories/3';
+    const cleanupStory = await renderLangStoriesScreen(root, 'en', 3);
+    expect(sessionStorage.getItem('yubao-lib-stage-en-stories')).toBe('1');
+    cleanupStory();
+
+    window.location.hash = '#/en/radio/3';
+    const cleanupRadio = await renderLangRadioScreen(root, 'en', 3);
+    expect(sessionStorage.getItem('yubao-lib-stage-en-radio')).toBe('1');
+    cleanupRadio();
   });
 });

@@ -257,6 +257,14 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
 
   // TRÌNH PHÁT TRUYỆN TƯƠNG TÁC TỪNG DÒNG (DUOLINGO STORIES)
   const stage = resolveStageForTopic(topicId);
+  // Wave 19: Ghi nhớ đúng Cấp của truyện vừa mở để thoát về thư viện luôn đúng Cấp (vd Chủ đề 3 -> Cấp 1)
+  try {
+    if (typeof sessionStorage !== 'undefined' && stage >= 1 && stage <= 4) {
+      sessionStorage.setItem('yubao-lib-stage-zh-stories', String(stage));
+    }
+  } catch {
+    // ignore
+  }
   if (topicId < 100 && !isUnitAllowedForAgeBand('zh', stage, topicId, ageBand)) {
     const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: '#DB2777', backHref: '#/stories', preferExplicitBackHref: true });
     blockedShell.body.innerHTML = `
