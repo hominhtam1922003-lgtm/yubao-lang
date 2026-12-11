@@ -255,6 +255,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   let submittingExam = false;
   let pendingSubmitConfirm = false;
   let pendingSkipWarn = false;
+  let skipWarnAcknowledgedOnce = false;
 
   const lastResultStorageKey = (st: 1 | 2 | 3 | 4 = stage) => `yubao-mock-last-result-v1:${lang}:st${st}`;
   const loadSavedLastResult = (st: 1 | 2 | 3 | 4 = stage): { scorePct: number; correctCount: number; gradedCount: number; totalQuestions: number; at: string } | null => {
@@ -474,7 +475,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
                 const reason = unlocked ? '' : stageUnlock.lockReasonVi(st);
                 return `
               <button type="button" class="btn btn-sm ${stage === st ? 'btn-comm' : 'btn-soft'}" data-mt-st="${st}" ${!unlocked ? `data-stage-locked="1" aria-disabled="true" title="${escapeHtml(reason)}" style="opacity:0.62;"` : ''}>
-                ${!unlocked ? '🔒 ' : ''}Chặng ${st}
+                Chặng ${st}
               </button>
             `;
               })
@@ -730,11 +731,14 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       render();
     });
     shell.body.querySelector('[data-mt-next]')?.addEventListener('click', () => {
-      // Wave 14 (GỐC 4): Bỏ qua câu chưa trả lời phải cảnh báo trước (bấm lần 2 mới bỏ qua)
-      if (!answers.has(q.id) && !pendingSkipWarn) {
+      // Wave 14 (GỐC 4): Bỏ qua câu chưa trả lời phải cảnh báo trước khi bỏ qua câu đầu tiên
+      if (!answers.has(q.id) && !pendingSkipWarn && !skipWarnAcknowledgedOnce) {
         pendingSkipWarn = true;
         render();
         return;
+      }
+      if (!answers.has(q.id) && pendingSkipWarn) {
+        skipWarnAcknowledgedOnce = true;
       }
       pendingSkipWarn = false;
       stopLangSpeech();
@@ -778,7 +782,12 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
 
   render();
   return () => {
-    persistMockDraft();
+    const existing = loadValidSessionDraft(draftRouteKey(stage), undefined, ageBand);
+    const shouldPersistOnCleanup =
+      phase === 'exam' &&
+      (answers.size > 0 || qIdx > 0) &&
+      !(existing && existing.kind === 'mock-test' && existing.secLeft < secLeft);
+    if (shouldPersistOnCleanup) persistMockDraft();
     window.removeEventListener('pagehide', onPageHide);
     document.removeEventListener('visibilitychange', onVisChange);
     stopTimer();

@@ -17,7 +17,8 @@ import {
 } from '../services/ageBandPolicy';
 import { triggerBackgroundSync } from '../services/authService';
 import { CURRENT_ONBOARDING_VERSION, type ActiveLanguage, type CurriculumTrack } from '../services/db';
-import { exportMultiLangCloudSnapshot, saveLangActiveStage } from '../services/langProgressStore';
+import { applyLangPlacementStage, exportMultiLangCloudSnapshot, saveLangActiveStage } from '../services/langProgressStore';
+import { ensureFamilyRosterInitialized } from '../services/parentProfileStore';
 import { setJapaneseFuriganaEnabled, speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { exportDuoCloudSnapshot } from '../services/mistakeBank';
 import { applyAccessibilityDocumentClasses } from '../services/accessibilityPrefs';
@@ -155,16 +156,69 @@ function resolveLevelStartPlan(
   };
 }
 
+const OB_DRAFT_SESSION_KEY = 'yubao-onboarding-draft-v1';
+
+interface OnboardingDraftState {
+  step?: 0 | 1;
+  selectedLang?: ActiveLanguage;
+  selectedAgeBand?: AgeBand | null;
+  selectedLevel?: number;
+  selectedGoal?: 5 | 10 | 15 | 20;
+  entryMode?: 'scratch' | 'placement';
+}
+
+function loadOnboardingDraft(): OnboardingDraftState {
+  try {
+    if (typeof sessionStorage === 'undefined') return {};
+    const raw = sessionStorage.getItem(OB_DRAFT_SESSION_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as OnboardingDraftState;
+  } catch {
+    return {};
+  }
+}
+
+function saveOnboardingDraft(d: OnboardingDraftState): void {
+  try {
+    if (typeof sessionStorage === 'undefined') return;
+    sessionStorage.setItem(OB_DRAFT_SESSION_KEY, JSON.stringify(d));
+  } catch {
+    // ignore private mode
+  }
+}
+
+function clearOnboardingDraft(): void {
+  try {
+    if (typeof sessionStorage === 'undefined') return;
+    sessionStorage.removeItem(OB_DRAFT_SESSION_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 export async function renderOnboardingScreen(root: HTMLElement): Promise<() => void> {
   const settings = await ensureSettings();
+  const draft = loadOnboardingDraft();
   // Tối đa 2 màn: step 0 (Màn 1: Band tuổi + Ngôn ngữ + Vào Bài 1 ngay) | step 1 (Màn 2 tuỳ chọn: Trình độ / Xếp cấp)
-  let step: 0 | 1 = 0;
-  let selectedLang: ActiveLanguage = settings.activeLang ?? 'zh';
-  let selectedAgeBand: AgeBand | null = normalizeAgeBand(settings.ageBand) ?? null;
+  let step: 0 | 1 = draft.step === 1 ? 1 : 0;
+  let selectedLang: ActiveLanguage = draft.selectedLang ?? settings.activeLang ?? 'zh';
+  let selectedAgeBand: AgeBand | null = normalizeAgeBand(draft.selectedAgeBand) ?? normalizeAgeBand(settings.ageBand) ?? null;
   let ageBandError = '';
-  let selectedLevel = settings.startingLevel ?? 1;
-  let selectedGoal: 5 | 10 | 15 | 20 = settings.dailyGoalMinutes ?? 10;
-  let entryMode: 'scratch' | 'placement' = 'scratch';
+  let selectedLevel = typeof draft.selectedLevel === 'number' ? draft.selectedLevel : settings.startingLevel ?? 1;
+  let selectedGoal: 5 | 10 | 15 | 20 = draft.selectedGoal ?? settings.dailyGoalMinutes ?? 10;
+  let entryMode: 'scratch' | 'placement' = draft.entryMode === 'placement' ? 'placement' : 'scratch';
+
+  const persistDraft = () => {
+    saveOnboardingDraft({ step, selectedLang, selectedAgeBand, selectedLevel, selectedGoal, entryMode });
+  };
+
+  const navigateHashForce = (targetHash: string) => {
+    if (window.location.hash === targetHash) {
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    } else {
+      window.location.hash = targetHash;
+    }
+  };
 
   const commitAndGo = async (target: 'lesson1' | 'placement' | 'path', autostart = false) => {
     if (!selectedAgeBand) {
@@ -186,6 +240,9 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
     }
     if (selectedLang === 'en' || selectedLang === 'ja') {
       saveLangActiveStage(selectedLang, startPlan.stage);
+      if (startPlan.stage > 1) {
+        applyLangPlacementStage(selectedLang, startPlan.stage, []);
+      }
     }
     await saveSettings({
       activeLang: selectedLang,
@@ -200,18 +257,23 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
       onboardingDone: true,
       onboardingVersion: CURRENT_ONBOARDING_VERSION,
     });
+    // GỐC 1: Đồng bộ ngay hồ sơ gia đình với tuổi/ngôn ngữ/giới hạn phiên vừa chọn (không để roster cũ ghi đè lại tuổi/phút)
+    await ensureFamilyRosterInitialized().catch(() => {});
+    clearOnboardingDraft();
     void triggerBackgroundSync('Onboarding:finish');
     if (target === 'lesson1') {
-      window.location.hash = startPlan.lessonHref;
+      navigateHashForce(startPlan.lessonHref);
     } else if (target === 'placement' && band !== '4-6') {
-      window.location.hash =
-        selectedLang === 'zh' ? '#/duo/placement' : selectedLang === 'en' ? '#/en/placement' : '#/ja/placement';
+      navigateHashForce(
+        selectedLang === 'zh' ? '#/duo/placement' : selectedLang === 'en' ? '#/en/placement' : '#/ja/placement',
+      );
     } else {
-      window.location.hash = selectedLang === 'zh' ? '#/path' : `#/${selectedLang}/path`;
+      navigateHashForce(selectedLang === 'zh' ? '#/path' : `#/${selectedLang}/path`);
     }
   };
 
   const render = () => {
+    persistDraft();
     const langMeta = LANG_CARDS.find((l) => l.id === selectedLang) ?? LANG_CARDS[0];
     const accentStyle = `--ac-brand:${langMeta.brand};--ac-brand-deep:${langMeta.deep};--ac-brand-soft:${langMeta.soft};--ac-brand-text:${langMeta.deep};`;
     const policies = getAllAgeBandPolicies();

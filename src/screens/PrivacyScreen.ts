@@ -92,7 +92,7 @@ export async function renderPrivacyScreen(root: HTMLElement): Promise<() => void
           <h2 style="margin:0 0 8px;font-size:17.5px;font-weight:800;color:var(--ac-ink);">5. Bảo vệ dữ liệu trẻ em (Điều 20 NĐ 13/2023/NĐ-CP &amp; COPPA)</h2>
           <ul style="margin:0;padding-left:20px;display:grid;gap:8px;font-size:13.5px;color:var(--ac-ink-2);line-height:1.6;">
             <li><strong>Chỉ hỏi khoảng tuổi, không hỏi ngày sinh:</strong> Ứng dụng chỉ hỏi khoảng tuổi (4–6, 7–11, 12+, Người lớn) để chọn bài học phù hợp, không thu ngày sinh hay thông tin định danh của trẻ.</li>
-            <li><strong>Không gian an toàn cho trẻ 4–6 và 7–11 tuổi:</strong> Tự động ẩn nội dung dành cho người lớn, không có bảng xếp hạng so sánh, nhắc nghỉ sau mỗi buổi học ngắn, tắt mặc định chấm đọc tự động qua mạng và không có trò chuyện mở. Mọi thao tác quan trọng (đổi nhóm tuổi, bật/tắt nhận dạng giọng nói, tải hoặc xoá dữ liệu, quản lý hồ sơ con và đăng nhập tài khoản) đều cần cha/mẹ xác nhận qua <strong>Cổng phụ huynh</strong>.</li>
+            <li><strong>Không gian an toàn cho trẻ 4–6 và 7–11 tuổi:</strong> Tự động ẩn nội dung dành cho người lớn, không có bảng xếp hạng so sánh, ẩn cửa hàng Ngọc và thống kê điểm số ở nhóm mầm non 4–6 tuổi, nhắc nghỉ sau mỗi buổi học ngắn, tắt mặc định chấm đọc tự động qua mạng và không có trò chuyện mở. Mọi thao tác quan trọng (đổi nhóm tuổi, bật/tắt nhận dạng giọng nói, tải hoặc xoá dữ liệu, quản lý hồ sơ con và đăng nhập tài khoản) đều cần cha/mẹ xác nhận qua <strong>Cổng phụ huynh</strong>.</li>
             <li><strong>Minh bạch với phụ huynh và trẻ từ 7 tuổi trở lên:</strong> Trang <a href="#/for-parents" style="font-weight:700;">Dành cho phụ huynh</a> trình bày ngắn gọn con học gì, mỗi buổi bao lâu, dữ liệu nằm ở đâu và cách xoá.</li>
           </ul>
         </section>
@@ -127,6 +127,16 @@ export async function renderPrivacyScreen(root: HTMLElement): Promise<() => void
           <p style="margin:0;padding:10px 12px;border-radius:10px;background:var(--ac-bg-soft);font-size:12.5px;color:var(--ac-muted);line-height:1.55;">
             <strong>Children&apos;s Privacy Notice (COPPA Summary — English):</strong> Yubao Lang is kid-safe and compliant with COPPA (16 CFR Part 312) for children under 13. We do not collect exact birthdates, location, camera/photos, contacts, payments, or advertising identifiers; the app has zero ads and zero third-party trackers. By default, all learning progress stays on the child&apos;s device. Optional cloud sync accounts for child profiles (4–6, 7–11) require passing the Parental Gate and explicit parental consent. Practice recordings stay temporarily on the device only (never uploaded to our servers) and are automatically erased when leaving the exercise or after 5 minutes; external voice recognition (Apple/Google) is OFF by default for child profiles. Parents may review, export, withdraw consent, or permanently delete all local data, cloud backups, and sign-in accounts at any time via <code>#/for-parents</code>, <code>#/profile</code>, or by emailing <strong>${escapeHtml(PRIVACY_CONTACT_EMAIL)}</strong> (72h response).
           </p>
+        </section>
+
+        <!-- MỤC 8: ĐIỀU KHOẢN SỬ DỤNG & CHÍNH SÁCH HOÀN TIỀN (0 ĐỒNG) -->
+        <section class="clay-card" data-privacy-sec="terms-refund" style="padding:20px 22px;">
+          <h2 style="margin:0 0 8px;font-size:17.5px;font-weight:800;color:var(--ac-ink);">8. Điều khoản sử dụng &amp; Chính sách hoàn tiền (Miễn phí 0 đồng)</h2>
+          <ul style="margin:0;padding-left:20px;display:grid;gap:7px;font-size:13.5px;color:var(--ac-ink-2);line-height:1.6;">
+            <li><strong>Hoàn toàn miễn phí (0 đồng):</strong> Toàn bộ bài học, kho âm thanh, phiếu ôn và tính năng trên Yubao Lang đều miễn phí. Không thu phí thuê bao, không bán gói nạp và không yêu cầu thẻ ngân hàng.</li>
+            <li><strong>Cửa hàng Ngọc không dùng tiền thật:</strong> Ngọc thưởng trong ứng dụng chỉ kiếm được thông qua việc hoàn thành bài học và ôn tập hằng ngày (riêng nhóm mầm non 4–6 tuổi được ẩn cửa hàng Ngọc). Ngọc không có giá trị quy đổi tiền mặt và không thể mua bằng tiền thật.</li>
+            <li><strong>Chính sách hoàn tiền &amp; Hỗ trợ:</strong> Vì ứng dụng không phát sinh bất kỳ giao dịch thu tiền nào, người học và phụ huynh sẽ không bao giờ bị trừ tiền. Nếu phát hiện lỗi kỹ thuật, mất tiến độ hoặc cần hỗ trợ về tài khoản, vui lòng liên hệ <strong data-privacy-terms-contact>${escapeHtml(PRIVACY_CONTACT_EMAIL)}</strong> để được phản hồi trong vòng 72 giờ.</li>
+          </ul>
         </section>
       </div>
     </div>

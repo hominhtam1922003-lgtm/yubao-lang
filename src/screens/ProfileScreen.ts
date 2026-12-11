@@ -69,7 +69,7 @@ import {
   setFontScale,
 } from '../services/accessibilityPrefs';
 import type { FsrsTelemetrySummary } from '../services/fsrsOptimizer';
-import { ensureProgress, ensureSettings, getLiveFsrsTelemetrySummary, saveSettings } from '../services/srsEngine';
+import { ensureProgress, ensureSettings, getAllCards, getLiveFsrsTelemetrySummary, saveSettings } from '../services/srsEngine';
 import { getStoragePersistenceDiagnostics } from '../services/cacheBudgetManager';
 import {
   getMicPermissionRecoveryGuide,
@@ -85,11 +85,13 @@ import { getHanziScriptMode, setHanziScriptMode } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
 
 export async function renderProfileScreen(root: HTMLElement): Promise<() => void> {
-  const [progress, settings, micPermState] = await Promise.all([
+  const [progress, settings, micPermState, allCardsInit] = await Promise.all([
     ensureProgress(),
     ensureSettings(),
     queryMicrophonePermissionState(),
+    getAllCards().catch(() => []),
   ]);
+  const totalSrsCardsCount = allCardsInit.length;
   let fsrsTelemetry: FsrsTelemetrySummary | null = null;
   try {
     fsrsTelemetry = await getLiveFsrsTelemetrySummary();
@@ -107,6 +109,15 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   const zhHanzi = zhScore.coverage.symbolsMastered;
   const zhLegs = zhScore.coverage.legendaries;
   let syncNotice = '';
+  try {
+    const flash = window.sessionStorage?.getItem('yubao-profile-flash-v1');
+    if (flash) {
+      syncNotice = flash;
+      window.sessionStorage.removeItem('yubao-profile-flash-v1');
+    }
+  } catch {
+    // ignore storage errors
+  }
   let nameNotice = '';
   let nameNoticeIsErr = false;
   let activeRetUnitKey: string | null = null;
@@ -400,7 +411,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                 return `
                   <div data-pr-fsrs-telemetry data-fsrs-mode="${escapeHtml(fsrsTelemetry.mode)}" style="margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-                      <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Lịch ôn thông minh FSRS-5 (Cá nhân hoá tốc độ nhớ)</div>
+                      <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Lịch ôn thông minh (Cá nhân hoá tốc độ nhớ)</div>
                       <span class="yw-room-pill" data-pr-fsrs-mode-badge>${isCalibrated ? `Đã hiệu chỉnh · ${escapeHtml(fsrsTelemetry.mode)}` : 'Mặc định FSRS-5'}</span>
                     </div>
                     <div data-pr-fsrs-status style="font-size:12.5px;color:var(--ac-ink-2);line-height:1.5;margin-bottom:8px;">
@@ -413,8 +424,9 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                 ${fsrsTelemetry.totalCleanReviews > fsrsTelemetry.cleanSampleCount ? `<div data-pr-fsrs-total-reviews style="font-size:11px;color:var(--ac-muted);margin-top:2px;">Tổng lượt ôn đã ghi: ${fsrsTelemetry.totalCleanReviews}</div>` : ''}
                       </div>
                       <div style="padding:8px 10px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);">
-                        <div style="color:var(--ac-muted);font-weight:600;">Thẻ · Ngày ôn</div>
-                        <strong style="color:var(--ac-ink);font-size:13.5px;">${fsrsTelemetry.distinctCards} thẻ · ${fsrsTelemetry.historyDays} ngày</strong>
+                        <div style="color:var(--ac-muted);font-weight:600;">Tổng thẻ ôn · Ngày ôn</div>
+                        <strong data-pr-total-cards style="color:var(--ac-ink);font-size:13.5px;">${totalSrsCardsCount} thẻ · ${fsrsTelemetry.historyDays} ngày</strong>
+                        ${fsrsTelemetry.distinctCards !== totalSrsCardsCount ? `<div style="font-size:11px;color:var(--ac-muted);margin-top:2px;">${fsrsTelemetry.distinctCards} thẻ đã có lịch sử ôn</div>` : ''}
                       </div>
                       <div style="padding:8px 10px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);">
                         <div style="color:var(--ac-muted);font-weight:600;">Mục tiêu nhớ (Lõi / Mở rộng)</div>
@@ -430,8 +442,8 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                         <div data-pr-fsrs-calibration-note style="font-size:11px;color:var(--ac-muted);margin-top:2px;line-height:1.35;">
                           ${
                             fsrsTelemetry.cleanSampleCount < 10
-                              ? 'Cần ít nhất 10 lượt ôn thực tế để so xác suất nhớ FSRS dự báo với tỉ lệ bạn nhớ thật.'
-                              : 'So sánh tỉ lệ nhớ FSRS ước tính với tỉ lệ trả lời đúng thực tế của bạn.'
+                              ? 'Cần ít nhất 10 lượt ôn thực tế để so xác suất nhớ dự báo với tỉ lệ bạn nhớ thật.'
+                              : 'So sánh tỉ lệ nhớ ước tính với tỉ lệ trả lời đúng thực tế của bạn.'
                           }
                         </div>
                       </div>
@@ -547,8 +559,8 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                 <span class="chip">HTTPS/An toàn: ${envDiag.isSecureContext ? '✓' : '✕'}</span>
                 <span class="chip">Micro WAV: ${envDiag.hasMicrophoneApi ? '✓' : '✕'}</span>
                 <span class="chip" data-pr-mic-perm="${currentMicPerm}">Quyền Micro: ${currentMicPerm === 'granted' ? 'Đã cấp ✓' : currentMicPerm === 'denied' ? 'Đang bị chặn ✕' : 'Sẽ hỏi khi học'}</span>
-                <span class="chip">Chấm giọng ASR: ${envDiag.hasSpeechRecognition ? '✓' : 'Fallback WAV'}</span>
-                <span class="chip">TTS Neural: ${envDiag.hasSpeechSynthesis ? '✓' : '✕'}</span>
+                <span class="chip">Nhận dạng giọng nói: ${envDiag.hasSpeechRecognition ? '✓' : 'Thu âm tự nghe'}</span>
+                <span class="chip">Đọc mẫu giọng nói: ${envDiag.hasSpeechSynthesis ? '✓' : '✕'}</span>
               </div>
               ${(() => {
                 const persistDiag = getStoragePersistenceDiagnostics();
@@ -694,7 +706,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         const res = await record14DayRetentionCheckResult(activeRetUnitKey, activeRetOutcomes);
         const latest = await ensureProgress();
         progress.retentionCheckDone = latest.retentionCheckDone;
-        activeRetDoneMsg = `Đã hoàn thành kiểm tra trì hoãn 14 ngày (${res.correct}/${res.total} đúng · ${res.fsrsLapsedCount} từ sai đã đẩy lên ôn ngay FSRS).`;
+        activeRetDoneMsg = `Đã hoàn thành kiểm tra trì hoãn 14 ngày (${res.correct}/${res.total} đúng · ${res.fsrsLapsedCount} từ sai đã đẩy lên ôn ngay).`;
         activeRetUnitKey = null;
         activeRetQuestions = [];
         render();
@@ -748,17 +760,17 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       const res = await checkQuotaAndPurgeMediaCaches({ threshold: 0 });
       syncNotice =
         res.deletedCaches.length > 0
-          ? `Đã giải phóng ${res.deletedCaches.length} kho đệm âm thanh & nét chữ (giữ nguyên 100% tiến độ học và thẻ FSRS).`
+          ? `Đã giải phóng ${res.deletedCaches.length} kho đệm âm thanh & nét chữ (giữ nguyên 100% tiến độ học và thẻ ôn).`
           : 'Đã dọn kiểm tra bộ nhớ đệm âm thanh & nét chữ — toàn bộ tiến độ học vẫn được giữ nguyên.';
       render();
     });
     body.querySelector('[data-pr-reset-brain]')?.addEventListener('click', () => {
-      // Cụm L (71): Hỏi xác nhận rõ trước khi đặt lại độ khó IRT cho cả 3 ngôn ngữ
+      // Cụm L (71): Hỏi xác nhận rõ trước khi đặt lại độ khó thích ứng cho cả 3 ngôn ngữ
       openConfirmActionModal({
         modalKey: 'reset-irt',
-        titleVi: 'Đặt lại độ khó thích ứng (IRT) cho cả 3 ngôn ngữ?',
+        titleVi: 'Đặt lại độ khó bài học cho cả 3 ngôn ngữ?',
         bodyVi:
-          'Thao tác này sẽ đưa mức độ khó gợi ý bài học (IRT) của cả Tiếng Trung, Tiếng Anh và Tiếng Nhật về mặc định ban đầu. Tiến độ bài đã xong, điểm XP và thẻ ôn FSRS vẫn được giữ nguyên.',
+          'Thao tác này sẽ đưa mức độ khó gợi ý bài học của cả Tiếng Trung, Tiếng Anh và Tiếng Nhật về mặc định ban đầu. Tiến độ bài đã xong, điểm XP và thẻ ôn tập vẫn được giữ nguyên.',
         confirmLabelVi: 'Xác nhận đặt lại',
         cancelLabelVi: 'Giữ nguyên',
         danger: true,
@@ -773,12 +785,29 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       openParentGateModal({
         actionLabelVi: 'xóa toàn bộ tiến độ học (cục bộ và đám mây)',
         requireFresh: true,
-        onPass: async () => {
-          const res = await resetAllProgressAndCloud();
-          syncNotice = res.ok
-            ? 'Đã xóa sạch toàn bộ tiến độ học trên máy và trên tài khoản của bạn.'
-            : (res.error ?? 'Bài học trên máy đã được dọn sạch, còn phần trên mây chưa xóa kịp vì mất kết nối — bạn thử lại khi có mạng nhé.');
-          window.dispatchEvent(new HashChangeEvent('hashchange'));
+        onPass: () => {
+          openConfirmActionModal({
+            modalKey: 'reset-all-progress',
+            titleVi: 'Xác nhận xóa toàn bộ tiến độ học?',
+            bodyVi:
+              'Thao tác này sẽ xóa sạch toàn bộ bài đã hoàn thành, điểm XP, Ngọc, chuỗi ngày học và thẻ ôn trên thiết bị này (và bản sao lưu đám mây nếu đang đăng nhập). Không thể hoàn tác.',
+            confirmLabelVi: 'Xóa toàn bộ tiến độ',
+            cancelLabelVi: 'Giữ lại dữ liệu',
+            danger: true,
+            onConfirm: async () => {
+              const res = await resetAllProgressAndCloud();
+              const msg = res.ok
+                ? 'Đã xóa sạch toàn bộ tiến độ học trên máy và trên tài khoản của bạn.'
+                : (res.error ?? 'Bài học trên máy đã được dọn sạch, còn phần trên mây chưa xóa kịp vì mất kết nối — bạn thử lại khi có mạng nhé.');
+              try {
+                window.sessionStorage?.setItem('yubao-profile-flash-v1', msg);
+              } catch {
+                // ignore
+              }
+              syncNotice = msg;
+              window.dispatchEvent(new HashChangeEvent('hashchange'));
+            },
+          });
         },
       });
     });
@@ -793,7 +822,13 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     body.querySelector('[data-pr-re-onboard]')?.addEventListener('click', () => {
       openParentGateModal({
         actionLabelVi: 'chạy lại chọn nhóm tuổi & ngôn ngữ',
+        requireFresh: true,
         onPass: () => {
+          try {
+            window.sessionStorage?.setItem('yubao-re-onboard-verified', '1');
+          } catch {
+            // ignore
+          }
           window.location.hash = '#/welcome';
         },
       });
@@ -844,7 +879,8 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       render();
     });
     body.querySelector('[data-pr-test-ja]')?.addEventListener('click', () => {
-      speakLangText('ja', 'こんにちは！今日も一緒に日本語を勉強しましょう。', 0.95);
+      // Wave 14 (GỐC 7): Dùng từ nằm trong kho MP3 tiếng Nhật đóng gói ("こんにちは") để luôn phát đúng giọng Nhật, không rơi về giọng Anh trên máy thiếu TTS Nhật
+      speakLangText('ja', 'こんにちは', 0.95);
     });
     body.querySelector('[data-pr-ja-furi]')?.addEventListener('click', () => {
       const nextFuri = !getJapaneseFuriganaEnabled();
@@ -920,50 +956,60 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     body.querySelector('[data-pr-toggle-voice-cloud]')?.addEventListener('click', () => {
       const curAllowed = isVoiceCloudAllowedForSettings(settings);
       openParentGateModal({
-        actionLabelVi: curAllowed ? 'tắt gửi giọng nói chấm phát âm Web Speech' : 'bật gửi giọng nói chấm phát âm Web Speech (Apple/Google)',
+        actionLabelVi: curAllowed ? 'tắt gửi giọng nói chấm phát âm' : 'bật gửi giọng nói chấm phát âm (Apple/Google)',
+        requireFresh: true,
         onPass: async () => {
           const next = !curAllowed;
           await saveSettings({ voiceCloudAllowed: next });
           settings.voiceCloudAllowed = next;
           syncNotice = next
-            ? 'Đã bật gửi giọng nói Web Speech cho hồ sơ hiện tại.'
-            : 'Đã tắt gửi giọng nói Web Speech cho hồ sơ hiện tại.';
+            ? 'Đã bật chấm phát âm bằng nhận dạng giọng nói cho hồ sơ hiện tại.'
+            : 'Đã tắt gửi giọng nói chấm phát âm cho hồ sơ hiện tại.';
           render();
         },
       });
     });
-    body.querySelector<HTMLButtonElement>('[data-pr-toggle-telemetry]')?.addEventListener('click', () => {
+    body.querySelector<HTMLButtonElement>('[data-pr-toggle-telemetry]')?.addEventListener('click', async () => {
       if (settings.ageBand !== 'adult') {
         settings.anonymousContentTelemetryOptIn = false;
-        void saveSettings({ anonymousContentTelemetryOptIn: false }).catch(() => {});
+        await saveSettings({ anonymousContentTelemetryOptIn: false }).catch(() => {});
         syncNotice = 'Hồ sơ trẻ em hoặc chưa chọn độ tuổi luôn tắt sẵn thống kê ẩn danh để bảo vệ an toàn cho bé.';
         render();
         return;
       }
       const next = !readTelemetryOptIn();
-      // MỚI-12D (PA1): Nối trực tiếp công tắc vào saveSettings({ anonymousContentTelemetryOptIn }) dạng nhãn cục bộ
+      // MỚI-12D (PA1) + Wave 14 (GỐC 7): Cập nhật & lưu ngay lập tức, đồng bộ hoàn toàn trước khi hoàn tất thao tác
       settings.anonymousContentTelemetryOptIn = next;
       syncNotice = next
         ? 'Đã bật đóng góp thống kê ẩn danh phát hiện câu hỏi hỏng (lưu nhãn cục bộ trên máy, 0 thông tin cá nhân, 0 đáp án gõ tự do).'
         : 'Đã tắt đóng góp thống kê ẩn danh và dọn sạch hàng đợi thống kê cục bộ.';
       render();
-      void saveSettings({ anonymousContentTelemetryOptIn: next })
-        .then((saved) => {
-          settings.anonymousContentTelemetryOptIn = saved.anonymousContentTelemetryOptIn;
-        })
-        .catch(() => {});
+      const saved = await saveSettings({ anonymousContentTelemetryOptIn: next }).catch(() => null);
+      if (saved) {
+        settings.anonymousContentTelemetryOptIn = saved.anonymousContentTelemetryOptIn;
+        render();
+      }
     });
     body.querySelectorAll<HTMLElement>('[data-pr-goal]').forEach((b) => {
       b.addEventListener('click', async () => {
         const m = (Number(b.dataset.prGoal) || 10) as 5 | 10 | 15 | 20;
-        await saveSettings({ dailyGoalMinutes: m });
-        settings.dailyGoalMinutes = m;
-        window.dispatchEvent(new HashChangeEvent('hashchange'));
+        const saved = await saveSettings({ dailyGoalMinutes: m });
+        settings.dailyGoalMinutes = saved.dailyGoalMinutes;
+        const msg = `Đã áp dụng mục tiêu mỗi ngày: ${m} phút (${m * 5} XP).`;
+        syncNotice = msg;
+        try {
+          window.sessionStorage?.setItem('yubao-profile-flash-v1', msg);
+        } catch {
+          // ignore
+        }
+        body = renderAppShell({ root, progress, settings });
+        render();
       });
     });
     body.querySelector('[data-pr-export]')?.addEventListener('click', () => {
       openParentGateModal({
         actionLabelVi: 'tải file sao lưu dữ liệu JSON',
+        requireFresh: true,
         onPass: async () => {
           const data = signBackupEnvelope(await exportFullBackup());
           const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -979,6 +1025,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     body.querySelector('[data-pr-import-btn]')?.addEventListener('click', () => {
       openParentGateModal({
         actionLabelVi: 'nhập file sao lưu JSON vào hồ sơ',
+        requireFresh: true,
         onPass: () => {
           body.querySelector<HTMLInputElement>('[data-pr-import]')?.click();
         },
@@ -996,7 +1043,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         const res = await importBackupSafely(await file.text(), { mode: 'merge', requireIntegrityChecksum: true });
         if (res.ok) {
           syncNotice = res.isOlderThanLocal
-            ? 'File sao lưu cũ hơn tiến độ hiện tại — đã GỘP an toàn để bảo toàn toàn bộ bài học và lịch ôn FSRS mới hơn!'
+            ? 'File sao lưu cũ hơn tiến độ hiện tại — đã GỘP an toàn để bảo toàn toàn bộ bài học và lịch ôn mới hơn!'
             : 'Đã kiểm tra xong tệp sao lưu và khôi phục an toàn toàn bộ tiến độ học của bạn!';
         } else {
           syncNotice = res.error ?? 'Tệp sao lưu này chưa đúng định dạng hoặc bị thiếu dữ liệu — tiến độ hiện tại trên máy vẫn giữ nguyên, bạn chọn tệp khác nhé.';
@@ -1019,8 +1066,13 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     const nextSig = `${nextAuth.kind}:${nextAuth.kind === 'signed-in' ? `${nextAuth.user.uid}:${nextAuth.syncStatus ?? ''}:${nextAuth.lastSyncError ?? ''}` : ''}`;
     if (nextSig !== lastAuthSig) {
       lastAuthSig = nextSig;
-      body = renderAppShell({ root, progress, settings });
-      render();
+      void Promise.all([ensureProgress(), ensureSettings()]).then(([freshP, freshS]) => {
+        if (disposed) return;
+        Object.assign(progress, freshP);
+        Object.assign(settings, freshS);
+        body = renderAppShell({ root, progress, settings });
+        render();
+      });
     }
   });
   const unsubInstall = subscribeAppInstallChange(() => {

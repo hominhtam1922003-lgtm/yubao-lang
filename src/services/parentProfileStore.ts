@@ -162,11 +162,13 @@ export async function ensureFamilyRosterInitialized(): Promise<FamilyRosterState
     const activeIdx = roster.profiles.findIndex((p) => p.id === roster.activeProfileId);
     if (activeIdx >= 0) {
       const cur = roster.profiles[activeIdx];
-      // Cụm K (86): Không để liveSettings.sessionLimitMinutes === undefined ghi đè mất giới hạn tuỳ chỉnh của phụ huynh
+      // GỐC 1 + Cụm K (86): Nếu tuổi hồ sơ đổi mà phụ huynh chưa đặt tay riêng -> lấy mặc định của nhóm tuổi mới (tránh 4–6 kế thừa 30p người lớn)
       const nextLimit =
         typeof liveSettings.sessionLimitMinutes === 'number'
           ? liveSettings.sessionLimitMinutes
-          : cur.sessionLimitMinutes;
+          : cur.ageBand !== band && !cur.sessionLimitCustom
+            ? getAgeBandPolicy(band).defaultSessionLimitMinutes
+            : cur.sessionLimitMinutes;
       const changed =
         cur.ageBand !== band ||
         cur.sessionLimitMinutes !== nextLimit ||
@@ -234,7 +236,11 @@ export async function createChildProfile(input: {
   if (roster.profiles.length >= MAX_CHILD_PROFILES) {
     return { ok: false, error: `Mỗi tài khoản hỗ trợ tối đa ${MAX_CHILD_PROFILES} hồ sơ con.` };
   }
-  const cleanName = sanitizeLearnerName(input.name);
+  const rawNameTrimmed = String(input.name ?? '').trim();
+  if (!rawNameTrimmed) {
+    return { ok: false, error: 'Vui lòng nhập tên cho hồ sơ (không để trống hoặc chỉ gồm khoảng trắng).' };
+  }
+  const cleanName = sanitizeLearnerName(rawNameTrimmed);
   if (!cleanName) {
     return { ok: false, error: 'Vui lòng nhập tên cho hồ sơ.' };
   }
@@ -278,7 +284,9 @@ export async function createChildProfile(input: {
     updatedAt: nowIso,
   };
 
-  // Dựng snapshot sạch tuyệt đối cho hồ sơ con mới (0 thẻ FSRS, 0 bài học, 0 lỗi)
+  const liveSettingsNow = await ensureSettings();
+  const initialLang = liveSettingsNow.activeLang ?? 'zh';
+  // Dựng snapshot sạch tuyệt đối cho hồ sơ mới (0 thẻ ôn tập, 0 bài học, 0 lỗi)
   const freshSnap: LangCloudBackup = {
     version: 2,
     exportedAt: nowIso,
@@ -303,7 +311,7 @@ export async function createChildProfile(input: {
     settings: {
       id: 'user',
       learnerName: cleanName,
-      activeLang: 'zh',
+      activeLang: initialLang,
       track: resolveSafeTrackForSettings('co-ban', { ageBand: band, lockedTracks }),
       ageBand: band,
       sessionLimitMinutes: safeLimit,
@@ -452,13 +460,14 @@ export async function updateChildProfileControls(
   const prev = roster.profiles[idx];
   const nextBand = patch.ageBand ?? prev.ageBand;
   const hasExplicitCustomLimit = Boolean(prev.sessionLimitCustom && typeof prev.sessionLimitMinutes === 'number');
+  const bandDefaultLimit = getAgeBandPolicy(nextBand).defaultSessionLimitMinutes;
   const nextLimit =
     patch.sessionLimitMinutes !== undefined
       ? Math.max(MIN_SESSION_LIMIT_MINUTES, Math.min(MAX_SESSION_LIMIT_MINUTES, Math.round(patch.sessionLimitMinutes)))
       : patch.ageBand && patch.ageBand !== prev.ageBand
-        ? hasExplicitCustomLimit
+        ? hasExplicitCustomLimit && !(nextBand === '4-6' && (prev.sessionLimitMinutes ?? 0) > 15)
           ? prev.sessionLimitMinutes
-          : getAgeBandPolicy(nextBand).defaultSessionLimitMinutes
+          : bandDefaultLimit
         : prev.sessionLimitMinutes;
   const nextLimitCustom = patch.sessionLimitMinutes !== undefined ? true : prev.sessionLimitCustom;
   const nextLocked =

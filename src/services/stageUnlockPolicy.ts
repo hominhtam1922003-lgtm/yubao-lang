@@ -38,7 +38,7 @@ export function getStageUnlockStatus(
   const yScore = getYubaoScore(lang);
   const ageBand = resolveEffectiveAgeBand(settings);
   const lockedTracks = Array.isArray(settings.lockedTracks) ? settings.lockedTracks : [];
-  // Cụm K (87): Khoá phụ huynh & giới hạn nhóm tuổi chặn thật Chặng 3–4 (nâng cao) cho trẻ 4–6 hoặc khi phụ huynh khoá `nang-cao`
+  // Cụm K (87): Khoá phụ huynh & giới hạn nhóm tuổi chặn thật Chặng 3–4 (nâng cao) cho trẻ 4–6 / 7–11 hoặc khi phụ huynh khoá `nang-cao`
   const maxStageAllowedByPolicy: 1 | 2 | 3 | 4 =
     ageBand === '4-6' || lockedTracks.includes('nang-cao') || (ageBand === '7-11' && isChildAgeBand(ageBand))
       ? 2
@@ -70,17 +70,19 @@ export function getStageUnlockStatus(
     const realMainLessons = (progress.completedLessons ?? []).filter(
       (k) => !k.startsWith('foundation:') && !k.startsWith('en:') && !k.startsWith('ja:') && !k.startsWith('exam:') && !k.startsWith('lab:') && !k.startsWith('review'),
     );
-    // Co-ban: mỗi chặng có ~10-12 chủ đề (stage 1: t1..t12, stage 2: t13..t24, stage 3: t25..t36, stage 4: t37..t48)
+    // Wave 14 (GỐC 5): Khớp chính xác phạm vi chủ đề thực tế 28 chủ đề (stage 1: t1..8, stage 2: t9..16, stage 3: t17..24, stage 4: t25..28)
+    // và khớp đúng khoá node `${track}:t${tid}:l${idx}` / `t${tid}:...` (không chỉ startsWith `t${tid}:`).
     const stageRanges: Array<[1 | 2 | 3 | 4, number, number]> = [
-      [1, 1, 12],
-      [2, 13, 24],
-      [3, 25, 36],
-      [4, 37, 48],
+      [1, 1, 8],
+      [2, 9, 16],
+      [3, 17, 24],
+      [4, 25, 28],
     ];
     for (const [st, lo, hi] of stageRanges) {
       let unitsHit = 0;
       for (let tid = lo; tid <= hi; tid++) {
-        if (doneUnits.has(tid) || doneNodes.some((k) => k.startsWith(`t${tid}:`))) {
+        const nodeRe = new RegExp(`(?:^|:)t${tid}:(?:l\\d+|legendary|comp)$`);
+        if (doneUnits.has(tid) || doneNodes.some((k) => nodeRe.test(k))) {
           unitsHit += 1;
         }
       }
@@ -95,25 +97,27 @@ export function getStageUnlockStatus(
     if (realMainLessons.length >= 100) unlocked.add(4);
   } else {
     const lp = loadLangProgress(lang);
-    // EN/JA: mỗi chặng có 8 chủ đề (stage 1: u1..8, stage 2: u9..16, stage 3: u17..24, stage 4: u25..32)
+    // Wave 14 (GỐC 5): Khớp chính xác 16 chủ đề thực tế EN/JA (stage 1: u1..4, stage 2: u5..8, stage 3: u9..12, stage 4: u13..16)
     const stageRanges: Array<[1 | 2 | 3 | 4, number, number]> = [
-      [1, 1, 8],
-      [2, 9, 16],
-      [3, 17, 24],
-      [4, 25, 32],
+      [1, 1, 4],
+      [2, 5, 8],
+      [3, 9, 12],
+      [4, 13, 16],
     ];
     for (const [st, lo, hi] of stageRanges) {
       let unitsWithDone = 0;
       for (let uid = lo; uid <= hi; uid++) {
+        const stepRe = new RegExp(`^u${uid}:s\\d+$`);
         if (
           lp.legendaryUnits.includes(uid) ||
-          lp.completedSteps.some((k) => k.startsWith(`u${uid}:`))
+          lp.completedSteps.some((k) => stepRe.test(k))
         ) {
           unitsWithDone += 1;
         }
       }
       if (unitsWithDone > 0) unlocked.add(st);
-      if (unitsWithDone >= 4 && st < 4) {
+      const stageLen = hi - lo + 1;
+      if (unitsWithDone >= Math.ceil(stageLen * 0.5) && st < 4) {
         unlocked.add((st + 1) as 1 | 2 | 3 | 4);
       }
     }

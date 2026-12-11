@@ -51,6 +51,7 @@ export interface ParentHomeWorksheet {
   profileId: string;
   profileName: string;
   ageBand: AgeBand;
+  requestedLangFilter?: ActiveLanguage | 'all';
   generatedAtIso: string;
   dateLabelVi: string;
   isEmpty: boolean;
@@ -340,16 +341,39 @@ export async function buildParentHomeWorksheet(opts: BuildWorksheetOptions = {})
     });
   }
 
-  // Sắp xếp ưu tiên: vừa sai nhiều vừa đến hạn FSRS -> số lần nhầm giảm dần -> quá hạn FSRS lâu nhất
-  const sorted = Array.from(map.values())
-    .sort((a, b) => {
-      const aBoth = a.fromMistake && a.fromFsrsDue ? 0 : 1;
-      const bBoth = b.fromMistake && b.fromFsrsDue ? 0 : 1;
-      if (aBoth !== bBoth) return aBoth - bBoth;
-      if (b.misses !== a.misses) return b.misses - a.misses;
-      return a.dueMs - b.dueMs;
-    })
-    .slice(0, maxItems);
+  // Sắp xếp ưu tiên: vừa sai nhiều vừa đến hạn -> số lần nhầm giảm dần -> quá hạn lâu nhất
+  const allSorted = Array.from(map.values()).sort((a, b) => {
+    const aBoth = a.fromMistake && a.fromFsrsDue ? 0 : 1;
+    const bBoth = b.fromMistake && b.fromFsrsDue ? 0 : 1;
+    if (aBoth !== bBoth) return aBoth - bBoth;
+    if (b.misses !== a.misses) return b.misses - a.misses;
+    return a.dueMs - b.dueMs;
+  });
+
+  // Wave 14 (GỐC 7): Khi chọn "Tất cả (tách mục)", phân bổ vòng tròn qua cả Trung/Anh/Nhật để Tiếng Trung không bị đẩy mất
+  let sorted: Candidate[];
+  if (langFilter === 'all') {
+    const byLang: Record<ActiveLanguage, Candidate[]> = { zh: [], en: [], ja: [] };
+    for (const c of allSorted) byLang[c.lang].push(c);
+    const activeLangs = (['zh', 'en', 'ja'] as const).filter((l) => byLang[l].length > 0);
+    sorted = [];
+    const cursor: Record<ActiveLanguage, number> = { zh: 0, en: 0, ja: 0 };
+    while (sorted.length < maxItems) {
+      let progressed = false;
+      for (const l of activeLangs) {
+        if (sorted.length >= maxItems) break;
+        const idx = cursor[l];
+        if (idx < byLang[l].length) {
+          sorted.push(byLang[l][idx]);
+          cursor[l] = idx + 1;
+          progressed = true;
+        }
+      }
+      if (!progressed) break;
+    }
+  } else {
+    sorted = allSorted.slice(0, maxItems);
+  }
 
   const items: WorksheetItem[] = sorted.map((c) => {
     const source: WorksheetItemSource =
@@ -379,11 +403,12 @@ export async function buildParentHomeWorksheet(opts: BuildWorksheetOptions = {})
     profileId,
     profileName,
     ageBand,
+    requestedLangFilter: langFilter,
     generatedAtIso: getTrustedNowIso(),
     dateLabelVi: formatDateVi(getTrustedIsoDate()),
     isEmpty,
     emptyMessageVi: isEmpty
-      ? 'Chưa có từ cần ôn — hồ sơ hiện chưa có từ yếu trong ngân hàng lỗi hoặc thẻ FSRS đến hạn.'
+      ? 'Chưa có từ cần ôn — hồ sơ hiện chưa có từ yếu hoặc thẻ đến hạn ôn.'
       : undefined,
     items,
     homeActivities: buildHomeActivitiesFromItems(items, profileName, ageBand),
@@ -423,16 +448,16 @@ export function renderPrintableWorksheetHtml(ws: ParentHomeWorksheet): string {
   <section class="ws-empty" data-worksheet-empty="1">
     <h1>Phiếu ôn ở nhà · ${safeName}</h1>
     <p style="font-weight:700;color:#0F172A;margin-bottom:8px;">Chưa có từ cần ôn</p>
-    <p>${escapeHtml(ws.emptyMessageVi ?? 'Hồ sơ hiện chưa có từ yếu hoặc thẻ FSRS đến hạn.')}</p>
+    <p>${escapeHtml(ws.emptyMessageVi ?? 'Hồ sơ hiện chưa có từ yếu hoặc thẻ đến hạn ôn.')}</p>
   </section>
 </body>
 </html>`;
   }
 
-  // Cụm F: Khi phiếu có nhiều ngôn ngữ, gom tách theo từng ngôn ngữ (Trung / Anh / Nhật) thay vì trộn lẫn trong 1 bảng!
+  // Cụm F + Wave 14 (GỐC 7): Khi chọn "Tất cả (tách mục)" hoặc có nhiều ngôn ngữ, luôn tách rõ từng mục kèm tiêu đề ngôn ngữ!
   const langOrder: ActiveLanguage[] = ['zh', 'en', 'ja'];
   const presentLangs = langOrder.filter((l) => ws.items.some((it) => it.lang === l));
-  const multiLang = presentLangs.length > 1;
+  const multiLang = presentLangs.length > 1 || ws.requestedLangFilter === 'all';
 
   const renderExerciseTable = (itemsList: WorksheetItem[], startIdx: number): string => {
     const rows = itemsList
@@ -487,10 +512,10 @@ export function renderPrintableWorksheetHtml(ws: ParentHomeWorksheet): string {
       .map((item, offset) => {
         const sourceLabel =
           item.source === 'both'
-            ? `Hay nhầm (${item.misses} lần) + FSRS đến hạn`
+            ? `Hay nhầm (${item.misses} lần) + Đến hạn ôn`
             : item.source === 'mistake-bank'
               ? `Hay nhầm (${item.misses} lần)`
-              : 'Thẻ FSRS đến hạn ôn';
+              : 'Thẻ đến hạn ôn';
         return `
           <tr data-worksheet-answer-id="${escapeHtml(item.id)}">
             <td style="width:36px;text-align:center;font-weight:700;">${startIdx + offset + 1}</td>

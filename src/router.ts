@@ -1,8 +1,11 @@
 import { isFeatureEnabled, type RemoteFeatureFlagKey } from './config/featureFlags';
+import { openParentGateModal } from './components/ParentGateModal';
+import { isChildAgeBand, isTopicAllowedForPreschool, resolveEffectiveAgeBand } from './services/ageBandPolicy';
 import { audioService } from './services/audioPlayer';
 import { CURRENT_ONBOARDING_VERSION, resetDbHandle } from './services/db';
 import { stopLangSpeech } from './services/langSpeech';
 import { ensureSettings, saveSettings } from './services/srsEngine';
+import { safeStorageGetItem, safeStorageSetItem } from './services/storageGuard';
 import { escapeHtml } from './utils/html';
 
 const prefetchedRoutes = new Set<string>();
@@ -58,6 +61,22 @@ function renderDisabledFeatureCard(root: HTMLElement, flagKey: RemoteFeatureFlag
         Tính năng này đang được tạm ngưng để kiểm tra kỹ thuật. Các bài học chính trên Lộ trình vẫn hoạt động bình thường và tiến độ của bạn luôn được giữ an toàn.
       </p>
       <a href="${escapeHtml(backHref)}" class="btn btn-comm">Quay về Lộ trình học</a>
+    </div>
+  `;
+}
+
+function renderPreschoolBlockedCard(root: HTMLElement, code: string, labelVi: string, backHref: string): void {
+  root.innerHTML = `
+    <div data-preschool-lab-locked="${escapeHtml(code)}" style="max-width:520px;margin:48px auto;padding:28px 24px;text-align:center;" class="clay-card">
+      <div class="yw-room-pill" style="margin-bottom:10px;">Chế độ Mầm non 4–6 tuổi</div>
+      <h1 style="margin:0 0 8px;font-size:21px;font-weight:800;color:var(--ac-ink);">${escapeHtml(labelVi)} dành cho nhóm tuổi lớn hơn</h1>
+      <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">
+        Hồ sơ hiện đang ở chế độ Mầm non 4–6 tuổi nên phần nội dung nâng cao này được khoá an toàn. Bé hãy quay về Lộ trình Mầm non để nghe &amp; chạm hình nhé!
+      </p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <a href="${escapeHtml(backHref)}" class="btn btn-comm">Về Lộ trình học</a>
+        <a href="#/parents" class="btn btn-soft">Khu vực phụ huynh</a>
+      </div>
     </div>
   `;
 }
@@ -307,7 +326,17 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         let cleanup: (() => void) | void = undefined;
         const curSettings = await ensureSettings();
         if (seq !== navSeq) return;
+        // GỐC 6: Giữ chế độ Sáng/Tối là một nguồn sự thật đồng bộ giữa localStorage, IndexedDB & DOM qua mọi lần đổi màn/vào bài/tải lại
+        const storedTheme = safeStorageGetItem('yubao-lang-theme');
+        const effectiveTheme: 'light' | 'dark' =
+          curSettings.theme === 'dark' || (curSettings.theme !== 'light' && storedTheme === 'dark') ? 'dark' : 'light';
+        document.documentElement.dataset.theme = effectiveTheme;
+        if (storedTheme !== effectiveTheme) {
+          safeStorageSetItem('yubao-lang-theme', effectiveTheme, 'router:syncTheme');
+        }
 
+        const effectiveAgeBand = resolveEffectiveAgeBand(curSettings);
+        const isPreschoolProfile = effectiveAgeBand === '4-6';
         const needsOnboarding =
           !curSettings.onboardingDone || (curSettings.onboardingVersion ?? 0) < CURRENT_ONBOARDING_VERSION;
 
@@ -324,9 +353,49 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             return;
           }
         } else if (parts[0] === 'welcome' || parts[0] === 'onboarding') {
-          const { renderOnboardingScreen } = await safeDynamicImport(() => import('./screens/OnboardingScreen'));
-          if (seq !== navSeq) return;
-          cleanup = await renderOnboardingScreen(root);
+          // GỐC 1 & 2: Chặn trẻ em (4–6 / 7–11) tự mở #/welcome hoặc bấm Back để nhảy sang nhóm tuổi 12+/Người lớn không qua Cổng phụ huynh!
+          const bypassFromGate =
+            typeof sessionStorage !== 'undefined' && sessionStorage.getItem('yubao-re-onboard-verified') === '1';
+          if (bypassFromGate) {
+            try {
+              sessionStorage.removeItem('yubao-re-onboard-verified');
+            } catch {
+              // ignore
+            }
+          }
+          if (!needsOnboarding && isChildAgeBand(effectiveAgeBand) && !bypassFromGate) {
+            const backHref =
+              curSettings.activeLang === 'en' || curSettings.activeLang === 'ja'
+                ? `#/${curSettings.activeLang}/path`
+                : '#/path';
+            root.innerHTML = `
+              <div data-welcome-parent-gate-locked="1" style="max-width:520px;margin:48px auto;padding:28px 24px;text-align:center;" class="clay-card">
+                <div class="yw-room-pill" style="margin-bottom:10px;">Cổng xác minh phụ huynh</div>
+                <h1 style="margin:0 0 8px;font-size:21px;font-weight:800;color:var(--ac-ink);">Cần phụ huynh xác nhận để đổi nhóm tuổi</h1>
+                <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">
+                  Hồ sơ hiện đang ở chế độ trẻ em nên không thể tự mở màn hình chọn lại nhóm tuổi. Phụ huynh hãy xác minh phép tính để mở lại nhé.
+                </p>
+                <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-comm" data-welcome-unlock-gate>Xác minh phụ huynh</button>
+                  <a href="${escapeHtml(backHref)}" class="btn btn-soft">Quay về Lộ trình</a>
+                </div>
+              </div>
+            `;
+            root.querySelector('[data-welcome-unlock-gate]')?.addEventListener('click', () => {
+              openParentGateModal({
+                actionLabelVi: 'mở lại màn hình chọn nhóm tuổi & ngôn ngữ',
+                requireFresh: true,
+                onPass: async () => {
+                  const { renderOnboardingScreen } = await safeDynamicImport(() => import('./screens/OnboardingScreen'));
+                  cleanup = await renderOnboardingScreen(root);
+                },
+              });
+            });
+          } else {
+            const { renderOnboardingScreen } = await safeDynamicImport(() => import('./screens/OnboardingScreen'));
+            if (seq !== navSeq) return;
+            cleanup = await renderOnboardingScreen(root);
+          }
         } else if (parts[0] === 'leaderboard') {
           const { renderLeaderboardScreen } = await safeDynamicImport(() => import('./screens/LeaderboardScreen'));
           if (seq !== navSeq) return;
@@ -356,7 +425,9 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           if (seq !== navSeq) return;
           cleanup = await renderReviewScreen(root);
         } else if (parts[0] === 'ai-tutor') {
-          if (!isFeatureEnabled('aiTutor')) {
+          if (isPreschoolProfile) {
+            renderPreschoolBlockedCard(root, 'ai-tutor', 'Trợ lý luyện hội thoại', '#/path');
+          } else if (!isFeatureEnabled('aiTutor')) {
             renderDisabledFeatureCard(root, 'aiTutor', 'Trợ lý luyện hội thoại', '#/path');
           } else {
             const { renderAiTutorScreen } = await safeDynamicImport(() => import('./screens/AiTutorScreen'));
@@ -364,7 +435,9 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             cleanup = await renderAiTutorScreen(root, 'zh');
           }
         } else if (parts[0] === 'mock-test') {
-          if (!isFeatureEnabled('mockTest')) {
+          if (isPreschoolProfile) {
+            renderPreschoolBlockedCard(root, 'mock-test', 'Kiểm tra tổng hợp', '#/path');
+          } else if (!isFeatureEnabled('mockTest')) {
             renderDisabledFeatureCard(root, 'mockTest', 'Kiểm tra tổng hợp', '#/path');
           } else {
             const { renderMockTestScreen } = await safeDynamicImport(() => import('./screens/MockTestScreen'));
@@ -373,66 +446,102 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           }
         } else if (parts[0] === 'en' || parts[0] === 'ja') {
           const lang = parts[0];
-          // Không chặn render màn hình bằng ghi IDB nền (tránh kẹt đổi ngôn ngữ / vào bài EN-JA chỉ đổi URL)
-          if (curSettings.activeLang !== lang) void saveSettings({ activeLang: lang }, { isNavigation: true }).catch(() => {});
+          // GỐC 1: Luôn await đồng bộ activeLang trước khi dựng màn để tiêu đề trường, thanh bên & route dùng chung (#/review, #/profile) luôn khớp 100%
+          if (curSettings.activeLang !== lang) await saveSettings({ activeLang: lang }, { isNavigation: true }).catch(() => {});
           if (seq !== navSeq) return;
           const sub = parts[1] ?? 'path';
+          const langHome = `#/${lang}/path`;
           if (sub === 'path') {
             const { renderLangPathScreen } = await safeDynamicImport(() => import('./screens/LangPathScreen'));
             if (seq !== navSeq) return;
             cleanup = await renderLangPathScreen(root, lang);
           } else if (sub === 'foundation') {
-            const { renderFoundationLessonScreen } = await safeDynamicImport(() => import('./screens/FoundationLessonScreen'));
-            if (seq !== navSeq) return;
-            cleanup = await renderFoundationLessonScreen(root, lang, Number(parts[2]) || 1);
+            if (isPreschoolProfile) {
+              renderPreschoolBlockedCard(root, `${lang}-foundation`, 'Chặng nền tảng chữ viết', langHome);
+            } else {
+              const { renderFoundationLessonScreen } = await safeDynamicImport(() => import('./screens/FoundationLessonScreen'));
+              if (seq !== navSeq) return;
+              cleanup = await renderFoundationLessonScreen(root, lang, Number(parts[2]) || 1);
+            }
           } else if (sub === 'lesson' || sub === 'legendary' || sub === 'mistakes' || sub === 'placement' || sub === 'recover-heart') {
-            const { renderLangLessonScreen } = await safeDynamicImport(() => import('./screens/LangLessonScreen'));
-            if (seq !== navSeq) return;
-            if (sub === 'mistakes') cleanup = await renderLangLessonScreen(root, { lang, mode: 'mistakes' });
-            else if (sub === 'recover-heart') cleanup = await renderLangLessonScreen(root, { lang, mode: 'recover-heart' });
-            else if (sub === 'placement') cleanup = await renderLangLessonScreen(root, { lang, mode: 'placement' });
-            else if (sub === 'legendary') cleanup = await renderLangLessonScreen(root, { lang, mode: 'legendary', unitId: Number(parts[2]) || 1 });
-            else cleanup = await renderLangLessonScreen(root, { lang, mode: 'unit', unitId: Number(parts[2]) || 1, stepIndex: Number(parts[3]) || 1 });
+            const targetUnitId = Number(parts[2]) || 1;
+            if (isPreschoolProfile && (sub === 'placement' || sub === 'legendary' || (sub === 'lesson' && !isTopicAllowedForPreschool(lang, targetUnitId, 'lesson')))) {
+              renderPreschoolBlockedCard(
+                root,
+                `${lang}-${sub}`,
+                sub === 'placement' ? 'Kiểm tra xếp cấp' : sub === 'legendary' ? 'Thử thách Huyền Thoại' : `Chủ đề ${targetUnitId}`,
+                langHome,
+              );
+            } else {
+              const { renderLangLessonScreen } = await safeDynamicImport(() => import('./screens/LangLessonScreen'));
+              if (seq !== navSeq) return;
+              if (sub === 'mistakes') cleanup = await renderLangLessonScreen(root, { lang, mode: 'mistakes' });
+              else if (sub === 'recover-heart') cleanup = await renderLangLessonScreen(root, { lang, mode: 'recover-heart' });
+              else if (sub === 'placement') cleanup = await renderLangLessonScreen(root, { lang, mode: 'placement' });
+              else if (sub === 'legendary') cleanup = await renderLangLessonScreen(root, { lang, mode: 'legendary', unitId: targetUnitId });
+              else cleanup = await renderLangLessonScreen(root, { lang, mode: 'unit', unitId: targetUnitId, stepIndex: Number(parts[3]) || 1 });
+            }
           } else if (sub === 'match-madness') {
-            if (!isFeatureEnabled('matchMadness')) {
-              renderDisabledFeatureCard(root, 'matchMadness', 'Ghép cặp 60 giây', `#/${lang}/path`);
+            if (isPreschoolProfile) {
+              renderPreschoolBlockedCard(root, `${lang}-match-madness`, 'Ghép cặp 60 giây', langHome);
+            } else if (!isFeatureEnabled('matchMadness')) {
+              renderDisabledFeatureCard(root, 'matchMadness', 'Ghép cặp 60 giây', langHome);
             } else {
               const { renderLangMatchMadnessScreen } = await safeDynamicImport(() => import('./screens/LangMatchMadnessScreen'));
               if (seq !== navSeq) return;
               cleanup = await renderLangMatchMadnessScreen(root, lang);
             }
           } else if (sub === 'phonics' || sub === 'kana' || sub === 'kanji' || sub === 'lab') {
-            const { renderLangLabScreen } = await safeDynamicImport(() => import('./screens/LangLabScreen'));
-            if (seq !== navSeq) return;
             const mode = sub === 'lab' ? (lang === 'en' ? 'en-phonics' : 'ja-kana') : sub === 'phonics' ? 'en-phonics' : sub === 'kana' ? 'ja-kana' : 'ja-kanji';
-            cleanup = await renderLangLabScreen(root, mode);
+            if (isPreschoolProfile && (mode === 'en-phonics' || mode === 'ja-kanji' || mode === 'ja-kana')) {
+              renderPreschoolBlockedCard(
+                root,
+                mode,
+                mode === 'en-phonics' ? 'Phòng 44 Âm IPA & Thì' : mode === 'ja-kanji' ? 'Phòng luyện Kanji' : 'Bảng chữ Kana & Chia thể',
+                langHome,
+              );
+            } else {
+              const { renderLangLabScreen } = await safeDynamicImport(() => import('./screens/LangLabScreen'));
+              if (seq !== navSeq) return;
+              cleanup = await renderLangLabScreen(root, mode);
+            }
           } else if (sub === 'stories') {
-            if (!isFeatureEnabled('stories')) {
-              renderDisabledFeatureCard(root, 'stories', 'Truyện tương tác', `#/${lang}/path`);
+            const targetId = parts[2] ? Number(parts[2]) || undefined : undefined;
+            if (isPreschoolProfile && targetId && !isTopicAllowedForPreschool(lang, targetId, 'story')) {
+              renderPreschoolBlockedCard(root, `${lang}-story-${targetId}`, `Truyện Chủ đề ${targetId}`, `#/${lang}/stories`);
+            } else if (!isFeatureEnabled('stories')) {
+              renderDisabledFeatureCard(root, 'stories', 'Truyện tương tác', langHome);
             } else {
               const { renderLangStoriesScreen } = await safeDynamicImport(() => import('./screens/LangStoriesScreen'));
               if (seq !== navSeq) return;
-              cleanup = await renderLangStoriesScreen(root, lang, parts[2] ? Number(parts[2]) || undefined : undefined);
+              cleanup = await renderLangStoriesScreen(root, lang, targetId);
             }
           } else if (sub === 'radio') {
-            if (!isFeatureEnabled('radio')) {
-              renderDisabledFeatureCard(root, 'radio', 'Radio & Nhập vai', `#/${lang}/path`);
+            const targetId = parts[2] ? Number(parts[2]) || undefined : undefined;
+            if (isPreschoolProfile && targetId && !isTopicAllowedForPreschool(lang, targetId, 'radio')) {
+              renderPreschoolBlockedCard(root, `${lang}-radio-${targetId}`, `Radio Chủ đề ${targetId}`, `#/${lang}/radio`);
+            } else if (!isFeatureEnabled('radio')) {
+              renderDisabledFeatureCard(root, 'radio', 'Radio & Nhập vai', langHome);
             } else {
               const { renderLangRadioScreen } = await safeDynamicImport(() => import('./screens/LangRadioScreen'));
               if (seq !== navSeq) return;
-              cleanup = await renderLangRadioScreen(root, lang, parts[2] ? Number(parts[2]) || undefined : undefined);
+              cleanup = await renderLangRadioScreen(root, lang, targetId);
             }
           } else if (sub === 'ai-tutor') {
-            if (!isFeatureEnabled('aiTutor')) {
-              renderDisabledFeatureCard(root, 'aiTutor', 'Trợ lý luyện hội thoại', `#/${lang}/path`);
+            if (isPreschoolProfile) {
+              renderPreschoolBlockedCard(root, `${lang}-ai-tutor`, 'Trợ lý luyện hội thoại', langHome);
+            } else if (!isFeatureEnabled('aiTutor')) {
+              renderDisabledFeatureCard(root, 'aiTutor', 'Trợ lý luyện hội thoại', langHome);
             } else {
               const { renderAiTutorScreen } = await safeDynamicImport(() => import('./screens/AiTutorScreen'));
               if (seq !== navSeq) return;
               cleanup = await renderAiTutorScreen(root, lang);
             }
           } else if (sub === 'mock-test') {
-            if (!isFeatureEnabled('mockTest')) {
-              renderDisabledFeatureCard(root, 'mockTest', 'Kiểm tra tổng hợp', `#/${lang}/path`);
+            if (isPreschoolProfile) {
+              renderPreschoolBlockedCard(root, `${lang}-mock-test`, 'Kiểm tra tổng hợp', langHome);
+            } else if (!isFeatureEnabled('mockTest')) {
+              renderDisabledFeatureCard(root, 'mockTest', 'Kiểm tra tổng hợp', langHome);
             } else {
               const { renderMockTestScreen } = await safeDynamicImport(() => import('./screens/MockTestScreen'));
               if (seq !== navSeq) return;
@@ -444,41 +553,71 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             cleanup = await renderLangPathScreen(root, lang);
           }
         } else if (parts[0] === 'path') {
-          // Chặn trình duyệt tự điền #/path từ lịch sử cũ bỏ qua màn hình chào & phễu 6 bước
+          // Chặn trình duyệt tự điền #/path từ lịch sử cũ bỏ qua màn hình chào & phễu 2 bước
           if (needsOnboarding) {
             const { renderOnboardingScreen } = await safeDynamicImport(() => import('./screens/OnboardingScreen'));
             if (seq !== navSeq) return;
             cleanup = await renderOnboardingScreen(root);
           } else {
-            if (curSettings.activeLang !== 'zh') void saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
+            if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
             if (seq !== navSeq) return;
             const { renderLearningPathScreen } = await safeDynamicImport(() => import('./screens/LearningPathScreen'));
             if (seq !== navSeq) return;
             cleanup = await renderLearningPathScreen(root);
           }
         } else if (parts[0] === 'duo') {
-          if (curSettings.activeLang !== 'zh') void saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
-          if (seq !== navSeq) return;
-          if (parts[1] === 'foundation') {
-            const { renderFoundationLessonScreen } = await safeDynamicImport(() => import('./screens/FoundationLessonScreen'));
-            if (seq !== navSeq) return;
-            cleanup = await renderFoundationLessonScreen(root, 'zh', Number(parts[2]) || 1);
-          } else {
-            const { renderDuoLessonScreen } = await safeDynamicImport(() => import('./screens/DuoLessonScreen'));
-            if (seq !== navSeq) return;
-            if (parts[1] === 'mistakes') cleanup = await renderDuoLessonScreen(root, { mode: 'mistakes' });
-            else if (parts[1] === 'recover-heart') cleanup = await renderDuoLessonScreen(root, { mode: 'recover-heart' });
-            else if (parts[1] === 'placement') cleanup = await renderDuoLessonScreen(root, { mode: 'placement' });
-            else if (parts[1] === 'legendary') cleanup = await renderDuoLessonScreen(root, { mode: 'legendary', topicId: Number(parts[2]) || 1 });
-            else if (parts[1] === 'components') cleanup = await renderDuoLessonScreen(root, { mode: 'components', topicId: Number(parts[2]) || 1 });
-            else cleanup = await renderDuoLessonScreen(root, { mode: 'unit', topicId: Number(parts[2] ?? parts[1]) || 1, lessonIndex: Number(parts[3]) || 1 });
-          }
-        } else if (parts[0] === 'hanzi-lab') {
           if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
           if (seq !== navSeq) return;
-          const { renderHanziLabScreen } = await safeDynamicImport(() => import('./screens/HanziLabScreen'));
-          if (seq !== navSeq) return;
-          cleanup = await renderHanziLabScreen(root);
+          if (parts[1] === 'foundation') {
+            if (isPreschoolProfile) {
+              renderPreschoolBlockedCard(root, 'zh-foundation', 'Chặng nền tảng chữ viết', '#/path');
+            } else {
+              const { renderFoundationLessonScreen } = await safeDynamicImport(() => import('./screens/FoundationLessonScreen'));
+              if (seq !== navSeq) return;
+              cleanup = await renderFoundationLessonScreen(root, 'zh', Number(parts[2]) || 1);
+            }
+          } else {
+            const topicNum = Number(parts[2] ?? parts[1]) || 1;
+            if (
+              isPreschoolProfile &&
+              (parts[1] === 'placement' ||
+                parts[1] === 'legendary' ||
+                parts[1] === 'components' ||
+                (parts[1] === 'unit' && !isTopicAllowedForPreschool('zh', topicNum, 'lesson')))
+            ) {
+              renderPreschoolBlockedCard(
+                root,
+                `zh-${parts[1]}`,
+                parts[1] === 'placement'
+                  ? 'Kiểm tra xếp cấp'
+                  : parts[1] === 'legendary'
+                    ? 'Thử thách Huyền Thoại'
+                    : parts[1] === 'components'
+                      ? 'Cấu tạo chữ Hán'
+                      : `Chủ đề ${topicNum}`,
+                '#/path',
+              );
+            } else {
+              const { renderDuoLessonScreen } = await safeDynamicImport(() => import('./screens/DuoLessonScreen'));
+              if (seq !== navSeq) return;
+              if (parts[1] === 'mistakes') cleanup = await renderDuoLessonScreen(root, { mode: 'mistakes' });
+              else if (parts[1] === 'recover-heart') cleanup = await renderDuoLessonScreen(root, { mode: 'recover-heart' });
+              else if (parts[1] === 'placement') cleanup = await renderDuoLessonScreen(root, { mode: 'placement' });
+              else if (parts[1] === 'legendary') cleanup = await renderDuoLessonScreen(root, { mode: 'legendary', topicId: Number(parts[2]) || 1 });
+              else if (parts[1] === 'components') cleanup = await renderDuoLessonScreen(root, { mode: 'components', topicId: Number(parts[2]) || 1 });
+              else cleanup = await renderDuoLessonScreen(root, { mode: 'unit', topicId: topicNum, lessonIndex: Number(parts[3]) || 1 });
+            }
+          }
+        } else if (parts[0] === 'hanzi-lab') {
+          if (isPreschoolProfile) {
+            renderPreschoolBlockedCard(root, 'hanzi-lab', 'Xưởng Hán tự & Bộ thủ', '#/path');
+          } else {
+            if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
+            if (seq !== navSeq) return;
+            const { renderHanziLabScreen } = await safeDynamicImport(() => import('./screens/HanziLabScreen'));
+            if (seq !== navSeq) return;
+            cleanup = await renderHanziLabScreen(root);
+          }
         } else if (parts[0] === 'pinyin-lab') {
           if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
           if (seq !== navSeq) return;
@@ -486,27 +625,35 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           if (seq !== navSeq) return;
           cleanup = await renderPinyinLabScreen(root);
         } else if (parts[0] === 'stories') {
-          if (!isFeatureEnabled('stories')) {
+          const targetId = parts[1] ? Number(parts[1]) || undefined : undefined;
+          if (isPreschoolProfile && targetId && !isTopicAllowedForPreschool('zh', targetId, 'story')) {
+            renderPreschoolBlockedCard(root, `zh-story-${targetId}`, `Truyện Chủ đề ${targetId}`, '#/stories');
+          } else if (!isFeatureEnabled('stories')) {
             renderDisabledFeatureCard(root, 'stories', 'Truyện tương tác', '#/path');
           } else {
             if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
             if (seq !== navSeq) return;
             const { renderStoriesScreen } = await safeDynamicImport(() => import('./screens/StoriesScreen'));
             if (seq !== navSeq) return;
-            cleanup = await renderStoriesScreen(root, parts[1] ? Number(parts[1]) || undefined : undefined);
+            cleanup = await renderStoriesScreen(root, targetId);
           }
         } else if (parts[0] === 'radio') {
-          if (!isFeatureEnabled('radio')) {
+          const targetId = parts[1] ? Number(parts[1]) || undefined : undefined;
+          if (isPreschoolProfile && targetId && !isTopicAllowedForPreschool('zh', targetId, 'radio')) {
+            renderPreschoolBlockedCard(root, `zh-radio-${targetId}`, `Radio Chủ đề ${targetId}`, '#/radio');
+          } else if (!isFeatureEnabled('radio')) {
             renderDisabledFeatureCard(root, 'radio', 'Radio & Nhập vai', '#/path');
           } else {
             if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
             if (seq !== navSeq) return;
             const { renderRadioScreen } = await safeDynamicImport(() => import('./screens/RadioScreen'));
             if (seq !== navSeq) return;
-            cleanup = await renderRadioScreen(root, parts[1] ? Number(parts[1]) || undefined : undefined);
+            cleanup = await renderRadioScreen(root, targetId);
           }
         } else if (parts[0] === 'match-madness') {
-          if (!isFeatureEnabled('matchMadness')) {
+          if (isPreschoolProfile) {
+            renderPreschoolBlockedCard(root, 'match-madness', 'Ghép cặp 60 giây', '#/path');
+          } else if (!isFeatureEnabled('matchMadness')) {
             renderDisabledFeatureCard(root, 'matchMadness', 'Ghép cặp 60 giây', '#/path');
           } else {
             if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});

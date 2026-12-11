@@ -144,6 +144,7 @@ function pickBalancedZhDistractors(
     keyFn: (w: WordItem) => string;
     avoidHomophones?: boolean;
     avoidSenseOverlap?: boolean;
+    recentDistractorIds?: Set<string>;
   },
 ): WordItem[] {
   const targetKey = opts.keyFn(target);
@@ -176,7 +177,8 @@ function pickBalancedZhDistractors(
         target: { text: target.hanzi, meaningVi: target.meaningVi, pos: target.partOfSpeech, topicId: target.topicId },
         candidate: { text: w.hanzi, meaningVi: w.meaningVi, pos: w.partOfSpeech, topicId: w.topicId },
       });
-      return { w, score: bal.scoreDelta + ((seed * 17 + idx * 13) % 7) };
+      const repeatPenalty = opts.recentDistractorIds?.has(w.id) ? -40 : 0;
+      return { w, score: bal.scoreDelta + repeatPenalty + ((seed * 17 + idx * 13) % 7) };
     });
     scored.sort((a, b) => b.score - a.score);
 
@@ -224,6 +226,7 @@ function pickBalancedLangDistractors(
     keyFn: (w: LangVocabItem) => string;
     avoidHomophones?: boolean;
     avoidSenseOverlap?: boolean;
+    recentDistractorIds?: Set<string>;
   },
 ): LangVocabItem[] {
   const targetKey = opts.keyFn(target);
@@ -260,7 +263,8 @@ function pickBalancedLangDistractors(
         target: { text: target.text, meaningVi: target.meaningVi, pos: target.pos, topicId: target.unitId },
         candidate: { text: w.text, meaningVi: w.meaningVi, pos: w.pos, topicId: w.unitId },
       });
-      return { w, score: bal.scoreDelta + ((seed * 19 + idx * 11) % 7) };
+      const repeatPenalty = opts.recentDistractorIds?.has(w.id) ? -40 : 0;
+      return { w, score: bal.scoreDelta + repeatPenalty + ((seed * 19 + idx * 11) % 7) };
     });
     scored.sort((a, b) => b.score - a.score);
 
@@ -361,15 +365,18 @@ function buildZhMockQuestions(
     return clean;
   };
 
-  // 1. 4 câu Nghe hiểu (chặn đồng âm Pinyin + chồng lấn nghĩa)
+  // 1. 4 câu Nghe hiểu (chặn đồng âm Pinyin + chồng lấn nghĩa + không lặp nguyên bộ nhiễu ở 2 câu liền kề)
   const listenWords = takeUnusedWords(4, (w) => Boolean(w.hanzi && w.meaningVi));
+  let prevZhListenDistIds = new Set<string>();
   listenWords.forEach((w, i) => {
     const inTaughtSet = isWordTaught(w.id);
     const dist = pickBalancedZhDistractors(w, distPrimaryPool, safeWords, 3, seed + 101 + i * 17, {
       keyFn: (x) => normKey(normalizeOptionGlossForChoice(x.meaningVi)),
       avoidHomophones: true,
       avoidSenseOverlap: true,
+      recentDistractorIds: prevZhListenDistIds,
     });
+    prevZhListenDistIds = new Set(dist.map((d) => d.id));
     out.push({
       id: `mock-zh-l-${stage}-${i}`,
       section: 'Nghe hiểu',
@@ -388,15 +395,18 @@ function buildZhMockQuestions(
     });
   });
 
-  // 2. 4 câu Từ vựng (chọn Hán tự phân biệt theo nghĩa Việt + lọc sense-overlap)
+  // 2. 4 câu Từ vựng (chọn Hán tự phân biệt theo nghĩa Việt + lọc sense-overlap + giãn lặp nhiễu)
   const vocabWords = takeUnusedWords(4, (w) => Boolean(w.hanzi && w.meaningVi));
+  let prevZhVocabDistIds = new Set<string>();
   vocabWords.forEach((w, i) => {
     const inTaughtSet = isWordTaught(w.id);
     const dist = pickBalancedZhDistractors(w, distPrimaryPool, safeWords, 3, seed + 211 + i * 19, {
       keyFn: (x) => x.hanzi.trim(),
       avoidHomophones: false,
       avoidSenseOverlap: true,
+      recentDistractorIds: prevZhVocabDistIds,
     });
+    prevZhVocabDistIds = new Set(dist.map((d) => d.id));
     out.push({
       id: `mock-zh-v-${stage}-${i}`,
       section: 'Từ vựng',
@@ -454,7 +464,28 @@ function buildZhMockQuestions(
       seenLabel.add(normKey(label));
       uniqChoices.push(c);
     }
-    // Lỗi 122: Mọi câu ngữ pháp thi thử PHẢI có đủ 4 đáp án riêng biệt (bù phương án nhiễu cùng chặng nếu mẫu chỉ có 3 choices).
+    // Lỗi 122 + Wave 14 (GỐC 4): Mọi câu ngữ pháp thi thử PHẢI có đủ 4 đáp án cùng loại ngữ pháp (ưu tiên trợ từ/từ nối cùng phạm trù trước khi bù từ vựng).
+    if (uniqChoices.length < 4) {
+      const ZH_GRAMMAR_POOL: Array<{ hanzi: string; pinyin: string; vi: string }> = [
+        { hanzi: '吗', pinyin: 'ma', vi: 'trợ từ nghi vấn' },
+        { hanzi: '呢', pinyin: 'ne', vi: 'trợ từ hỏi tiếp' },
+        { hanzi: '了', pinyin: 'le', vi: 'trợ từ hoàn thành' },
+        { hanzi: '的', pinyin: 'de', vi: 'trợ từ sở hữu' },
+        { hanzi: '吧', pinyin: 'ba', vi: 'trợ từ gợi ý' },
+        { hanzi: '过', pinyin: 'guo', vi: 'trợ từ trải nghiệm' },
+        { hanzi: '在', pinyin: 'zài', vi: 'giới từ đang/ở' },
+        { hanzi: '和', pinyin: 'hé', vi: 'liên từ và' },
+      ];
+      for (const gc of shuffleWithSeed(ZH_GRAMMAR_POOL, seed + 323 + i * 17)) {
+        if (uniqChoices.length >= 4) break;
+        const val = gc.hanzi.trim();
+        const label = stage <= 2 ? `${val} (${gc.pinyin})` : val;
+        if (!val || seenVal.has(val) || seenLabel.has(normKey(label))) continue;
+        seenVal.add(val);
+        seenLabel.add(normKey(label));
+        uniqChoices.push(gc);
+      }
+    }
     if (uniqChoices.length < 4) {
       const fillerPool = shuffleWithSeed(
         safeWords.filter((w) => w.hanzi.trim() && !seenVal.has(w.hanzi.trim())),
@@ -577,8 +608,23 @@ function buildZhMockQuestions(
       const readingWordsInTaught = taughtWordSet
         ? (r.newWords ?? []).length === 0 || (r.newWords ?? []).some((id) => taughtWordSet.has(id))
         : true;
+      const rawReadingOpts = pickedRq.options.map((lbl, oi) => ({ label: lbl, value: String(oi) }));
+      // Wave 14 (GỐC 4): Mọi câu Đọc hiểu phải có đủ 4 lựa chọn (không để 3 lựa chọn)
+      const readingPadCandidates = [
+        'Không có thông tin này trong đoạn văn',
+        'Đoạn văn không đề cập đến chi tiết này',
+        'Cả hai nhân vật đều không nhắc tới việc này',
+      ];
+      const existingReadNorms = new Set(rawReadingOpts.map((o) => normKey(o.label)));
+      for (const pad of readingPadCandidates) {
+        if (rawReadingOpts.length >= 4) break;
+        if (!existingReadNorms.has(normKey(pad))) {
+          existingReadNorms.add(normKey(pad));
+          rawReadingOpts.push({ label: pad, value: `pad-${rawReadingOpts.length}` });
+        }
+      }
       const opts = shuffleWithSeed(
-        pickedRq.options.map((lbl, oi) => ({ label: lbl, value: String(oi) })),
+        rawReadingOpts,
         seed + 521 + passageReadingQs.length * 19,
       );
       passageReadingQs.push({
@@ -724,15 +770,18 @@ function buildLangMockQuestions(
     return res;
   };
 
-  // 1. 4 câu Nghe hiểu (chặn đồng âm Kana/IPA + chồng lấn nghĩa)
+  // 1. 4 câu Nghe hiểu (chặn đồng âm Kana/IPA + chồng lấn nghĩa + không lặp nguyên bộ nhiễu ở 2 câu liền kề)
   const listenWords = takeUnused(4, (w) => Boolean(w.text && w.meaningVi));
+  let prevLangListenDistIds = new Set<string>();
   listenWords.forEach((w, i) => {
     const inTaughtSet = isWordTaught(w.id);
     const dist = pickBalancedLangDistractors(lang, w, distPrimaryPool, safeWords, 3, seed + 109 + i * 19, {
       keyFn: (x) => normKey(normalizeOptionGlossForChoice(x.meaningVi)),
       avoidHomophones: true,
       avoidSenseOverlap: true,
+      recentDistractorIds: prevLangListenDistIds,
     });
+    prevLangListenDistIds = new Set(dist.map((d) => d.id));
     out.push({
       id: `mock-${lang}-l-${stage}-${i}`,
       section: 'Nghe hiểu',
@@ -810,7 +859,45 @@ function buildLangMockQuestions(
       seen.add(k);
       uniqChoices.push(c);
     }
-    // Lỗi 122: Mọi câu ngữ pháp thi thử EN/JA PHẢI có đủ 4 đáp án riêng biệt (bù từ cùng chặng nếu mẫu gốc chỉ có 3 choices).
+    // Lỗi 122 + Wave 14 (GỐC 4): Mọi câu ngữ pháp thi thử EN/JA PHẢI có đủ 4 đáp án CÙNG LOẠI NGỮ PHÁP (tránh nhét danh từ ngẫu nhiên làm nhiễu cho trợ từ Nhật/giới từ Anh).
+    if (uniqChoices.length < 4) {
+      const sameCategoryGrammarPool: Array<{ text: string; sub?: string; vi: string }> =
+        lang === 'ja'
+          ? [
+              { text: 'は', sub: 'wa', vi: 'trợ từ chủ đề' },
+              { text: 'が', sub: 'ga', vi: 'trợ từ chủ ngữ' },
+              { text: 'を', sub: 'o', vi: 'trợ từ tân ngữ' },
+              { text: 'に', sub: 'ni', vi: 'trợ từ địa điểm/thời gian' },
+              { text: 'で', sub: 'de', vi: 'trợ từ nơi hành động/phương tiện' },
+              { text: 'へ', sub: 'e', vi: 'trợ từ phương hướng' },
+              { text: 'の', sub: 'no', vi: 'trợ từ sở hữu' },
+              { text: 'と', sub: 'to', vi: 'trợ từ cùng với' },
+              { text: 'も', sub: 'mo', vi: 'trợ từ cũng' },
+              { text: 'から', sub: 'kara', vi: 'từ / vì' },
+              { text: 'まで', sub: 'made', vi: 'đến' },
+            ]
+          : [
+              { text: 'in', vi: 'trong' },
+              { text: 'on', vi: 'trên / vào ngày' },
+              { text: 'at', vi: 'tại / vào lúc' },
+              { text: 'to', vi: 'đến' },
+              { text: 'for', vi: 'cho' },
+              { text: 'with', vi: 'với' },
+              { text: 'from', vi: 'từ' },
+              { text: 'by', vi: 'bằng / bởi' },
+              { text: 'is', vi: 'là (số ít)' },
+              { text: 'are', vi: 'là (số nhiều)' },
+              { text: 'do', vi: 'trợ động từ' },
+              { text: 'does', vi: 'trợ động từ (ngôi 3 số ít)' },
+            ];
+      for (const gc of shuffleWithSeed(sameCategoryGrammarPool, seed + 343 + i * 19)) {
+        if (uniqChoices.length >= 4) break;
+        const k = normKey(gc.text);
+        if (!k || seen.has(k)) continue;
+        seen.add(k);
+        uniqChoices.push(gc);
+      }
+    }
     if (uniqChoices.length < 4) {
       const fillerPool = shuffleWithSeed(
         safeWords.filter((w) => w.text.trim() && !seen.has(normKey(w.text))),
@@ -904,8 +991,23 @@ function buildLangMockQuestions(
     if (!validSq) continue;
     const unitMerged = mergeUnitWords(u, extraStageWords);
     const unitInTaught = taughtWordSet ? unitMerged.some((w) => taughtWordSet.has(w.id)) : true;
+    const rawStoryOpts = validSq.options.map((lbl, oi) => ({ label: lbl, value: String(oi) }));
+    // Wave 14 (GỐC 4): Mọi câu Đọc hiểu đoạn hội thoại phải có đủ 4 lựa chọn
+    const storyPadCandidates = [
+      'Đoạn hội thoại không đề cập đến thông tin này',
+      'Không có chi tiết nào như vậy trong hội thoại',
+      'Hai nhân vật không bàn tới nội dung này',
+    ];
+    const existingStoryNorms = new Set(rawStoryOpts.map((o) => normKey(o.label)));
+    for (const pad of storyPadCandidates) {
+      if (rawStoryOpts.length >= 4) break;
+      if (!existingStoryNorms.has(normKey(pad))) {
+        existingStoryNorms.add(normKey(pad));
+        rawStoryOpts.push({ label: pad, value: `pad-${rawStoryOpts.length}` });
+      }
+    }
     const opts = shuffleWithSeed(
-      validSq.options.map((lbl, oi) => ({ label: lbl, value: String(oi) })),
+      rawStoryOpts,
       seed + 523 + storyReadingQs.length * 17,
     );
     storyReadingQs.push({

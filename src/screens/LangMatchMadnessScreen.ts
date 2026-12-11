@@ -38,6 +38,7 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
     progressPct: 100,
     accentVar: course.accentColor,
     backHref: `#/${lang}/path`,
+    preferExplicitBackHref: true,
   });
   const stageEl = root.querySelector<HTMLElement>('.yw-study-stage');
   if (stageEl) {
@@ -48,8 +49,8 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
   }
 
   let phase: 'ready' | 'playing' | 'summary' = 'ready';
-  const lv = settings.startingLevel ?? 1;
-  let stageFilter: 1 | 2 | 3 | 4 | 'all' = isPreschool ? 1 : lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
+  const placedSt = loadLangProgress(lang).placedStage ?? 1;
+  let stageFilter: 1 | 2 | 3 | 4 | 'all' = isPreschool ? 1 : (Math.max(1, Math.min(4, placedSt)) as 1 | 2 | 3 | 4);
   let timeLeft = 60;
   let score = 0;
   let combo = 0;

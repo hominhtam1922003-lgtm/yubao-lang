@@ -24,7 +24,7 @@ import { setActiveAntiGuessingAgeBand } from './antiGuessingGuard';
 import { recordDailyQuestProgress } from './langProgressStore';
 import { clearAnonymousTelemetryOutbox, resolveAnonymousContentTelemetryOptIn } from './weaknessProfile';
 import type { DistractorRelationTag } from './distractorDiagnostics';
-import { activateXpBoost, syncMistakeViewWithFsrs } from './mistakeBank';
+import { activateXpBoost, getXpBoostMultiplier, syncMistakeViewWithFsrs } from './mistakeBank';
 import { resolveLangMistake } from './langProgressStore';
 import {
   checkQuotaAndPurgeMediaCaches,
@@ -1414,8 +1414,10 @@ export async function reviewCardAndAward(
   if (!wasDue || xpPerDueCard <= 0) {
     return { card: updated, wasDue, xpAwarded: 0, gemsAwarded: 0 };
   }
-  const effectiveXp =
+  const baseEffectiveXp =
     xpPerDueCard + (hasActiveWeeklyPracticePass(before) ? WEEKLY_PASS_REVIEW_BONUS_XP : 0);
+  // GỐC 4: Áp dụng XP Boost ×2 cả ở phiên ôn thẻ như cam kết tại Cửa hàng Ngọc
+  const effectiveXp = Math.round(baseEffectiveXp * getXpBoostMultiplier());
   const after = await recordStudyActivity({
     xpEarned: effectiveXp,
     source: 'review',
@@ -1430,12 +1432,80 @@ export async function reviewCardAndAward(
 }
 
 /**
- * Lỗi 144: Khôi phục trạng thái thẻ FSRS trước lượt chấm gần nhất khi người học bấm Hoàn tác (Undo).
+ * Lỗi 144 + GỐC 4: Khôi phục trọn vẹn thẻ FSRS, trừ lại đúng XP/Ngọc/totalReviews/fsrsReviewLog/dailyActivityCounts
+ * của lượt chấm vừa hoàn tác — chống cày XP vô hạn & chống lệch lịch ôn!
  */
-export async function restoreCardSnapshotForUndo(prevCard: SrsCardRecord): Promise<SrsCardRecord> {
+export async function restoreCardSnapshotForUndo(
+  prevCard: SrsCardRecord,
+  undoMeta?: { xpAwarded?: number; gemsAwarded?: number; wasDue?: boolean },
+): Promise<SrsCardRecord> {
   const restored = await withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
     const db = await getDb();
     await db.put('cards', prevCard);
+
+    // 1. Gỡ bản ghi fsrsReviewLog gần nhất của thẻ vừa chấm để không làm bẩn mẫu tối ưu
+    try {
+      const logs = await db.getAll('fsrsReviewLog');
+      const cardLogs = logs
+        .filter((l) => l.cardKey === prevCard.key)
+        .sort((a, b) => (b.reviewTs ?? 0) - (a.reviewTs ?? 0));
+      if (cardLogs.length > 0 && cardLogs[0].id) {
+        await db.delete('fsrsReviewLog', cardLogs[0].id);
+      }
+    } catch {
+      // ignore if store unavailable
+    }
+
+    // 2. Trừ lại đúng XP, Ngọc, totalReviews & dailyActivityCounts trên progress
+    const { rec: cur } = await readOrInitProgressUnlocked();
+    const devId = getOrCreateDeviceId();
+    const xpDelta = Math.max(0, Math.round(undoMeta?.xpAwarded ?? 0));
+    const gemsDelta = Math.max(0, Math.round(undoMeta?.gemsAwarded ?? 0));
+    const actKey = `review-card:${prevCard.key}`;
+    const nextCounts = { ...(cur.dailyActivityCounts ?? {}) };
+    if ((nextCounts[actKey] ?? 0) > 1) {
+      nextCounts[actKey] = nextCounts[actKey] - 1;
+    } else {
+      delete nextCounts[actKey];
+    }
+
+    const totalReviewsByDevice = cloneCounter(cur.totalReviewsByDevice, cur.totalReviews, cur.deviceId ?? devId);
+    totalReviewsByDevice[devId] = Math.max(0, (totalReviewsByDevice[devId] ?? 0) - 1);
+
+    const xpByDevice = cloneCounter(cur.xpByDevice, cur.xp, cur.deviceId ?? devId);
+    const dailyXpByDevice = cloneCounter(cur.dailyXpByDevice, cur.dailyXp, cur.deviceId ?? devId);
+    const weeklyXpByDevice = cloneCounter(cur.weeklyXpByDevice, cur.weeklyXp, cur.deviceId ?? devId);
+    if (xpDelta > 0) {
+      xpByDevice[devId] = Math.max(0, (xpByDevice[devId] ?? 0) - xpDelta);
+      dailyXpByDevice[devId] = Math.max(0, (dailyXpByDevice[devId] ?? 0) - xpDelta);
+      weeklyXpByDevice[devId] = Math.max(0, (weeklyXpByDevice[devId] ?? 0) - xpDelta);
+    }
+
+    const gemsLedger = cloneLedger(cur.gemsLedger, cur.gems);
+    if (gemsDelta > 0) {
+      gemsLedger.earned[devId] = Math.max(0, (gemsLedger.earned[devId] ?? 0) - gemsDelta);
+    }
+
+    const nextProgress: ProgressRecord = {
+      ...cur,
+      deviceId: devId,
+      xp: Math.max(0, cur.xp - xpDelta),
+      xpByDevice,
+      dailyXp: Math.max(0, cur.dailyXp - xpDelta),
+      dailyXpByDevice,
+      weeklyXp: Math.max(0, cur.weeklyXp - xpDelta),
+      weeklyXpByDevice,
+      gems: Math.max(0, cur.gems - gemsDelta),
+      gemsLedger,
+      totalReviews: Math.max(0, cur.totalReviews - 1),
+      totalReviewsByDevice,
+      dailyActivityXpEarned: Math.max(0, (cur.dailyActivityXpEarned ?? 0) - xpDelta),
+      dailyReviewXpEarned: Math.max(0, (cur.dailyReviewXpEarned ?? 0) - xpDelta),
+      dailyActivityGemsEarned: Math.max(0, (cur.dailyActivityGemsEarned ?? 0) - gemsDelta),
+      dailyActivityCounts: nextCounts,
+      updatedAt: getTrustedNowIso(),
+    };
+    await safeDbPut(db, 'progress', nextProgress, 'srsEngine:undoCard:progress');
     return prevCard;
   });
   emitProgressMutated('srs:undoCard');

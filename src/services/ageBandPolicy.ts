@@ -213,12 +213,38 @@ export const MAX_SESSION_LIMIT_MINUTES = 60;
 export function getEffectiveSessionLimitMinutes(
   settings?: Pick<Partial<SettingsRecord>, 'ageBand' | 'sessionLimitMinutes'> | null,
 ): number {
+  const band = resolveEffectiveAgeBand(settings);
   const custom = settings?.sessionLimitMinutes;
   if (typeof custom === 'number' && Number.isFinite(custom) && custom >= MIN_SESSION_LIMIT_MINUTES) {
-    return Math.min(MAX_SESSION_LIMIT_MINUTES, Math.round(custom));
+    // GỐC 2: Không để nhóm mầm non 4–6 kế thừa mặc định 25p/30p người lớn nếu chưa có chủ đích hợp lý
+    const capped = Math.min(MAX_SESSION_LIMIT_MINUTES, Math.round(custom));
+    return band === '4-6' && capped >= 25 ? POLICIES['4-6'].defaultSessionLimitMinutes : capped;
   }
-  const band = resolveEffectiveAgeBand(settings);
   return POLICIES[band].defaultSessionLimitMinutes;
+}
+
+/** GỐC 2 & 7: Kiểm tra có cho phép hiển thị Cửa hàng Ngọc / thống kê gamification trên hồ sơ trẻ nhỏ (4–6) không. */
+export function allowShopAndStatsForAgeBand(band: AgeBand): boolean {
+  return band !== '4-6';
+}
+
+/** GỐC 2: Chủ đề/bài học của mầm non 4–6 chỉ nằm trong Chặng 1 và loại trừ các chủ đề sinh hoạt/công sở người lớn. */
+export function isTopicAllowedForPreschool(lang: 'zh' | 'en' | 'ja', unitOrTopicId: number, kind: 'lesson' | 'story' | 'radio'): boolean {
+  if (lang === 'zh') {
+    if (unitOrTopicId < 1 || unitOrTopicId > 8) return false;
+    // Các chủ đề Chặng 1 có thoại mua sắm/địa chỉ/gọi món người lớn trên Radio/Truyện giữ an toàn ở mức cơ bản
+    if (kind === 'radio' && (unitOrTopicId === 7 || unitOrTopicId === 8)) return false;
+    return true;
+  }
+  if (lang === 'en') {
+    if (unitOrTopicId < 1 || unitOrTopicId > 4) return false;
+    // EN U1 Radio (quán café London người lớn) & U4 Story/Radio (mua sắm trả thẻ) không phù hợp 4–6
+    if ((kind === 'radio' || kind === 'story') && (unitOrTopicId === 1 || unitOrTopicId === 4)) return false;
+    return true;
+  }
+  // JA
+  if (unitOrTopicId < 1 || unitOrTopicId > 4) return false;
+  return true;
 }
 
 export function isVoiceCloudAllowedForSettings(

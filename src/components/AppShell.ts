@@ -1,4 +1,5 @@
 import {
+  allowShopAndStatsForAgeBand,
   getAgeBandPolicy,
   getEffectiveSessionLimitMinutes,
   isChildAgeBand,
@@ -18,6 +19,7 @@ import {
   checkQuotaAndPurgeMediaCaches,
   getStorageDiagnostics,
   onProgressMutated,
+  safeStorageGetItem,
   safeStorageSetItem,
 } from '../services/storageGuard';
 import {
@@ -112,11 +114,59 @@ const NAV_ICONS = {
 
 const LANG_THEME: Record<
   ActiveLanguage,
-  { name: string; sub: string; mark: string; brand: string; deep: string; soft: string; text: string }
+  {
+    name: string;
+    sub: string;
+    mark: string;
+    brand: string;
+    deep: string;
+    soft: string;
+    text: string;
+    darkBrand: string;
+    darkDeep: string;
+    darkSoft: string;
+    darkText: string;
+  }
 > = {
-  zh: { name: 'Yubao Hoa Ngữ', sub: 'Lộ trình 4 chặng · 4 Kỹ năng', mark: '中', brand: '#0F766E', deep: '#115E59', soft: '#F0FDFA', text: '#0F766E' },
-  en: { name: 'Yubao Anh Ngữ', sub: 'Lộ trình 4 chặng · 44 IPA', mark: 'EN', brand: '#2563EB', deep: '#1E40AF', soft: '#EFF6FF', text: '#1D4ED8' },
-  ja: { name: 'Yubao Nhật Ngữ', sub: 'Lộ trình 4 chặng · Kana & Kanji', mark: '日', brand: '#BE123C', deep: '#9F1239', soft: '#FFF1F2', text: '#BE123C' },
+  zh: {
+    name: 'Yubao Hoa Ngữ',
+    sub: 'Lộ trình 4 chặng · 4 Kỹ năng',
+    mark: '中',
+    brand: '#0F766E',
+    deep: '#115E59',
+    soft: '#E6FAF5',
+    text: '#0F766E',
+    darkBrand: '#14B8A6',
+    darkDeep: '#0D9488',
+    darkSoft: 'rgba(20, 184, 166, 0.20)',
+    darkText: '#5EEAD4',
+  },
+  en: {
+    name: 'Yubao Anh Ngữ',
+    sub: 'Lộ trình 4 chặng · 44 IPA',
+    mark: 'EN',
+    brand: '#2563EB',
+    deep: '#1E40AF',
+    soft: '#E8F1FF',
+    text: '#1D4ED8',
+    darkBrand: '#3B82F6',
+    darkDeep: '#2563EB',
+    darkSoft: 'rgba(59, 130, 246, 0.22)',
+    darkText: '#93C5FD',
+  },
+  ja: {
+    name: 'Yubao Nhật Ngữ',
+    sub: 'Lộ trình 4 chặng · Kana & Kanji',
+    mark: '日',
+    brand: '#BE123C',
+    deep: '#9F1239',
+    soft: '#FFE4EA',
+    text: '#9F1239',
+    darkBrand: '#F43F5E',
+    darkDeep: '#E11D48',
+    darkSoft: 'rgba(244, 63, 94, 0.22)',
+    darkText: '#FDA4AF',
+  },
 };
 
 export function renderAppShell(opts: {
@@ -162,7 +212,12 @@ export function renderAppShell(opts: {
   const weekCal = buildSevenDayStreakCalendar(opts.progress.activeDates ?? [], streakPreview.effectiveFrozenDates);
   const speakingMuted = isSpeakingMuted();
   const dailyQuests = getDailyAcademyQuests(todayXp, dailyGoal);
-  const isDark = opts.settings.theme === 'dark';
+  const storedTheme = safeStorageGetItem('yubao-lang-theme');
+  const isDark =
+    opts.settings.theme === 'dark' || (opts.settings.theme !== 'light' && storedTheme === 'dark');
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+  }
 
   const zhMistakes = getMistakeCount();
   const langProg = lang === 'zh' ? null : loadLangProgress(lang);
@@ -212,17 +267,29 @@ export function renderAppShell(opts: {
             { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
             { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true },
           ];
+  const showShopAndStats = allowShopAndStatsForAgeBand(activeAgeBand);
   const navItems = allNavItems.filter((n) => {
     if (!agePolicy.allowLeaderboard && n.href === '#/leaderboard') return false;
-    // Lỗi 3 & 4: Khoá/ẩn phòng lý thuyết 44 Âm IPA & Thì và Lab Pinyin & Thanh điệu khỏi mầm non 4–6
-    if (!agePolicy.allowTheoryLabs && (n.href === '#/en/phonics' || n.href === '#/pinyin-lab')) return false;
+    // Lỗi 3 & 4 + GỐC 2: Khoá/ẩn phòng lý thuyết & nội dung nâng cao khỏi mầm non 4–6
+    if (
+      !agePolicy.allowTheoryLabs &&
+      (n.href === '#/en/phonics' ||
+        n.href === '#/pinyin-lab' ||
+        n.href === '#/hanzi-lab' ||
+        n.href === '#/ja/kana' ||
+        n.href === '#/ja/kanji')
+    ) {
+      return false;
+    }
     if (activeAgeBand === '4-6' && (n.href === '#/mock-test' || n.href === '#/en/mock-test' || n.href === '#/ja/mock-test')) return false;
     return true;
   });
 
   const yScore = getYubaoScore(lang);
 
-  const accentStyle = `--ac-brand:${theme.brand};--ac-brand-deep:${theme.deep};--ac-brand-soft:${theme.soft};--ac-brand-text:${theme.text};`;
+  const accentStyle = isDark
+    ? `--ac-brand:${theme.darkBrand};--ac-brand-deep:${theme.darkDeep};--ac-brand-soft:${theme.darkSoft};--ac-brand-text:${theme.darkText};`
+    : `--ac-brand:${theme.brand};--ac-brand-deep:${theme.deep};--ac-brand-soft:${theme.soft};--ac-brand-text:${theme.text};`;
   const scriptMode = getHanziScriptMode();
   const enAccent = getEnglishAccent();
   const jaFuri = getJapaneseFuriganaEnabled();
@@ -244,8 +311,12 @@ export function renderAppShell(opts: {
           <a href="#/ja/path" data-school-lang="ja" lang="ja" class="ac-mobile-lang ${lang === 'ja' ? 'is-active' : ''}">日</a>
         </div>
         <div class="ac-mobile-stats">
-          <span class="ac-stat-chip" data-streak-chip="mobile" style="padding:4px 7px;font-size:13px;" title="Chuỗi ngày">${NAV_ICONS.flame}<span data-streak-value="mobile">${effectiveStreak}</span></span>
-          <span class="ac-stat-chip" style="padding:4px 7px;font-size:13px;" title="Ngọc">${NAV_ICONS.gem}<span data-shell-gem-count>${gems.toLocaleString('en-US')}</span></span>
+          ${
+            showShopAndStats
+              ? `<span class="ac-stat-chip" data-streak-chip="mobile" style="padding:4px 7px;font-size:13px;" title="Chuỗi ngày">${NAV_ICONS.flame}<span data-streak-value="mobile">${effectiveStreak}</span></span>
+                 <span class="ac-stat-chip" style="padding:4px 7px;font-size:13px;" title="Ngọc">${NAV_ICONS.gem}<span data-shell-gem-count>${gems.toLocaleString('en-US')}</span></span>`
+              : `<span class="ac-stat-chip" style="padding:4px 7px;font-size:12px;">Mầm non</span>`
+          }
           <a href="#/profile" class="ac-stat-chip" style="padding:4px 7px;font-size:12px;">Hồ sơ</a>
         </div>
       </header>
@@ -293,7 +364,7 @@ export function renderAppShell(opts: {
                         <span>Furigana: ${jaFuri ? 'Bật' : 'Tắt'}</span>
                       </button>`
               }
-              <button type="button" class="ac-back-city" data-toggle-theme aria-label="Đổi Sáng / Tối" style="flex:none;width:42px;padding:9px 0;">
+              <button type="button" class="ac-back-city" data-toggle-theme title="${isDark ? 'Đang chế độ Tối · Bấm chuyển sang Sáng' : 'Đang chế độ Sáng · Bấm chuyển sang Tối'}" aria-label="${isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}" aria-pressed="${isDark}" style="flex:none;width:42px;padding:9px 0;">
                 ${isDark ? NAV_ICONS.sun : NAV_ICONS.moon}
               </button>
             </div>
@@ -422,8 +493,9 @@ export function renderAppShell(opts: {
               </div>`;
           })()}
 
-          <!-- Khối 1/2 cột phải: Tiến độ hôm nay, Nhiệm vụ & Cửa hàng Ngọc -->
-          <div class="ac-rail-card" data-rail-block="progress">
+          ${
+            showShopAndStats
+              ? `<div class="ac-rail-card" data-rail-block="progress">
             <div class="ac-stats-bar" style="margin-bottom:12px;">
               <span class="ac-stat-chip" data-streak-chip="rail" title="Chuỗi ngày học liên tiếp">${NAV_ICONS.flame}<span data-streak-value="rail">${effectiveStreak}</span></span>
               <span class="ac-stat-chip" data-freeze-chip title="${escapeHtml(streakPreview.freezeTooltipVi)}">${NAV_ICONS.freeze}<span data-freeze-count>${effectiveFreezesLeft}</span></span>
@@ -511,10 +583,10 @@ export function renderAppShell(opts: {
                 Bảo vệ chuỗi miễn phí: còn ${effectiveFreezesLeft}/${MAX_STREAK_FREEZES} lượt ân hạn tự động (0 bán bằng Ngọc)
               </div>
               ${
-                opts.progress.lastBoostShopDate !== todayIsoDate()
-                  ? `<button type="button" class="btn btn-sm btn-soft" data-buy-boost style="width:100%;margin-top:5px;">Mua XP Boost ×2 · 15p (${XP_BOOST_GEM_PRICE} Ngọc)</button>`
-                  : boostSec > 0
-                    ? `<div data-xp-boost-active style="font-size:11.5px;color:var(--ac-gold-deep);font-weight:700;margin-top:5px;">✓ XP Boost ×2 đang bật · còn ${Math.ceil(boostSec / 60)} phút</div>`
+                boostSec > 0
+                  ? `<div data-xp-boost-active style="font-size:11.5px;color:var(--ac-gold-deep);font-weight:700;margin-top:5px;">✓ XP Boost ×2 đang bật · còn ${Math.ceil(boostSec / 60)} phút</div>`
+                  : opts.progress.lastBoostShopDate !== todayIsoDate()
+                    ? `<button type="button" class="btn btn-sm btn-soft" data-buy-boost style="width:100%;margin-top:5px;">Mua XP Boost ×2 · 15p (${XP_BOOST_GEM_PRICE} Ngọc)</button>`
                     : `<div data-xp-boost-expired style="font-size:11.5px;color:var(--ac-muted);font-weight:700;margin-top:5px;">XP Boost ×2 hôm nay đã hết 15 phút · Mở lại vào ngày mai</div>`
               }
               ${(() => {
@@ -537,7 +609,14 @@ export function renderAppShell(opts: {
               })()}
               <div data-freeze-msg data-gem-shop-msg style="font-size:12px;display:none;margin-top:6px;"></div>
             </div>
-          </div>
+          </div>`
+              : `<div class="ac-rail-card" data-rail-block="preschool-calm">
+                   <div class="ac-rail-title"><span>Góc học Mầm non 4–6</span></div>
+                   <div style="font-size:12.5px;color:var(--ac-muted);line-height:1.5;">
+                     Chế độ Mầm non ẩn cửa hàng Ngọc, bảng xếp hạng và thống kê cạnh tranh để bé học vui nhẹ nhàng mỗi ngày (tối đa ${sessionLimitMin} phút/phiên).
+                   </div>
+                 </div>`
+          }
 
           <!-- Khối 2/2 cột phải: Luyện tập nhanh -->
           <div class="ac-rail-card" data-rail-block="practice-and-account">
@@ -546,14 +625,18 @@ export function renderAppShell(opts: {
               <span>Sửa lỗi sai</span>
               <span class="ac-rail-sub" style="${mistakeCount > 0 ? 'color:var(--ac-err);' : ''}">${mistakeCount > 0 ? `${mistakeCount} từ` : 'Trống'}</span>
             </a>
-            <a href="${safeHref(matchHref)}" class="ac-rail-link">
-              <span>Ghép cặp 60 giây</span>
-              <span class="ac-rail-sub">Phản xạ</span>
-            </a>
-            <a href="${safeHref(placementHref)}" class="ac-rail-link">
-              <span>Kiểm tra xếp cấp</span>
-              <span class="ac-rail-sub">Nhảy cấp</span>
-            </a>
+            ${
+              activeAgeBand !== '4-6'
+                ? `<a href="${safeHref(matchHref)}" class="ac-rail-link">
+                     <span>Ghép cặp 60 giây</span>
+                     <span class="ac-rail-sub">Phản xạ</span>
+                   </a>
+                   <a href="${safeHref(placementHref)}" class="ac-rail-link">
+                     <span>Kiểm tra xếp cấp</span>
+                     <span class="ac-rail-sub">Nhảy cấp</span>
+                   </a>`
+                : ''
+            }
             <a href="${safeHref(healHref)}" class="ac-rail-link" data-free-review-link>
               <span>${escapeHtml(resolvePracticeSessionMode('recover-heart').labelVi)}</span>
               <span class="ac-rail-sub" style="color:var(--ac-brand-text);">Miễn phí</span>
@@ -583,12 +666,12 @@ export function renderAppShell(opts: {
     el.addEventListener('click', () => openAuthModalWithComplianceGate(opts.settings));
   });
   opts.root.querySelectorAll<HTMLAnchorElement>('[data-school-lang]').forEach((link) => {
-    link.addEventListener('click', (e) => {
+    link.addEventListener('click', async (e) => {
       const nextLang = link.dataset.schoolLang as ActiveLanguage | undefined;
       if (!nextLang || nextLang === lang) return;
       e.preventDefault();
       const targetHref = nextLang === 'zh' ? '#/path' : `#/${nextLang}/path`;
-      void saveSettings({ activeLang: nextLang }).catch(() => {});
+      await saveSettings({ activeLang: nextLang }, { isNavigation: true }).catch(() => {});
       void triggerBackgroundSync(`SchoolSwitcher:${nextLang}`);
       if (window.location.hash !== targetHref) {
         window.location.hash = targetHref;
@@ -597,11 +680,20 @@ export function renderAppShell(opts: {
       }
     });
   });
-  opts.root.querySelector('[data-toggle-theme]')?.addEventListener('click', () => {
-    const next: 'light' | 'dark' = isDark ? 'light' : 'dark';
+  opts.root.querySelector('[data-toggle-theme]')?.addEventListener('click', async () => {
+    const curDark = document.documentElement.dataset.theme === 'dark';
+    const next: 'light' | 'dark' = curDark ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
+    const stageEl = opts.root.querySelector<HTMLElement>('.yw-study-stage');
+    if (stageEl) {
+      stageEl.style.setProperty('--ac-brand', next === 'dark' ? theme.darkBrand : theme.brand);
+      stageEl.style.setProperty('--ac-brand-deep', next === 'dark' ? theme.darkDeep : theme.deep);
+      stageEl.style.setProperty('--ac-brand-soft', next === 'dark' ? theme.darkSoft : theme.soft);
+      stageEl.style.setProperty('--ac-brand-text', next === 'dark' ? theme.darkText : theme.text);
+    }
     safeStorageSetItem('yubao-lang-theme', next, 'AppShell:theme');
-    void saveSettings({ theme: next }).then(() => window.dispatchEvent(new HashChangeEvent('hashchange')));
+    await saveSettings({ theme: next }).catch(() => {});
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
   });
   opts.root.querySelector('[data-toggle-script]')?.addEventListener('click', () => {
     const nextMode = getHanziScriptMode() === 'traditional' ? 'simplified' : 'traditional';
@@ -637,7 +729,7 @@ export function renderAppShell(opts: {
       cntEl.textContent = formatted;
     });
   };
-  // Lỗi 14: Kiểm tra hạn Gói Luyện Tuần trực tiếp tại thời điểm bấm nút (không cho vào nếu đã sang tuần mới)
+  // Lỗi 14 + GỐC 1: Kiểm tra hạn Gói Luyện Tuần từ dữ liệu mới nhất tại thời điểm bấm nút
   opts.root.querySelector<HTMLAnchorElement>('[data-open-weekly-pass]')?.addEventListener('click', (ev) => {
     const activeCard = opts.root.querySelector<HTMLElement>('[data-practice-pass-active]');
     if (!hasActiveWeeklyPracticePass(opts.progress)) {
@@ -649,7 +741,13 @@ export function renderAppShell(opts: {
           <div style="color:var(--ac-ink-2);margin-top:2px;">Hãy tải lại hoặc bấm Gia hạn trong Cửa hàng Ngọc để mở tuần mới.</div>
         </div>`;
       }
+      return;
     }
+    void ensureProgress().then((liveP) => {
+      if (!hasActiveWeeklyPracticePass(liveP)) {
+        window.location.hash = '#/review?pass=weekly';
+      }
+    });
   });
   const openGemShopConfirmModal = (cfg: {
     itemKey: 'xp-boost' | 'weekly-pass';
@@ -724,7 +822,7 @@ export function renderAppShell(opts: {
       titleVi: 'Xác nhận mua XP Boost ×2 · 15 phút',
       price: XP_BOOST_GEM_PRICE,
       currentGems: curGems,
-      benefitVi: 'Nhân đôi (×2) toàn bộ XP bạn kiếm được trong 15 phút tới ở bài học, luyện nghe, đọc truyện và ôn FSRS (tối đa 1 lượt mỗi ngày).',
+      benefitVi: 'Nhân đôi (×2) toàn bộ XP bạn kiếm được trong 15 phút tới ở bài học, luyện nghe, đọc truyện và ôn tập (tối đa 1 lượt mỗi ngày).',
       onConfirm: async () => {
         const res = await buyXpBoostWithGems(15);
         if (el) {
@@ -765,21 +863,21 @@ export function renderAppShell(opts: {
       titleVi: 'Xác nhận mở Gói Luyện Tuần',
       price: PRACTICE_PASS_GEM_PRICE,
       currentGems: curGems,
-      benefitVi: 'Cộng thêm +50% XP (+3 XP/thẻ, từ 6 lên 9 XP) cho mọi thẻ ôn tập FSRS đến hạn trong suốt tuần này, kèm huy hiệu Gói Luyện Tuần.',
+      benefitVi: 'Cộng thêm +50% XP (+3 XP/thẻ, từ 6 lên 9 XP) cho mọi thẻ ôn tập đến hạn trong suốt tuần này, kèm huy hiệu Gói Luyện Tuần.',
       onConfirm: async () => {
         const passId = `weekly-drill:${currentWeekKey()}`;
         const res = await buyPracticePassWithGems(passId, PRACTICE_PASS_GEM_PRICE);
         if (el) {
           el.style.display = 'block';
           el.style.color = res.ok ? 'var(--ac-brand-text)' : 'var(--ac-err)';
-          el.textContent = res.ok ? 'Đã mở Gói Luyện Tuần (+50% XP ôn FSRS tuần này)!' : (res.error ?? '');
+          el.textContent = res.ok ? 'Đã mở Gói Luyện Tuần (+50% XP ôn tập tuần này)!' : (res.error ?? '');
         }
         if (res.ok) {
           syncShopBalanceUi(res.progress?.gems);
           if (btn) {
             btn.disabled = true;
             btn.dataset.practicePassActive = '1';
-            btn.textContent = '✓ Gói Luyện Tuần đang bật (+50% XP ôn FSRS tuần này)';
+            btn.textContent = '✓ Gói Luyện Tuần đang bật (+50% XP ôn tập tuần này)';
           }
           void triggerBackgroundSync('Shop:buyPracticePass');
           window.setTimeout(() => {
@@ -912,13 +1010,21 @@ export function renderAppShell(opts: {
         const fScore = getYubaoScore(lang);
         const fQuests = getDailyAcademyQuests(fTodayXp, fGoal);
         syncShopBalanceUi(fGems);
+        const fStreakPreview = previewStreakFreezeOnOpen(freshProg);
+        const fEffectiveStreak = fStreakPreview.effectiveStreak;
+        opts.root.querySelectorAll<HTMLElement>('[data-streak-value="mobile"], [data-streak-value="rail"]').forEach((el) => {
+          el.textContent = String(fEffectiveStreak);
+        });
+        opts.root.querySelectorAll<HTMLElement>('[data-freeze-count]').forEach((el) => {
+          el.textContent = String(fStreakPreview.effectiveFreezesLeft);
+        });
         const fBoostSec = getXpBoostRemainingSec();
         const boostSlot = railProgressEl.querySelector<HTMLElement>('[data-rail-boost-slot]');
         if (boostSlot) {
           boostSlot.innerHTML =
             fBoostSec > 0
               ? `<strong style="color:var(--ac-gold-deep);">XP ×2 · ${Math.ceil(fBoostSec / 60)}p</strong>`
-              : `<span data-streak-value="goal">${effectiveStreak} ngày liên tiếp</span>`;
+              : `<span data-streak-value="goal">${fEffectiveStreak} ngày liên tiếp</span>`;
         }
         opts.root.querySelectorAll<HTMLElement>('[data-rail-today-xp]').forEach((el) => {
           el.textContent = `${fTodayXp}/${fGoal} XP${fTodayXp >= ECONOMY_CONFIG.dailyActivityXpCap ? ` · Trần ${ECONOMY_CONFIG.dailyActivityXpCap}/ngày` : ''}`;
@@ -1012,6 +1118,12 @@ export function renderFocusShell(opts: {
   const resolvedLang: ActiveLanguage =
     opts.lang ??
     (fallbackBackHref.startsWith('#/ja') ? 'ja' : fallbackBackHref.startsWith('#/en') ? 'en' : 'zh');
+  if (typeof document !== 'undefined') {
+    const savedTheme = safeStorageGetItem('yubao-lang-theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+      document.documentElement.dataset.theme = savedTheme;
+    }
+  }
   const targetDomLang = resolveDomLangForActiveLanguage(resolvedLang);
   const ramBannerHtml = renderMemoryFallbackBannerHtml();
   opts.root.innerHTML = `

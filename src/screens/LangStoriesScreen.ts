@@ -227,7 +227,7 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
           <p style="color:var(--ac-muted);margin:0 0 20px;">+${actualXpDelta} XP Đọc hiểu${xpCapped ? ' (đã chạm trần XP hôm nay)' : ''} ${coinsDelta > 0 ? `· +${coinsDelta} Ngọc` : ''}</p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
             <a href="#/${lang}/radio/${unit.id}" class="btn btn-comm">Sang Đài Radio Chủ đề ${unit.id} →</a>
-            <a href="#/review" class="btn btn-listen">Ôn tập FSRS →</a>
+            <a href="#/review" class="btn btn-listen">Ôn tập hôm nay →</a>
             <a href="#/${lang}/path" class="btn btn-soft">Về Lộ trình</a>
           </div>
         </section>

@@ -1392,6 +1392,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           </div>
         </div>
         <input type="search" data-kj-search value="${escapeHtml(kanjiQuery)}" placeholder="Tìm theo chữ Kanji, âm Hán–Việt (vd: NHẬT, HỌC) hoặc nghĩa Việt…" style="width:100%;box-sizing:border-box;padding:9px 13px;border-radius:12px;border:2px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:600;margin-bottom:12px;" />
+        <div data-kj-list-container>
         ${
           filteredKanji.length === 0
             ? `<div data-kj-empty-state role="status" style="padding:18px 14px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px dashed var(--ac-border);text-align:center;font-size:13.5px;color:var(--ac-muted);font-weight:700;">
@@ -1411,6 +1412,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                   .join('')}
               </div>`
         }
+        </div>
       </section>
     `;
 
@@ -1520,28 +1522,72 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
         renderKanji();
       });
     });
-    const kjInput = body.querySelector<HTMLInputElement>('[data-kj-search]');
-    kjInput?.addEventListener('input', (e) => {
-      kanjiQuery = (e.target as HTMLInputElement).value;
-      const pos = kjInput.selectionStart ?? kanjiQuery.length;
-      renderKanji();
-      const refocused = body.querySelector<HTMLInputElement>('[data-kj-search]');
-      if (refocused) {
-        refocused.focus();
-        refocused.setSelectionRange(pos, pos);
-      }
-    });
-    body.querySelectorAll<HTMLElement>('[data-pick-kj]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const found = JAPANESE_KANJI_CARDS.find((x) => x.char === b.dataset.pickKj);
-        if (found) {
-          selectedKanji = found;
-          writeMsg = `Sẵn sàng viết chữ "${found.char}" (${found.hanViet})!`;
-          speakLangText('ja', found.compounds[0]?.word ?? found.char, 0.92);
-          renderKanji();
-        }
+    const bindPickKj = (scope: ParentNode) => {
+      scope.querySelectorAll<HTMLElement>('[data-pick-kj]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const found = JAPANESE_KANJI_CARDS.find((x) => x.char === b.dataset.pickKj);
+          if (found) {
+            selectedKanji = found;
+            writeMsg = `Sẵn sàng viết chữ "${found.char}" (${found.hanViet})!`;
+            speakLangText('ja', found.compounds[0]?.word ?? found.char, 0.92);
+            renderKanji();
+          }
+        });
       });
+    };
+    const updateKjListOnly = () => {
+      const container = body.querySelector<HTMLElement>('[data-kj-list-container]');
+      if (!container) return;
+      const qTrim = kanjiQuery.trim();
+      const nextFiltered = JAPANESE_KANJI_CARDS.filter((k) => {
+        if (kanjiFilter === 'N5' && k.jlpt !== 'N5') return false;
+        if (kanjiFilter === 'N4' && k.jlpt !== 'N4') return false;
+        if (kanjiFilter === 'todo' && masteredSet.has(k.char)) return false;
+        if (!qTrim) return true;
+        return (
+          matchesAccentInsensitive(k.char, qTrim) ||
+          matchesAccentInsensitive(k.hanViet, qTrim) ||
+          matchesAccentInsensitive(k.meaningVi, qTrim) ||
+          matchesAccentInsensitive(k.onyomi, qTrim) ||
+          matchesAccentInsensitive(k.kunyomi, qTrim)
+        );
+      });
+      container.innerHTML =
+        nextFiltered.length === 0
+          ? `<div data-kj-empty-state role="status" style="padding:18px 14px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px dashed var(--ac-border);text-align:center;font-size:13.5px;color:var(--ac-muted);font-weight:700;">
+              Không tìm thấy chữ Kanji nào khớp “${escapeHtml(qTrim)}”. Hãy thử từ khóa khác hoặc đổi bộ lọc nhé.
+            </div>`
+          : `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;">
+              ${nextFiltered
+                .map(
+                  (k) => `
+                <button type="button" class="yw-match-card ${k.char === selectedKanji.char ? 'is-selected' : ''}" data-pick-kj="${escapeHtml(k.char)}" style="min-height:74px;padding:8px 6px;">
+                  <span lang="ja" class="ja-text" style="font-size:28px;">${escapeHtml(k.char)}</span>
+                  <span style="font-size:11px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(k.hanViet)}</span>
+                  ${masteredSet.has(k.char) ? `<span style="width:6px;height:6px;border-radius:50%;background:#10B981;"></span>` : ''}
+                </button>
+              `,
+                )
+                .join('')}
+            </div>`;
+      bindPickKj(container);
+    };
+    const kjInput = body.querySelector<HTMLInputElement>('[data-kj-search]');
+    let kjComposing = false;
+    kjInput?.addEventListener('compositionstart', () => {
+      kjComposing = true;
     });
+    kjInput?.addEventListener('compositionend', (e) => {
+      kjComposing = false;
+      kanjiQuery = (e.target as HTMLInputElement).value;
+      updateKjListOnly();
+    });
+    kjInput?.addEventListener('input', (e) => {
+      if (kjComposing || (e as InputEvent).isComposing) return;
+      kanjiQuery = (e.target as HTMLInputElement).value;
+      updateKjListOnly();
+    });
+    bindPickKj(body);
     body.querySelectorAll<HTMLElement>('[data-kj-speak]').forEach((b) => {
       b.addEventListener('click', () => speakLangText('ja', b.dataset.kjSpeak ?? '', 0.92));
     });

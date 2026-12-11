@@ -1,6 +1,7 @@
 /**
- * Chuẩn hoá chuỗi tìm kiếm không dấu tiếng Việt (`vietnameseSearch.ts` — Cụm H #46):
- * Cho phép gõ `"ca phe"` tìm ra `"cà phê / coffee"`, `"nhat"` ra `"NHẬT / mặt trời"`, v.v.
+ * Chuẩn hoá chuỗi tìm kiếm không dấu tiếng Việt & IPA (`vietnameseSearch.ts` — Cụm H #46 + Wave 14 GỐC 7):
+ * - Cho phép gõ `"ca phe"` hoặc `"cà phê"` tìm ra `"cà phê / coffee"`, `"nhat"` ra `"NHẬT / mặt trời"`.
+ * - Chuẩn hoá dấu gạch chéo / trọng âm IPA (`/ˈkɔːfi/`, `kofi`, `həloʊ`, `aɪ`) để tra IPA chuẩn xác như gợi ý.
  */
 export function foldVietnameseForSearch(raw: string): string {
   return (raw || '')
@@ -13,8 +14,21 @@ export function foldVietnameseForSearch(raw: string): string {
     .trim();
 }
 
+export function foldIpaForSearch(raw: string): string {
+  return (raw || '')
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[\/\[\]ˈˌːˑ.()]/g, '')
+    .replace(/ɡ/g, 'g')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function matchesAccentInsensitive(haystack: string | undefined | null, query: string): boolean {
   const q = foldVietnameseForSearch(query);
   if (!q) return true;
-  return foldVietnameseForSearch(haystack ?? '').includes(q);
+  if (foldVietnameseForSearch(haystack ?? '').includes(q)) return true;
+  const qIpa = foldIpaForSearch(query);
+  if (qIpa && foldIpaForSearch(haystack ?? '').includes(qIpa)) return true;
+  return false;
 }

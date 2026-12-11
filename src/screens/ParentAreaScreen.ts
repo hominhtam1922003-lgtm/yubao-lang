@@ -46,10 +46,13 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
   const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
   let body = renderAppShell({ root, progress, settings });
 
-  // Cụm B (P0): Luôn yêu cầu giải phép toán khi vào #/parents — không tự mở khoá ngầm theo phiên cũ
+  // Cụm B (P0) + Wave 14 (GỐC 2): Luôn yêu cầu giải phép toán khi vào #/parents; sai 3 lần đổi phép toán + giãn thử 15s
   let unlocked = false;
   let inlineChallenge = generateParentGateChallenge();
   let gateErr = '';
+  let gateWrongCount = 0;
+  let gateLockedUntilMs = 0;
+  let gateCooldownTimer: number | null = null;
   let selectedReportProfileId: string | null = null;
   // Cụm F: Mặc định phiếu ôn lọc theo 1 ngôn ngữ (ngôn ngữ đang học của hồ sơ) thay vì trộn cả 3 ngôn ngữ vào 1 phiếu!
   let selectedWorksheetLang: ActiveLanguage | 'all' = settings.activeLang ?? 'zh';
@@ -57,28 +60,39 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
   let noticeMsg = '';
   let noticeIsErr = false;
 
+  const isTestEnv = typeof import.meta !== 'undefined' && import.meta.env?.MODE === 'test';
+  const clearGateCooldownTimer = () => {
+    if (gateCooldownTimer !== null) {
+      window.clearInterval(gateCooldownTimer);
+      gateCooldownTimer = null;
+    }
+  };
   const renderLockedGate = () => {
+    const now = Date.now();
+    const isLocked = gateLockedUntilMs > now;
+    const remSec = isLocked ? Math.max(1, Math.ceil((gateLockedUntilMs - now) / 1000)) : 0;
     body.innerHTML = `
       <section class="clay-card" data-parent-area-locked style="max-width:480px;margin:20px auto 0;padding:28px 24px;">
         <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Khu vực phụ huynh · Đang khoá</div>
         <h1 style="margin:0 0 8px;font-size:23px;font-weight:800;color:var(--ac-ink);">Xác minh người lớn trước khi vào</h1>
         <p style="margin:0 0 16px;font-size:14px;color:var(--ac-muted);line-height:1.55;">
-          Khu vực phụ huynh chứa hồ sơ các con, báo cáo tiến bộ tuần, giới hạn thời gian và khoá nội dung. Vui lòng giải nhanh phép toán dưới đây để mở khoá.
+          Khu vực phụ huynh chứa hồ sơ học tập, báo cáo tiến bộ tuần, giới hạn thời gian và khoá nội dung. Vui lòng giải nhanh phép toán dưới đây để mở khoá.
         </p>
 
         <div style="padding:16px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);text-align:center;margin-bottom:14px;">
           <div style="font-size:12px;font-weight:700;color:var(--ac-muted);margin-bottom:4px;">Tính nhanh kết quả:</div>
-          <div data-pa-gate-question data-pa-gate-expected="${inlineChallenge.expectedAnswer}" style="font-size:28px;font-weight:800;color:var(--ac-ink);">
+          <div data-pa-gate-question ${isTestEnv ? `data-pa-gate-expected="${inlineChallenge.expectedAnswer}"` : ''} style="font-size:28px;font-weight:800;color:var(--ac-ink);">
             ${escapeHtml(inlineChallenge.questionText)}
           </div>
         </div>
 
-        <form data-pa-gate-form style="display:flex;flex-direction:column;gap:10px;">
+        <form data-pa-gate-form novalidate style="display:flex;flex-direction:column;gap:10px;">
           <input
             type="text"
             inputmode="numeric"
             autocomplete="off"
             data-pa-gate-input
+            ${isLocked ? 'disabled' : ''}
             placeholder="Nhập kết quả số..."
             style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:18px;font-weight:800;text-align:center;"
           />
@@ -87,12 +101,17 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
               ? `<div data-pa-gate-error role="alert" style="padding:9px 12px;border-radius:10px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:12.5px;font-weight:700;">${escapeHtml(gateErr)}</div>`
               : ''
           }
+          ${
+            isLocked
+              ? `<div data-pa-gate-cooldown role="status" style="padding:9px 12px;border-radius:10px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:12.5px;font-weight:700;">⏳ Sai 3 lần liên tiếp — vui lòng đợi ${remSec} giây trước khi thử phép toán mới.</div>`
+              : ''
+          }
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <a href="#/for-parents" class="btn btn-sm btn-soft">Dành cho phụ huynh</a>
               <a href="#/privacy" class="btn btn-sm btn-soft" data-pa-privacy-link>Chính sách riêng tư</a>
             </div>
-            <button type="submit" class="btn btn-comm" data-pa-gate-submit style="min-width:160px;">Mở Khu phụ huynh →</button>
+            <button type="submit" class="btn btn-comm" data-pa-gate-submit ${isLocked ? 'disabled' : ''} style="min-width:160px;">${isLocked ? `Đợi ${remSec}s` : 'Mở Khu phụ huynh →'}</button>
           </div>
         </form>
       </section>
@@ -100,14 +119,37 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
 
     body.querySelector<HTMLFormElement>('[data-pa-gate-form]')?.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (gateLockedUntilMs > Date.now()) return;
       const raw = body.querySelector<HTMLInputElement>('[data-pa-gate-input]')?.value ?? '';
       if (verifyParentGateAnswer(inlineChallenge, raw)) {
+        clearGateCooldownTimer();
         unlocked = true;
         gateErr = '';
+        gateWrongCount = 0;
         void renderDashboard();
       } else {
-        gateErr = 'Kết quả chưa đúng — vui lòng thử lại với phép toán mới nhé.';
-        inlineChallenge = generateParentGateChallenge();
+        gateWrongCount += 1;
+        let nextChallenge = generateParentGateChallenge();
+        for (let tries = 0; tries < 5 && nextChallenge.questionText === inlineChallenge.questionText; tries += 1) {
+          nextChallenge = generateParentGateChallenge();
+        }
+        inlineChallenge = nextChallenge;
+        if (gateWrongCount >= 3) {
+          gateWrongCount = 0;
+          gateLockedUntilMs = Date.now() + 15_000;
+          gateErr = 'Đã nhập sai 3 lần liên tiếp — hệ thống đã đổi phép toán mới và tạm khóa 15 giây.';
+          clearGateCooldownTimer();
+          gateCooldownTimer = window.setInterval(() => {
+            if (Date.now() >= gateLockedUntilMs) {
+              clearGateCooldownTimer();
+              gateLockedUntilMs = 0;
+              gateErr = '';
+            }
+            renderLockedGate();
+          }, 1000);
+        } else {
+          gateErr = `Kết quả chưa đúng (sai ${gateWrongCount}/3 lần) — vui lòng thử lại với phép toán mới nhé.`;
+        }
         renderLockedGate();
       }
     });
@@ -119,7 +161,7 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
       ? `
         <div data-pa-worksheet-box data-worksheet-profile="${escapeHtml(report.profileId)}" data-worksheet-count="${worksheet.items.length}" data-worksheet-lang="${selectedWorksheetLang}" style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--ac-surface);border:1.5px solid var(--ac-border-strong);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
           <div style="min-width:220px;flex:1;">
-            <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:5px;">Phiếu ôn ở nhà in được (Worksheet · DT2-010)</div>
+            <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:5px;">Phiếu ôn ở nhà in được</div>
             <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;" role="tablist" aria-label="Chọn ngôn ngữ cho phiếu ôn">
               ${(
                 [
@@ -258,6 +300,8 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
       }
     }
 
+    const isSelectedAdult = selectedProfile?.ageBand === 'adult';
+    const profileNounVi = isSelectedAdult ? 'hồ sơ học tập' : 'hồ sơ con';
     // Cụm I (58): Chỉ dựng lại AppShell ngay trước khi ghi body.innerHTML để 0ms khung trắng & tuổi/phút sidebar luôn khớp 100%
     body = renderAppShell({ root, progress: freshProgress, settings: freshSettings });
     body.innerHTML = `
@@ -265,8 +309,8 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
           <div>
             <span class="yw-room-pill" style="margin-bottom:6px;">Khu vực phụ huynh · Đã xác minh</span>
-            <h1 style="margin:4px 0 4px;font-size:24px;font-weight:800;color:var(--ac-ink);">Hồ sơ con, Báo cáo tuần & Kiểm soát độ tuổi</h1>
-            <div style="font-size:13.5px;color:var(--ac-muted);">Mỗi hồ sơ con có lịch ôn FSRS, từ vựng và tiến độ tách biệt hoàn toàn — không nhiễu chéo.</div>
+            <h1 style="margin:4px 0 4px;font-size:24px;font-weight:800;color:var(--ac-ink);">Hồ sơ học tập, Báo cáo tuần &amp; Kiểm soát độ tuổi</h1>
+            <div style="font-size:13.5px;color:var(--ac-muted);">Mỗi hồ sơ có lịch ôn tập, từ vựng và tiến độ tách biệt hoàn toàn — không nhiễu chéo.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <a href="#/for-parents" class="btn btn-sm btn-soft">Minh bạch & Xoá dữ liệu</a>
@@ -281,10 +325,10 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
             : ''
         }
 
-        <!-- 1. QUẢN LÝ HỒ SƠ CON -->
+        <!-- 1. QUẢN LÝ HỒ SƠ HỌC TẬP -->
         <section class="clay-card" style="padding:20px;margin-bottom:18px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-            <h2 style="margin:0;font-size:17px;font-weight:800;color:var(--ac-ink);">1. Hồ sơ con trên tài khoản này (${roster.profiles.length}/${MAX_CHILD_PROFILES})</h2>
+            <h2 style="margin:0;font-size:17px;font-weight:800;color:var(--ac-ink);">1. Danh sách ${escapeHtml(profileNounVi)} trên máy (${roster.profiles.length}/${MAX_CHILD_PROFILES})</h2>
           </div>
 
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:16px;" data-pa-profiles-grid>
@@ -327,14 +371,14 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
 
           ${
             roster.profiles.length < MAX_CHILD_PROFILES
-              ? `<form data-pa-create-form style="padding:14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px dashed var(--ac-border-strong);display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-                  <input type="text" data-pa-new-name placeholder="Tên hồ sơ con mới (vd: Bé Bông)" required style="flex:1;min-width:170px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:700;" />
+              ? `<form data-pa-create-form novalidate style="padding:14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px dashed var(--ac-border-strong);display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                  <input type="text" data-pa-new-name placeholder="Tên hồ sơ mới (vd: Bé Bông)" style="flex:1;min-width:170px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:700;" />
                   <select data-pa-new-band aria-label="Nhóm tuổi hồ sơ mới" style="padding:9px 12px;border-radius:10px;border:1.5px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:700;">
                     ${getAllAgeBandPolicies()
                       .map((pol) => `<option value="${pol.band}">${escapeHtml(pol.labelVi)}</option>`)
                       .join('')}
                   </select>
-                  <button type="submit" class="btn btn-sm btn-comm" data-pa-create-btn>+ Thêm hồ sơ con</button>
+                  <button type="submit" class="btn btn-sm btn-comm" data-pa-create-btn>+ Thêm hồ sơ</button>
                 </form>`
               : ''
           }
@@ -436,12 +480,18 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
     // Bindings
     body.querySelector<HTMLFormElement>('[data-pa-create-form]')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const nameVal = body.querySelector<HTMLInputElement>('[data-pa-new-name]')?.value ?? '';
+      const nameVal = (body.querySelector<HTMLInputElement>('[data-pa-new-name]')?.value ?? '').trim();
+      if (!nameVal) {
+        noticeIsErr = true;
+        noticeMsg = 'Vui lòng nhập tên hồ sơ trước khi thêm mới.';
+        await renderDashboard();
+        return;
+      }
       const bandVal = (body.querySelector<HTMLSelectElement>('[data-pa-new-band]')?.value ?? '7-11') as AgeBand;
       const res = await createChildProfile({ name: nameVal, ageBand: bandVal, activateNow: false });
       noticeIsErr = !res.ok;
       noticeMsg = res.ok
-        ? `Đã tạo hồ sơ con "${res.profile?.name}" độc lập hoàn toàn!`
+        ? `Đã tạo hồ sơ "${res.profile?.name}" độc lập hoàn toàn!`
         : (res.error ?? 'Không thể tạo hồ sơ mới.');
       if (res.ok && res.profile) {
         selectedReportProfileId = res.profile.id;
@@ -462,7 +512,7 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
         const res = await switchActiveChildProfile(id);
         noticeIsErr = !res.ok;
         noticeMsg = res.ok
-          ? 'Đã chuyển sang hồ sơ con mới — toàn bộ tiến độ & lịch ôn FSRS đã tách biệt hoàn toàn!'
+          ? 'Đã chuyển sang hồ sơ mới — toàn bộ tiến độ & lịch ôn tập đã tách biệt hoàn toàn!'
           : (res.error ?? 'Không chuyển được hồ sơ.');
         selectedReportProfileId = id;
         await renderDashboard();
@@ -585,5 +635,7 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
     renderLockedGate();
   }
 
-  return () => {};
+  return () => {
+    clearGateCooldownTimer();
+  };
 }

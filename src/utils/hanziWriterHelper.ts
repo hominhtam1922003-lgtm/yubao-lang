@@ -65,6 +65,7 @@ export function createManagedHanziWriter(opts: ManagedHanziQuizOptions): Managed
   let animating = false;
   let charDataReady = false;
   let pendingQuiz = opts.autoStartQuiz !== false;
+  let pendingAnimate: { onStart?: () => void; onDone?: () => void } | null = null;
 
   opts.targetEl.innerHTML = '';
   // Lỗi 152: Đặt nét mờ nền sẵn ngay khi showOutline=true để ô tập viết Kanji/Hán tự KHÔNG bao giờ trắng trơn lúc tải stroke JSON
@@ -161,7 +162,12 @@ export function createManagedHanziWriter(opts: ManagedHanziQuizOptions): Managed
           // ignore
         }
       }
-      if (pendingQuiz) {
+      if (pendingAnimate) {
+        const queued = pendingAnimate;
+        pendingAnimate = null;
+        pendingQuiz = false;
+        runAnimateAndResume(queued.onStart, queued.onDone);
+      } else if (pendingQuiz) {
         pendingQuiz = false;
         startQuizNow();
       }
@@ -172,12 +178,43 @@ export function createManagedHanziWriter(opts: ManagedHanziQuizOptions): Managed
   });
 
   const startQuiz = () => {
-    if (disposed || completed) return;
+    if (disposed) return;
+    completed = false;
     if (!charDataReady) {
       pendingQuiz = true;
       return;
     }
     startQuizNow();
+  };
+
+  const runAnimateAndResume = (onStart?: () => void, onDone?: () => void) => {
+    if (disposed || animating) return;
+    if (!charDataReady) {
+      pendingAnimate = { onStart, onDone };
+      onStart?.();
+      return;
+    }
+    animating = true;
+    completed = false;
+    try {
+      writer.cancelQuiz();
+    } catch {
+      // ignore
+    }
+    onStart?.();
+    void writer
+      .animateCharacter({
+        onComplete: () => {
+          animating = false;
+          if (disposed) return;
+          startQuiz();
+          onDone?.();
+        },
+      })
+      .catch(() => {
+        animating = false;
+        if (!disposed) startQuiz();
+      });
   };
 
   if (opts.autoStartQuiz !== false && charDataReady) {
@@ -188,26 +225,7 @@ export function createManagedHanziWriter(opts: ManagedHanziQuizOptions): Managed
   return {
     writer,
     startQuiz,
-    animateAndResume(onStart?: () => void, onDone?: () => void) {
-      if (disposed || animating) return;
-      animating = true;
-      onStart?.();
-      void writer
-        .animateCharacter({
-          onComplete: () => {
-            animating = false;
-            if (disposed) return;
-            if (!completed) {
-              startQuiz();
-            }
-            onDone?.();
-          },
-        })
-        .catch(() => {
-          animating = false;
-          if (!disposed && !completed) startQuiz();
-        });
-    },
+    animateAndResume: runAnimateAndResume,
     dispose() {
       disposed = true;
       try {

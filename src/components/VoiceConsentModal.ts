@@ -85,7 +85,8 @@ export function openVoiceConsentModal(opts: {
   modal.querySelector('[data-vc-allow]')?.addEventListener('click', () => {
     closeVoiceConsentModal();
     openParentGateModal({
-      actionLabelVi: 'bật nhận dạng giọng nói Web Speech (gửi giọng tới Apple/Google)',
+      actionLabelVi: 'bật nhận dạng giọng nói qua trình duyệt (gửi giọng tới Apple/Google)',
+      requireFresh: true,
       onPass: async () => {
         await saveSettings({ voiceCloudAllowed: true });
         await opts.onAllow();

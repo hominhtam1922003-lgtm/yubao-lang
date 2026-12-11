@@ -25,6 +25,7 @@ import {
 } from '../services/foundationProgress';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { getXpBoostMultiplier } from '../services/mistakeBank';
 import { addCardToSrs, ensureProgress, recordStudyActivity } from '../services/srsEngine';
 import { formatSessionProgressLabel } from '../services/promptFirstFeedback';
 import type { WordItem } from '../types/curriculum';
@@ -333,18 +334,19 @@ export async function renderFoundationLessonScreen(
     clearFeedbackBar();
     shell.setProgress(100, '100%');
     const acc = attemptCount > 0 ? Math.round((correctCount / attemptCount) * 100) : 0;
-    // Lỗi 127: XP phân biệt rõ đúng/sai — 0 câu đúng = 0 XP; có câu đúng mới thưởng theo tỷ lệ chính xác.
-    const plannedXp = correctCount > 0 ? Math.max(10, correctCount * 5 + (acc >= 90 ? 10 : 0)) : 0;
+    const boostMult = getXpBoostMultiplier();
+    // Lỗi 127 + Wave 14 (GỐC 4): XP phân biệt rõ đúng/sai — 0 câu đúng = 0 XP; có câu đúng mới thưởng theo tỷ lệ chính xác và nhân XP Boost nếu đang bật.
+    const plannedXp = correctCount > 0 ? Math.max(10, correctCount * 5 + (acc >= 90 ? 10 : 0)) * boostMult : 0;
     let xp = plannedXp;
 
     if (!recordedDone) {
       recordedDone = true;
-      // Lỗi 115: Chỉ bắn confetti khi người học thực sự trả lời đúng ít nhất 1 câu.
+      // Lỗi 115: Chỉ bắn confetti và đánh dấu hoàn thành khi người học thực sự trả lời đúng ít nhất 1 câu.
       if (correctCount > 0) {
         confetti({ particleCount: 70, spread: 70, origin: { y: 0.65 } });
         audioService.playSfx('cheer');
+        markFoundationLessonDone(lang, lesson.lessonNum);
       }
-      markFoundationLessonDone(lang, lesson.lessonNum);
       const before = await ensureProgress().catch(() => null);
       const after = await recordStudyActivity({
         xpEarned: plannedXp,

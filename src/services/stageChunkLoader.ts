@@ -81,9 +81,16 @@ export async function loadTopicScopedStageBundle(
     return bundle;
   }
 
-  const [allWords, allLessons] = await Promise.all([loadStageWords(stage), loadStageLessons(stage)]);
+  const [allWords, allLessons] = await Promise.all([loadStageWords(stage, track), loadStageLessons(stage, track)]);
+  // Wave 14 (GỐC 5): Với BCT / Nâng cao, không kéo từ cơ bản có cùng topicId tràn vào bài công sở
+  const scopedWords =
+    track === 'bct'
+      ? allWords.filter((w) => /^w-bc-/i.test(w.id) || typeof w.topicId !== 'number')
+      : track === 'nang-cao'
+        ? allWords.filter((w) => /^w-nc-/i.test(w.id) || typeof w.topicId !== 'number')
+        : allWords;
   // Giữ từ vựng luỹ tiến trong stage (`topicId <= currentTopicId`) để bảo toàn recapWordIds & taught_set cho các chủ đề sau Chủ đề 1
-  const words = allWords.filter((w) => typeof w.topicId !== 'number' || w.topicId <= topicId);
+  const words = scopedWords.filter((w) => typeof w.topicId !== 'number' || w.topicId <= topicId);
   const lessons = allLessons.filter((l) => l.topicId === topicId);
   const estimatedPayloadBytes = new TextEncoder().encode(JSON.stringify({ words, lessons })).byteLength;
   const bundle: TopicStageBundle = {
@@ -91,7 +98,7 @@ export async function loadTopicScopedStageBundle(
     topicId,
     track,
     source: 'full-stage-slice',
-    words: words.length > 0 ? words : allWords,
+    words: words.length > 0 ? words : scopedWords.length > 0 ? scopedWords : allWords,
     lessons: lessons.length > 0 ? lessons : allLessons,
     estimatedPayloadBytes,
   };

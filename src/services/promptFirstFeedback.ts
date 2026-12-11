@@ -171,6 +171,7 @@ export function buildMaskedDiffHint(userRaw: string, expectedAnswer: string): {
   const expClean = expectedAnswer.trim();
   const hasSpaces = /\s/.test(expClean);
 
+  const stripPunct = (s: string) => s.replace(/^[.,!?;:"'()—–-]+|[.,!?;:"'()—–-]+$/g, '').toLowerCase();
   const expTokens = hasSpaces
     ? expClean.split(/\s+/).filter(Boolean)
     : Array.from(expClean.replace(/[，。！？,.!?\s]/g, ''));
@@ -182,15 +183,56 @@ export function buildMaskedDiffHint(userRaw: string, expectedAnswer: string): {
   const wrongPositions: number[] = [];
   let matchedCount = 0;
 
-  const maskSlots: string[] = expTokens.map((tok, i) => {
-    const u = userTokens[i];
-    if (u !== undefined && u.toLowerCase() === tok.toLowerCase()) {
-      matchedCount += 1;
-      return u;
+  let maskSlots: string[];
+  if (hasSpaces) {
+    // GỐC 4: Dùng LCS căn hàng theo từ cho câu dịch có khoảng trắng để thiếu 1 từ đầu vẫn tính đúng 5/6 từ sau (không rơi về 0/7!)
+    const n = expTokens.length;
+    const m = userTokens.length;
+    const dp: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+    for (let i = n - 1; i >= 0; i--) {
+      const ei = stripPunct(expTokens[i]);
+      for (let j = m - 1; j >= 0; j--) {
+        if (ei && ei === stripPunct(userTokens[j])) {
+          dp[i][j] = 1 + dp[i + 1][j + 1];
+        } else {
+          dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
     }
-    wrongPositions.push(i + 1);
-    return '□';
-  });
+    const matchedExpIdx = new Map<number, string>();
+    let i = 0;
+    let j = 0;
+    while (i < n && j < m) {
+      if (stripPunct(expTokens[i]) && stripPunct(expTokens[i]) === stripPunct(userTokens[j])) {
+        matchedExpIdx.set(i, userTokens[j]);
+        i += 1;
+        j += 1;
+      } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+        i += 1;
+      } else {
+        j += 1;
+      }
+    }
+    maskSlots = expTokens.map((_tok, idx) => {
+      const hit = matchedExpIdx.get(idx);
+      if (hit !== undefined) {
+        matchedCount += 1;
+        return hit;
+      }
+      wrongPositions.push(idx + 1);
+      return '□';
+    });
+  } else {
+    maskSlots = expTokens.map((tok, i) => {
+      const u = userTokens[i];
+      if (u !== undefined && u.toLowerCase() === tok.toLowerCase()) {
+        matchedCount += 1;
+        return u;
+      }
+      wrongPositions.push(i + 1);
+      return '□';
+    });
+  }
 
   const maskedPattern = maskSlots.join(hasSpaces ? ' ' : '');
   const lengthDiff = userTokens.length - expTokens.length;

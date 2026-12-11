@@ -53,6 +53,7 @@ import {
 } from './mistakeBank';
 import {
   computeStreak,
+  ECONOMY_CONFIG,
   MAX_STREAK_FREEZES,
   readProgressAndSettingsUnlocked,
 } from './srsEngine';
@@ -854,7 +855,7 @@ export function mergeFullBackups(local: LangCloudBackup, cloud: LangCloudBackup)
     freezesLeft: freezesMerged.balance,
     freezesLedger: freezesMerged.ledger,
     freezesUpdatedAt: freezesMerged.updatedAt,
-    dailyXp: dailyMerged.total,
+    dailyXp: Math.min(ECONOMY_CONFIG.dailyActivityXpCap, dailyMerged.total),
     dailyXpByDevice: dailyMerged.byDevice,
     dailyXpDate,
     activeDates,
@@ -1010,9 +1011,10 @@ async function applyBackupLocallyUnlocked(
   opts?: { replace?: boolean },
 ): Promise<void> {
   const db = await getDb();
-  const tx = db.transaction(['cards', 'progress', 'settings'], 'readwrite');
+  const tx = db.transaction(['cards', 'progress', 'settings', 'fsrsReviewLog'], 'readwrite');
   if (opts?.replace) {
     await tx.objectStore('cards').clear();
+    await tx.objectStore('fsrsReviewLog').clear();
   }
   await tx.objectStore('progress').put(backup.progress);
   await tx.objectStore('settings').put(backup.settings);
@@ -1020,6 +1022,12 @@ async function applyBackupLocallyUnlocked(
     await tx.objectStore('cards').put(c);
   }
   await tx.done;
+  if (opts?.replace) {
+    clearSessionDraft();
+    safeScopedRemoveItem('yubao-retention-check-v1', 'authService:replaceProfile');
+    safeScopedRemoveItem('yubao-fsrs-reviewed-today-v1', 'authService:replaceProfile');
+    safeScopedRemoveItem('yubao-xp-boost-until-v1', 'authService:replaceProfile');
+  }
   importDuoCloudSnapshot(backup.duoState, { replace: opts?.replace });
   importMultiLangCloudSnapshot(backup.langState, { replace: opts?.replace });
   // Lỗi 142: Khi replace=true (chuyển sang hồ sơ con mới), PHẢI ghi đè sạch dailyQuests, brainState & mockBestScores — không giữ sót dữ liệu hồ sơ cũ!
@@ -1787,6 +1795,7 @@ export async function initAuthService(): Promise<void> {
       if (!u) {
         // Không ghi đè về Guest khi luồng Google popup đang hoàn tất hoặc vừa ký xong
         if (googleAuthInFlight) return;
+        setActiveAccountScope(null);
         notify({ kind: 'guest' });
         return;
       }

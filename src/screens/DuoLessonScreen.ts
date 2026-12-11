@@ -546,13 +546,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     : [...questions];
   const queue: (DuoQuestion & { stageLevel?: number })[] = filterBlindListeningQuestions(mutedFiltered);
   const plannedQuestionCount = Math.max(1, queue.length);
+  const draftTrackPrefix = track === 'co-ban' ? '' : `${track}:`;
   const draftRouteKey =
     opts.mode === 'unit'
-      ? `zh:${track}:unit:t${topicId}:l${lessonIndex}`
+      ? `zh:${draftTrackPrefix}unit:t${topicId}:l${lessonIndex}`
       : opts.mode === 'legendary'
-        ? `zh:${track}:legendary:t${topicId}`
+        ? `zh:${draftTrackPrefix}legendary:t${topicId}`
         : opts.mode === 'components'
-          ? `zh:${track}:components:t${topicId}`
+          ? `zh:${draftTrackPrefix}components:t${topicId}`
           : `zh:${opts.mode}`;
   const rawLoadedDraft = loadValidSessionDraft(draftRouteKey, undefined, ageBand);
   let pendingDraft: LessonSessionDraft | null =
@@ -842,13 +843,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       reviewLog.push({
         badge: `${q.badge} · Chưa chấm được`,
         title: formatHanziForDisplay(q.sentenceHanzi ?? q.hanzi ?? q.promptVi),
-        answer: 'Chưa chấm được (thiếu ASR — tự luyện thu âm)',
+        answer: 'Chưa chấm được (trình duyệt không hỗ trợ nhận dạng giọng nói — tự luyện thu âm)',
         ok: false,
       });
       feedback = {
         ok: false,
         ungraded: true,
-        msg: extraMsg ?? 'Đã ghi nhận luyện nói ở trạng thái "chưa chấm được" (thiếu ASR — không tính là ĐẠT).',
+        msg: extraMsg ?? 'Đã ghi nhận luyện nói ở trạng thái "chưa chấm được" (trình duyệt không hỗ trợ nhận dạng giọng nói — không tính là ĐẠT).',
       };
       render();
       return;
@@ -2632,7 +2633,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                 feedback.ungraded
                   ? isChildProfile
                     ? 'Con đã luyện đọc to!'
-                    : 'Chưa chấm được (thiếu ASR)'
+                    : 'Chưa chấm được (thiếu nhận dạng giọng nói)'
                   : feedback.seenRetry
                     ? isChildProfile
                       ? 'Con vừa ôn lại rồi!'
@@ -3265,7 +3266,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
     shell.body.querySelector('[data-duo-speak-done]')?.addEventListener('click', () => {
       // YL-008: Bỏ đường tự xác nhận tính ĐẠT 100%; ghi nhận riêng trạng thái "chưa chấm được"
-      finishQuestion(false, q, 'Đã ghi nhận luyện nói ở trạng thái "chưa chấm được" (không có ASR — không tính là ĐẠT).', undefined, {
+      finishQuestion(false, q, 'Đã ghi nhận luyện nói ở trạng thái "chưa chấm được" (không có nhận dạng giọng nói — không tính là ĐẠT).', undefined, {
         ungraded: true,
         selfConfirmed: true,
       });

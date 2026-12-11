@@ -23,6 +23,9 @@ export interface LessonSessionDraft {
   /** Khóa định danh tuyến chính xác, vd: 'zh:unit:t1:l2', 'en:unit:u3:s4', 'ja:legendary:u1'. */
   routeKey: string;
   lang: ActiveLanguage;
+  /** Cô lập nháp theo hồ sơ & nhóm tuổi đang học (GỐC 1) để không rò banner học dở sang hồ sơ khác. */
+  profileId?: string;
+  ageBand?: string;
   savedAtMs: number;
   totalQuestions: number;
   currentIdx: number;
@@ -60,6 +63,8 @@ export interface MockTestSessionDraft {
   /** Vd: 'mock:zh:st1', 'mock:en:st2'. */
   routeKey: string;
   lang: ActiveLanguage;
+  profileId?: string;
+  ageBand?: string;
   stage: 1 | 2 | 3 | 4;
   savedAtMs: number;
   qIdx: number;
@@ -70,10 +75,23 @@ export interface MockTestSessionDraft {
 
 export type SessionDraftPayload = LessonSessionDraft | MockTestSessionDraft;
 
+function readActiveFamilyProfileId(): string {
+  try {
+    const raw = safeScopedGetItem('yubao-family-profiles-v1');
+    if (!raw) return '';
+    const parsed = JSON.parse(raw) as { activeProfileId?: unknown };
+    return typeof parsed?.activeProfileId === 'string' ? parsed.activeProfileId : '';
+  } catch {
+    return '';
+  }
+}
+
 export function saveSessionDraft(draft: SessionDraftPayload): boolean {
   try {
+    const activePid = draft.profileId ?? readActiveFamilyProfileId();
     const stamped: SessionDraftPayload = {
       ...draft,
+      ...(activePid ? { profileId: activePid } : {}),
       schemaVersion: 1,
       savedAtMs: Number.isFinite(draft.savedAtMs) && draft.savedAtMs > 0 ? draft.savedAtMs : getTrustedNowMs(),
     };
@@ -108,6 +126,7 @@ export function clearSessionDraft(routeKey?: string): void {
 export function loadValidSessionDraft(
   routeKey: string,
   ttlMs = SESSION_DRAFT_TTL_MS,
+  expectedAgeBand?: string,
 ): SessionDraftPayload | null {
   const raw = safeScopedGetItem(SESSION_DRAFT_KEY);
   if (!raw) return null;
@@ -134,6 +153,14 @@ export function loadValidSessionDraft(
   const age = getTrustedNowMs() - draft.savedAtMs;
   if (!Number.isFinite(age) || age < 0 || age > ttlMs) {
     safeScopedRemoveItem(SESSION_DRAFT_KEY, 'sessionDraft:loadValidSessionDraft:expired');
+    return null;
+  }
+
+  const activePid = readActiveFamilyProfileId();
+  if (draft.profileId && activePid && draft.profileId !== activePid) {
+    return null;
+  }
+  if (expectedAgeBand && draft.ageBand && draft.ageBand !== expectedAgeBand) {
     return null;
   }
 

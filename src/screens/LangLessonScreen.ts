@@ -716,12 +716,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       reviewLog.push({
         ok: false,
         title: q.sentenceTarget ?? q.targetText ?? q.badge,
-        answer: 'Chưa chấm được (thiếu ASR — tự luyện thu âm)',
+        answer: 'Chưa chấm được (trình duyệt không hỗ trợ nhận dạng giọng nói — tự luyện thu âm)',
       });
       feedback = {
         ok: false,
         ungraded: true,
-        msg: msg ?? 'Đã ghi nhận luyện nói ở trạng thái "chưa chấm được" (thiếu ASR — không tính là ĐẠT).',
+        msg: msg ?? 'Đã ghi nhận luyện nói ở trạng thái "chưa chấm được" (trình duyệt không hỗ trợ nhận dạng giọng nói — không tính là ĐẠT).',
       };
       render();
       return;
@@ -2017,7 +2017,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               feedback.ungraded
                 ? isChildProfile
                   ? 'Con đã luyện đọc to!'
-                  : 'Chưa chấm được (thiếu ASR)'
+                  : 'Chưa chấm được (thiếu nhận dạng giọng nói)'
                 : feedback.seenRetry
                   ? isChildProfile
                     ? 'Con vừa ôn lại rồi!'
@@ -2502,7 +2502,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     });
     shell.body.querySelector('[data-ls-spdone]')?.addEventListener('click', () =>
       // YL-008: Bỏ đường tự xác nhận tính ĐẠT 100%; ghi nhận riêng trạng thái "chưa chấm được"
-      finishQ(false, q, 'Đã ghi nhận luyện nói ở trạng thái "chưa chấm được" (không có ASR — không tính là ĐẠT).', undefined, {
+      finishQ(false, q, 'Đã ghi nhận luyện nói ở trạng thái "chưa chấm được" (không có nhận dạng giọng nói — không tính là ĐẠT).', undefined, {
         ungraded: true,
         selfConfirmed: true,
       }),

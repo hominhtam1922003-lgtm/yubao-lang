@@ -129,6 +129,7 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
     body.querySelector('[data-fp-toggle-voice]')?.addEventListener('click', () => {
       openParentGateModal({
         actionLabelVi: voiceAllowed ? 'tắt nhận dạng giọng nói qua trình duyệt' : 'bật nhận dạng giọng nói qua trình duyệt (Apple/Google)',
+        requireFresh: true,
         onPass: async () => {
           const next = !voiceAllowed;
           await saveSettings({ voiceCloudAllowed: next });
@@ -145,6 +146,7 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
     body.querySelector('[data-fp-export]')?.addEventListener('click', () => {
       openParentGateModal({
         actionLabelVi: 'tải bản sao lưu dữ liệu học của con',
+        requireFresh: true,
         onPass: async () => {
           const data = signBackupEnvelope(await exportFullBackup());
           const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -163,7 +165,7 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
 
     body.querySelector('[data-fp-delete-all]')?.addEventListener('click', () => {
       openParentGateModal({
-        actionLabelVi: 'xoá toàn bộ dữ liệu học của con trên máy này và bản đồng bộ',
+        actionLabelVi: 'xoá vĩnh viễn toàn bộ dữ liệu học của con (bài học, thẻ ôn, chuỗi ngày, XP, Ngọc) trên máy này và bản đồng bộ',
         requireFresh: true,
         onPass: async () => {
           const res = await resetAllProgressAndCloud();

@@ -27,16 +27,25 @@ const CHALLENGES: ParentGateChallenge[] = [
 ];
 
 let activeGateModalEl: HTMLElement | null = null;
+let activeGateKeyHandler: ((e: KeyboardEvent) => void) | null = null;
+let activeCooldownInterval: ReturnType<typeof setInterval> | null = null;
 let sessionUnlockedUntilMs = 0;
 let challengeSeq = 0;
+let wrongAttemptsCount = 0;
+let cooldownUntilMs = 0;
 
 const GATE_SESSION_TTL_MS = 5 * 60_000; // 5 phút trong RAM phiên
+export const MAX_PARENT_GATE_ATTEMPTS = 3;
+export const PARENT_GATE_COOLDOWN_MS = 15_000;
 
-export function generateParentGateChallenge(seed?: number): ParentGateChallenge {
-  const idx =
+export function generateParentGateChallenge(seed?: number, excludeQuestion?: string): ParentGateChallenge {
+  let idx =
     typeof seed === 'number' && Number.isFinite(seed)
       ? Math.abs(Math.floor(seed)) % CHALLENGES.length
       : (Date.now() + ++challengeSeq) % CHALLENGES.length;
+  if (excludeQuestion && CHALLENGES[idx].questionText === excludeQuestion) {
+    idx = (idx + 1) % CHALLENGES.length;
+  }
   return CHALLENGES[idx];
 }
 
@@ -52,9 +61,19 @@ export function isParentGateSessionUnlocked(nowMs = Date.now()): boolean {
 
 export function resetParentGateSession(): void {
   sessionUnlockedUntilMs = 0;
+  wrongAttemptsCount = 0;
+  cooldownUntilMs = 0;
 }
 
 export function closeParentGateModal(): void {
+  if (activeGateKeyHandler && typeof document !== 'undefined') {
+    document.removeEventListener('keydown', activeGateKeyHandler);
+    activeGateKeyHandler = null;
+  }
+  if (activeCooldownInterval !== null) {
+    clearInterval(activeCooldownInterval);
+    activeCooldownInterval = null;
+  }
   activeGateModalEl?.remove();
   activeGateModalEl = null;
 }
@@ -83,6 +102,7 @@ export function openParentGateModal(opts: ParentGateOptions): void {
   closeParentGateModal();
   let challenge = generateParentGateChallenge(opts.challengeSeed);
   let errorMsg = '';
+  const isTestEnv = (import.meta as unknown as { env?: { MODE?: string } }).env?.MODE === 'test';
 
   const modal = document.createElement('div');
   modal.className = 'yw-guidebook-modal';
@@ -91,7 +111,14 @@ export function openParentGateModal(opts: ParentGateOptions): void {
   modal.setAttribute('aria-label', 'Cổng xác minh phụ huynh');
   modal.dataset.parentGateModal = '1';
 
+  const cancelAndClose = () => {
+    closeParentGateModal();
+    opts.onCancel?.();
+  };
+
   const render = () => {
+    const remainingSec = Math.max(0, Math.ceil((cooldownUntilMs - Date.now()) / 1000));
+    const isLocked = remainingSec > 0;
     modal.innerHTML = `
       <div class="yw-guidebook-card" style="max-width:440px;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">
@@ -108,68 +135,108 @@ export function openParentGateModal(opts: ParentGateOptions): void {
 
         <div style="padding:16px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);text-align:center;margin-bottom:14px;">
           <div style="font-size:12px;font-weight:700;color:var(--ac-muted);margin-bottom:4px;">Tính nhanh kết quả:</div>
-          <div data-pg-question data-pg-expected="${challenge.expectedAnswer}" style="font-size:28px;font-weight:800;color:var(--ac-ink);letter-spacing:0.02em;">
+          <div data-pg-question ${isTestEnv ? `data-pg-expected="${challenge.expectedAnswer}"` : ''} style="font-size:28px;font-weight:800;color:var(--ac-ink);letter-spacing:0.02em;">
             ${escapeHtml(challenge.questionText)}
           </div>
         </div>
 
-        <form data-pg-form style="display:flex;flex-direction:column;gap:10px;">
+        <form data-pg-form novalidate style="display:flex;flex-direction:column;gap:10px;">
           <input
             type="text"
             inputmode="numeric"
             autocomplete="off"
             data-pg-input
-            placeholder="Nhập đáp án số..."
+            ${isLocked ? 'disabled' : ''}
+            placeholder="${isLocked ? `Tạm khoá ${remainingSec} giây...` : 'Nhập đáp án số...'}"
             style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:18px;font-weight:800;text-align:center;"
           />
           ${
-            errorMsg
-              ? `<div data-pg-error role="alert" style="padding:9px 12px;border-radius:10px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:12.5px;font-weight:700;">${escapeHtml(errorMsg)}</div>`
-              : ''
+            isLocked
+              ? `<div data-pg-cooldown role="alert" style="padding:9px 12px;border-radius:10px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.5);color:var(--ac-ink);font-size:12.5px;font-weight:700;">Bạn đã nhập sai ${MAX_PARENT_GATE_ATTEMPTS} lần liên tiếp. Đợi <strong>${remainingSec} giây</strong> để thử lại với phép tính mới nhé.</div>`
+              : errorMsg
+                ? `<div data-pg-error role="alert" style="padding:9px 12px;border-radius:10px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:12.5px;font-weight:700;">${escapeHtml(errorMsg)}</div>`
+                : ''
           }
           <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:4px;">
-            <button type="button" class="btn btn-sm btn-soft" data-pg-refresh>Đổi câu khác</button>
-            <button type="submit" class="btn btn-comm" data-pg-submit style="min-width:160px;">Xác nhận →</button>
+            <button type="button" class="btn btn-sm btn-soft" data-pg-refresh ${isLocked ? 'disabled' : ''}>Đổi câu khác</button>
+            <button type="submit" class="btn btn-comm" data-pg-submit ${isLocked ? 'disabled' : ''} style="min-width:160px;">${isLocked ? `Đợi ${remainingSec}s` : 'Xác nhận →'}</button>
           </div>
         </form>
       </div>
     `;
 
     const inputEl = modal.querySelector<HTMLInputElement>('[data-pg-input]');
-    modal.querySelector('[data-pg-close]')?.addEventListener('click', () => {
-      closeParentGateModal();
-      opts.onCancel?.();
-    });
+    modal.querySelector('[data-pg-close]')?.addEventListener('click', cancelAndClose);
     modal.querySelector('[data-pg-refresh]')?.addEventListener('click', () => {
-      challenge = generateParentGateChallenge();
+      if (Date.now() < cooldownUntilMs) return;
+      challenge = generateParentGateChallenge(undefined, challenge.questionText);
       errorMsg = '';
       render();
     });
     modal.querySelector<HTMLFormElement>('[data-pg-form]')?.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (Date.now() < cooldownUntilMs) return;
       const raw = inputEl?.value ?? '';
+      if (!raw.trim()) {
+        errorMsg = 'Phụ huynh hãy nhập đáp án bằng số trước khi xác nhận nhé.';
+        render();
+        return;
+      }
       if (verifyParentGateAnswer(challenge, raw)) {
+        wrongAttemptsCount = 0;
+        cooldownUntilMs = 0;
         sessionUnlockedUntilMs = Date.now() + GATE_SESSION_TTL_MS;
         closeParentGateModal();
         void opts.onPass();
       } else {
-        errorMsg = 'Đáp án chưa khớp rồi — mình thử tính lại với phép tính mới bên trên nhé.';
-        challenge = generateParentGateChallenge();
+        wrongAttemptsCount += 1;
+        challenge = generateParentGateChallenge(undefined, challenge.questionText);
+        if (wrongAttemptsCount >= MAX_PARENT_GATE_ATTEMPTS) {
+          wrongAttemptsCount = 0;
+          cooldownUntilMs = Date.now() + PARENT_GATE_COOLDOWN_MS;
+          errorMsg = '';
+          if (activeCooldownInterval !== null) clearInterval(activeCooldownInterval);
+          activeCooldownInterval = setInterval(() => {
+            if (!activeGateModalEl) {
+              if (activeCooldownInterval !== null) clearInterval(activeCooldownInterval);
+              activeCooldownInterval = null;
+              return;
+            }
+            if (Date.now() >= cooldownUntilMs) {
+              if (activeCooldownInterval !== null) clearInterval(activeCooldownInterval);
+              activeCooldownInterval = null;
+            }
+            render();
+          }, 1000);
+        } else {
+          errorMsg = `Đáp án chưa khớp (${wrongAttemptsCount}/${MAX_PARENT_GATE_ATTEMPTS}) — thử lại với phép tính mới bên trên nhé.`;
+        }
         render();
       }
     });
-    inputEl?.focus();
+    if (!isLocked) inputEl?.focus();
   };
 
-  const openedAtMs = Date.now();
-  modal.addEventListener('click', (e) => {
-    // Chặn click lạc ngay lúc mở modal khiến cổng tự biến mất trước khi phụ huynh kịp đọc phép tính
-    if (Date.now() - openedAtMs < 250) return;
-    if (e.target === modal) {
-      closeParentGateModal();
-      opts.onCancel?.();
-    }
+  let pointerDownOnBackdrop = false;
+  modal.addEventListener('pointerdown', (e) => {
+    pointerDownOnBackdrop = e.target === modal;
   });
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal && pointerDownOnBackdrop) {
+      cancelAndClose();
+    }
+    pointerDownOnBackdrop = false;
+  });
+
+  if (typeof document !== 'undefined') {
+    activeGateKeyHandler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        cancelAndClose();
+      }
+    };
+    document.addEventListener('keydown', activeGateKeyHandler);
+  }
 
   render();
   document.body.appendChild(modal);

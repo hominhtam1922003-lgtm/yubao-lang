@@ -443,9 +443,16 @@ const VI_TIME_ADVERBS = [
   'cuối tuần',
 ];
 
-/** Chỉ chấp nhận các biến thể trật tự ngữ pháp tiếng Việt hợp lệ (đảo trạng ngữ thời gian đầu↔cuối câu, hoặc "nhiều rất"↔"rất nhiều"). */
+/** Chỉ chấp nhận các biến thể trật tự ngữ pháp tiếng Việt hợp lệ (đảo trạng ngữ thời gian, "Tên tôi là"↔"Tôi tên là", "nhiều rất"↔"rất nhiều"). */
 function matchesAllowedVietnameseReorder(a: string, b: string): boolean {
-  const normAdv = (s: string) => s.replace(/\bnhiều rất\b/g, 'rất nhiều').replace(/\s+/g, ' ').trim();
+  const normAdv = (s: string) =>
+    ` ${s} `
+      .replace(/(?<= )nhiều rất(?= )/g, 'rất nhiều')
+      .replace(/(?<= )tên tôi là(?= )/g, 'tôi tên là')
+      .replace(/(?<= )tên của tôi là(?= )/g, 'tôi tên là')
+      .replace(/(?<= )chúng ta cùng(?= )/g, 'chúng mình cùng')
+      .replace(/\s+/g, ' ')
+      .trim();
   const na = normAdv(a);
   const nb = normAdv(b);
   if (na === nb) return true;
@@ -461,6 +468,14 @@ function matchesAllowedVietnameseReorder(a: string, b: string): boolean {
     if (aEnd && bStart && aEnd[1] === bStart[1]) return true;
   }
   return false;
+}
+
+const VI_OPTIONAL_POLITE_TOKENS = new Set(['ạ', 'nhé', 'nha', 'ơi', 'xin', 'vui', 'lòng', 'rất', 'của', 'là', 'thì']);
+
+function stripOptionalViTokens(s: string): string {
+  const toks = s.split(/\s+/).filter(Boolean);
+  const core = toks.filter((t) => !VI_OPTIONAL_POLITE_TOKENS.has(t));
+  return core.length >= 2 ? core.join(' ') : s;
 }
 
 /** Chấm câu dịch tiếng Việt bằng chuẩn hóa mềm (YL-034: dấu câu/khoảng trắng/hoa thường/biến thể ngoặc-gạch chéo/đồng nghĩa/đảo trạng ngữ + dung sai gõ phím có bảo vệ phủ định). */
@@ -481,6 +496,14 @@ export function gradeVietnameseTranslation(
     const ce = canonicalVietnamese(e);
     if (cu === ce) return { ok: true };
     if (matchesAllowedVietnameseReorder(cu, ce)) return { ok: true };
+    // GỐC 4: Chấp nhận câu dịch tiếng Việt tự nhiên thêm/bớt hư từ lịch sự (vd "ạ/nhé/của/xin") miễn 0 thay đổi phủ định
+    if (cuWords.length >= 3 && ce.split(' ').length >= 3) {
+      const hasNegU = cuWords.some((w) => VI_NEGATION_WORDS.has(w));
+      const hasNegE = ce.split(' ').some((w) => VI_NEGATION_WORDS.has(w));
+      if (hasNegU === hasNegE && stripOptionalViTokens(cu) === stripOptionalViTokens(ce)) {
+        return { ok: true };
+      }
+    }
   }
 
   // Dung sai lỗi gõ phím mềm (1 ký tự cho câu >= 6 ký tự; tối đa 2 ký tự cho câu dài >= 16 ký tự)
@@ -712,8 +735,14 @@ export function gradeChineseAnswer(
       note: usedTrad ? `Chính xác (Phồn thể)! Dạng Giản thể: ${expectedHanzi}` : undefined,
     };
   }
-  // Tương đương đã duyệt (vd 哪儿 ↔ 哪里, 一点儿 ↔ 一点)
-  if (hasHanziChars && canonicalApprovedZh(cleanUserZh) === canonicalApprovedZh(cleanExpZh)) {
+  // Tương đương đã duyệt (vd 哪儿 ↔ 哪里, 一点儿 ↔ 一点) & đảo trạng ngữ thời gian tự nhiên (今天我... ↔ 我今天...)
+  const normalizeZhTimeOrder = (s: string) =>
+    canonicalApprovedZh(s).replace(/^(今天|明天|昨天|现在|早上|晚上|上午|下午)(我|你|他|她|我们|你们|他们)/, '$2$1');
+  if (
+    hasHanziChars &&
+    (canonicalApprovedZh(cleanUserZh) === canonicalApprovedZh(cleanExpZh) ||
+      normalizeZhTimeOrder(cleanUserZh) === normalizeZhTimeOrder(cleanExpZh))
+  ) {
     const diff = diffHanziByChar(canonicalApprovedZh(cleanUserZh), canonicalApprovedZh(cleanExpZh));
     return {
       ok: true,

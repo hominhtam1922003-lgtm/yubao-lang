@@ -289,7 +289,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                 const isDone = completedRadSet.has(r);
                 return `
                   <button type="button" class="yw-match-card ${r === activeRadical ? 'is-selected' : ''}" data-hl-rad="${escapeHtml(r)}" style="min-height:74px;padding:8px 10px;">
-                    <span class="hanzi" style="font-size:30px;font-weight:900;">${escapeHtml(r)}</span>
+                    <span lang="zh-Hans" class="hanzi" style="font-size:30px;font-weight:700;font-family:var(--ac-font-hanzi);">${escapeHtml(r)}</span>
                     <span style="font-size:11.5px;color:var(--ac-muted);font-weight:700;">${escapeHtml(info?.meaning ?? '')}</span>
                     ${isDone ? `<span style="font-size:10.5px;color:#15803D;font-weight:900;">✓ Đã luyện</span>` : ''}
                   </button>
@@ -301,7 +301,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
           <div style="padding:14px 16px;border-radius:14px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
             <div>
               <div style="font-size:17px;font-weight:700;color:var(--ac-ink);">
-                Bộ thủ <span class="hanzi" style="font-size:28px;color:var(--ac-brand-deep);margin:0 4px;">${escapeHtml(activeRadical)}</span>
+                Bộ thủ <span lang="zh-Hans" class="hanzi" style="font-size:28px;font-weight:700;font-family:var(--ac-font-hanzi);color:var(--ac-brand-deep);margin:0 4px;">${escapeHtml(activeRadical)}</span>
                 ${radData?.pinyin ? `<span class="pinyin" style="font-size:15px;">(${colorizeTonePinyin(radData.pinyin)})</span>` : ''}
                 — ${escapeHtml(radData?.meaning ?? 'Bộ thủ cấu tạo chữ')}
               </div>
@@ -529,21 +529,24 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
             </div>
             <input type="search" data-hl-search value="${escapeHtml(writeSearch)}" placeholder="Tìm chữ Hán, pinyin, nghĩa..." style="padding:8px 12px;border-radius:10px;border:1.5px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14px;min-width:210px;" />
           </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;max-height:340px;overflow:auto;padding-right:4px;">
-            ${filteredChars
-              .slice(0, 220)
-              .map(
-                (ch) => {
-                  const pyClean = (wordByHanzi.get(ch)?.pinyin || pinyinForHanzi(ch) || '').toLowerCase();
-                  return `
+          <div data-hl-char-grid style="display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;max-height:340px;overflow:auto;padding-right:4px;">
+            ${filteredChars.length === 0
+              ? `<div data-hl-search-empty style="grid-column:1 / -1;padding:14px;text-align:center;color:var(--ac-muted);font-size:13px;font-weight:700;">Không tìm thấy chữ Hán nào khớp “${escapeHtml(qTrim)}”. Thử gõ Pinyin không dấu hoặc nghĩa Việt ngắn hơn nhé.</div>`
+              : filteredChars
+                  .slice(0, 220)
+                  .map(
+                    (ch) => {
+                      const pyClean = (wordByHanzi.get(ch)?.pinyin || pinyinForHanzi(ch) || '').toLowerCase();
+                      const showPy = settings.pinyinMode !== 'off';
+                      return `
                 <button type="button" class="yw-match-card ${ch === selectedChar ? 'is-selected' : ''}" data-hl-select-write="${escapeHtml(ch)}" style="min-height:66px;padding:6px 4px;${masteredSet.has(ch) ? 'background:var(--ac-brand-soft);' : ''}">
                   <span class="hanzi" style="font-size:26px;">${escapeHtml(ch)}</span>
-                  <span class="pinyin" style="font-size:12.5px;color:var(--ac-muted);">${masteredSet.has(ch) ? '✓' : colorizeTonePinyin(pyClean)}</span>
+                  <span class="pinyin" style="font-size:12.5px;color:var(--ac-muted);">${masteredSet.has(ch) ? '✓' : showPy ? colorizeTonePinyin(pyClean) : ''}</span>
                 </button>
               `;
-                },
-              )
-              .join('')}
+                    },
+                  )
+                  .join('')}
           </div>
         </section>
       `;
@@ -694,7 +697,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
 
     body.querySelector('[data-hl-practice-rad]')?.addEventListener('click', (e) => {
       const r = (e.currentTarget as HTMLElement).dataset.hlPracticeRad;
-      if (r) markRadicalCompleted(r);
+      // GỐC 1: Không tự đánh dấu đã hoàn thành bộ thủ khi chỉ mới bấm mở luyện ghép bộ
       startAssemblyGame(r);
     });
 
@@ -776,26 +779,67 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
           render();
         });
       });
-      const hlSearchInput = body.querySelector<HTMLInputElement>('[data-hl-search]');
-      hlSearchInput?.addEventListener('input', (e) => {
-        const inputEl = e.target as HTMLInputElement;
-        writeSearch = inputEl.value;
-        const pos = inputEl.selectionStart ?? writeSearch.length;
-        render();
-        const refocused = body.querySelector<HTMLInputElement>('[data-hl-search]');
-        if (refocused) {
-          refocused.focus();
-          refocused.setSelectionRange(pos, pos);
-        }
-      });
-      body.querySelectorAll<HTMLElement>('[data-hl-select-write]').forEach((b) => {
-        b.addEventListener('click', () => {
-          selectedChar = b.dataset.hlSelectWrite ?? selectedChar;
-          writeStatus = `Sẵn sàng viết chữ "${selectedChar}"`;
-          playCharAudio(selectedChar);
-          render();
+      const bindHlSelectWrite = (scope: ParentNode) => {
+        scope.querySelectorAll<HTMLElement>('[data-hl-select-write]').forEach((b) => {
+          b.addEventListener('click', () => {
+            selectedChar = b.dataset.hlSelectWrite ?? selectedChar;
+            writeStatus = `Sẵn sàng viết chữ "${selectedChar}"`;
+            playCharAudio(selectedChar);
+            render();
+          });
         });
+      };
+      const updateHlCharGridOnly = () => {
+        const gridEl = body.querySelector<HTMLElement>('[data-hl-char-grid]');
+        if (!gridEl) return;
+        const stageChars = uniqueCharsByStage.get(activeWriteStage) ?? [];
+        const qTrim = writeSearch.trim();
+        const nextChars = qTrim
+          ? Array.from(seenGlobal).filter((ch) => {
+              const w = wordByHanzi.get(ch) ?? charOwnerWord.get(ch);
+              const py = wordByHanzi.get(ch)?.pinyin || pinyinForHanzi(ch) || '';
+              return (
+                ch.includes(qTrim) ||
+                matchesAccentInsensitive(py, qTrim) ||
+                matchesAccentInsensitive(w?.meaningVi, qTrim) ||
+                matchesAccentInsensitive(w?.hanViet, qTrim)
+              );
+            })
+          : stageChars;
+        const showPy = settings.pinyinMode !== 'off';
+        gridEl.innerHTML =
+          nextChars.length === 0
+            ? `<div data-hl-search-empty style="grid-column:1 / -1;padding:14px;text-align:center;color:var(--ac-muted);font-size:13px;font-weight:700;">Không tìm thấy chữ Hán nào khớp “${escapeHtml(qTrim)}”. Thử gõ Pinyin không dấu hoặc nghĩa Việt ngắn hơn nhé.</div>`
+            : nextChars
+                .slice(0, 220)
+                .map((ch) => {
+                  const pyClean = (wordByHanzi.get(ch)?.pinyin || pinyinForHanzi(ch) || '').toLowerCase();
+                  return `
+                <button type="button" class="yw-match-card ${ch === selectedChar ? 'is-selected' : ''}" data-hl-select-write="${escapeHtml(ch)}" style="min-height:66px;padding:6px 4px;${masteredSet.has(ch) ? 'background:var(--ac-brand-soft);' : ''}">
+                  <span class="hanzi" style="font-size:26px;">${escapeHtml(ch)}</span>
+                  <span class="pinyin" style="font-size:12.5px;color:var(--ac-muted);">${masteredSet.has(ch) ? '✓' : showPy ? colorizeTonePinyin(pyClean) : ''}</span>
+                </button>
+              `;
+                })
+                .join('');
+        bindHlSelectWrite(gridEl);
+      };
+      const hlSearchInput = body.querySelector<HTMLInputElement>('[data-hl-search]');
+      let hlComposing = false;
+      hlSearchInput?.addEventListener('compositionstart', () => {
+        hlComposing = true;
       });
+      hlSearchInput?.addEventListener('compositionend', (e) => {
+        hlComposing = false;
+        writeSearch = (e.target as HTMLInputElement).value;
+        updateHlCharGridOnly();
+      });
+      hlSearchInput?.addEventListener('input', (e) => {
+        if (hlComposing || (e as InputEvent).isComposing) return;
+        writeSearch = (e.target as HTMLInputElement).value;
+        updateHlCharGridOnly();
+      });
+      bindHlSelectWrite(body);
     } else {
       writerInstance?.dispose();
       writerInstance = null;
