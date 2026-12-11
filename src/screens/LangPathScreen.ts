@@ -35,6 +35,10 @@ import {
   adaptInstructionForAgeBand,
   renderLearnMoreDetailsHtml,
 } from '../services/childCopyAdapter';
+import {
+  renderConceptVisualBadgeHtml,
+  renderVisualCueTileHtml,
+} from '../services/earlyLearnerAdapter';
 import { getLangHintsPreference } from '../services/hintPreferenceStore';
 import { saveLangActiveStage, tryClaimLangChest } from '../services/langProgressStore';
 import { getEnglishAccent, getJapaneseFuriganaEnabled, speakLangText, stopLangSpeech } from '../services/langSpeech';
@@ -59,6 +63,7 @@ const NODE_SVG = {
   check: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
   book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
   lock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  speaker: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
 };
 
 function renderMilestoneRing(fraction: number, color: string): string {
@@ -278,11 +283,21 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
       list
         .map((w) => {
           const displayPhonetic = lang === 'en' ? formatEnIpaForAccent(w.phonetic, enAccent, w.text) : w.phonetic;
+          const visualHtml =
+            activeBand === '4-6'
+              ? renderVisualCueTileHtml(w.meaningVi, w.text, 46)
+              : renderConceptVisualBadgeHtml(w.meaningVi, w.text, 38);
           return `
-              <button type="button" class="yw-match-card" data-gb-speak="${escapeHtml(w.text)}" data-gb-phonetic="${escapeHtml(showHints ? displayPhonetic : '')}" data-gb-vi="${escapeHtml(w.meaningVi)}" aria-pressed="false" style="min-height:78px;padding:10px 12px;text-align:left;align-items:flex-start;">
-                <span lang="${lang === 'ja' ? 'ja' : 'en'}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);line-height:1.7;">${lang === 'ja' && showJaFuri && w.reading ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
-                ${showHints ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:12px;color:var(--ac-muted);font-weight:600;">${escapeHtml(displayPhonetic)}${w.hanViet ? ` · Hán–Việt: ${escapeHtml(w.hanViet)}` : ''}</span>` : ''}
-                <span style="font-size:13px;color:var(--ac-ink-2);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
+              <button type="button" class="yw-match-card" data-gb-speak="${escapeHtml(w.text)}" data-gb-phonetic="${escapeHtml(showHints ? displayPhonetic : '')}" data-gb-vi="${escapeHtml(w.meaningVi)}" aria-pressed="false" style="min-height:84px;padding:10px 12px;text-align:left;align-items:flex-start;">
+                <div style="display:flex;align-items:center;gap:10px;width:100%;">
+                  ${visualHtml}
+                  <div style="display:flex;flex-direction:column;min-width:0;flex:1;">
+                    <span lang="${lang === 'ja' ? 'ja' : 'en'}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:18px;font-weight:800;color:var(--ac-ink);line-height:1.5;">${lang === 'ja' && showJaFuri && w.reading ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
+                    ${showHints ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:12px;color:var(--ac-muted);font-weight:600;">${escapeHtml(displayPhonetic)}${w.hanViet ? ` · Hán–Việt: ${escapeHtml(w.hanViet)}` : ''}</span>` : ''}
+                  </div>
+                  <span data-card-speaker aria-hidden="true" style="width:26px;height:26px;border-radius:8px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:var(--ac-brand-soft);color:${course.accentText};">${NODE_SVG.speaker}</span>
+                </div>
+                <span style="font-size:13px;color:var(--ac-ink-2);font-weight:600;margin-top:4px;">${escapeHtml(w.meaningVi)}</span>
               </button>
             `;
         })
@@ -908,11 +923,11 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
     `;
 
     body.querySelectorAll<HTMLElement>('[data-path-switch-lang]').forEach((b) => {
-      b.addEventListener('click', () => {
+      b.addEventListener('click', async () => {
         const nextLang = b.dataset.pathSwitchLang as ActiveLanguage | undefined;
         if (!nextLang || nextLang === lang) return;
         const targetHref = nextLang === 'zh' ? '#/path' : `#/${nextLang}/path`;
-        void saveSettings({ activeLang: nextLang }).catch(() => {});
+        await saveSettings({ activeLang: nextLang }, { isNavigation: true }).catch(() => {});
         void triggerBackgroundSync(`LangPath:switchLang:${nextLang}`);
         if (window.location.hash !== targetHref) {
           window.location.hash = targetHref;
@@ -938,6 +953,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
       });
     });
 
+    let stageSwitchSeq = 0;
     body.querySelectorAll<HTMLElement>('[data-lang-stage]').forEach((b) => {
       b.addEventListener('click', async () => {
         const targetStage = (Number(b.dataset.langStage) || 1) as 1 | 2 | 3 | 4;
@@ -947,10 +963,13 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
           showViewportLockedToast(msg, b);
           return;
         }
+        const mySeq = ++stageSwitchSeq;
         activeStage = targetStage;
         saveLangActiveStage(lang, activeStage);
         openPopoverKey = null;
-        stageExtraWords = filterLangWordsForAgeBand(await loadLangStageWords(lang, activeStage), activeBand);
+        const loadedExtra = filterLangWordsForAgeBand(await loadLangStageWords(lang, activeStage), activeBand);
+        if (mySeq !== stageSwitchSeq) return;
+        stageExtraWords = loadedExtra;
         render();
       });
     });
@@ -977,7 +996,8 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
     const renderLangSearchResults = () => {
       if (!searchResultsEl) return;
       const trimmed = searchQuery.trim();
-      if (trimmed.length < 2) {
+      const minLen = lang === 'ja' && /[\u3040-\u30FF\u4E00-\u9FFF]/.test(trimmed) ? 1 : 2;
+      if (trimmed.length < minLen) {
         searchResultsEl.innerHTML = '';
         return;
       }
@@ -1029,11 +1049,21 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                  ${hits
                    .map((w) => {
                      const displayPhonetic = lang === 'en' ? formatEnIpaForAccent(w.phonetic, enAccent, w.text) : w.phonetic;
+                     const visualHtml =
+                       activeBand === '4-6'
+                         ? renderVisualCueTileHtml(w.meaningVi, w.text, 40)
+                         : renderConceptVisualBadgeHtml(w.meaningVi, w.text, 34);
                      return `
-                   <button type="button" class="yw-match-card" data-search-speak="${escapeHtml(w.text)}" style="min-height:66px;padding:8px 10px;align-items:flex-start;text-align:left;">
-                     <span lang="${lang === 'ja' ? 'ja' : 'en'}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:16px;font-weight:800;color:var(--ac-ink);line-height:1.6;">${lang === 'ja' && showJaFuri && w.reading ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
-                     ${showHints ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:11.5px;color:var(--ac-muted);">${escapeHtml(displayPhonetic)}${w.hanViet ? ` · Hán–Việt: ${escapeHtml(w.hanViet)}` : ''}</span>` : ''}
-                     <span style="font-size:12.5px;color:var(--ac-ink-2);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
+                   <button type="button" class="yw-match-card" data-search-speak="${escapeHtml(w.text)}" style="min-height:72px;padding:8px 10px;align-items:flex-start;text-align:left;">
+                     <div style="display:flex;align-items:center;gap:8px;width:100%;">
+                       ${visualHtml}
+                       <div style="display:flex;flex-direction:column;min-width:0;flex:1;">
+                         <span lang="${lang === 'ja' ? 'ja' : 'en'}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:16px;font-weight:800;color:var(--ac-ink);line-height:1.5;">${lang === 'ja' && showJaFuri && w.reading ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
+                         ${showHints ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:11.5px;color:var(--ac-muted);">${escapeHtml(displayPhonetic)}${w.hanViet ? ` · Hán–Việt: ${escapeHtml(w.hanViet)}` : ''}</span>` : ''}
+                       </div>
+                       <span data-card-speaker aria-hidden="true" style="width:24px;height:24px;border-radius:7px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:var(--ac-brand-soft);color:${course.accentText};">${NODE_SVG.speaker}</span>
+                     </div>
+                     <span style="font-size:12.5px;color:var(--ac-ink-2);font-weight:600;margin-top:3px;">${escapeHtml(w.meaningVi)}</span>
                    </button>
                  `;
                    })

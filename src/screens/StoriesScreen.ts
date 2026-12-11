@@ -258,7 +258,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
   // TRÌNH PHÁT TRUYỆN TƯƠNG TÁC TỪNG DÒNG (DUOLINGO STORIES)
   const stage = resolveStageForTopic(topicId);
   if (topicId < 100 && !isUnitAllowedForAgeBand('zh', stage, topicId, ageBand)) {
-    const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: '#DB2777', backHref: '#/stories' });
+    const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: '#DB2777', backHref: '#/stories', preferExplicitBackHref: true });
     blockedShell.body.innerHTML = `
       <section class="clay-card" data-age-blocked-story="1" style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
         <div style="margin-bottom:12px;"><span class="yw-room-pill">Nội dung theo nhóm tuổi</span></div>
@@ -459,7 +459,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
           <h1 style="margin:0 0 8px;font-size:24px;color:var(--ac-ink);">${escapeHtml(formatHanziForDisplay(reading.title))}</h1>
           <p style="color:var(--ac-muted);margin:0 0 20px;font-size:14.5px;">+${actualXpDelta} XP Đọc hiểu${xpCapped ? ' (đã chạm trần XP hôm nay)' : ''} ${coinsDelta > 0 ? `· +${coinsDelta} Ngọc` : ''} ${reading.cliffhangerVi ? `· ${escapeHtml(reading.cliffhangerVi)}` : ''}</p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-            <a href="#/radio/${topicId}" class="btn btn-comm">Sang Đài Radio Chủ đề ${topicId} →</a>
+            <a href="#/radio/${topicId}" class="btn btn-comm">${topicId < 100 ? `Sang Đài Radio Chủ đề ${topicId} →` : 'Sang Đài Radio cùng bài →'}</a>
             <a href="#/stories" class="btn btn-soft">Đọc truyện khác</a>
             <a href="#/path" class="btn btn-soft">Về Lộ trình</a>
           </div>

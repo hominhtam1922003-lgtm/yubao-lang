@@ -302,7 +302,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
             <div>
               <div style="font-size:17px;font-weight:700;color:var(--ac-ink);">
                 Bộ thủ <span lang="zh-Hans" class="hanzi" style="font-size:28px;font-weight:700;font-family:var(--ac-font-hanzi);color:var(--ac-brand-deep);margin:0 4px;">${escapeHtml(safeRadicalGlyph(formatHanziForDisplay(activeRadical)))}</span>
-                ${radData?.pinyin ? `<span class="pinyin" style="font-size:15px;">(${colorizeTonePinyin(radData.pinyin)})</span>` : ''}
+                ${settings.pinyinMode !== 'off' && radData?.pinyin ? `<span class="pinyin" style="font-size:15px;">(${colorizeTonePinyin(radData.pinyin)})</span>` : ''}
                 — ${escapeHtml(radData?.meaning ?? 'Bộ thủ cấu tạo chữ')}
               </div>
               <div style="font-size:13.5px;color:var(--ac-muted);margin-top:2px;">${radData?.strokes ?? 1} nét · Xuất hiện trong <strong>${radData?.chars.length ?? 0}</strong> chữ Hán</div>
@@ -319,7 +319,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                 const isM = masteredSet.has(ch);
                 return `
                   <button type="button" class="yw-match-card ${ch === selectedChar ? 'is-selected' : ''}" data-hl-pick-char="${escapeHtml(ch)}" style="min-height:76px;padding:8px;">
-                    <span class="pinyin" style="font-size:12px;">${colorizeTonePinyin(py)}</span>
+                    ${settings.pinyinMode !== 'off' ? `<span class="pinyin" style="font-size:12px;">${colorizeTonePinyin(py)}</span>` : ''}
                     <span class="hanzi" style="font-size:28px;">${escapeHtml(formatHanziForDisplay(ch))}</span>
                     <span style="font-size:11.5px;color:var(--ac-muted);">${escapeHtml(wordByHanzi.get(ch)?.meaningVi ?? (w ? `trong ${formatHanziForDisplay(w.hanzi)}` : ''))}</span>
                     ${isM ? `<span style="font-size:10.5px;color:var(--ac-brand-text);font-weight:800;">Đã viết</span>` : ''}
@@ -341,7 +341,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                   <span class="chip" style="font-size:12px;">${escapeHtml(analysis.structureVi)}</span>
                 </div>
                 <div style="font-size:16px;font-weight:800;color:var(--ac-ink);">
-                  <span class="pinyin">${colorizeTonePinyin(analysis.pinyin)}</span>
+                  ${settings.pinyinMode !== 'off' ? `<span class="pinyin">${colorizeTonePinyin(analysis.pinyin)}</span>` : `<span class="hanzi">${escapeHtml(formatHanziForDisplay(analysis.char))}</span>`}
                   ${analysis.meaningVi ? ` — ${escapeHtml(analysis.meaningVi)}` : ownerWord ? ` — gặp trong "${escapeHtml(formatHanziForDisplay(ownerWord.hanzi))}" (${escapeHtml(ownerWord.meaningVi)})` : ''}
                 </div>
                 <div style="font-size:14px;color:var(--ac-ink-2);margin-top:4px;">${escapeHtml(formatHanziForDisplay(analysis.explainVi))}</div>
@@ -418,7 +418,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
               <div style="text-align:center;padding:12px 18px;border-radius:16px;background:var(--ac-surface);border:1.5px solid var(--ac-border);">
                 <div style="font-size:11.5px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(cur.structureVi)}</div>
                 <div class="hanzi" style="font-size:38px;">${asmAnswered ? escapeHtml(formatHanziForDisplay(cur.char)) : '？'}</div>
-                <div class="pinyin" style="font-size:14.5px;">${colorizeTonePinyin(cur.pinyin)}</div>
+                ${settings.pinyinMode !== 'off' ? `<div class="pinyin" style="font-size:14.5px;">${colorizeTonePinyin(cur.pinyin)}</div>` : ''}
               </div>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
@@ -485,7 +485,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                     ? `<span data-hl-recall-hidden class="yw-room-pill" style="font-size:13px;padding:6px 12px;">🔒 Tự nhớ (ẩn chữ mẫu)</span>`
                     : `<span data-hl-ref-hanzi class="hanzi" style="font-size:44px;">${escapeHtml(formatHanziForDisplay(analysis.char))}</span>`
                 }
-                <span class="pinyin" style="font-size:20px;">${colorizeTonePinyin(analysis.pinyin.toLowerCase())}</span>
+                ${settings.pinyinMode !== 'off' ? `<span class="pinyin" style="font-size:20px;">${colorizeTonePinyin(analysis.pinyin.toLowerCase())}</span>` : ''}
               </div>
               <div style="font-size:15.5px;font-weight:700;margin-bottom:8px;color:var(--ac-ink);">
                 Nghĩa: ${escapeHtml(formatHanziForDisplay(analysis.meaningVi || (ownerWord ? `gặp trong "${ownerWord.hanzi}" (${ownerWord.meaningVi})` : 'Chữ Hán giáo trình')))}
@@ -570,7 +570,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                         <button type="button" class="btn btn-sm btn-soft" data-hl-exit-lk>Thoát đấu nhanh</button>
                       </div>
                     </div>
-                    <h3 style="margin:0 0 10px;font-size:18px;">Chữ nào có nghĩa “${escapeHtml(q.target.vi)}” (${colorizeTonePinyin(q.target.pinyin)})?</h3>
+                    <h3 style="margin:0 0 10px;font-size:18px;">Chữ nào có nghĩa “${escapeHtml(q.target.vi)}”${settings.pinyinMode !== 'off' ? ` (${colorizeTonePinyin(q.target.pinyin)})` : ''}?</h3>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;">
                       ${q.options
                         .map(
@@ -616,7 +616,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#FFF9F0;border:1.5px solid #E5D5BE;">
                       <button type="button" class="hanzi btn btn-sm btn-soft" data-hl-speak="${escapeHtml(c.hanzi)}" style="font-size:24px;min-width:46px;">${escapeHtml(formatHanziForDisplay(c.hanzi))}</button>
                       <div style="flex:1;">
-                        <div style="font-weight:900;font-size:13.5px;"><span class="pinyin">${colorizeTonePinyin(c.pinyin)}</span> · ${escapeHtml(c.vi)}</div>
+                        <div style="font-weight:900;font-size:13.5px;">${settings.pinyinMode !== 'off' ? `<span class="pinyin">${colorizeTonePinyin(c.pinyin)}</span> · ` : ''}${escapeHtml(c.vi)}</div>
                         <div style="font-size:12px;color:var(--ac-muted);">${escapeHtml(formatHanziForDisplay(c.tipVi))}</div>
                       </div>
                     </div>

@@ -208,6 +208,22 @@ html[data-theme='dark'] .yb-milestone-card.is-done * {
   color: inherit;
 }
 
+.yb-milestone-card.is-current .yb-milestone-sub,
+.yb-milestone-card.is-current div[style*='--ac-muted'] {
+  color: var(--ac-ink-2) !important;
+}
+
+html[data-theme='dark'] .yb-milestone-card.is-current .yb-milestone-icon {
+  background: var(--ac-brand-deep);
+  color: #FFFFFF !important;
+}
+
+html[data-theme='dark'] [data-shell-age-badge] {
+  background: var(--ac-brand-soft) !important;
+  color: var(--ac-brand-text) !important;
+  border-color: var(--ac-brand) !important;
+}
+
 html[data-theme='dark'] .yw-match-card.is-selected {
   background: var(--ac-brand-soft);
   border-color: var(--ac-brand);
@@ -216,9 +232,13 @@ html[data-theme='dark'] .yw-match-card.is-selected {
 }
 
 html[data-theme='dark'] [data-practice-pass-active] {
-  background: rgba(20, 184, 166, 0.22) !important;
-  border-color: #2DD4BF !important;
+  background: var(--ac-brand-soft) !important;
+  border-color: var(--ac-brand) !important;
   color: #F8FAFC !important;
+}
+
+html[data-theme='dark'] [data-practice-pass-active] * {
+  color: inherit;
 }
 
 html[data-theme='dark'] [data-practice-pass-expired] {
@@ -1931,17 +1951,16 @@ summary:focus-visible,
   outline-offset: 2px;
 }
 
-html.ac-font-large {
-  font-size: 115%;
-}
-
 html.ac-font-large body {
-  font-size: 1.15rem;
   zoom: 1.15;
 }
 
 @supports not (zoom: 1.15) {
-  html.ac-font-large .yw-study-stage {
+  html.ac-font-large {
+    font-size: 115%;
+  }
+  html.ac-font-large .yw-study-stage,
+  html.ac-font-large .focus-shell {
     font-size: 1.15rem;
   }
 }

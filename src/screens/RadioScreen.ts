@@ -247,7 +247,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   const stage = resolveStageForTopic(topicId);
   const ageBand = resolveEffectiveAgeBand(settings);
   if (!isUnitAllowedForAgeBand('zh', stage, topicId, ageBand)) {
-    const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: '#0284C7', backHref: '#/radio' });
+    const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: '#0284C7', backHref: '#/radio', preferExplicitBackHref: true });
     blockedShell.body.innerHTML = `
       <section class="clay-card" data-age-blocked-radio="1" style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
         <div style="margin-bottom:12px;"><span class="yw-room-pill is-sky">Nội dung theo nhóm tuổi</span></div>
@@ -475,9 +475,9 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       }
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
-          <div style="margin-bottom:12px;"><span class="yw-room-pill is-sky">Đài Radio Yubao · Tập ${topicId}</span></div>
+          <div style="margin-bottom:12px;"><span class="yw-room-pill is-sky">Đài Radio Yubao${topicId < 100 ? ` · Tập ${topicId}` : ''}</span></div>
           <h1 style="margin:0 0 8px;font-size:22px;color:var(--ac-ink);">Tập Radio này chưa có nội dung</h1>
-          <p style="color:var(--ac-muted);margin:0 0 20px;font-size:14.5px;">Chủ đề ${topicId} hiện chưa có bản ghi âm Radio hoặc kịch bản nhập vai. Hãy chọn một tập khác trong thư viện nhé.</p>
+          <p style="color:var(--ac-muted);margin:0 0 20px;font-size:14.5px;">${topicId < 100 ? `Chủ đề ${topicId}` : 'Tập này'} hiện chưa có bản ghi âm Radio hoặc kịch bản nhập vai. Hãy chọn một tập khác trong thư viện nhé.</p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
             <a href="#/radio" class="btn btn-listen">Về thư viện Radio</a>
             <a href="#/path" class="btn btn-soft">Về Lộ trình</a>
@@ -496,7 +496,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         shell.body.innerHTML = `
           <section class="clay-card" data-radio-unheard-notice style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
             <div style="margin-bottom:12px;"><span class="yw-room-pill">Chưa hoàn tất lượt nghe Radio</span></div>
-            <h1 style="margin:0 0 8px;font-size:22px;color:var(--ac-ink);">${escapeHtml(topicMeta?.title ?? `Chủ đề ${topicId}`)}</h1>
+            <h1 style="margin:0 0 8px;font-size:22px;color:var(--ac-ink);">${escapeHtml(topicMeta?.title ?? (topicId < 100 ? `Chủ đề ${topicId}` : 'Tập Radio'))}</h1>
             <p style="color:var(--ac-muted);margin:0 0 20px;font-size:14.5px;line-height:1.55;">
               Bạn đã luyện xong phần đối đáp (${rpCorrect}/${roleplayTurns.length}), nhưng chưa nghe lượt nào của đoạn hội thoại Radio. Hãy nghe ít nhất 1 lượt Radio để đánh dấu hoàn thành tập và nhận trọn thưởng +45 XP &amp; Ngọc nhé!
             </p>
@@ -548,12 +548,12 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
           <div style="margin-bottom:12px;"><span class="yw-room-pill is-sky">Hoàn thành Radio & Nhập vai</span></div>
-          <h1 style="margin:0 0 8px;font-size:24px;color:var(--ac-ink);">${escapeHtml(topicMeta?.title ?? `Chủ đề ${topicId}`)}</h1>
+          <h1 style="margin:0 0 8px;font-size:24px;color:var(--ac-ink);">${escapeHtml(topicMeta?.title ?? (topicId < 100 ? `Chủ đề ${topicId}` : 'Tập Radio'))}</h1>
           <p style="color:var(--ac-muted);margin:0 0 20px;font-size:14.5px;">
             ${dictationCorrect > 0 ? `Chép chính tả đúng ${dictationCorrect}/${dictationExercises.length} bài · ` : ''}${roleplayTurns.length > 0 ? `Nhập vai đúng ${rpCorrect}/${roleplayTurns.length} tình huống · ` : ''}+${actualXpDelta} XP Luyện nghe & phản xạ${xpCapped ? ' (đã chạm trần XP hôm nay)' : ''} ${coinsDelta > 0 ? `· +${coinsDelta} Ngọc` : ''}
           </p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-            <a href="#/duo/legendary/${topicId}" class="btn btn-write">Thử Huyền Thoại Chủ đề ${topicId} →</a>
+            <a href="#/duo/legendary/${topicId}" class="btn btn-write">${topicId < 100 ? `Thử Huyền Thoại Chủ đề ${topicId} →` : 'Thử Huyền Thoại bài này →'}</a>
             <a href="#/radio" class="btn btn-listen">Nghe tập khác</a>
             <a href="#/path" class="btn btn-soft">Về Lộ trình</a>
           </div>

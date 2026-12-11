@@ -183,7 +183,7 @@ describe('DT2-011: Cổng phụ huynh chặn cài đặt nhạy cảm + Trang "D
     expect(deleteSec).not.toBeNull();
     expect(privacySec?.textContent).toContain('Apple');
     expect(privacySec?.textContent).toContain('Google');
-    expect(privacySec?.textContent).toContain('Web Speech');
+    expect(privacySec?.textContent).toContain('chấm đọc tự động');
 
     // Bấm Xoá toàn bộ dữ liệu của con -> mở Parent Gate (chưa xoá trước khi giải)
     root.querySelector<HTMLButtonElement>('[data-fp-delete-all]')?.click();

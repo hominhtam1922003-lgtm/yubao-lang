@@ -32,6 +32,7 @@ import { openParentGateModal } from '../components/ParentGateModal';
 import { openConfirmActionModal } from '../components/ConfirmActionModal';
 import { openSignOutConfirmModal } from '../components/SignOutConfirmModal';
 import { loadFamilyRoster, switchAgeBandSafely, syncActiveProfileMetaFromSettings } from '../services/parentProfileStore';
+import { getStageUnlockStatus } from '../services/stageUnlockPolicy';
 import {
   getAgeBandPolicy,
   getAllAgeBandPolicies,
@@ -317,16 +318,21 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
           ${([
-            { label: 'TIẾNG TRUNG', color: '#0F766E', bg: 'rgba(15,118,110,0.08)', border: 'rgba(15,118,110,0.3)', symUnit: 'Hán tự', s: zhScore },
-            { label: 'TIẾNG ANH', color: '#2563EB', bg: 'rgba(37,99,235,0.08)', border: 'rgba(37,99,235,0.3)', symUnit: 'IPA', s: enScore },
-            { label: 'TIẾNG NHẬT', color: '#BE123C', bg: 'rgba(190,18,60,0.08)', border: 'rgba(190,18,60,0.3)', symUnit: 'Kana/Kanji', s: jaScore },
+            { langCode: 'zh' as const, label: 'TIẾNG TRUNG', color: '#0F766E', bg: 'rgba(15,118,110,0.08)', border: 'rgba(15,118,110,0.3)', symUnit: 'Hán tự', s: zhScore },
+            { langCode: 'en' as const, label: 'TIẾNG ANH', color: '#2563EB', bg: 'rgba(37,99,235,0.08)', border: 'rgba(37,99,235,0.3)', symUnit: 'IPA', s: enScore },
+            { langCode: 'ja' as const, label: 'TIẾNG NHẬT', color: '#BE123C', bg: 'rgba(190,18,60,0.08)', border: 'rgba(190,18,60,0.3)', symUnit: 'Kana/Kanji', s: jaScore },
           ] as const)
-            .map(
-              (item) => `
-            <div style="padding:14px;border-radius:14px;background:${item.bg};border:1.5px solid ${item.border};display:flex;flex-direction:column;gap:7px;">
+            .map((item) => {
+              const unlockInfo = getStageUnlockStatus(item.langCode, settings, progress);
+              const unifiedStage = Math.max(item.s.coverage.currentStage, unlockInfo.maxUnlockedStage);
+              const cleanBand = item.s.levelBand
+                .replace(/Kiểm tra nội bộ/gi, 'Kiểm tra')
+                .replace(/Chặng\s*\d+/i, `Chặng ${unifiedStage}`);
+              return `
+            <div data-pr-lang-progress="${item.langCode}" data-pr-stage="${unifiedStage}" style="padding:14px;border-radius:14px;background:${item.bg};border:1.5px solid ${item.border};display:flex;flex-direction:column;gap:7px;">
               <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:${item.color};">
                 <span>${item.label}</span>
-                <span style="opacity:0.85;">${escapeHtml(item.s.levelBand.replace(/Kiểm tra nội bộ/gi, 'Kiểm tra'))}</span>
+                <span style="opacity:0.85;">${escapeHtml(cleanBand)}</span>
               </div>
               <div data-progress-layer="coverage" style="padding:7px 9px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);font-size:12px;">
                 <div style="font-weight:800;color:var(--ac-ink);">1. Đã học qua: ${item.s.coverage.coveragePct}%</div>
@@ -338,11 +344,11 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
               </div>
               <div data-progress-layer="cando" style="padding:7px 9px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);font-size:12px;">
                 <div style="font-weight:800;color:var(--ac-ink);">3. Mục tiêu giao tiếp: ${item.s.canDo.unlockedCount}/${item.s.canDo.totalCount} mốc</div>
-                <div style="color:var(--ac-ink-2);line-height:1.4;">${escapeHtml(item.s.canDo.currentCanDoVi)}</div>
+                <div style="color:var(--ac-ink-2);line-height:1.4;">${escapeHtml(item.s.canDo.currentCanDoVi.replace(/Can-do/gi, 'giao tiếp'))}</div>
               </div>
             </div>
-          `,
-            )
+          `;
+            })
             .join('')}
         </div>
         <div data-pr-internal-disclaimer style="margin-top:10px;font-size:12px;color:var(--ac-muted);font-weight:600;">
@@ -367,7 +373,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                 </div>
                 ${
                   dueUnits.length > 0 && !activeRetUnitKey
-                    ? `<button type="button" class="btn btn-sm btn-comm" data-pr-start-retention-check="${escapeHtml(dueUnits[0].unitKey)}">Làm bài 14 ngày (${escapeHtml(dueUnits[0].unitKey)} · ${dueUnits[0].daysElapsed} ngày) →</button>`
+                    ? `<button type="button" class="btn btn-sm btn-comm" data-pr-start-retention-check="${escapeHtml(dueUnits[0].unitKey)}">Làm bài ôn sau 14 ngày (${dueUnits[0].daysElapsed} ngày) →</button>`
                     : ''
                 }
               </div>
@@ -431,7 +437,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                       <span class="yw-room-pill" data-pr-fsrs-mode-badge>${isCalibrated ? `Đã hiệu chỉnh · ${escapeHtml(fsrsTelemetry.mode)}` : 'Mặc định FSRS-5'}</span>
                     </div>
                     <div data-pr-fsrs-status style="font-size:12.5px;color:var(--ac-ink-2);line-height:1.5;margin-bottom:8px;">
-                      ${escapeHtml(fsrsTelemetry.statusTextVi)}
+                      ${escapeHtml(fsrsTelemetry.statusTextVi.replace(/\bFSRS\b/g, 'Lịch ôn thông minh'))}
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;font-size:12px;">
                       <div style="padding:8px 10px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);">
@@ -853,6 +859,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         onPass: () => {
           try {
             window.sessionStorage?.setItem('yubao-re-onboard-verified', '1');
+            window.sessionStorage?.removeItem('yubao-onboarding-draft-v1');
           } catch {
             // ignore
           }
@@ -1008,8 +1015,9 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         requireFresh: true,
         onPass: async () => {
           const next = !curAllowed;
-          await saveSettings({ voiceCloudAllowed: next });
+          const saved = await saveSettings({ voiceCloudAllowed: next });
           settings.voiceCloudAllowed = next;
+          syncActiveProfileMetaFromSettings(saved);
           syncNotice = next
             ? 'Đã bật chấm phát âm bằng nhận dạng giọng nói cho hồ sơ hiện tại.'
             : 'Đã tắt gửi giọng nói chấm phát âm cho hồ sơ hiện tại.';

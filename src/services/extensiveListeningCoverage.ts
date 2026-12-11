@@ -110,7 +110,10 @@ export function evaluateExtensiveListeningCoverage(opts: {
     };
   }
   if (pct < 85) {
-    const topicHint = opts.prereqTopicId ? `Chủ đề ${opts.prereqTopicId}` : 'các Chủ đề trước';
+    const topicHint =
+      opts.prereqTopicId && opts.prereqTopicId < 100
+        ? `Chủ đề ${opts.prereqTopicId}`
+        : 'các bài học trước';
     return {
       knownCoveragePct: pct,
       knownUnits,

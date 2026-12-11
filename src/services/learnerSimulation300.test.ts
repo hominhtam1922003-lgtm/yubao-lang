@@ -595,8 +595,8 @@ describe('Giả lập 300+ người học thật sự xuyên suốt 3 ngôn ng�
       if (nextBtn) nextBtn.click();
       else subBtn?.click();
     }
-    await waitUntil(() => Boolean(root.textContent?.includes('Yubao Score hiện tại')));
-    expect(root.textContent).toContain('Yubao Score hiện tại');
+    await waitUntil(() => Boolean(root.textContent?.includes('Điểm tiến bộ hiện tại')));
+    expect(root.textContent).toContain('Điểm tiến bộ hiện tại');
     cleanMock();
 
     // 6. Ôn tập FSRS: nạp thêm 2 thẻ mới -> chấm 1 thẻ "Nhớ tốt" -> xác nhận bộ đếm "Đến hạn" giảm tức thì đúng 1 thẻ!

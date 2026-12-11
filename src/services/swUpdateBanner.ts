@@ -15,6 +15,8 @@ export interface SwUpdateBannerOptions {
   applyTimeoutMs?: number;
 }
 
+import { flushRamBufferToStorage } from './storageGuard';
+
 const BANNER_ATTR = 'data-sw-update-banner';
 let pendingWaitingWorker: (Pick<ServiceWorker, 'postMessage'> & { state?: string }) | null = null;
 let userRequestedApply = false;
@@ -61,8 +63,14 @@ export function showSwUpdateBanner(opts: SwUpdateBannerOptions): HTMLElement | n
     clearApplyTimeout();
     userRequestedApply = false;
     try {
-      hideSwUpdateBanner();
+      // Bảo vệ hồ sơ/tuổi/ngôn ngữ/tiến độ đang chờ ghi trong RAM trước khi tải lại
+      flushRamBufferToStorage();
+    } catch {
+      // ignore flush errors
+    }
+    try {
       activeReloadFn();
+      hideSwUpdateBanner();
     } catch {
       if (btn) {
         btn.disabled = false;
@@ -153,8 +161,26 @@ export function attachSwRegistrationUpdateHooks(
       if (!userRequestedApply) return;
       clearApplyTimeout();
       userRequestedApply = false;
-      hideSwUpdateBanner();
-      activeReloadFn();
+      try {
+        flushRamBufferToStorage();
+      } catch {
+        // ignore flush errors
+      }
+      try {
+        activeReloadFn();
+        hideSwUpdateBanner();
+      } catch {
+        const banner = document.querySelector(`[${BANNER_ATTR}]`);
+        const btn = banner?.querySelector<HTMLButtonElement>('[data-sw-update-apply]') ?? null;
+        const textEl = banner?.querySelector<HTMLElement>('[data-sw-update-text]') ?? null;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Tải lại ngay';
+        }
+        if (textEl) {
+          textEl.textContent = 'Không tự tải lại được — bạn bấm "Tải lại ngay" để hoàn tất cập nhật nhé.';
+        }
+      }
     });
   }
 }
@@ -164,7 +190,7 @@ export function initSwHotUpdate(baseUrl: string): void {
     return;
   }
   const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-  window.addEventListener('load', () => {
+  const registerNow = () => {
     void navigator.serviceWorker
       .register(`${normalizedBase}sw.js`)
       .then((reg) => {
@@ -181,7 +207,12 @@ export function initSwHotUpdate(baseUrl: string): void {
         }, 15 * 60_000);
       })
       .catch(() => {});
-  });
+  };
+  if (document.readyState === 'complete') {
+    registerNow();
+  } else {
+    window.addEventListener('load', registerNow, { once: true });
+  }
 }
 
 export function resetSwUpdateBannerForTests(): void {

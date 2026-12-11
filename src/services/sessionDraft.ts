@@ -77,7 +77,7 @@ export type SessionDraftPayload = LessonSessionDraft | MockTestSessionDraft;
 
 function readActiveFamilyProfileId(): string {
   try {
-    const raw = safeScopedGetItem('yubao-family-profiles-v1');
+    const raw = safeScopedGetItem('yubao-family-roster-v1');
     if (!raw) return '';
     const parsed = JSON.parse(raw) as { activeProfileId?: unknown };
     return typeof parsed?.activeProfileId === 'string' ? parsed.activeProfileId : '';

@@ -30,7 +30,28 @@
         text-decoration: none;
         font-weight: 600;
       }
+      html[data-theme='dark'] body {
+        background: #0b1120;
+        color: #f8fafc;
+      }
+      html[data-theme='dark'] a {
+        background: #14b8a6;
+        color: #0b1120;
+      }
+      html.ac-font-large body {
+        zoom: 1.15;
+      }
     </style>
+    <script>
+      try {
+        if (localStorage.getItem('yubao-a11y-font-scale-v1') === 'large') {
+          document.documentElement.classList.add('ac-font-large');
+        }
+        if (localStorage.getItem('yubao-lang-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <main>

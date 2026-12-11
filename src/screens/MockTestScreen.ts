@@ -8,7 +8,9 @@
  */
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
+import { openConfirmActionModal } from '../components/ConfirmActionModal';
 import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
+import { getTrustedNowMs } from '../services/trustedClock';
 import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { filterLangWordsForAgeBand, filterZhWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import { audioService } from '../services/audioPlayer';
@@ -212,7 +214,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   const backHref = lang === 'zh' ? '#/path' : `#/${lang}/path`;
   // Cụm N (96): Không dùng màu đỏ cho thanh tiến độ/thời gian thi thử Nhật ở trạng thái bình thường (chỉ chuyển đỏ khi sắp hết giờ <= 60s)
   const accent = lang === 'zh' ? '#0F766E' : lang === 'en' ? '#2563EB' : '#7C3AED';
-  const stageUnlock = getStageUnlockStatus(lang, settings, progress);
+  let stageUnlock = getStageUnlockStatus(lang, settings, progress);
   let phase: 'setup' | 'exam' | 'result' = 'setup';
   // Cụm L (82) + Wave 14 (GỐC 5): Thoát phòng thi luôn về đúng Lộ trình nguồn (không rơi vào Radio/Truyện); khi đang thi hỏi xác nhận & tự lưu nháp
   const shell = renderFocusShell({
@@ -436,7 +438,9 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
     lastGradeResult = null;
     showAnswerReview = false;
     qIdx = Math.max(0, Math.min(draft.qIdx, Math.max(0, questions.length - 1)));
-    secLeft = Math.max(1, Math.round(draft.secLeft));
+    // Mục 9: Trừ đúng số giây thực tế đã trôi qua khi reload để F5 không thể đóng băng đồng hồ gian lận
+    const elapsedWallSec = Math.max(0, Math.floor((getTrustedNowMs() - draft.savedAtMs) / 1000));
+    secLeft = Math.max(1, Math.round(draft.secLeft) - elapsedWallSec);
     phase = 'exam';
     render();
     startCountdownTimer();
@@ -444,6 +448,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
 
   const render = () => {
     if (phase === 'setup') {
+      stageUnlock = getStageUnlockStatus(lang, settings, progress);
       const scoreInfo = getYubaoScore(lang);
       const savedDraftRaw = loadValidSessionDraft(draftRouteKey(stage), undefined, ageBand);
       const savedDraft = savedDraftRaw && savedDraftRaw.kind === 'mock-test' ? savedDraftRaw : null;
@@ -529,8 +534,18 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
         if (savedDraft) resumeExamFromDraft(savedDraft);
       });
       shell.body.querySelector('[data-draft-restart]')?.addEventListener('click', () => {
-        clearSessionDraft(draftRouteKey(stage));
-        render();
+        openConfirmActionModal({
+          modalKey: 'mocktest-restart-draft',
+          titleVi: 'Huỷ bài kiểm tra đang làm dở?',
+          bodyVi: 'Toàn bộ câu đã chọn và thời gian còn lại của bài kiểm tra dở này sẽ bị xoá để bắt đầu đề mới.',
+          confirmLabelVi: 'Huỷ bài cũ & làm đề mới',
+          cancelLabelVi: 'Tiếp tục giữ bài cũ',
+          danger: true,
+          onConfirm: () => {
+            clearSessionDraft(draftRouteKey(stage));
+            render();
+          },
+        });
       });
       shell.body.querySelector('[data-mt-start]')?.addEventListener('click', () => void startExam());
       return;
@@ -554,9 +569,9 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
             Kết quả Chặng ${activeBlueprint.stage}: ${graded.correctCount}/${graded.gradedCount} câu đã chấm (${graded.scorePct}%)
           </h1>
           <p style="margin:0 0 12px;font-size:14.5px;color:var(--ac-muted);">
-            Yubao Score hiện tại: <strong style="color:var(--ac-brand-text);">${scoreInfo.score}/120 (${escapeHtml(scoreInfo.certLabel.replace(/Tiến độ nội bộ\s*·\s*/i, ''))})</strong> · Đã học qua: <strong>${scoreInfo.coverage.coveragePct}%</strong> · ${
+            Điểm tiến bộ hiện tại: <strong style="color:var(--ac-brand-text);">${scoreInfo.score}/120 (${escapeHtml(scoreInfo.certLabel.replace(/Tiến độ nội bộ\s*·\s*/i, ''))})</strong> · Đã học qua: <strong>${scoreInfo.coverage.coveragePct}%</strong> · ${
               passed
-                ? `Can-do đạt mốc: <strong>${scoreInfo.canDo.unlockedCount}/4</strong>`
+                ? `Mốc giao tiếp đạt được: <strong>${scoreInfo.canDo.unlockedCount}/4</strong>`
                 : `Đợt kiểm tra này <strong>chưa đạt mốc 70%</strong> <span style="font-size:12.5px;">(mốc bài đã học trước đó: ${scoreInfo.canDo.unlockedCount}/4)</span>`
             }
           </p>
@@ -599,7 +614,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
                   <div style="font-size:13px;color:var(--ac-ink);line-height:1.45;">
                     <strong>Kỹ năng cần ôn trước:</strong> ${escapeHtml(graded.weakestSection.section)} (${graded.weakestSection.pct}%)
                   </div>
-                  <a href="${escapeHtml(graded.weakestSection.recommendedRoute)}" class="btn btn-sm btn-comm" data-mt-weakest-drill>${escapeHtml(graded.weakestSection.recommendedLabelVi)} →</a>
+                  <a href="${escapeHtml(graded.weakestSection.recommendedRoute)}" class="btn btn-sm btn-comm" data-mt-weakest-drill>${escapeHtml(graded.weakestSection.recommendedLabelVi.replace(/\s*FSRS\b/gi, ''))} →</a>
                 </div>`
               : ''
           }
@@ -803,7 +818,6 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
     const existing = loadValidSessionDraft(draftRouteKey(stage), undefined, ageBand);
     const shouldPersistOnCleanup =
       phase === 'exam' &&
-      (answers.size > 0 || qIdx > 0) &&
       !(existing && existing.kind === 'mock-test' && existing.secLeft < secLeft);
     if (shouldPersistOnCleanup) persistMockDraft();
     window.removeEventListener('pagehide', onPageHide);

@@ -16,6 +16,7 @@ import {
   type ExtensiveListeningEval,
 } from '../services/extensiveListeningCoverage';
 import { loadLangCourse, loadLangProgress, markLangStepDone, recordLangMistake } from '../services/langCourseEngine';
+import { getLangHintsPreference } from '../services/hintPreferenceStore';
 import { getJapaneseFuriganaEnabled, preloadLangAudioManifest, renderAudioSourceChipHtml, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { isTopicAllowedForPreschool, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { filterLangWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
@@ -153,7 +154,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
 
   const unit = course.units.find((u) => u.id === unitId) ?? course.units[0];
   if (!isUnitAllowedForAgeBand(lang, unit.stage, unit.id, ageBand)) {
-    const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: course.accentColor, backHref: `#/${lang}/radio` });
+    const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: course.accentColor, backHref: `#/${lang}/radio`, preferExplicitBackHref: true });
     blockedShell.body.innerHTML = `
       <section class="clay-card" data-age-blocked-radio="1" style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
         <div style="margin-bottom:10px;"><span class="yw-room-pill">Nội dung theo nhóm tuổi</span></div>
@@ -579,7 +580,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
         <div class="clay-card" style="padding:20px;margin-bottom:18px;">
           <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;margin-bottom:6px;">Nhân vật nói với bạn</div>
           <div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:23px;font-weight:800;color:var(--ac-ink);margin:3px 0;">${lang === 'ja' && showFuri && turn.npcReading && turn.npcReading !== turn.npcTarget && /[\u4E00-\u9FFF]/.test(turn.npcTarget) ? `<span data-lrd-reading>${renderJapaneseRubyHtml(turn.npcTarget, turn.npcReading)}</span>` : escapeHtml(turn.npcTarget)}</div>
-          ${lang !== 'ja' && turn.npcReading && turn.npcReading !== turn.npcTarget ? `<div data-lrd-reading class="ipa-text" style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(turn.npcReading)}</div>` : ''}
+          ${lang !== 'ja' && getLangHintsPreference(lang) && turn.npcReading && turn.npcReading !== turn.npcTarget ? `<div data-lrd-reading class="ipa-text" style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(turn.npcReading)}</div>` : ''}
           ${showVi ? `<div data-lrd-vi-line style="font-size:14.5px;color:var(--ac-muted);margin-bottom:12px;">${escapeHtml(turn.npcVi)}</div>` : '<div style="margin-bottom:12px;"></div>'}
           <button type="button" class="btn btn-sm btn-listen" data-lrp-play>Nghe lại câu hỏi</button>
         </div>

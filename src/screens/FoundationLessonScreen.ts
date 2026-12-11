@@ -201,6 +201,7 @@ export async function renderFoundationLessonScreen(
     progressPct: 6,
     accentVar: theme.brand,
     backHref: theme.pathHref,
+    preferExplicitBackHref: true,
     confirmExitIf: () => phase === 'practice' && (qIdx > 0 || attemptCount > 0),
   });
 

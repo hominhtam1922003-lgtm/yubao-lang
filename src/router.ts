@@ -2,6 +2,7 @@ import { isFeatureEnabled, type RemoteFeatureFlagKey } from './config/featureFla
 import { openParentGateModal } from './components/ParentGateModal';
 import { applyAccessibilityDocumentClasses } from './services/accessibilityPrefs';
 import { isChildAgeBand, isTopicAllowedForPreschool, resolveEffectiveAgeBand } from './services/ageBandPolicy';
+import { isUnitAllowedForAgeBand } from './services/ageContentGate';
 import { audioService } from './services/audioPlayer';
 import { CURRENT_ONBOARDING_VERSION, resetDbHandle } from './services/db';
 import { stopLangSpeech } from './services/langSpeech';
@@ -187,6 +188,7 @@ function isReturnableAppRoute(hash: string): boolean {
     p0 === 'parents' ||
     p0 === 'for-parents' ||
     p0 === 'privacy' ||
+    p0 === 'terms' ||
     p0 === 'status' ||
     p0 === 'ai-tutor'
   ) {
@@ -406,13 +408,20 @@ export async function startRouter(root: HTMLElement): Promise<void> {
                 </div>
               </div>
             `;
+            let innerOnboardingCleanup: (() => void) | null = null;
+            cleanup = () => {
+              innerOnboardingCleanup?.();
+              innerOnboardingCleanup = null;
+            };
             root.querySelector('[data-welcome-unlock-gate]')?.addEventListener('click', () => {
               openParentGateModal({
                 actionLabelVi: 'mở lại màn hình chọn nhóm tuổi & ngôn ngữ',
                 requireFresh: true,
                 onPass: async () => {
                   const { renderOnboardingScreen } = await safeDynamicImport(() => import('./screens/OnboardingScreen'));
-                  cleanup = await renderOnboardingScreen(root);
+                  if (seq !== navSeq) return;
+                  innerOnboardingCleanup?.();
+                  innerOnboardingCleanup = await renderOnboardingScreen(root);
                 },
               });
             });
@@ -459,6 +468,8 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           } else if (!isFeatureEnabled('aiTutor')) {
             renderDisabledFeatureCard(root, 'aiTutor', 'Trợ lý luyện hội thoại', '#/path');
           } else {
+            if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
+            if (seq !== navSeq) return;
             const { renderAiTutorScreen } = await safeDynamicImport(() => import('./screens/AiTutorScreen'));
             if (seq !== navSeq) return;
             cleanup = await renderAiTutorScreen(root, 'zh');
@@ -469,6 +480,8 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           } else if (!isFeatureEnabled('mockTest')) {
             renderDisabledFeatureCard(root, 'mockTest', 'Kiểm tra tổng hợp', '#/path');
           } else {
+            if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
+            if (seq !== navSeq) return;
             const { renderMockTestScreen } = await safeDynamicImport(() => import('./screens/MockTestScreen'));
             if (seq !== navSeq) return;
             cleanup = await renderMockTestScreen(root, 'zh');
@@ -492,20 +505,26 @@ export async function startRouter(root: HTMLElement): Promise<void> {
               if (seq !== navSeq) return;
               cleanup = await renderFoundationLessonScreen(root, lang, Number(parts[2]) || 1);
             }
-          } else if (sub === 'lesson' || sub === 'legendary' || sub === 'mistakes' || sub === 'placement' || sub === 'recover-heart') {
+          } else if (sub === 'lesson' || sub === 'unit' || sub === 'legendary' || sub === 'mistakes' || sub === 'placement' || sub === 'recover-heart') {
             const targetUnitId = Number(parts[2]) || 1;
             const targetStage = (targetUnitId <= 4 ? 1 : targetUnitId <= 8 ? 2 : targetUnitId <= 12 ? 3 : 4) as 1 | 2 | 3 | 4;
             const curProgress = await ensureProgress().catch(() => ({ completedLessons: [] as string[] }));
             const langStageUnlock = getStageUnlockStatus(lang, curSettings, curProgress);
-            if (isPreschoolProfile && (sub === 'placement' || sub === 'legendary' || (sub === 'lesson' && !isTopicAllowedForPreschool(lang, targetUnitId, 'lesson')))) {
+            const isUnitRoute = sub === 'lesson' || sub === 'unit';
+            if (
+              isPreschoolProfile &&
+              (sub === 'placement' ||
+                sub === 'legendary' ||
+                (isUnitRoute && (!isTopicAllowedForPreschool(lang, targetUnitId, 'lesson') || !isUnitAllowedForAgeBand(lang, targetStage, targetUnitId, effectiveAgeBand))))
+            ) {
               renderPreschoolBlockedCard(
                 root,
                 `${lang}-${sub}`,
                 sub === 'placement' ? 'Kiểm tra xếp cấp' : sub === 'legendary' ? 'Thử thách Huyền Thoại' : `Chủ đề ${targetUnitId}`,
                 langHome,
               );
-            } else if ((sub === 'lesson' || sub === 'legendary') && !langStageUnlock.isStageUnlocked(targetStage)) {
-              // Wave 15 (Mục 9): Chặn đi thẳng URL vào bài thuộc Chặng đang khoá (vd #/ja/lesson/16/1)
+            } else if ((isUnitRoute || sub === 'legendary') && !langStageUnlock.isStageUnlocked(targetStage)) {
+              // Wave 15+16 (Mục 9): Chặn đi thẳng URL vào bài thuộc Chặng đang khoá (vd #/ja/lesson/16/1 hoặc #/ja/unit/16/1)
               renderStageLockedCard(root, targetStage, langStageUnlock.lockReasonVi(targetStage), langHome);
             } else {
               const { renderLangLessonScreen } = await safeDynamicImport(() => import('./screens/LangLessonScreen'));
@@ -612,6 +631,9 @@ export async function startRouter(root: HTMLElement): Promise<void> {
               cleanup = await renderFoundationLessonScreen(root, 'zh', Number(parts[2]) || 1);
             }
           } else {
+            const isSpecialDuoMode =
+              parts[1] === 'mistakes' || parts[1] === 'recover-heart' || parts[1] === 'placement';
+            const isTopicDuoMode = !isSpecialDuoMode;
             const topicNum = Number(parts[2] ?? parts[1]) || 1;
             const zhTargetStage = (topicNum <= 8 ? 1 : topicNum <= 16 ? 2 : topicNum <= 24 ? 3 : 4) as 1 | 2 | 3 | 4;
             const curProgressZh = await ensureProgress().catch(() => ({ completedLessons: [] as string[] }));
@@ -621,22 +643,24 @@ export async function startRouter(root: HTMLElement): Promise<void> {
               (parts[1] === 'placement' ||
                 parts[1] === 'legendary' ||
                 parts[1] === 'components' ||
-                (parts[1] === 'unit' && !isTopicAllowedForPreschool('zh', topicNum, 'lesson')))
+                (isTopicDuoMode && (!isTopicAllowedForPreschool('zh', topicNum, 'lesson') || !isUnitAllowedForAgeBand('zh', zhTargetStage, topicNum, effectiveAgeBand))))
             ) {
               renderPreschoolBlockedCard(
                 root,
-                `zh-${parts[1]}`,
+                `zh-${parts[1] || 'unit'}`,
                 parts[1] === 'placement'
                   ? 'Kiểm tra xếp cấp'
                   : parts[1] === 'legendary'
                     ? 'Thử thách Huyền Thoại'
                     : parts[1] === 'components'
                       ? 'Cấu tạo chữ Hán'
-                      : `Chủ đề ${topicNum}`,
+                      : topicNum < 100
+                        ? `Chủ đề ${topicNum}`
+                        : 'Bài học nâng cao',
                 '#/path',
               );
-            } else if ((parts[1] === 'unit' || parts[1] === 'legendary' || parts[1] === 'components') && !zhStageUnlock.isStageUnlocked(zhTargetStage)) {
-              // Wave 15 (Mục 9): Chặn đi thẳng URL vào bài Trung thuộc Chặng đang khoá
+            } else if (isTopicDuoMode && !zhStageUnlock.isStageUnlocked(zhTargetStage)) {
+              // Wave 15+16 (Mục 9): Chặn đi thẳng URL vào bài Trung thuộc Chặng đang khoá (kể cả dạng rút gọn #/duo/25)
               renderStageLockedCard(root, zhTargetStage, zhStageUnlock.lockReasonVi(zhTargetStage), '#/path');
             } else {
               const { renderDuoLessonScreen } = await safeDynamicImport(() => import('./screens/DuoLessonScreen'));

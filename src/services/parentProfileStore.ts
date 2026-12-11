@@ -365,6 +365,27 @@ export async function createChildProfile(input: {
 /**
  * Chuyển sang hồ sơ con khác: chụp trọn kho live của hồ sơ cũ, nạp trọn kho cô lập của hồ sơ đích (0 nhiễu chéo FSRS/tiến độ!).
  */
+function clearCachedStageViews(): void {
+  try {
+    if (typeof sessionStorage === 'undefined') return;
+    for (const k of [
+      'yubao-zh-active-stage-v1:co-ban',
+      'yubao-zh-active-stage-v1:bct',
+      'yubao-zh-active-stage-v1:nang-cao',
+      'yubao-lib-stage-zh-stories',
+      'yubao-lib-stage-zh-radio',
+      'yubao-lib-stage-en-stories',
+      'yubao-lib-stage-en-radio',
+      'yubao-lib-stage-ja-stories',
+      'yubao-lib-stage-ja-radio',
+    ]) {
+      sessionStorage.removeItem(k);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export async function switchActiveChildProfile(profileId: string): Promise<{ ok: boolean; error?: string }> {
   const roster = await ensureFamilyRosterInitialized();
   const target = roster.profiles.find((p) => p.id === profileId);
@@ -414,6 +435,7 @@ export async function switchActiveChildProfile(profileId: string): Promise<{ ok:
   }
 
   saveFamilyRoster({ ...roster, activeProfileId: profileId });
+  clearCachedStageViews();
   emitProgressMutated('profile:switch');
   return { ok: true };
 }
@@ -488,6 +510,7 @@ export async function switchAgeBandSafely(
     if (sw.ok && preservedLang) {
       await saveSettings({ activeLang: preservedLang }, { isNavigation: true }).catch(() => {});
     }
+    clearCachedStageViews();
     return { ok: sw.ok, switchedToProfile: matchingOther };
   }
   if (roster.activeProfileId) {
@@ -495,9 +518,11 @@ export async function switchAgeBandSafely(
     if (upd.ok && preservedLang) {
       await saveSettings({ activeLang: preservedLang }, { isNavigation: true }).catch(() => {});
     }
+    clearCachedStageViews();
     return { ok: upd.ok, updatedProfile: upd.profile };
   }
   await saveSettings({ ageBand: nextBand });
+  clearCachedStageViews();
   return { ok: true };
 }
 
@@ -618,13 +643,15 @@ export async function deleteChildProfile(profileId: string): Promise<{ ok: boole
   return { ok: true };
 }
 
-function translateDiagTagToParentWords(tag?: string): string {
+function translateDiagTagToParentWords(tag?: string, isIndependentLearner = false): string {
   if (!tag) return 'một vài từ mới cần nghe lặp lại thêm vài lần cho quen tai';
   if (/tone/i.test(tag)) return 'phân biệt thanh điệu khi nghe (nghe mẫu chậm thêm vài lượt sẽ rõ ngay)';
   if (/homophone|phonetic|confusable/i.test(tag)) return 'phân biệt các từ có âm đọc gần giống nhau';
   if (/visual|radical|lookalike/i.test(tag)) return 'nhận diện các mặt chữ nhìn gần giống nhau';
   if (/meaning|semantic/i.test(tag)) return 'nhớ nghĩa tiếng Việt của vài từ mới học gần đây';
-  return 'một vài từ mới cần ôn lại nhẹ nhàng cùng ba mẹ';
+  return isIndependentLearner
+    ? 'một vài từ mới cần ôn lại nhẹ nhàng vài lượt'
+    : 'một vài từ mới cần ôn lại nhẹ nhàng cùng ba mẹ';
 }
 
 /**
@@ -731,7 +758,7 @@ export async function buildParentWeeklyReport(profileId: string): Promise<Parent
   const supportNotes: ParentWeeklySupportNote[] = [];
   const seenThemes = new Set<string>();
   for (const item of recentWords) {
-    const theme = translateDiagTagToParentWords(item.tag);
+    const theme = translateDiagTagToParentWords(item.tag, isAdultProfile);
     if (seenThemes.has(theme)) continue;
     seenThemes.add(theme);
     supportNotes.push({

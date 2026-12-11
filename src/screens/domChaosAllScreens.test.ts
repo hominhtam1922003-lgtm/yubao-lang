@@ -282,8 +282,8 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
       else if (subBtn) subBtn.click();
       await flushAsync(10);
     }
-    await waitForCondition(() => Boolean(root.textContent?.includes('Yubao Score hiện tại')));
-    expect(root.textContent).toContain('Yubao Score hiện tại');
+    await waitForCondition(() => Boolean(root.textContent?.includes('Điểm tiến bộ hiện tại')));
+    expect(root.textContent).toContain('Điểm tiến bộ hiện tại');
   }, 30000);
 
   it('Chaos 1–3: Safari ẩn danh (IndexedDB mất + localStorage QuotaExceeded + JSON hỏng + HTTP không bảo mật)', async () => {

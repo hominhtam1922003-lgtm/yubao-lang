@@ -301,8 +301,8 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
   const render = () => {
     persistDraft();
     const langMeta = LANG_CARDS.find((l) => l.id === selectedLang) ?? LANG_CARDS[0];
-    // Wave 15 (#5): Không ghi đè --ac-brand-soft bằng màu nền sáng cứng để chế độ tối giữ tương phản cao
-    const accentStyle = `--ac-brand:${langMeta.brand};--ac-brand-deep:${langMeta.deep};--ac-brand-soft:color-mix(in srgb, ${langMeta.brand} 16%, var(--ac-card));--ac-brand-text:var(--ac-ink);`;
+    // Wave 15 (#5): Dùng --ac-surface (biến nền thẻ thật) để chế độ tối giữ tương phản cao
+    const accentStyle = `--ac-brand:${langMeta.brand};--ac-brand-deep:${langMeta.deep};--ac-brand-soft:color-mix(in srgb, ${langMeta.brand} 16%, var(--ac-surface));--ac-brand-text:var(--ac-ink);`;
     const policies = getAllAgeBandPolicies();
     const canContinue = selectedAgeBand !== null;
     const isReonboarding = Boolean(settings.onboardingDone);
@@ -336,7 +336,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
             ${
               isReonboarding
                 ? `<div data-ob-reonboard-warn style="margin-bottom:14px;padding:10px 13px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:13px;line-height:1.5;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                     <span>⚠️ <strong>Bạn đang thiết lập lại hồ sơ đang học:</strong> Đổi nhóm tuổi hoặc ngôn ngữ sẽ cập nhật chế độ học của hồ sơ hiện tại (đã chọn sẵn cài đặt hiện tại ở dưới).</span>
+                     <span>⚠️ <strong>Bạn đang thiết lập lại hồ sơ đang học:</strong> Đổi nhóm tuổi hoặc ngôn ngữ sẽ cập nhật chế độ học, giới hạn phiên và chặng hiển thị của hồ sơ hiện tại (đã chọn sẵn cài đặt hiện tại ở dưới; dữ liệu đã học vẫn được giữ an toàn).</span>
                      <a href="${currentPathHref}" class="btn btn-sm btn-soft" data-ob-keep-current>Giữ hiện tại &amp; về Lộ trình</a>
                    </div>`
                 : ''
@@ -353,10 +353,10 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
                       aria-checked="${active}"
                       class="yw-match-card ${active ? 'is-selected' : ''}"
                       data-ob-age-band="${p.band}"
-                      style="padding:14px 13px;align-items:flex-start;text-align:left;min-height:104px;${active ? `border-color:${p.badgeColor};border-bottom-color:${p.badgeColor};background:color-mix(in srgb, ${p.badgeColor} 15%, var(--ac-card));` : ''}"
+                      style="padding:14px 13px;align-items:flex-start;text-align:left;min-height:104px;${active ? `border-color:${p.badgeColor};border-bottom-color:${p.badgeColor};background:color-mix(in srgb, ${p.badgeColor} 16%, var(--ac-surface));` : ''}"
                     >
                       <div style="display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:5px;">
-                        <span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;color:${p.badgeColor};background:var(--ac-bg-soft);border:1px solid ${p.badgeColor}66;">${escapeHtml(p.shortLabelVi)}</span>
+                        <span class="yb-ob-age-pill" style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;color:var(--ac-ink);background:color-mix(in srgb, ${p.badgeColor} 16%, var(--ac-bg-soft));border:1px solid ${p.badgeColor}88;">${escapeHtml(p.shortLabelVi)}</span>
                         <span style="font-size:11px;font-weight:700;color:var(--ac-muted);">${p.defaultSessionLimitMinutes}p</span>
                       </div>
                       <div style="font-size:14.5px;font-weight:800;color:var(--ac-ink);margin-bottom:3px;">${escapeHtml(p.labelVi)}</div>
@@ -379,7 +379,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
                 const active = selectedLang === l.id;
                 const isKid = selectedAgeBand ? isChildAgeBand(selectedAgeBand) : false;
                 return `
-                  <div class="yw-match-card ${active ? 'is-selected' : ''}" data-ob-lang-card="${l.id}" style="padding:13px 14px;align-items:flex-start;text-align:left;${active ? `border-color:${l.brand};border-bottom-color:${l.deep};background:color-mix(in srgb, ${l.brand} 15%, var(--ac-card));` : ''}">
+                  <div class="yw-match-card ${active ? 'is-selected' : ''}" data-ob-lang-card="${l.id}" style="padding:13px 14px;align-items:flex-start;text-align:left;${active ? `border-color:${l.brand};border-bottom-color:${l.deep};background:color-mix(in srgb, ${l.brand} 16%, var(--ac-surface));` : ''}">
                     <div style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
                       <button type="button" data-ob-lang="${l.id}" aria-pressed="${active ? 'true' : 'false'}" style="flex:1;display:flex;align-items:center;gap:9px;background:transparent;border:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit;">
                         <span style="width:36px;height:36px;border-radius:10px;background:${l.brand};color:#FFF;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0;">${l.badge}</span>

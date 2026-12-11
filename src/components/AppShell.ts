@@ -79,6 +79,8 @@ import { getHanziScriptMode, setHanziScriptMode } from '../utils/hanziScript';
 import { getFocusBackHref } from '../router';
 import { escapeHtml, safeHref } from '../utils/html';
 import { getYubaoScore } from '../services/yubaoScore';
+import { getStageUnlockStatus } from '../services/stageUnlockPolicy';
+import { getTrustedNowMs } from '../services/trustedClock';
 import { getCdnStatus } from '../services/cdnResilience';
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
@@ -356,7 +358,7 @@ export function renderAppShell(opts: {
             .join('')}
 
           <div class="ac-sidebar-foot">
-            <div data-shell-age-badge style="font-size:11.5px;font-weight:700;color:${agePolicy.badgeColor};background:${agePolicy.badgeBg};border:1px solid ${agePolicy.badgeColor}33;border-radius:10px;padding:6px 10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div data-shell-age-badge style="font-size:11.5px;font-weight:700;color:${agePolicy.badgeColor};background:${agePolicy.badgeBg};border:1px solid ${agePolicy.badgeColor}33;border-radius:10px;padding:6px 10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
               <span data-rail-profile-pill>${escapeHtml(agePolicy.shortLabelVi)}${isChildProfile ? ` · ${sessionLimitMin}p` : ''}</span>
               <a href="#/parents" style="color:${agePolicy.badgeColor};font-weight:800;text-decoration:none;font-size:11px;">Phụ huynh →</a>
             </div>
@@ -391,7 +393,7 @@ export function renderAppShell(opts: {
               ? (() => {
                   const muteRemSec = getSpeakingMuteRemainingSec();
                   const muteRemMin = Math.max(1, Math.ceil(muteRemSec / 60));
-                  const reopenTime = new Date(Date.now() + muteRemSec * 1000).toLocaleTimeString('vi-VN', {
+                  const reopenTime = new Date(getTrustedNowMs() + muteRemSec * 1000).toLocaleTimeString('vi-VN', {
                     hour: '2-digit',
                     minute: '2-digit',
                   });
@@ -416,12 +418,12 @@ export function renderAppShell(opts: {
               return `<div class="ac-rail-card" data-shell-pwa-first-open style="background:var(--ac-sky-soft, #E0F2FE);border-color:var(--ac-sky, #0284C7);">
                 <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);margin-bottom:4px;">Vừa cài Yubao ra Màn hình chính?</div>
                 <div style="font-size:12px;color:var(--ac-ink-2);line-height:1.5;margin-bottom:9px;">
-                  Bản ngoài Màn hình chính dùng kho riêng với tab Safari. Nếu trước đó bạn đã học trên Safari, hãy <strong>Đăng nhập</strong> hoặc <strong>Nhập file sao lưu JSON</strong> để mang toàn bộ tiến độ sang đây.
+                  Bản ngoài Màn hình chính dùng kho riêng với tab Safari. Nếu trước đó bạn đã học trên Safari, hãy <strong>Đăng nhập</strong> hoặc <strong>Nhập tệp sao lưu</strong> để mang toàn bộ tiến độ sang đây.
                 </div>
                 <div style="display:flex;flex-direction:column;gap:6px;">
                   <button type="button" class="btn btn-sm btn-comm" data-open-auth style="width:100%;">Đăng nhập lấy lại tiến độ</button>
                   <div style="display:flex;gap:6px;">
-                    <a href="#/profile" class="btn btn-sm btn-soft" style="flex:1;text-align:center;">Nhập file JSON</a>
+                    <a href="#/profile" class="btn btn-sm btn-soft" style="flex:1;text-align:center;">Nhập tệp sao lưu</a>
                     <button type="button" class="btn btn-sm btn-soft" data-pwa-first-open-dismiss style="flex:1;">Tôi mới bắt đầu</button>
                   </div>
                 </div>
@@ -445,7 +447,7 @@ export function renderAppShell(opts: {
                     <div><strong>Bước 1:</strong> ${isCriOs ? 'Mở đường dẫn này bằng Safari, sau đó chạm nút <strong>Chia sẻ (□↑)</strong> ở thanh dưới.' : 'Chạm nút <strong>Chia sẻ (□↑)</strong> ở thanh dưới Safari.'}</div>
                     <div><strong>Bước 2:</strong> Chọn <strong>"Thêm vào MH chính" (Add to Home Screen)</strong>.</div>
                     <div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--ac-border);color:var(--ac-warn-deep, #92400E);font-weight:700;">
-                      Lưu ý: bản ngoài Màn hình chính dùng kho riêng với tab Safari — hãy đăng nhập hoặc <a href="#/profile" style="color:var(--ac-brand-text);font-weight:800;">Tải file sao lưu JSON</a> trước khi cài để mang theo toàn bộ bài đã học.
+                      Lưu ý: bản ngoài Màn hình chính dùng kho riêng với tab Safari — hãy đăng nhập hoặc <a href="#/profile" style="color:var(--ac-brand-text);font-weight:800;">Tải tệp sao lưu</a> trước khi cài để mang theo toàn bộ bài đã học.
                     </div>
                   </div>
                   <button type="button" class="btn btn-sm btn-soft" data-itp-dismiss style="width:100%;font-size:11.5px;color:var(--ac-muted);">Nhắc lại sau 7 ngày</button>
@@ -530,7 +532,7 @@ export function renderAppShell(opts: {
               <div data-rail-goal-fill class="progress-fill" style="--p:${goalPct / 100};background:var(--ac-brand);"></div>
             </div>
             <div style="font-size:12px;color:var(--ac-muted);display:flex;justify-content:space-between;margin-bottom:10px;">
-              <span>Chặng ${yScore.coverage.currentStage} · Đã học ${yScore.coverage.coveragePct}%</span>
+              <span data-rail-stage-summary>Chặng ${Math.max(yScore.coverage.currentStage, getStageUnlockStatus(lang, opts.settings, opts.progress).maxUnlockedStage)} · Đã học ${yScore.coverage.coveragePct}%</span>
               <span data-rail-boost-slot>${boostSec > 0 ? `<strong style="color:var(--ac-gold-deep);">XP ×2 · ${Math.ceil(boostSec / 60)}p</strong>` : `<span data-streak-value="goal">${effectiveStreak} ngày liên tiếp</span>`}</span>
             </div>
 
@@ -772,6 +774,15 @@ export function renderAppShell(opts: {
       }
     } catch {
       // ignore private mode
+    }
+    if (window.location.hash === '#/review' || window.location.hash.startsWith('#/review?')) {
+      const targetSec = document.getElementById('weekly-pass-section');
+      if (targetSec) {
+        ev.preventDefault();
+        targetSec.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+        targetSec.style.outline = '2px solid var(--ac-brand)';
+        return;
+      }
     }
     void ensureProgress().then((liveP) => {
       if (!hasActiveWeeklyPracticePass(liveP)) {

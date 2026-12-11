@@ -11,6 +11,7 @@ import { requestDeleteAccountFlow } from '../components/DeleteAccountModal';
 import { openParentGateModal } from '../components/ParentGateModal';
 import { getAgeBandPolicy, isVoiceCloudAllowedForSettings, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { exportFullBackup, getAuthState, resetAllProgressAndCloud } from '../services/authService';
+import { syncActiveProfileMetaFromSettings } from '../services/parentProfileStore';
 import { signBackupEnvelope } from '../services/securityGuard';
 import { ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
@@ -18,6 +19,7 @@ import { escapeHtml } from '../utils/html';
 export async function renderForParentsScreen(root: HTMLElement): Promise<() => void> {
   const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
   const activeLang = settings.activeLang ?? 'zh';
+  const backPathHref = activeLang === 'zh' ? '#/path' : `#/${activeLang}/path`;
   const body = renderAppShell({ root, lang: activeLang, progress, settings });
   let statusMsg = '';
   let statusIsErr = false;
@@ -37,6 +39,7 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
             <div style="font-size:14px;color:var(--ac-muted);">Con học gì, mỗi buổi bao lâu, dữ liệu nằm ở đâu và cách xoá dữ liệu của con.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="${backPathHref}" class="btn btn-sm btn-soft" data-fp-path-link>← Về Lộ trình học</a>
             <a href="#/parents" class="btn btn-sm btn-comm">Mở Khu vực phụ huynh →</a>
             <a href="#/privacy" class="btn btn-sm btn-soft" data-fp-privacy-link>Chính sách bảo mật</a>
             <a href="#/terms" class="btn btn-sm btn-soft" data-fp-terms-link>Điều khoản &amp; Hoàn tiền</a>
@@ -71,7 +74,7 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
             <li><strong>Dữ liệu nằm trên máy của con:</strong> Tên hiển thị, nhóm tuổi (${escapeHtml(policy.labelVi)}), các bài đã học và từ cần ôn đều lưu trực tiếp trên thiết bị này khi học không đăng nhập.</li>
             <li><strong>Đồng bộ sang máy khác (tuỳ chọn):</strong> Chỉ khi cha/mẹ chủ động đăng nhập tài khoản trong mục Hồ sơ, tiến độ mới được sao lưu lên tài khoản riêng của gia đình.</li>
             <li><strong>Không dùng camera, vị trí hay thanh toán:</strong> Ứng dụng không xin quyền máy ảnh, định vị, danh bạ hay thu phí.</li>
-            <li><strong>Giọng nói khi luyện phát âm:</strong> Bản thu tự nghe lại chỉ giữ tạm trên máy rồi tự xoá ngay khi rời bài, không tải lên máy chủ. Tính năng chấm đọc tự động qua <strong>Web Speech</strong> của <strong>Apple (Safari/iPhone/iPad)</strong> hoặc <strong>Google (Chrome)</strong> luôn <strong>tắt mặc định</strong> với hồ sơ trẻ em.</li>
+            <li><strong>Giọng nói khi luyện phát âm:</strong> Bản thu tự nghe lại chỉ giữ tạm trên máy rồi tự xoá ngay khi rời bài, không tải lên máy chủ. Tính năng chấm đọc tự động của trình duyệt <strong>Apple (Safari/iPhone/iPad)</strong> hoặc <strong>Google (Chrome)</strong> luôn <strong>tắt mặc định</strong> với hồ sơ trẻ em.</li>
           </ul>
 
           <div data-voice-lifecycle-table style="margin-bottom:14px;border-radius:14px;border:1.5px solid var(--ac-border);overflow:hidden;background:var(--ac-surface);">
@@ -89,7 +92,7 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
               </div>
               <div style="display:grid;grid-template-columns:130px 1fr;gap:10px;padding:10px 14px;border-bottom:1px solid var(--ac-border);">
                 <strong style="color:var(--ac-ink);">Ai nghe được?</strong>
-                <span>Chỉ người đang cầm máy. Chấm đọc tự động qua Web Speech của Apple (Safari/iPhone/iPad) hoặc Google (Chrome) luôn <strong>tắt mặc định</strong> với trẻ em và chỉ bật khi cha/mẹ cho phép qua Cổng phụ huynh.</span>
+                <span>Chỉ người đang cầm máy. Chấm đọc tự động của trình duyệt Apple (Safari/iPhone/iPad) hoặc Google (Chrome) luôn <strong>tắt mặc định</strong> với trẻ em và chỉ bật khi cha/mẹ cho phép qua Cổng phụ huynh.</span>
               </div>
               <div style="display:grid;grid-template-columns:130px 1fr;gap:10px;padding:10px 14px;">
                 <strong style="color:var(--ac-ink);">Xoá thế nào?</strong>
@@ -134,8 +137,9 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
         requireFresh: true,
         onPass: async () => {
           const next = !voiceAllowed;
-          await saveSettings({ voiceCloudAllowed: next });
+          const saved = await saveSettings({ voiceCloudAllowed: next });
           settings.voiceCloudAllowed = next;
+          syncActiveProfileMetaFromSettings(saved);
           statusIsErr = false;
           statusMsg = next
             ? 'Đã bật nhận dạng giọng nói qua trình duyệt (Apple/Google) cho hồ sơ hiện tại.'

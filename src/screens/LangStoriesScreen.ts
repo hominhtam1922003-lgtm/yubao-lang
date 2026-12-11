@@ -141,7 +141,7 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
 
   const unit = course.units.find((u) => u.id === unitId) ?? course.units[0];
   if (!isUnitAllowedForAgeBand(lang, unit.stage, unit.id, ageBand)) {
-    const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: course.accentColor, backHref: `#/${lang}/stories` });
+    const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: course.accentColor, backHref: `#/${lang}/stories`, preferExplicitBackHref: true });
     blockedShell.body.innerHTML = `
       <section class="clay-card" data-age-blocked-story="1" style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
         <div style="margin-bottom:10px;"><span class="yw-room-pill">Nội dung theo nhóm tuổi</span></div>

@@ -8,9 +8,9 @@ import { detectInAppBrowser, detectPlatformEnv } from './platformEnv';
 import { escapeHtml } from '../utils/html';
 import {
   onAccountScopeChange,
-  safeStorageGetItem,
-  safeStorageRemoveItem,
-  safeStorageSetItem,
+  safeScopedGetItem,
+  safeScopedRemoveItem,
+  safeScopedSetItem,
 } from './storageGuard';
 import { clampFutureDeadlineMs, getTrustedNowMs } from './trustedClock';
 
@@ -38,21 +38,21 @@ const MAX_SPEAKING_SNOOZE_MS = 120 * 60_000;
 
 /** Trả về số giây còn lại của chế độ tạm tắt bài luyện nói theo đồng hồ tin cậy (DT2-070). */
 export function getSpeakingMuteRemainingSec(): number {
-  const raw = safeStorageGetItem(SPEAKING_MUTE_UNTIL_KEY);
+  const raw = safeScopedGetItem(SPEAKING_MUTE_UNTIL_KEY);
   if (!raw) return 0;
   const until = Number(raw);
   const now = getTrustedNowMs();
   if (!Number.isFinite(until) || now >= until) {
-    safeStorageRemoveItem(SPEAKING_MUTE_UNTIL_KEY, 'recorder:clearExpiredMute');
+    safeScopedRemoveItem(SPEAKING_MUTE_UNTIL_KEY, 'recorder:clearExpiredMute');
     return 0;
   }
   const clampedUntil = clampFutureDeadlineMs(until, MAX_SPEAKING_SNOOZE_MS);
   if (clampedUntil <= now) {
-    safeStorageRemoveItem(SPEAKING_MUTE_UNTIL_KEY, 'recorder:clearInvalidMute');
+    safeScopedRemoveItem(SPEAKING_MUTE_UNTIL_KEY, 'recorder:clearInvalidMute');
     return 0;
   }
   if (clampedUntil < until) {
-    safeStorageSetItem(SPEAKING_MUTE_UNTIL_KEY, String(clampedUntil), 'recorder:clampFutureMute');
+    safeScopedSetItem(SPEAKING_MUTE_UNTIL_KEY, String(clampedUntil), 'recorder:clampFutureMute');
   }
   return Math.ceil((clampedUntil - now) / 1000);
 }
@@ -66,11 +66,11 @@ export function isSpeakingMuted(): boolean {
 export function snoozeSpeakingExercises(minutes = 60): void {
   const safeMin = Math.max(1, Math.min(120, Math.round(minutes)));
   const until = getTrustedNowMs() + safeMin * 60_000;
-  safeStorageSetItem(SPEAKING_MUTE_UNTIL_KEY, String(until), 'recorder:snoozeSpeakingExercises');
+  safeScopedSetItem(SPEAKING_MUTE_UNTIL_KEY, String(until), 'recorder:snoozeSpeakingExercises');
 }
 
 export function clearSpeakingMute(): void {
-  safeStorageRemoveItem(SPEAKING_MUTE_UNTIL_KEY, 'recorder:clearSpeakingMute');
+  safeScopedRemoveItem(SPEAKING_MUTE_UNTIL_KEY, 'recorder:clearSpeakingMute');
 }
 
 export type MicPermissionState = 'granted' | 'denied' | 'prompt' | 'unknown';

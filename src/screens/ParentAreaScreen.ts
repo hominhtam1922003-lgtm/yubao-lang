@@ -110,6 +110,7 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
           }
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <a href="${activeLang === 'zh' ? '#/path' : `#/${activeLang}/path`}" class="btn btn-sm btn-soft" data-pa-locked-back-path>← Về Lộ trình</a>
               <a href="#/for-parents" class="btn btn-sm btn-soft">Dành cho phụ huynh</a>
               <a href="#/privacy" class="btn btn-sm btn-soft" data-pa-privacy-link>Chính sách riêng tư</a>
             </div>
@@ -400,8 +401,8 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
 
         <!-- 2. BÁO CÁO TIẾN BỘ TUẦN (TỪ DỮ KIỆN HỌC THẬT) -->
         <section class="clay-card" style="padding:20px;margin-bottom:18px;">
-          <h2 style="margin:0 0 12px;font-size:17px;font-weight:800;color:var(--ac-ink);">2. Tổng kết tuần dành cho phụ huynh</h2>
-          ${report ? renderReportCardHtml(report, worksheet) : '<div style="color:var(--ac-muted);font-size:13.5px;">Chọn một hồ sơ con để xem báo cáo tuần.</div>'}
+          <h2 style="margin:0 0 12px;font-size:17px;font-weight:800;color:var(--ac-ink);">${selectedProfile?.ageBand === 'adult' ? '2. Tổng kết học tập tuần' : '2. Tổng kết tuần dành cho phụ huynh'}</h2>
+          ${report ? renderReportCardHtml(report, worksheet) : `<div style="color:var(--ac-muted);font-size:13.5px;">${selectedProfile?.ageBand === 'adult' ? 'Chọn một hồ sơ để xem báo cáo tuần.' : 'Chọn một hồ sơ con để xem báo cáo tuần.'}</div>`}
         </section>
 
         <!-- 3. GIỚI HẠN THỜI GIAN MỀM & KHOÁ NỘI DUNG THEO BAND -->

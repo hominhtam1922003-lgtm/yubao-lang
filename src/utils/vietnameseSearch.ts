@@ -27,7 +27,11 @@ export function foldIpaForSearch(raw: string): string {
 export function matchesAccentInsensitive(haystack: string | undefined | null, query: string): boolean {
   const q = foldVietnameseForSearch(query);
   if (!q) return true;
-  if (foldVietnameseForSearch(haystack ?? '').includes(q)) return true;
+  const h = foldVietnameseForSearch(haystack ?? '');
+  if (h.includes(q)) return true;
+  // Mục 16: Hỗ trợ gõ Pinyin liền không khoảng trắng ("nihao" khớp "nǐ hǎo", "zaoshanghao" khớp "zǎo shang hǎo")
+  const qCompact = q.replace(/\s+/g, '');
+  if (qCompact.length >= 2 && h.replace(/\s+/g, '').includes(qCompact)) return true;
   const qIpa = foldIpaForSearch(query);
   if (qIpa && foldIpaForSearch(haystack ?? '').includes(qIpa)) return true;
   return false;
@@ -76,7 +80,8 @@ export function findFuzzySuggestions<T>(
       if (!rawField) continue;
       const folded = foldVietnameseForSearch(rawField);
       if (!folded) continue;
-      const parts = [folded, ...folded.split(/[\s,;/()·\-]+/).filter((p) => p.length >= 2)];
+      const compact = folded.replace(/\s+/g, '');
+      const parts = [folded, ...(compact !== folded ? [compact] : []), ...folded.split(/[\s,;/()·\-]+/).filter((p) => p.length >= 2)];
       for (const part of parts) {
         if (Math.abs(part.length - q.length) > maxDist) continue;
         const d = levenshteinDistance(q, part);

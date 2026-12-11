@@ -37,6 +37,10 @@ import {
   adaptInstructionForAgeBand,
   renderLearnMoreDetailsHtml,
 } from '../services/childCopyAdapter';
+import {
+  renderConceptVisualBadgeHtml,
+  renderVisualCueTileHtml,
+} from '../services/earlyLearnerAdapter';
 import { resetDbHandle, type ActiveLanguage, type CurriculumTrack } from '../services/db';
 import { buildTopicMicroLessons, type TopicMicroLesson } from '../services/duoSessionGenerator';
 import {
@@ -72,6 +76,7 @@ const NODE_SVG = {
   crown: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20L20 7l-4.5 4.5L12 5l-3.5 6.5L4 7 2 18z"/></svg>',
   trophy: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
   book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  speaker: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
   lock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
   sound: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
 };
@@ -305,15 +310,27 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         : topicLessons
             .map((l) => l.cultureTipVi)
             .filter((c): c is string => Boolean(c));
-    const showGuidePinyin = settings.pinyinMode !== 'off';
-    const renderZhWordBtn = (w: WordItem) => `
-              <button type="button" class="yw-match-card" data-gb-audio="${escapeHtml(w.audio ?? '')}" data-gb-hanzi="${escapeHtml(w.hanzi)}" data-gb-pinyin="${escapeHtml(showGuidePinyin ? w.pinyin : '')}" data-gb-vi="${escapeHtml(w.meaningVi)}" aria-pressed="false" style="min-height:76px;padding:10px 12px;text-align:left;align-items:flex-start;">
-                ${showGuidePinyin ? `<span class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(w.pinyin)}</span>` : ''}
-                <span class="hanzi" style="font-size:24px;">${fmtZh(w.hanzi)}</span>
-                <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${fmtZh(w.meaningVi)}</span>
+    const showGuidePinyin = activeBand === '4-6' || settings.pinyinMode !== 'off';
+    const renderZhWordBtn = (w: WordItem) => {
+      const visualHtml =
+        activeBand === '4-6'
+          ? renderVisualCueTileHtml(w.meaningVi, w.hanzi, 46)
+          : renderConceptVisualBadgeHtml(w.meaningVi, w.hanzi, 38);
+      return `
+              <button type="button" class="yw-match-card" data-gb-audio="${escapeHtml(w.audio ?? '')}" data-gb-hanzi="${escapeHtml(w.hanzi)}" data-gb-pinyin="${escapeHtml(showGuidePinyin ? w.pinyin : '')}" data-gb-vi="${escapeHtml(w.meaningVi)}" aria-pressed="false" style="min-height:84px;padding:10px 12px;text-align:left;align-items:flex-start;">
+                <div style="display:flex;align-items:center;gap:10px;width:100%;">
+                  ${visualHtml}
+                  <div style="display:flex;flex-direction:column;min-width:0;flex:1;">
+                    ${showGuidePinyin ? `<span class="pinyin" style="font-size:13px;">${colorizeTonePinyin(w.pinyin)}</span>` : ''}
+                    <span class="hanzi" style="font-size:23px;">${fmtZh(w.hanzi)}</span>
+                  </div>
+                  <span data-card-speaker aria-hidden="true" style="width:26px;height:26px;border-radius:8px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:var(--ac-brand-soft);color:var(--ac-brand-text);">${NODE_SVG.speaker}</span>
+                </div>
+                <span style="font-size:13px;color:var(--ac-muted);font-weight:600;margin-top:4px;">${fmtZh(w.meaningVi)}</span>
                 ${w.literalVi ? `<span style="font-size:12px;color:var(--ac-warn);">${fmtZh(w.literalVi)}</span>` : ''}
               </button>
             `;
+    };
 
     const modal = document.createElement('div');
     modal.className = 'yw-guidebook-modal';
@@ -478,20 +495,25 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
     const claimedChestSet = new Set(getClaimedPathChests());
     const microByTopic = new Map<number, TopicMicroLesson[]>();
     eligibleChestKeys.clear();
-    // Wave 15 (#19): Một nguồn sự thật duy nhất cho tổng số từ & ô tra nhanh — khớp 100% tổng các chủ đề đang hiển thị
+    // Wave 15+16 (#19): Một nguồn sự thật duy nhất — mỗi từ trong Chặng chỉ gán vào đúng 1 chủ đề đầu tiên chứa nó
+    // (loại bỏ lệch +2 do w-009/w-019 xuất hiện ở cả Chủ đề 1 & 2) để tổng thẻ chủ đề === tổng Chặng === ô tra nhanh!
     const visibleTopicEntries: { topic: TopicMeta; microLessons: TopicMicroLesson[]; uniqueWords: WordItem[] }[] = [];
     const stageUniqueWordMap = new Map<string, WordItem>();
     for (const t of stage.topics) {
       if (!isUnitAllowedForAgeBand('zh', stage.id, t.id, activeBand)) continue;
       const microLessons = buildTopicMicroLessons(t.id, stage.topics, stageWords, stageLessons);
       const uMap = new Map<string, WordItem>();
+      let hasAnyWordInTopic = false;
       for (const m of microLessons) {
         for (const w of m.words) {
-          if (!uMap.has(w.id)) uMap.set(w.id, w);
-          if (!stageUniqueWordMap.has(w.id)) stageUniqueWordMap.set(w.id, w);
+          hasAnyWordInTopic = true;
+          if (!stageUniqueWordMap.has(w.id)) {
+            stageUniqueWordMap.set(w.id, w);
+            uMap.set(w.id, w);
+          }
         }
       }
-      if (uMap.size === 0) continue;
+      if (!hasAnyWordInTopic) continue;
       microByTopic.set(t.id, microLessons);
       visibleTopicEntries.push({ topic: t, microLessons, uniqueWords: Array.from(uMap.values()) });
     }
@@ -928,11 +950,12 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         .filter(
           (w) =>
             matchesAccentInsensitive(w.hanzi, trimmed) ||
+            matchesAccentInsensitive(formatHanziForDisplay(w.hanzi), trimmed) ||
             matchesAccentInsensitive(w.pinyin, trimmed) ||
             matchesAccentInsensitive(w.meaningVi, trimmed),
         )
         .slice(0, 12);
-      const showPy = settings.pinyinMode !== 'off';
+      const showPy = activeBand === '4-6' || settings.pinyinMode !== 'off';
       if (hits.length === 0) {
         const fuzzy = findFuzzySuggestions(trimmed, allowedWords, (w) => [w.hanzi, w.pinyin, w.meaningVi], 4);
         zhSearchResultsEl.innerHTML = `<div class="clay-card" data-zh-search-empty style="margin-top:8px;padding:12px;font-size:13px;color:var(--ac-muted);">
@@ -964,15 +987,25 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
           <div style="font-size:12px;font-weight:700;color:var(--ac-muted);margin-bottom:8px;">Tìm thấy ${hits.length} kết quả (chạm để nghe phát âm):</div>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;">
             ${hits
-              .map(
-                (w) => `
-              <button type="button" class="yw-match-card" data-zh-search-speak="${escapeHtml(w.hanzi)}" data-zh-search-audio="${escapeHtml(w.audio ?? '')}" style="min-height:66px;padding:8px 10px;align-items:flex-start;text-align:left;">
-                <span class="hanzi" style="font-size:18px;font-weight:800;color:var(--ac-ink);">${escapeHtml(formatHanziForDisplay(w.hanzi))}</span>
-                ${showPy ? `<span class="pinyin" style="font-size:12px;">${colorizeTonePinyin(w.pinyin)}</span>` : ''}
-                <span style="font-size:12.5px;color:var(--ac-ink-2);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
+              .map((w) => {
+                const visualHtml =
+                  activeBand === '4-6'
+                    ? renderVisualCueTileHtml(w.meaningVi, w.hanzi, 40)
+                    : renderConceptVisualBadgeHtml(w.meaningVi, w.hanzi, 34);
+                return `
+              <button type="button" class="yw-match-card" data-zh-search-speak="${escapeHtml(w.hanzi)}" data-zh-search-audio="${escapeHtml(w.audio ?? '')}" style="min-height:72px;padding:8px 10px;align-items:flex-start;text-align:left;">
+                <div style="display:flex;align-items:center;gap:8px;width:100%;">
+                  ${visualHtml}
+                  <div style="display:flex;flex-direction:column;min-width:0;flex:1;">
+                    <span class="hanzi" style="font-size:18px;font-weight:800;color:var(--ac-ink);">${escapeHtml(formatHanziForDisplay(w.hanzi))}</span>
+                    ${showPy ? `<span class="pinyin" style="font-size:12px;">${colorizeTonePinyin(w.pinyin)}</span>` : ''}
+                  </div>
+                  <span data-card-speaker aria-hidden="true" style="width:24px;height:24px;border-radius:7px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:var(--ac-brand-soft);color:var(--ac-brand-text);">${NODE_SVG.speaker}</span>
+                </div>
+                <span style="font-size:12.5px;color:var(--ac-ink-2);font-weight:600;margin-top:3px;">${escapeHtml(w.meaningVi)}</span>
               </button>
-            `,
-              )
+            `;
+              })
               .join('')}
           </div>
         </div>`;
@@ -1006,11 +1039,11 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
     });
 
     body.querySelectorAll<HTMLElement>('[data-path-switch-lang]').forEach((b) => {
-      b.addEventListener('click', () => {
+      b.addEventListener('click', async () => {
         const nextLang = b.dataset.pathSwitchLang as ActiveLanguage | undefined;
         if (!nextLang || nextLang === 'zh') return;
         const targetHref = `#/${nextLang}/path`;
-        void saveSettings({ activeLang: nextLang }).catch(() => {});
+        await saveSettings({ activeLang: nextLang }, { isNavigation: true }).catch(() => {});
         void triggerBackgroundSync(`LearningPath:switchLang:${nextLang}`);
         if (window.location.hash !== targetHref) {
           window.location.hash = targetHref;
@@ -1062,17 +1095,20 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         if (!nextTrack || nextTrack === track) return;
         const mySeq = ++trackSwitchSeq;
         const prevTrack = track;
-        // Cập nhật trạng thái tab ngay lập tức để 1 chạm ăn ngay, kèm truyền tường minh `nextTrack` xuống contentLoader (Cụm D)
-        track = nextTrack;
-        stageWordsCache = new Map();
-        stageLessonsCache = new Map();
-        render();
         const applySwitch = async () => {
           await saveSettings({ track: nextTrack });
           const nextCur = await loadCurriculum(nextTrack);
           const nextStage = nextCur.stages[0]?.id ?? 1;
+          track = nextTrack;
           curriculum = nextCur;
+          stageWordsCache = new Map();
+          stageLessonsCache = new Map();
           activeStageId = nextStage;
+          try {
+            window.sessionStorage?.setItem(stageSessionKey(nextTrack), String(nextStage));
+          } catch {
+            // ignore
+          }
           await ensureStageData(activeStageId, nextTrack);
         };
         try {

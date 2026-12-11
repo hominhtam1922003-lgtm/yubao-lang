@@ -18,6 +18,7 @@ import {
   ensureSettings,
   filterDueCards,
   getAllCards,
+  getGems,
   getWeeklyPracticePassStatus,
   PRACTICE_PASS_GEM_PRICE,
   previewIntervals,
@@ -378,6 +379,13 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       });
       body.querySelectorAll('[data-rv-renew-pass]').forEach((btn) => {
         btn.addEventListener('click', () => {
+          const curGems = getGems(liveProgress);
+          if (curGems < PRACTICE_PASS_GEM_PRICE) {
+            passRenewErr = true;
+            passRenewNotice = `Cần ${PRACTICE_PASS_GEM_PRICE} Ngọc để mở Gói Luyện Tuần (bạn hiện có ${curGems} Ngọc).`;
+            render();
+            return;
+          }
           openConfirmActionModal({
             modalKey: 'review-renew-practice-pass',
             titleVi: 'Xác nhận gia hạn Gói Luyện Tuần?',

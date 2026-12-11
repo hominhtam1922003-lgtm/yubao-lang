@@ -5,9 +5,13 @@
  */
 
 import { CURRENT_PRIVACY_POLICY_VERSION, PRIVACY_CONTACT_EMAIL } from '../services/privacyConsent';
+import { ensureSettings } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
 
 export async function renderTermsScreen(root: HTMLElement): Promise<() => void> {
+  const settings = await ensureSettings().catch(() => null);
+  const activeLang = settings?.activeLang ?? 'zh';
+  const backPathHref = activeLang === 'zh' ? '#/path' : `#/${activeLang}/path`;
   root.innerHTML = `
     <div class="yw-study-stage" data-terms-screen style="min-height:100vh;padding:24px 18px 56px;background:var(--ac-bg);">
       <div style="max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:16px;">
@@ -20,7 +24,8 @@ export async function renderTermsScreen(root: HTMLElement): Promise<() => void> 
             </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a href="#/privacy" class="btn btn-sm btn-comm" data-terms-link-privacy>Chính sách bảo mật</a>
+            <a href="${backPathHref}" class="btn btn-sm btn-comm" data-terms-link-path>← Về Lộ trình học</a>
+            <a href="#/privacy" class="btn btn-sm btn-soft" data-terms-link-privacy>Chính sách bảo mật</a>
             <a href="#/profile" class="btn btn-sm btn-soft" data-terms-link-profile>Về Hồ sơ</a>
             <a href="#/for-parents" class="btn btn-sm btn-soft">Dành cho phụ huynh</a>
           </div>
@@ -30,7 +35,7 @@ export async function renderTermsScreen(root: HTMLElement): Promise<() => void> 
           <h2 style="margin:0 0 8px;font-size:17.5px;font-weight:800;color:var(--ac-ink);">1. Ngọc học tập &amp; Gói Luyện Tuần (Hoàn toàn miễn phí 0 đồng)</h2>
           <ul style="margin:0;padding-left:20px;display:grid;gap:7px;font-size:13.5px;color:var(--ac-ink-2);line-height:1.6;">
             <li><strong>Không dùng tiền thật:</strong> Toàn bộ bài học, âm thanh, phiếu ôn và tính năng trên Yubao Lang đều miễn phí 0 đồng. Ứng dụng không bán gói nạp, không thu phí định kỳ và không bao giờ yêu cầu thẻ ngân hàng.</li>
-            <li><strong>Cách nhận và dùng Ngọc:</strong> Ngọc học tập chỉ được thưởng từ việc hoàn thành bài học, mở rương thưởng và nhiệm vụ hằng ngày. Người học có thể dùng Ngọc trong ứng dụng để đổi Khiên giữ chuỗi, nhân đôi điểm thưởng 15 phút hoặc mở <strong>Gói Luyện Tuần</strong> (hạn dùng tới hết Chủ nhật tuần hiện tại, có hộp xác nhận ghi rõ ngày hết hạn trước khi đổi).</li>
+            <li><strong>Cách nhận và dùng Ngọc:</strong> Ngọc học tập chỉ được thưởng từ việc hoàn thành bài học, mở rương thưởng và nhiệm vụ hằng ngày. Người học có thể dùng Ngọc trong ứng dụng để đổi nhân đôi điểm thưởng 15 phút hoặc mở <strong>Gói Luyện Tuần</strong> (hạn dùng tới hết Chủ nhật tuần hiện tại, có hộp xác nhận ghi rõ ngày hết hạn trước khi đổi); bảo vệ chuỗi học được tặng miễn phí theo lượt ân hạn tự động, không bán bằng Ngọc.</li>
             <li><strong>Bảo vệ trẻ mầm non 4–6 tuổi:</strong> Nhóm 4–6 tuổi được ẩn hoàn toàn cửa hàng Ngọc, thống kê điểm số và bảng so sánh để bé học nhẹ nhàng qua âm thanh và hình ảnh.</li>
           </ul>
         </section>
