@@ -64,7 +64,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     labelVi: 'Câu hỏi',
     bg: '#EEF2FF',
     color: '#4F46E5',
-    matchVi: /(?:không\?|trợ từ nghi vấn|thế còn|\?|câu hỏi|xin hỏi|vấn đề|(?<![\p{L}\p{M}0-9])(?:hỏi|cái gì|gì|ai|ở đâu|đâu|bao nhiêu|mấy|tại sao|vì sao|thế nào|nào)(?![\p{L}\p{M}0-9]))/iu,
+    matchVi: /(?:không\?|phải không|có phải không|trợ từ nghi vấn|thế còn|\?|câu hỏi|xin hỏi|vấn đề|(?<![\p{L}\p{M}0-9])(?:hỏi|cái gì|gì|ai|ở đâu|đâu|bao nhiêu|mấy|tại sao|vì sao|thế nào|nào)(?![\p{L}\p{M}0-9]))/iu,
     excludeVi: viWordRe('không có gì|không sao đâu|nơi nào đó|bất kỳ|thế nào cũng được'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="M19 18.5a5.2 5.2 0 0 1 10.1 1.7c0 3.2-4.6 4.2-5.1 6.8"/><circle cx="24" cy="33.5" r="1.4" fill="currentColor"/></svg>',
   },
@@ -88,20 +88,30 @@ const CONCEPT_RULES: ConceptRule[] = [
     ['num-8', 'Số 8', /^(?:số\s+)?(?:tám|8)$/iu],
     ['num-9', 'Số 9', /^(?:số\s+)?(?:chín|9)$/iu],
     ['num-10', 'Số 10', /^(?:số\s+)?(?:mười|10)$/iu],
-  ] as const).map(([id, labelVi, matchVi], idx) => ({
-    id,
-    labelVi,
-    bg: '#F0FDF4',
-    color: '#15803D',
-    matchVi,
-    svg: `<svg viewBox="0 0 48 48" width="44" height="44" fill="none"><rect x="7" y="7" width="34" height="34" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="2.6"/><text x="24" y="31" text-anchor="middle" font-size="22" font-weight="800" fill="#15803D" font-family="system-ui,sans-serif">${idx + 1}</text></svg>`,
-  })),
+    ['num-20', 'Số 20', /^(?:số\s+)?(?:hai mươi|20)$/iu],
+    ['num-30', 'Số 30', /^(?:số\s+)?(?:ba mươi|30)$/iu],
+    ['num-40', 'Số 40', /^(?:số\s+)?(?:bốn mươi|40)$/iu],
+    ['num-100', 'Số 100', /^(?:một\s+)?trăm(?:\s*\(100\))?$/iu],
+    ['num-1000', 'Số 1000', /^(?:một\s+)?(?:nghìn|ngàn)(?:,\s*(?:nghìn|ngàn))?(?:\s*\(1000\))?$/iu],
+    ['num-10000', 'Số 10000', /^(?:(?:một\s+)?vạn|mười\s+(?:nghìn|ngàn))(?:\s*\(10\.?000\))?$/iu],
+  ] as const).map(([id, labelVi, matchVi], idx) => {
+    const labelNum = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '20', '30', '40', '100', '1K', '10K'][idx] ?? String(idx + 1);
+    const fontSize = labelNum.length >= 3 ? 14 : labelNum.length === 2 ? 18 : 22;
+    return {
+      id,
+      labelVi,
+      bg: '#F0FDF4',
+      color: '#15803D',
+      matchVi,
+      svg: `<svg viewBox="0 0 48 48" width="44" height="44" fill="none"><rect x="7" y="7" width="34" height="34" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="2.6"/><text x="24" y="30" text-anchor="middle" font-size="${fontSize}" font-weight="800" fill="#15803D" font-family="system-ui,sans-serif">${labelNum}</text></svg>`,
+    };
+  }),
   {
     id: 'count',
     labelVi: 'Số đếm',
     bg: '#F0FDF4',
     color: '#16A34A',
-    matchVi: viWordRe('trăm|nghìn|ngàn|vạn|triệu|bốn mươi|số đếm|đếm|thứ nhất'),
+    matchVi: viWordRe('số đếm|đếm số|^đếm$'),
     excludeVi: viWordRe('một số|số điện thoại'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="3"/><rect x="27" y="8" width="13" height="13" rx="3"/><rect x="8" y="27" width="13" height="13" rx="3"/><circle cx="33.5" cy="33.5" r="6.5"/></svg>',
   },
@@ -178,7 +188,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     labelVi: 'Vui vẻ',
     bg: '#FFFBEB',
     color: '#D97706',
-    matchVi: viWordRe('vui|vui vẻ|vui mừng|hạnh phúc|cười|hân hạnh|hài lòng'),
+    matchVi: viWordRe('vui|vui vẻ|vui mừng|hạnh phúc|cười|hân hạnh|hài lòng|chơi|đùa giỡn'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="M15 19c1-1.5 2.5-1.5 3.5 0M29.5 19c1-1.5 2.5-1.5 3.5 0"/><path d="M15 27c2.2 4.5 5.4 6.5 9 6.5s6.8-2 9-6.5"/></svg>',
   },
   // 11. Yêu / Thích
@@ -271,7 +281,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     labelVi: 'Con người',
     bg: '#ECFEFF',
     color: '#0E7490',
-    matchVi: viWordRe('người|con người|trẻ em|trẻ con|đứa trẻ|em bé|con cái|người lớn|người nước ngoài'),
+    matchVi: viWordRe('người|con người|trẻ em|trẻ con|đứa trẻ|em bé|bé con|các bạn nhỏ|bạn nhỏ|con cái|người lớn|người nước ngoài'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="12" r="5"/><path d="M14 23h20M24 17v13M24 30l-6 10M24 30l6 10"/></svg>',
   },
   // 21. Mèo
@@ -380,13 +390,13 @@ const CONCEPT_RULES: ConceptRule[] = [
     matchVi: viWordRe('mưa|mây|gió|tuyết|thời tiết|lạnh|nóng|mát|ấm|mùa xuân|mùa hạ|mùa thu|mùa đông'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 28h20a7 7 0 0 0 1-14 10 10 0 0 0-19-2 6.5 6.5 0 0 0-2 16Z"/><path d="M17 34l-2 5M24 34l-2 5M31 34l-2 5"/></svg>',
   },
-  // 32. Thời gian / Đồng hồ / Lịch / Sinh nhật / Tuổi
+  // 32. Đồng hồ / Giờ giấc cụ thể (KHÔNG gom năm/tháng/tuần/thứ/ngày/tuổi vào đồng hồ!)
   {
     id: 'time-clock',
-    labelVi: 'Thời gian',
+    labelVi: 'Giờ giấc',
     bg: '#F0FDFA',
     color: '#0F766E',
-    matchVi: viWordRe('đồng hồ|giờ|phút|giây|thời gian|bây giờ|hiện tại|hôm nay|ngày mai|hôm qua|ngày|buổi chiều|tuần|tháng|năm|thứ hai|thứ ba|thứ tư|thứ năm|thứ sáu|thứ bảy|chủ nhật|sinh nhật|tuổi|tuổi tác|lúc|khi|sớm|muộn|thỉnh thoảng|thường xuyên|sau này|rảnh rỗi'),
+    matchVi: viWordRe('đồng hồ|^giờ$|mấy giờ|phút|giây|bây giờ|đúng giờ|sớm|muộn'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><path d="M24 14v10l7 4"/></svg>',
   },
   // 33a. Màu sắc cụ thể (chấm màu chuẩn từng màu — không dùng chung 1 icon!)
@@ -501,7 +511,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     labelVi: 'Mức độ / Đặc điểm',
     bg: '#FFFBEB',
     color: '#D97706',
-    matchVi: viWordRe('rất|thật là|quá|nhất|lớn|to|cao|dài|nhiều|nhanh|nhỏ|bé|thấp|ngắn|ít|chậm|mới|cũ|bóng|vẽ|tranh|chơi|làm'),
+    matchVi: viWordRe('rất|thật là|quá|nhất|lớn|to|cao|dài|nhiều|nhanh|nhỏ|thấp|ngắn|ít|chậm|mới|cũ'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 34V22M24 34V12M36 34V18"/><path d="M20 16l4-4 4 4"/></svg>',
   },
 ];
@@ -520,7 +530,8 @@ const EXACT_PRIORITY_RULE_IDS = new Set([
   'polite-ok',
   'question',
   'num-0', 'num-1', 'num-2', 'num-3', 'num-4', 'num-5',
-  'num-6', 'num-7', 'num-8', 'num-9', 'num-10', 'count',
+  'num-6', 'num-7', 'num-8', 'num-9', 'num-10',
+  'num-20', 'num-30', 'num-40', 'num-100', 'num-1000', 'num-10000', 'count',
   'color-red', 'color-blue', 'color-green', 'color-yellow',
   'color-pink', 'color-purple', 'color-brown', 'color-black', 'color-white',
 ]);
@@ -586,11 +597,15 @@ function matchRuleList(rules: ConceptRule[], probe: string): VisualCue | null {
 }
 
 /**
- * Từ trừu tượng về năm/tuổi/khoảng thời gian (今年, 年, 岁, 时候, 时间, year, age...) KHÔNG ép sang icon đồng hồ hay bánh sinh nhật sai nghĩa.
+ * Từ trừu tượng về năm/tuổi/lịch/thứ tự/lượng từ (今年, 年, 岁, 号, 星期, 第二, 个, 些, 一共, 一半, 有点儿...)
+ * KHÔNG ép sang icon đồng hồ, lưới ô hay bánh sinh nhật sai nghĩa.
  */
 const ABSTRACT_NO_EMOJI_TARGETS = new Set([
-  '今年', '去年', '明年', '年', '岁', '歳', '时候', '时间', '時間',
+  '今年', '去年', '明年', '半年', '年', '岁', '歳', '时候', '时间', '時間',
+  '号', '星期', '星期天', '星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六',
+  '第', '第一', '第二', '第三', '个', '些', '一些', '有些', '有一些', '一共', '一半', '有点儿', '一下儿', '一点儿',
   'year', 'years', 'this year', 'last year', 'next year', 'age', 'time',
+  'week', 'month', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
 ]);
 
 export function getVisualCueForMeaning(meaningVi: string, targetText = ''): VisualCue {

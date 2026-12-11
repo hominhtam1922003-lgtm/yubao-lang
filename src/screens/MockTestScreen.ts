@@ -257,6 +257,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   let submittingExam = false;
   let pendingSubmitConfirm = false;
   let pendingSkipWarn = false;
+  let showMockPinyin = stage <= 2;
   let skipWarnAcknowledgedOnce = false;
 
   const lastResultStorageKey = (st: 1 | 2 | 3 | 4 = stage) => `yubao-mock-last-result-v1:${lang}:st${st}`;
@@ -691,7 +692,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
         }
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
           <span class="yw-room-pill">${escapeHtml(q.skillTagVi || q.section)} · Câu ${qIdx + 1}/${questions.length}</span>
-          ${q.untaught ? `<span class="chip" data-mt-q-untaught style="font-size:11.5px;">Câu tham khảo (ngoài phạm vi đã học)</span>` : ''}
+          ${q.stimulusPinyin ? `<button type="button" class="btn btn-sm ${showMockPinyin ? 'btn-comm' : 'btn-soft'}" data-mt-toggle-py>Pinyin: ${showMockPinyin ? 'Bật' : 'Tắt'}</button>` : ''}
           <span style="font-size:13px;font-weight:800;color:var(--ac-muted);">Đã làm ${answers.size}/${questions.length}</span>
         </div>
         <h2 style="margin:0 0 14px;font-size:21px;color:var(--ac-ink);">${escapeHtml(q.promptVi)}</h2>
@@ -699,6 +700,15 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
         <div class="clay-card" style="padding:20px;margin-bottom:16px;">
           ${q.subStimulus ? `<div style="font-size:13.5px;color:var(--ac-brand-text);font-weight:700;margin-bottom:4px;">${escapeHtml(q.subStimulus)}</div>` : ''}
           ${q.stimulus ? `<div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'zh' ? 'hanzi' : lang === 'ja' ? 'ja-text' : ''}" style="font-size:${q.stimulus.includes('\n') ? '17.5px;line-height:1.65;white-space:pre-line;' : '25px;'}font-weight:800;color:var(--ac-ink);margin-bottom:8px;">${escapeHtml(q.stimulus)}</div>` : ''}
+          ${showMockPinyin && q.stimulusPinyin ? `<div data-mt-stimulus-py style="font-size:13.5px;line-height:1.6;color:var(--ac-brand-text);font-weight:600;white-space:pre-line;margin-bottom:8px;">${escapeHtml(q.stimulusPinyin)}</div>` : ''}
+          ${
+            q.stimulusGlossary && q.stimulusGlossary.length > 0
+              ? `<div data-mt-glossary style="margin-bottom:10px;padding:8px 11px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12.5px;color:var(--ac-ink-2);display:flex;flex-wrap:wrap;gap:6px 12px;">
+                   <strong style="color:var(--ac-ink);">Chú thích từ khoá:</strong>
+                   ${q.stimulusGlossary.map((g) => `<span><strong class="hanzi">${escapeHtml(g.term)}</strong> (${escapeHtml(g.phonetic)}): ${escapeHtml(g.vi)}</span>`).join('')}
+                 </div>`
+              : ''
+          }
           ${deafMode && q.section === 'Nghe hiểu' && (q.speakText || q.stimulus) ? `<div data-mt-deaf-transcript style="margin-bottom:8px;padding:9px 12px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:16px;font-weight:800;color:var(--ac-ink);">Nội dung đọc: ${escapeHtml(q.speakText || q.stimulus)}</div>` : ''}
           ${q.audioPath || q.speakText ? `<button type="button" class="btn btn-sm btn-listen" data-mt-play>Nghe âm thanh</button>` : ''}
         </div>
@@ -746,6 +756,10 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       </div>
     `;
 
+    shell.body.querySelector('[data-mt-toggle-py]')?.addEventListener('click', () => {
+      showMockPinyin = !showMockPinyin;
+      render();
+    });
     shell.body.querySelector('[data-mt-play]')?.addEventListener('click', () => playStimulus(q));
     shell.body.querySelectorAll<HTMLElement>('[data-mt-pick]').forEach((b) => {
       b.addEventListener('click', () => {

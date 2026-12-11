@@ -12,6 +12,7 @@
  */
 
 import type { ReadingItem, WordItem } from '../types/curriculum';
+import { formatEnIpaForAccent } from '../data/lang/englishIpaData';
 import { toSimplifiedHanzi } from '../utils/hanziScript';
 
 export const READING_KNOWN_PERCENT_POLICY = {
@@ -22,9 +23,202 @@ export const READING_KNOWN_PERCENT_POLICY = {
 } as const;
 
 export const DEFAULT_ZH_PROPER_NOUNS: ReadonlySet<string> = new Set([
-  '玉宝', '小玲', '小明', '小红', '小华', '小美', '小王', '小李', '大卫', '玛丽', '安娜',
+  '玉宝', '小玲', '小明', '小红', '小华', '小美', '小王', '小李', '小安', '小秋', '阿秋', '大明',
+  '王老师', '张老师', '李老师', '玲', '明', '秋', '安',
+  '大卫', '玛丽', '安娜',
   '中国', '北京', '上海', '广州', '成都', '四川', '长安', '西湖', '越南', '河内', '胡志明',
 ]);
+
+/**
+ * Từ điển chú thích tại chỗ cho từ mới xuất hiện trong bài Đọc hiểu ZH Chặng 2–4 (dạy trước tối đa 5 từ + chạm từ xem nghĩa).
+ * Giúp mọi đoạn đọc giữ độ phủ từ đã biết + chú thích >= 98% mà không cần đổi Hán tự gốc đã gắn MP3.
+ */
+export const ZH_READING_GLOSSARY: Readonly<Record<string, { pinyin: string; vi: string }>> = {
+  租: { pinyin: 'zū', vi: 'thuê (nhà/phòng)' },
+  而: { pinyin: 'ér', vi: 'mà, nhưng, còn' },
+  体验: { pinyin: 'tǐ yàn', vi: 'trải nghiệm' },
+  体: { pinyin: 'tǐ', vi: 'thể, trải nghiệm (trong 体验)' },
+  验: { pinyin: 'yàn', vi: 'nghiệm, kiểm chứng (trong 体验)' },
+  法: { pinyin: 'fǎ', vi: 'phương pháp, cách (trong 方法)' },
+  连: { pinyin: 'lián', vi: 'ngay cả, đến cả (连…都…)' },
+  成: { pinyin: 'chéng', vi: 'trở thành (trong 成为)' },
+  交流: { pinyin: 'jiāo liú', vi: 'giao lưu, trao đổi' },
+  桥梁: { pinyin: 'qiáo liáng', vi: 'cầu nối, nhịp cầu' },
+  享: { pinyin: 'xiǎng', vi: 'chia sẻ, hưởng (trong 分享)' },
+  分享: { pinyin: 'fēn xiǎng', vi: 'chia sẻ' },
+  按: { pinyin: 'àn', vi: 'theo, dựa theo (按照)' },
+  科: { pinyin: 'kē', vi: 'khoa học (trong 科学)' },
+  科学: { pinyin: 'kē xué', vi: 'khoa học' },
+  隔: { pinyin: 'gé', vi: 'cách quãng, giãn cách (间隔)' },
+  例: { pinyin: 'lì', vi: 'ví dụ, tỉ lệ (例如 / 比例)' },
+  款: { pinyin: 'kuǎn', vi: 'mẫu, khoản, loại (trong 存款/款式)' },
+  提: { pinyin: 'tí', vi: 'nâng cao, nhắc tới (提高 / 提醒)' },
+  展: { pinyin: 'zhǎn', vi: 'phát triển, mở rộng (发展)' },
+  焦: { pinyin: 'jiāo', vi: 'lo âu, sốt ruột (焦虑)' },
+  焦虑: { pinyin: 'jiāo lǜ', vi: 'lo âu, hồi hộp' },
+  保: { pinyin: 'bǎo', vi: 'giữ gìn, bảo vệ (保持)' },
+  持: { pinyin: 'chí', vi: 'duy trì, kiên trì (保持 / 坚持)' },
+  保持: { pinyin: 'bǎo chí', vi: 'duy trì, giữ vững' },
+  改: { pinyin: 'gǎi', vi: 'thay đổi, cải thiện' },
+  善: { pinyin: 'shàn', vi: 'tốt, giỏi, cải thiện (改善)' },
+  优: { pinyin: 'yōu', vi: 'ưu điểm, xuất sắc' },
+  势: { pinyin: 'shì', vi: 'xu thế, ưu thế (优势)' },
+  录: { pinyin: 'lù', vi: 'ghi chép, thu âm (记录)' },
+  效: { pinyin: 'xiào', vi: 'hiệu quả (效果 / 效率)' },
+  率: { pinyin: 'lǜ', vi: 'tỉ lệ, năng suất (效率)' },
+  态: { pinyin: 'tài', vi: 'trạng thái, thái độ (心态 / 态度)' },
+  稳: { pinyin: 'wěn', vi: 'ổn định, vững vàng (稳定)' },
+  步: { pinyin: 'bù', vi: 'bước tiến (进步 / 一步步)' },
+  脉: { pinyin: 'mài', vi: 'mạch, quan hệ (人脉)' },
+  值: { pinyin: 'zhí', vi: 'đáng giá, giá trị (值得 / 价值)' },
+  批: { pinyin: 'pī', vi: 'lô, đợt, phê duyệt' },
+  评: { pinyin: 'píng', vi: 'đánh giá, nhận xét (评价)' },
+  创: { pinyin: 'chuàng', vi: 'sáng tạo, khởi nghiệp (创新)' },
+  供: { pinyin: 'gōng', vi: 'cung cấp (提供)' },
+  需: { pinyin: 'xū', vi: 'nhu cầu, cần (需要 / 需求)' },
+  质: { pinyin: 'zhì', vi: 'chất lượng (质量)' },
+  量: { pinyin: 'liàng', vi: 'số lượng, chất lượng (质量)' },
+  责: { pinyin: 'zé', vi: 'trách nhiệm (责任)' },
+  任: { pinyin: 'rèn', vi: 'nhiệm vụ, trách nhiệm (责任)' },
+  策: { pinyin: 'cè', vi: 'chính sách, chiến lược (策略)' },
+  略: { pinyin: 'lüè', vi: 'chiến lược (策略)' },
+  现: { pinyin: 'xiàn', vi: 'hiện tại, thể hiện, trực tiếp (现场)' },
+  场: { pinyin: 'chǎng', vi: 'hiện trường, sân bãi (现场 / 广场)' },
+  叶: { pinyin: 'yè', vi: 'chiếc lá (红叶 / 叶子)' },
+  全: { pinyin: 'quán', vi: 'toàn bộ, trọn vẹn (全部 / 安全)' },
+  实: { pinyin: 'shí', vi: 'thực tế, thật sự (其实 / 实现)' },
+  互相: { pinyin: 'hù xiāng', vi: 'lẫn nhau, cùng nhau' },
+  鼓: { pinyin: 'gǔ', vi: 'khích lệ, cổ vũ (鼓励)' },
+  励: { pinyin: 'lì', vi: 'động viên, khích lệ (鼓励)' },
+  醒: { pinyin: 'xǐng', vi: 'tỉnh giấc, nhắc nhở (提醒 / 醒来)' },
+  靠: { pinyin: 'kào', vi: 'dựa vào, tin cậy (依靠 / 可靠)' },
+  寻: { pinyin: 'xún', vi: 'tìm kiếm (寻找)' },
+  桌: { pinyin: 'zhuō', vi: 'cái bàn (桌子 / 书桌)' },
+  心: { pinyin: 'xīn', vi: 'trái tim, tâm trạng (心情 / 放心)' },
+};
+
+/**
+ * Từ điển dạy trước (pre-teach <= 5 từ/bài) & chú thích tại chỗ cho Truyện + Radio Tiếng Anh (16 Unit × 4 Chặng).
+ * Lưu duy nhất hệ IPA nguồn chuẩn (US) rồi chuyển đổi động sang UK qua `formatEnIpaForAccent` (1 nguồn duy nhất `englishIpaData.ts`).
+ */
+export const EN_STORY_RADIO_GLOSSARY: Readonly<Record<string, { ipaUs: string; vi: string }>> = {
+  oxford: { ipaUs: '/ˈɑːksfərd/', vi: 'Oxford (thành phố ở Anh)' },
+  linh: { ipaUs: '/lɪŋ/', vi: 'Linh (tên riêng)' },
+  seat: { ipaUs: '/siːt/', vi: 'chỗ ngồi' },
+  sit: { ipaUs: '/sɪt/', vi: 'ngồi xuống' },
+  anything: { ipaUs: '/ˈeniθɪŋ/', vi: 'bất cứ thứ gì' },
+  else: { ipaUs: '/els/', vi: 'khác, thêm nữa' },
+  comic: { ipaUs: '/ˈkɑːmɪk/', vi: 'truyện tranh' },
+  laugh: { ipaUs: '/læf/', vi: 'cười lớn' },
+  find: { ipaUs: '/faɪnd/', vi: 'tìm thấy' },
+  something: { ipaUs: '/ˈsʌmθɪŋ/', vi: 'một thứ gì đó' },
+  forty: { ipaUs: '/ˈfɔːrti/', vi: 'số bốn mươi (40)' },
+  pounds: { ipaUs: '/paʊndz/', vi: 'bảng Anh (£)' },
+  payment: { ipaUs: '/ˈpeɪmənt/', vi: 'việc thanh toán' },
+  both: { ipaUs: '/boʊθ/', vi: 'cả hai' },
+  easy: { ipaUs: '/ˈiːzi/', vi: 'dễ dàng' },
+  far: { ipaUs: '/fɑːr/', vi: 'xa' },
+  forgot: { ipaUs: '/fərˈɡɑːt/', vi: 'đã quên (quá khứ của forget)' },
+  slight: { ipaUs: '/slaɪt/', vi: 'nhẹ, một chút' },
+  share: { ipaUs: '/ʃer/', vi: 'chia sẻ, dùng chung' },
+  seems: { ipaUs: '/siːmz/', vi: 'có vẻ như, dường như' },
+  problem: { ipaUs: '/ˈprɑːbləm/', vi: 'vấn đề, trục trặc' },
+  inbox: { ipaUs: '/ˈɪnbɑːks/', vi: 'hộp thư đến' },
+  awesome: { ipaUs: '/ˈɔːsəm/', vi: 'tuyệt vời' },
+  field: { ipaUs: '/fiːld/', vi: 'lĩnh vực, ngành nghề' },
+  impressive: { ipaUs: '/ɪmˈpresɪv/', vi: 'ấn tượng' },
+  freezes: { ipaUs: '/ˈfriːzɪz/', vi: 'bị treo / đứng máy' },
+  newest: { ipaUs: '/ˈnuːɪst/', vi: 'mới nhất' },
+  lose: { ipaUs: '/luːz/', vi: 'làm mất' },
+  reinstall: { ipaUs: '/ˌriːɪnˈstɔːl/', vi: 'cài đặt lại' },
+  worries: { ipaUs: '/ˈwɜːriz/', vi: 'nỗi lo (no worries = đừng lo)' },
+  essential: { ipaUs: '/ɪˈsenʃl/', vi: 'thiết yếu, cốt lõi' },
+  combining: { ipaUs: '/kəmˈbaɪnɪŋ/', vi: 'kết hợp' },
+  biggest: { ipaUs: '/ˈbɪɡɪst/', vi: 'lớn nhất' },
+  understood: { ipaUs: '/ˌʌndərˈstʊd/', vi: 'đã hiểu rõ' },
+  someday: { ipaUs: '/ˈsʌmdeɪ/', vi: 'một ngày nào đó' },
+  worldwide: { ipaUs: '/ˌwɜːrldˈwaɪd/', vi: 'trên toàn thế giới' },
+  bold: { ipaUs: '/boʊld/', vi: 'táo bạo, mạnh dạn' },
+  concern: { ipaUs: '/kənˈsɜːrn/', vi: 'mối bận tâm, lo ngại' },
+  split: { ipaUs: '/splɪt/', vi: 'chia đôi, tách phần' },
+  initial: { ipaUs: '/ɪˈnɪʃl/', vi: 'ban đầu' },
+  phase: { ipaUs: '/feɪz/', vi: 'giai đoạn' },
+  dramatically: { ipaUs: '/drəˈmætɪkli/', vi: 'đáng kể, mạnh mẽ' },
+  rail: { ipaUs: '/reɪl/', vi: 'đường sắt' },
+  systems: { ipaUs: '/ˈsɪstəmz/', vi: 'các hệ thống' },
+  saw: { ipaUs: '/sɔː/', vi: 'đã chứng kiến / nhìn thấy' },
+  drop: { ipaUs: '/drɑːp/', vi: 'mức giảm, sụt giảm' },
+  evolves: { ipaUs: '/ɪˈvɑːlvz/', vi: 'phát triển, tiến hóa' },
+  seize: { ipaUs: '/siːz/', vi: 'nắm bắt (cơ hội)' },
+  passionate: { ipaUs: '/ˈpæʃənət/', vi: 'đam mê, nhiệt huyết' },
+};
+
+export interface PreTeachKeywordItem {
+  term: string;
+  phonetic: string;
+  vi: string;
+}
+
+/** Trích tối đa 5 từ khoá mới có chú thích sẵn cho bài đọc/nghe EN (đảm bảo đọc >=98%, nghe >=95%). */
+export function extractEnPreTeachKeywords(
+  texts: readonly string[],
+  accent: 'en-US' | 'en-GB' = 'en-US',
+  maxItems = 5,
+): PreTeachKeywordItem[] {
+  const seen = new Set<string>();
+  const out: PreTeachKeywordItem[] = [];
+  for (const line of texts) {
+    const toks = (line || '').toLowerCase().match(/[a-z]+/g) || [];
+    for (const tok of toks) {
+      if (seen.has(tok)) continue;
+      const entry = EN_STORY_RADIO_GLOSSARY[tok];
+      if (!entry) continue;
+      seen.add(tok);
+      out.push({
+        term: tok,
+        phonetic: formatEnIpaForAccent(entry.ipaUs, accent, tok),
+        vi: entry.vi,
+      });
+      if (out.length >= maxItems) return out;
+    }
+  }
+  return out;
+}
+
+/** Trích tối đa 5 từ khoá mới (ưu tiên `reading.newWords` + từ OOV đã có chú thích trong `ZH_READING_GLOSSARY`). */
+export function extractZhPreTeachKeywords(
+  reading: ReadingItem,
+  wordByHanzi?: ReadonlyMap<string, Pick<WordItem, 'pinyin' | 'meaningVi'>>,
+  maxItems = 5,
+): PreTeachKeywordItem[] {
+  const seen = new Set<string>();
+  const out: PreTeachKeywordItem[] = [];
+  const pushTerm = (term: string, fallbackPy = '') => {
+    const clean = extractHanziOnly(term);
+    if (!clean || seen.has(clean) || DEFAULT_ZH_PROPER_NOUNS.has(clean)) return;
+    const w = wordByHanzi?.get(clean);
+    const gl = ZH_READING_GLOSSARY[clean];
+    const vi = w?.meaningVi ?? gl?.vi;
+    const py = fallbackPy || w?.pinyin || gl?.pinyin || '';
+    if (!vi) return;
+    seen.add(clean);
+    out.push({ term: clean, phonetic: py, vi });
+  };
+  for (const nw of reading.newWords ?? []) {
+    pushTerm(nw);
+    if (out.length >= maxItems) return out;
+  }
+  for (const para of reading.paragraphs ?? []) {
+    for (const tk of para.tokens ?? []) {
+      const clean = extractHanziOnly(tk.w);
+      if (tk.isNew || (clean && ZH_READING_GLOSSARY[clean])) {
+        pushTerm(tk.w, tk.pinyin);
+        if (out.length >= maxItems) return out;
+      }
+    }
+  }
+  return out;
+}
 
 export interface ReadingCoverageReport {
   readingId: string;

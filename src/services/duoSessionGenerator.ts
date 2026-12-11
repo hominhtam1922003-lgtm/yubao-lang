@@ -104,6 +104,8 @@ export interface DuoQuestion {
   bankTilePhonetics?: Record<string, string>;
   radicalChallenge?: RadicalBuildChallenge;
   strokeChar?: string;
+  /** Bước 5 chuỗi Hán tự: viết từ trí nhớ không hiện nét mờ dẫn đường (sai mới bật nét mẫu). */
+  hideOutline?: boolean;
   answer: string;
   explainVi: string;
   coachTipVi?: string;
@@ -2273,10 +2275,75 @@ export function buildComponentSession(params: {
   const qs: DuoQuestion[] = [];
   const usedChars = new Set<string>();
 
-  // 1. Tối đa 3 câu ghép bộ thủ từ chính từ vựng của Chủ đề
+  // Chuỗi 6 bước học Hán tự có căn cứ (không còn ghép bộ thủ đoán mò kiểu ? + 夕 = 岁):
+  // 1. Gặp từ trong ngữ cảnh + nghe · 2. Nối chữ ↔ Pinyin ↔ nghĩa · 3. Phân biệt chữ dễ nhầm hình/âm
+  // 4. Tô nét có hướng dẫn · 5. Viết từ trí nhớ không mẫu · 6. Dùng trong câu (+ tối đa 1 cụm bộ thủ trong suốt thật sự).
+  const audioWords = shuffleWithSeed(topicWords.filter((w) => w.audio), seed + 3);
+
+  // Bước 1: Gặp nguyên từ trong câu thật + nghe + ngữ cảnh
+  const step1Word = audioWords[0] ?? topicWords[0];
+  if (step1Word) {
+    const others1 = pickSmartDistractors(step1Word, topicWords, pool, 3, seed + 11, true, effectiveAllowed);
+    const ex = step1Word.examples?.[0];
+    qs.push({
+      id: `comp-ctx-${step1Word.id}`,
+      kind: 'listen-meaning',
+      badge: 'Bước 1 · Nghe trong ngữ cảnh',
+      promptVi: ex
+        ? `Nghe và chọn nghĩa của “${step1Word.hanzi}” trong câu “${ex.hanzi}”:`
+        : `Nghe phát âm và chọn nghĩa đúng của “${step1Word.hanzi}”:`,
+      hanzi: step1Word.hanzi,
+      pinyin: step1Word.pinyin,
+      meaningVi: step1Word.meaningVi,
+      audio: step1Word.audio,
+      options: shuffleWithSeed<DuoOption>(
+        [
+          { label: step1Word.meaningVi, sub: step1Word.hanzi, value: step1Word.id },
+          ...others1.map((x) => ({
+            label: x.meaningVi,
+            sub: x.hanzi,
+            value: x.id,
+            diagTag: x.relation.primary,
+            relationTags: x.relation.tags,
+            untaught: x.relation.untaught,
+          })),
+        ],
+        seed + 13,
+      ),
+      answer: step1Word.id,
+      explainVi: ex
+        ? `${step1Word.hanzi} (${step1Word.pinyin}) = ${step1Word.meaningVi} · VD: ${ex.hanzi} (${ex.vi})`
+        : `${step1Word.hanzi} (${step1Word.pinyin}) = ${step1Word.meaningVi}`,
+      sourceWord: step1Word,
+    });
+  }
+
+  // Bước 2: Nối chữ ↔ Pinyin ↔ nghĩa (4 cặp từ trong chủ đề)
+  const pairPool = shuffleWithSeed(topicWords, seed + 17)
+    .filter((w, idx, arr) => arr.findIndex((x) => x.meaningVi === w.meaningVi) === idx)
+    .slice(0, 4);
+  if (pairPool.length >= 3) {
+    qs.push({
+      id: `comp-mp-${topicId}`,
+      kind: 'match-pairs',
+      badge: 'Bước 2 · Nối chữ ↔ Pinyin ↔ nghĩa',
+      promptVi: 'Ghép mỗi chữ Hán bên trái với đúng nghĩa tiếng Việt bên phải:',
+      pairs: pairPool.map((w) => ({
+        id: w.id,
+        hanzi: w.hanzi,
+        pinyin: w.pinyin,
+        vi: w.meaningVi,
+        audio: w.audio,
+      })),
+      answer: 'MATCHED',
+      explainVi: `Đã nối chuẩn ${pairPool.length} từ cốt lõi của chủ đề!`,
+    });
+  }
+
+  // Cụm bộ thủ trong suốt (tối đa 1 câu — CHỈ xuất hiện khi có chữ Hình thanh/Hội ý trong suốt thật sự, có ví dụ cùng bộ trước)
   if (radicalsBundle) {
-    const shuffled = shuffleWithSeed(topicWords, seed + 3);
-    for (let i = 0; i < shuffled.length && qs.length < 3; i++) {
+    const shuffled = shuffleWithSeed(topicWords, seed + 23);
+    for (let i = 0; i < shuffled.length; i++) {
       const subset = shuffled.slice(i, i + 4);
       const rc = buildRadicalAssemblyChallenge(subset, radicalsBundle, seed + i * 19);
       if (!rc || usedChars.has(rc.char)) continue;
@@ -2298,13 +2365,13 @@ export function buildComponentSession(params: {
             relationTags: ['same-radical', 'lookalike-char'] as DistractorRelationTag[],
           })),
         ],
-        seed + i * 23,
+        seed + i * 29,
       );
       qs.push({
         id: `comp-rad-${rc.char}`,
         kind: 'radical-build',
-        badge: 'Cấu tạo chữ · Ghép bộ thủ',
-        promptVi: `Chọn bộ thủ chỉ nghĩa ghép với "${rc.otherPart}" để tạo chữ có nghĩa "${rc.meaningVi}":`,
+        badge: 'Cụm bộ thủ trong suốt',
+        promptVi: `Quan sát cụm ví dụ cùng bộ trước rồi chọn bộ thủ chỉ nghĩa ghép với "${rc.otherPart}" để tạo chữ có nghĩa "${rc.meaningVi}":`,
         hanzi: rc.char,
         pinyin: rc.pinyin,
         meaningVi: rc.meaningVi,
@@ -2314,10 +2381,11 @@ export function buildComponentSession(params: {
         explainVi: `${rc.char} (${rc.pinyin}) = bộ ${rc.radical} (${rc.radicalMeaningVi}) + ${rc.otherPart}.`,
         coachTipVi: rc.explainVi,
       });
+      break;
     }
   }
 
-  // 2. 2 câu nghe thuần chọn mặt chữ Hán (đối chiếu chữ cùng bộ thủ/âm, lọc cứng taught_set & đồng âm)
+  // Bước 3: 2 câu nhận diện mặt chữ & phân biệt chữ dễ nhầm hình/âm (không Pinyin)
   const listenCandidates = shuffleWithSeed(topicWords.filter((w) => w.audio), seed + 41).slice(0, 2);
   listenCandidates.forEach((w, idx) => {
     const others = pickSmartDistractors(w, topicWords, pool, 3, seed + 53 + idx * 11, true, effectiveAllowed, {
@@ -2327,8 +2395,8 @@ export function buildComponentSession(params: {
     qs.push({
       id: `comp-lh-${w.id}`,
       kind: 'listen-hanzi',
-      badge: 'Nhận diện mặt chữ · Không Pinyin',
-      promptVi: 'Nghe âm thanh và nhận diện chính xác mặt chữ Hán:',
+      badge: 'Bước 3 · Phân biệt chữ dễ nhầm · Không Pinyin',
+      promptVi: 'Nghe âm thanh và nhận diện chính xác mặt chữ Hán (cẩn thận chữ gần hình/âm):',
       hanzi: w.hanzi,
       pinyin: w.pinyin,
       meaningVi: w.meaningVi,
@@ -2356,7 +2424,7 @@ export function buildComponentSession(params: {
     });
   });
 
-  // 3. 2 chữ Hán viết nét trên ô Mễ Tự Cách
+  // Bước 4 (tô nét có hướng dẫn) + Bước 5 (viết lại từ trí nhớ không nét mờ)
   const strokeWords = shuffleWithSeed(topicWords, seed + 79);
   const strokeChars: { char: string; word: WordItem }[] = [];
   for (const w of strokeWords) {
@@ -2370,22 +2438,56 @@ export function buildComponentSession(params: {
   }
 
   strokeChars.forEach(({ char, word }, idx) => {
+    const isRecall = idx === 1;
     qs.push({
       id: `comp-stroke-${char}-${idx}`,
       kind: 'stroke-mini',
-      badge: 'Luyện nét chữ · Mễ Tự Cách',
-      promptVi: `Tô chuẩn thứ tự nét chữ "${char}" (trong từ "${word.hanzi}" — ${word.meaningVi}):`,
+      badge: isRecall ? 'Bước 5 · Viết từ trí nhớ (không mẫu)' : 'Bước 4 · Tô nét có hướng dẫn',
+      promptVi: isRecall
+        ? `Viết lại từ trí nhớ chữ "${char}" (trong "${word.hanzi}" — ${word.meaningVi}), sai sẽ hiện gợi ý nét:`
+        : `Tô chuẩn thứ tự nét chữ "${char}" (trong từ "${word.hanzi}" — ${word.meaningVi}):`,
       hanzi: char,
       pinyin: pinyinForHanzi(char) || word.pinyin,
       meaningVi: word.meaningVi,
       audio: word.audio,
       strokeChar: char,
+      hideOutline: isRecall || undefined,
       answer: 'WRITTEN',
-      explainVi: `Đã hoàn thành thứ tự nét chuẩn chữ "${char}"!`,
+      explainVi: isRecall
+        ? `Xuất sắc! Bạn đã tự viết lại chuẩn chữ "${char}" từ trí nhớ!`
+        : `Đã hoàn thành thứ tự nét chuẩn chữ "${char}"!`,
       coachTipVi: word.mnemonic || undefined,
       sourceWord: word,
     });
   });
+
+  // Bước 6: Dùng từ trong câu thật (ghép câu đúng trật tự tiếng Trung)
+  const sentOwner = topicWords.find((w) => {
+    const ex = w.examples?.[0];
+    return ex && ex.hanzi && ex.vi && splitSentenceTokens(ex.hanzi, topicWords).length >= 3;
+  });
+  if (sentOwner?.examples?.[0]) {
+    const ex = sentOwner.examples[0];
+    const tokens = splitSentenceTokens(ex.hanzi, topicWords);
+    const distractors = topicWords
+      .filter((w) => w.hanzi !== sentOwner.hanzi && !tokens.includes(w.hanzi))
+      .slice(0, 2)
+      .map((w) => w.hanzi);
+    qs.push({
+      id: `comp-wb-${sentOwner.id}`,
+      kind: 'word-bank',
+      badge: 'Bước 6 · Dùng chữ trong câu',
+      promptVi: 'Sắp xếp thẻ chữ Hán theo đúng trật tự câu:',
+      sentenceHanzi: ex.hanzi,
+      sentencePinyin: ex.pinyin,
+      sentenceVi: ex.vi,
+      audio: ex.audio ?? sentOwner.audio,
+      bankTiles: shuffleWithSeed([...tokens, ...distractors], seed + 97),
+      answer: ex.hanzi,
+      explainVi: `${ex.hanzi} (${ex.pinyin}) = ${ex.vi}`,
+      sourceWord: sentOwner,
+    });
+  }
 
   return qs;
 }

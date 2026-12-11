@@ -42,6 +42,10 @@ export interface MockExamQuestion {
   untaught?: boolean;
   promptVi: string;
   stimulus?: string;
+  /** Phiên âm hỗ trợ đọc hiểu (Pinyin cho ZH, có thể bật/tắt ngay trên đề thi). */
+  stimulusPinyin?: string;
+  /** Chú thích tại chỗ (tối đa 5 từ khoá mới) cho đoạn văn đọc hiểu — không bao giờ thả người học vào đoạn chữ trần chưa học. */
+  stimulusGlossary?: Array<{ term: string; phonetic: string; vi: string }>;
   subStimulus?: string;
   speakText?: string;
   audioPath?: string;
@@ -581,13 +585,20 @@ function buildZhMockQuestions(
     }
   }
 
-  // 4. 4 câu Đọc hiểu — ưu tiên câu hỏi Đọc hiểu đoạn văn thật từ `readings` (Bug 132 & 109);
-  //    nếu chưa đủ 4 câu đọc đoạn văn (hoặc caller chưa truyền readings), bổ sung Đọc hiểu câu (nhãn trung thực + đáp án nhiễu cùng chủ đề).
+  // 4. 4 câu Đọc hiểu — ưu tiên đoạn văn từ chủ đề đã học (`taughtTopicIds`), tuyệt đối không đánh nhãn sai `untaught` vì nhầm wordId vs hanzi!
+  const taughtTopicIds = new Set<number>(taughtWords.map((w) => w.topicId).filter((id): id is number => typeof id === 'number'));
+  const taughtHanziSet = new Set<string>(taughtWords.map((w) => w.hanzi));
+  const wordByHanzi = new Map<string, WordItem>(safeWords.map((w) => [w.hanzi, w]));
   const passageReadingQs: MockExamQuestion[] = [];
   if (readings.length > 0) {
-    const shuffledReadings = shuffleWithSeed(readings, seed + 491);
+    const taughtReadings = readings.filter((r) => taughtTopicIds.size === 0 || taughtTopicIds.has(r.topicId));
+    const fallbackReadings = readings.filter((r) => taughtTopicIds.size > 0 && !taughtTopicIds.has(r.topicId));
+    const orderedReadings = [
+      ...shuffleWithSeed(taughtReadings, seed + 491),
+      ...shuffleWithSeed(fallbackReadings, seed + 503),
+    ];
     const seenReadIds = new Set<string>();
-    for (const r of shuffledReadings) {
+    for (const r of orderedReadings) {
       if (passageReadingQs.length >= 4) break;
       const bodyHanzi = (r.paragraphs ?? []).map((p) => p.hanzi).filter(Boolean).join('\n');
       if (!bodyHanzi || evaluateTextAgeGate(`${r.title} ${bodyHanzi}`, ageBand)) continue;
@@ -606,8 +617,24 @@ function buildZhMockQuestions(
       const pickedRq = validQs[0];
       seenReadIds.add(pickedRq.id);
       const readingWordsInTaught = taughtWordSet
-        ? (r.newWords ?? []).length === 0 || (r.newWords ?? []).some((id) => taughtWordSet.has(id))
+        ? taughtTopicIds.has(r.topicId) ||
+          (r.newWords ?? []).length === 0 ||
+          (r.newWords ?? []).some((hz) => taughtHanziSet.has(hz))
         : true;
+      const bodyPinyin = (r.paragraphs ?? [])
+        .map((p) => (p.tokens ?? []).map((t) => t.pinyin || t.w).join(' ').replace(/\s+([，。！？；：、])/g, '$1'))
+        .filter(Boolean)
+        .join('\n');
+      const glossary: Array<{ term: string; phonetic: string; vi: string }> = [];
+      const seenGl = new Set<string>();
+      for (const nw of r.newWords ?? []) {
+        if (seenGl.has(nw) || glossary.length >= 5) continue;
+        const matched = wordByHanzi.get(nw);
+        if (matched) {
+          seenGl.add(nw);
+          glossary.push({ term: nw, phonetic: matched.pinyin, vi: matched.meaningVi });
+        }
+      }
       const rawReadingOpts = pickedRq.options.map((lbl, oi) => ({ label: lbl, value: String(oi) }));
       // Wave 14 (GỐC 4): Mọi câu Đọc hiểu phải có đủ 4 lựa chọn (không để 3 lựa chọn)
       const readingPadCandidates = [
@@ -636,6 +663,8 @@ function buildZhMockQuestions(
         ...(readingWordsInTaught ? {} : { untaught: true }),
         promptVi: pickedRq.q,
         stimulus: bodyHanzi,
+        ...(bodyPinyin ? { stimulusPinyin: bodyPinyin } : {}),
+        ...(glossary.length > 0 ? { stimulusGlossary: glossary } : {}),
         subStimulus: `Đọc đoạn văn: ${r.title}`,
         audioPath: r.paragraphs?.[0]?.audio,
         speakText: r.paragraphs?.[0]?.hanzi,

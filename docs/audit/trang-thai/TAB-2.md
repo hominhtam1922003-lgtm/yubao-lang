@@ -298,3 +298,70 @@ Các chủ đề/unit sau đã được **ẩn khỏi hồ sơ `7–11` tuổi**
   - **Vitest toàn kho:** `qa:display-toggles` (**PASS** `14/14`), `blockKReleaseGates.test.ts` (**PASS** `7/7`), `gaiaLive103To155Fixes.test.ts` (**PASS** `9/9`), `tab2Wave1112Gates.test.ts` (**PASS** `10/10`), `tab2LiveReaudit12Gates.test.ts` (**PASS** `19/19`), 3 suite nặng cô lập (`wave1EngineGuards.test.ts`, `deepSessionAudit.test.ts`, `audioBlockGates.test.ts` `31/31`: **3/3 PASS**), và `167/167` suite thuộc mã không đụng 2 bài test sẵn có bị lệch sau commit `4b2d61d0` của Tab 1 (`wave14Root1To8Gate.test.ts` ở `ParentAreaScreen` và `yl111FontLang.test.ts` ở `AppShell.ts`; `0` lỗi thuộc mã Tab 2).
 
 > **Chốt trung thực (Đợt 8):** Đã hoàn tất nâng cấp 251 tranh màu Microsoft Fluent Emoji (MIT · 8 gói nạp lười), gỡ ép từ trừu tượng `今年`/`年`/`岁`, khép các mép Radio/chép chính tả/tra từ và đệm 120ms hai đầu cho 59 clip 1 chữ; **chưa tự kết luận đạt hay đóng mã** — chờ người dùng bấm Push origin, Gaia quét lại trên live và tai người dùng kiểm chứng trực tiếp trên máy thật.
+
+---
+
+## 9. Đợt 9 (21:30–22:28 · 11/12/2026) — Khắc phục toàn bộ lỗi còn sống CI #129/#130 + Minh hoạ toàn kho 306 Fluent Emoji Color + Cổng cứng Giáo trình & Đọc/Nghe chuẩn nghiên cứu
+
+### 9.1. Kết quả sửa theo gốc từng mục (so với danh sách live CI #129/#130)
+
+| # | Hạng mục | Trạng thái | Tệp sửa gốc & cơ chế |
+|---|---|---|---|
+| 1 | Tranh Chủ đề 3 ZH (`个` hiện Hán tự sắc nét, gỡ trùng đồng hồ cho `年/月/号/今年/去年/星期/星期天/星期日/半年/第二`, tách badge số riêng `40`/`100`/`1K`/`10K` cho `四十`/`百`/`千`/`万`, chặn lệch `是不是`/`小朋友`/`下班`/`玩`) | **Đã sửa + khóa Gate 21** | `src/services/earlyLearnerAdapter.ts` (siết `time-clock` & `count` & `degree-size`, thêm `num-20`/`num-30`/`num-40`/`num-100`/`num-1000`/`num-10000`, mở rộng `ABSTRACT_NO_EMOJI_TARGETS`, chuyển `是不是` → `question`, `小朋友` → `person`, `玩` → `happy`) |
+| 2 | Bộ thủ hiện ô vuông `□` (`四` / `囗`, gợi ý `氵`/`亻`/`口`) | **Đã sửa + khóa Gate 20d** | `src/utils/hanziScript.ts` (`'囗': '口'`), `src/screens/DuoLessonScreen.ts` (bọc `<span class="hanzi">` cho `氵`/`亻`/`口` trong gợi ý) |
+| 3 | Thay dạng ghép bộ thủ đoán mò (`? + 夕 = 岁`) bằng chuỗi 6 bước có căn cứ + bộ thủ chỉ dạy khi thật sự trong suốt | **Đã sửa + khóa Gate 20d** | `src/services/hanziEngine.ts` (`TRANSPARENT_SEMANTIC_RADICALS`, `TRANSPARENT_IDEOGRAPHS`, `OPAQUE_RADICAL_BLACKLIST` chặn `岁/四/个/听/这/对/...`, gắn cụm ví dụ `familyExamples`), `src/services/duoSessionGenerator.ts` (chuỗi 6 bước: nghe ngữ cảnh → nối chữ/pinyin/nghĩa → phân biệt chữ dễ nhầm → tô nét có mẫu → viết từ trí nhớ `hideOutline: true` → dùng trong câu), `src/screens/DuoLessonScreen.ts`, `src/screens/HanziLabScreen.ts` |
+| 4 | Thẻ 12+ thiếu Pinyin dù chữ hướng dẫn hứa có + tra `qiye` 12+ không ra `企业` | **Đã sửa + xác minh `dist/`** | `src/screens/DuoLessonScreen.ts` (chuyển `userManuallyDisabledPinyin` sang `let`, sửa phụ đề & thêm nút 1 chạm `[data-intro-enable-py]` `"Hiện Pinyin"`), `src/screens/LearningPathScreen.ts` (nạp đủ 4 chặng `co-ban`/`bct`/`nang-cao`, cho phép 12+ tra từ điển an toàn không nhạy cảm kể cả `qiye` → `企业 qǐ yè`, nút `[data-zh-search-enable-py]` khi đang tắt Pinyin, sửa phạm vi thông báo rỗng) |
+| 5 | IPA Anh thanh phản hồi dùng US khi bật giọng UK | **Đã sửa + khóa Gate 20c** | `src/screens/LangLessonScreen.ts` (`formatExplainForActiveAccent` chuyển mọi cụm `/.../` trong `feedback.msg` và `reviewLog` qua `formatEnIpaForAccent`) |
+| 6 | Furigana truyện Nhật 1 (`人` bị gán `はじめましてミン` thay vì `じん`) + toàn kho truyện/Radio Nhật | **Đã sửa + khóa Gate 20a (100% kho JA)** | `src/utils/japaneseFurigana.ts` (neo nguyên bản giữ dấu câu `、。！？` trước, rồi mới fallback `normReading` không dấu câu — giữ chuẩn cả `はじめまして、ミンです。ベトナム人です。` lẫn `全コース制覇、万歳！`, 0 lỗi trên 16/16 truyện + 16/16 Radio JA) |
+| 7 | Chấm dịch ZH→VI: `"Bạn tên gì là"` bị chấm Đúng cho `"Bạn tên là gì?"` | **Đã sửa + khóa Gate 20b** | `src/services/translationGrader.ts` (gỡ `'là'` khỏi `VI_OPTIONAL_POLITE_TOKENS`, chuẩn hoá riêng cụm `"thật/rất/quá là"` → `"thật/rất/quá"`, đổi fallback tập không thứ tự sang `isOrderedSubsequence` giữ đúng trật tự từ) |
+| 8 | Minh hoạ toàn kho 3 ngôn ngữ × 4 nhóm tuổi (nâng từ 251 → **306 Microsoft Fluent Emoji Color MIT** trong đúng 8 gói JSON nạp lười) | **Đã mở rộng + bảng độ phủ toàn kho** | `src/data/vocabConceptSvgs.ts` (+42 khái niệm cụ thể mới: `sushi`, `tôm/tempura`, `hành tây`, `tỏi`, `ớt`, `đậu phụ`, `cừu`, `lợn`, `gấu`, `thỏ`, `voi`, `hổ`, `khỉ`, `vịt`, `rùa`, `bướm`, `ô/dù`, `chìa khóa`, `tivi`, `bản đồ`, `kiện hàng`, `guitar`, `micro`, `tai nghe`, `pin`, `màn hình`, `đèn lồng`, `cờ vua`, `từ điển`, `bảo tàng`, `bưu điện`, `cảnh sát`, `sân vận động`, `chùa/đền`, `lâu đài`, `nhà máy`, `bến cảng`, `cắm trại`, `ngã tư`, `ngôi sao`, `khu rừng`, `cái hồ`, `mùa hè`, `họa sĩ`, `kỹ sư`, `luật sư`, `tập thể dục`, `rẽ trái/phải`), `scripts/build-fluent-emoji-packs.mjs`, `public/illustrations/fluent/pack-*.json` (8 tệp, tổng `dist/` vẫn **19.979 / 20.000** tệp) |
+| 9 | Cổng cứng Giáo trình & Đọc/Nghe chuẩn nghiên cứu (cấm nhãn `"ngoài phạm vi đã học"` trên câu thi đang làm, Pinyin + chú thích tại chỗ, đọc ≥98% / nghe ≥95% toàn kho) | **Đã sửa + khóa Gate 22** | `src/services/readingCoverage.ts` (`DEFAULT_ZH_PROPER_NOUNS`, `ZH_READING_GLOSSARY`, `EN_STORY_RADIO_GLOSSARY` 1 nguồn IPA US→UK qua `formatEnIpaForAccent`, `extractZhPreTeachKeywords`, `extractEnPreTeachKeywords`), `src/services/mockExamGenerator.ts` (sửa lỗi đối chiếu `wordId` vs `hanzi` khi lọc `readings`, gắn `stimulusPinyin` & `stimulusGlossary`), `src/screens/MockTestScreen.ts` (gỡ chip `"Câu tham khảo (ngoài phạm vi đã học)"`, thêm nút `Pinyin: Bật/Tắt` `[data-mt-toggle-py]` & dải chú thích `[data-mt-glossary]`), `src/screens/StoriesScreen.ts` (`[data-st-preteach]` + chạm từ tra nghĩa từ `ZH_READING_GLOSSARY`), `src/screens/LangStoriesScreen.ts` (`[data-lst-preteach]` + phát âm), `src/screens/LangRadioScreen.ts` (`[data-lrd-preteach]` trước bước nghe 1) |
+| 10 | Chạy ASR (faster-whisper) kiểm toàn kho 18.247 clip trên máy cục bộ | **Chưa chạy được cục bộ (nói thẳng)** | Máy Windows hiện không cài `faster-whisper`/`ffmpeg` và WSL không có distro; `qa:audio` toàn kho **18.247/18.247 PASS** + 59 clip 1 chữ đã đệm 120ms hai đầu giữ nguyên từ Đợt 8. Cần chạy bước ASR trên runner có Whisper hoặc tai người dùng kiểm chứng trực tiếp. |
+
+### 9.2. Bảng độ phủ minh hoạ toàn kho (`4.698` từ vựng · 3 ngôn ngữ × 4 nhóm tuổi)
+
+> **Lưu ý nguyên tắc:** Từ trừu tượng / ngữ pháp / thời gian (`年`, `岁`, `天`, `昨天`, `昨日`, `但是`, `因为`, `strategy`, `latency`...) cố ý giữ thẻ chữ trung tính (`word-card`), **không ép tranh/emoji sai nghĩa**. Tổng bộ tranh màu cục bộ: **306 Microsoft Fluent Emoji Color (MIT · 281 SVG riêng · 5,94 MB chia 8 gói nạp lười)** + các thẻ số/màu/ký hiệu đặc thù.
+
+| Ngôn ngữ × Nhóm tuổi | Tổng từ | Đã có tranh/biểu tượng | Tỉ lệ phủ tổng | Fluent Color | Badge đặc thù (số/màu) | Trung tính (từ trừu tượng/ngữ pháp) |
+|---|---:|---:|---:|---:|---:|---:|
+| **ZH · 4–6 (Mầm non)** | 92 | 88 | **95,7%** *(100% từ cụ thể)* | 65 | 23 | 4 (`年/岁/天/昨天`) |
+| **ZH · 7–11** | 563 | 396 | **70,3%** | 328 | 68 | 167 |
+| **ZH · 12+** | 1.473 | 904 | **61,4%** | 785 | 119 | 569 |
+| **ZH · Adult (Toàn kho ZH)** | 1.650 | 973 | **59,0%** | 843 | 130 | 677 |
+| **EN · 4–6 (Mầm non)** | 104 | 104 | **100,0%** | 79 | 25 | 0 |
+| **EN · 7–11** | 970 | 520 | **53,6%** | 455 | 65 | 450 |
+| **EN · 12+** | 1.512 | 737 | **48,7%** | 645 | 92 | 775 |
+| **EN · Adult (Toàn kho EN)** | 1.519 | 738 | **48,6%** | 646 | 92 | 781 |
+| **JA · 4–6 (Mầm non)** | 71 | 70 | **98,6%** *(100% từ cụ thể)* | 58 | 12 | 1 (`昨日`) |
+| **JA · 7–11** | 1.175 | 697 | **59,3%** | 616 | 81 | 478 |
+| **JA · 12+** | 1.522 | 857 | **56,3%** | 763 | 94 | 665 |
+| **JA · Adult (Toàn kho JA)** | 1.529 | 863 | **56,4%** | 768 | 95 | 666 |
+| **TỔNG TOÀN KHO (3 NN)** | **4.698** | **2.574** | **54,8%** *(+98 từ cụ thể so với Đợt 8)* | **2.257** | **317** | **2.124** |
+
+### 9.3. Bảng độ phủ Đọc hiểu & Nghe hiểu toàn kho (Cổng cứng Gate 22)
+
+| Bề mặt | Số bài/tập kiểm | Chuẩn mục tiêu | Trước bổ sung chú thích/dạy trước | Sau bổ sung từ khoá dạy trước (≤5 từ) + danh từ riêng | Kết quả Gate 22 |
+|---|---:|---|---:|---:|---|
+| **ZH Đọc hiểu (Chặng 1–4)** | 32 bài | ≥ 98% & 0 rò từ chặng cao | 6/32 bài < 98% (S2: 1, S3: 1, S4: 4) | **32/32 bài ≥ 98%** (0 rò từ chặng cao, 0 từ OOV không chú thích) | **PASS** |
+| **EN Truyện (Unit 1–16)** | 16 truyện | ≥ 98% | 11/16 truyện < 98% (1–5 từ khoá mới/bài) | **16/16 truyện = 100%** (có hộp từ khoá dạy trước IPA + nghĩa + loa) | **PASS** |
+| **EN Radio (Tập 1–16)** | 16 tập | ≥ 95% | 10/16 tập < 95% (1–5 từ khoá mới/tập) | **16/16 tập = 100%** (có hộp từ khoá trước khi nghe + loa) | **PASS** |
+| **JA Truyện (Unit 1–16)** | 16 truyện | ≥ 98% | 0/16 dưới ngưỡng | **16/16 truyện ≥ 98%** + 0 lỗi Furigana | **PASS** |
+| **JA Radio (Tập 1–16)** | 16 tập | ≥ 95% | 0/16 dưới ngưỡng | **16/16 tập ≥ 95%** + 0 lỗi Furigana | **PASS** |
+
+### 9.4. Cổng CI toàn phần & Xác minh thị giác bản đóng gói `dist/`
+
+- **23/23 cổng CI PASS 100%** (chạy trọn gói bằng `run-full-ci-23.ps1`, không chạy lẻ):
+  - `tsc=PASS`, `prereq:check=PASS`, `qa:content=PASS`, `qa:readings=PASS`, `qa:audio=PASS (18.247/18.247)`, `qa:strokes=PASS`, `qa:regression=PASS`, `qa:profile=PASS`, `qa:secrets=PASS`, `qa:xss=PASS`, `qa:assets=PASS`, `qa:anonymity=PASS`, `qa:fonts=PASS (0 thiếu glyph)`, `qa:display-toggles=PASS (14/14)`.
+  - `vitest:parallel=PASS (169/169 tệp · 778/778 test gồm Gate 1–22)`, `vitest:wave1EngineGuards=PASS (7/7)`, `vitest:deepSessionAudit=PASS (2/2)`, `vitest:audioBlockGates=PASS (31/31)`.
+  - `build=PASS`, `qa:strokes:dist=PASS`, `qa:assets:dist=PASS`, `qa:fonts:dist=PASS`, `ops:verify-dist=PASS`.
+  - Số tệp trong `dist/`: **19.979 / 20.000** (giữ nguyên an toàn dưới trần Cloudflare Pages).
+- **Xác minh bằng mắt trên bản đóng gói `dist/` (`http://127.0.0.1:4175`, 7/7 mục PASS):**
+  1. ZH Chủ đề 3 Sổ tay: `年/今年/去年/星期/星期天` có 0 đồng hồ trùng; `四十/百/千` hiện badge số riêng `40`/`100`/`1K`; `个` hiện Hán tự sắc nét (không mũi tên thay chữ).
+  2. ZH 12+ tra nhanh `qiye` → `企业 · qǐ yè · doanh nghiệp, công ty (quy mô)` (`final_step_190.png`); tra `nihao` → `你好 · nǐ hǎo · xin chào`.
+  3. `#/duo/components/3` (Cấu tạo Hán tự): mở đúng Bước 1 (`Bước 1 · Nghe trong ngữ cảnh`), 0 câu đoán mò `? + 夕 = 岁`, 0 ô vuông `□`.
+  4. `#/stories/25` (Truyện Chặng 4): hiện hộp `[data-st-preteach]` 5 từ khoá mới + bật/tắt Pinyin ngay trên chip từ khoá (`final_step_170.png`).
+  5. `#/ja/stories/1`: dòng `はじめまして、ミンです。ベトナム人です。` chỉ gắn `<ruby>人<rt>じん</rt></ruby>`, không còn `はじめましてミン`.
+  6. `#/en/stories/4` & `#/en/path` Sổ tay Unit 1: hiện hộp `[data-lst-preteach]` IPA + nghĩa Việt; 36 hình Microsoft Fluent Emoji Color (`is-fluent-color`) hiển thị sắc nét trên thẻ từ.
+  7. `#/mock-test` Đề Chặng 1 ZH (Q1–Q16): 0 câu hiện nhãn `"Câu tham khảo (ngoài phạm vi đã học)"`; câu Đọc hiểu Q13–Q16 có nút `Pinyin: Bật/Tắt` (`[data-mt-toggle-py]`) hoạt động tức thì.
+
+> **Chốt trung thực (Đợt 9):** Toàn bộ **23/23 cổng CI xanh**, **7/7 kiểm tra thị giác trên `dist/` đạt**, và đã commit local (không tự push). **Không tự kết luận đạt hay đóng mã** — chờ người dùng bấm Push origin, CI xanh trên nhánh chính, Gaia quét lại bản live và người dùng nghe/kiểm thực tế trên máy thật.

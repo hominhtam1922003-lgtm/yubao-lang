@@ -450,6 +450,9 @@ function matchesAllowedVietnameseReorder(a: string, b: string): boolean {
       .replace(/(?<= )nhiều rất(?= )/g, 'rất nhiều')
       .replace(/(?<= )tên tôi là(?= )/g, 'tôi tên là')
       .replace(/(?<= )tên của tôi là(?= )/g, 'tôi tên là')
+      .replace(/(?<= )tên bạn là gì(?= )/g, 'bạn tên là gì')
+      .replace(/(?<= )tên của bạn là gì(?= )/g, 'bạn tên là gì')
+      .replace(/(?<= )bạn tên gì(?= )/g, 'bạn tên là gì')
       .replace(/(?<= )chúng ta cùng(?= )/g, 'chúng mình cùng')
       .replace(/\s+/g, ' ')
       .trim();
@@ -470,10 +473,19 @@ function matchesAllowedVietnameseReorder(a: string, b: string): boolean {
   return false;
 }
 
+// Lưu ý: KHÔNG đưa hệ từ 'là' vào danh sách bỏ qua — tránh câu sai trật tự như "Bạn tên gì là" bị rút gọn thành "Bạn tên gì" rồi chấm đúng!
 const VI_OPTIONAL_POLITE_TOKENS = new Set([
-  'ạ', 'nhé', 'nha', 'ơi', 'xin', 'vui', 'lòng', 'rất', 'của', 'là', 'thì',
+  'ạ', 'nhé', 'nha', 'ơi', 'xin', 'vui', 'lòng', 'rất', 'của', 'thì',
   'có', 'vẫn', 'đang', 'nhỉ', 'chứ', 'à', 'thế', 'vậy', 'đấy', 'luôn',
 ]);
+
+function isOrderedSubsequence(needle: readonly string[], haystack: readonly string[]): boolean {
+  let ni = 0;
+  for (let hi = 0; hi < haystack.length && ni < needle.length; hi++) {
+    if (haystack[hi] === needle[ni]) ni += 1;
+  }
+  return ni === needle.length;
+}
 
 function stripVietnameseDiacritics(s: string): string {
   return s
@@ -486,8 +498,10 @@ function stripVietnameseDiacritics(s: string): string {
 
 function normalizeViOptionalQuestionParticles(s: string): string {
   // "bạn có khỏe không" ↔ "bạn khỏe không"; "hôm nay bạn có bận không" ↔ "hôm nay bạn bận không"
+  // "thật là đẹp" ↔ "thật đẹp" (nhưng KHÔNG nuốt "là" ở vị trí sai trật tự kiểu "bạn tên gì là"!)
   return s
     .replace(/(?<!\p{L})có\s+((?:\p{L}+\s+){0,2}\p{L}+)\s+không(?!\p{L})/gu, '$1 không')
+    .replace(/(?<!\p{L})(thật|rất|quá)\s+là(?!\p{L})/gu, '$1')
     .replace(/(?<!\p{L})chào\s+bạn(?!\p{L})/gu, 'xin chào')
     .replace(/\s+/g, ' ')
     .trim();
@@ -575,13 +589,12 @@ export function gradeVietnameseTranslation(
       }
     }
 
-    // Khớp theo ý cho câu >= 4 từ lõi (không dấu): toàn bộ từ lõi của đáp án xuất hiện đủ và chỉ thừa tối đa 1 từ đệm
+    // Khớp theo ý cho câu >= 4 từ lõi (không dấu): toàn bộ từ lõi của đáp án phải xuất hiện ĐÚNG TRẬT TỰ (subsequence) và chỉ thừa tối đa 1 từ đệm — chặn tuyệt đối đảo chữ sai ngữ pháp!
     const coreE = stripVietnameseDiacritics(stripOptionalViTokens(ce)).split(' ').filter(Boolean);
     const coreU = cuStrippedNoAccent.split(' ').filter(Boolean);
     if (coreE.length >= 4 && Math.abs(coreU.length - coreE.length) <= 1) {
-      const setU = new Set(coreU);
-      const matched = coreE.filter((w) => setU.has(w)).length;
-      if (matched === coreE.length) {
+      const orderedMatch = isOrderedSubsequence(coreE, coreU) || isOrderedSubsequence(coreU, coreE);
+      if (orderedMatch) {
         const accentExact = stripOptionalViTokens(cu) === stripOptionalViTokens(ce);
         return {
           ok: true,

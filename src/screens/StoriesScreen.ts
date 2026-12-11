@@ -23,6 +23,10 @@ import {
   renderExtensiveBadgeHtml,
   type ExtensiveListeningEval,
 } from '../services/extensiveListeningCoverage';
+import {
+  extractZhPreTeachKeywords,
+  ZH_READING_GLOSSARY,
+} from '../services/readingCoverage';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds, getXpBoostMultiplier, markDuoNodeCompleted, recordMistake } from '../services/mistakeBank';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
@@ -492,6 +496,22 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
         </div>
       </div>
 
+      ${(() => {
+        const preTeach = extractZhPreTeachKeywords(reading, wordByHanzi, 5);
+        if (preTeach.length === 0) return '';
+        return `<div class="clay-card" data-st-preteach style="margin-bottom:14px;padding:12px 14px;background:var(--ac-bg-soft);">
+          <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);margin-bottom:6px;text-transform:uppercase;">Từ khoá mới trong bài (xem trước · chạm từ để nghe)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${preTeach
+              .map(
+                (kw) =>
+                  `<button type="button" class="chip" data-st-tok="${escapeHtml(kw.term)}" data-st-tok-py="${escapeHtml(kw.phonetic)}" style="cursor:pointer;font-size:12.5px;border:1px solid var(--ac-border);background:var(--ac-surface);"><strong class="hanzi">${escapeHtml(formatHanziForDisplay(kw.term))}</strong>${showPinyin && kw.phonetic ? ` <span class="pinyin" style="font-size:11.5px;">${colorizeTonePinyin(kw.phonetic)}</span>` : ''} · ${escapeHtml(kw.vi)}</button>`,
+              )
+              .join('')}
+          </div>
+        </div>`;
+      })()}
+
       ${
         peekWord
           ? `<div class="ac-peek-popover" style="margin-bottom:14px;">
@@ -651,20 +671,21 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
       b.addEventListener('click', () => {
         const w = (b.dataset.stTok ?? '').trim();
         const found = wordByHanzi.get(w);
+        const gl = ZH_READING_GLOSSARY[w];
         const charBreakdown =
-          !found && !STORY_COMMON_GLOSS_VI[w] && w.length > 1
+          !found && !gl && !STORY_COMMON_GLOSS_VI[w] && w.length > 1
             ? Array.from(w)
                 .map((ch) => {
-                  const g = wordByHanzi.get(ch)?.meaningVi || STORY_COMMON_GLOSS_VI[ch];
+                  const g = wordByHanzi.get(ch)?.meaningVi || ZH_READING_GLOSSARY[ch]?.vi || STORY_COMMON_GLOSS_VI[ch];
                   return g ? `${ch} (${g})` : '';
                 })
                 .filter(Boolean)
                 .join(' + ')
             : '';
-        const realVi = found?.meaningVi || STORY_COMMON_GLOSS_VI[w] || charBreakdown || '';
+        const realVi = found?.meaningVi || gl?.vi || STORY_COMMON_GLOSS_VI[w] || charBreakdown || '';
         peekWord = {
           w,
-          py: found?.pinyin || b.dataset.stTokPy || '',
+          py: found?.pinyin || gl?.pinyin || b.dataset.stTokPy || '',
           vi: realVi || `Từ "${w}" trong câu — chạm loa để nghe cách đọc`,
           audio: found?.audio,
           canSave: Boolean(realVi),

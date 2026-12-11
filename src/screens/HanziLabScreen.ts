@@ -415,10 +415,25 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
         mainHtml = `
           <section class="clay-card" style="padding:24px;max-width:640px;margin:0 auto;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-              <span class="yw-room-pill">Ghép mảnh ${asmIdx + 1}/${asmQuiz.length}</span>
+              <span class="yw-room-pill">Ghép mảnh trong suốt ${asmIdx + 1}/${asmQuiz.length}</span>
               <span style="font-weight:800;color:var(--ac-brand-text);">Đúng: ${asmScore}</span>
             </div>
-            <h2 style="margin:0 0 14px;font-size:19px;color:var(--ac-ink);">Chọn bộ thủ chỉ nghĩa ghép với “${escapeHtml(formatHanziForDisplay(safeRadicalGlyph(cur.otherPart)))}” để tạo chữ có nghĩa “${escapeHtml(cur.meaningVi)}”:</h2>
+            ${
+              cur.familyExamples && cur.familyExamples.length > 0
+                ? `<div data-hl-family-examples style="margin-bottom:12px;padding:10px 12px;border-radius:12px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);font-size:13px;color:var(--ac-ink);">
+                    <div style="font-weight:800;color:var(--ac-brand-text);margin-bottom:4px;">Quan sát cụm chữ cùng bộ gợi nghĩa “${escapeHtml(cur.radicalMeaningVi)}” trước:</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                      ${cur.familyExamples
+                        .map(
+                          (ex) =>
+                            `<span style="padding:3px 9px;border-radius:8px;background:var(--ac-surface);border:1px solid var(--ac-border);font-weight:700;"><span class="hanzi">${escapeHtml(formatHanziForDisplay(ex.char))}</span> ${settings.pinyinMode !== 'off' ? `(${escapeHtml(ex.pinyin)}) ` : ''}— ${escapeHtml(ex.meaningVi)}</span>`,
+                        )
+                        .join('')}
+                    </div>
+                  </div>`
+                : ''
+            }
+            <h2 style="margin:0 0 14px;font-size:19px;color:var(--ac-ink);">Chọn bộ thủ chỉ nghĩa ghép với “<span class="hanzi">${escapeHtml(formatHanziForDisplay(safeRadicalGlyph(cur.otherPart)))}</span>” để tạo chữ có nghĩa “${escapeHtml(cur.meaningVi)}”:</h2>
             <div style="display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin:14px 0 20px;padding:18px;border-radius:18px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
               <div style="display:flex;flex-direction:${isTB ? 'column' : 'row'};align-items:center;gap:8px;">
                 ${

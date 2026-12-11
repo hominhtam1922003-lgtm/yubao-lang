@@ -85,6 +85,7 @@ const SAFE_RADICAL_GLYPH_MAP: Readonly<Record<string, string>> = {
   '⺺': '耂',
   '⺍': '小',
   '⺈': '刀',
+  '囗': '口',
 };
 
 /** Quy đổi 9 ký tự CJK Radicals Supplement (U+2E80..2FDF) sang chữ chuẩn CJK để không vỡ nét / hiện ô vuông. */

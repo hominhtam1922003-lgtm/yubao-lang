@@ -375,7 +375,7 @@ describe('Gaia Live Scan 5–10 Content & Data Regression Gates (Bugs 103–155)
     expect(getVisualCueForMeaning('số năm (5)').id).toBe('num-5');
     expect(getVisualCueForMeaning('năm (lịch, thời gian)').id).toBe('word-card');
     expect(getVisualCueForMeaning('số không, không').id).toBe('num-0');
-    expect(getVisualCueForMeaning('một trăm (100)').id).toBe('count');
+    expect(getVisualCueForMeaning('một trăm (100)').id).toBe('num-100');
     expect(getVisualCueForMeaning('chúc ngủ ngon').id).toBe('moon-night');
     expect(getVisualCueForMeaning('cơm, cơm trắng').id).toBe('food-rice');
     expect(getVisualCueForMeaning('nước ép trái cây').id).toBe('drink-juice');
@@ -401,7 +401,7 @@ describe('Gaia Live Scan 5–10 Content & Data Regression Gates (Bugs 103–155)
     expect(getVisualCueForMeaning('quốc gia, nước').id).not.toBe('drink-water');
     expect(getVisualCueForMeaning('du lịch một mình').id).not.toMatch(/^num-/);
     expect(getVisualCueForMeaning('hai vợ chồng').id).not.toMatch(/^num-/);
-    expect(getVisualCueForMeaning('bốn mươi').id).toBe('count');
+    expect(getVisualCueForMeaning('bốn mươi').id).toBe('num-40');
     // Mở rộng bộ chống gán nhầm (A15 / B5: 40+ ca đối chứng phân biệt nghĩa)
     expect(getVisualCueForMeaning('hộ chiếu').id).toBe('travel-passport');
     expect(getVisualCueForMeaning('hành lý / vali').id).toBe('travel-luggage');

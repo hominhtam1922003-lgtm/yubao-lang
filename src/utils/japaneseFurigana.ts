@@ -184,59 +184,77 @@ export function renderJapaneseRubyHtml(text: string, reading?: string): string {
     }
   }
 
-  const hiraReading = toHiragana(cleanReading);
+  const PUNCT_RE = /[。、！？「」『』・（）(),.!?\s]/;
+  const rawReading = toHiragana(cleanReading);
+  const hiraChars = Array.from(rawReading);
+  const normChars: string[] = [];
+  const normToRawStart: number[] = [];
+  const normToRawEnd: number[] = [];
+  const rawToNorm: number[] = [];
+  let rawCursor = 0;
+  for (const ch of hiraChars) {
+    const chLen = ch.length;
+    const curNormIdx = normChars.length;
+    for (let k = 0; k < chLen; k++) rawToNorm.push(curNormIdx);
+    if (!PUNCT_RE.test(ch)) {
+      normChars.push(ch);
+      normToRawStart.push(rawCursor);
+      normToRawEnd.push(rawCursor + chLen);
+    }
+    rawCursor += chLen;
+  }
+  rawToNorm.push(normChars.length);
+  const normReading = normChars.join('');
+
   let rPos = 0;
   const htmlParts: string[] = [];
 
   for (let i = 0; i < segments.length; i++) {
     const seg = segments[i];
     if (!seg.isKanji) {
-      const anchor = toHiragana(seg.text).replace(/[。、！？「」『』・（）(),.!?\s]/g, '');
-      const punctAnchor = seg.text.trim();
-      if (anchor) {
-        const found = hiraReading.indexOf(anchor, rPos);
-        if (found >= 0) {
-          rPos = found + anchor.length;
-        }
-      } else if (punctAnchor) {
-        const foundPunct = hiraReading.indexOf(punctAnchor, rPos);
-        if (foundPunct >= 0) {
-          rPos = foundPunct + punctAnchor.length;
+      const segHira = toHiragana(seg.text);
+      const exactIdx = rawReading.indexOf(segHira, rPos);
+      if (exactIdx >= 0) {
+        rPos = exactIdx + segHira.length;
+      } else {
+        const anchor = segHira.replace(/[。、！？「」『』・（）(),.!?\s]/g, '');
+        if (anchor) {
+          const nStart = rawToNorm[Math.min(rPos, rawToNorm.length - 1)] ?? 0;
+          const found = normReading.indexOf(anchor, nStart);
+          if (found >= 0) {
+            const endNorm = found + anchor.length;
+            rPos = endNorm > 0 && endNorm - 1 < normToRawEnd.length ? normToRawEnd[endNorm - 1] : rawReading.length;
+          }
         }
       }
       htmlParts.push(escapeHtml(seg.text));
       continue;
     }
 
-    // Tìm neo non-Kanji tiếp theo để cắt đúng phần reading cho cụm Kanji này (giữ cả dấu câu `、。！？` nếu có trong reading!)
-    let nextAnchor = '';
-    for (let j = i + 1; j < segments.length; j++) {
-      if (!segments[j].isKanji) {
-        const stripped = toHiragana(segments[j].text).replace(/[。、！？「」『』・（）(),.!?\s]/g, '');
-        if (stripped) {
-          nextAnchor = stripped;
-          break;
-        }
-        const rawPunct = segments[j].text.trim();
-        if (rawPunct && hiraReading.indexOf(rawPunct, Math.min(cleanReading.length, rPos + 1)) > rPos) {
-          nextAnchor = rawPunct;
-          break;
+    // Ưu tiên neo nguyên bản (giữ cả dấu 、。！？ để không gộp 制覇、万歳 thành せいはばんざい),
+    // rồi mới fallback về neo đã bỏ dấu câu nếu dấu câu trong text và reading khác nhau.
+    let endRawPos = rawReading.length;
+    const nextSeg = segments[i + 1];
+    if (nextSeg && !nextSeg.isKanji) {
+      const nextRaw = toHiragana(nextSeg.text);
+      const searchFrom = Math.min(rawReading.length, rPos + 1);
+      const exactNext = nextRaw ? rawReading.indexOf(nextRaw, searchFrom) : -1;
+      if (exactNext > rPos) {
+        endRawPos = exactNext;
+      } else {
+        const nextAnchor = nextRaw.replace(/[。、！？「」『』・（）(),.!?\s]/g, '');
+        if (nextAnchor) {
+          const nStart = rawToNorm[Math.min(rPos, rawToNorm.length - 1)] ?? 0;
+          const found = normReading.indexOf(nextAnchor, Math.min(normReading.length, nStart + 1));
+          if (found > nStart && found < normToRawStart.length) {
+            endRawPos = normToRawStart[found];
+          }
         }
       }
     }
 
-    let endPos = cleanReading.length;
-    if (nextAnchor) {
-      // Bắt đầu tìm sau ít nhất 1 ký tự để tránh khớp nhầm ký tự trùng ở đầu âm đọc Kanji
-      const searchFrom = Math.min(cleanReading.length, rPos + 1);
-      const found = hiraReading.indexOf(nextAnchor, searchFrom);
-      if (found > rPos) {
-        endPos = found;
-      }
-    }
-
-    const rt = cleanReading.slice(rPos, endPos).replace(/[。、！？「」『』・（）(),.!?\s]/g, '').trim();
-    rPos = endPos;
+    const rt = cleanReading.slice(rPos, endRawPos).replace(/[。、！？「」『』・（）(),.!?\s]/g, '').trim();
+    rPos = endRawPos;
     if (rt && rt !== seg.text) {
       htmlParts.push(renderKanjiSegmentRuby(seg.text, rt));
     } else {

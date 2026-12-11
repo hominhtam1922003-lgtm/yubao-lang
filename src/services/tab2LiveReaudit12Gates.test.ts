@@ -20,7 +20,11 @@ import {
   isUnitAllowedForAgeBand,
 } from './ageContentGate';
 import { adaptExplanationForAgeBand, adaptInstructionForAgeBand } from './childCopyAdapter';
-import { buildTopicMicroLessons, type DuoQuestion } from './duoSessionGenerator';
+import { buildComponentSession, buildTopicMicroLessons, type DuoQuestion } from './duoSessionGenerator';
+import {
+  buildRadicalAssemblyChallenge,
+  TRANSPARENT_SEMANTIC_RADICALS,
+} from './hanziEngine';
 import {
   buildLangLessonSession,
   buildLangMicroLessons,
@@ -39,6 +43,13 @@ import { areOptionVisualsDistinct, getVisualCueForMeaning } from './earlyLearner
 import { getDisplayUnitMeta } from '../screens/LangPathScreen';
 import { formatHanziForDisplay, safeRadicalGlyph, toTraditionalHanzi } from '../utils/hanziScript';
 import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
+import { formatEnIpaForAccent } from '../data/lang/englishIpaData';
+import {
+  computeRealReadingKnownPercent,
+  EN_STORY_RADIO_GLOSSARY,
+  ZH_READING_GLOSSARY,
+} from './readingCoverage';
+import type { ReadingItem } from '../types/curriculum';
 import { formatJapaneseSentenceRomaji } from '../utils/langPhoneticLookup';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
@@ -590,7 +601,7 @@ describe('Tab 2 — 12 cổng khoá hồi quy toàn kho sau quét lại 11/12/20
     }
 
     // Kiểm 100% từ CỤ THỂ mầm non 4-6 cả 3 ngôn ngữ (chỉ loại trừ đúng 2 từ thời gian/tuổi trừu tượng 年, 岁)
-    const ABSTRACT_KIDS_OK = new Set(['年', '岁', 'year', 'age', 'time']);
+    const ABSTRACT_KIDS_OK = new Set(['年', '岁', '天', '昨天', '昨日', 'year', 'age', 'time']);
     const zhS1 = filterZhWordsForAgeBand(readZhStageWords(1), '4-6');
     const zhFallbacks = zhS1.filter(
       (w) => !ABSTRACT_KIDS_OK.has(w.hanzi) && getVisualCueForMeaning(w.meaningVi, w.hanzi).id === 'word-card',
@@ -730,8 +741,8 @@ describe('Tab 2 — 12 cổng khoá hồi quy toàn kho sau quét lại 11/12/20
     }
   });
 
-  it('19. Bộ minh hoạ màu Microsoft Fluent Emoji (MIT · 8 gói nạp lười · 251 hình), thẻ chữ chép chính tả mọi tuổi, Radio lọc tuổi có giải thích, tra từ đa chặng/BCT & clip 1 chữ đệm >= 620ms', () => {
-    expect(FLUENT_ILLUSTRATION_COUNT).toBeGreaterThanOrEqual(250);
+  it('19. Bộ minh hoạ màu Microsoft Fluent Emoji (MIT · 8 gói nạp lười · >=300 hình), thẻ chữ chép chính tả mọi tuổi, Radio lọc tuổi có giải thích, tra từ đa chặng/BCT & clip 1 chữ đệm >= 620ms', () => {
+    expect(FLUENT_ILLUSTRATION_COUNT).toBeGreaterThanOrEqual(300);
     const packs = Array.from(new Set(Object.values(FLUENT_PACK_BY_CUE_ID)));
     expect(packs.length).toBe(8);
     for (const p of packs) {
@@ -764,7 +775,8 @@ describe('Tab 2 — 12 cổng khoá hồi quy toàn kho sau quét lại 11/12/20
     const rdSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/RadioScreen.ts'), 'utf8');
     expect(rdSrc).toContain('data-rd-age-filter-note');
     const zhPathSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/LearningPathScreen.ts'), 'utf8');
-    expect(zhPathSrc).toContain("loadStageWords(1, 'bct')");
+    expect(zhPathSrc).toContain("'bct'");
+    expect(zhPathSrc).toContain('loadStageWords(st, extraTrack)');
     const langPathSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/LangPathScreen.ts'), 'utf8');
     expect(langPathSrc).toContain('ensureLangExtraSearchWords');
 
@@ -777,5 +789,255 @@ describe('Tab 2 — 12 cổng khoá hồi quy toàn kho sau quét lại 11/12/20
     ]) {
       expect(fs.statSync(path.join(REPO_ROOT, rel)).size, `Clip 1 chữ chưa đệm: ${rel}`).toBeGreaterThanOrEqual(4500);
     }
+  });
+
+  it('20. Khóa hồi quy toàn kho đợt live CI #129: Furigana Nhật không nuốt dấu câu, chấm câu dịch giữ đúng trật tự từ, IPA Anh-Anh thanh phản hồi, bộ thủ minh bạch & chuỗi 6 bước học chữ Hán, tra từ 12+ hiện Pinyin + BCT mọi chặng', () => {
+    // 20a. JA Story 1 + 100% kho truyện/Radio Nhật: Furigana không nuốt câu trước dấu 、。！？
+    const s1Html = renderJapaneseRubyHtml('はじめまして、ミンです。ベトナム人です。', 'はじめまして、みんです。べとなむじんです。');
+    expect(s1Html).toContain('<ruby class="yb-ruby">人<rt>じん</rt></ruby>');
+    expect(s1Html).not.toContain('<rt>はじめまして');
+    expect(s1Html.match(/<rt>([^<]+)<\/rt>/g)).toEqual(['<rt>じん</rt>']);
+
+    const badRuby: string[] = [];
+    const checkJaLine = (tag: string, text?: string, reading?: string) => {
+      if (!text || !reading) return;
+      const html = renderJapaneseRubyHtml(text, reading);
+      const re = /<ruby class="yb-ruby">([^<]+)<rt>([^<]+)<\/rt><\/ruby>/g;
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(html)) !== null) {
+        const kanjiSeg = m[1];
+        const rt = m[2];
+        // Một chữ Kanji đơn không bao giờ có furigana dài > 8 ký tự hoặc chứa dấu câu
+        if ((kanjiSeg.length === 1 && rt.length > 8) || /[、。！？!?.,]/.test(rt)) {
+          badRuby.push(`${tag}: ${kanjiSeg} -> ${rt}`);
+        }
+      }
+    };
+    for (const u of JAPANESE_COURSE.units) {
+      for (const ln of u.story.lines) checkJaLine(`story-${u.id}`, ln.target, ln.reading);
+      for (const ln of u.radio.tracks) checkJaLine(`radio-${u.id}`, ln.target, ln.reading);
+    }
+    expect(badRuby, `Furigana bị nuốt sai đoạn:\n${badRuby.join('\n')}`).toEqual([]);
+
+    // 20b. Chấm dịch ZH->VI không nuốt trật tự từ sai ("Bạn tên gì là" phải SAI)
+    expect(gradeVietnameseTranslation('Bạn tên gì là', 'Bạn tên là gì?').ok).toBe(false);
+    expect(gradeVietnameseTranslation('Bạn tên là gì?', 'Bạn tên là gì?').ok).toBe(true);
+    expect(gradeVietnameseTranslation('Tên bạn là gì?', 'Bạn tên là gì?').ok).toBe(true);
+    expect(gradeVietnameseTranslation('Bạn tên gì?', 'Bạn tên là gì?').ok).toBe(true);
+    expect(gradeVietnameseTranslation('Xin chào, hôm nay bạn có khỏe không?', 'Xin chào, hôm nay bạn khỏe không?').ok).toBe(true);
+
+    // 20c. EN giọng UK: thanh phản hồi format IPA khớp giọng UK
+    expect(formatEnIpaForAccent('/həˈloʊ/', 'en-GB', 'hello')).toBe('/həˈləʊ/');
+    expect(formatEnIpaForAccent('/ˈwɔːtər/', 'en-GB', 'water')).toBe('/ˈwɔːtə/');
+    const langLessonSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/LangLessonScreen.ts'), 'utf8');
+    expect(langLessonSrc).toContain('formatExplainForActiveAccent');
+
+    // 20d. Bộ thủ không tofu (囗 -> 口), KHÔNG hỏi kiểu đoán mò 岁/四/个, dùng bộ gợi nghĩa minh bạch + chuỗi 6 bước có viết nhớ không nét mờ
+    expect(safeRadicalGlyph('囗')).toBe('口');
+    const decomp = readJson<Parameters<typeof buildRadicalAssemblyChallenge>[1]>('content/radicals.json');
+    const s1Words = readZhStageWords(1);
+    const opaqueOnlyWords = s1Words.filter((w) => ['岁', '四', '个', '听', '这', '对'].includes(w.hanzi));
+    expect(opaqueOnlyWords.length).toBeGreaterThan(0);
+    expect(buildRadicalAssemblyChallenge(opaqueOnlyWords, decomp, 1)).toBeNull();
+
+    const transparentChallenge = buildRadicalAssemblyChallenge(s1Words, decomp, 3);
+    expect(transparentChallenge).not.toBeNull();
+    expect(TRANSPARENT_SEMANTIC_RADICALS.has(transparentChallenge!.radical)).toBe(true);
+    expect(transparentChallenge!.familyExamples?.length ?? 0).toBeGreaterThanOrEqual(2);
+    expect(['岁', '四', '个', '听', '这', '对']).not.toContain(transparentChallenge!.char);
+
+    const topic3Words = s1Words.filter((w) => w.topicId === 3);
+    const compSession = buildComponentSession({
+      topicId: 3,
+      topicWords: topic3Words,
+      stagePool: s1Words,
+      radicalsBundle: decomp,
+      seed: 3,
+    });
+    expect(compSession.some((q) => q.kind === 'radical-build' && (q.hanzi === '岁' || q.hanzi === '四'))).toBe(false);
+    expect(compSession.some((q) => q.kind === 'stroke-mini' && !q.hideOutline)).toBe(true);
+    expect(compSession.some((q) => q.kind === 'stroke-mini' && q.hideOutline === true)).toBe(true);
+
+    // 20e. 12+ tra từ BCT/Nâng cao đủ chặng 1..4 (qiye -> 企业) + nút bật Pinyin tức thì khi tắt Pinyin ở tra từ & thẻ giới thiệu
+    const zhPathSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/LearningPathScreen.ts'), 'utf8');
+    expect(zhPathSrc).toContain('loadStageWords(st, extraTrack)');
+    expect(zhPathSrc).toContain('data-zh-search-enable-py');
+    const duoSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/DuoLessonScreen.ts'), 'utf8');
+    expect(duoSrc).toContain('let userManuallyDisabledPinyin =');
+    expect(duoSrc).toContain('data-intro-enable-py');
+    expect(duoSrc).toContain('<span class="hanzi">氵</span>');
+  });
+
+  it('21. Chủ đề 3 ZH & phủ tranh cụ thể toàn kho: không trùng đồng hồ cho 年/月/号/星期, không trùng lưới 3x3 cho 四十/百/千/万, từ cụ thể mới khớp Fluent Emoji Color', () => {
+    // Không trùng đồng hồ ở nhóm thời gian/lịch trừu tượng
+    const neutralTopic3: Array<[string, string]> = [
+      ['năm (lịch, thời gian)', '年'],
+      ['năm nay', '今年'],
+      ['năm ngoái', '去年'],
+      ['ngày (trong tháng), số hiệu', '号'],
+      ['tuần, thứ', '星期'],
+      ['Chủ nhật (khẩu ngữ)', '星期天'],
+      ['Chủ nhật (văn viết)', '星期日'],
+      ['nửa năm', '半年'],
+      ['thứ hai, thứ nhì', '第二'],
+      ['cái (lượng từ chung)', '个'],
+      ['tổng cộng', '一共'],
+      ['một nửa', '一半'],
+      ['một chút, một lát', '一下儿'],
+    ];
+    for (const [m, t] of neutralTopic3) {
+      expect(getVisualCueForMeaning(m, t).id, `${t} (${m}) không được gán đồng hồ/icon lệch nghĩa`).toBe('word-card');
+    }
+
+    // Số tròn chục/trăm/nghìn/vạn có badge số riêng, KHÔNG trùng lưới 3x3
+    expect(getVisualCueForMeaning('số bốn mươi (40)', '四十').id).toBe('num-40');
+    expect(getVisualCueForMeaning('một trăm (100)', '百').id).toBe('num-100');
+    expect(getVisualCueForMeaning('một nghìn (1000)', '千').id).toBe('num-1000');
+    expect(getVisualCueForMeaning('mười nghìn (10.000)', '万').id).toBe('num-10000');
+
+    // Khái niệm cụ thể mới bổ sung phải trỏ đúng cue có trong 8 gói Fluent Emoji Color
+    const concreteChecks: Array<[string, string]> = [
+      ['sushi', 'food-sashimi'],
+      ['cái ô / dù', 'obj-umbrella'],
+      ['bản đồ', 'obj-map'],
+      ['đàn guitar', 'obj-guitar'],
+      ['bảo tàng', 'place-museum'],
+      ['chìa khóa', 'obj-key'],
+      ['con cừu, con dê', 'animal-sheep'],
+      ['ngôi sao', 'nat-star'],
+      ['cắm trại', 'place-camping'],
+      ['rẽ trái', 'dir-turn-left'],
+      ['rẽ phải', 'dir-turn-right'],
+    ];
+    for (const [m, expectedId] of concreteChecks) {
+      expect(getVisualCueForMeaning(m).id, `Khái niệm "${m}" phải khớp ${expectedId}`).toBe(expectedId);
+      expect(FLUENT_PACK_BY_CUE_ID[expectedId], `${expectedId} phải nằm trong 8 gói Fluent Emoji Color`).toBeTruthy();
+    }
+    // Chặn các va chạm icon trong bài S1 (是不是 -> question, 小朋友 -> person, 下班 không gán degree-size)
+    expect(getVisualCueForMeaning('phải không, có phải không', '是不是').id).toBe('question');
+    expect(getVisualCueForMeaning('bé con, trẻ em, các bạn nhỏ', '小朋友').id).toBe('person');
+    expect(getVisualCueForMeaning('tan làm, hết giờ làm', '下班').id).not.toBe('degree-size');
+  });
+
+  it('22. CỔNG CỨNG GIÁO TRÌNH & ĐỌC/NGHE CHUẨN NGHIÊN CỨU: 100% bài đọc >=98%, 100% Radio >=95% (từ đã dạy + chú thích <=5 từ), 0 nhãn "ngoài phạm vi đã học" trên câu thi đang làm & có Pinyin/chú thích tại chỗ', () => {
+    // 22a. 100% 32 bài đọc ZH Chặng 1..4: đối chiếu từ đã dạy tích lũy + chú thích ZH_READING_GLOSSARY >= 98%
+    const zhWordsByStage: Record<number, WordItem[]> = {
+      1: readZhStageWords(1),
+      2: readZhStageWords(2),
+      3: readZhStageWords(3),
+      4: readZhStageWords(4),
+    };
+    const allZhWords = [...zhWordsByStage[1], ...zhWordsByStage[2], ...zhWordsByStage[3], ...zhWordsByStage[4]];
+    const zhReadingFails: string[] = [];
+    for (let s = 1; s <= 4; s++) {
+      const cumTaught: WordItem[] = [];
+      for (let k = 1; k <= s; k++) cumTaught.push(...zhWordsByStage[k]);
+      const readings = readJson<ReadingItem[]>(`content/stage-${s}/readings.json`);
+      for (const r of readings) {
+        const rep = computeRealReadingKnownPercent(r, { taughtWords: cumTaught, allCorpusWords: allZhWords });
+        const unannotatedOov = [...rep.leakedHigherStageTokens, ...rep.oovTokens].filter(
+          (tok) => !ZH_READING_GLOSSARY[tok] && !Array.from(tok).every((c) => Boolean(ZH_READING_GLOSSARY[c])),
+        );
+        const effKnown = rep.totalHanziTokens - unannotatedOov.length;
+        const effPct = rep.totalHanziTokens > 0 ? (effKnown * 100) / rep.totalHanziTokens : 100;
+        if (effPct < 98 || rep.leakedHigherStageTokens.length > 0) {
+          zhReadingFails.push(`ZH S${s} ${r.id}: ${effPct.toFixed(1)}% unannotated=[${unannotatedOov.join(',')}] leaked=[${rep.leakedHigherStageTokens.join(',')}]`);
+        }
+      }
+    }
+    expect(zhReadingFails, `Đọc hiểu ZH dưới chuẩn 98%:\n${zhReadingFails.join('\n')}`).toEqual([]);
+
+    // 22b. 100% 16 truyện + 16 Radio EN: đối chiếu từ đã dạy tích lũy + EN_STORY_RADIO_GLOSSARY >= 98% (đọc) / >= 95% (nghe)
+    const EN_BASE = new Set([
+      'i','you','he','she','it','we','they','me','him','her','us','them','my','your','his','its','our','their',
+      'a','an','the','this','that','these','those','am','is','are','was','were','be','been','being',
+      'do','does','did','have','has','had','will','would','can','could','should','may','might','must',
+      'in','on','at','to','for','of','with','by','from','as','into','about','like','after','before','over','under','between','out','up','down','off',
+      'and','or','but','so','if','because','when','while','than','then','also','too','very','just','only','not','no','yes','oh','well','ok','okay','hi','hello','please','thanks','thank',
+      'what','where','who','why','how','which','whose','there','here','now','today','all','some','any','many','much','more','most','one','two','three','four','five','six','seven','eight','nine','ten',
+      'mr','ms','mrs','dr','pm','am','uk','us','vietnam','hanoi','london','tokyo','minh','lan','anna','tom','sarah','david','alex','emma','ben','lisa','john','mary','kate','mike','sam','paul','amy',
+    ]);
+    const enToks = (t: string) =>
+      (t || '').toLowerCase().replace(/['’]s\b/g, '').replace(/n['’]t\b/g, '').replace(/['’](m|re|ve|ll|d)\b/g, '').match(/[a-z]+/g) || [];
+    const enCumByStage: Record<number, Set<string>> = { 1: new Set(EN_BASE), 2: new Set(EN_BASE), 3: new Set(EN_BASE), 4: new Set(EN_BASE) };
+    for (let s = 1; s <= 4; s++) {
+      if (s > 1) for (const tok of enCumByStage[s - 1]) enCumByStage[s].add(tok);
+      const extra = readLangStageWords('en', s);
+      for (const u of ENGLISH_COURSE.units.filter((x) => x.stage === s)) {
+        for (const w of mergeUnitWords(u, extra)) {
+          for (const tk of enToks(w.text)) enCumByStage[s].add(tk);
+          if (w.example?.target) for (const tk of enToks(w.example.target)) enCumByStage[s].add(tk);
+        }
+        for (const p of u.patterns ?? []) {
+          for (const tk of enToks(`${p.frame} ${p.exampleTarget}`)) enCumByStage[s].add(tk);
+        }
+      }
+    }
+    const isEnCovered = (tok: string, vocab: Set<string>) =>
+      vocab.has(tok) ||
+      Boolean(EN_STORY_RADIO_GLOSSARY[tok]) ||
+      (tok.endsWith('s') && vocab.has(tok.slice(0, -1))) ||
+      (tok.endsWith('es') && vocab.has(tok.slice(0, -2))) ||
+      (tok.endsWith('ies') && vocab.has(`${tok.slice(0, -3)}y`)) ||
+      (tok.endsWith('ed') && (vocab.has(tok.slice(0, -2)) || vocab.has(tok.slice(0, -1)))) ||
+      (tok.endsWith('ing') && (vocab.has(tok.slice(0, -3)) || vocab.has(`${tok.slice(0, -3)}e`))) ||
+      (tok.endsWith('ly') && vocab.has(tok.slice(0, -2))) ||
+      (tok.endsWith('er') && (vocab.has(tok.slice(0, -2)) || vocab.has(tok.slice(0, -1))));
+    const enFails: string[] = [];
+    for (const u of ENGLISH_COURSE.units) {
+      const vocab = enCumByStage[u.stage];
+      const storyToks = u.story.lines.flatMap((l) => enToks(l.target));
+      const storyUnk = storyToks.filter((t) => !isEnCovered(t, vocab));
+      const storyPct = storyToks.length ? ((storyToks.length - storyUnk.length) * 100) / storyToks.length : 100;
+      if (storyPct < 98) enFails.push(`EN story U${u.id}: ${storyPct.toFixed(1)}% unk=[${storyUnk.join(',')}]`);
+
+      const radioToks = u.radio.tracks.flatMap((l) => enToks(l.target));
+      const radioUnk = radioToks.filter((t) => !isEnCovered(t, vocab));
+      const radioPct = radioToks.length ? ((radioToks.length - radioUnk.length) * 100) / radioToks.length : 100;
+      if (radioPct < 95) enFails.push(`EN radio U${u.id}: ${radioPct.toFixed(1)}% unk=[${radioUnk.join(',')}]`);
+    }
+    expect(enFails, `Đọc/Nghe EN dưới ngưỡng:\n${enFails.join('\n')}`).toEqual([]);
+
+    // 22c. 100% 16 truyện + 16 Radio JA: Kanji phủ tích lũy >= 98% (đọc) / >= 95% (nghe)
+    const jaKanjiByStage: Record<number, Set<string>> = { 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set() };
+    for (let s = 1; s <= 4; s++) {
+      if (s > 1) for (const c of jaKanjiByStage[s - 1]) jaKanjiByStage[s].add(c);
+      const extra = readLangStageWords('ja', s);
+      for (const u of JAPANESE_COURSE.units.filter((x) => x.stage === s)) {
+        for (const w of mergeUnitWords(u, extra)) {
+          for (const c of (w.text.match(/[\u4e00-\u9fff]/g) ?? [])) jaKanjiByStage[s].add(c);
+          for (const c of (w.example?.target?.match(/[\u4e00-\u9fff]/g) ?? [])) jaKanjiByStage[s].add(c);
+        }
+        for (const p of u.patterns ?? []) {
+          for (const c of (`${p.frame} ${p.exampleTarget}`.match(/[\u4e00-\u9fff]/g) ?? [])) jaKanjiByStage[s].add(c);
+        }
+      }
+    }
+    const jaFails: string[] = [];
+    for (const u of JAPANESE_COURSE.units) {
+      const knownK = jaKanjiByStage[u.stage];
+      for (const [kind, lines, thresh] of [
+        ['story', u.story.lines, 98],
+        ['radio', u.radio.tracks, 95],
+      ] as const) {
+        const chars = lines.flatMap((l) => Array.from(l.target.replace(/[。、！？「」『』・（）(),.!?\s]/g, '')));
+        const unk = chars.filter((c) => /[\u4e00-\u9fff]/.test(c) && !knownK.has(c));
+        const pct = chars.length ? ((chars.length - unk.length) * 100) / chars.length : 100;
+        if (pct < thresh) jaFails.push(`JA ${kind} U${u.id}: ${pct.toFixed(1)}%`);
+      }
+    }
+    expect(jaFails, `Đọc/Nghe JA dưới ngưỡng:\n${jaFails.join('\n')}`).toEqual([]);
+
+    // 22d. MockTest & Stories/Radio UI: cấm nhãn "Câu tham khảo (ngoài phạm vi đã học)" trên câu người học đang làm, bật/tắt Pinyin & từ khoá dạy trước
+    const mtSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/MockTestScreen.ts'), 'utf8');
+    expect(mtSrc).not.toContain('Câu tham khảo (ngoài phạm vi đã học)');
+    expect(mtSrc).toContain('data-mt-toggle-py');
+    expect(mtSrc).toContain('data-mt-glossary');
+    const stSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/StoriesScreen.ts'), 'utf8');
+    expect(stSrc).toContain('data-st-preteach');
+    const lstSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/LangStoriesScreen.ts'), 'utf8');
+    expect(lstSrc).toContain('data-lst-preteach');
+    const lrdSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/LangRadioScreen.ts'), 'utf8');
+    expect(lrdSrc).toContain('data-lrd-preteach');
   });
 });

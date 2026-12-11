@@ -319,8 +319,81 @@ export interface RadicalBuildChallenge {
   structureOp: string;
   structureVi: string;
   distractorRadicals: { sym: string; meaningVi: string }[];
+  /** Cụm ví dụ trong suốt cùng bộ thủ để người học quan sát quy luật TRƯỚC khi chọn (không đoán mò!). */
+  familyExamples?: { char: string; pinyin: string; meaningVi: string }[];
   explainVi: string;
 }
+
+/** Danh sách bộ thủ chỉ nghĩa THẬT SỰ trong suốt (cấm dạy suy nghĩa sai từ chữ Giản thể đục như 岁 = 山 + 夕 hay 四 = 囗 + 儿). */
+export const TRANSPARENT_SEMANTIC_RADICALS = new Set([
+  '氵', '木', '讠', '口', '火', '日', '女', '亻', '扌', '足',
+  '艹', '饣', '钅', '雨', '心', '忄', '目', '门', '车', '鱼',
+  '鸟', '虫', '米', '土', '石', '贝', '衤', '纟', '马', '犭', '甘', '至',
+]);
+
+/** Chữ Hội ý thật sự trong suốt cho phép dạy cấu tạo. */
+const TRANSPARENT_IDEOGRAPHS = new Set(['休', '明', '好', '看', '林', '森', '男', '家', '鲜', '泪', '从', '众', '甜']);
+
+/** Danh sách chữ Giản thể/đơn thể có cấu tạo đục hoặc biến dạng — TUYỆT ĐỐI không sinh câu ghép bộ thủ đoán nghĩa! */
+const OPAQUE_RADICAL_BLACKLIST = new Set([
+  '岁', '四', '个', '听', '这', '对', '欢', '难', '鸡', '汉', '灯', '时', '会', '为',
+  '只', '叶', '发', '变', '开', '关', '国', '图', '团', '园', '因', '回', '么', '义',
+  '乐', '习', '书', '买', '卖', '东', '两', '严', '万', '与', '年', '月', '天', '大',
+  '小', '多', '少', '几', '十', '百', '千', '第', '些', '半',
+]);
+
+/** Cụm ví dụ cốt lõi trong suốt theo từng bộ thủ để luôn trình bày nhiều ví dụ trước khi hỏi chữ mới cùng bộ. */
+export const TRANSPARENT_RADICAL_FAMILY_SEEDS: Readonly<Record<string, { char: string; pinyin: string; meaningVi: string }[]>> = {
+  '氵': [{ char: '河', pinyin: 'hé', meaningVi: 'con sông' }, { char: '海', pinyin: 'hǎi', meaningVi: 'biển' }, { char: '洗', pinyin: 'xǐ', meaningVi: 'rửa' }],
+  '木': [{ char: '树', pinyin: 'shù', meaningVi: 'cái cây' }, { char: '桌', pinyin: 'zhuō', meaningVi: 'cái bàn' }, { char: '杯', pinyin: 'bēi', meaningVi: 'cái cốc' }],
+  '讠': [{ char: '说', pinyin: 'shuō', meaningVi: 'nói' }, { char: '话', pinyin: 'huà', meaningVi: 'lời nói' }, { char: '读', pinyin: 'dú', meaningVi: 'đọc' }],
+  '口': [{ char: '吃', pinyin: 'chī', meaningVi: 'ăn' }, { char: '喝', pinyin: 'hē', meaningVi: 'uống' }, { char: '叫', pinyin: 'jiào', meaningVi: 'gọi' }],
+  '火': [{ char: '热', pinyin: 'rè', meaningVi: 'nóng' }, { char: '烧', pinyin: 'shāo', meaningVi: 'đốt/nấu' }, { char: '烤', pinyin: 'kǎo', meaningVi: 'nướng' }],
+  '日': [{ char: '早', pinyin: 'zǎo', meaningVi: 'buổi sáng' }, { char: '晴', pinyin: 'qíng', meaningVi: 'trời nắng' }, { char: '晚', pinyin: 'wǎn', meaningVi: 'buổi tối' }],
+  '女': [{ char: '妈', pinyin: 'mā', meaningVi: 'mẹ' }, { char: '姐', pinyin: 'jiě', meaningVi: 'chị gái' }, { char: '妹', pinyin: 'mèi', meaningVi: 'em gái' }],
+  '亻': [{ char: '你', pinyin: 'nǐ', meaningVi: 'bạn' }, { char: '他', pinyin: 'tā', meaningVi: 'anh ấy' }, { char: '休', pinyin: 'xiū', meaningVi: 'nghỉ ngơi' }],
+  '扌': [{ char: '打', pinyin: 'dǎ', meaningVi: 'đánh/gọi' }, { char: '找', pinyin: 'zhǎo', meaningVi: 'tìm' }, { char: '拉', pinyin: 'lā', meaningVi: 'kéo' }],
+  '足': [{ char: '跑', pinyin: 'pǎo', meaningVi: 'chạy' }, { char: '跳', pinyin: 'tiào', meaningVi: 'nhảy' }, { char: '路', pinyin: 'lù', meaningVi: 'con đường' }],
+  '艹': [{ char: '花', pinyin: 'huā', meaningVi: 'hoa' }, { char: '茶', pinyin: 'chá', meaningVi: 'trà' }, { char: '菜', pinyin: 'cài', meaningVi: 'rau/món ăn' }],
+  '饣': [{ char: '饭', pinyin: 'fàn', meaningVi: 'cơm' }, { char: '饿', pinyin: 'è', meaningVi: 'đói' }, { char: '饮', pinyin: 'yǐn', meaningVi: 'đồ uống' }],
+  '钅': [{ char: '钱', pinyin: 'qián', meaningVi: 'tiền' }, { char: '铁', pinyin: 'tiě', meaningVi: 'sắt' }, { char: '钟', pinyin: 'zhōng', meaningVi: 'đồng hồ/chuông' }],
+  '雨': [{ char: '雪', pinyin: 'xuě', meaningVi: 'tuyết' }, { char: '雷', pinyin: 'léi', meaningVi: 'sấm' }, { char: '雾', pinyin: 'wù', meaningVi: 'sương mù' }],
+  '心': [{ char: '想', pinyin: 'xiǎng', meaningVi: 'nghĩ/nhớ' }, { char: '忘', pinyin: 'wàng', meaningVi: 'quên' }, { char: '思', pinyin: 'sī', meaningVi: 'suy nghĩ' }],
+  '忄': [{ char: '快', pinyin: 'kuài', meaningVi: 'vui/nhanh' }, { char: '忙', pinyin: 'máng', meaningVi: 'bận' }, { char: '怕', pinyin: 'pà', meaningVi: 'sợ' }],
+  '目': [{ char: '看', pinyin: 'kàn', meaningVi: 'nhìn' }, { char: '眼', pinyin: 'yǎn', meaningVi: 'mắt' }, { char: '睡', pinyin: 'shuì', meaningVi: 'ngủ' }],
+  '门': [{ char: '问', pinyin: 'wèn', meaningVi: 'hỏi' }, { char: '间', pinyin: 'jiān', meaningVi: 'gian phòng' }, { char: '闻', pinyin: 'wén', meaningVi: 'ngửi/nghe' }],
+  '车': [{ char: '辆', pinyin: 'liàng', meaningVi: 'chiếc xe' }, { char: '轻', pinyin: 'qīng', meaningVi: 'nhẹ' }, { char: '转', pinyin: 'zhuǎn', meaningVi: 'rẽ/quay' }],
+  '鱼': [{ char: '鲜', pinyin: 'xiān', meaningVi: 'tươi ngon' }],
+  '鸟': [{ char: '鸭', pinyin: 'yā', meaningVi: 'con vịt' }, { char: '鹅', pinyin: 'é', meaningVi: 'con ngỗng' }],
+};
+
+/** Nhóm chữ dễ nhầm hình/âm dùng cho Bước 3 chuỗi học Hán tự (phân biệt trong câu ngữ cảnh). */
+export const CHAR_LOOKALIKE_NEIGHBORS: Readonly<Record<string, readonly string[]>> = {
+  '岁': ['多', '名', '夕'],
+  '四': ['西', '回', '因'],
+  '买': ['卖', '实', '头'],
+  '卖': ['买', '读', '续'],
+  '大': ['太', '天', '夫'],
+  '太': ['大', '天', '犬'],
+  '天': ['大', '太', '夫'],
+  '人': ['入', '八', '个'],
+  '八': ['人', '入', '六'],
+  '喝': ['渴', '唱', '吃'],
+  '渴': ['喝', '汤', '海'],
+  '己': ['已', '巴', '也'],
+  '已': ['己', '巴', '包'],
+  '日': ['目', '白', '田'],
+  '月': ['用', '明', '日'],
+  '年': ['午', '牛', '半'],
+  '午': ['牛', '年', '千'],
+  '千': ['十', '干', '午'],
+  '百': ['白', '自', '日'],
+  '他': ['她', '它', '地'],
+  '她': ['他', '妈', '好'],
+  '请': ['清', '情', '晴'],
+  '今': ['令', '冷', '会'],
+  '名': ['多', '岁', '各'],
+};
 
 /**
  * Tạo bài tập "Ghép Bộ Thủ / Chiết Tự" chuẩn tiếng Việt từ dữ liệu `radicals.json` + `words.json`.
@@ -346,26 +419,31 @@ export function buildRadicalAssemblyChallenge(
   const allRadKeys = Object.keys(bundle.radicals).filter((r) => Boolean(bundle.radicals[r]?.meaning));
 
   for (const ch of allSingleChars) {
+    if (OPAQUE_RADICAL_BLACKLIST.has(ch)) continue;
     const analysis = analyzeHanziVietnamese(ch, bundle, wordByHanzi);
-    if (preferredRadical && analysis.radical !== preferredRadical) continue;
+    if (preferredRadical && analysis.radical !== preferredRadical && analysis.semanticPart !== preferredRadical) continue;
     if (!analysis.radical || !bundle.radicals[analysis.radical]?.meaning) continue;
     const raw = (bundle.characters as Record<string, RawCharEntry>)[ch];
     const parsed = parseIdsDecomposition(raw?.decomposition);
     if (!parsed || parsed.parts.length < 2) continue;
     const radInParts = parsed.parts.includes(analysis.radical);
-    // Ưu tiên mảnh gợi nghĩa thật (`etymology.semantic`) nếu nó thuộc bảng bộ thủ & có trong `parsed.parts`
-    // (sửa tận gốc các chữ Hình thanh có bộ Khang Hy nằm ở phần gợi âm như 到/问/闻/知/否/可),
-    // sau đó mới lấy bộ thủ Khang Hy (`analysis.radical`, vd 甜 = ⿰舌甘 -> bộ 甘 ở vị trí phải).
-    const trueSem =
-      analysis.semanticPart &&
-      parsed.parts.includes(analysis.semanticPart) &&
-      bundle.radicals[analysis.semanticPart]?.meaning
-        ? analysis.semanticPart
-        : undefined;
-    const semanticPart = trueSem ?? (radInParts ? analysis.radical : analysis.semanticPart);
+    // Chỉ cho phép ghép bộ thủ khi bộ thủ THẬT SỰ mang nghĩa trong suốt (Hình thanh có bộ gợi nghĩa hoặc Hội ý trong suốt đã duyệt)
+    const pictoSemantic = raw?.etymology?.semantic || analysis.radical;
+    const isTransparentPicto =
+      raw?.etymology?.type === 'pictophonetic' &&
+      Boolean(pictoSemantic) &&
+      TRANSPARENT_SEMANTIC_RADICALS.has(pictoSemantic) &&
+      parsed.parts.includes(pictoSemantic);
+    const isTransparentIdeo =
+      TRANSPARENT_IDEOGRAPHS.has(ch) &&
+      TRANSPARENT_SEMANTIC_RADICALS.has(analysis.radical) &&
+      radInParts;
+    if (!isTransparentPicto && !isTransparentIdeo) continue;
+
+    const semanticPart = isTransparentPicto ? pictoSemantic : analysis.radical;
     if (!semanticPart || !bundle.radicals[semanticPart]?.meaning) continue;
     const otherPart = parsed.parts.find((p) => p !== semanticPart);
-    if (!otherPart || otherPart === ch) continue;
+    if (!otherPart || otherPart === ch || otherPart === '囗' || /[\u2E80-\u2FDF]/.test(otherPart)) continue;
     const radicalPosition: 0 | 1 = parsed.parts.indexOf(semanticPart) === 0 ? 0 : 1;
 
     const ownerWord = wordByHanzi.get(ch) ?? words.find((w) => w.hanzi.includes(ch));
@@ -380,11 +458,22 @@ export function buildRadicalAssemblyChallenge(
     if (!meaningVi) continue;
 
     const distractors = shuffleWithSeed(
-      allRadKeys.filter((r) => r !== semanticPart && r !== otherPart && bundle.radicals[r].chars.length >= 4),
+      allRadKeys.filter(
+        (r) =>
+          r !== semanticPart &&
+          r !== otherPart &&
+          r !== '囗' &&
+          TRANSPARENT_SEMANTIC_RADICALS.has(r) &&
+          bundle.radicals[r].chars.length >= 4,
+      ),
       seed + ch.charCodeAt(0),
     )
       .slice(0, 3)
       .map((r) => ({ sym: r, meaningVi: bundle.radicals[r].meaning }));
+
+    const familyExamples = (TRANSPARENT_RADICAL_FAMILY_SEEDS[semanticPart] ?? [])
+      .filter((ex) => ex.char !== ch)
+      .slice(0, 3);
 
     candidates.push({
       char: ch,
@@ -397,6 +486,7 @@ export function buildRadicalAssemblyChallenge(
       structureOp: parsed.operator,
       structureVi: parsed.structureVi,
       distractorRadicals: distractors,
+      familyExamples: familyExamples.length > 0 ? familyExamples : undefined,
       explainVi: analysis.mnemonicVi || analysis.explainVi,
     });
   }

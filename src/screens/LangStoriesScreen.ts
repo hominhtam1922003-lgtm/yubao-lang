@@ -5,6 +5,8 @@ import type { LangCode } from '../data/lang/langTypes';
 import { isTopicAllowedForPreschool, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { filterLangWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import { audioService } from '../services/audioPlayer';
+import { extractEnPreTeachKeywords } from '../services/readingCoverage';
+import { getEnglishAccent } from '../services/langSpeech';
 import {
   buildKnownTokenSet,
   evaluateExtensiveListeningCoverage,
@@ -264,6 +266,29 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
           </div>
         </div>
 
+        ${(() => {
+          const preTeach =
+            lang === 'en'
+              ? extractEnPreTeachKeywords(
+                  story.lines.map((l) => l.target),
+                  getEnglishAccent(),
+                  5,
+                )
+              : [];
+          if (preTeach.length === 0) return '';
+          return `<div class="clay-card" data-lst-preteach style="margin-bottom:14px;padding:12px 14px;background:var(--ac-bg-soft);">
+            <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);margin-bottom:6px;text-transform:uppercase;">Từ khoá mới trong truyện (xem trước · chạm để nghe)</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${preTeach
+                .map(
+                  (kw) =>
+                    `<button type="button" class="chip" data-lst-preteach-play="${escapeHtml(kw.term)}" style="cursor:pointer;font-size:12.5px;border:1px solid var(--ac-border);background:var(--ac-surface);"><strong>${escapeHtml(kw.term)}</strong> <span class="ipa-text" style="font-size:11.5px;color:var(--ac-muted);">${escapeHtml(kw.phonetic)}</span> · ${escapeHtml(kw.vi)}</button>`,
+                )
+                .join('')}
+            </div>
+          </div>`;
+        })()}
+
         <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:18px;">
           ${story.lines
             .slice(0, revealedLines)
@@ -343,6 +368,13 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
     shell.body.querySelector('[data-lst-furi]')?.addEventListener('click', () => {
       showFuri = !showFuri;
       render();
+    });
+    shell.body.querySelectorAll<HTMLElement>('[data-lst-preteach-play]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const term = b.dataset.lstPreteachPlay ?? '';
+        stopLangSpeech();
+        if (term) speakLangText(lang, term, 0.92);
+      });
     });
     shell.body.querySelectorAll<HTMLElement>('[data-lst-play]').forEach((b) => {
       b.addEventListener('click', () => {

@@ -32,7 +32,7 @@ import {
   resolveEffectiveAgeBand,
   resolveSafeTrackForSettings,
 } from '../services/ageBandPolicy';
-import { filterZhWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
+import { evaluateTextAgeGate, filterZhWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import {
   adaptExplanationForAgeBand,
   adaptInstructionForAgeBand,
@@ -973,22 +973,33 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
           [] as WordItem[],
         ),
       );
-      // Với hồ sơ 12+/adult, cho phép tra thêm từ BCT Cấp 1 (vd: qiye -> 企业)
+      // Với hồ sơ 12+/adult, nạp đủ toàn bộ kho BCT & Nâng cao (4 chặng) để tra được mọi từ như qiye -> 企业 ở bất kỳ chặng/khoá nào
       if (activeBand === '12+' || activeBand === 'adult') {
-        promises.push(
-          withContentFallback(
-            'LearningPathScreen:extraSearch',
-            'bct/stage-1/words.json',
-            loadStageWords(1, 'bct'),
-            [] as WordItem[],
-          ),
-        );
+        for (const extraTrack of ['bct', 'nang-cao'] as const) {
+          for (const st of [1, 2, 3, 4] as const) {
+            if (track === extraTrack && st === stage.id) continue;
+            promises.push(
+              withContentFallback(
+                'LearningPathScreen:extraSearch',
+                `${extraTrack}/stage-${st}/words.json`,
+                loadStageWords(st, extraTrack),
+                [] as WordItem[],
+              ),
+            );
+          }
+        }
       }
       void Promise.all(promises).then((chunks) => {
         const seen = new Set(stageVisibleWords.map((w) => w.id));
         const extra: WordItem[] = [];
         for (const list of chunks) {
-          for (const w of filterZhWordsForAgeBand(list, activeBand)) {
+          // Với hồ sơ 12+, cho phép tra từ điển toàn kho (kể cả từ kinh tế trung tính như 企业 trong BCT) miễn không vi phạm nội dung nhạy cảm;
+          // 4-6 và 7-11 không bao giờ nạp BCT nên tuyệt đối sạch từ doanh nghiệp.
+          const safeList =
+            activeBand === '12+'
+              ? list.filter((w) => !evaluateTextAgeGate(`${w.hanzi} ${w.meaningVi}`, '12+'))
+              : filterZhWordsForAgeBand(list, activeBand);
+          for (const w of safeList) {
             if (!seen.has(w.id)) {
               seen.add(w.id);
               extra.push(w);
@@ -1015,13 +1026,21 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
           hits = zhExtraSearchCache.filter((w) => matchZhWord(w, trimmed)).slice(0, 12);
         } else {
           ensureZhExtraSearchWords();
+          zhSearchResultsEl.innerHTML = `<div class="clay-card" data-zh-search-loading style="margin-top:8px;padding:12px;font-size:13px;color:var(--ac-muted);">Đang tìm “${escapeHtml(trimmed)}” trên toàn bộ các chặng &amp; chuyên đề…</div>`;
+          return;
         }
       }
+      // Tôn trọng công tắc tắt Pinyin (Wave 15 #11), đồng thời cung cấp nút bật lại Pinyin 1 chạm khi đang tắt
       const showPy = activeBand === '4-6' || settings.pinyinMode !== 'off';
       if (hits.length === 0) {
-        const fuzzy = findFuzzySuggestions(trimmed, allowedWords, (w) => [w.hanzi, w.pinyin, w.meaningVi], 4);
+        const fuzzyPool = zhExtraSearchCache ? [...allowedWords, ...zhExtraSearchCache] : allowedWords;
+        const fuzzy = findFuzzySuggestions(trimmed, fuzzyPool, (w) => [w.hanzi, w.pinyin, w.meaningVi], 4);
+        const scopeDesc =
+          activeBand === '4-6'
+            ? `Chặng ${stage.id} (nhóm 4–6 tuổi)`
+            : 'toàn bộ các chặng & khoá phù hợp độ tuổi';
         zhSearchResultsEl.innerHTML = `<div class="clay-card" data-zh-search-empty style="margin-top:8px;padding:12px;font-size:13px;color:var(--ac-muted);">
-          <div>Không tìm thấy từ khớp “${escapeHtml(trimmed)}” trong Chặng ${stage.id}. Thử gõ nghĩa Việt ngắn hơn hoặc chữ Hán khác nhé.</div>
+          <div>Không tìm thấy từ khớp “${escapeHtml(trimmed)}” trong ${scopeDesc}. Thử gõ nghĩa Việt ngắn hơn hoặc chữ Hán khác nhé.</div>
           ${
             fuzzy.length > 0
               ? `<div data-search-fuzzy-box style="margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -1046,7 +1065,10 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
       }
       zhSearchResultsEl.innerHTML = `
         <div class="clay-card" style="margin-top:8px;padding:12px;">
-          <div style="font-size:12px;font-weight:700;color:var(--ac-muted);margin-bottom:8px;">Tìm thấy ${hits.length} kết quả (chạm để nghe phát âm):</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <span style="font-size:12px;font-weight:700;color:var(--ac-muted);">Tìm thấy ${hits.length} kết quả (chạm để nghe phát âm):</span>
+            ${!showPy ? `<button type="button" class="btn btn-sm btn-soft" data-zh-search-enable-py style="padding:3px 9px;font-size:11.5px;">Đang ẩn Pinyin · Bật Pinyin</button>` : ''}
+          </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;">
             ${hits
               .map((w) => {
@@ -1071,6 +1093,11 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
               .join('')}
           </div>
         </div>`;
+      zhSearchResultsEl.querySelector<HTMLButtonElement>('[data-zh-search-enable-py]')?.addEventListener('click', () => {
+        settings.pinyinMode = 'all';
+        void saveSettings({ pinyinMode: 'all' });
+        renderZhSearchResults();
+      });
       zhSearchResultsEl.querySelectorAll<HTMLElement>('[data-zh-search-speak]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const a = btn.dataset.zhSearchAudio;
