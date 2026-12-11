@@ -425,17 +425,76 @@ export async function switchActiveChildProfile(profileId: string): Promise<{ ok:
  * - Nếu chưa có hồ sơ trùng nhóm tuổi, cập nhật hồ sơ hiện tại qua `updateChildProfileControls` để BẢO TOÀN
  *   giới hạn phiên phụ huynh đã tự đặt (`sessionLimitCustom`) thay vì xoá trắng thành `undefined`.
  */
+/**
+ * Wave 15 (Mục 1): Đồng bộ một nguồn sự thật từ `SettingsRecord` hiện tại sang hồ sơ đang active trong `family-roster`,
+ * để đổi nhóm tuổi/tên qua Onboarding hay Hồ sơ không bao giờ bị lệch với danh sách hồ sơ phụ huynh.
+ */
+export function syncActiveProfileMetaFromSettings(settings: {
+  learnerName?: string;
+  ageBand?: AgeBand;
+  sessionLimitMinutes?: number;
+  lockedTracks?: CurriculumTrack[];
+  voiceCloudAllowed?: boolean;
+}): void {
+  const roster = loadFamilyRoster();
+  if (!roster.activeProfileId || roster.profiles.length === 0) return;
+  const idx = roster.profiles.findIndex((p) => p.id === roster.activeProfileId);
+  if (idx < 0) return;
+  const prev = roster.profiles[idx];
+  const nextBand = normalizeAgeBand(settings.ageBand) ?? prev.ageBand;
+  const nextName = settings.learnerName ? sanitizeLearnerName(settings.learnerName) : prev.name;
+  const nextLimit =
+    typeof settings.sessionLimitMinutes === 'number'
+      ? getEffectiveSessionLimitMinutes({ ageBand: nextBand, sessionLimitMinutes: settings.sessionLimitMinutes })
+      : nextBand !== prev.ageBand
+        ? getAgeBandPolicy(nextBand).defaultSessionLimitMinutes
+        : prev.sessionLimitMinutes;
+  const nextLocked = Array.isArray(settings.lockedTracks) ? settings.lockedTracks : prev.lockedTracks;
+  const nextVoice =
+    typeof settings.voiceCloudAllowed === 'boolean' ? settings.voiceCloudAllowed : prev.voiceCloudAllowed;
+
+  if (
+    prev.ageBand === nextBand &&
+    prev.name === nextName &&
+    prev.sessionLimitMinutes === nextLimit &&
+    prev.voiceCloudAllowed === nextVoice &&
+    JSON.stringify(prev.lockedTracks) === JSON.stringify(nextLocked)
+  ) {
+    return;
+  }
+  const updated: ChildProfileMeta = {
+    ...prev,
+    name: nextName,
+    ageBand: nextBand,
+    sessionLimitMinutes: nextLimit,
+    lockedTracks: nextLocked,
+    voiceCloudAllowed: nextVoice,
+    updatedAt: getTrustedNowIso(),
+  };
+  const nextProfiles = [...roster.profiles];
+  nextProfiles[idx] = updated;
+  saveFamilyRoster({ ...roster, profiles: nextProfiles });
+}
+
 export async function switchAgeBandSafely(
   nextBand: AgeBand,
 ): Promise<{ ok: boolean; switchedToProfile?: ChildProfileMeta; updatedProfile?: ChildProfileMeta }> {
+  const curSettings = await ensureSettings().catch(() => null);
+  const preservedLang = curSettings?.activeLang;
   const roster = await ensureFamilyRosterInitialized();
   const matchingOther = roster.profiles.find((p) => p.id !== roster.activeProfileId && p.ageBand === nextBand);
   if (matchingOther) {
     const sw = await switchActiveChildProfile(matchingOther.id);
+    if (sw.ok && preservedLang) {
+      await saveSettings({ activeLang: preservedLang }, { isNavigation: true }).catch(() => {});
+    }
     return { ok: sw.ok, switchedToProfile: matchingOther };
   }
   if (roster.activeProfileId) {
     const upd = await updateChildProfileControls(roster.activeProfileId, { ageBand: nextBand });
+    if (upd.ok && preservedLang) {
+      await saveSettings({ activeLang: preservedLang }, { isNavigation: true }).catch(() => {});
+    }
     return { ok: upd.ok, updatedProfile: upd.profile };
   }
   await saveSettings({ ageBand: nextBand });
@@ -613,6 +672,14 @@ export async function buildParentWeeklyReport(profileId: string): Promise<Parent
     ? { word: snap.cards[0].hanzi, meaningVi: snap.cards[0].meaningVi }
     : recentWords[0];
 
+  const isAdultProfile = meta.ageBand === 'adult';
+  const subjCap = isAdultProfile ? 'Bạn' : 'Con';
+  const subjLow = isAdultProfile ? 'bạn' : 'con';
+  const effLimitMin = getEffectiveSessionLimitMinutes({
+    ageBand: meta.ageBand,
+    sessionLimitMinutes: meta.sessionLimitMinutes,
+  });
+
   if (sessionsThisWeek < 2) {
     return {
       profileId: meta.id,
@@ -624,16 +691,20 @@ export async function buildParentWeeklyReport(profileId: string): Promise<Parent
       insufficientReasonVi:
         sessionsThisWeek === 0
           ? 'Tuần này chưa có buổi học nào — chưa đủ dữ kiện để kết luận.'
-          : 'Con mới học 1 buổi trong tuần này — chưa đủ dữ kiện để kết luận. Khi con học từ 2 buổi/tuần trở lên, báo cáo sẽ tổng hợp rõ tiến bộ và điểm cần đồng hành.',
+          : `${subjCap} mới học 1 buổi trong tuần này — chưa đủ dữ kiện để kết luận. Khi ${subjLow} học từ 2 buổi/tuần trở lên, báo cáo sẽ tổng hợp rõ tiến bộ và điểm cần ôn thêm.`,
       progressHighlightsVi:
         sessionsThisWeek === 1
-          ? ['Con đã khởi động 1 buổi học trong tuần — rất đáng khen cho bước bắt đầu nhẹ nhàng!']
+          ? [`${subjCap} đã khởi động 1 buổi học trong tuần — bước bắt đầu rất tốt!`]
           : ['Hồ sơ đã sẵn sàng cho phiên học ngắn đầu tiên trong tuần này.'],
       supportNotes: [],
       homeActivitiesVi: [
-        practicedWordSample
-          ? `Trong bữa ăn hoặc lúc chơi cùng con, ba mẹ thử hỏi vui từ "${practicedWordSample.word}" (${practicedWordSample.meaningVi}) và khen con ngay khi con nhớ ra.`
-          : `Cuối ngày, ba mẹ cùng con nghe thử 1–2 từ chào hỏi đầu tiên trong ${getEffectiveSessionLimitMinutes({ ageBand: meta.ageBand, sessionLimitMinutes: meta.sessionLimitMinutes })} phút rồi nghỉ sớm.`,
+        isAdultProfile
+          ? practicedWordSample
+            ? `Gợi ý tự ôn 2 phút ngoài màn hình: thử đặt 1 câu giao tiếp thật với "${practicedWordSample.word}" (${practicedWordSample.meaningVi}) trong ngày hôm nay.`
+            : `Duy trì nhịp tự học ${effLimitMin} phút mỗi buổi để ghi nhớ tự nhiên và đều đặn.`
+          : practicedWordSample
+            ? `Trong bữa ăn hoặc lúc chơi cùng con, ba mẹ thử hỏi vui từ "${practicedWordSample.word}" (${practicedWordSample.meaningVi}) và khen con ngay khi con nhớ ra.`
+            : `Cuối ngày, ba mẹ cùng con nghe thử 1–2 từ chào hỏi đầu tiên trong ${effLimitMin} phút rồi nghỉ sớm.`,
       ],
       learnedWordsCount,
       completedLessonsCount,
@@ -647,13 +718,13 @@ export async function buildParentWeeklyReport(profileId: string): Promise<Parent
   if (jaLessons > 0 || (snap?.langState.ja?.mistakes?.length ?? 0) > 0) langsTouched.push('Tiếng Nhật');
 
   const progressHighlightsVi: string[] = [
-    `Con đã duy trì đều đặn ${sessionsThisWeek} buổi học trong tuần vừa qua.`,
+    `${subjCap} đã duy trì đều đặn ${sessionsThisWeek} buổi học trong tuần vừa qua.`,
     learnedWordsCount > 0
-      ? `Con đã làm quen và đưa ${learnedWordsCount} từ vựng vào lịch ôn tự nhiên.`
-      : `Con đã hoàn thành ${Math.max(1, completedLessonsCount)} chặng luyện tập ngắn.`,
+      ? `${subjCap} đã làm quen và đưa ${learnedWordsCount} từ vựng vào lịch ôn tự nhiên.`
+      : `${subjCap} đã hoàn thành ${Math.max(1, completedLessonsCount)} chặng luyện tập ngắn.`,
   ];
   if (langsTouched.length > 0) {
-    progressHighlightsVi.push(`Ngôn ngữ con đang thực hành: ${langsTouched.join(' · ')}.`);
+    progressHighlightsVi.push(`Ngôn ngữ ${subjLow} đang thực hành: ${langsTouched.join(' · ')}.`);
   }
 
   // Dịch mã lỗi thật thành nhận xét đời thường (tối đa 2 ý, mỗi ý tối đa 1 ví dụ — KHÔNG liệt kê từng câu sai)
@@ -664,33 +735,48 @@ export async function buildParentWeeklyReport(profileId: string): Promise<Parent
     if (seenThemes.has(theme)) continue;
     seenThemes.add(theme);
     supportNotes.push({
-      summaryVi: `Con đang luyện thêm phần ${theme}.`,
+      summaryVi: `${subjCap} đang luyện thêm phần ${theme}.`,
       exampleVi: `Ví dụ: "${item.word}" (${item.meaningVi})`,
     });
     if (supportNotes.length >= 2) break;
   }
   if (supportNotes.length === 0) {
     supportNotes.push({
-      summaryVi: 'Tuần này con làm bài rất ổn định, chưa ghi nhận nhóm lỗi lặp lại nổi bật.',
+      summaryVi: `Tuần này ${subjLow} làm bài rất ổn định, chưa ghi nhận nhóm lỗi lặp lại nổi bật.`,
     });
   }
 
-  // Gợi ý 1–2 hoạt động ôn ở nhà không màn hình từ dữ kiện thật
+  // Gợi ý 1–2 hoạt động ôn ngoài màn hình từ dữ kiện thật
   const homeActivitiesVi: string[] = [];
-  if (recentWords[0]) {
-    homeActivitiesVi.push(
-      `Trò chơi 2 phút ngoài màn hình: lúc ăn sáng hoặc đi dạo, ba mẹ nhắc vui nghĩa "${recentWords[0].meaningVi}" để con đọc lại "${recentWords[0].word}" rồi cùng vỗ tay khen con.`,
-    );
-  } else if (practicedWordSample) {
-    homeActivitiesVi.push(
-      `Khi trò chuyện ở nhà, ba mẹ thử dùng lại từ "${practicedWordSample.word}" (${practicedWordSample.meaningVi}) trong tình huống thật để con nhớ tự nhiên.`,
-    );
+  if (isAdultProfile) {
+    if (recentWords[0]) {
+      homeActivitiesVi.push(
+        `Ôn nhanh 2 phút ngoài màn hình: nhẩm lại nghĩa "${recentWords[0].meaningVi}" → đọc to "${recentWords[0].word}" và đặt 1 câu thực tế trong công việc/đời sống.`,
+      );
+    } else if (practicedWordSample) {
+      homeActivitiesVi.push(
+        `Thử dùng lại từ "${practicedWordSample.word}" (${practicedWordSample.meaningVi}) trong 1 câu ngắn để củng cố phản xạ.`,
+      );
+    } else {
+      homeActivitiesVi.push('Ôn lại 3 từ mới nhất vừa học bằng cách đọc to thành tiếng.');
+    }
+    homeActivitiesVi.push(`Giữ nhịp phiên học ${effLimitMin} phút đều đặn mỗi ngày để duy trì tiến độ.`);
   } else {
-    homeActivitiesVi.push('Ba mẹ hỏi con hôm nay con thích từ nào nhất trong bài và để con dạy lại cho ba mẹ nghe.');
+    if (recentWords[0]) {
+      homeActivitiesVi.push(
+        `Trò chơi 2 phút ngoài màn hình: lúc ăn sáng hoặc đi dạo, ba mẹ nhắc vui nghĩa "${recentWords[0].meaningVi}" để con đọc lại "${recentWords[0].word}" rồi cùng vỗ tay khen con.`,
+      );
+    } else if (practicedWordSample) {
+      homeActivitiesVi.push(
+        `Khi trò chuyện ở nhà, ba mẹ thử dùng lại từ "${practicedWordSample.word}" (${practicedWordSample.meaningVi}) trong tình huống thật để con nhớ tự nhiên.`,
+      );
+    } else {
+      homeActivitiesVi.push('Ba mẹ hỏi con hôm nay con thích từ nào nhất trong bài và để con dạy lại cho ba mẹ nghe.');
+    }
+    homeActivitiesVi.push(
+      `Giữ nhịp nghỉ nhẹ nhàng đúng mốc ${effLimitMin} phút/phiên để con luôn thấy vui khi quay lại học.`,
+    );
   }
-  homeActivitiesVi.push(
-    `Giữ nhịp nghỉ nhẹ nhàng đúng mốc ${getEffectiveSessionLimitMinutes({ ageBand: meta.ageBand, sessionLimitMinutes: meta.sessionLimitMinutes })} phút/phiên để con luôn thấy vui khi quay lại học.`,
-  );
 
   return {
     profileId: meta.id,

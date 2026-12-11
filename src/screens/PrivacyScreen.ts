@@ -12,10 +12,19 @@ import {
   getLatestPrivacyConsent,
   PRIVACY_CONTACT_EMAIL,
 } from '../services/privacyConsent';
+import { ensureSettings } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
 
 export async function renderPrivacyScreen(root: HTMLElement): Promise<() => void> {
-  const latestConsent = getLatestPrivacyConsent();
+  const [latestConsent, settings] = await Promise.all([
+    Promise.resolve(getLatestPrivacyConsent()),
+    ensureSettings().catch(() => null),
+  ]);
+  const activeLang = settings?.activeLang ?? 'zh';
+  const backPathHref = activeLang === 'zh' ? '#/path' : `#/${activeLang}/path`;
+  const emailHref = `mailto:${PRIVACY_CONTACT_EMAIL}`;
+  const emailLinkHtml = (attr = '') =>
+    `<a href="${escapeHtml(emailHref)}" ${attr} style="font-weight:800;color:var(--ac-brand-text);text-decoration:underline;">${escapeHtml(PRIVACY_CONTACT_EMAIL)}</a>`;
 
   root.innerHTML = `
     <div class="yw-study-stage" data-privacy-screen style="min-height:100vh;padding:24px 18px 56px;background:var(--ac-bg);">
@@ -29,9 +38,10 @@ export async function renderPrivacyScreen(root: HTMLElement): Promise<() => void
             </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="#/terms" class="btn btn-sm btn-soft" data-privacy-link-terms>Điều khoản &amp; Hoàn tiền</a>
             <a href="#/for-parents" class="btn btn-sm btn-comm" data-privacy-link-parents>Dành cho phụ huynh</a>
             <a href="#/profile" class="btn btn-sm btn-soft" data-privacy-link-profile>Về Hồ sơ</a>
-            <a href="#/welcome" class="btn btn-sm btn-soft">Về trang bắt đầu</a>
+            <a href="${backPathHref}" class="btn btn-sm btn-soft" data-privacy-link-path>Về Lộ trình</a>
           </div>
         </header>
 
@@ -48,7 +58,7 @@ export async function renderPrivacyScreen(root: HTMLElement): Promise<() => void
           <h2 style="margin:0 0 8px;font-size:17.5px;font-weight:800;color:var(--ac-ink);">1. Đơn vị quản lý &amp; Đầu mối liên hệ</h2>
           <ul style="margin:0;padding-left:20px;display:grid;gap:6px;font-size:13.5px;color:var(--ac-ink-2);line-height:1.6;">
             <li><strong>Sản phẩm:</strong> Yubao Lang — Ứng dụng tự học Tiếng Trung, Tiếng Anh, Tiếng Nhật cho người Việt.</li>
-            <li><strong>Email tiếp nhận yêu cầu về dữ liệu cá nhân &amp; quyền của phụ huynh:</strong> <strong data-privacy-contact>${escapeHtml(PRIVACY_CONTACT_EMAIL)}</strong>.</li>
+            <li><strong>Email tiếp nhận yêu cầu về dữ liệu cá nhân &amp; quyền của phụ huynh:</strong> ${emailLinkHtml('data-privacy-contact')}.</li>
             <li><strong>Thời gian phản hồi yêu cầu:</strong> Trong vòng <strong>72 giờ</strong> kể từ khi nhận yêu cầu hợp lệ (đáp ứng Nghị định 13/2023/NĐ-CP và COPPA).</li>
           </ul>
         </section>
@@ -122,10 +132,10 @@ export async function renderPrivacyScreen(root: HTMLElement): Promise<() => void
             <li><strong>Không thu thập thông tin cá nhân của trẻ dưới 13 tuổi:</strong> Không hỏi ngày sinh, không dùng camera, vị trí, danh bạ hay thanh toán; không quảng cáo, không theo dõi, không mạng xã hội.</li>
             <li><strong>Phụ huynh kiểm soát tài khoản:</strong> Mặc định dữ liệu nằm hoàn toàn trên máy của con. Tài khoản đồng bộ cho hồ sơ 4–6 và 7–11 tuổi chỉ được tạo bởi cha/mẹ sau Cổng phụ huynh kèm xác nhận đồng ý.</li>
             <li><strong>Không lưu giọng nói trên máy chủ:</strong> Bản thu tự nghe chỉ tồn tại tạm trên máy và tự xoá ngay khi rời bài hoặc sau 5 phút; nhận dạng giọng nói qua Apple/Google tắt mặc định với trẻ em.</li>
-            <li><strong>Liên hệ phụ huynh:</strong> <strong data-privacy-coppa-contact>${escapeHtml(PRIVACY_CONTACT_EMAIL)}</strong> (phản hồi trong 72 giờ).</li>
+            <li><strong>Liên hệ phụ huynh:</strong> ${emailLinkHtml('data-privacy-coppa-contact')} (phản hồi trong 72 giờ).</li>
           </ul>
           <p style="margin:0;padding:10px 12px;border-radius:10px;background:var(--ac-bg-soft);font-size:12.5px;color:var(--ac-muted);line-height:1.55;">
-            <strong>Children&apos;s Privacy Notice (COPPA Summary — English):</strong> Yubao Lang is kid-safe and compliant with COPPA (16 CFR Part 312) for children under 13. We do not collect exact birthdates, location, camera/photos, contacts, payments, or advertising identifiers; the app has zero ads and zero third-party trackers. By default, all learning progress stays on the child&apos;s device. Optional cloud sync accounts for child profiles (4–6, 7–11) require passing the Parental Gate and explicit parental consent. Practice recordings stay temporarily on the device only (never uploaded to our servers) and are automatically erased when leaving the exercise or after 5 minutes; external voice recognition (Apple/Google) is OFF by default for child profiles. Parents may review, export, withdraw consent, or permanently delete all local data, cloud backups, and sign-in accounts at any time via <code>#/for-parents</code>, <code>#/profile</code>, or by emailing <strong>${escapeHtml(PRIVACY_CONTACT_EMAIL)}</strong> (72h response).
+            <strong>Children&apos;s Privacy Notice (COPPA Summary — English):</strong> Yubao Lang is kid-safe and compliant with COPPA (16 CFR Part 312) for children under 13. We do not collect exact birthdates, location, camera/photos, contacts, payments, or advertising identifiers; the app has zero ads and zero third-party trackers. By default, all learning progress stays on the child&apos;s device. Optional cloud sync accounts for child profiles (4–6, 7–11) require passing the Parental Gate and explicit parental consent. Practice recordings stay temporarily on the device only (never uploaded to our servers) and are automatically erased when leaving the exercise or after 5 minutes; external voice recognition (Apple/Google) is OFF by default for child profiles. Parents may review, export, withdraw consent, or permanently delete all local data, cloud backups, and sign-in accounts at any time via <code>#/for-parents</code>, <code>#/profile</code>, or by emailing ${emailLinkHtml('data-privacy-en-contact')} (72h response).
           </p>
         </section>
 
@@ -135,7 +145,7 @@ export async function renderPrivacyScreen(root: HTMLElement): Promise<() => void
           <ul style="margin:0;padding-left:20px;display:grid;gap:7px;font-size:13.5px;color:var(--ac-ink-2);line-height:1.6;">
             <li><strong>Hoàn toàn miễn phí (0 đồng):</strong> Toàn bộ bài học, kho âm thanh, phiếu ôn và tính năng trên Yubao Lang đều miễn phí. Không thu phí thuê bao, không bán gói nạp và không yêu cầu thẻ ngân hàng.</li>
             <li><strong>Cửa hàng Ngọc không dùng tiền thật:</strong> Ngọc thưởng trong ứng dụng chỉ kiếm được thông qua việc hoàn thành bài học và ôn tập hằng ngày (riêng nhóm mầm non 4–6 tuổi được ẩn cửa hàng Ngọc). Ngọc không có giá trị quy đổi tiền mặt và không thể mua bằng tiền thật.</li>
-            <li><strong>Chính sách hoàn tiền &amp; Hỗ trợ:</strong> Vì ứng dụng không phát sinh bất kỳ giao dịch thu tiền nào, người học và phụ huynh sẽ không bao giờ bị trừ tiền. Nếu phát hiện lỗi kỹ thuật, mất tiến độ hoặc cần hỗ trợ về tài khoản, vui lòng liên hệ <strong data-privacy-terms-contact>${escapeHtml(PRIVACY_CONTACT_EMAIL)}</strong> để được phản hồi trong vòng 72 giờ.</li>
+            <li><strong>Chính sách hoàn tiền &amp; Hỗ trợ:</strong> Vì ứng dụng không phát sinh bất kỳ giao dịch thu tiền nào, người học và phụ huynh sẽ không bao giờ bị trừ tiền. Nếu phát hiện lỗi kỹ thuật, mất tiến độ hoặc cần hỗ trợ về tài khoản, bạn có thể gửi thư tới ${emailLinkHtml('data-privacy-terms-contact')} để được phản hồi trong vòng 72 giờ. Xem đầy đủ tại <a href="#/terms" style="font-weight:700;text-decoration:underline;">Trang Điều khoản &amp; Hoàn tiền</a>.</li>
           </ul>
         </section>
       </div>

@@ -159,11 +159,13 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
     };
   }
   const story = unit.story;
+  // Wave 15 (#10 & #15): Back về đúng thư viện Truyện của ngôn ngữ hiện tại, thanh tiến độ bắt đầu ở 0%
   const shell = renderFocusShell({
     root,
-    progressPct: 12,
+    progressPct: 0,
     accentVar: course.accentColor,
     backHref: `#/${lang}/stories`,
+    preferExplicitBackHref: true,
   });
   const stageEl = root.querySelector<HTMLElement>('.yw-study-stage');
   if (stageEl) {
@@ -185,9 +187,9 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
   let disposed = false;
 
   const render = () => {
-    const totalSteps = story.lines.length + story.questions.length;
-    const progressCount = revealedLines + qAns.size;
-    shell.setProgress(done ? 100 : Math.min(96, Math.max(12, Math.round((progressCount / Math.max(1, totalSteps)) * 100))));
+    const totalSteps = Math.max(1, story.lines.length + story.questions.length - 1);
+    const progressCount = Math.max(0, revealedLines - 1) + qAns.size;
+    shell.setProgress(done ? 100 : Math.min(96, Math.round((progressCount / totalSteps) * 100)));
 
     if (done) {
       if (!recorded) {
@@ -200,6 +202,7 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
           const boostMult = getXpBoostMultiplier();
           const after = await recordStudyActivity({
             xpEarned: 35 * boostMult,
+            completedLessonId: `story:${lang}:u${unit.id}`,
             source: 'story',
             activityKey: `story:${lang}:u${unit.id}`,
           });

@@ -106,8 +106,16 @@ describe('Surface Cluster L Gate — Destructive Action Confirmation & In-Place 
     window.location.hash = '#/profile';
     const cleanup = await renderProfileScreen(root);
     try {
+      const passParentGate = () => {
+        const pgModal = document.querySelector<HTMLElement>('[data-parent-gate-modal]');
+        expect(pgModal).not.toBeNull();
+        const expected = pgModal!.querySelector<HTMLElement>('[data-pg-question]')!.dataset.pgExpected!;
+        pgModal!.querySelector<HTMLInputElement>('[data-pg-input]')!.value = expected;
+        pgModal!.querySelector<HTMLFormElement>('[data-pg-form]')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      };
       root.querySelector<HTMLButtonElement>('[data-pr-reset-brain]')!.click();
-      // Must show confirmation modal and NOT reset yet
+      // Wave 15 (#6): Must pass Parent Gate first, then show confirmation modal and NOT reset yet
+      passParentGate();
       const modal = document.querySelector('[data-confirm-modal="reset-irt"]');
       expect(modal).not.toBeNull();
       expect(getLangBrainState('zh').attempts).toBeGreaterThan(0);
@@ -119,6 +127,7 @@ describe('Surface Cluster L Gate — Destructive Action Confirmation & In-Place 
 
       // Confirm resets IRT
       root.querySelector<HTMLButtonElement>('[data-pr-reset-brain]')!.click();
+      passParentGate();
       document.querySelector<HTMLButtonElement>('[data-confirm-modal="reset-irt"] [data-confirm-ok]')!.click();
       expect(getLangBrainState('zh').attempts).toBe(0);
     } finally {

@@ -44,7 +44,8 @@ const SESSION_LIMIT_PRESETS = [5, 8, 10, 15, 20, 25, 30] as const;
 
 export async function renderParentAreaScreen(root: HTMLElement): Promise<() => void> {
   const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
-  let body = renderAppShell({ root, progress, settings });
+  const activeLang = settings.activeLang ?? 'zh';
+  let body = renderAppShell({ root, lang: activeLang, progress, settings });
 
   // Cụm B (P0) + Wave 14 (GỐC 2): Luôn yêu cầu giải phép toán khi vào #/parents; sai 3 lần đổi phép toán + giãn thử 15s
   let unlocked = false;
@@ -57,6 +58,7 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
   // Cụm F: Mặc định phiếu ôn lọc theo 1 ngôn ngữ (ngôn ngữ đang học của hồ sơ) thay vì trộn cả 3 ngôn ngữ vào 1 phiếu!
   let selectedWorksheetLang: ActiveLanguage | 'all' = settings.activeLang ?? 'zh';
   let userPickedWorksheetLang = false;
+  let worksheetBannerDismissed = false;
   let noticeMsg = '';
   let noticeIsErr = false;
 
@@ -157,11 +159,21 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
 
   const renderReportCardHtml = (report: ParentWeeklyReport, worksheet: ParentHomeWorksheet | null): string => {
     const policy = getAgeBandPolicy(report.ageBand);
+    const isAdultReport = report.ageBand === 'adult';
     const wsBoxHtml = worksheet
-      ? `
-        <div data-pa-worksheet-box data-worksheet-profile="${escapeHtml(report.profileId)}" data-worksheet-count="${worksheet.items.length}" data-worksheet-lang="${selectedWorksheetLang}" style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--ac-surface);border:1.5px solid var(--ac-border-strong);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      ? worksheetBannerDismissed
+        ? `
+          <div data-pa-worksheet-collapsed style="margin-top:12px;display:flex;justify-content:flex-end;">
+            <button type="button" class="btn btn-sm btn-soft" data-pa-ws-reopen>Hiện lại khung Phiếu ôn in được</button>
+          </div>
+        `
+        : `
+        <div data-pa-worksheet-box data-worksheet-profile="${escapeHtml(report.profileId)}" data-worksheet-count="${worksheet.items.length}" data-worksheet-lang="${selectedWorksheetLang}" style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--ac-surface);border:1.5px solid var(--ac-border-strong);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
           <div style="min-width:220px;flex:1;">
-            <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:5px;">Phiếu ôn ở nhà in được</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
+              <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Phiếu ôn ở nhà in được</div>
+              <button type="button" class="btn btn-sm btn-soft" data-pa-ws-dismiss aria-label="Ẩn khung phiếu ôn" style="padding:2px 8px;font-size:11px;">✕ Ẩn</button>
+            </div>
             <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;" role="tablist" aria-label="Chọn ngôn ngữ cho phiếu ôn">
               ${(
                 [
@@ -180,7 +192,7 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
             ${
               worksheet.isEmpty
                 ? `<div data-pa-worksheet-empty style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(worksheet.emptyMessageVi ?? 'Chưa có từ cần ôn cho hồ sơ này.')}</div>`
-                : `<div style="font-size:12.5px;color:var(--ac-ink-2);">Gồm <strong>${worksheet.items.length} từ yếu / đến hạn ôn</strong> từ bài con đã học (Trang 1 cho con làm · Trang 2 đáp án riêng cho phụ huynh).</div>
+                : `<div style="font-size:12.5px;color:var(--ac-ink-2);">Gồm <strong>${worksheet.items.length} từ yếu / đến hạn ôn</strong> từ bài ${isAdultReport ? 'bạn' : 'con'} đã học (Trang 1 bài luyện · Trang 2 đáp án đối chiếu).</div>
                    <div data-pa-worksheet-preview style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
                      ${worksheet.items
                        .map(
@@ -230,7 +242,7 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
         ${
           report.supportNotes.length > 0
             ? `<div style="margin-bottom:12px;">
-                <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">Điểm ba mẹ có thể đồng hành thêm</div>
+                <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">${isAdultReport ? 'Điểm bạn nên chú ý ôn thêm' : 'Điểm ba mẹ có thể đồng hành thêm'}</div>
                 <div style="display:grid;gap:8px;">
                   ${report.supportNotes
                     .map(
@@ -248,13 +260,13 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
         }
 
         <div data-pa-home-activities style="padding:12px 14px;border-radius:12px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);">
-          <div style="font-size:13px;font-weight:800;color:var(--ac-brand-text);margin-bottom:6px;">Ba mẹ giúp con ôn ở nhà (không màn hình)</div>
+          <div style="font-size:13px;font-weight:800;color:var(--ac-brand-text);margin-bottom:6px;">${isAdultReport ? 'Gợi ý tự luyện không màn hình trong ngày' : 'Ba mẹ giúp con ôn ở nhà (không màn hình)'}</div>
           <ul style="margin:0;padding-left:18px;display:grid;gap:5px;font-size:13px;color:var(--ac-ink-2);">
             ${report.homeActivitiesVi.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}
           </ul>
         </div>
         <div data-pa-three-layer-note style="margin-top:10px;padding:10px 12px;border-radius:11px;background:var(--ac-surface);border:1px solid var(--ac-border);font-size:12px;color:var(--ac-muted);line-height:1.5;">
-          <strong>Lưu ý cho phụ huynh:</strong> Số bài con hoàn thành là khối lượng đã luyện qua trong ứng dụng (tách biệt với bài kiểm chứng độc lập), <strong>không phải chứng chỉ khảo thí HSK / CEFR / JLPT</strong>.
+          <strong>Lưu ý:</strong> Số bài ${isAdultReport ? 'bạn' : 'con'} hoàn thành là khối lượng đã luyện qua trong ứng dụng (tách biệt với bài kiểm tra độc lập), <strong>không phải chứng chỉ khảo thí HSK / CEFR / JLPT</strong>.
         </div>
         ${wsBoxHtml}
       </div>
@@ -302,8 +314,10 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
 
     const isSelectedAdult = selectedProfile?.ageBand === 'adult';
     const profileNounVi = isSelectedAdult ? 'hồ sơ học tập' : 'hồ sơ con';
-    // Cụm I (58): Chỉ dựng lại AppShell ngay trước khi ghi body.innerHTML để 0ms khung trắng & tuổi/phút sidebar luôn khớp 100%
-    body = renderAppShell({ root, progress: freshProgress, settings: freshSettings });
+    const currentLang = freshSettings.activeLang ?? 'zh';
+    const currentPathHref = currentLang === 'zh' ? '#/path' : `#/${currentLang}/path`;
+    // Cụm I (58) + Wave 15 (#10): Giữ nguyên ngôn ngữ trường học đang chọn trên thanh bên
+    body = renderAppShell({ root, lang: currentLang, progress: freshProgress, settings: freshSettings });
     body.innerHTML = `
       <div data-parent-area-dashboard style="max-width:820px;margin:0 auto;">
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
@@ -315,7 +329,7 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <a href="#/for-parents" class="btn btn-sm btn-soft">Minh bạch & Xoá dữ liệu</a>
             <a href="#/privacy" class="btn btn-sm btn-soft" data-pa-privacy-link>Chính sách riêng tư</a>
-            <a href="#/path" class="btn btn-sm btn-comm">Về Lộ trình học</a>
+            <a href="${currentPathHref}" class="btn btn-sm btn-comm">Về Lộ trình học</a>
           </div>
         </div>
 
@@ -372,7 +386,7 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
           ${
             roster.profiles.length < MAX_CHILD_PROFILES
               ? `<form data-pa-create-form novalidate style="padding:14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px dashed var(--ac-border-strong);display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-                  <input type="text" data-pa-new-name placeholder="Tên hồ sơ mới (vd: Bé Bông)" style="flex:1;min-width:170px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:700;" />
+                  <input type="text" maxlength="40" data-pa-new-name placeholder="Tên hồ sơ mới (tối đa 40 ký tự, vd: Bé Bông)" style="flex:1;min-width:170px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:700;" />
                   <select data-pa-new-band aria-label="Nhóm tuổi hồ sơ mới" style="padding:9px 12px;border-radius:10px;border:1.5px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:700;">
                     ${getAllAgeBandPolicies()
                       .map((pol) => `<option value="${pol.band}">${escapeHtml(pol.labelVi)}</option>`)
@@ -480,13 +494,20 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
     // Bindings
     body.querySelector<HTMLFormElement>('[data-pa-create-form]')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const nameVal = (body.querySelector<HTMLInputElement>('[data-pa-new-name]')?.value ?? '').trim();
-      if (!nameVal) {
+      const rawVal = (body.querySelector<HTMLInputElement>('[data-pa-new-name]')?.value ?? '').trim();
+      if (!rawVal) {
         noticeIsErr = true;
         noticeMsg = 'Vui lòng nhập tên hồ sơ trước khi thêm mới.';
         await renderDashboard();
         return;
       }
+      if (rawVal.length > 40) {
+        noticeIsErr = true;
+        noticeMsg = `Tên hồ sơ tối đa 40 ký tự (bạn vừa nhập ${rawVal.length} ký tự) — hãy rút gọn tên rồi thử lại.`;
+        await renderDashboard();
+        return;
+      }
+      const nameVal = rawVal.slice(0, 40);
       const bandVal = (body.querySelector<HTMLSelectElement>('[data-pa-new-band]')?.value ?? '7-11') as AgeBand;
       const res = await createChildProfile({ name: nameVal, ageBand: bandVal, activateNow: false });
       noticeIsErr = !res.ok;
@@ -545,6 +566,14 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
     });
 
     if (selectedProfile) {
+      body.querySelector<HTMLButtonElement>('[data-pa-ws-dismiss]')?.addEventListener('click', async () => {
+        worksheetBannerDismissed = true;
+        await renderDashboard();
+      });
+      body.querySelector<HTMLButtonElement>('[data-pa-ws-reopen]')?.addEventListener('click', async () => {
+        worksheetBannerDismissed = false;
+        await renderDashboard();
+      });
       body.querySelectorAll<HTMLButtonElement>('[data-pa-ws-lang]').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const nextLang = btn.dataset.paWsLang as ActiveLanguage | 'all' | undefined;

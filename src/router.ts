@@ -1,10 +1,13 @@
 import { isFeatureEnabled, type RemoteFeatureFlagKey } from './config/featureFlags';
 import { openParentGateModal } from './components/ParentGateModal';
+import { applyAccessibilityDocumentClasses } from './services/accessibilityPrefs';
 import { isChildAgeBand, isTopicAllowedForPreschool, resolveEffectiveAgeBand } from './services/ageBandPolicy';
 import { audioService } from './services/audioPlayer';
 import { CURRENT_ONBOARDING_VERSION, resetDbHandle } from './services/db';
 import { stopLangSpeech } from './services/langSpeech';
-import { ensureSettings, saveSettings } from './services/srsEngine';
+import { loadFamilyRoster } from './services/parentProfileStore';
+import { ensureProgress, ensureSettings, saveSettings } from './services/srsEngine';
+import { getStageUnlockStatus } from './services/stageUnlockPolicy';
 import { safeStorageGetItem, safeStorageSetItem } from './services/storageGuard';
 import { escapeHtml } from './utils/html';
 
@@ -54,28 +57,45 @@ export function prefetchRouteModule(hash: string): void {
 
 function renderDisabledFeatureCard(root: HTMLElement, flagKey: RemoteFeatureFlagKey, featureLabelVi: string, backHref: string): void {
   root.innerHTML = `
-    <div data-feature-disabled-notice="${escapeHtml(flagKey)}" style="max-width:520px;margin:48px auto;padding:28px 24px;text-align:center;" class="clay-card">
-      <div class="yw-room-pill" style="margin-bottom:10px;">Tạm bảo trì</div>
-      <h1 style="margin:0 0 8px;font-size:21px;font-weight:800;color:var(--ac-ink);">${escapeHtml(featureLabelVi)} đang tạm dừng</h1>
-      <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">
-        Tính năng này đang được tạm ngưng để kiểm tra kỹ thuật. Các bài học chính trên Lộ trình vẫn hoạt động bình thường và tiến độ của bạn luôn được giữ an toàn.
-      </p>
-      <a href="${escapeHtml(backHref)}" class="btn btn-comm">Quay về Lộ trình học</a>
+    <div class="yw-study-stage" style="min-height:100vh;padding:24px 16px;background:var(--ac-bg);">
+      <div data-feature-disabled-notice="${escapeHtml(flagKey)}" style="max-width:520px;margin:32px auto;padding:28px 24px;text-align:center;" class="clay-card">
+        <div class="yw-room-pill" style="margin-bottom:10px;">Tạm bảo trì</div>
+        <h1 style="margin:0 0 8px;font-size:21px;font-weight:800;color:var(--ac-ink);">${escapeHtml(featureLabelVi)} đang tạm dừng</h1>
+        <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">
+          Tính năng này đang được tạm ngưng để kiểm tra kỹ thuật. Các bài học chính trên Lộ trình vẫn hoạt động bình thường và tiến độ của bạn luôn được giữ an toàn.
+        </p>
+        <a href="${escapeHtml(backHref)}" class="btn btn-comm">Quay về Lộ trình học</a>
+      </div>
     </div>
   `;
 }
 
 function renderPreschoolBlockedCard(root: HTMLElement, code: string, labelVi: string, backHref: string): void {
   root.innerHTML = `
-    <div data-preschool-lab-locked="${escapeHtml(code)}" style="max-width:520px;margin:48px auto;padding:28px 24px;text-align:center;" class="clay-card">
-      <div class="yw-room-pill" style="margin-bottom:10px;">Chế độ Mầm non 4–6 tuổi</div>
-      <h1 style="margin:0 0 8px;font-size:21px;font-weight:800;color:var(--ac-ink);">${escapeHtml(labelVi)} dành cho nhóm tuổi lớn hơn</h1>
-      <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">
-        Hồ sơ hiện đang ở chế độ Mầm non 4–6 tuổi nên phần nội dung nâng cao này được khoá an toàn. Bé hãy quay về Lộ trình Mầm non để nghe &amp; chạm hình nhé!
-      </p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+    <div class="yw-study-stage" style="min-height:100vh;padding:24px 16px;background:var(--ac-bg);">
+      <div data-preschool-lab-locked="${escapeHtml(code)}" style="max-width:520px;margin:32px auto;padding:28px 24px;text-align:center;" class="clay-card">
+        <div class="yw-room-pill" style="margin-bottom:10px;">Chế độ Mầm non 4–6 tuổi</div>
+        <h1 style="margin:0 0 8px;font-size:21px;font-weight:800;color:var(--ac-ink);">${escapeHtml(labelVi)} dành cho nhóm tuổi lớn hơn</h1>
+        <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">
+          Hồ sơ hiện đang ở chế độ Mầm non 4–6 tuổi nên phần nội dung nâng cao này được khoá an toàn. Bé hãy quay về Lộ trình Mầm non để nghe &amp; chạm hình nhé!
+        </p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <a href="${escapeHtml(backHref)}" class="btn btn-comm">Về Lộ trình học</a>
+          <a href="#/parents" class="btn btn-soft">Khu vực phụ huynh</a>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderStageLockedCard(root: HTMLElement, stage: number, reasonVi: string, backHref: string): void {
+  root.innerHTML = `
+    <div class="yw-study-stage" style="min-height:100vh;padding:24px 16px;background:var(--ac-bg);">
+      <div data-stage-deeplink-locked="${stage}" style="max-width:520px;margin:32px auto;padding:28px 24px;text-align:center;" class="clay-card">
+        <div class="yw-room-pill" style="margin-bottom:10px;">🔒 Chặng ${stage} đang khoá</div>
+        <h1 style="margin:0 0 8px;font-size:21px;font-weight:800;color:var(--ac-ink);">Bài học này chưa mở khoá</h1>
+        <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">${escapeHtml(reasonVi)}</p>
         <a href="${escapeHtml(backHref)}" class="btn btn-comm">Về Lộ trình học</a>
-        <a href="#/parents" class="btn btn-soft">Khu vực phụ huynh</a>
       </div>
     </div>
   `;
@@ -334,9 +354,12 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         if (storedTheme !== effectiveTheme) {
           safeStorageSetItem('yubao-lang-theme', effectiveTheme, 'router:syncTheme');
         }
+        // Wave 15 (Mục 5): Áp cỡ chữ lớn +15% & trợ năng xuyên suốt MỌI màn hình gồm cả thi thử, 404 và thẻ khoá
+        applyAccessibilityDocumentClasses();
 
         const effectiveAgeBand = resolveEffectiveAgeBand(curSettings);
         const isPreschoolProfile = effectiveAgeBand === '4-6';
+        const hasChildInRoster = loadFamilyRoster().profiles.some((p) => isChildAgeBand(p.ageBand));
         const needsOnboarding =
           !curSettings.onboardingDone || (curSettings.onboardingVersion ?? 0) < CURRENT_ONBOARDING_VERSION;
 
@@ -363,21 +386,23 @@ export async function startRouter(root: HTMLElement): Promise<void> {
               // ignore
             }
           }
-          if (!needsOnboarding && isChildAgeBand(effectiveAgeBand) && !bypassFromGate) {
+          if (!needsOnboarding && (isChildAgeBand(effectiveAgeBand) || hasChildInRoster) && !bypassFromGate) {
             const backHref =
               curSettings.activeLang === 'en' || curSettings.activeLang === 'ja'
                 ? `#/${curSettings.activeLang}/path`
                 : '#/path';
             root.innerHTML = `
-              <div data-welcome-parent-gate-locked="1" style="max-width:520px;margin:48px auto;padding:28px 24px;text-align:center;" class="clay-card">
-                <div class="yw-room-pill" style="margin-bottom:10px;">Cổng xác minh phụ huynh</div>
-                <h1 style="margin:0 0 8px;font-size:21px;font-weight:800;color:var(--ac-ink);">Cần phụ huynh xác nhận để đổi nhóm tuổi</h1>
-                <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">
-                  Hồ sơ hiện đang ở chế độ trẻ em nên không thể tự mở màn hình chọn lại nhóm tuổi. Phụ huynh hãy xác minh phép tính để mở lại nhé.
-                </p>
-                <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-comm" data-welcome-unlock-gate>Xác minh phụ huynh</button>
-                  <a href="${escapeHtml(backHref)}" class="btn btn-soft">Quay về Lộ trình</a>
+              <div class="yw-study-stage" style="min-height:100vh;padding:24px 16px;background:var(--ac-bg);">
+                <div data-welcome-parent-gate-locked="1" style="max-width:520px;margin:32px auto;padding:28px 24px;text-align:center;" class="clay-card">
+                  <div class="yw-room-pill" style="margin-bottom:10px;">Cổng xác minh phụ huynh</div>
+                  <h1 style="margin:0 0 8px;font-size:21px;font-weight:800;color:var(--ac-ink);">Cần phụ huynh xác nhận để đổi nhóm tuổi</h1>
+                  <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">
+                    Thiết bị đang có hồ sơ trẻ em nên không thể tự mở trang chọn lại nhóm tuổi. Phụ huynh hãy xác minh phép tính để mở lại nhé.
+                  </p>
+                  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-comm" data-welcome-unlock-gate>Xác minh phụ huynh</button>
+                    <a href="${escapeHtml(backHref)}" class="btn btn-soft">Quay về Lộ trình</a>
+                  </div>
                 </div>
               </div>
             `;
@@ -412,6 +437,10 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           const { renderPrivacyScreen } = await safeDynamicImport(() => import('./screens/PrivacyScreen'));
           if (seq !== navSeq) return;
           cleanup = await renderPrivacyScreen(root);
+        } else if (parts[0] === 'terms') {
+          const { renderTermsScreen } = await safeDynamicImport(() => import('./screens/TermsScreen'));
+          if (seq !== navSeq) return;
+          cleanup = await renderTermsScreen(root);
         } else if (parts[0] === 'parents') {
           const { renderParentAreaScreen } = await safeDynamicImport(() => import('./screens/ParentAreaScreen'));
           if (seq !== navSeq) return;
@@ -465,6 +494,9 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             }
           } else if (sub === 'lesson' || sub === 'legendary' || sub === 'mistakes' || sub === 'placement' || sub === 'recover-heart') {
             const targetUnitId = Number(parts[2]) || 1;
+            const targetStage = (targetUnitId <= 4 ? 1 : targetUnitId <= 8 ? 2 : targetUnitId <= 12 ? 3 : 4) as 1 | 2 | 3 | 4;
+            const curProgress = await ensureProgress().catch(() => ({ completedLessons: [] as string[] }));
+            const langStageUnlock = getStageUnlockStatus(lang, curSettings, curProgress);
             if (isPreschoolProfile && (sub === 'placement' || sub === 'legendary' || (sub === 'lesson' && !isTopicAllowedForPreschool(lang, targetUnitId, 'lesson')))) {
               renderPreschoolBlockedCard(
                 root,
@@ -472,6 +504,9 @@ export async function startRouter(root: HTMLElement): Promise<void> {
                 sub === 'placement' ? 'Kiểm tra xếp cấp' : sub === 'legendary' ? 'Thử thách Huyền Thoại' : `Chủ đề ${targetUnitId}`,
                 langHome,
               );
+            } else if ((sub === 'lesson' || sub === 'legendary') && !langStageUnlock.isStageUnlocked(targetStage)) {
+              // Wave 15 (Mục 9): Chặn đi thẳng URL vào bài thuộc Chặng đang khoá (vd #/ja/lesson/16/1)
+              renderStageLockedCard(root, targetStage, langStageUnlock.lockReasonVi(targetStage), langHome);
             } else {
               const { renderLangLessonScreen } = await safeDynamicImport(() => import('./screens/LangLessonScreen'));
               if (seq !== navSeq) return;
@@ -578,6 +613,9 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             }
           } else {
             const topicNum = Number(parts[2] ?? parts[1]) || 1;
+            const zhTargetStage = (topicNum <= 8 ? 1 : topicNum <= 16 ? 2 : topicNum <= 24 ? 3 : 4) as 1 | 2 | 3 | 4;
+            const curProgressZh = await ensureProgress().catch(() => ({ completedLessons: [] as string[] }));
+            const zhStageUnlock = getStageUnlockStatus('zh', curSettings, curProgressZh);
             if (
               isPreschoolProfile &&
               (parts[1] === 'placement' ||
@@ -597,6 +635,9 @@ export async function startRouter(root: HTMLElement): Promise<void> {
                       : `Chủ đề ${topicNum}`,
                 '#/path',
               );
+            } else if ((parts[1] === 'unit' || parts[1] === 'legendary' || parts[1] === 'components') && !zhStageUnlock.isStageUnlocked(zhTargetStage)) {
+              // Wave 15 (Mục 9): Chặn đi thẳng URL vào bài Trung thuộc Chặng đang khoá
+              renderStageLockedCard(root, zhTargetStage, zhStageUnlock.lockReasonVi(zhTargetStage), '#/path');
             } else {
               const { renderDuoLessonScreen } = await safeDynamicImport(() => import('./screens/DuoLessonScreen'));
               if (seq !== navSeq) return;
@@ -672,15 +713,17 @@ export async function startRouter(root: HTMLElement): Promise<void> {
               : '#/path';
           root.dataset.route = `not-found:${curHashForHistory}`;
           root.innerHTML = `
-            <div data-router-not-found style="max-width:520px;margin:48px auto;padding:28px 24px;text-align:center;" class="clay-card">
-              <div class="yw-room-pill" style="margin-bottom:10px;">404 · Không tìm thấy trang</div>
-              <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:var(--ac-ink);">Đường dẫn này không tồn tại</h1>
-              <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">
-                Không tìm thấy trang <code>${escapeHtml(curHashForHistory)}</code> trên Yubao Lang. Bạn có thể quay lại trang trước hoặc về Lộ trình học.
-              </p>
-              <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-                <button type="button" class="btn btn-soft" data-not-found-back>← Quay lại trang trước</button>
-                <a href="${escapeHtml(homeHref)}" class="btn btn-comm" data-not-found-home>Về Lộ trình học</a>
+            <div class="yw-study-stage" style="min-height:100vh;padding:24px 16px;background:var(--ac-bg);">
+              <div data-router-not-found style="max-width:520px;margin:32px auto;padding:28px 24px;text-align:center;" class="clay-card">
+                <div class="yw-room-pill" style="margin-bottom:10px;">404 · Không tìm thấy trang</div>
+                <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:var(--ac-ink);">Đường dẫn này không tồn tại</h1>
+                <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">
+                  Không tìm thấy trang <code>${escapeHtml(curHashForHistory)}</code> trên Yubao Lang. Bạn có thể quay lại trang trước hoặc về Lộ trình học.
+                </p>
+                <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-soft" data-not-found-back>← Quay lại trang trước</button>
+                  <a href="${escapeHtml(homeHref)}" class="btn btn-comm" data-not-found-home>Về Lộ trình học</a>
+                </div>
               </div>
             </div>
           `;

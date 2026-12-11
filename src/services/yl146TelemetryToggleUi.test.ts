@@ -79,10 +79,21 @@ describe('YL-146: Separate Anonymous Telemetry Opt-In Toggle UI on ProfileScreen
       expect(btn?.disabled).toBe(false);
       expect(root.querySelector('[data-pr-telemetry-state]')?.textContent).toContain('Đang tắt');
 
+      const passGate = () => {
+        const pgModal = document.querySelector<HTMLElement>('[data-parent-gate-modal]');
+        expect(pgModal).not.toBeNull();
+        pgModal!.querySelector<HTMLInputElement>('[data-pg-input]')!.value =
+          pgModal!.querySelector<HTMLElement>('[data-pg-question]')!.dataset.pgExpected!;
+        pgModal!.querySelector<HTMLFormElement>('[data-pg-form]')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      };
       btn!.click();
+      passGate();
+      await new Promise((r) => setTimeout(r, 30));
       expect(root.querySelector('[data-pr-telemetry-state]')?.textContent).toContain('Đang bật');
 
       root.querySelector<HTMLButtonElement>('[data-pr-toggle-telemetry]')!.click();
+      passGate();
+      await new Promise((r) => setTimeout(r, 30));
       expect(root.querySelector('[data-pr-telemetry-state]')?.textContent).toContain('Đang tắt');
     } finally {
       cleanup();

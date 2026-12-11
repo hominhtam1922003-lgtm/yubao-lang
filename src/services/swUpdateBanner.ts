@@ -8,17 +8,29 @@
  */
 
 export interface SwUpdateBannerOptions {
-  waitingWorker: Pick<ServiceWorker, 'postMessage'>;
+  waitingWorker: Pick<ServiceWorker, 'postMessage'> & { state?: string };
   onApply?: () => void;
   onDismiss?: () => void;
+  reloadFn?: () => void;
+  applyTimeoutMs?: number;
 }
 
 const BANNER_ATTR = 'data-sw-update-banner';
-let pendingWaitingWorker: Pick<ServiceWorker, 'postMessage'> | null = null;
+let pendingWaitingWorker: (Pick<ServiceWorker, 'postMessage'> & { state?: string }) | null = null;
 let userRequestedApply = false;
 let swLifecycleBound = false;
+let activeApplyTimeout: number | null = null;
+let activeReloadFn: () => void = () => window.location.reload();
+
+function clearApplyTimeout(): void {
+  if (activeApplyTimeout !== null) {
+    window.clearTimeout(activeApplyTimeout);
+    activeApplyTimeout = null;
+  }
+}
 
 export function hideSwUpdateBanner(): void {
+  clearApplyTimeout();
   if (typeof document === 'undefined') return;
   document.querySelector(`[${BANNER_ATTR}]`)?.remove();
 }
@@ -26,6 +38,7 @@ export function hideSwUpdateBanner(): void {
 export function showSwUpdateBanner(opts: SwUpdateBannerOptions): HTMLElement | null {
   if (typeof document === 'undefined' || !document.body) return null;
   pendingWaitingWorker = opts.waitingWorker;
+  if (opts.reloadFn) activeReloadFn = opts.reloadFn;
 
   const existing = document.querySelector<HTMLElement>(`[${BANNER_ATTR}]`);
   if (existing) return existing;
@@ -37,29 +50,71 @@ export function showSwUpdateBanner(opts: SwUpdateBannerOptions): HTMLElement | n
   bar.style.cssText =
     'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:9998;max-width:min(94vw,520px);width:max-content;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:var(--ac-ink,#111827);color:#FFFFFF;box-shadow:0 12px 32px rgba(0,0,0,0.24);font-size:13.5px;font-weight:700;';
   bar.innerHTML = `
-    <span style="flex:1;min-width:190px;">Có bản cập nhật mới — bấm để áp dụng (tiến độ được giữ nguyên)</span>
+    <span data-sw-update-text style="flex:1;min-width:190px;">Có bản cập nhật mới — bấm để áp dụng (tiến độ và hồ sơ hiện tại được giữ nguyên)</span>
     <div style="display:flex;gap:6px;align-items:center;">
       <button type="button" class="btn btn-sm btn-comm" data-sw-update-apply style="padding:6px 12px;font-size:12.5px;">Áp dụng ngay</button>
       <button type="button" class="btn btn-sm btn-soft" data-sw-update-dismiss style="padding:6px 10px;font-size:12px;">Để sau</button>
     </div>
   `;
 
+  const triggerSafeReload = (btn: HTMLButtonElement | null, textEl: HTMLElement | null) => {
+    clearApplyTimeout();
+    userRequestedApply = false;
+    try {
+      hideSwUpdateBanner();
+      activeReloadFn();
+    } catch {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Tải lại ngay';
+      }
+      if (textEl) {
+        textEl.textContent = 'Không tự tải lại được — bạn bấm "Tải lại ngay" để hoàn tất cập nhật nhé.';
+      }
+    }
+  };
+
   bar.querySelector<HTMLButtonElement>('[data-sw-update-apply]')?.addEventListener('click', (ev) => {
     const btn = ev.currentTarget as HTMLButtonElement | null;
+    const textEl = bar.querySelector<HTMLElement>('[data-sw-update-text]');
     if (btn) {
       btn.disabled = true;
       btn.textContent = 'Đang áp dụng…';
     }
     userRequestedApply = true;
+    // Item #2: Nếu worker đã chuyển sang activated/redundant sẵn, tải lại ngay không chờ treo >10s
+    const curState = pendingWaitingWorker?.state;
+    if (curState === 'activated' || curState === 'redundant') {
+      opts.onApply?.();
+      triggerSafeReload(btn, textEl);
+      return;
+    }
+    let postOk = false;
     try {
-      pendingWaitingWorker?.postMessage({ type: 'YUBAO_SKIP_WAITING' });
+      if (pendingWaitingWorker) {
+        pendingWaitingWorker.postMessage({ type: 'YUBAO_SKIP_WAITING' });
+        postOk = true;
+      }
     } catch {
-      // ignore postMessage error
+      postOk = false;
     }
     opts.onApply?.();
+    if (!postOk) {
+      triggerSafeReload(btn, textEl);
+      return;
+    }
+    // Item #2: Watchdog cứng tối đa 3,5 giây — nếu trình duyệt không phát controllerchange thì tự tải lại (chấm dứt treo >10s)
+    clearApplyTimeout();
+    const timeoutMs = Math.max(500, opts.applyTimeoutMs ?? 3500);
+    activeApplyTimeout = window.setTimeout(() => {
+      if (!userRequestedApply) return;
+      triggerSafeReload(btn, textEl);
+    }, timeoutMs);
   });
 
   bar.querySelector<HTMLButtonElement>('[data-sw-update-dismiss]')?.addEventListener('click', () => {
+    clearApplyTimeout();
+    userRequestedApply = false;
     bar.remove();
     opts.onDismiss?.();
   });
@@ -72,9 +127,10 @@ export function attachSwRegistrationUpdateHooks(
   reg: ServiceWorkerRegistration,
   reloadFn: () => void = () => window.location.reload(),
 ): void {
+  activeReloadFn = reloadFn;
   const notifyWaiting = (worker: ServiceWorker | null | undefined) => {
     if (!worker) return;
-    showSwUpdateBanner({ waitingWorker: worker });
+    showSwUpdateBanner({ waitingWorker: worker, reloadFn });
   };
 
   if (reg.waiting && navigator.serviceWorker?.controller) {
@@ -95,9 +151,10 @@ export function attachSwRegistrationUpdateHooks(
     swLifecycleBound = true;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!userRequestedApply) return;
+      clearApplyTimeout();
       userRequestedApply = false;
       hideSwUpdateBanner();
-      reloadFn();
+      activeReloadFn();
     });
   }
 }
@@ -128,8 +185,10 @@ export function initSwHotUpdate(baseUrl: string): void {
 }
 
 export function resetSwUpdateBannerForTests(): void {
+  clearApplyTimeout();
   pendingWaitingWorker = null;
   userRequestedApply = false;
   swLifecycleBound = false;
+  activeReloadFn = () => window.location.reload();
   hideSwUpdateBanner();
 }

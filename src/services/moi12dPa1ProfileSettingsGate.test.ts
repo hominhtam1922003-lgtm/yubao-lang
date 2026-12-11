@@ -95,10 +95,18 @@ describe('MỚI-12D (PA1): Công tắc thống kê ẩn danh nối thật vào s
       expect(btn!.disabled).toBe(false);
       expect(root.querySelector('[data-pr-telemetry-state]')?.textContent).toContain('Đang tắt');
 
-      // Bấm BẬT -> lưu thật xuống settings.anonymousContentTelemetryOptIn === true
+      const passGate = () => {
+        const pgModal = document.querySelector<HTMLElement>('[data-parent-gate-modal]');
+        expect(pgModal).not.toBeNull();
+        const expected = pgModal!.querySelector<HTMLElement>('[data-pg-question]')!.dataset.pgExpected!;
+        pgModal!.querySelector<HTMLInputElement>('[data-pg-input]')!.value = expected;
+        pgModal!.querySelector<HTMLFormElement>('[data-pg-form]')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      };
+      // Bấm BẬT -> qua Cổng phụ huynh (Wave 15 #6) -> lưu thật xuống settings.anonymousContentTelemetryOptIn === true
       btn!.click();
-      expect(root.querySelector('[data-pr-telemetry-state]')?.textContent).toContain('Đang bật');
+      passGate();
       await flush();
+      expect(root.querySelector('[data-pr-telemetry-state]')?.textContent).toContain('Đang bật');
       expect((await ensureSettings()).anonymousContentTelemetryOptIn).toBe(true);
     } finally {
       cleanup1();
@@ -136,8 +144,13 @@ describe('MỚI-12D (PA1): Công tắc thống kê ẩn danh nối thật vào s
     try {
       expect(root.querySelector('[data-pr-telemetry-state]')?.textContent).toContain('Đang bật');
       root.querySelector<HTMLButtonElement>('[data-pr-toggle-telemetry]')!.click();
-      expect(root.querySelector('[data-pr-telemetry-state]')?.textContent).toContain('Đang tắt');
+      const pgModal2 = document.querySelector<HTMLElement>('[data-parent-gate-modal]');
+      expect(pgModal2).not.toBeNull();
+      pgModal2!.querySelector<HTMLInputElement>('[data-pg-input]')!.value =
+        pgModal2!.querySelector<HTMLElement>('[data-pg-question]')!.dataset.pgExpected!;
+      pgModal2!.querySelector<HTMLFormElement>('[data-pg-form]')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       await flush();
+      expect(root.querySelector('[data-pr-telemetry-state]')?.textContent).toContain('Đang tắt');
       expect((await ensureSettings()).anonymousContentTelemetryOptIn).toBe(false);
       expect(getAnonymousTelemetryOutbox()).toEqual([]);
     } finally {
@@ -158,6 +171,11 @@ describe('MỚI-12D (PA1): Công tắc thống kê ẩn danh nối thật vào s
       expect(btn?.disabled).toBe(false);
 
       btn!.click();
+      const pgModal3 = document.querySelector<HTMLElement>('[data-parent-gate-modal]');
+      expect(pgModal3).not.toBeNull();
+      pgModal3!.querySelector<HTMLInputElement>('[data-pg-input]')!.value =
+        pgModal3!.querySelector<HTMLElement>('[data-pg-question]')!.dataset.pgExpected!;
+      pgModal3!.querySelector<HTMLFormElement>('[data-pg-form]')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       await flush();
       expect((await ensureSettings()).anonymousContentTelemetryOptIn).toBe(true);
     } finally {

@@ -196,10 +196,35 @@ html[data-theme='dark'] .yw-room-pill {
   border-color: var(--ac-brand);
 }
 
-html[data-theme='dark'] .yb-milestone-card.is-current {
+html[data-theme='dark'] .yb-milestone-card.is-current,
+html[data-theme='dark'] .yb-milestone-card.is-done {
   background: var(--ac-brand-soft);
   color: var(--ac-ink);
   border-color: var(--ac-brand);
+}
+
+html[data-theme='dark'] .yb-milestone-card.is-current *,
+html[data-theme='dark'] .yb-milestone-card.is-done * {
+  color: inherit;
+}
+
+html[data-theme='dark'] .yw-match-card.is-selected {
+  background: var(--ac-brand-soft);
+  border-color: var(--ac-brand);
+  border-bottom-color: var(--ac-brand-deep);
+  color: var(--ac-ink);
+}
+
+html[data-theme='dark'] [data-practice-pass-active] {
+  background: rgba(20, 184, 166, 0.22) !important;
+  border-color: #2DD4BF !important;
+  color: #F8FAFC !important;
+}
+
+html[data-theme='dark'] [data-practice-pass-expired] {
+  background: rgba(239, 68, 68, 0.22) !important;
+  border-color: #F87171 !important;
+  color: #FEE2E2 !important;
 }
 
 html[data-theme='dark'] .yw-match-card.is-wrong {
@@ -573,8 +598,9 @@ html[data-theme='dark'] .yw-study-stage .tone-5, html[data-theme='dark'] .yw-gui
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 6px 8px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 6px 4px;
 }
 
 .ac-stat-chip {
@@ -583,10 +609,13 @@ html[data-theme='dark'] .yw-study-stage .tone-5, html[data-theme='dark'] .yw-gui
   gap: 5px;
   padding: 6px 10px;
   border-radius: 12px;
-  font-size: 14px;
+  font-size: 13.5px;
+  line-height: 1.25;
   font-weight: 800;
   color: var(--ac-ink);
   text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: background 0.14s ease;
 }
 
@@ -600,7 +629,8 @@ html[data-theme='dark'] .yw-study-stage .tone-5, html[data-theme='dark'] .yw-gui
   border-radius: 18px;
   padding: 18px;
   min-width: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: visible;
 }
 
 .ac-rail-title {
@@ -1906,6 +1936,7 @@ html.ac-font-large {
 }
 
 html.ac-font-large body {
+  font-size: 1.15rem;
   zoom: 1.15;
 }
 
@@ -1915,6 +1946,8 @@ html.ac-font-large body {
   }
 }
 
-html.ac-font-large .yw-study-stage {
+html.ac-font-large .yw-study-stage,
+html.ac-font-large .focus-shell,
+html.ac-font-large .clay-card {
   line-height: 1.55;
 }

@@ -195,7 +195,7 @@ function hydrateBlueprintFromDraft(draft: MockTestSessionDraft): MockExamBluepri
   return {
     lang: draft.lang,
     stage: draft.stage,
-    scopeLabelVi: `Kiểm Tra Tổng Hợp Nội Bộ · ${draft.lang === 'zh' ? 'Tiếng Trung' : draft.lang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'} · Chặng ${draft.stage}/4`,
+    scopeLabelVi: `Kiểm Tra Tổng Hợp · ${draft.lang === 'zh' ? 'Tiếng Trung' : draft.lang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'} · Chặng ${draft.stage}/4`,
     disclaimerVi: MOCK_EXAM_DISCLAIMER_VI,
     durationSec: MOCK_EXAM_DURATION_SEC,
     questions,
@@ -271,7 +271,8 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   const draftRouteKey = (st: 1 | 2 | 3 | 4 = stage) => `mock:${lang}:st${st}`;
 
   const persistMockDraft = () => {
-    if (phase !== 'exam' || (answers.size === 0 && qIdx === 0) || secLeft <= 0 || questions.length === 0) return;
+    // Wave 15 (#9): Lưu ngay từ giây đầu vào đề (kể cả chưa trả lời câu 1) để tải lại trang KHÔNG thể reset đồng hồ hay đổi bộ câu hỏi
+    if (phase !== 'exam' || secLeft <= 0 || questions.length === 0) return;
     saveSessionDraft({
       schemaVersion: 1,
       kind: 'mock-test',
@@ -301,6 +302,9 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       const m = Math.floor(secLeft / 60);
       const s = String(secLeft % 60).padStart(2, '0');
       shell.setProgress(Math.round(((qIdx + 1) / Math.max(1, questions.length)) * 100), `${m}:${s}`);
+      if (secLeft > 0 && secLeft % 5 === 0) {
+        persistMockDraft();
+      }
       if (secLeft <= 0) void finishExam();
     }, 1000);
   };
@@ -416,6 +420,8 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
     qIdx = 0;
     secLeft = bp.durationSec || MOCK_EXAM_DURATION_SEC;
     phase = 'exam';
+    // Wave 15 (#9): Khoá đề & đồng hồ vào nháp ngay khi bắt đầu thi
+    persistMockDraft();
     render();
     startCountdownTimer();
     if (questions[0]?.section === 'Nghe hiểu') playStimulus(questions[0]);
@@ -489,9 +495,18 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
                 : ''
           }
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-            <button type="button" class="btn btn-comm" data-mt-start style="padding:13px 28px;font-size:15.5px;">Bắt đầu làm đề →</button>
+            ${
+              savedDraft
+                ? `<button type="button" class="btn btn-comm" data-mt-resume-primary style="padding:13px 28px;font-size:15.5px;">Tiếp tục bài thi đang dở →</button>`
+                : `<button type="button" class="btn btn-comm" data-mt-start style="padding:13px 28px;font-size:15.5px;">Bắt đầu làm đề →</button>`
+            }
             <a href="${backHref}" class="btn btn-soft">Về Lộ trình</a>
           </div>
+          ${
+            savedDraft
+              ? `<div data-mt-anticheat-note style="margin-top:10px;font-size:12px;color:var(--ac-muted);">Để giữ công bằng thời gian làm bài, bạn cần tiếp tục bài đang dở hoặc bấm “Làm mới từ đầu” ở thẻ nhắc phía trên để bỏ bài cũ.</div>`
+              : ''
+          }
         </section>
       `;
       shell.body.querySelectorAll<HTMLElement>('[data-mt-st]').forEach((b) => {
@@ -508,6 +523,9 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
         });
       });
       shell.body.querySelector('[data-draft-resume]')?.addEventListener('click', () => {
+        if (savedDraft) resumeExamFromDraft(savedDraft);
+      });
+      shell.body.querySelector('[data-mt-resume-primary]')?.addEventListener('click', () => {
         if (savedDraft) resumeExamFromDraft(savedDraft);
       });
       shell.body.querySelector('[data-draft-restart]')?.addEventListener('click', () => {
@@ -536,7 +554,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
             Kết quả Chặng ${activeBlueprint.stage}: ${graded.correctCount}/${graded.gradedCount} câu đã chấm (${graded.scorePct}%)
           </h1>
           <p style="margin:0 0 12px;font-size:14.5px;color:var(--ac-muted);">
-            Yubao Score hiện tại: <strong style="color:var(--ac-brand-text);">${scoreInfo.score}/120 (${escapeHtml(scoreInfo.certLabel)})</strong> · Đã học qua: <strong>${scoreInfo.coverage.coveragePct}%</strong> · ${
+            Yubao Score hiện tại: <strong style="color:var(--ac-brand-text);">${scoreInfo.score}/120 (${escapeHtml(scoreInfo.certLabel.replace(/Tiến độ nội bộ\s*·\s*/i, ''))})</strong> · Đã học qua: <strong>${scoreInfo.coverage.coveragePct}%</strong> · ${
               passed
                 ? `Can-do đạt mốc: <strong>${scoreInfo.canDo.unlockedCount}/4</strong>`
                 : `Đợt kiểm tra này <strong>chưa đạt mốc 70%</strong> <span style="font-size:12.5px;">(mốc bài đã học trước đó: ${scoreInfo.canDo.unlockedCount}/4)</span>`
@@ -591,7 +609,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
               ${showAnswerReview ? 'Ẩn chi tiết đáp án' : `Xem chi tiết kết quả (${graded.totalQuestions} câu)`}
             </button>
             <button type="button" class="btn btn-comm" data-mt-retry>Làm đề mới</button>
-            <a href="#/profile" class="btn btn-listen" data-mt-view-profile>Xem Hồ sơ Tiến độ 3 Lớp</a>
+            <a href="#/profile" class="btn btn-listen" data-mt-view-profile>Xem Hồ sơ Tiến độ</a>
             <a href="${backHref}" class="btn btn-soft">Về Lộ trình</a>
           </div>
 

@@ -168,9 +168,9 @@ export function loadValidSessionDraft(
 
   if (draft.kind === 'mock-test') {
     const m = draft as MockTestSessionDraft;
+    // Wave 15 (#9): Cho phép khôi phục bài thi ngay cả khi chưa chọn đáp án câu 1 (chống tải lại trang để reset đồng hồ/đề)
     if (
       !Array.isArray(m.answers) ||
-      m.answers.length === 0 ||
       !Array.isArray(m.questionSnapshot) ||
       m.questionSnapshot.length === 0 ||
       !Number.isFinite(m.secLeft) ||

@@ -17,7 +17,8 @@ import { escapeHtml } from '../utils/html';
 
 export async function renderForParentsScreen(root: HTMLElement): Promise<() => void> {
   const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
-  const body = renderAppShell({ root, progress, settings });
+  const activeLang = settings.activeLang ?? 'zh';
+  const body = renderAppShell({ root, lang: activeLang, progress, settings });
   let statusMsg = '';
   let statusIsErr = false;
 
@@ -38,6 +39,7 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <a href="#/parents" class="btn btn-sm btn-comm">Mở Khu vực phụ huynh →</a>
             <a href="#/privacy" class="btn btn-sm btn-soft" data-fp-privacy-link>Chính sách bảo mật</a>
+            <a href="#/terms" class="btn btn-sm btn-soft" data-fp-terms-link>Điều khoản &amp; Hoàn tiền</a>
             <a href="#/profile" class="btn btn-sm btn-soft">Về Hồ sơ</a>
           </div>
         </div>

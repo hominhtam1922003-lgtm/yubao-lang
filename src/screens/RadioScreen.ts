@@ -203,13 +203,14 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
                  <a href="#/path" class="btn btn-sm btn-comm">Về Lộ trình học</a>
                </div>`
             : sortedTopics
-            .map((t) => {
+            .map((t, idx) => {
               const isDone = doneNodes.has(`${track}:t${t.id}:radio`);
               const ev = evalMap.get(t.id)!;
+              const topicBadgeLabel = t.id >= 100 ? `Tập ${idx + 1}` : `Chủ đề ${t.id}`;
               return `
                 <article class="clay-card" style="padding:16px;display:flex;flex-direction:column;gap:8px;">
                   <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span class="chip" style="font-size:11.5px;">Chủ đề ${t.id}</span>
+                    <span class="chip" style="font-size:11.5px;">${topicBadgeLabel}</span>
                     ${isDone ? `<span style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Đã nghe</span>` : ''}
                   </div>
                   <h3 style="margin:0;font-size:16.5px;">${escapeHtml(t.title)}</h3>
@@ -325,10 +326,13 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   const topicMeta = curriculum.stages.flatMap((s) => s.topics).find((t) => t.id === topicId);
   const initialQueryMode = parseHashRoute(window.location.hash).query.get('mode');
 
+  // Wave 15 (#10 & #15): Nút Back của Radio luôn về thư viện Radio (không bao giờ rơi sang Truyện), thanh tiến độ bắt đầu ở 0% trước khi phát
   const shell = renderFocusShell({
     root,
-    progressPct: 12,
+    progressPct: 0,
     accentVar: '#0284C7',
+    backHref: '#/radio',
+    preferExplicitBackHref: true,
   });
 
   let mode: 'radio' | 'dictation' | 'roleplay' | 'done' | 'empty' =
@@ -384,6 +388,27 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         blindListenCount += 1;
         if (showTranscript && speed === 1) {
           replayCompleted = true;
+        }
+        // Wave 15 (#15): Nghe hết tập Radio là đánh dấu "Đã nghe" ngay trên thư viện & ghi nhận vào Hồ sơ
+        if (!recorded) {
+          markDuoNodeCompleted(`${track}:t${topicId}:radio`);
+          if (roleplayTurns.length === 0 && dictationExercises.length === 0) {
+            recorded = true;
+            recordDailyQuestProgress({ lessons: 1 });
+            void recordStudyActivity({
+              xpEarned: 45 * getXpBoostMultiplier(),
+              completedLessonId: `radio:zh:t${topicId}`,
+              source: 'radio',
+              activityKey: `radio:zh:t${topicId}`,
+            });
+          } else {
+            void recordStudyActivity({
+              xpEarned: 10,
+              completedLessonId: `radio:zh:t${topicId}`,
+              source: 'radio',
+              activityKey: `radio-listen:zh:t${topicId}`,
+            });
+          }
         }
       }
       playingIdx = -1;
@@ -498,6 +523,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           const boostMult = getXpBoostMultiplier();
           const after = await recordStudyActivity({
             xpEarned: 45 * boostMult,
+            completedLessonId: `radio:zh:t${topicId}`,
             source: 'radio',
             activityKey: `radio:zh:t${topicId}`,
           });
@@ -552,7 +578,13 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         showTranscript = true;
         deafAutoOpenedTranscript = true;
       }
-      shell.setProgress(playingIdx >= 0 ? Math.min(48, 15 + Math.round(((playingIdx + 1) / Math.max(1, tracks.length)) * 33)) : 25);
+      const radioPct =
+        playingIdx >= 0
+          ? Math.min(48, Math.round(((playingIdx + 1) / Math.max(1, tracks.length)) * 48))
+          : blindListenCount > 0
+            ? 50
+            : 0;
+      shell.setProgress(radioPct);
       shell.body.innerHTML = `
         <section class="ac-question-stage">
           ${

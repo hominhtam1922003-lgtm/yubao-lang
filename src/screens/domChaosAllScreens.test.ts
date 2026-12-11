@@ -36,6 +36,7 @@ const VALID_ROUTE_PREFIXES = [
   '#/for-parents',
   '#/parents',
   '#/privacy',
+  '#/terms',
   '#/status',
   '#/ai-tutor',
   '#/mock-test',
@@ -212,6 +213,7 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
       '#/for-parents',
       '#/parents',
       '#/privacy',
+      '#/terms',
       '#/status',
     ];
 

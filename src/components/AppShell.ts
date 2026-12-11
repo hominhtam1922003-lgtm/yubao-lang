@@ -70,7 +70,7 @@ import {
   dismissSafariItpWarningFor7Days,
   evaluateSafariItpGuard,
 } from '../services/safariItpGuard';
-import { clearSpeakingMute, isSpeakingMuted } from '../services/recorder';
+import { clearSpeakingMute, getSpeakingMuteRemainingSec, isSpeakingMuted } from '../services/recorder';
 import {
   previewStreakFreezeOnOpen,
   reconcileStreakFreezeOnOpen,
@@ -91,6 +91,17 @@ import {
   subscribeAppInstallChange,
 } from './AppInstallPrompt';
 import { renderSchoolSwitcherHtml } from './SchoolSwitcher';
+
+export function formatDailyGoalXpLabel(todayXp: number, dailyGoal: number): string {
+  const cap = ECONOMY_CONFIG.dailyActivityXpCap;
+  if (todayXp >= cap) {
+    return `Đạt mục tiêu · Trần ${cap}/ngày (${todayXp} XP)`;
+  }
+  if (todayXp >= dailyGoal) {
+    return `Đạt mục tiêu (${dailyGoal} XP) · ${todayXp}/${cap} XP`;
+  }
+  return `${todayXp}/${dailyGoal} XP`;
+}
 
 export type NavTab = 'path' | 'lab' | 'stories' | 'radio' | 'review' | 'leaderboard' | 'profile';
 
@@ -377,10 +388,19 @@ export function renderAppShell(opts: {
           <div data-shell-install-slot>${renderAppInstallBannerHtml({ ageBand: opts.settings.ageBand })}</div>
           ${
             speakingMuted
-              ? `<div class="ac-rail-card" data-speaking-muted-banner style="padding:10px 12px;background:var(--ac-gold-soft);border-color:rgba(245,158,11,0.45);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                  <span style="font-size:12px;font-weight:700;color:var(--ac-ink);">🔇 Đang tạm tắt bài nói (1 giờ)</span>
-                  <button type="button" class="btn btn-sm btn-soft" data-unmute-speaking style="padding:4px 9px;font-size:11.5px;">Bật lại ngay</button>
-                </div>`
+              ? (() => {
+                  const muteRemSec = getSpeakingMuteRemainingSec();
+                  const muteRemMin = Math.max(1, Math.ceil(muteRemSec / 60));
+                  const reopenTime = new Date(Date.now() + muteRemSec * 1000).toLocaleTimeString('vi-VN', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  });
+                  return `<div class="ac-rail-card" data-speaking-muted-banner style="padding:10px 12px;background:var(--ac-gold-soft);border-color:rgba(245,158,11,0.45);display:flex;flex-direction:column;gap:6px;">
+                    <div style="font-size:12px;font-weight:800;color:var(--ac-ink);">🔇 Tạm bỏ qua bài nói theo lựa chọn của bạn</div>
+                    <div style="font-size:11.5px;color:var(--ac-ink-2);line-height:1.4;">Tự mở lại sau <strong>${muteRemMin} phút</strong> (lúc ${escapeHtml(reopenTime)}).</div>
+                    <button type="button" class="btn btn-sm btn-soft" data-unmute-speaking style="padding:4px 9px;font-size:11.5px;align-self:flex-start;">Bật lại ngay</button>
+                  </div>`;
+                })()
               : ''
           }
 
@@ -502,9 +522,9 @@ export function renderAppShell(opts: {
               <span class="ac-stat-chip" title="Ngọc học tập">${NAV_ICONS.gem}<span data-gem-shop-balance>${gems.toLocaleString('en-US')} Ngọc</span></span>
             </div>
 
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
               <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Mục tiêu hôm nay</div>
-              <span data-rail-today-xp style="font-size:13px;font-weight:800;color:var(--ac-brand-text);">${todayXp}/${dailyGoal} XP${todayXp >= ECONOMY_CONFIG.dailyActivityXpCap ? ` · Trần ${ECONOMY_CONFIG.dailyActivityXpCap}/ngày` : ''}</span>
+              <span data-rail-today-xp style="font-size:12.5px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(formatDailyGoalXpLabel(todayXp, dailyGoal))}</span>
             </div>
             <div class="progress-track" style="height:10px;margin-bottom:8px;">
               <div data-rail-goal-fill class="progress-fill" style="--p:${goalPct / 100};background:var(--ac-brand);"></div>
@@ -608,6 +628,9 @@ export function renderAppShell(opts: {
                 return `<button type="button" class="btn btn-sm btn-soft" data-buy-pass style="width:100%;margin-top:5px;">Mở Gói Luyện Tuần · +50% XP ôn tập (${PRACTICE_PASS_GEM_PRICE} Ngọc)</button>`;
               })()}
               <div data-freeze-msg data-gem-shop-msg style="font-size:12px;display:none;margin-top:6px;"></div>
+              <div style="margin-top:8px;font-size:11px;color:var(--ac-muted);line-height:1.4;">
+                Ngọc thưởng miễn phí 0 đồng · <a href="#/terms" data-shop-terms-link style="color:var(--ac-brand-text);font-weight:700;text-decoration:underline;">Điều khoản &amp; Hoàn tiền</a>
+              </div>
             </div>
           </div>`
               : `<div class="ac-rail-card" data-rail-block="preschool-calm">
@@ -743,6 +766,13 @@ export function renderAppShell(opts: {
       }
       return;
     }
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem('yubao-review-focus', 'weekly-pass');
+      }
+    } catch {
+      // ignore private mode
+    }
     void ensureProgress().then((liveP) => {
       if (!hasActiveWeeklyPracticePass(liveP)) {
         window.location.hash = '#/review?pass=weekly';
@@ -858,12 +888,13 @@ export function renderAppShell(opts: {
       }
       return;
     }
+    const passPreview = getWeeklyPracticePassStatus(latest);
     openGemShopConfirmModal({
       itemKey: 'weekly-pass',
       titleVi: 'Xác nhận mở Gói Luyện Tuần',
       price: PRACTICE_PASS_GEM_PRICE,
       currentGems: curGems,
-      benefitVi: 'Cộng thêm +50% XP (+3 XP/thẻ, từ 6 lên 9 XP) cho mọi thẻ ôn tập đến hạn trong suốt tuần này, kèm huy hiệu Gói Luyện Tuần.',
+      benefitVi: `Cộng thêm +50% XP (+3 XP/thẻ, từ 6 lên 9 XP) cho mọi thẻ ôn tập đến hạn ở cả 3 ngôn ngữ Hoa–Anh–Nhật. Hạn dùng: hết Chủ nhật (${passPreview.expiryDateIso}).`,
       onConfirm: async () => {
         const passId = `weekly-drill:${currentWeekKey()}`;
         const res = await buyPracticePassWithGems(passId, PRACTICE_PASS_GEM_PRICE);
@@ -1027,7 +1058,7 @@ export function renderAppShell(opts: {
               : `<span data-streak-value="goal">${fEffectiveStreak} ngày liên tiếp</span>`;
         }
         opts.root.querySelectorAll<HTMLElement>('[data-rail-today-xp]').forEach((el) => {
-          el.textContent = `${fTodayXp}/${fGoal} XP${fTodayXp >= ECONOMY_CONFIG.dailyActivityXpCap ? ` · Trần ${ECONOMY_CONFIG.dailyActivityXpCap}/ngày` : ''}`;
+          el.textContent = formatDailyGoalXpLabel(fTodayXp, fGoal);
         });
         opts.root.querySelectorAll<HTMLElement>('[data-rail-goal-fill]').forEach((el) => {
           el.style.setProperty('--p', String(fGoalPct / 100));
@@ -1119,6 +1150,7 @@ export function renderFocusShell(opts: {
     opts.lang ??
     (fallbackBackHref.startsWith('#/ja') ? 'ja' : fallbackBackHref.startsWith('#/en') ? 'en' : 'zh');
   if (typeof document !== 'undefined') {
+    applyAccessibilityDocumentClasses();
     const savedTheme = safeStorageGetItem('yubao-lang-theme');
     if (savedTheme === 'dark' || savedTheme === 'light') {
       document.documentElement.dataset.theme = savedTheme;

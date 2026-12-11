@@ -237,18 +237,18 @@ export function renderAppInstallCardHtml(opts?: {
 
   return `
     <div data-pr-install-card data-install-status="${escapeHtml(state)}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);margin-bottom:14px;">
-      <div style="display:flex;align-items:center;gap:11px;flex:1;min-width:230px;">
+      <div style="display:flex;align-items:flex-start;gap:11px;flex:1 1 200px;min-width:0;">
         <img src="icons/icon-192.png" alt="Biểu tượng Yubao Lang" width="42" height="42" style="border-radius:11px;flex:none;border:1px solid var(--ac-border);" />
-        <div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
-            <span style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Ứng dụng trên thiết bị</span>
-            <span data-install-status-badge style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:${badgeBg};color:${badgeColor};">${escapeHtml(badgeLabel)}</span>
+        <div style="min-width:0;flex:1;">
+          <div style="display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;margin-bottom:4px;line-height:1.35;">
+            <span style="font-size:13.5px;font-weight:800;color:var(--ac-ink);white-space:normal;">Ứng dụng trên thiết bị</span>
+            <span data-install-status-badge style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:${badgeBg};color:${badgeColor};line-height:1.35;white-space:normal;max-width:100%;">${escapeHtml(badgeLabel)}</span>
           </div>
-          <div style="font-size:12px;color:var(--ac-muted);line-height:1.45;">${descHtml}</div>
+          <div style="font-size:12px;color:var(--ac-muted);line-height:1.45;overflow-wrap:anywhere;">${descHtml}</div>
           <div data-install-feedback style="display:none;margin-top:5px;font-size:12px;font-weight:700;color:var(--ac-brand-text);"></div>
         </div>
       </div>
-      ${actionHtml ? `<div style="display:flex;align-items:center;gap:8px;">${actionHtml}</div>` : ''}
+      ${actionHtml ? `<div style="display:flex;align-items:center;gap:8px;flex:none;">${actionHtml}</div>` : ''}
     </div>
   `;
 }

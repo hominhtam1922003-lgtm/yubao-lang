@@ -201,7 +201,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
                  <a href="#/path" class="btn btn-sm btn-comm">Về Lộ trình học</a>
                </div>`
             : list
-            .map((r) => {
+            .map((r, idx) => {
               const isDone = doneNodes.has(`${track}:t${r.topicId}:story`);
               const isPureCjkTitle =
                 /[\u4e00-\u9fff]/.test(r.title) &&
@@ -209,11 +209,16 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
               const fallbackTopicVi = topicTitleMap.get(r.topicId);
               const primaryTitle = isPureCjkTitle && fallbackTopicVi ? fallbackTopicVi : r.title;
               const subCjk = isPureCjkTitle && fallbackTopicVi ? r.title : '';
+              const storyChipLabel = r.isStoryChapter
+                ? `Chương ${r.chapterNumber ?? activeStage}`
+                : r.topicId >= 100
+                  ? `Truyện ${idx + 1}`
+                  : `Chủ đề ${r.topicId}`;
               return `
                 <article class="clay-card" style="padding:16px;display:flex;flex-direction:column;gap:8px;">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                     <span class="chip" style="font-size:11.5px;">
-                      ${r.isStoryChapter ? `Chương ${r.chapterNumber ?? activeStage}` : `Chủ đề ${r.topicId}`}
+                      ${storyChipLabel}
                     </span>
                     ${isDone ? `<span style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Đã đọc</span>` : ''}
                   </div>
@@ -345,10 +350,13 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
     });
   }
 
+  // Wave 15 (#10 & #15): Nút Back của Truyện luôn về thư viện Truyện; thanh tiến độ bắt đầu ở 0%
   const shell = renderFocusShell({
     root,
-    progressPct: 10,
+    progressPct: 0,
     accentVar: '#DB2777',
+    backHref: '#/stories',
+    preferExplicitBackHref: true,
   });
 
   let revealedStep = 0; // Chỉ số bước hiện tại đang mở
@@ -404,7 +412,11 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
   };
 
   const render = () => {
-    const pct = done ? 100 : Math.min(96, Math.max(8, Math.round(((revealedStep + 1) / Math.max(1, steps.length)) * 100)));
+    const pct = done
+      ? 100
+      : revealedStep === 0 && qAnswered.size === 0
+        ? 0
+        : Math.min(96, Math.round(((revealedStep + qAnswered.size) / Math.max(1, steps.length)) * 100));
     shell.setProgress(pct);
 
     if (done) {

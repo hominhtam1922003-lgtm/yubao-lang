@@ -130,7 +130,7 @@ describe('Cụm D — Số liệu & Nhãn nhất quán trên toàn ứng dụng'
       const verEl = root.querySelector('[data-progress-layer="verified"]');
       expect(covEl?.textContent).toContain('1. Đã học qua: 6%');
       expect(covEl?.textContent).toContain('18/302 bài');
-      expect(verEl?.textContent).toContain('2. Điểm kiểm tra nội bộ: 100% (Chặng 1/4)');
+      expect(verEl?.textContent).toContain('2. Điểm bài kiểm tra: 100% (Chặng 1/4)');
       expect(verEl?.textContent).not.toContain('2. Đã kiểm chứng: 100%');
     } finally {
       cleanupProfile();
