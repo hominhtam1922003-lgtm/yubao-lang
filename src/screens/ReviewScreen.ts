@@ -1,7 +1,10 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { State } from 'ts-fsrs';
 import { renderAppShell } from '../components/AppShell';
+import { openConfirmActionModal } from '../components/ConfirmActionModal';
 import { audioService } from '../services/audioPlayer';
+import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import { evaluateTextAgeGate } from '../services/ageContentGate';
 import type { SrsCardRecord } from '../services/db';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
@@ -57,11 +60,21 @@ function saveReviewedTodayCount(count: number): void {
 }
 
 export async function renderReviewScreen(root: HTMLElement): Promise<() => void> {
-  const [progress, settings, allCards] = await Promise.all([
+  const [progress, settings, rawAllCards] = await Promise.all([
     ensureProgress(),
     ensureSettings(),
     getAllCards(),
   ]);
+  const activeBand = resolveEffectiveAgeBand(settings);
+  // B1: Lọc hàng đợi FSRS theo nhóm tuổi để không cho từ doanh nghiệp/BCT/người lớn lọt vào hồ sơ trẻ em
+  const allCards =
+    activeBand === 'adult'
+      ? rawAllCards
+      : rawAllCards.filter((c) => {
+          if (/^w-bc-/i.test(c.itemId)) return false;
+          const probe = `${c.hanzi ?? ''} ${c.meaningVi ?? ''} ${c.example?.hanzi ?? ''} ${c.example?.vi ?? ''}`;
+          return !evaluateTextAgeGate(probe, activeBand);
+        });
   const body = renderAppShell({ root, progress, settings });
 
   const activeLang = settings.activeLang ?? 'zh';
@@ -82,6 +95,9 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     prevIdx: number;
     wasRemovedFromQueue: boolean;
     wasEarlyPractice: boolean;
+    xpAwarded: number;
+    gemsAwarded: number;
+    wasDue: boolean;
   } | null = null;
   let undoNotice = '';
   let queueGeneration = 0;
@@ -141,7 +157,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       if (!isCardDue && filter === 'all') {
         audioService.playSfx(rating === 'Again' ? 'err' : 'ok');
         if (myGen !== queueGeneration) return;
-        lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: false, wasEarlyPractice: true };
+        lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: false, wasEarlyPractice: true, xpAwarded: 0, gemsAwarded: 0, wasDue: false };
         reviewed += 1;
         totalReviewedInVisit += 1;
         saveReviewedTodayCount(totalReviewedInVisit);
@@ -176,14 +192,14 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       if (filter === 'due') {
         const stillDue = filterDueCards([res.card], 'due').length > 0;
         if (!stillDue) {
-          lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: true, wasEarlyPractice: false };
+          lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: true, wasEarlyPractice: false, xpAwarded: res.xpAwarded, gemsAwarded: res.gemsAwarded, wasDue: res.wasDue };
           queue.splice(idx, 1);
           if (queue.length === 0) {
             confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
           }
           if (idx >= queue.length) idx = queue.length;
         } else {
-          lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: false, wasEarlyPractice: false };
+          lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: false, wasEarlyPractice: false, xpAwarded: res.xpAwarded, gemsAwarded: res.gemsAwarded, wasDue: res.wasDue };
           queue[idx] = res.card;
           if (idx + 1 >= queue.length) {
             confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
@@ -191,7 +207,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
           idx += 1;
         }
       } else {
-        lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: false, wasEarlyPractice: false };
+        lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: false, wasEarlyPractice: false, xpAwarded: res.xpAwarded, gemsAwarded: res.gemsAwarded, wasDue: res.wasDue };
         if (idx + 1 >= queue.length) {
           confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
         }
@@ -211,7 +227,12 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       const snap = lastUndo;
       lastUndo = null;
       if (!snap.wasEarlyPractice) {
-        await restoreCardSnapshotForUndo(snap.cardBefore);
+        await restoreCardSnapshotForUndo(snap.cardBefore, {
+          xpAwarded: snap.xpAwarded,
+          gemsAwarded: snap.gemsAwarded,
+          wasDue: snap.wasDue,
+        });
+        sessionXpEarned = Math.max(0, sessionXpEarned - snap.xpAwarded);
         const pos = allCards.findIndex((c) => c.key === snap.cardBefore.key);
         if (pos >= 0) allCards[pos] = snap.cardBefore;
       }
@@ -345,17 +366,27 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       body.querySelector('[data-rv-undo]')?.addEventListener('click', () => {
         void undoLastRating();
       });
-      body.querySelector('[data-rv-renew-pass]')?.addEventListener('click', async () => {
-        const res = await buyPracticePassWithGems(`weekly-drill:${currentWeekKey()}`, PRACTICE_PASS_GEM_PRICE);
-        if (res.ok && res.progress) {
-          liveProgress = res.progress;
-          passRenewErr = false;
-          passRenewNotice = 'Đã gia hạn Gói Luyện Tuần thành công (+50% XP ôn thẻ đến hạn)!';
-        } else {
-          passRenewErr = true;
-          passRenewNotice = res.error ?? 'Không thể gia hạn Gói Luyện Tuần lúc này.';
-        }
-        render();
+      body.querySelectorAll('[data-rv-renew-pass]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openConfirmActionModal({
+            modalKey: 'review-renew-practice-pass',
+            titleVi: 'Xác nhận gia hạn Gói Luyện Tuần?',
+            bodyVi: `Bạn sẽ dùng ${PRACTICE_PASS_GEM_PRICE} Ngọc để mở Gói Luyện Tuần (+50% XP ôn thẻ đến hết Chủ nhật tuần này).`,
+            confirmLabelVi: `Gia hạn (${PRACTICE_PASS_GEM_PRICE} Ngọc)`,
+            onConfirm: async () => {
+              const res = await buyPracticePassWithGems(`weekly-drill:${currentWeekKey()}`, PRACTICE_PASS_GEM_PRICE);
+              if (res.ok && res.progress) {
+                liveProgress = res.progress;
+                passRenewErr = false;
+                passRenewNotice = 'Đã gia hạn Gói Luyện Tuần thành công (+50% XP ôn thẻ đến hạn)!';
+              } else {
+                passRenewErr = true;
+                passRenewNotice = res.error ?? 'Không thể gia hạn Gói Luyện Tuần lúc này.';
+              }
+              render();
+            },
+          });
+        });
       });
     };
 

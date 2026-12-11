@@ -281,12 +281,8 @@
             "pinyin": ""
           },
           {
-            "w": "不",
-            "pinyin": "bù"
-          },
-          {
-            "w": "过",
-            "pinyin": "guò"
+            "w": "不过",
+            "pinyin": "bù guò"
           },
           {
             "w": "他",
@@ -535,7 +531,7 @@
     "topicId": 26,
     "title": "Ước mơ và mục tiêu tương lai",
     "mode": "study",
-    "knownPercent": 77,
+    "knownPercent": 78,
     "newWords": [
       "梦想",
       "未来",
@@ -895,12 +891,8 @@
             "pinyin": "rén"
           },
           {
-            "w": "互",
-            "pinyin": "hù"
-          },
-          {
-            "w": "相",
-            "pinyin": "xiāng"
+            "w": "互相",
+            "pinyin": "hù xiāng"
           },
           {
             "w": "鼓",
@@ -937,12 +929,8 @@
             "pinyin": "zhǐ yào"
           },
           {
-            "w": "每",
-            "pinyin": "měi"
-          },
-          {
-            "w": "天",
-            "pinyin": "tiān"
+            "w": "每天",
+            "pinyin": "měi tiān"
           },
           {
             "w": "坚持",
@@ -1039,7 +1027,7 @@
     "topicId": 27,
     "title": "Công nghệ thông minh giúp học tiếng Trung",
     "mode": "study",
-    "knownPercent": 80,
+    "knownPercent": 79,
     "newWords": [
       "科技",
       "人工智能",
@@ -1153,12 +1141,8 @@
             "pinyin": "Yù bǎo"
           },
           {
-            "w": "每",
-            "pinyin": "měi"
-          },
-          {
-            "w": "天",
-            "pinyin": "tiān"
+            "w": "每天",
+            "pinyin": "měi tiān"
           },
           {
             "w": "都",
@@ -1358,12 +1342,8 @@
         "audio": "audio/story-e4234e9bbc9d.mp3",
         "tokens": [
           {
-            "w": "不",
-            "pinyin": "bù"
-          },
-          {
-            "w": "过",
-            "pinyin": "guò"
+            "w": "不过",
+            "pinyin": "bù guò"
           },
           {
             "w": "玉宝",

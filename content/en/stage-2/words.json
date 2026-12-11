@@ -3746,7 +3746,8 @@
         "vi": "Tôi thích đi dạo qua công viên yên tĩnh vào mùa thu."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "7-11",
+    "noteVi": "Cách dùng Anh–Anh cho \"mùa thu\" (Anh–Mỹ thường dùng \"fall\")."
   },
   {
     "id": "en-s2-u7-47",
@@ -4436,7 +4437,8 @@
         "vi": "Rạp chiếu phim trong trung tâm thương mại rất đông vào thứ Bảy."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "7-11",
+    "noteVi": "Cách dùng Anh–Anh cho \"rạp chiếu phim\" (Anh–Mỹ dùng \"movie theater\")."
   },
   {
     "id": "en-s2-u8-19",
@@ -4850,7 +4852,8 @@
         "vi": "Nhiều du khách đặt chỗ ở trên đảo cho kỳ nghỉ lễ mùa hè."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "7-11",
+    "noteVi": "Trong Anh–Mỹ nghĩa là \"ngày lễ\"; trong Anh–Anh còn nghĩa là \"kỳ nghỉ\" (Mỹ dùng \"vacation\")."
   },
   {
     "id": "en-s2-u8-40",
@@ -5666,12 +5669,14 @@
     "meaningVi": "trì hoãn chần chừ",
     "example": {
       "target": "Do not procrastinate when you have a deadline.",
-      "vi": "Đừng trì hoãn khi bạn đã có hạn chót."
+      "vi": "Đừng trì hoãn khi bạn đã có hạn chót.",
+      "ageBand": "12+"
     },
     "examples": [
       {
         "target": "Do not procrastinate when you have a deadline.",
-        "vi": "Đừng trì hoãn khi bạn đã có hạn chót."
+        "vi": "Đừng trì hoãn khi bạn đã có hạn chót.",
+        "ageBand": "12+"
       },
       {
         "target": "If you procrastinate on Monday, Tuesday will be very busy.",

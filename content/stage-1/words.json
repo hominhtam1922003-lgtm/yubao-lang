@@ -2055,7 +2055,8 @@
         "pinyin": "míng tiān xià wǔ wǒ men qù hē nǎi chá ba.",
         "vi": "Chiều mai chúng mình đi uống trà sữa nhé.",
         "audio": "audio/teacher-96a33f74d514.mp3",
-        "audioSlow": "audio/slow-86309ad8d527.mp3"
+        "audioSlow": "audio/slow-86309ad8d527.mp3",
+        "ageBand": "7-11"
       }
     ],
     "audio": "audio/teacher-9453f4a43315.mp3",
@@ -2513,7 +2514,8 @@
         "hanzi": "小玲最喜欢喝冰奶茶。",
         "pinyin": "Xiǎo líng zuì xǐ huan hē bīng nǎi chá.",
         "vi": "Tiểu Linh thích uống trà sữa đá nhất.",
-        "audio": "audio/teacher-d04bb7a88616.mp3"
+        "audio": "audio/teacher-d04bb7a88616.mp3",
+        "ageBand": "7-11"
       }
     ],
     "audio": "audio/teacher-36caa077a121.mp3",
@@ -3107,7 +3109,8 @@
         "hanzi": "你喜欢喝咖啡吗？",
         "pinyin": "nǐ xǐ huan hē kā fēi ma?",
         "vi": "Bạn có thích uống cà phê không?",
-        "audio": "audio/teacher-5a30cfe2381a.mp3"
+        "audio": "audio/teacher-5a30cfe2381a.mp3",
+        "ageBand": "7-11"
       }
     ],
     "audio": "audio/teacher-9377fc0625af.mp3",
@@ -3313,7 +3316,8 @@
         "hanzi": "我要一杯热咖啡。",
         "pinyin": "wǒ yào yī bēi rè kā fēi.",
         "vi": "Cho mình một ly cà phê nóng.",
-        "audio": "audio/teacher-df374180d4e7.mp3"
+        "audio": "audio/teacher-df374180d4e7.mp3",
+        "ageBand": "7-11"
       },
       {
         "hanzi": "今天白天天气非常热。",
@@ -3345,7 +3349,8 @@
         "hanzi": "这杯奶茶太甜了，少糖吧！",
         "pinyin": "zhè bēi nǎi chá tài tián le, shǎo táng ba!",
         "vi": "Ly trà sữa này ngọt quá, ít đường đi!",
-        "audio": "audio/teacher-a7e45d830577.mp3"
+        "audio": "audio/teacher-a7e45d830577.mp3",
+        "ageBand": "7-11"
       }
     ],
     "audio": "audio/teacher-97542b4309d2.mp3",
@@ -3481,7 +3486,8 @@
         "hanzi": "这家店的奶茶很好喝！",
         "pinyin": "zhè jiā diàn de nǎi chá hěn hǎo hē!",
         "vi": "Trà sữa quán này ngon lắm!",
-        "audio": "audio/teacher-39b2c5bee1c3.mp3"
+        "audio": "audio/teacher-39b2c5bee1c3.mp3",
+        "ageBand": "7-11"
       }
     ],
     "audio": "audio/teacher-60a6927a2e6f.mp3",
@@ -4304,7 +4310,8 @@
         "hanzi": "姐姐在一家公司上班。",
         "pinyin": "jiě jie zài yī jiā gōng sī shàng bān.",
         "vi": "Chị gái đi làm ở một công ty.",
-        "audio": "audio/teacher-248c8257c481.mp3"
+        "audio": "audio/teacher-248c8257c481.mp3",
+        "ageBand": "12+"
       },
       {
         "hanzi": "姐姐今年二十五岁。",
@@ -4712,7 +4719,8 @@
         "hanzi": "昨天我没去公司上班。",
         "pinyin": "zuó tiān wǒ méi qù gōng sī shàng bān.",
         "vi": "Hôm qua mình không đi làm ở công ty.",
-        "audio": "audio/teacher-cb8ec0585925.mp3"
+        "audio": "audio/teacher-cb8ec0585925.mp3",
+        "ageBand": "12+"
       }
     ],
     "audio": "audio/teacher-91487ae16bbd.mp3",
@@ -10036,7 +10044,8 @@
         "pinyin": "Xīng qī tiān wǒ bù qù gōng sī shàng bān.",
         "hanzi": "星期天我不去公司上班。",
         "vi": "Chủ nhật tôi không đến công ty làm việc.",
-        "audio": "audio/teacher-d97c7524bce8.mp3"
+        "audio": "audio/teacher-d97c7524bce8.mp3",
+        "ageBand": "12+"
       }
     ],
     "audio": "audio/teacher-4f674b27da59.mp3",
@@ -12377,7 +12386,8 @@
         "hanzi": "公司前边有三辆车。",
         "pinyin": "gōng sī qián bian yǒu sān liàng chē.",
         "vi": "Phía trước công ty có ba chiếc xe.",
-        "audio": "audio/teacher-61bacc98da4d.mp3"
+        "audio": "audio/teacher-61bacc98da4d.mp3",
+        "ageBand": "12+"
       }
     ],
     "audio": "audio/teacher-c1d040460310.mp3",

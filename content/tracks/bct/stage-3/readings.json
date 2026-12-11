@@ -1310,7 +1310,7 @@
     "topicId": 21,
     "title": "Hậu mãi ở Thẩm Dương",
     "mode": "fluent",
-    "knownPercent": 94,
+    "knownPercent": 92,
     "newWords": [
       "售后服务",
       "满意度"
@@ -1350,12 +1350,8 @@
             "pinyin": "tā"
           },
           {
-            "w": "每",
-            "pinyin": "měi"
-          },
-          {
-            "w": "天",
-            "pinyin": "tiān"
+            "w": "每天",
+            "pinyin": "měi tiān"
           },
           {
             "w": "回访",
@@ -2491,7 +2487,7 @@
     "topicId": 24,
     "title": "Món quà ở Hô Hòa Hạo Đặc",
     "mode": "fluent",
-    "knownPercent": 97,
+    "knownPercent": 93,
     "newWords": [
       "送礼",
       "心意"
@@ -2571,12 +2567,8 @@
             "pinyin": "liǎo jiě"
           },
           {
-            "w": "一",
-            "pinyin": "yī"
-          },
-          {
-            "w": "下",
-            "pinyin": "xià"
+            "w": "一下",
+            "pinyin": "yī xià"
           },
           {
             "w": "这里",
@@ -2651,12 +2643,8 @@
             "pinyin": "hé"
           },
           {
-            "w": "一",
-            "pinyin": "yī"
-          },
-          {
-            "w": "点",
-            "pinyin": "diǎn"
+            "w": "一点",
+            "pinyin": "yī diǎn"
           },
           {
             "w": "茶",

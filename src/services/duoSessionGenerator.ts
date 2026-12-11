@@ -158,11 +158,20 @@ export function buildTopicMicroLessons(
     .map((id) => wordById.get(id))
     .filter((w): w is WordItem => Boolean(w));
 
-  // Ưu tiên nhóm từ đã được phân loại ngữ nghĩa chính xác (`word.topicId === topicId`)!
-  const orphanWords = stageWords.filter((w) => !assignedStageWordIds.has(w.id));
+  // A3: Với giáo trình BCT / Nâng cao, TUYỆT ĐỐI không hút từ mồ côi của giáo trình Cơ bản (vd 131 từ Chủ đề 8 cơ bản tràn vào BCT Chủ đề 8!)
+  const isBctTrack = stageLessons.some((l) => /^bc-/i.test(l.id));
+  const isNcTrack = stageLessons.some((l) => /^nc-/i.test(l.id));
+  const orphanWords = stageWords.filter((w) => {
+    if (assignedStageWordIds.has(w.id)) return false;
+    if (isBctTrack) return /^w-bc-/i.test(w.id);
+    if (isNcTrack) return /^w-nc-/i.test(w.id);
+    return true;
+  });
   const hasSemanticTags = orphanWords.some((w) => typeof w.topicId === 'number');
   let myOrphans: WordItem[];
-  if (hasSemanticTags) {
+  if (isBctTrack && coreWords.length > 0) {
+    myOrphans = orphanWords.filter((w) => w.topicId === topicId);
+  } else if (hasSemanticTags) {
     myOrphans = orphanWords.filter((w) => w.topicId === topicId);
   } else {
     const topicPos = Math.max(0, stageTopics.findIndex((t) => t.id === topicId));
@@ -238,7 +247,7 @@ export function buildTopicMicroLessons(
     return out;
   };
 
-  if (topicId === 1 && effectiveCore.length >= 12) {
+  if (!isBctTrack && !isNcTrack && topicId === 1 && effectiveCore.length >= 12) {
     // Bug 150: Bài mở đầu Chủ đề 1 "Chào hỏi" PHẢI dạy đúng từ chào hỏi cốt lõi (你好 · 谢谢 · 不客气 · 再见 · 早上好)
     // trước khi mở các chặng chữ đơn nền tảng (你·我·好·吗 và nhóm từ nối câu 很·是·不·他 được gắn nhãn rõ nghĩa).
     const GREETING_OPENERS = ['你好', '谢谢', '不客气', '再见', '早上好'];
@@ -1043,8 +1052,10 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   // Bậc thang 3 tầng mượt mà cho người mới (KHÔNG cắt mất từ thứ 5-6 và KHÔNG nhảy cóc độ khó ở bài 4!):
   // - Tầng 1 (`isGentleBeginner`): 3 bài Chữ đơn 1 chữ đầu tiên của Chủ đề 1 -> 100% tập trung chữ đơn + ghép Lego thành từ 2-3 chữ từ đúng chữ vừa học.
   // - Tầng 2 (`isPhraseStepBeginner`): Bài 4–6 Chủ đề 1 (từ 2–3 chữ) & bài đầu Chủ đề 2–3 -> vẫn giữ Pinyin, chỉ đưa câu ví dụ đã thuộc từ.
-  const isGentleBeginner = !isLegendary && stage === 1 && startingLevel <= 1 && topicId === 1 && lessonIndex <= 3;
+  const isBctOrNcSession = lessonWords.some((w) => /^w-(?:bc|nc)-/i.test(w.id));
+  const isGentleBeginner = !isBctOrNcSession && !isLegendary && stage === 1 && startingLevel <= 1 && topicId === 1 && lessonIndex <= 3;
   const isPhraseStepBeginner =
+    !isBctOrNcSession &&
     !isLegendary &&
     !isGentleBeginner &&
     stage === 1 &&
@@ -1648,7 +1659,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         if (c.hanzi.trim() === chosenPattern.slots.answerHanzi.trim()) {
           return {
             label: c.hanzi,
-            sub: `${c.pinyin} · ${c.vi}`,
+            // GỐC 3: Chỉ hiển thị Pinyin thuần, không gắn gloss ngữ pháp `c.vi` làm lộ đáp án
+            sub: c.pinyin,
             value: c.hanzi,
           };
         }
@@ -1662,7 +1674,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         );
         return {
           label: c.hanzi,
-          sub: `${c.pinyin} · ${c.vi}`,
+          sub: c.pinyin,
           value: c.hanzi,
           diagTag: inferred.diagTag,
           relationTags: inferred.relationTags,

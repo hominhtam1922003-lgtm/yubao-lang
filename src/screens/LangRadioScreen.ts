@@ -17,8 +17,9 @@ import {
 } from '../services/extensiveListeningCoverage';
 import { loadLangCourse, loadLangProgress, markLangStepDone, recordLangMistake } from '../services/langCourseEngine';
 import { getJapaneseFuriganaEnabled, preloadLangAudioManifest, renderAudioSourceChipHtml, speakLangText, stopLangSpeech } from '../services/langSpeech';
-import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
-import { isUnitAllowedForAgeBand } from '../services/ageContentGate';
+import { isTopicAllowedForPreschool, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import { filterLangWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
+import { getXpBoostMultiplier } from '../services/mistakeBank';
 import { addCardToSrs, ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { escapeHtml } from '../utils/html';
@@ -33,11 +34,28 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
   const ageBand = resolveEffectiveAgeBand(settings);
 
   if (!unitId) {
-    const lv = settings.startingLevel ?? 1;
-    let activeStage: 1 | 2 | 3 | 4 = ageBand === '4-6' ? 1 : lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
+    const allowedStages = course.stages.filter((st) =>
+      course.units.some(
+        (u) =>
+          u.stage === st.id &&
+          isUnitAllowedForAgeBand(lang, u.stage, u.id, ageBand) &&
+          (ageBand !== '4-6' || isTopicAllowedForPreschool(lang, u.id, 'radio')),
+      ),
+    );
+    const savedRdStage = Number(typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(`yubao-lib-stage-${lang}-radio`) : 0) || 0;
+    let activeStage: 1 | 2 | 3 | 4 =
+      ageBand === '4-6'
+        ? 1
+        : savedRdStage >= 1 && savedRdStage <= 4
+          ? (savedRdStage as 1 | 2 | 3 | 4)
+          : lp.lastActiveStage ?? lp.placedStage ?? 1;
+    if (!allowedStages.some((st) => st.id === activeStage)) {
+      activeStage = (allowedStages[0]?.id ?? 1) as 1 | 2 | 3 | 4;
+    }
     const completedUnits = new Set<number>();
     for (const stepKey of doneSet) {
-      const m = stepKey.match(/^u(\d+):/);
+      // GỐC 1: Chỉ tính bài học chính (uX:sY), KHÔNG lấy uX:story hay uX:radio
+      const m = stepKey.match(/^u(\d+):s\d+$/);
       if (m) completedUnits.add(Number(m[1]));
     }
     const knownLangTokens = buildKnownTokenSet(
@@ -47,7 +65,10 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
     const body = renderLangAppShell({ root, lang, progress, settings });
     const renderLib = () => {
       const rawUnits = course.units.filter(
-        (u) => u.stage === activeStage && isUnitAllowedForAgeBand(lang, u.stage, u.id, ageBand),
+        (u) =>
+          u.stage === activeStage &&
+          isUnitAllowedForAgeBand(lang, u.stage, u.id, ageBand) &&
+          (ageBand !== '4-6' || isTopicAllowedForPreschool(lang, u.id, 'radio')),
       );
       const evalMap = new Map<number, ExtensiveListeningEval>();
       for (const u of rawUnits) {
@@ -70,7 +91,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
           <div style="font-size:14px;color:var(--ac-muted);">Nghe hội thoại 2 tốc độ (ẩn phụ đề mặc định) rồi vào tình huống nhập vai đối đáp thực chiến.</div>
         </div>
         <div class="ac-stage-bar" style="margin-bottom:18px;">
-          ${course.stages
+          ${allowedStages
             .map(
               (st) => `
               <button type="button" class="ac-stage-tab ${st.id === activeStage ? 'is-active' : ''}" data-lrd-stage="${st.id}">
@@ -81,7 +102,12 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
             .join('')}
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px;">
-          ${units
+          ${units.length === 0
+            ? `<div class="clay-card" data-lib-empty-stage style="grid-column:1/-1;padding:24px;text-align:center;">
+                 <div style="font-size:15px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">Chặng này chưa có tập Radio phù hợp độ tuổi của hồ sơ</div>
+                 <a href="#/${lang}/path" class="btn btn-sm btn-comm">Về Lộ trình học</a>
+               </div>`
+            : units
             .map((u) => {
               const isDone = doneSet.has(`u${u.id}:radio`);
               return `
@@ -103,6 +129,11 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
       body.querySelectorAll<HTMLElement>('[data-lrd-stage]').forEach((b) => {
         b.addEventListener('click', () => {
           activeStage = (Number(b.dataset.lrdStage) || 1) as 1 | 2 | 3 | 4;
+          try {
+            if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(`yubao-lib-stage-${lang}-radio`, String(activeStage));
+          } catch {
+            // ignore
+          }
           renderLib();
         });
       });
@@ -115,6 +146,24 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
   }
 
   const unit = course.units.find((u) => u.id === unitId) ?? course.units[0];
+  if (!isUnitAllowedForAgeBand(lang, unit.stage, unit.id, ageBand)) {
+    const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: course.accentColor, backHref: `#/${lang}/radio` });
+    blockedShell.body.innerHTML = `
+      <section class="clay-card" data-age-blocked-radio="1" style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
+        <div style="margin-bottom:10px;"><span class="yw-room-pill">Nội dung theo nhóm tuổi</span></div>
+        <h1 style="margin:0 0 8px;font-size:22px;color:var(--ac-ink);">Tập Radio này dành cho nhóm tuổi lớn hơn</h1>
+        <p style="color:var(--ac-muted);margin:0 0 20px;font-size:14.5px;">Hãy chọn tập Radio phù hợp lứa tuổi trong thư viện nhé!</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <a href="#/${lang}/radio" class="btn btn-listen">Về thư viện Radio</a>
+          <a href="#/${lang}/path" class="btn btn-soft">Về Lộ trình</a>
+        </div>
+      </section>
+    `;
+    return () => {
+      stopLangSpeech();
+      audioService.stop();
+    };
+  }
   const ep = unit.radio;
   const shell = renderFocusShell({
     root,
@@ -141,6 +190,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
   let replayCompleted = false;
   let speed: 1 | 0.72 = 1;
   let showTranscript = false;
+  let deafAutoOpenedTranscript = false;
   let showVi = true;
   let showFuri = lang === 'ja' ? getJapaneseFuriganaEnabled() : false;
   let rpIdx = 0;
@@ -239,13 +289,15 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
         markLangStepDone(lang, `u${unit.id}:radio`);
         void (async () => {
           const before = await ensureProgress();
+          const boostMult = getXpBoostMultiplier();
+          const plannedXp = 40 * boostMult;
           const after = await recordStudyActivity({
-            xpEarned: 40,
+            xpEarned: plannedXp,
             source: 'radio',
             activityKey: `radio:${lang}:u${unit.id}`,
           });
-          // Cụm I (53): Nạp tối đa 6 từ chủ đề vào kho FSRS khi hoàn thành Radio EN/JA
-          for (const w of unit.words.slice(0, 6)) {
+          // Cụm I (53) + B1: Chỉ nạp từ phù hợp độ tuổi vào kho FSRS khi hoàn thành Radio EN/JA
+          for (const w of filterLangWordsForAgeBand(unit.words, ageBand).slice(0, 6)) {
             await addCardToSrs({
               itemId: w.id,
               facet: 'vocab',
@@ -295,8 +347,13 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
         dictationPassed: step2RecallDone ? step2RecallOk : undefined,
       };
       const transcriptUnlocked = canRevealListeningTranscript(listenState);
-      if (!transcriptUnlocked) showTranscript = false;
-      else if (deafAssistMode) showTranscript = true;
+      if (!transcriptUnlocked) {
+        showTranscript = false;
+      } else if (deafAssistMode && !deafAutoOpenedTranscript) {
+        // B3: Chỉ tự mở bản chép lời 1 lần đầu khi bật hỗ trợ nghe kém, để bấm "Ẩn bản chép lời" luôn ẩn được!
+        showTranscript = true;
+        deafAutoOpenedTranscript = true;
+      }
       // Lỗi 117: Bước "2. Phản hồi" trên Radio EN/JA có câu kiểm tra hiểu nhanh có thật thay vì vỏ trống
       const keyTrack = ep.tracks[0];
       const recallOptions = keyTrack
@@ -318,7 +375,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
 
           <div class="clay-card" style="padding:26px 22px;margin-bottom:18px;text-align:center;">
             <div style="font-weight:800;font-size:16.5px;color:var(--ac-ink);margin-bottom:4px;">
-              ${playingIdx >= 0 ? `Đang phát lượt ${playingIdx + 1}/${ep.tracks.length} · ${escapeHtml(ep.tracks[playingIdx]?.speaker ?? '')}` : 'Bấm Phát để nghe liền mạch toàn bộ hội thoại'}
+              ${playingIdx >= 0 ? `Đang phát lượt ${playingIdx + 1}/${ep.tracks.length} · ${escapeHtml(ep.tracks[playingIdx]?.speaker ?? '')}` : `Bấm Phát để nghe liền mạch ${ep.tracks.length} lượt thoại mẫu`}
             </div>
             <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ac-muted);margin-bottom:16px;">
               <span>Tốc độ: ${speed === 1 ? 'Tốc độ thường (1,0×)' : 'Nghe chậm rõ ràng (0,72×)'}</span>

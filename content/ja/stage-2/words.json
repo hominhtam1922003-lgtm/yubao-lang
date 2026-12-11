@@ -7,7 +7,7 @@
       "unitId": 5,
       "text": "空港",
       "reading": "くうこう",
-      "phonetic": "kūkou",
+      "phonetic": "kuukou",
       "meaningVi": "sân bay",
       "example": {
         "target": "成田空港に着きました。",
@@ -41,7 +41,6 @@
         "reading": "ひこうきでごじかんかかります。",
         "vi": "Đi máy bay mất 5 tiếng đồng hồ."
       },
-      "hanViet": "Phi Hành Cơ",
       "examples": [
         {
           "target": "飛行機で五時間かかります。",
@@ -87,7 +86,7 @@
       "unitId": 5,
       "text": "タクシー",
       "reading": "たくしー",
-      "phonetic": "takushī",
+      "phonetic": "takushii",
       "meaningVi": "xe taxi",
       "example": {
         "target": "荷物が多いのでタクシーに乗ります。",
@@ -120,7 +119,6 @@
         "reading": "とうきょうのちかてつはとてもべんりです。",
         "vi": "Tàu điện ngầm Tokyo rất tiện lợi."
       },
-      "hanViet": "Địa Hạ Thiết",
       "examples": [
         {
           "target": "東京の地下鉄はとても便利です。",
@@ -147,7 +145,6 @@
         "reading": "じてんしゃでがっこうへかよっています。",
         "vi": "Tôi đi học bằng xe đạp."
       },
-      "hanViet": "Tự Chuyển Xa",
       "examples": [
         {
           "target": "自転車で学校へ通っています。",
@@ -228,7 +225,6 @@
         "reading": "つぎのでんしゃにのります。",
         "vi": "Tôi sẽ lên chuyến tàu tiếp theo."
       },
-      "hanViet": "Thừa",
       "examples": [
         {
           "target": "次の電車に乗ります。",
@@ -255,7 +251,6 @@
         "reading": "しぶやえきでおります。",
         "vi": "Tôi xuống ở ga Shibuya."
       },
-      "hanViet": "Hàng",
       "examples": [
         {
           "target": "渋谷駅で降ります。",
@@ -308,7 +303,6 @@
         "reading": "えきからあるいてごふんです。",
         "vi": "Đi bộ 5 phút từ nhà ga."
       },
-      "hanViet": "Bộ",
       "examples": [
         {
           "target": "駅から歩いて五分です。",
@@ -335,7 +329,6 @@
         "reading": "でんしゃにまにあうようにはしりました。",
         "vi": "Tôi đã chạy để kịp chuyến tàu."
       },
-      "hanViet": "Tẩu",
       "examples": [
         {
           "target": "電車に間に合うように走りました。",
@@ -362,7 +355,6 @@
         "reading": "つぎのこうさてんをみぎにまがります。",
         "vi": "Rẽ phải ở ngã tư tiếp theo."
       },
-      "hanViet": "Khúc",
       "examples": [
         {
           "target": "次の交差点を右に曲がります。",
@@ -389,7 +381,6 @@
         "reading": "おうだんほどうをわたってください。",
         "vi": "Hãy đi qua đường ở vạch sang đường."
       },
-      "hanViet": "Độ",
       "examples": [
         {
           "target": "横断歩道を渡ってください。",
@@ -416,7 +407,6 @@
         "reading": "あかしんごうなのでくるまがとまります。",
         "vi": "Vì đèn đỏ nên xe dừng lại."
       },
-      "hanViet": "Chỉ",
       "examples": [
         {
           "target": "赤信号なので車が止まります。",
@@ -820,7 +810,6 @@
         "reading": "ほてるのちかくにこんびにがあります。",
         "vi": "Gần khách sạn có cửa hàng tiện lợi."
       },
-      "hanViet": "Cận",
       "examples": [
         {
           "target": "ホテルの近くにコンビニがあります。",
@@ -847,7 +836,6 @@
         "reading": "くうこうからしないまですこしとおいです。",
         "vi": "Từ sân bay vào nội thành hơi xa."
       },
-      "hanViet": "Viễn",
       "examples": [
         {
           "target": "空港から市内まで少し遠いです。",
@@ -874,7 +862,6 @@
         "reading": "いりぐちでちけっとをみせます。",
         "vi": "Xuất trình vé ở lối vào."
       },
-      "hanViet": "Nhập Khẩu",
       "examples": [
         {
           "target": "入口でチケットを見せます。",
@@ -901,7 +888,6 @@
         "reading": "でぐちはあちらです。",
         "vi": "Lối ra ở đằng kia ạ."
       },
-      "hanViet": "Xuất Khẩu",
       "examples": [
         {
           "target": "出口はあちらです。",
@@ -948,7 +934,7 @@
       "unitId": 5,
       "text": "ホーム",
       "reading": "ほーむ",
-      "phonetic": "hōmu",
+      "phonetic": "hoomu",
       "meaningVi": "sân ga tàu điện",
       "example": {
         "target": "三番線のホームで待ちます。",
@@ -981,7 +967,6 @@
         "reading": "じこくひょうでつぎのでんしゃをしらべます。",
         "vi": "Xem bảng giờ tàu tìm chuyến kế tiếp."
       },
-      "hanViet": "Thời Khắc Biểu",
       "examples": [
         {
           "target": "時刻表で次の電車を調べます。",
@@ -1001,7 +986,7 @@
       "unitId": 5,
       "text": "パスポート",
       "reading": "ぱすぽーと",
-      "phonetic": "pasupōto",
+      "phonetic": "pasupooto",
       "meaningVi": "hộ chiếu",
       "example": {
         "target": "パスポートを忘れないでください。",
@@ -1034,7 +1019,6 @@
         "reading": "ほてるににもつをあずけます。",
         "vi": "Tôi gửi hành lý ở khách sạn."
       },
-      "hanViet": "Hà Vật",
       "examples": [
         {
           "target": "ホテルに荷物を預けます。",
@@ -1054,7 +1038,7 @@
       "unitId": 5,
       "text": "スーツケース",
       "reading": "すーつけーす",
-      "phonetic": "sūtsukēsu",
+      "phonetic": "suutsukeesu",
       "meaningVi": "va-li kéo",
       "example": {
         "target": "赤いスーツケースが目印です。",
@@ -1133,7 +1117,7 @@
       "unitId": 5,
       "text": "郵便局",
       "reading": "ゆうびんきょく",
-      "phonetic": "yūbinkyoku",
+      "phonetic": "yuubinkyoku",
       "meaningVi": "bưu điện",
       "example": {
         "target": "郵便局で切手を買います。",
@@ -1511,7 +1495,7 @@
       "unitId": 5,
       "text": "渋滞",
       "reading": "じゅうたい",
-      "phonetic": "jūtai",
+      "phonetic": "juutai",
       "meaningVi": "kẹt xe / tắc đường",
       "example": {
         "target": "朝の道路は渋滞しています。",
@@ -1572,7 +1556,6 @@
         "reading": "みちにまよってしまいました。",
         "vi": "Tôi lỡ bị lạc đường rồi."
       },
-      "hanViet": "Mê",
       "examples": [
         {
           "target": "道に迷ってしまいました。",
@@ -1599,7 +1582,6 @@
         "reading": "はこねのおんせんほてるにとまります。",
         "vi": "Tôi nghỉ qua đêm ở khách sạn Onsen Hakone."
       },
-      "hanViet": "Bạc",
       "examples": [
         {
           "target": "箱根の温泉ホテルに泊まります。",
@@ -1673,7 +1655,7 @@
       "unitId": 6,
       "text": "毎週",
       "reading": "まいしゅう",
-      "phonetic": "maishū",
+      "phonetic": "maishuu",
       "meaningVi": "mỗi tuần",
       "example": {
         "target": "毎週土曜日に掃除します。",
@@ -1892,7 +1874,6 @@
         "reading": "しょくじのまえにてをあらいます。",
         "vi": "Rửa tay trước khi ăn."
       },
-      "hanViet": "Tẩy",
       "examples": [
         {
           "target": "食事の前に手を洗います。",
@@ -1919,7 +1900,6 @@
         "reading": "あさとよるにはをみがきます。",
         "vi": "Đánh răng vào buổi sáng và tối."
       },
-      "hanViet": "Ma",
       "examples": [
         {
           "target": "朝と夜に歯を磨きます。",
@@ -1946,7 +1926,6 @@
         "reading": "あさしゃわーをあびます。",
         "vi": "Buổi sáng tôi tắm vòi sen."
       },
-      "hanViet": "Dục",
       "examples": [
         {
           "target": "朝シャワーを浴びます。",
@@ -1973,7 +1952,6 @@
         "reading": "あたたかいこーとをきます。",
         "vi": "Tôi mặc áo khoác ấm."
       },
-      "hanViet": "Trứ",
       "examples": [
         {
           "target": "暖かいコートを着ます。",
@@ -2000,7 +1978,6 @@
         "reading": "へやにはいるまえにくつをぬぎます。",
         "vi": "Cởi giày trước khi vào phòng."
       },
-      "hanViet": "Thoát",
       "examples": [
         {
           "target": "部屋に入る前に靴を脱ぎます。",
@@ -2027,7 +2004,6 @@
         "reading": "しちじはんにいえをでます。",
         "vi": "7 giờ rưỡi tôi ra khỏi nhà."
       },
-      "hanViet": "Xuất",
       "examples": [
         {
           "target": "七時半に家を出ます。",
@@ -2054,7 +2030,6 @@
         "reading": "おふろにはいってりらっくすします。",
         "vi": "Ngâm bồn tắm thư giãn."
       },
-      "hanViet": "Nhập",
       "examples": [
         {
           "target": "お風呂に入ってリラックスします。",
@@ -2081,7 +2056,6 @@
         "reading": "じゅぎょうはくじにはじまります。",
         "vi": "Tiết học bắt đầu lúc 9 giờ."
       },
-      "hanViet": "Thủy",
       "examples": [
         {
           "target": "授業は九時に始まります。",
@@ -2108,7 +2082,6 @@
         "reading": "しごとはごじにおわります。",
         "vi": "Công việc kết thúc lúc 5 giờ."
       },
-      "hanViet": "Chung",
       "examples": [
         {
           "target": "仕事は五時に終わります。",
@@ -2135,7 +2108,6 @@
         "reading": "やすみのひにへやをそうじします。",
         "vi": "Ngày nghỉ tôi dọn dẹp phòng."
       },
-      "hanViet": "Tảo Trừ",
       "examples": [
         {
           "target": "休みの日に部屋を掃除します。",
@@ -2162,7 +2134,6 @@
         "reading": "はれたひにせんたくをします。",
         "vi": "Ngày nắng tôi giặt quần áo."
       },
-      "hanViet": "Tẩy Trạc",
       "examples": [
         {
           "target": "晴れた日に洗濯をします。",
@@ -2189,7 +2160,6 @@
         "reading": "でんしゃのなかでたっていました。",
         "vi": "Tôi đã đứng trên tàu điện."
       },
-      "hanViet": "Lập",
       "examples": [
         {
           "target": "電車の中で立っていました。",
@@ -2216,7 +2186,6 @@
         "reading": "かいさつのまえでまっています。",
         "vi": "Tôi đang đợi trước cổng soát vé."
       },
-      "hanViet": "Đãi",
       "examples": [
         {
           "target": "改札の前で待っています。",
@@ -2243,7 +2212,6 @@
         "reading": "えこばっぐをもっていきます。",
         "vi": "Tôi mang theo túi vải sinh thái."
       },
-      "hanViet": "Trì",
       "examples": [
         {
           "target": "エコバッグを持って行きます。",
@@ -2270,7 +2238,6 @@
         "reading": "たいせつなめもをとります。",
         "vi": "Tôi ghi lại các ghi chú quan trọng."
       },
-      "hanViet": "Thủ",
       "examples": [
         {
           "target": "大切なメモを取ります。",
@@ -2297,7 +2264,6 @@
         "reading": "まいにちこのあぷりをつかいます。",
         "vi": "Mỗi ngày tôi dùng ứng dụng này."
       },
-      "hanViet": "Sử",
       "examples": [
         {
           "target": "毎日このアプリを使います。",
@@ -2324,7 +2290,6 @@
         "reading": "さむいのでまどをしめます。",
         "vi": "Vì trời lạnh nên tôi đóng cửa sổ."
       },
-      "hanViet": "Bế",
       "examples": [
         {
           "target": "寒いので窓を閉めます。",
@@ -2377,7 +2342,6 @@
         "reading": "ねるまえにでんきをけします。",
         "vi": "Trước khi ngủ tôi tắt đèn."
       },
-      "hanViet": "Tiêu",
       "examples": [
         {
           "target": "寝る前に電気を消します。",
@@ -2404,7 +2368,6 @@
         "reading": "ともだちにのーとをかしました。",
         "vi": "Tôi đã cho bạn mượn vở."
       },
-      "hanViet": "Thải",
       "examples": [
         {
           "target": "友だちにノートを貸しました。",
@@ -2431,7 +2394,6 @@
         "reading": "としょかんでじしょをかりました。",
         "vi": "Tôi đã mượn từ điển ở thư viện."
       },
-      "hanViet": "Tá",
       "examples": [
         {
           "target": "図書館で辞書を借りました。",
@@ -2458,7 +2420,6 @@
         "reading": "らいしゅうまでにほんをかえします。",
         "vi": "Tôi sẽ trả sách trước tuần sau."
       },
-      "hanViet": "Phản",
       "examples": [
         {
           "target": "来週までに本を返します。",
@@ -2485,7 +2446,6 @@
         "reading": "めーるをおくりましたよ。",
         "vi": "Tôi đã gửi email rồi nhé."
       },
-      "hanViet": "Tống",
       "examples": [
         {
           "target": "メールを送りましたよ。",
@@ -2564,7 +2524,6 @@
         "reading": "てんいんさんをよびます。",
         "vi": "Tôi gọi nhân viên phục vụ."
       },
-      "hanViet": "Hô",
       "examples": [
         {
           "target": "店員さんを呼びます。",
@@ -2591,7 +2550,6 @@
         "reading": "かさをでんしゃにわすれてしまいました。",
         "vi": "Tôi lỡ để quên ô trên tàu điện."
       },
-      "hanViet": "Vong",
       "examples": [
         {
           "target": "傘を電車に忘れてしまいました。",
@@ -2618,7 +2576,6 @@
         "reading": "あたらしいあぱーとをさがしています。",
         "vi": "Tôi đang tìm căn hộ mới."
       },
-      "hanViet": "Thám",
       "examples": [
         {
           "target": "新しいアパートを探しています。",
@@ -2645,7 +2602,6 @@
         "reading": "おいしいぱんやをみつけました！",
         "vi": "Tôi đã tìm thấy tiệm bánh ngon!"
       },
-      "hanViet": "Kiến",
       "examples": [
         {
           "target": "おいしいパン屋を見つけました！",
@@ -2672,7 +2628,6 @@
         "reading": "かぎをてーぶるのうえにおきます。",
         "vi": "Tôi đặt chìa khóa lên bàn."
       },
-      "hanViet": "Trí",
       "examples": [
         {
           "target": "鍵をテーブルの上に置きます。",
@@ -2699,7 +2654,6 @@
         "reading": "かばんにほんをいれます。",
         "vi": "Tôi bỏ sách vào cặp."
       },
-      "hanViet": "Nhập",
       "examples": [
         {
           "target": "かばんに本を入れます。",
@@ -2726,7 +2680,6 @@
         "reading": "あしたれぽーとをだします。",
         "vi": "Ngày mai tôi nộp báo cáo."
       },
-      "hanViet": "Xuất",
       "examples": [
         {
           "target": "明日レポートを出します。",
@@ -2753,7 +2706,6 @@
         "reading": "このぼたんをおしてください。",
         "vi": "Hãy nhấn nút này."
       },
-      "hanViet": "Áp",
       "examples": [
         {
           "target": "このボタンを押してください。",
@@ -2780,7 +2732,6 @@
         "reading": "どあをてまえにひきます。",
         "vi": "Kéo cánh cửa về phía mình."
       },
-      "hanViet": "Dẫn",
       "examples": [
         {
           "target": "ドアを手前に引きます。",
@@ -2807,7 +2758,6 @@
         "reading": "そのにゅーすをしっていますか。",
         "vi": "Bạn có biết tin tức đó không?"
       },
-      "hanViet": "Tri",
       "examples": [
         {
           "target": "そのニュースを知っていますか。",
@@ -2834,7 +2784,6 @@
         "reading": "しょうらいのことをよくかんがえます。",
         "vi": "Tôi suy nghĩ kỹ về tương lai."
       },
-      "hanViet": "Khảo",
       "examples": [
         {
           "target": "将来のことをよく考えます。",
@@ -2861,7 +2810,6 @@
         "reading": "りょこうのにっていをきめました。",
         "vi": "Tôi đã chốt lịch trình du lịch."
       },
-      "hanViet": "Quyết",
       "examples": [
         {
           "target": "旅行の日程を決めました。",
@@ -2888,7 +2836,6 @@
         "reading": "じかんがないのでいそぎましょう。",
         "vi": "Không còn thời gian nên mau lên nhé."
       },
-      "hanViet": "Cấp",
       "examples": [
         {
           "target": "時間がないので急ぎましょう。",
@@ -2915,7 +2862,6 @@
         "reading": "ばすがごふんおくれました。",
         "vi": "Xe buýt bị trễ 5 phút."
       },
-      "hanViet": "Trì",
       "examples": [
         {
           "target": "バスが五分遅れました。",
@@ -3359,7 +3305,7 @@
       "unitId": 7,
       "text": "台風",
       "reading": "たいふう",
-      "phonetic": "taifū",
+      "phonetic": "taifuu",
       "meaningVi": "cơn bão",
       "example": {
         "target": "九月は台風が多いです。",
@@ -3663,7 +3609,6 @@
         "reading": "あきのかぜはとてもすずしいです。",
         "vi": "Gió mùa thu rất mát mẻ."
       },
-      "hanViet": "Lương",
       "examples": [
         {
           "target": "秋の風はとても涼しいです。",
@@ -3716,7 +3661,6 @@
         "reading": "ゆうがたからあめがふりはじめました。",
         "vi": "Từ chiều tối trời bắt đầu đổ mưa."
       },
-      "hanViet": "Giáng",
       "examples": [
         {
           "target": "夕方から雨が降り始めました。",
@@ -3743,7 +3687,6 @@
         "reading": "つよいかぜがふいています。",
         "vi": "Gió mạnh đang thổi."
       },
-      "hanViet": "Xuy",
       "examples": [
         {
           "target": "強い風が吹いています。",
@@ -3770,7 +3713,6 @@
         "reading": "さんがつのおわりにさくらがさきます。",
         "vi": "Cuối tháng 3 hoa anh đào nở."
       },
-      "hanViet": "Tiếu",
       "examples": [
         {
           "target": "三月の終わりに桜が咲きます。",
@@ -3898,7 +3840,7 @@
       "unitId": 7,
       "text": "湖",
       "reading": "みずうみ",
-      "phonetic": "mizūmi",
+      "phonetic": "mizuumi",
       "meaningVi": "cái hồ",
       "example": {
         "target": "静かな湖に山が映っています。",
@@ -4094,7 +4036,6 @@
         "reading": "まいあさ、てんきよほうをちぇっくします。",
         "vi": "Mỗi sáng tôi xem dự báo thời tiết."
       },
-      "hanViet": "Thiên Khí Dự Báo",
       "examples": [
         {
           "target": "毎朝、天気予報をチェックします。",
@@ -4222,7 +4163,7 @@
       "unitId": 7,
       "text": "空気",
       "reading": "くうき",
-      "phonetic": "kūki",
+      "phonetic": "kuuki",
       "meaningVi": "không khí",
       "example": {
         "target": "朝の山は空気が澄んでいます。",
@@ -4652,7 +4593,7 @@
       "unitId": 7,
       "text": "夕焼け",
       "reading": "ゆうやけ",
-      "phonetic": "yūyake",
+      "phonetic": "yuuyake",
       "meaningVi": "hoàng hôn rực đỏ",
       "example": {
         "target": "今日の夕焼けは真っ赤です。",
@@ -4766,7 +4707,6 @@
         "reading": "あめがふってきたのでかさをさします。",
         "vi": "Trời đổ mưa rồi nên tôi che ô."
       },
-      "hanViet": "Tản",
       "examples": [
         {
           "target": "雨が降ってきたので傘をさします。",
@@ -4819,7 +4759,6 @@
         "reading": "せんたくものがもうかわきました。",
         "vi": "Quần áo phơi đã khô rồi."
       },
-      "hanViet": "Càn",
       "examples": [
         {
           "target": "洗濯物がもう乾きました。",
@@ -4846,7 +4785,6 @@
         "reading": "とうきょうえきはとてもおおきいです。",
         "vi": "Ga Tokyo rất to lớn."
       },
-      "hanViet": "Đại",
       "examples": [
         {
           "target": "東京駅はとても大きいです。",
@@ -4873,7 +4811,6 @@
         "reading": "ちいさいけれどすてきなかふぇです。",
         "vi": "Quán cà phê tuy nhỏ nhưng rất xinh."
       },
-      "hanViet": "Tiểu",
       "examples": [
         {
           "target": "小さいけれど素敵なカフェです。",
@@ -4900,7 +4837,6 @@
         "reading": "このかわはとてもながいです。",
         "vi": "Con sông này rất dài."
       },
-      "hanViet": "Trường",
       "examples": [
         {
           "target": "この川はとても長いです。",
@@ -4927,7 +4863,6 @@
         "reading": "みじかいやすみですがりょこうします。",
         "vi": "Kỳ nghỉ tuy ngắn nhưng tôi vẫn đi du lịch."
       },
-      "hanViet": "Đoản",
       "examples": [
         {
           "target": "短い休みですが旅行します。",
@@ -4954,7 +4889,6 @@
         "reading": "このこうえんはひろくてきもちいいです。",
         "vi": "Công viên này rộng rãi thoáng mát quá."
       },
-      "hanViet": "Quảng",
       "examples": [
         {
           "target": "この公園は広くて気持ちいいです。",
@@ -4981,7 +4915,6 @@
         "reading": "このみちはくるまがとおるにはせまいです。",
         "vi": "Con đường này hơi hẹp cho ô tô đi qua."
       },
-      "hanViet": "Hiệp",
       "examples": [
         {
           "target": "この道は車が通るには狭いです。",
@@ -5008,7 +4941,6 @@
         "reading": "このすーつけーすはおもいですね。",
         "vi": "Chiếc va-li này nặng quá nhỉ."
       },
-      "hanViet": "Trọng",
       "examples": [
         {
           "target": "このスーツケースは重いですね。",
@@ -5035,7 +4967,6 @@
         "reading": "あたらしいぱそこんはとてもかるいです。",
         "vi": "Chiếc laptop mới rất nhẹ."
       },
-      "hanViet": "Khinh",
       "examples": [
         {
           "target": "新しいパソコンはとても軽いです。",
@@ -5062,7 +4993,6 @@
         "reading": "しんかんせんはほんとうにはやいですね！",
         "vi": "Tàu Shinkansen nhanh thật đấy!"
       },
-      "hanViet": "Tốc",
       "examples": [
         {
           "target": "新幹線は本当に速いですね！",
@@ -5089,7 +5019,6 @@
         "reading": "さくやはねるのがおそかったです。",
         "vi": "Đêm qua tôi ngủ muộn."
       },
-      "hanViet": "Trì",
       "examples": [
         {
           "target": "昨夜は寝るのが遅かったです。",
@@ -5116,7 +5045,6 @@
         "reading": "あしたははやいのでねます。",
         "vi": "Ngày mai phải dậy sớm nên tôi đi ngủ."
       },
-      "hanViet": "Tảo",
       "examples": [
         {
           "target": "明日は早いので寝ます。",
@@ -5143,7 +5071,6 @@
         "reading": "きゅうじつはかんこうきゃくがおおいです。",
         "vi": "Ngày lễ có rất nhiều khách du lịch."
       },
-      "hanViet": "Đa",
       "examples": [
         {
           "target": "休日は観光客が多いです。",
@@ -5170,7 +5097,6 @@
         "reading": "へいじつのあさはひとがすくないです。",
         "vi": "Sáng ngày thường có ít người hơn."
       },
-      "hanViet": "Thiểu",
       "examples": [
         {
           "target": "平日の朝は人が少ないです。",
@@ -5195,9 +5121,9 @@
       "example": {
         "target": "彼女はいつも明るい性格です。",
         "reading": "かのじょはいつもあかるいせいかくです。",
-        "vi": "Cô ấy lúc nào cũng tính cách tươi vui."
+        "vi": "Cô ấy lúc nào cũng tính cách tươi vui.",
+        "ageBand": "12+"
       },
-      "hanViet": "Minh",
       "examples": [
         {
           "target": "彼女はいつも明るい性格です。",
@@ -5225,7 +5151,6 @@
         "reading": "そとはもうくらくなりました。",
         "vi": "Bên ngoài trời đã tối rồi."
       },
-      "hanViet": "Ám",
       "examples": [
         {
           "target": "外はもう暗くなりました。",
@@ -5252,7 +5177,6 @@
         "reading": "きょうはかぜがとてもつよいです。",
         "vi": "Hôm nay gió thổi rất mạnh."
       },
-      "hanViet": "Cường",
       "examples": [
         {
           "target": "今日は風がとても強いです。",
@@ -5279,7 +5203,6 @@
         "reading": "わいふぁいのでんぱがすこしよわいです。",
         "vi": "Sóng Wi-Fi hơi yếu một chút."
       },
-      "hanViet": "Nhược",
       "examples": [
         {
           "target": "Wi-Fiの電波が少し弱いです。",
@@ -5306,7 +5229,6 @@
         "reading": "うどんはふといめんです。",
         "vi": "Mì Udon là loại sợi to dày."
       },
-      "hanViet": "Thái",
       "examples": [
         {
           "target": "うどんは太い麺です。",
@@ -5333,7 +5255,6 @@
         "reading": "ほそいろじにすてきなみせがあります。",
         "vi": "Trong con hẻm nhỏ có tiệm rất xinh."
       },
-      "hanViet": "Tế",
       "examples": [
         {
           "target": "細い路地に素敵な店があります。",
@@ -5360,7 +5281,6 @@
         "reading": "あついじしょをつかっています。",
         "vi": "Tôi dùng một cuốn từ điển dày."
       },
-      "hanViet": "Hậu",
       "examples": [
         {
           "target": "厚い辞書を使っています。",
@@ -5387,7 +5307,6 @@
         "reading": "このたぶれっとはすごくうすいです。",
         "vi": "Chiếc máy tính bảng này siêu mỏng."
       },
-      "hanViet": "Bạc",
       "examples": [
         {
           "target": "このタブレットはすごく薄いです。",
@@ -5414,7 +5333,6 @@
         "reading": "このぱんはそとがかたくてなかがやわらかいです。",
         "vi": "Bánh mì này vỏ giòn cứng, ruột mềm."
       },
-      "hanViet": "Ngạnh",
       "examples": [
         {
           "target": "このパンは外が硬くて中が柔らかいです。",
@@ -5441,7 +5359,6 @@
         "reading": "このおにくはとてもやわらかいです。",
         "vi": "Thịt này mềm tan luôn."
       },
-      "hanViet": "Nhu",
       "examples": [
         {
           "target": "このお肉はとても柔らかいです。",
@@ -5468,7 +5385,6 @@
         "reading": "まるいてーぶるをかこんでたべます。",
         "vi": "Quây quần quanh chiếc bàn tròn dùng bữa."
       },
-      "hanViet": "Hoàn",
       "examples": [
         {
           "target": "丸いテーブルを囲んで食べます。",
@@ -5495,7 +5411,6 @@
         "reading": "しかくいはこにぷれぜんとをいれます。",
         "vi": "Bỏ quà vào chiếc hộp vuông."
       },
-      "hanViet": "Tứ Giác",
       "examples": [
         {
           "target": "四角い箱にプレゼントを入れます。",
@@ -5600,7 +5515,6 @@
         "reading": "かなしいえいがをみてなきました。",
         "vi": "Tôi đã khóc khi xem bộ phim buồn."
       },
-      "hanViet": "Bi",
       "examples": [
         {
           "target": "悲しい映画を見て泣きました。",
@@ -5627,7 +5541,6 @@
         "reading": "ほらーえいがはすこしこわいです。",
         "vi": "Phim kinh dị hơi đáng sợ."
       },
-      "hanViet": "Bố",
       "examples": [
         {
           "target": "ホラー映画は少し怖いです。",
@@ -5654,7 +5567,6 @@
         "reading": "まちがえてもはずかしくないですよ。",
         "vi": "Nói sai cũng chẳng có gì phải ngại đâu."
       },
-      "hanViet": "Sỉ",
       "examples": [
         {
           "target": "間違えても恥ずかしくないですよ。",
@@ -5707,7 +5619,6 @@
         "reading": "にほんのでんとうこうげいはうつくしいです。",
         "vi": "Thủ công truyền thống Nhật thật tinh mỹ."
       },
-      "hanViet": "Mỹ",
       "examples": [
         {
           "target": "日本の伝統工芸は美しいです。",
@@ -5760,7 +5671,6 @@
         "reading": "ただしいはつおんをれんしゅうしましょう。",
         "vi": "Hãy luyện phát âm cho thật chuẩn."
       },
-      "hanViet": "Chính",
       "examples": [
         {
           "target": "正しい発音を練習しましょう。",
@@ -5787,7 +5697,6 @@
         "reading": "わかいころからりょこうがすきでした。",
         "vi": "Từ hồi trẻ tôi đã thích đi du lịch."
       },
-      "hanViet": "Nhược",
       "examples": [
         {
           "target": "若い頃から旅行が好きでした。",
@@ -5814,7 +5723,6 @@
         "reading": "すこしねむいのでこーひーをのみます。",
         "vi": "Hơi buồn ngủ nên tôi uống cà phê."
       },
-      "hanViet": "Miên",
       "examples": [
         {
           "target": "少し眠いのでコーヒーを飲みます。",
@@ -5841,7 +5749,6 @@
         "reading": "あるきすぎてあしがいたいです。",
         "vi": "Đi bộ nhiều quá nên đau chân."
       },
-      "hanViet": "Thống",
       "examples": [
         {
           "target": "歩きすぎて足が痛いです。",
@@ -5868,7 +5775,6 @@
         "reading": "すまほをみながらあるくのはあぶないです。",
         "vi": "Vừa nhìn điện thoại vừa đi bộ rất nguy hiểm."
       },
-      "hanViet": "Nguy",
       "examples": [
         {
           "target": "スマホを見ながら歩くのは危ないです。",
@@ -5947,7 +5853,6 @@
         "reading": "えきいんさんがとてもしんせつでした。",
         "vi": "Nhân viên nhà ga rất nhiệt tình tốt bụng."
       },
-      "hanViet": "Thân Thiết",
       "examples": [
         {
           "target": "駅員さんがとても親切でした。",
@@ -6055,7 +5960,6 @@
         "reading": "まいにちつづけることがたいせつです。",
         "vi": "Duy trì mỗi ngày là điều quan trọng nhất."
       },
-      "hanViet": "Đại Thiết",
       "examples": [
         {
           "target": "毎日続けることが大切です。",
@@ -6080,14 +5984,16 @@
       "example": {
         "target": "海外旅行にはパスポートが必要です。",
         "reading": "かいがいりょこうにはぱすぽーとがひつようです。",
-        "vi": "Du lịch nước ngoài cần có hộ chiếu."
+        "vi": "Du lịch nước ngoài cần có hộ chiếu.",
+        "ageBand": "12+"
       },
       "hanViet": "Tất Yếu",
       "examples": [
         {
           "target": "海外旅行にはパスポートが必要です。",
           "reading": "かいがいりょこうにはぱすぽーとがひつようです。",
-          "vi": "Du lịch nước ngoài cần có hộ chiếu."
+          "vi": "Du lịch nước ngoài cần có hộ chiếu.",
+          "ageBand": "12+"
         },
         {
           "target": "ふゆの山へ行くにはあたたかい服が必要です。",
@@ -6156,7 +6062,7 @@
       "unitId": 8,
       "text": "自由",
       "reading": "じゆう",
-      "phonetic": "jiyū",
+      "phonetic": "jiyuu",
       "meaningVi": "tự do (な)",
       "example": {
         "target": "好きな時間に自由に学べます。",
@@ -6298,7 +6204,6 @@
         "reading": "かれはとてもまじめながくせいです。",
         "vi": "Cậu ấy là sinh viên rất chăm chỉ nghiêm túc."
       },
-      "hanViet": "Chân Diện Mục",
       "examples": [
         {
           "target": "彼はとても真面目な学生です。",
@@ -6325,7 +6230,6 @@
         "reading": "げんきなこえであいさつしましょう。",
         "vi": "Hãy chào hỏi bằng giọng thật khỏe khoắn nhé."
       },
-      "hanViet": "Nguyên Khí",
       "examples": [
         {
           "target": "元気な声であいさつしましょう。",
@@ -6352,7 +6256,6 @@
         "reading": "きょうはとくべつなきねんびです。",
         "vi": "Hôm nay là ngày kỷ niệm đặc biệt."
       },
-      "hanViet": "Đặc Biệt",
       "examples": [
         {
           "target": "今日は特別な記念日です。",
@@ -6365,21 +6268,21 @@
           "vi": "Tôi đã đặt một chiếc bánh kem đặc biệt cho sinh nhật mẹ."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "7-11",
+      "hanViet": "Đặc Biệt"
     },
     {
       "id": "ja-u8-x58",
       "unitId": 8,
       "text": "普通",
       "reading": "ふつう",
-      "phonetic": "futsū",
+      "phonetic": "futsuu",
       "meaningVi": "bình thường / tàu thường (な)",
       "example": {
         "target": "普通電車でゆっくり行きます。",
         "reading": "ふつうでんしゃでゆっくりいきます。",
         "vi": "Tôi đi tàu thường thong thả."
       },
-      "hanViet": "Phổ Thông",
       "examples": [
         {
           "target": "普通電車でゆっくり行きます。",
@@ -6392,7 +6295,8 @@
           "vi": "Ngày thường tôi hay rời khỏi nhà vào khoảng bảy giờ."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "7-11",
+      "hanViet": "Phổ Thông"
     },
     {
       "id": "ja-u8-x59",
@@ -6433,7 +6337,6 @@
         "reading": "くにによってぶんかがちがいます。",
         "vi": "Mỗi đất nước có nền văn hóa khác nhau."
       },
-      "hanViet": "Vi",
       "examples": [
         {
           "target": "国によって文化が違います。",
@@ -6453,7 +6356,7 @@
       "unitId": 5,
       "text": "特急",
       "reading": "とっきゅう",
-      "phonetic": "tokkyū",
+      "phonetic": "tokkyuu",
       "meaningVi": "tàu tốc hành đặc biệt",
       "example": {
         "target": "成田エクスプレスは特急電車です。",
@@ -6534,7 +6437,7 @@
       "unitId": 5,
       "text": "自由席",
       "reading": "じゆうせき",
-      "phonetic": "jiyūseki",
+      "phonetic": "jiyuuseki",
       "meaningVi": "ghế tự do (không số ghế)",
       "example": {
         "target": "自由席は一両目から三両目です。",
@@ -6561,7 +6464,7 @@
       "unitId": 5,
       "text": "終電",
       "reading": "しゅうでん",
-      "phonetic": "shūden",
+      "phonetic": "shuuden",
       "meaningVi": "chuyến tàu cuối ngày",
       "example": {
         "target": "終電に間に合うように駅へ急ぎます。",
@@ -6642,7 +6545,7 @@
       "unitId": 5,
       "text": "運休",
       "reading": "うんきゅう",
-      "phonetic": "unkyū",
+      "phonetic": "unkyuu",
       "meaningVi": "tạm ngừng chạy tàu",
       "example": {
         "target": "台風の影響で一部区間が運休です。",
@@ -6750,7 +6653,7 @@
       "unitId": 5,
       "text": "駐車場",
       "reading": "ちゅうしゃじょう",
-      "phonetic": "chūshajou",
+      "phonetic": "chuushajou",
       "meaningVi": "bãi đỗ xe",
       "example": {
         "target": "ホテルの横に広い駐車場があります。",
@@ -6858,7 +6761,7 @@
       "unitId": 5,
       "text": "入国審査",
       "reading": "にゅうこくしんさ",
-      "phonetic": "nyūkoku shinsa",
+      "phonetic": "nyuukoku shinsa",
       "meaningVi": "kiểm tra nhập cảnh",
       "example": {
         "target": "入国審査はスムーズに終わりました。",
@@ -6874,7 +6777,8 @@
         {
           "target": "入国審査のまえでパスポートを手に持って待ちます。",
           "reading": "にゅうこくしんさのまえでぱすぽーとをてにもってまちます。",
-          "vi": "Tôi cầm sẵn hộ chiếu đứng chờ ở hàng kiểm tra nhập cảnh."
+          "vi": "Tôi cầm sẵn hộ chiếu đứng chờ ở hàng kiểm tra nhập cảnh.",
+          "ageBand": "12+"
         }
       ],
       "hanViet": "Nhập Quốc Thẩm Tra",
@@ -7286,7 +7190,7 @@
       "unitId": 6,
       "text": "通勤",
       "reading": "つうきん",
-      "phonetic": "tsūkin",
+      "phonetic": "tsuukin",
       "meaningVi": "đi làm hằng ngày",
       "example": {
         "target": "通勤時間に単語を復習します。",
@@ -7313,7 +7217,7 @@
       "unitId": 6,
       "text": "通学",
       "reading": "つうがく",
-      "phonetic": "tsūgaku",
+      "phonetic": "tsuugaku",
       "meaningVi": "đi học hằng ngày",
       "example": {
         "target": "自転車で通学するのは爽やかです。",
@@ -7526,7 +7430,7 @@
       "unitId": 6,
       "text": "優先順位",
       "reading": "ゆうせんじゅんい",
-      "phonetic": "yūsen juni",
+      "phonetic": "yuusen juni",
       "meaningVi": "thứ tự ưu tiên",
       "example": {
         "target": "朝一番に今日の優先順位を決めます。",
@@ -7650,7 +7554,6 @@
           "vi": "Vì chữ viết chưa đẹp nên tôi làm lại từ đầu."
         }
       ],
-      "hanViet": "Trực",
       "ageBand": "7-11"
     },
     {
@@ -7684,7 +7587,7 @@
       "unitId": 6,
       "text": "習慣化",
       "reading": "しゅうかんか",
-      "phonetic": "shūkanka",
+      "phonetic": "shuukanka",
       "meaningVi": "hình thành thói quen tự động",
       "example": {
         "target": "三週間続けると自然に習慣化されます。",
@@ -7764,7 +7667,7 @@
       "unitId": 6,
       "text": "充実感",
       "reading": "じゅうじつかん",
-      "phonetic": "jūjitsukan",
+      "phonetic": "juujitsukan",
       "meaningVi": "cảm giác ngày trôi qua ý nghĩa",
       "example": {
         "target": "目標を達成すると大きな充実感があります。",
@@ -7871,7 +7774,7 @@
       "unitId": 7,
       "text": "夕立",
       "reading": "ゆうだち",
-      "phonetic": "yūdachi",
+      "phonetic": "yuudachi",
       "meaningVi": "mưa rào chiều mùa hè",
       "example": {
         "target": "夏の夕立はすぐ止んで涼しくなります。",
@@ -7952,7 +7855,7 @@
       "unitId": 7,
       "text": "強風",
       "reading": "きょうふう",
-      "phonetic": "kyoufū",
+      "phonetic": "kyoufuu",
       "meaningVi": "gió giật mạnh",
       "example": {
         "target": "強風で桜の花びらが舞っています。",
@@ -8886,7 +8789,6 @@
           "vi": "Mở cuốn album cũ ra tôi lại thấy nhớ nhung thời thơ ấu."
         }
       ],
-      "hanViet": "Hoài",
       "ageBand": "7-11"
     },
     {
@@ -8913,7 +8815,6 @@
           "vi": "Anh trai tôi lúc nào gặp khó cũng giúp ngay, thật đáng tin cậy."
         }
       ],
-      "hanViet": "Lại",
       "ageBand": "7-11"
     },
     {
@@ -8940,7 +8841,6 @@
           "vi": "Chỉ chậm một bước nữa thôi là kịp tàu rồi, tiếc quá nhỉ."
         }
       ],
-      "hanViet": "Tích",
       "ageBand": "7-11"
     },
     {
@@ -8967,7 +8867,6 @@
           "vi": "Nhà gần biển đẹp như thế thật đáng ngưỡng mộ."
         }
       ],
-      "hanViet": "Tiện",
       "ageBand": "7-11"
     },
     {
@@ -8994,7 +8893,6 @@
           "vi": "Được khen món ăn tự tay mình nấu tôi thấy thật tự hào."
         }
       ],
-      "hanViet": "Khoa",
       "ageBand": "7-11"
     },
     {

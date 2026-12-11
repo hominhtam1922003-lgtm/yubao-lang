@@ -1121,7 +1121,7 @@
     "topicId": 19,
     "title": "王老师的节目与演员",
     "mode": "fluent",
-    "knownPercent": 88,
+    "knownPercent": 87,
     "newWords": [
       "演员",
       "节目"
@@ -1176,12 +1176,8 @@
             "pinyin": "tā"
           },
           {
-            "w": "每",
-            "pinyin": "měi"
-          },
-          {
-            "w": "天",
-            "pinyin": "tiān"
+            "w": "每天",
+            "pinyin": "měi tiān"
           },
           {
             "w": "晚上",
@@ -1723,7 +1719,7 @@
     "topicId": 20,
     "title": "运动与体育馆",
     "mode": "study",
-    "knownPercent": 93,
+    "knownPercent": 92,
     "newWords": [
       "体育馆",
       "加油",
@@ -2181,12 +2177,8 @@
             "pinyin": "dà jiā"
           },
           {
-            "w": "每",
-            "pinyin": "měi"
-          },
-          {
-            "w": "天",
-            "pinyin": "tiān"
+            "w": "每天",
+            "pinyin": "měi tiān"
           },
           {
             "w": "都",
@@ -2238,12 +2230,8 @@
             "pinyin": "yǐ hòu"
           },
           {
-            "w": "天",
-            "pinyin": "tiān"
-          },
-          {
-            "w": "天",
-            "pinyin": "tiān"
+            "w": "天天",
+            "pinyin": "tiān tiān"
           },
           {
             "w": "来",

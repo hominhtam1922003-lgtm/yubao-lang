@@ -197,7 +197,6 @@
         "reading": "かのじょはえいごがじょうずです。",
         "vi": "Cô ấy giỏi tiếng Anh."
       },
-      "hanViet": "Bỉ Nữ",
       "examples": [
         {
           "target": "彼女は英語が上手です。",
@@ -234,7 +233,8 @@
         {
           "target": "このカフェにはいつも人がたくさんいます。",
           "reading": "このかふぇにはいつもひとがたくさんいます。",
-          "vi": "Quán cà phê này lúc nào cũng có rất nhiều người."
+          "vi": "Quán cà phê này lúc nào cũng có rất nhiều người.",
+          "ageBand": "7-11"
         }
       ],
       "ageBand": "4-6"
@@ -460,7 +460,7 @@
       "unitId": 1,
       "text": "中国語",
       "reading": "ちゅうごくご",
-      "phonetic": "chūgokugo",
+      "phonetic": "chuugokugo",
       "meaningVi": "tiếng Trung Quốc",
       "example": {
         "target": "中国語も少しわかります。",
@@ -890,7 +890,7 @@
       "unitId": 1,
       "text": "ノート",
       "reading": "のーと",
-      "phonetic": "nōto",
+      "phonetic": "nooto",
       "meaningVi": "quyển vở / sổ ghi chép",
       "example": {
         "target": "ノートにメモを取ります。",
@@ -1082,7 +1082,6 @@
         "reading": "とけいをみてじかんをかくにんします。",
         "vi": "Xem đồng hồ để kiểm tra giờ."
       },
-      "hanViet": "Thời Kế",
       "examples": [
         {
           "target": "時計を見て時間を確認します。",
@@ -1109,7 +1108,6 @@
         "reading": "あとででんわしますね。",
         "vi": "Lát nữa mình gọi điện nhé."
       },
-      "hanViet": "Điện Thoại",
       "examples": [
         {
           "target": "あとで電話しますね。",
@@ -1122,7 +1120,8 @@
           "vi": "Tối Chủ Nhật mình sẽ gọi điện cho mẹ."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "7-11",
+      "hanViet": "Điện Thoại"
     },
     {
       "id": "ja-u1-x43",
@@ -1156,7 +1155,7 @@
       "unitId": 1,
       "text": "住所",
       "reading": "じゅうしょ",
-      "phonetic": "jūsho",
+      "phonetic": "juusho",
       "meaningVi": "địa chỉ nhà",
       "example": {
         "target": "ここに住所を書いてください。",
@@ -1244,7 +1243,6 @@
         "reading": "あにはぎんこうのかいしゃいんです。",
         "vi": "Anh trai tôi là nhân viên ngân hàng."
       },
-      "hanViet": "Hội Xã Viên",
       "examples": [
         {
           "target": "兄は銀行の会社員です。",
@@ -1536,7 +1534,6 @@
         "reading": "せんせいがはつおんをおしえます。",
         "vi": "Thầy giáo dạy phát âm."
       },
-      "hanViet": "Giáo",
       "examples": [
         {
           "target": "先生が発音を教えます。",
@@ -1563,7 +1560,6 @@
         "reading": "まいしゅうぴあのをならっています。",
         "vi": "Mỗi tuần tôi đều học đàn piano."
       },
-      "hanViet": "Tập",
       "examples": [
         {
           "target": "毎週ピアノを習っています。",
@@ -1583,7 +1579,7 @@
       "unitId": 1,
       "text": "練習",
       "reading": "れんしゅう",
-      "phonetic": "renshū",
+      "phonetic": "renshuu",
       "meaningVi": "luyện tập",
       "example": {
         "target": "毎日発音の練習をします。",
@@ -1698,7 +1694,6 @@
         "reading": "べとなむりょうりがだいすきです。",
         "vi": "Tôi cực kỳ thích món ăn Việt Nam."
       },
-      "hanViet": "Liệu Lý",
       "examples": [
         {
           "target": "ベトナム料理が大好きです。",
@@ -1779,7 +1774,6 @@
         "reading": "やさいをたくさんたべましょう。",
         "vi": "Hãy ăn thật nhiều rau củ nhé."
       },
-      "hanViet": "Dã Thái",
       "examples": [
         {
           "target": "野菜をたくさん食べましょう。",
@@ -1806,7 +1800,6 @@
         "reading": "いちばであまいくだものをかいます。",
         "vi": "Tôi mua trái cây ngọt ở chợ."
       },
-      "hanViet": "Quả Vật",
       "examples": [
         {
           "target": "市場で甘い果物を買います。",
@@ -1957,7 +1950,7 @@
       "unitId": 2,
       "text": "牛乳",
       "reading": "ぎゅうにゅう",
-      "phonetic": "gyūnyū",
+      "phonetic": "gyuunyuu",
       "meaningVi": "sữa bò tươi",
       "example": {
         "target": "冷たい牛乳を一杯飲みます。",
@@ -1984,7 +1977,7 @@
       "unitId": 2,
       "text": "ジュース",
       "reading": "じゅーす",
-      "phonetic": "jūsu",
+      "phonetic": "juusu",
       "meaningVi": "nước ép trái cây",
       "example": {
         "target": "オレンジジュースをください。",
@@ -2064,7 +2057,7 @@
       "unitId": 2,
       "text": "ビール",
       "reading": "びーる",
-      "phonetic": "bīru",
+      "phonetic": "biiru",
       "meaningVi": "bia",
       "example": {
         "target": "仕事の後でビールを飲みます。",
@@ -2202,7 +2195,6 @@
         "reading": "まいあさじぶんでべんとうをつくります。",
         "vi": "Mỗi sáng tôi tự làm cơm hộp."
       },
-      "hanViet": "Biện Đương",
       "examples": [
         {
           "target": "毎朝自分で弁当を作ります。",
@@ -2249,7 +2241,7 @@
       "unitId": 2,
       "text": "カレー",
       "reading": "かれー",
-      "phonetic": "karē",
+      "phonetic": "karee",
       "meaningVi": "cơm cà ri Nhật",
       "example": {
         "target": "今夜はカレーライスを作ります。",
@@ -2301,7 +2293,7 @@
       "unitId": 2,
       "text": "ケーキ",
       "reading": "けーき",
-      "phonetic": "kēki",
+      "phonetic": "keeki",
       "meaningVi": "bánh ngọt / bánh kem",
       "example": {
         "target": "誕生日のケーキを買います。",
@@ -2317,7 +2309,8 @@
         {
           "target": "カフェで甘いケーキと紅茶をたのしみます。",
           "reading": "かふぇであまいけーきとこうちゃをたのしみます。",
-          "vi": "Mình thưởng thức bánh ngọt và hồng trà ở quán cà phê."
+          "vi": "Mình thưởng thức bánh ngọt và hồng trà ở quán cà phê.",
+          "ageBand": "7-11"
         }
       ],
       "ageBand": "4-6"
@@ -2354,7 +2347,7 @@
       "unitId": 2,
       "text": "アイスクリーム",
       "reading": "あいすくりーむ",
-      "phonetic": "aisukurīmu",
+      "phonetic": "aisukuriimu",
       "meaningVi": "kem lạnh",
       "example": {
         "target": "抹茶アイスクリームが好きです。",
@@ -2467,7 +2460,6 @@
         "reading": "このけーきはとてもあまいです。",
         "vi": "Miếng bánh này rất ngọt."
       },
-      "hanViet": "Cam",
       "examples": [
         {
           "target": "このケーキはとても甘いです。",
@@ -2494,7 +2486,6 @@
         "reading": "からいりょうりがとくいです。",
         "vi": "Tôi ăn đồ cay rất giỏi."
       },
-      "hanViet": "Tân",
       "examples": [
         {
           "target": "辛い料理が得意です。",
@@ -2573,7 +2564,6 @@
         "reading": "ぶらっくこーひーはにがいです。",
         "vi": "Cà phê đen thì đắng."
       },
-      "hanViet": "Khổ",
       "examples": [
         {
           "target": "ブラックコーヒーは苦いです。",
@@ -2600,7 +2590,6 @@
         "reading": "すーぷがあついのできをつけて。",
         "vi": "Canh nóng lắm nên cẩn thận nhé."
       },
-      "hanViet": "Nhiệt",
       "examples": [
         {
           "target": "スープが熱いので気をつけて。",
@@ -2627,7 +2616,6 @@
         "reading": "つめたいおみずをください。",
         "vi": "Cho tôi xin nước lạnh ạ."
       },
-      "hanViet": "Lãnh",
       "examples": [
         {
           "target": "冷たいお水をください。",
@@ -2654,7 +2642,6 @@
         "reading": "あたたかいおちゃはいかがですか。",
         "vi": "Bạn dùng trà ấm nhé?"
       },
-      "hanViet": "Ôn",
       "examples": [
         {
           "target": "温かいお茶はいかがですか。",
@@ -2753,7 +2740,7 @@
       "unitId": 2,
       "text": "メニュー",
       "reading": "めにゅー",
-      "phonetic": "menyū",
+      "phonetic": "menyuu",
       "meaningVi": "thực đơn",
       "example": {
         "target": "英語のメニューはありますか。",
@@ -2779,7 +2766,7 @@
       "unitId": 2,
       "text": "注文",
       "reading": "ちゅうもん",
-      "phonetic": "chūmon",
+      "phonetic": "chuumon",
       "meaningVi": "gọi món / đặt hàng",
       "example": {
         "target": "すみません、注文をお願いします。",
@@ -2859,7 +2846,7 @@
       "unitId": 2,
       "text": "スプーン",
       "reading": "すぷーん",
-      "phonetic": "supūn",
+      "phonetic": "supuun",
       "meaningVi": "cái thìa / muỗng",
       "example": {
         "target": "スプーンを一つください。",
@@ -2885,7 +2872,7 @@
       "unitId": 2,
       "text": "フォーク",
       "reading": "ふぉーく",
-      "phonetic": "fōku",
+      "phonetic": "fooku",
       "meaningVi": "cái nĩa",
       "example": {
         "target": "フォークでパスタを食べます。",
@@ -2964,7 +2951,7 @@
       "unitId": 2,
       "text": "テーブル",
       "reading": "てーぶる",
-      "phonetic": "tēburu",
+      "phonetic": "teeburu",
       "meaningVi": "cái bàn ăn",
       "example": {
         "target": "窓側のテーブルがいいです。",
@@ -3024,7 +3011,6 @@
         "reading": "しゅうまつにらーめんをつくります。",
         "vi": "Cuối tuần tôi tự nấu ramen."
       },
-      "hanViet": "Tác",
       "examples": [
         {
           "target": "週末にラーメンを作ります。",
@@ -3051,7 +3037,6 @@
         "reading": "さかなをやいています。",
         "vi": "Tôi đang nướng cá."
       },
-      "hanViet": "Thiêu",
       "examples": [
         {
           "target": "魚を焼いています。",
@@ -3078,7 +3063,6 @@
         "reading": "ほうちょうでやさいをきります。",
         "vi": "Tôi thái rau bằng dao bếp."
       },
-      "hanViet": "Thiết",
       "examples": [
         {
           "target": "包丁で野菜を切ります。",
@@ -3248,7 +3232,8 @@
         {
           "target": "姉と二時間ほどカフェではなしました。",
           "reading": "あねとにじかんほどかふぇではなしました。",
-          "vi": "Tôi đã trò chuyện với chị gái khoảng hai tiếng ở quán cà phê."
+          "vi": "Tôi đã trò chuyện với chị gái khoảng hai tiếng ở quán cà phê.",
+          "ageBand": "7-11"
         }
       ],
       "ageBand": "4-6"
@@ -3420,7 +3405,7 @@
       "unitId": 3,
       "text": "九",
       "reading": "きゅう",
-      "phonetic": "kyū",
+      "phonetic": "kyuu",
       "meaningVi": "số 9",
       "example": {
         "target": "店は九時に開きます。",
@@ -3447,7 +3432,7 @@
       "unitId": 3,
       "text": "十",
       "reading": "じゅう",
-      "phonetic": "jū",
+      "phonetic": "juu",
       "meaningVi": "số 10",
       "example": {
         "target": "駅から十分歩きます。",
@@ -3616,7 +3601,6 @@
         "reading": "きのうはあめがふりました。",
         "vi": "Hôm qua trời đã mưa."
       },
-      "hanViet": "Tạc Nhật",
       "examples": [
         {
           "target": "昨日は雨が降りました。",
@@ -3636,14 +3620,13 @@
       "unitId": 3,
       "text": "今週",
       "reading": "こんしゅう",
-      "phonetic": "konshū",
+      "phonetic": "konshuu",
       "meaningVi": "tuần này",
       "example": {
         "target": "今週の土曜日は暇です。",
         "reading": "こんしゅうのどようびはひまです。",
         "vi": "Thứ Bảy tuần này tôi rảnh."
       },
-      "hanViet": "Kim Chu",
       "examples": [
         {
           "target": "今週の土曜日は暇です。",
@@ -3663,14 +3646,13 @@
       "unitId": 3,
       "text": "先週",
       "reading": "せんしゅう",
-      "phonetic": "senshū",
+      "phonetic": "senshuu",
       "meaningVi": "tuần trước",
       "example": {
         "target": "先週、京都へ行きました。",
         "reading": "せんしゅう、きょうとへいきました。",
         "vi": "Tuần trước tôi đã đi Kyoto."
       },
-      "hanViet": "Tiên Chu",
       "examples": [
         {
           "target": "先週、京都へ行きました。",
@@ -3690,14 +3672,13 @@
       "unitId": 3,
       "text": "来週",
       "reading": "らいしゅう",
-      "phonetic": "raishū",
+      "phonetic": "raishuu",
       "meaningVi": "tuần sau",
       "example": {
         "target": "来週また会いましょう。",
         "reading": "らいしゅうまたあいましょう。",
         "vi": "Tuần sau gặp lại nhé."
       },
-      "hanViet": "Lai Chu",
       "examples": [
         {
           "target": "来週また会いましょう。",
@@ -3724,7 +3705,6 @@
         "reading": "こんげつはしけんがあります。",
         "vi": "Tháng này có kỳ thi."
       },
-      "hanViet": "Kim Nguyệt",
       "examples": [
         {
           "target": "今月は試験があります。",
@@ -3751,7 +3731,6 @@
         "reading": "らいげつ、にほんへひっこします。",
         "vi": "Tháng sau tôi chuyển sang Nhật."
       },
-      "hanViet": "Lai Nguyệt",
       "examples": [
         {
           "target": "来月、日本へ引っ越します。",
@@ -3778,7 +3757,6 @@
         "reading": "ことしこそえぬよんにごうかくします。",
         "vi": "Năm nay nhất định đỗ N4."
       },
-      "hanViet": "Kim Niên",
       "examples": [
         {
           "target": "今年こそN4に合格します。",
@@ -3805,7 +3783,6 @@
         "reading": "きょねん、ふじさんをみました。",
         "vi": "Năm ngoái tôi đã ngắm núi Phú Sĩ."
       },
-      "hanViet": "Khứ Niên",
       "examples": [
         {
           "target": "去年、富士山を見ました。",
@@ -3832,7 +3809,6 @@
         "reading": "らいねんまたりょこうしたいです。",
         "vi": "Năm sau tôi lại muốn đi du lịch."
       },
-      "hanViet": "Lai Niên",
       "examples": [
         {
           "target": "来年また旅行したいです。",
@@ -4095,7 +4071,7 @@
       "unitId": 3,
       "text": "夕方",
       "reading": "ゆうがた",
-      "phonetic": "yūgata",
+      "phonetic": "yuugata",
       "meaningVi": "chiều tối / hoàng hôn",
       "example": {
         "target": "夕方の空がきれいです。",
@@ -4154,14 +4130,15 @@
       "example": {
         "target": "午前十時に会議があります。",
         "reading": "ごぜんじゅうじにかいぎがあります。",
-        "vi": "10 giờ sáng có cuộc họp."
+        "vi": "10 giờ sáng có cuộc họp.",
+        "ageBand": "12+"
       },
-      "hanViet": "Ngọ Tiền",
       "examples": [
         {
           "target": "午前十時に会議があります。",
           "reading": "ごぜんじゅうじにかいぎがあります。",
-          "vi": "10 giờ sáng có cuộc họp."
+          "vi": "10 giờ sáng có cuộc họp.",
+          "ageBand": "12+"
         },
         {
           "target": "午前中に部屋のそうじをおわらせました。",
@@ -4183,7 +4160,6 @@
         "reading": "ごごさんじにあいましょう。",
         "vi": "3 giờ chiều gặp nhau nhé."
       },
-      "hanViet": "Ngọ Hậu",
       "examples": [
         {
           "target": "午後三時に会いましょう。",
@@ -4230,7 +4206,7 @@
       "unitId": 3,
       "text": "スーパー",
       "reading": "すーぱー",
-      "phonetic": "sūpā",
+      "phonetic": "suupaa",
       "meaningVi": "siêu thị",
       "example": {
         "target": "スーパーで野菜を買います。",
@@ -4256,7 +4232,7 @@
       "unitId": 3,
       "text": "デパート",
       "reading": "でぱーと",
-      "phonetic": "depāto",
+      "phonetic": "depaato",
       "meaningVi": "trung tâm thương mại",
       "example": {
         "target": "デパートで服を見ます。",
@@ -4342,7 +4318,6 @@
         "reading": "さいふをわすれないでね。",
         "vi": "Đừng quên mang ví nhé."
       },
-      "hanViet": "Tài Bố",
       "examples": [
         {
           "target": "財布を忘れないでね。",
@@ -4362,7 +4337,7 @@
       "unitId": 3,
       "text": "カード",
       "reading": "かーど",
-      "phonetic": "kādo",
+      "phonetic": "kaado",
       "meaningVi": "thẻ thanh toán",
       "example": {
         "target": "クレジットカードは使えますか。",
@@ -4443,7 +4418,7 @@
       "unitId": 3,
       "text": "レシート",
       "reading": "れしーと",
-      "phonetic": "reshīto",
+      "phonetic": "reshiito",
       "meaningVi": "hóa đơn / biên lai",
       "example": {
         "target": "レシートをください。",
@@ -4503,7 +4478,6 @@
         "reading": "れじでおかねをはらいます。",
         "vi": "Thanh toán tiền ở quầy thu ngân."
       },
-      "hanViet": "Phất",
       "examples": [
         {
           "target": "レジでお金を払います。",
@@ -4530,7 +4504,6 @@
         "reading": "このみせはおみやげをうっています。",
         "vi": "Cửa hàng này bán đồ lưu niệm."
       },
-      "hanViet": "Mại",
       "examples": [
         {
           "target": "この店はお土産を売っています。",
@@ -4637,7 +4610,6 @@
         "reading": "なつはぼうしをかぶります。",
         "vi": "Mùa hè tôi đội mũ."
       },
-      "hanViet": "Mạo Tử",
       "examples": [
         {
           "target": "夏は帽子をかぶります。",
@@ -4870,7 +4842,7 @@
       "unitId": 4,
       "text": "お母さん",
       "reading": "おかあさん",
-      "phonetic": "okāsan",
+      "phonetic": "okaasan",
       "meaningVi": "mẹ (của người khác / gọi mẹ)",
       "example": {
         "target": "お母さんの料理は最高です。",
@@ -5120,7 +5092,6 @@
         "reading": "わたしのへやはあかるいです。",
         "vi": "Phòng của tôi rất sáng sủa."
       },
-      "hanViet": "Bộ Ốc",
       "examples": [
         {
           "target": "わたしの部屋は明るいです。",
@@ -5147,7 +5118,6 @@
         "reading": "だいどころでばんごはんをつくっています。",
         "vi": "Đang nấu bữa tối ở trong bếp."
       },
-      "hanViet": "Đài Sở",
       "examples": [
         {
           "target": "台所で晩ごはんを作っています。",
@@ -5174,7 +5144,6 @@
         "reading": "げんかんでくつをぬぎます。",
         "vi": "Cởi giày ở lối vào cửa nhà."
       },
-      "hanViet": "Huyền Quan",
       "examples": [
         {
           "target": "玄関で靴を脱ぎます。",
@@ -5520,7 +5489,6 @@
         "reading": "からおけでうたうのがすきです。",
         "vi": "Tôi thích hát ở quán karaoke."
       },
-      "hanViet": "Ca",
       "examples": [
         {
           "target": "カラオケで歌うのが好きです。",
@@ -5620,7 +5588,7 @@
       "unitId": 4,
       "text": "ゲーム",
       "reading": "げーむ",
-      "phonetic": "gēmu",
+      "phonetic": "geemu",
       "meaningVi": "trò chơi điện tử",
       "example": {
         "target": "友だちとゲームをします。",
@@ -5646,7 +5614,7 @@
       "unitId": 4,
       "text": "スポーツ",
       "reading": "すぽーつ",
-      "phonetic": "supōtsu",
+      "phonetic": "supootsu",
       "meaningVi": "thể thao",
       "example": {
         "target": "どんなスポーツが好きですか。",
@@ -5672,7 +5640,7 @@
       "unitId": 4,
       "text": "サッカー",
       "reading": "さっかー",
-      "phonetic": "sakkā",
+      "phonetic": "sakkaa",
       "meaningVi": "bóng đá",
       "example": {
         "target": "週末にサッカーをします。",
@@ -5732,7 +5700,6 @@
         "reading": "ゆうがた、こうえんをさんぽします。",
         "vi": "Chiều tối tôi đi dạo ở công viên."
       },
-      "hanViet": "Tản Bộ",
       "examples": [
         {
           "target": "夕方、公園を散歩します。",
@@ -5759,7 +5726,6 @@
         "reading": "にちようびにともだちとあそびます。",
         "vi": "Chủ Nhật tôi đi chơi với bạn bè."
       },
-      "hanViet": "Du",
       "examples": [
         {
           "target": "日曜日に友だちと遊びます。",
@@ -5786,7 +5752,6 @@
         "reading": "えきでともだちにあいます。",
         "vi": "Tôi gặp bạn ở nhà ga."
       },
-      "hanViet": "Hội",
       "examples": [
         {
           "target": "駅で友だちに会います。",
@@ -5813,7 +5778,6 @@
         "reading": "ここできねんしゃしんをとりましょう。",
         "vi": "Cùng chụp ảnh kỷ niệm ở đây nhé."
       },
-      "hanViet": "Toát",
       "examples": [
         {
           "target": "ここで記念写真を撮りましょう。",
@@ -5840,7 +5804,6 @@
         "reading": "ぎたーをひくことができます。",
         "vi": "Tôi có thể chơi đàn ghi-ta."
       },
-      "hanViet": "Đàn",
       "examples": [
         {
           "target": "ギターを弾くことができます。",
@@ -5867,7 +5830,6 @@
         "reading": "にほんごがとてもじょうずですね！",
         "vi": "Bạn giỏi tiếng Nhật quá đi mất!"
       },
-      "hanViet": "Thượng Thủ",
       "examples": [
         {
           "target": "日本語がとても上手ですね！",
@@ -5894,7 +5856,6 @@
         "reading": "うたはまだすこしへたです。",
         "vi": "Tôi hát vẫn còn hơi kém."
       },
-      "hanViet": "Hạ Thủ",
       "examples": [
         {
           "target": "歌はまだ少し下手です。",
@@ -5947,7 +5908,6 @@
         "reading": "あまいたべものはきらいではありません。",
         "vi": "Tôi không ghét đồ ăn ngọt đâu."
       },
-      "hanViet": "Hiềm",
       "examples": [
         {
           "target": "甘い食べ物は嫌いではありません。",
@@ -6081,7 +6041,6 @@
         "reading": "あきのもみじはあかいです。",
         "vi": "Lá phong mùa thu có màu đỏ."
       },
-      "hanViet": "Xích",
       "examples": [
         {
           "target": "秋の紅葉は赤いです。",
@@ -6108,7 +6067,6 @@
         "reading": "きょうはそらがあおいです。",
         "vi": "Hôm nay bầu trời xanh ngắt."
       },
-      "hanViet": "Thanh",
       "examples": [
         {
           "target": "今日は空が青いです。",
@@ -6135,7 +6093,6 @@
         "reading": "ふゆにしろいゆきがふります。",
         "vi": "Mùa đông có tuyết trắng rơi."
       },
-      "hanViet": "Bạch",
       "examples": [
         {
           "target": "冬に白い雪が降ります。",
@@ -6162,7 +6119,6 @@
         "reading": "くろいねこがはしっています。",
         "vi": "Chú mèo đen đang chạy."
       },
-      "hanViet": "Hắc",
       "examples": [
         {
           "target": "黒いねこが走っています。",
@@ -6268,7 +6224,6 @@
         "reading": "いっしょにえいがをみませんか。",
         "vi": "Cùng đi xem phim với mình nhé?"
       },
-      "hanViet": "Nhất Tự",
       "examples": [
         {
           "target": "一緒に映画を見ませんか。",
@@ -6288,7 +6243,7 @@
       "unitId": 4,
       "text": "週末",
       "reading": "しゅうまつ",
-      "phonetic": "shūmatsu",
+      "phonetic": "shuumatsu",
       "meaningVi": "cuối tuần",
       "example": {
         "target": "週末はいつも何をしますか。",
@@ -6402,7 +6357,6 @@
         "reading": "そぼにてがみをかきました。",
         "vi": "Tôi đã viết thư cho bà."
       },
-      "hanViet": "Thủ Chỉ",
       "examples": [
         {
           "target": "祖母に手紙を書きました。",
@@ -6741,7 +6695,7 @@
       "unitId": 1,
       "text": "通訳者",
       "reading": "つうやくしゃ",
-      "phonetic": "tsūyakusha",
+      "phonetic": "tsuuyakusha",
       "meaningVi": "thông dịch viên",
       "example": {
         "target": "国際会議の通訳者として働きます。",
@@ -6761,14 +6715,14 @@
         }
       ],
       "hanViet": "Thông Dịch Giả",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u1-b14",
       "unitId": 1,
       "text": "留学生",
       "reading": "りゅうがくせい",
-      "phonetic": "ryūgakusei",
+      "phonetic": "ryuugakusei",
       "meaningVi": "du học sinh",
       "example": {
         "target": "東京にはベトナム人留学生が多いです。",
@@ -6795,7 +6749,7 @@
       "unitId": 1,
       "text": "同級生",
       "reading": "どうきゅうせい",
-      "phonetic": "doukyūsei",
+      "phonetic": "doukyuusei",
       "meaningVi": "bạn cùng khóa/lớp",
       "example": {
         "target": "同級生とカフェで復習します。",
@@ -6841,7 +6795,6 @@
           "vi": "Tôi không thể quên sự tốt bụng của người đã gặp trên chuyến đi."
         }
       ],
-      "hanViet": "Thân Thiết",
       "ageBand": "7-11"
     },
     {
@@ -6868,7 +6821,6 @@
           "vi": "Tôi trò chuyện rất lâu ở quán cà phê cùng bạn thân."
         }
       ],
-      "hanViet": "Thân",
       "ageBand": "7-11"
     },
     {
@@ -7027,7 +6979,6 @@
           "vi": "Tôi nhìn vào mắt đối phương và chào hỏi rõ ràng."
         }
       ],
-      "hanViet": "Tương Thủ",
       "ageBand": "7-11"
     },
     {
@@ -7695,7 +7646,6 @@
           "vi": "Tôi có thể kho cá vị mặn ngọt với nước tương và đường."
         }
       ],
-      "hanViet": "Chử",
       "ageBand": "7-11"
     },
     {
@@ -7722,7 +7672,6 @@
           "vi": "Chỉ cần xào nhanh thịt và rau trên chảo là xong."
         }
       ],
-      "hanViet": "Sao",
       "ageBand": "7-11"
     },
     {
@@ -7749,7 +7698,6 @@
           "vi": "Hấp nguyên rau củ ngọt ăn rất ngon đấy."
         }
       ],
-      "hanViet": "Chưng",
       "ageBand": "7-11"
     },
     {
@@ -7946,7 +7894,7 @@
       "unitId": 3,
       "text": "領収書",
       "reading": "りょうしゅうしょ",
-      "phonetic": "ryoushūsho",
+      "phonetic": "ryoushuusho",
       "meaningVi": "hóa đơn đỏ / biên nhận",
       "example": {
         "target": "会社用に領収書をお願いします。",
@@ -7973,7 +7921,7 @@
       "unitId": 3,
       "text": "電子マネー",
       "reading": "でんしまねー",
-      "phonetic": "denshi manē",
+      "phonetic": "denshi manee",
       "meaningVi": "tiền điện tử / thẻ Suica",
       "example": {
         "target": "電子マネーで一瞬で払えます。",
@@ -8241,7 +8189,7 @@
       "unitId": 3,
       "text": "通販",
       "reading": "つうはん",
-      "phonetic": "tsūhan",
+      "phonetic": "tsuuhan",
       "meaningVi": "mua sắm trực tuyến",
       "example": {
         "target": "通販で日本語の参考書を買いました。",
@@ -8295,7 +8243,7 @@
       "unitId": 3,
       "text": "定休日",
       "reading": "ていきゅうび",
-      "phonetic": "teikyūbi",
+      "phonetic": "teikyuubi",
       "meaningVi": "ngày nghỉ cố định của tiệm",
       "example": {
         "target": "水曜日はこの店の定休日です。",
@@ -8456,7 +8404,7 @@
       "unitId": 4,
       "text": "夫婦",
       "reading": "ふうふ",
-      "phonetic": "fūfu",
+      "phonetic": "fuufu",
       "meaningVi": "hai vợ chồng",
       "example": {
         "target": "仲の良い夫婦が営むカフェです。",
@@ -9092,7 +9040,6 @@
           "vi": "Quán cà phê có bàn gỗ đem lại cảm giác rất thoải mái dễ chịu."
         }
       ],
-      "hanViet": "Cư Tâm Địa",
       "ageBand": "7-11"
     }
   ]

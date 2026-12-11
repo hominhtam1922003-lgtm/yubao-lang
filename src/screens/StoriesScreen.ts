@@ -4,6 +4,8 @@ import {
   closeSentenceToneBreakdownModal,
   openSentenceToneBreakdownModal,
 } from '../components/SentenceToneBreakdown';
+import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import { evaluateTextAgeGate, filterZhWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import { audioService } from '../services/audioPlayer';
 import {
   currentTrack,
@@ -22,7 +24,7 @@ import {
   type ExtensiveListeningEval,
 } from '../services/extensiveListeningCoverage';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
-import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds, markDuoNodeCompleted, recordMistake } from '../services/mistakeBank';
+import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds, getXpBoostMultiplier, markDuoNodeCompleted, recordMistake } from '../services/mistakeBank';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import {
   addCardToSrs,
@@ -90,8 +92,10 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
     currentTrack(),
   ]);
 
+  const ageBand = resolveEffectiveAgeBand(settings);
+
   if (!topicId) {
-    // THƯ VIỆN TRUYỆN TƯƠNG TÁC (32 bài đọc chia 4 Cấp)
+    // THƯ VIỆN TRUYỆN TƯƠNG TÁC (lọc theo nhóm tuổi — B1)
     const loadErrors: ContentLoadFailure[] = [];
     const [r1, r2, r3, r4, w1, w2, w3, w4] = await Promise.all([
       withContentFallback('StoriesScreen:lib', 'stage-1/readings.json', loadStageReadings(1), [] as ReadingItem[], loadErrors),
@@ -107,15 +111,39 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
     const doneNodes = new Set(getDuoCompletedNodeKeys());
     const completedTopicIds = new Set<number>(getDuoCompletedUnitIds());
     for (const k of doneNodes) {
-      const m = k.match(/:t(\d+):/);
+      // GỐC 1: Chỉ tính bài học chính (:l1..:lN / :legendary), KHÔNG lấy :story/:radio tránh truyện 25 làm bật Radio 25
+      const m = k.match(/:t(\d+):(?:l\d+|legendary)$/);
       if (m) completedTopicIds.add(Number(m[1]));
     }
     const knownWordsZh = [...w1, ...w2, ...w3, ...w4]
       .filter((w) => typeof w.topicId === 'number' && completedTopicIds.has(w.topicId))
       .map((w) => w.hanzi);
     const knownZhTokens = buildKnownTokenSet('zh', knownWordsZh);
+    const isReadingAllowedForBand = (r: ReadingItem, stageId: number): boolean => {
+      if (ageBand === 'adult') return true;
+      if (ageBand === '4-6' && stageId !== 1) return false;
+      if (r.isStoryChapter) {
+        if (ageBand === '4-6') return false;
+        const fullText = `${r.title} ${r.paragraphs.map((p) => `${p.hanzi} ${p.vi}`).join(' ')}`;
+        return !evaluateTextAgeGate(fullText, ageBand);
+      }
+      if (!isUnitAllowedForAgeBand('zh', stageId, r.topicId, ageBand)) return false;
+      const fullText = `${r.title} ${r.paragraphs.map((p) => `${p.hanzi} ${p.vi}`).join(' ')}`;
+      return !evaluateTextAgeGate(fullText, ageBand);
+    };
+    const filteredByStage = byStage.map((arr, idx) => arr.filter((r) => isReadingAllowedForBand(r, idx + 1)));
+    const allowedStages = curriculum.stages.filter((st) => (filteredByStage[st.id - 1]?.length ?? 0) > 0);
     const lv = settings.startingLevel ?? 1;
-    let activeStage = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
+    const savedLibStage = Number(typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('yubao-lib-stage-zh-stories') : 0) || 0;
+    let activeStage =
+      ageBand === '4-6'
+        ? 1
+        : savedLibStage >= 1 && savedLibStage <= 4
+          ? savedLibStage
+          : lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
+    if (!allowedStages.some((st) => st.id === activeStage)) {
+      activeStage = allowedStages[0]?.id ?? 1;
+    }
 
     const body = renderAppShell({
       root,
@@ -131,7 +159,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
     }
 
     const renderLib = () => {
-      const rawList = byStage[activeStage - 1] ?? [];
+      const rawList = filteredByStage[activeStage - 1] ?? [];
       const evalMap = new Map<string, ExtensiveListeningEval>();
       for (const r of rawList) {
         evalMap.set(
@@ -150,16 +178,16 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
       body.innerHTML = `
         <div style="margin-bottom:16px;">
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Truyện Tương Tác</h1>
-          <div style="font-size:14px;color:var(--ac-muted);">Mở từng câu thoại kèm âm thanh thật, chạm bất kỳ chữ Hán nào để tra nghĩa & lưu FSRS, trả lời câu hỏi đọc hiểu cuối truyện.</div>
+          <div style="font-size:14px;color:var(--ac-muted);">Mở từng câu thoại kèm âm thanh thật, chạm bất kỳ chữ Hán nào để tra nghĩa &amp; lưu ôn tập, trả lời câu hỏi đọc hiểu cuối truyện.</div>
         </div>
         ${renderContentLoadErrorBanner(loadErrors, 'Lỗi tải nội dung truyện tương tác')}
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-          ${curriculum.stages
+          ${allowedStages
             .map(
               (st) => `
               <button type="button" class="btn btn-sm ${st.id === activeStage ? 'btn-comm' : 'btn-soft'}" data-st-stage="${st.id}">
-                Cấp ${st.id}: ${escapeHtml(st.title)} (${byStage[st.id - 1]?.length ?? 0} truyện)
+                Cấp ${st.id}: ${escapeHtml(st.title)} (${filteredByStage[st.id - 1]?.length ?? 0} truyện)
               </button>
             `,
             )
@@ -167,7 +195,12 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px;">
-          ${list
+          ${list.length === 0
+            ? `<div class="clay-card" data-lib-empty-stage style="grid-column:1/-1;padding:24px;text-align:center;">
+                 <div style="font-size:15px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">Chặng này chưa có truyện phù hợp độ tuổi của hồ sơ</div>
+                 <a href="#/path" class="btn btn-sm btn-comm">Về Lộ trình học</a>
+               </div>`
+            : list
             .map((r) => {
               const isDone = doneNodes.has(`${track}:t${r.topicId}:story`);
               const isPureCjkTitle =
@@ -184,8 +217,8 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
                     </span>
                     ${isDone ? `<span style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Đã đọc</span>` : ''}
                   </div>
-                  <h3 style="margin:0;font-size:16.5px;color:var(--ac-ink);">${escapeHtml(primaryTitle)}</h3>
-                  ${subCjk ? `<div class="hanzi" style="font-size:14px;color:var(--ac-brand-deep);font-weight:600;margin-top:-4px;">${escapeHtml(subCjk)}</div>` : ''}
+                  <h3 style="margin:0;font-size:16.5px;color:var(--ac-ink);">${escapeHtml(formatHanziForDisplay(primaryTitle))}</h3>
+                  ${subCjk ? `<div class="hanzi" style="font-size:14px;color:var(--ac-brand-deep);font-weight:600;margin-top:-4px;">${escapeHtml(formatHanziForDisplay(subCjk))}</div>` : ''}
                   ${renderExtensiveBadgeHtml(evalMap.get(r.id)!)}
                   <div style="font-size:13px;color:var(--ac-muted);">
                     ${r.paragraphs.length} đoạn thoại · ${r.questions.length} câu hỏi xen giữa · ${evalMap.get(r.id)!.knownCoveragePct}% từ đã học
@@ -200,6 +233,11 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
       body.querySelectorAll<HTMLElement>('[data-st-stage]').forEach((b) => {
         b.addEventListener('click', () => {
           activeStage = Number(b.dataset.stStage) || 1;
+          try {
+            if (typeof sessionStorage !== 'undefined') sessionStorage.setItem('yubao-lib-stage-zh-stories', String(activeStage));
+          } catch {
+            // ignore
+          }
           renderLib();
         });
       });
@@ -214,6 +252,21 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
 
   // TRÌNH PHÁT TRUYỆN TƯƠNG TÁC TỪNG DÒNG (DUOLINGO STORIES)
   const stage = resolveStageForTopic(topicId);
+  if (topicId < 100 && !isUnitAllowedForAgeBand('zh', stage, topicId, ageBand)) {
+    const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: '#DB2777', backHref: '#/stories' });
+    blockedShell.body.innerHTML = `
+      <section class="clay-card" data-age-blocked-story="1" style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
+        <div style="margin-bottom:12px;"><span class="yw-room-pill">Nội dung theo nhóm tuổi</span></div>
+        <h1 style="margin:0 0 8px;font-size:22px;color:var(--ac-ink);">Truyện này dành cho nhóm tuổi lớn hơn</h1>
+        <p style="color:var(--ac-muted);margin:0 0 20px;font-size:14.5px;">Hãy chọn truyện phù hợp độ tuổi trong thư viện nhé!</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <a href="#/stories" class="btn btn-comm">Về thư viện truyện</a>
+          <a href="#/path" class="btn btn-soft">Về Lộ trình</a>
+        </div>
+      </section>
+    `;
+    return () => audioService.stop();
+  }
   const storyLoadErrors: ContentLoadFailure[] = [];
   const [readings, w1All, w2All, w3All, w4All] = await Promise.all([
     withContentFallback('StoriesScreen:topic', `stage-${stage}/readings.json`, loadStageReadings(stage), [] as ReadingItem[], storyLoadErrors),
@@ -224,7 +277,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
   ]);
   const allStageLists = [w1All, w2All, w3All, w4All];
   const stageWords = allStageLists[stage - 1] ?? w1All;
-  const topicWords = stageWords.filter((w) => w.topicId === topicId);
+  const topicWords = filterZhWordsForAgeBand(stageWords.filter((w) => w.topicId === topicId), ageBand);
   const reading = readings.find((r) => r.topicId === topicId) ?? readings[0];
   if (!reading) {
     const isErr = storyLoadErrors.length > 0;
@@ -338,9 +391,12 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
     const src = reading.paragraphs[idx]?.audio ?? reading.audioSentences?.[idx];
     const text = reading.paragraphs[idx]?.hanzi;
     if (src) {
-      void audioService.play(src, rate).then((ok) => {
-        if (disposed || token !== storyAudioToken) return;
-        if (!ok && text) speakChineseTts(text, rate);
+      void audioService.play(src, rate, undefined, false).then((ok) => {
+        if (disposed || token !== storyAudioToken || ok) return;
+        const reason = audioService.getLastFailureReason();
+        // B3: Không rơi sang Web Speech TTS khi trình duyệt chặn tự phát hoặc đã bấm câu mới (tránh cụt + chồng tiếng!)
+        if (reason === 'superseded' || reason === 'autoplay-blocked') return;
+        if (text) speakChineseTts(text, rate);
       });
       return;
     }
@@ -360,8 +416,9 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
         recordDailyQuestProgress({ lessons: 1 });
         void (async () => {
           const before = await ensureProgress();
+          const boostMult = getXpBoostMultiplier();
           const after = await recordStudyActivity({
-            xpEarned: 40,
+            xpEarned: 40 * boostMult,
             completedLessonId: reading.id,
             source: 'story',
             activityKey: `story:zh:${reading.id}`,
@@ -387,7 +444,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
           <div style="margin-bottom:12px;"><span class="yw-room-pill">Hoàn thành Truyện tương tác</span></div>
-          <h1 style="margin:0 0 8px;font-size:24px;color:var(--ac-ink);">${escapeHtml(reading.title)}</h1>
+          <h1 style="margin:0 0 8px;font-size:24px;color:var(--ac-ink);">${escapeHtml(formatHanziForDisplay(reading.title))}</h1>
           <p style="color:var(--ac-muted);margin:0 0 20px;font-size:14.5px;">+${actualXpDelta} XP Đọc hiểu${xpCapped ? ' (đã chạm trần XP hôm nay)' : ''} ${coinsDelta > 0 ? `· +${coinsDelta} Ngọc` : ''} ${reading.cliffhangerVi ? `· ${escapeHtml(reading.cliffhangerVi)}` : ''}</p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
             <a href="#/radio/${topicId}" class="btn btn-comm">Sang Đài Radio Chủ đề ${topicId} →</a>
@@ -481,19 +538,19 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
               return `
                 <article class="clay-card" style="padding:18px 20px;border-color:var(--ac-gold);">
                   <div class="yw-room-pill" style="background:var(--ac-gold-soft);color:var(--ac-gold-deep);border-color:rgba(245,158,11,0.35);margin-bottom:8px;">Câu hỏi hiểu truyện</div>
-                  <div style="font-weight:800;font-size:16.5px;margin-bottom:12px;color:var(--ac-ink);">${escapeHtml(st.q.q)}</div>
+                  <div style="font-weight:800;font-size:16.5px;margin-bottom:12px;color:var(--ac-ink);">${escapeHtml(formatHanziForDisplay(st.q.q))}</div>
                   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
                     ${shuffledOpts
                       .map(
                         ({ opt, origIdx }) => `
                         <button type="button" class="yw-match-card ${ans && origIdx === st.q.answer ? 'is-correct' : ans && ans.picked === origIdx && !ans.ok ? 'is-wrong' : ''}" data-st-q="${escapeHtml(st.q.id)}" data-st-opt="${origIdx}" ${ans ? 'disabled' : ''}>
-                          <span style="font-size:15px;">${escapeHtml(opt)}</span>
+                          <span style="font-size:15px;">${escapeHtml(formatHanziForDisplay(opt))}</span>
                         </button>
                       `,
                       )
                       .join('')}
                   </div>
-                  ${ans ? `<div style="margin-top:10px;font-size:13.5px;font-weight:700;color:${ans.ok ? 'var(--ac-brand-text)' : 'var(--ac-err-deep)'};">${ans.ok ? 'Chuẩn xác!' : 'Giải thích:'} ${escapeHtml(st.q.explainVi)}</div>` : ''}
+                  ${ans ? `<div style="margin-top:10px;font-size:13.5px;font-weight:700;color:${ans.ok ? 'var(--ac-brand-text)' : 'var(--ac-err-deep)'};">${ans.ok ? 'Chuẩn xác!' : 'Giải thích:'} ${escapeHtml(formatHanziForDisplay(st.q.explainVi))}</div>` : ''}
                 </article>
               `;
             }
@@ -572,13 +629,23 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
     });
     shell.body.querySelectorAll<HTMLElement>('[data-st-tok]').forEach((b) => {
       b.addEventListener('click', () => {
-        const w = b.dataset.stTok ?? '';
+        const w = (b.dataset.stTok ?? '').trim();
         const found = wordByHanzi.get(w);
-        const realVi = found?.meaningVi || STORY_COMMON_GLOSS_VI[w] || '';
+        const charBreakdown =
+          !found && !STORY_COMMON_GLOSS_VI[w] && w.length > 1
+            ? Array.from(w)
+                .map((ch) => {
+                  const g = wordByHanzi.get(ch)?.meaningVi || STORY_COMMON_GLOSS_VI[ch];
+                  return g ? `${ch} (${g})` : '';
+                })
+                .filter(Boolean)
+                .join(' + ')
+            : '';
+        const realVi = found?.meaningVi || STORY_COMMON_GLOSS_VI[w] || charBreakdown || '';
         peekWord = {
           w,
           py: found?.pinyin || b.dataset.stTokPy || '',
-          vi: realVi || 'Chạm loa để nghe cách đọc từ này trong câu',
+          vi: realVi || `Từ "${w}" trong câu — chạm loa để nghe cách đọc`,
           audio: found?.audio,
           canSave: Boolean(realVi),
         };

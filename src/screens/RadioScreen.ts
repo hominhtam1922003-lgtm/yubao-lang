@@ -13,6 +13,7 @@ import {
 import { parseHashRoute } from '../router';
 import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
 import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import { evaluateTextAgeGate, filterZhWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import { audioService } from '../services/audioPlayer';
 import {
   currentTrack,
@@ -31,7 +32,7 @@ import {
   type ExtensiveListeningEval,
 } from '../services/extensiveListeningCoverage';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
-import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds, markDuoNodeCompleted, recordMistake } from '../services/mistakeBank';
+import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds, getXpBoostMultiplier, markDuoNodeCompleted, recordMistake } from '../services/mistakeBank';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import { addCardToSrs, ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import type { ExerciseItem, LessonItem, WordItem } from '../types/curriculum';
@@ -113,7 +114,8 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     const doneNodes = new Set(getDuoCompletedNodeKeys());
     const completedTopicIds = new Set<number>(getDuoCompletedUnitIds());
     for (const k of doneNodes) {
-      const m = k.match(/:t(\d+):/);
+      // GỐC 1: Chỉ tính bài học chính (:l1..:lN / :legendary), KHÔNG lấy :story/:radio
+      const m = k.match(/:t(\d+):(?:l\d+|legendary)$/);
       if (m) completedTopicIds.add(Number(m[1]));
     }
     const libLoadErrors: ContentLoadFailure[] = [];
@@ -135,8 +137,21 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       'zh',
       allStageWords.filter((w) => typeof w.topicId === 'number' && completedTopicIds.has(w.topicId)).map((w) => w.hanzi),
     );
+    const ageBand = resolveEffectiveAgeBand(settings);
+    const allowedStages = curriculum.stages.filter((st) =>
+      st.topics.some((t) => isUnitAllowedForAgeBand('zh', st.id, t.id, ageBand)),
+    );
     const lv = settings.startingLevel ?? 1;
-    let activeStage = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
+    const savedRdStage = Number(typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('yubao-lib-stage-zh-radio') : 0) || 0;
+    let activeStage =
+      ageBand === '4-6'
+        ? 1
+        : savedRdStage >= 1 && savedRdStage <= 4
+          ? savedRdStage
+          : lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
+    if (!allowedStages.some((s) => s.id === activeStage)) {
+      activeStage = allowedStages[0]?.id ?? 1;
+    }
 
     const body = renderAppShell({
       root,
@@ -146,9 +161,10 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     });
 
     const renderLib = () => {
-      const stage = curriculum.stages.find((s) => s.id === activeStage) ?? curriculum.stages[0];
+      const stage = allowedStages.find((s) => s.id === activeStage) ?? allowedStages[0] ?? curriculum.stages[0];
+      const allowedTopics = stage.topics.filter((t) => isUnitAllowedForAgeBand('zh', stage.id, t.id, ageBand));
       const evalMap = new Map<number, ExtensiveListeningEval>();
-      for (const t of stage.topics) {
+      for (const t of allowedTopics) {
         evalMap.set(
           t.id,
           evaluateExtensiveListeningCoverage({
@@ -160,16 +176,16 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           }),
         );
       }
-      // Lỗi 110: Giữ thứ tự chủ đề tăng dần trên thư viện Radio
-      const sortedTopics = [...stage.topics].sort((a, b) => a.id - b.id);
+      // Lỗi 110 + A1: Giữ thứ tự chủ đề tăng dần và lọc sạch chủ đề vượt tuổi (4–6 chỉ T1–T5, không mua sắm/gọi món/hỏi đường)
+      const sortedTopics = [...allowedTopics].sort((a, b) => a.id - b.id);
       body.innerHTML = `
         <div style="margin-bottom:16px;">
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Đài Radio & Nhập Vai Thực Chiến</h1>
-          <div style="font-size:14px;color:var(--ac-muted);">112 đoạn nghe hội thoại 2 tốc độ (ẩn phụ đề mặc định) kết hợp 29 kịch bản đối đáp nhập vai.</div>
+          <div style="font-size:14px;color:var(--ac-muted);">${ageBand === '4-6' ? 'Các đoạn nghe ngắn phù hợp lứa tuổi mầm non (chào hỏi, gia đình, số đếm, thời gian) kèm 2 tốc độ.' : 'Đoạn nghe hội thoại 2 tốc độ (ẩn phụ đề mặc định) kết hợp kịch bản đối đáp nhập vai.'}</div>
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-          ${curriculum.stages
+          ${allowedStages
             .map(
               (st) => `
               <button type="button" class="btn btn-sm ${st.id === activeStage ? 'btn-comm' : 'btn-soft'}" data-rd-stage="${st.id}">
@@ -181,7 +197,12 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px;">
-          ${sortedTopics
+          ${sortedTopics.length === 0
+            ? `<div class="clay-card" data-lib-empty-stage style="grid-column:1/-1;padding:24px;text-align:center;">
+                 <div style="font-size:15px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">Chặng này chưa có tập Radio phù hợp độ tuổi của hồ sơ</div>
+                 <a href="#/path" class="btn btn-sm btn-comm">Về Lộ trình học</a>
+               </div>`
+            : sortedTopics
             .map((t) => {
               const isDone = doneNodes.has(`${track}:t${t.id}:radio`);
               const ev = evalMap.get(t.id)!;
@@ -207,6 +228,11 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       body.querySelectorAll<HTMLElement>('[data-rd-stage]').forEach((b) => {
         b.addEventListener('click', () => {
           activeStage = Number(b.dataset.rdStage) || 1;
+          try {
+            if (typeof sessionStorage !== 'undefined') sessionStorage.setItem('yubao-lib-stage-zh-radio', String(activeStage));
+          } catch {
+            // ignore
+          }
           renderLib();
         });
       });
@@ -218,6 +244,22 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
 
   // PHIÊN NGHE RADIO + NHẬP VAI CHO CHỦ ĐỀ `topicId`
   const stage = resolveStageForTopic(topicId);
+  const ageBand = resolveEffectiveAgeBand(settings);
+  if (!isUnitAllowedForAgeBand('zh', stage, topicId, ageBand)) {
+    const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: '#0284C7', backHref: '#/radio' });
+    blockedShell.body.innerHTML = `
+      <section class="clay-card" data-age-blocked-radio="1" style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
+        <div style="margin-bottom:12px;"><span class="yw-room-pill is-sky">Nội dung theo nhóm tuổi</span></div>
+        <h1 style="margin:0 0 8px;font-size:22px;color:var(--ac-ink);">Tập Radio này dành cho nhóm tuổi lớn hơn</h1>
+        <p style="color:var(--ac-muted);margin:0 0 20px;font-size:14.5px;">Chủ đề này chưa phù hợp với nhóm tuổi hiện tại. Hãy chọn các tập Radio vui trong thư viện nhé!</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <a href="#/radio" class="btn btn-listen">Về thư viện Radio</a>
+          <a href="#/path" class="btn btn-soft">Về Lộ trình</a>
+        </div>
+      </section>
+    `;
+    return () => audioService.stop();
+  }
   const radioLoadErrors: ContentLoadFailure[] = [];
   const [stageLessons, stageWords] = await Promise.all([
     withContentFallback(
@@ -240,16 +282,17 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     if (!wordByHanzi.has(w.hanzi)) wordByHanzi.set(w.hanzi, w);
   }
   const topicLessons = stageLessons.filter((l) => l.topicId === topicId);
-  const topicWords = stageWords.filter((w) => w.topicId === topicId);
+  const topicWords = filterZhWordsForAgeBand(stageWords.filter((w) => w.topicId === topicId), ageBand);
   const gtLesson = topicLessons.find((l) => l.roleplay && l.roleplay.length > 0) ?? topicLessons.find((l) => l.type === 'giao-tiep');
 
-  // Lỗi 118: Gom đủ toàn bộ lượt thoại từ mọi bài nghe trong chủ đề (không chỉ bài đầu tiên) để bản chép lời không thiếu lượt thoại
+  // Lỗi 118 + A1/B1: Gom đủ lượt thoại nhưng vẫn lọc an toàn độ tuổi
   const seenTrackText = new Set<string>();
   const tracks = topicLessons
     .flatMap((l) => l.listeningTracks ?? [])
     .filter((tr) => {
       const k = `${tr.speaker ?? ''}|${(tr.hanzi ?? '').trim()}`;
       if (!tr.hanzi?.trim() || seenTrackText.has(k)) return false;
+      if (evaluateTextAgeGate(`${tr.hanzi} ${tr.vi ?? ''}`, ageBand)) return false;
       seenTrackText.add(k);
       return true;
     });
@@ -276,9 +319,10 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       }
     }
   }
-  const roleplayTurns = gtLesson?.roleplay ?? [];
+  const roleplayTurns = (gtLesson?.roleplay ?? []).filter(
+    (turn) => !evaluateTextAgeGate(`${turn.npcHanzi} ${turn.npcVi} ${turn.options.map((o) => `${o.hanzi} ${o.vi}`).join(' ')}`, ageBand),
+  );
   const topicMeta = curriculum.stages.flatMap((s) => s.topics).find((t) => t.id === topicId);
-  const ageBand = resolveEffectiveAgeBand(settings);
   const initialQueryMode = parseHashRoute(window.location.hash).query.get('mode');
 
   const shell = renderFocusShell({
@@ -308,6 +352,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   let replayCompleted = false;
   let speed: 1 | 0.75 = 1;
   let showTranscript = false;
+  let deafAutoOpenedTranscript = false;
   let showPinyin = settings.pinyinMode !== 'off';
   let rpIdx = 0;
   let rpAnswered: { picked: string; ok: boolean; expected: string } | null = null;
@@ -450,8 +495,9 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         recordDailyQuestProgress({ lessons: 1 });
         void (async () => {
           const before = await ensureProgress();
+          const boostMult = getXpBoostMultiplier();
           const after = await recordStudyActivity({
-            xpEarned: 45,
+            xpEarned: 45 * boostMult,
             source: 'radio',
             activityKey: `radio:zh:t${topicId}`,
           });
@@ -499,8 +545,13 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         deafAssistMode,
       };
       const transcriptUnlocked = canRevealListeningTranscript(listenState);
-      if (!transcriptUnlocked) showTranscript = false;
-      else if (deafAssistMode) showTranscript = true;
+      if (!transcriptUnlocked) {
+        showTranscript = false;
+      } else if (deafAssistMode && !deafAutoOpenedTranscript) {
+        // B3: Chỉ mở sẵn bản chép lời 1 lần đầu khi bật hỗ trợ nghe kém; bấm "Ẩn bản chép lời" vẫn ẩn được bình thường!
+        showTranscript = true;
+        deafAutoOpenedTranscript = true;
+      }
       shell.setProgress(playingIdx >= 0 ? Math.min(48, 15 + Math.round(((playingIdx + 1) / Math.max(1, tracks.length)) * 33)) : 25);
       shell.body.innerHTML = `
         <section class="ac-question-stage">

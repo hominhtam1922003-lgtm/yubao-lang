@@ -2289,7 +2289,7 @@
   {
     "id": "w4-089",
     "hanzi": "西方",
-    "pinyin": "Xī fāng",
+    "pinyin": "xī fāng",
     "meaningVi": "phương Tây",
     "radical": "西",
     "level": 4,
@@ -5407,7 +5407,8 @@
         "pinyin": "zhè shì wǒ men suǒ zhǎng de bàn gōng shì.",
         "vi": "Đây là văn phòng sở trưởng của chúng mình.",
         "audio": "audio/teacher-55b4e64373ee.mp3",
-        "audioSlow": "audio/slow-469e48c20239.mp3"
+        "audioSlow": "audio/slow-469e48c20239.mp3",
+        "ageBand": "12+"
       }
     ],
     "audio": "audio/teacher-4387f06c97de.mp3",
@@ -5538,7 +5539,8 @@
         "pinyin": "zhè jiān gōng sī de gōng zuò rì wèi xīng qī yī dào xīng qī wǔ.",
         "vi": "Công ty này làm việc từ thứ Hai đến thứ Sáu.",
         "audio": "audio/teacher-d2d67e8f5e40.mp3",
-        "audioSlow": "audio/slow-8a6ed46df131.mp3"
+        "audioSlow": "audio/slow-8a6ed46df131.mp3",
+        "ageBand": "12+"
       }
     ],
     "audio": "audio/teacher-143954919fb7.mp3",
@@ -7108,7 +7110,8 @@
         "pinyin": "jīng lǐ zhèng zài diàn nǎo shàng jiǎn chá shù jù.",
         "vi": "Quản lý đang kiểm tra dữ liệu trên máy tính.",
         "audio": "audio/teacher-7d5d60beafab.mp3",
-        "audioSlow": "audio/slow-9af42cef4826.mp3"
+        "audioSlow": "audio/slow-9af42cef4826.mp3",
+        "ageBand": "12+"
       },
       {
         "hanzi": "大数据在生活中很有用。",

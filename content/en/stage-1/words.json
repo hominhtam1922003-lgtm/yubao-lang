@@ -2124,12 +2124,14 @@
     "meaningVi": "nước ép",
     "example": {
       "target": "My daughter ordered fresh apple juice at the village cafe.",
-      "vi": "Con gái tôi gọi nước ép táo tươi ở quán cà phê làng."
+      "vi": "Con gái tôi gọi nước ép táo tươi ở quán cà phê làng.",
+      "ageBand": "7-11"
     },
     "examples": [
       {
         "target": "My daughter ordered fresh apple juice at the village cafe.",
-        "vi": "Con gái tôi gọi nước ép táo tươi ở quán cà phê làng."
+        "vi": "Con gái tôi gọi nước ép táo tươi ở quán cà phê làng.",
+        "ageBand": "7-11"
       },
       {
         "target": "There is a bottle of sweet orange juice on the counter.",
@@ -3090,12 +3092,14 @@
     "meaningVi": "nhà bếp",
     "example": {
       "target": "The kitchen smells like fresh coffee.",
-      "vi": "Nhà bếp thơm mùi cà phê mới pha."
+      "vi": "Nhà bếp thơm mùi cà phê mới pha.",
+      "ageBand": "7-11"
     },
     "examples": [
       {
         "target": "The kitchen smells like fresh coffee.",
-        "vi": "Nhà bếp thơm mùi cà phê mới pha."
+        "vi": "Nhà bếp thơm mùi cà phê mới pha.",
+        "ageBand": "7-11"
       },
       {
         "target": "Wash your hands in the kitchen while the soup simmers.",
@@ -4769,12 +4773,14 @@
     "meaningVi": "túi xách / cặp",
     "example": {
       "target": "Put your passport safely in your bag.",
-      "vi": "Cất hộ chiếu cẩn thận vào túi nhé."
+      "vi": "Cất hộ chiếu cẩn thận vào túi nhé.",
+      "ageBand": "12+"
     },
     "examples": [
       {
         "target": "Put your passport safely in your bag.",
-        "vi": "Cất hộ chiếu cẩn thận vào túi nhé."
+        "vi": "Cất hộ chiếu cẩn thận vào túi nhé.",
+        "ageBand": "12+"
       },
       {
         "target": "She has a dictionary and two notebooks in her bag.",
@@ -4916,7 +4922,8 @@
       },
       {
         "target": "The waiter has a clean black coat at the restaurant.",
-        "vi": "Người phục vụ mặc chiếc áo choàng màu đen sạch sẽ ở nhà hàng."
+        "vi": "Người phục vụ mặc chiếc áo choàng màu đen sạch sẽ ở nhà hàng.",
+        "ageBand": "7-11"
       }
     ],
     "ageBand": "4-6"

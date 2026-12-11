@@ -2484,7 +2484,8 @@
         "hanzi": "你家离公司远不远？",
         "pinyin": "nǐ jiā lí gōng sī yuǎn bù yuǎn?",
         "vi": "Nhà bạn cách công ty có xa không?",
-        "audio": "audio/teacher-2e8d37f5ce66.mp3"
+        "audio": "audio/teacher-2e8d37f5ce66.mp3",
+        "ageBand": "12+"
       }
     ],
     "audio": "audio/teacher-6d8409d6e995.mp3",
@@ -3295,7 +3296,7 @@
   {
     "id": "w2-145",
     "hanzi": "左",
-    "pinyin": "Zuǒ",
+    "pinyin": "zuǒ",
     "meaningVi": "bên trái, phía trái",
     "radical": "工",
     "level": 2,

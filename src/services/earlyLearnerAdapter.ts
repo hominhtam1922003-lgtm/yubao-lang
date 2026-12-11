@@ -550,7 +550,15 @@ export function getVisualCueForMeaning(meaningVi: string, _targetText = ''): Vis
 
 export function renderVisualCueTileHtml(meaningVi: string, targetText = '', sizePx = 58): string {
   const cue = getVisualCueForMeaning(meaningVi, targetText);
-  return `<span class="kids-visual-icon" data-visual-cue="${escapeHtml(cue.id)}" title="${escapeHtml(cue.labelVi)}" aria-hidden="true" style="width:${sizePx}px;height:${sizePx}px;border-radius:16px;background:${cue.bg};color:${cue.color};border:2px solid ${cue.color}44;display:inline-flex;align-items:center;justify-content:center;flex:none;">${cue.svg}</span>`;
+  // GỐC 3: Không gắn `title` chứa nghĩa tiếng Việt lên thẻ hình minh hoạ (tránh rê chuột lộ đáp án ở Nghe mù)
+  return `<span class="kids-visual-icon" data-visual-cue="${escapeHtml(cue.id)}" aria-hidden="true" style="width:${sizePx}px;height:${sizePx}px;border-radius:16px;background:${cue.bg};color:${cue.color};border:2px solid ${cue.color}44;display:inline-flex;align-items:center;justify-content:center;flex:none;">${cue.svg}</span>`;
+}
+
+/** Hiển thị minh họa khái niệm cho thẻ từ mới 7–11/12+/người lớn khi có hình riêng đúng nghĩa (B5, không gắn title tránh lộ đáp án). */
+export function renderConceptVisualBadgeHtml(meaningVi: string, targetText = '', sizePx = 40): string {
+  const cue = getVisualCueForMeaning(meaningVi, targetText);
+  if (cue.id === 'word-card') return '';
+  return `<span class="kids-visual-icon" data-visual-cue="${escapeHtml(cue.id)}" aria-hidden="true" style="width:${sizePx}px;height:${sizePx}px;border-radius:12px;background:${cue.bg};color:${cue.color};border:1.5px solid ${cue.color}44;display:inline-flex;align-items:center;justify-content:center;flex:none;">${cue.svg}</span>`;
 }
 
 let lastSpokenViPrompt = '';

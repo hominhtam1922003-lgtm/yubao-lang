@@ -12,13 +12,16 @@
  */
 import { State } from 'ts-fsrs';
 import { resolveEffectiveAgeBand, type AgeBand } from './ageBandPolicy';
+import { evaluateTextAgeGate } from './ageContentGate';
 import type { ActiveLanguage, SrsCardRecord } from './db';
 import { loadLangProgress, type LangMistakeEntry } from './langProgressStore';
 import { listMistakes, type MistakeItem } from './mistakeBank';
 import { loadFamilyRoster, loadProfileSnapshot } from './parentProfileStore';
-import { ensureSettings, getAllCards } from './srsEngine';
+import { ensureSettings, getAllCards, isPlaceholderMeaningVi } from './srsEngine';
 import { getTrustedIsoDate, getTrustedNowIso, getTrustedNowMs } from './trustedClock';
 import { escapeHtml } from '../utils/html';
+import { kanaToRomaji, resolveLangTokenPhonetic } from '../utils/langPhoneticLookup';
+import { pinyinForHanzi } from '../utils/pinyinLookup';
 
 export type WorksheetItemSource = 'mistake-bank' | 'fsrs-due' | 'both';
 
@@ -86,6 +89,53 @@ function langLabelVi(lang: ActiveLanguage): string {
   if (lang === 'en') return 'Tiếng Anh';
   if (lang === 'ja') return 'Tiếng Nhật';
   return 'Tiếng Trung';
+}
+
+const STANDALONE_GRAMMAR_PARTICLES = new Set([
+  'を', 'は', 'が', 'に', 'で', 'へ', 'の', 'も', 'か', 'と', 'や', 'ね', 'よ',
+  '的', '了', '吗', '呢', '吧', '着', '过', '地', '得',
+]);
+
+function normalizeWorksheetTermKey(lang: ActiveLanguage, term: string): string {
+  const clean = term.trim();
+  if (lang === 'en') {
+    return clean.toLowerCase().replace(/[.,!?;:'"()[\]\s]+/g, ' ').trim();
+  }
+  return clean.replace(/[。、！？，；：“”‘’.,!?;:\s]+/g, '').toLowerCase();
+}
+
+function isStandaloneParticleEntry(term: string, meaningVi: string): boolean {
+  const cleanTerm = term.trim();
+  if (STANDALONE_GRAMMAR_PARTICLES.has(cleanTerm)) return true;
+  if (cleanTerm.length <= 2 && /^trợ từ\b/i.test(meaningVi.trim())) return true;
+  return false;
+}
+
+function isMeaningRepeatingTerm(lang: ActiveLanguage, term: string, meaningVi: string): boolean {
+  const a = normalizeWorksheetTermKey(lang, term);
+  const b = normalizeWorksheetTermKey(lang, meaningVi);
+  if (!a || !b) return true;
+  return a === b;
+}
+
+function resolveWorksheetPhonetic(lang: ActiveLanguage, term: string, rawReading: string): string {
+  const clean = rawReading.trim();
+  if (clean && clean !== '—' && clean !== '-') return clean;
+  if (lang === 'zh') {
+    const py = pinyinForHanzi(term);
+    if (py) return py;
+  } else if (lang === 'ja') {
+    if (/^[\u3040-\u30FFー・\s]+$/.test(term)) {
+      const rom = kanaToRomaji(term);
+      if (rom) return rom;
+    }
+    const rom = resolveLangTokenPhonetic('ja', term, new Map());
+    if (rom) return rom;
+  } else if (lang === 'en') {
+    const ipa = resolveLangTokenPhonetic('en', term, new Map());
+    if (ipa) return ipa;
+  }
+  return '';
 }
 
 function formatDateVi(isoDate: string): string {
@@ -193,18 +243,29 @@ export async function buildParentHomeWorksheet(opts: BuildWorksheetOptions = {})
     const cleanTerm = c.term.trim();
     const cleanMeaning = c.meaningVi.trim();
     if (!cleanTerm || !cleanMeaning) return;
-    const key = `${c.lang}:${c.id || cleanTerm.toLowerCase()}`;
+    // B6: Loại bỏ trợ từ ngữ pháp đứng rời (vd を), nghĩa giữ chỗ hoặc đáp án lặp nguyên từ đích
+    if (isStandaloneParticleEntry(cleanTerm, cleanMeaning)) return;
+    if (isPlaceholderMeaningVi(cleanMeaning) || isMeaningRepeatingTerm(c.lang, cleanTerm, cleanMeaning)) return;
+    // B1 & B6: Lọc cứng theo nhóm tuổi — không cho từ doanh nghiệp/người lớn lọt vào phiếu trẻ 4–6 & 7–11
+    const ageProbe = `${cleanTerm} ${cleanMeaning} ${c.exampleTarget ?? ''} ${c.exampleVi ?? ''}`;
+    if (evaluateTextAgeGate(ageProbe, ageBand)) return;
+    if (c.lang === 'zh' && /^w-bc-/i.test(c.id) && ageBand !== 'adult') return;
+
+    const resolvedReading = resolveWorksheetPhonetic(c.lang, cleanTerm, c.readingOrPhonetic);
+    // B6: Khử trùng theo (ngôn ngữ + mặt từ đã chuẩn hóa) để không bao giờ lặp こんにちは ×2 khi khác ID!
+    const normTermKey = normalizeWorksheetTermKey(c.lang, cleanTerm);
+    const key = `${c.lang}:${normTermKey || c.id}`;
     const existing = map.get(key);
     if (existing) {
       existing.fromMistake = existing.fromMistake || c.fromMistake;
       existing.fromFsrsDue = existing.fromFsrsDue || c.fromFsrsDue;
       existing.misses = Math.max(existing.misses, c.misses);
       existing.dueMs = Math.min(existing.dueMs, c.dueMs);
-      if (!existing.readingOrPhonetic && c.readingOrPhonetic) existing.readingOrPhonetic = c.readingOrPhonetic;
+      if (!existing.readingOrPhonetic && resolvedReading) existing.readingOrPhonetic = resolvedReading;
       if (!existing.exampleTarget && c.exampleTarget) existing.exampleTarget = c.exampleTarget;
       if (!existing.exampleVi && c.exampleVi) existing.exampleVi = c.exampleVi;
     } else {
-      map.set(key, { ...c, term: cleanTerm, meaningVi: cleanMeaning, key });
+      map.set(key, { ...c, term: cleanTerm, meaningVi: cleanMeaning, readingOrPhonetic: resolvedReading, key });
     }
   };
 

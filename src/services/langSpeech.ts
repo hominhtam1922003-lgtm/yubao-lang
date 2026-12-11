@@ -47,6 +47,7 @@ const VOICE_SCORES: Record<string, Record<SpeakerRole, RegExp[]>> = {
 
 const mp3ManifestCache = new Map<string, Record<string, string> | null>();
 const mp3ManifestLowerCache = new Map<string, Map<string, string>>();
+const mp3ManifestCompactCache = new Map<string, Map<string, string>>();
 const mp3ManifestPending = new Map<string, Promise<Record<string, string> | null>>();
 let activeUtteranceRef: SpeechSynthesisUtterance | null = null;
 let speechWatchdog: ReturnType<typeof setTimeout> | null = null;
@@ -61,7 +62,13 @@ function lookupManifestAudio(lang: string, clean: string): string | null {
   if (stripped && mf[stripped]) return mf[stripped];
   const lowerMap = mp3ManifestLowerCache.get(lang);
   if (lowerMap) {
-    return lowerMap.get(clean.toLowerCase()) ?? (stripped ? lowerMap.get(stripped.toLowerCase()) ?? null : null);
+    const hit = lowerMap.get(clean.toLowerCase()) ?? (stripped ? lowerMap.get(stripped.toLowerCase()) ?? null : null);
+    if (hit) return hit;
+  }
+  const compactMap = mp3ManifestCompactCache.get(lang);
+  if (compactMap) {
+    const compact = clean.replace(/\s+/g, '').toLowerCase();
+    if (compact && compactMap.has(compact)) return compactMap.get(compact)!;
   }
   return null;
 }
@@ -70,16 +77,21 @@ function hydrateManifestCache(lang: string, data: Record<string, string> | null)
   mp3ManifestCache.set(lang, data);
   if (!data) {
     mp3ManifestLowerCache.delete(lang);
+    mp3ManifestCompactCache.delete(lang);
     return;
   }
   const lower = new Map<string, string>();
+  const compact = new Map<string, string>();
   for (const [k, v] of Object.entries(data)) {
     const lk = k.trim().toLowerCase();
     if (!lower.has(lk)) lower.set(lk, v);
     const stripped = lk.replace(/[.!?。！？]+$/g, '').trim();
     if (stripped && !lower.has(stripped)) lower.set(stripped, v);
+    const ck = lk.replace(/\s+/g, '');
+    if (ck && !compact.has(ck)) compact.set(ck, v);
   }
   mp3ManifestLowerCache.set(lang, lower);
+  mp3ManifestCompactCache.set(lang, compact);
 }
 
 /**
@@ -457,11 +469,17 @@ function speakLangViaWebSpeech(
     }
     const bcp47 = lang === 'en' ? getEnglishAccent() : 'ja-JP';
     const role = inferSpeakerRole(speakerName);
+    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    const best = pickBestNeuralVoice(lang, role);
+    if (voices.length > 0 && !best) {
+      // B3: Không để giọng hệ điều hành sai ngôn ngữ (vd tiếng Anh) đọc văn bản tiếng Nhật/Anh lệch hệ
+      if (mySeq === speechSeq) onEnd?.();
+      return;
+    }
     const u = new SpeechSynthesisUtterance(clean);
     u.lang = bcp47;
     u.rate = Math.max(0.55, Math.min(1.25, rate));
     u.pitch = role === 'male' ? 0.91 : role === 'female' ? 1.06 : 1.0;
-    const best = pickBestNeuralVoice(lang, role);
     if (best) u.voice = best;
     activeUtteranceRef = u;
 
@@ -585,6 +603,11 @@ function speakChineseViaWebSpeech(clean: string, rate = 1, mySeq: number, onEnd?
       voices.find((v) => /zh[-_]?CN/i.test(v.lang) && /Ting|Xiaoxiao|Google|Meijia|Sinji|Natural|Online/i.test(v.name)) ??
       voices.find((v) => /zh[-_]?CN/i.test(v.lang)) ??
       voices.find((v) => /^zh/i.test(v.lang));
+    if (voices.length > 0 && !zhVoice) {
+      // B3: Không để giọng tiếng Anh đọc chữ Hán khi thiết bị thiếu gói giọng zh-CN
+      if (mySeq === speechSeq) onEnd?.();
+      return;
+    }
     if (zhVoice) u.voice = zhVoice;
     activeUtteranceRef = u;
 

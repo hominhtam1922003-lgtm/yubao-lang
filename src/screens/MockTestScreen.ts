@@ -10,6 +10,7 @@ import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
 import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
 import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import { filterLangWordsForAgeBand, filterZhWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import { audioService } from '../services/audioPlayer';
 import {
   loadStageLessons,
@@ -132,13 +133,19 @@ async function buildMockBlueprintFromRepo(
         errorBucket,
       ),
     ]);
-    const taughtWordIds = await loadTaughtWordIdsForMock('zh', words);
+    const safeWords = filterZhWordsForAgeBand(
+      words.filter((w) => typeof w.topicId !== 'number' || isUnitAllowedForAgeBand('zh', targetStage, w.topicId, ageBand)),
+      ageBand,
+    );
+    const safeLessons = lessons.filter((l) => isUnitAllowedForAgeBand('zh', targetStage, l.topicId, ageBand));
+    const safeReadings = readings.filter((r) => r.topicId >= 100 || isUnitAllowedForAgeBand('zh', targetStage, r.topicId, ageBand));
+    const taughtWordIds = await loadTaughtWordIdsForMock('zh', safeWords);
     return buildMockExamBlueprint({
       lang: 'zh',
       stage: targetStage,
-      words,
-      lessons,
-      readings,
+      words: safeWords,
+      lessons: safeLessons,
+      readings: safeReadings,
       taughtWordIds,
       ageBand,
       seed,
@@ -150,13 +157,20 @@ async function buildMockBlueprintFromRepo(
     loadLangStageWords(lang, targetStage),
     loadTaughtWordIdsForMock(lang),
   ]);
-  const stageUnits = course.units.filter((u) => u.stage === targetStage);
+  const stageUnits = course.units
+    .filter((u) => u.stage === targetStage && isUnitAllowedForAgeBand(lang, targetStage, u.id, ageBand))
+    .map((u) => ({ ...u, words: filterLangWordsForAgeBand(u.words, ageBand) }));
+  const allowedUnitIds = new Set(stageUnits.map((u) => u.id));
+  const safeExtraStageWords = filterLangWordsForAgeBand(
+    extraStageWords.filter((w) => !w.unitId || allowedUnitIds.has(w.unitId)),
+    ageBand,
+  );
   // Lỗi 108: Nếu Chặng đích chưa có từ nào trong taughtWordIds (vd người học chủ động chọn Chặng 2), chấm đủ 16 câu Chặng đích
   let taughtWordIds = rawTaughtWordIds;
   if (rawTaughtWordIds) {
     const stageWordIds = new Set<string>([
       ...stageUnits.flatMap((u) => u.words.map((w) => w.id)),
-      ...extraStageWords.map((w) => w.id),
+      ...safeExtraStageWords.map((w) => w.id),
     ]);
     const hasStageOverlap = Array.from(rawTaughtWordIds).some((id) => stageWordIds.has(id));
     if (!hasStageOverlap) taughtWordIds = undefined;
@@ -165,7 +179,7 @@ async function buildMockBlueprintFromRepo(
     lang,
     stage: targetStage,
     stageUnits,
-    extraStageWords,
+    extraStageWords: safeExtraStageWords,
     taughtWordIds,
     ageBand,
     seed,
@@ -200,20 +214,33 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   const accent = lang === 'zh' ? '#0F766E' : lang === 'en' ? '#2563EB' : '#7C3AED';
   const stageUnlock = getStageUnlockStatus(lang, settings, progress);
   let phase: 'setup' | 'exam' | 'result' = 'setup';
-  // Cụm L (82): Khi đang làm bài kiểm tra tổng hợp (`phase === 'exam'`), bấm X phải hỏi xác nhận tránh mất bài
+  // Cụm L (82) + Wave 14 (GỐC 5): Thoát phòng thi luôn về đúng Lộ trình nguồn (không rơi vào Radio/Truyện); khi đang thi hỏi xác nhận & tự lưu nháp
   const shell = renderFocusShell({
     root,
     progressPct: 0,
     accentVar: accent,
     backHref,
+    preferExplicitBackHref: true,
     labelRight: 'Kiểm tra',
     confirmExitIf: () => phase === 'exam',
     confirmExitMessageVi:
-      'Bạn đang làm dở bài kiểm tra tổng hợp — nếu thoát lúc này, bài thi sẽ dừng lại và kết quả hiện tại chưa được chấm điểm.',
+      'Bạn đang làm dở bài kiểm tra — tiến độ tạm đã được lưu lại để bạn tiếp tục sau. Bạn muốn thoát ra lúc này?',
   });
   const initLv = settings.startingLevel ?? 1;
-  const preferredStage: 1 | 2 | 3 | 4 = initLv >= 5 ? 4 : initLv === 4 ? 3 : initLv === 3 ? 2 : 1;
+  const preferredStage: 1 | 2 | 3 | 4 =
+    lang === 'zh'
+      ? (initLv >= 5 ? 4 : initLv === 4 ? 3 : initLv === 3 ? 2 : 1)
+      : (Math.max(1, Math.min(4, loadLangProgress(lang).placedStage ?? 1)) as 1 | 2 | 3 | 4);
   let stage: 1 | 2 | 3 | 4 = stageUnlock.isStageUnlocked(preferredStage) ? preferredStage : stageUnlock.maxUnlockedStage;
+  // Wave 14 (GỐC 5): Nếu có bài thi làm dở ở bất kỳ chặng đã mở nào, tự chọn chặng đó để hiện thẻ tiếp tục ngay
+  for (const stCandidate of ([1, 2, 3, 4] as const)) {
+    if (!stageUnlock.isStageUnlocked(stCandidate)) continue;
+    const d = loadValidSessionDraft(`mock:${lang}:st${stCandidate}`, undefined, ageBand);
+    if (d && d.kind === 'mock-test') {
+      stage = stCandidate;
+      break;
+    }
+  }
   let stageLockNotice = '';
   let activeBlueprint: MockExamBlueprint | null = null;
   let questions: MockExamQuestion[] = [];
@@ -227,6 +254,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   let examLoadErrors: ContentLoadFailure[] = [];
   let submittingExam = false;
   let pendingSubmitConfirm = false;
+  let pendingSkipWarn = false;
 
   const lastResultStorageKey = (st: 1 | 2 | 3 | 4 = stage) => `yubao-mock-last-result-v1:${lang}:st${st}`;
   const loadSavedLastResult = (st: 1 | 2 | 3 | 4 = stage): { scorePct: number; correctCount: number; gradedCount: number; totalQuestions: number; at: string } | null => {
@@ -242,11 +270,12 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   const draftRouteKey = (st: 1 | 2 | 3 | 4 = stage) => `mock:${lang}:st${st}`;
 
   const persistMockDraft = () => {
-    if (phase !== 'exam' || answers.size === 0 || secLeft <= 0 || questions.length === 0) return;
+    if (phase !== 'exam' || (answers.size === 0 && qIdx === 0) || secLeft <= 0 || questions.length === 0) return;
     saveSessionDraft({
       schemaVersion: 1,
       kind: 'mock-test',
       routeKey: draftRouteKey(stage),
+      ageBand,
       lang,
       stage,
       savedAtMs: 0,
@@ -409,7 +438,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   const render = () => {
     if (phase === 'setup') {
       const scoreInfo = getYubaoScore(lang);
-      const savedDraftRaw = loadValidSessionDraft(draftRouteKey(stage));
+      const savedDraftRaw = loadValidSessionDraft(draftRouteKey(stage), undefined, ageBand);
       const savedDraft = savedDraftRaw && savedDraftRaw.kind === 'mock-test' ? savedDraftRaw : null;
       const lastRes = loadSavedLastResult(stage);
       const lastResultBannerHtml = lastRes
@@ -423,33 +452,41 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
             detailVi: `Đã trả lời ${savedDraft.answers.length}/${savedDraft.questionSnapshot.length} câu · còn ${Math.floor(savedDraft.secLeft / 60)}:${String(savedDraft.secLeft % 60).padStart(2, '0')} (giữ nguyên đồng hồ còn lại).`,
           })
         : '';
+      const lockedStages = ([1, 2, 3, 4] as const).filter((st) => !stageUnlock.isStageUnlocked(st));
       shell.setProgress(0, '8:00');
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:30px 26px;max-width:600px;margin:12px auto 0;text-align:center;">
           ${draftBannerHtml}
           ${lastResultBannerHtml}
-          ${renderContentLoadErrorBanner(examLoadErrors, 'Lỗi tải đề kiểm tra nội bộ')}
-          <div style="margin-bottom:10px;"><span class="yw-room-pill">Bài Kiểm Tra Tổng Hợp Nội Bộ · ${lang === 'zh' ? 'Tiếng Trung' : lang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'}</span></div>
-          <h1 style="margin:0 0 8px;font-size:25px;color:var(--ac-ink);">Đề Kiểm Tra 4 Kỹ Năng Nội Bộ (8 phút)</h1>
+          ${renderContentLoadErrorBanner(examLoadErrors, 'Lỗi tải đề kiểm tra')}
+          <div style="margin-bottom:10px;"><span class="yw-room-pill">Bài Kiểm Tra Tổng Hợp · ${lang === 'zh' ? 'Tiếng Trung' : lang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'}</span></div>
+          <h1 style="margin:0 0 8px;font-size:25px;color:var(--ac-ink);">Đề Kiểm Tra 4 Kỹ Năng (8 phút)</h1>
           <p style="margin:0 0 12px;font-size:14.5px;color:var(--ac-muted);line-height:1.55;">
-            16 câu cân bằng 4×4: <strong>Nghe hiểu · Từ vựng · Ngữ pháp · Đọc hiểu</strong>. Đạt từ <strong>70%</strong> trở lên trên các câu thuộc phạm vi đã học để xác nhận mốc kiểm chứng nội bộ (Đã học qua: <strong>${scoreInfo.coverage.coveragePct}%</strong> · Kiểm chứng cao nhất: <strong>${scoreInfo.verified.mockBestPct}%</strong>).
+            16 câu cân bằng 4×4: <strong>Nghe hiểu · Từ vựng · Ngữ pháp · Đọc hiểu</strong>. Đạt từ <strong>70%</strong> trở lên trên các câu thuộc phạm vi đã học để mở khoá chặng tiếp theo (Đã học qua: <strong>${scoreInfo.coverage.coveragePct}%</strong> · Cao nhất: <strong>${scoreInfo.verified.mockBestPct}%</strong>).
           </p>
           <div data-mt-disclaimer style="margin:0 0 16px;padding:10px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12.5px;color:var(--ac-ink-2);line-height:1.5;text-align:left;">
-            ${escapeHtml(MOCK_EXAM_DISCLAIMER_VI)} (Bài kiểm tra nội bộ — không thay thế kỳ thi chứng chỉ quốc tế.)
+            ${escapeHtml(MOCK_EXAM_DISCLAIMER_VI)} (Bài tự đánh giá trong ứng dụng — không thay thế kỳ thi chứng chỉ quốc tế.)
           </div>
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:${stageLockNotice ? '10px' : '20px'};">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:${stageLockNotice || lockedStages.length > 0 ? '10px' : '20px'};">
             ${([1, 2, 3, 4] as const)
               .map((st) => {
                 const unlocked = stageUnlock.isStageUnlocked(st);
+                const reason = unlocked ? '' : stageUnlock.lockReasonVi(st);
                 return `
-              <button type="button" class="btn btn-sm ${stage === st ? 'btn-comm' : 'btn-soft'}" data-mt-st="${st}" ${!unlocked ? 'data-stage-locked="1" aria-disabled="true" style="opacity:0.55;"' : ''}>
-                Chặng ${st}
+              <button type="button" class="btn btn-sm ${stage === st ? 'btn-comm' : 'btn-soft'}" data-mt-st="${st}" ${!unlocked ? `data-stage-locked="1" aria-disabled="true" title="${escapeHtml(reason)}" style="opacity:0.62;"` : ''}>
+                ${!unlocked ? '🔒 ' : ''}Chặng ${st}
               </button>
             `;
               })
               .join('')}
           </div>
-          ${stageLockNotice ? `<div data-mt-lock-notice role="status" style="margin-bottom:16px;padding:9px 12px;border-radius:11px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:12.5px;font-weight:700;text-align:left;">🔒 ${escapeHtml(stageLockNotice)}</div>` : ''}
+          ${
+            stageLockNotice
+              ? `<div data-mt-lock-notice role="status" style="margin-bottom:16px;padding:9px 12px;border-radius:11px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:12.5px;font-weight:700;text-align:left;">🔒 ${escapeHtml(stageLockNotice)}</div>`
+              : lockedStages.length > 0
+                ? `<div data-mt-lock-caption style="margin-bottom:16px;font-size:12px;color:var(--ac-muted);text-align:left;">🔒 ${escapeHtml(stageUnlock.lockReasonVi(lockedStages[0]))}</div>`
+                : ''
+          }
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
             <button type="button" class="btn btn-comm" data-mt-start style="padding:13px 28px;font-size:15.5px;">Bắt đầu làm đề →</button>
             <a href="${backHref}" class="btn btn-soft">Về Lộ trình</a>
@@ -491,7 +528,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
         <section class="clay-card" data-mt-result-screen style="padding:30px 26px;max-width:660px;margin:12px auto 0;text-align:center;">
           <div style="margin-bottom:10px;">
             <span class="yw-room-pill ${passed ? '' : 'is-legendary'}">
-              ${!graded.hasGradedItems ? 'CHƯA ĐỦ DỮ KIỆN TRONG PHẠM VI ĐÃ HỌC' : passed ? 'ĐẠT MỐC KIỂM TRA NỘI BỘ' : 'CẦN ÔN THÊM'} ${isNewBest ? '· KỶ LỤC MỚI' : ''}
+              ${!graded.hasGradedItems ? 'CHƯA ĐỦ DỮ KIỆN TRONG PHẠM VI ĐÃ HỌC' : passed ? 'ĐẠT MỐC KIỂM TRA' : 'CẦN ÔN THÊM'} ${isNewBest ? '· KỶ LỤC MỚI' : ''}
             </span>
           </div>
           <h1 style="margin:0 0 6px;font-size:26px;color:var(--ac-ink);">
@@ -656,11 +693,19 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
             : ''
         }
 
+        ${
+          pendingSkipWarn
+            ? `<div data-mt-skip-warn role="alert" style="margin-bottom:12px;padding:10px 14px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:13px;font-weight:700;">
+                ⚠ Bạn chưa chọn đáp án cho Câu ${qIdx + 1}. Chọn một đáp án ở trên hoặc bấm <strong>"Vẫn bỏ qua →"</strong> để sang câu tiếp.
+              </div>`
+            : ''
+        }
+
         <div style="display:flex;justify-content:space-between;gap:10px;">
           <button type="button" class="btn btn-soft" data-mt-prev ${qIdx === 0 ? 'disabled' : ''}>← Câu trước</button>
           ${
             qIdx + 1 < questions.length
-              ? `<button type="button" class="btn btn-comm" data-mt-next>Câu tiếp →</button>`
+              ? `<button type="button" class="btn btn-comm" data-mt-next>${pendingSkipWarn ? 'Vẫn bỏ qua →' : 'Câu tiếp →'}</button>`
               : `<button type="button" class="btn btn-comm" data-mt-submit ${submittingExam ? 'disabled' : ''}>Nộp bài chấm điểm</button>`
           }
         </div>
@@ -671,6 +716,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
     shell.body.querySelectorAll<HTMLElement>('[data-mt-pick]').forEach((b) => {
       b.addEventListener('click', () => {
         answers.set(q.id, b.dataset.mtPick ?? '');
+        pendingSkipWarn = false;
         persistMockDraft();
         audioService.playSfx('pop');
         render();
@@ -678,11 +724,19 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
     });
     shell.body.querySelector('[data-mt-prev]')?.addEventListener('click', () => {
       stopLangSpeech();
+      pendingSkipWarn = false;
       qIdx = Math.max(0, qIdx - 1);
       persistMockDraft();
       render();
     });
     shell.body.querySelector('[data-mt-next]')?.addEventListener('click', () => {
+      // Wave 14 (GỐC 4): Bỏ qua câu chưa trả lời phải cảnh báo trước (bấm lần 2 mới bỏ qua)
+      if (!answers.has(q.id) && !pendingSkipWarn) {
+        pendingSkipWarn = true;
+        render();
+        return;
+      }
+      pendingSkipWarn = false;
       stopLangSpeech();
       qIdx = Math.min(questions.length - 1, qIdx + 1);
       persistMockDraft();
@@ -724,6 +778,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
 
   render();
   return () => {
+    persistMockDraft();
     window.removeEventListener('pagehide', onPageHide);
     document.removeEventListener('visibilitychange', onVisChange);
     stopTimer();

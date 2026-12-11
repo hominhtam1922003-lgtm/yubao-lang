@@ -25,10 +25,11 @@ import {
   isVoiceCloudAllowedForSettings,
   resolveEffectiveAgeBand,
 } from '../services/ageBandPolicy';
-import { filterDuoQuestionsForAgeBand, filterZhWordsForAgeBand } from '../services/ageContentGate';
+import { evaluateTextAgeGate, filterDuoQuestionsForAgeBand, filterZhWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import {
   adaptDuoLessonForPreschool,
   PRESCHOOL_TOUCH_MIN_PX,
+  renderConceptVisualBadgeHtml,
   renderVisualCueTileHtml,
   speakVietnamesePrompt,
 } from '../services/earlyLearnerAdapter';
@@ -336,8 +337,19 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             excludeItemIds: new Set(lessonWords.map((w) => w.id)),
             preferMistakes: true,
           });
-          fsrsDueWords = mapFsrsCardsToWordItems(dueCards, stageWords, stageId).filter(
-            (w) => typeof w.topicId !== 'number' || w.topicId <= topicId,
+          const allowedStageWordIds = new Set(stageWords.map((w) => w.id));
+          fsrsDueWords = filterZhWordsForAgeBand(
+            mapFsrsCardsToWordItems(dueCards, stageWords, stageId).filter((w) => {
+              // B1: Khởi động CHỈ kéo từ thực sự thuộc kho hợp lệ của chặng/nhóm tuổi & chủ đề đã học (chặn 确实/订单/BCT lọt vào trẻ!)
+              if (ageBand !== 'adult' && !allowedStageWordIds.has(w.id)) return false;
+              if (ageBand !== 'adult' && /^w-bc-/i.test(w.id)) return false;
+              if (typeof w.topicId === 'number') {
+                if (w.topicId > topicId) return false;
+                if (!isUnitAllowedForAgeBand('zh', stageId, w.topicId, ageBand)) return false;
+              }
+              return true;
+            }),
+            ageBand,
           );
         } catch {
           fsrsDueWords = [];
@@ -383,9 +395,19 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       withContentFallback('DuoLessonScreen:mistakes', 'stage-3/words.json', loadStageWords(3), [] as WordItem[], loadErrors),
       withContentFallback('DuoLessonScreen:mistakes', 'stage-4/words.json', loadStageWords(4), [] as WordItem[], loadErrors),
     ]);
-    stageWordsPool = [...w1, ...w2, ...w3, ...w4];
+    stageWordsPool = filterZhWordsForAgeBand(
+      [...w1, ...w2, ...w3, ...w4].filter(
+        (w) => typeof w.topicId !== 'number' || isUnitAllowedForAgeBand('zh', Number(w.level) || resolveStageForTopic(w.topicId), w.topicId, ageBand),
+      ),
+      ageBand,
+    );
     for (const w of stageWordsPool) if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
-    const mistakeList = listMistakes();
+    const mistakeList = listMistakes().filter((m) => {
+      if (ageBand === 'adult') return true;
+      if (/^w-bc-/i.test(m.id)) return false;
+      if (typeof m.topicId === 'number' && !isUnitAllowedForAgeBand('zh', resolveStageForTopic(m.topicId), m.topicId, ageBand)) return false;
+      return !evaluateTextAgeGate(`${m.hanzi} ${m.meaningVi} ${m.exampleHanzi ?? ''} ${m.exampleVi ?? ''}`, ageBand);
+    });
     const taughtIds = getTaughtSet({
       prereqNodes: zhPrereqNodes,
       track,
@@ -406,9 +428,19 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       withContentFallback('DuoLessonScreen:recover-heart', 'stage-3/words.json', loadStageWords(3), [] as WordItem[], loadErrors),
       withContentFallback('DuoLessonScreen:recover-heart', 'stage-4/words.json', loadStageWords(4), [] as WordItem[], loadErrors),
     ]);
-    stageWordsPool = [...w1, ...w2, ...w3, ...w4];
+    stageWordsPool = filterZhWordsForAgeBand(
+      [...w1, ...w2, ...w3, ...w4].filter(
+        (w) => typeof w.topicId !== 'number' || isUnitAllowedForAgeBand('zh', Number(w.level) || resolveStageForTopic(w.topicId), w.topicId, ageBand),
+      ),
+      ageBand,
+    );
     for (const w of stageWordsPool) if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
-    const mistakeList = listMistakes();
+    const mistakeList = listMistakes().filter((m) => {
+      if (ageBand === 'adult') return true;
+      if (/^w-bc-/i.test(m.id)) return false;
+      if (typeof m.topicId === 'number' && !isUnitAllowedForAgeBand('zh', resolveStageForTopic(m.topicId), m.topicId, ageBand)) return false;
+      return !evaluateTextAgeGate(`${m.hanzi} ${m.meaningVi} ${m.exampleHanzi ?? ''} ${m.exampleVi ?? ''}`, ageBand);
+    });
     const taughtIds = getTaughtSet({
       prereqNodes: zhPrereqNodes,
       track,
@@ -429,9 +461,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       withContentFallback('DuoLessonScreen:placement', 'stage-3/words.json', loadStageWords(3), [] as WordItem[], loadErrors),
       withContentFallback('DuoLessonScreen:placement', 'stage-4/words.json', loadStageWords(4), [] as WordItem[], loadErrors),
     ]);
-    stageWordsPool = [...w1, ...w2, ...w3, ...w4];
+    const safeW1 = filterZhWordsForAgeBand(w1.filter((w) => typeof w.topicId !== 'number' || isUnitAllowedForAgeBand('zh', 1, w.topicId, ageBand)), ageBand);
+    const safeW2 = filterZhWordsForAgeBand(w2.filter((w) => typeof w.topicId !== 'number' || isUnitAllowedForAgeBand('zh', 2, w.topicId, ageBand)), ageBand);
+    const safeW3 = filterZhWordsForAgeBand(w3.filter((w) => typeof w.topicId !== 'number' || isUnitAllowedForAgeBand('zh', 3, w.topicId, ageBand)), ageBand);
+    const safeW4 = filterZhWordsForAgeBand(w4.filter((w) => typeof w.topicId !== 'number' || isUnitAllowedForAgeBand('zh', 4, w.topicId, ageBand)), ageBand);
+    stageWordsPool = [...safeW1, ...safeW2, ...safeW3, ...safeW4];
     for (const w of stageWordsPool) if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
-    questions = buildPlacementTestSession([w1, w2, w3, w4], curriculum).questions;
+    questions = buildPlacementTestSession([safeW1, safeW2, safeW3, safeW4], curriculum).questions;
   }
 
   let exitGuardEnabled = false;
@@ -512,13 +548,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   const plannedQuestionCount = Math.max(1, queue.length);
   const draftRouteKey =
     opts.mode === 'unit'
-      ? `zh:unit:t${topicId}:l${lessonIndex}`
+      ? `zh:${track}:unit:t${topicId}:l${lessonIndex}`
       : opts.mode === 'legendary'
-        ? `zh:legendary:t${topicId}`
+        ? `zh:${track}:legendary:t${topicId}`
         : opts.mode === 'components'
-          ? `zh:components:t${topicId}`
+          ? `zh:${track}:components:t${topicId}`
           : `zh:${opts.mode}`;
-  const rawLoadedDraft = loadValidSessionDraft(draftRouteKey);
+  const rawLoadedDraft = loadValidSessionDraft(draftRouteKey, undefined, ageBand);
   let pendingDraft: LessonSessionDraft | null =
     rawLoadedDraft && rawLoadedDraft.kind === 'duo' ? rawLoadedDraft : null;
   let qIdx = 0;
@@ -1111,6 +1147,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       schemaVersion: 1,
       kind: 'duo',
       routeKey: draftRouteKey,
+      ageBand,
       lang: 'zh',
       savedAtMs: 0,
       totalQuestions: queue.length,
@@ -1265,14 +1302,15 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       fallbackCorrect: correctCount,
     });
     const acc = unifiedMetrics.accuracyPct;
+    const displayAcc = unifiedMetrics.firstTryAccuracyPct;
     // Lỗi 145: Dùng chung một đồng hồ `sessionTracker` duy nhất cho cả phiên & thời gian làm bài
     const elapsedSec = Math.max(5, Math.round(sessionTracker.getElapsedMs() / 1000));
     const minStr = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
     const finalBoostMult = getEffectiveBoostMult();
-    // Lỗi 127: XP phân biệt đúng/sai — 0 câu đúng = 0 XP; số XP hiển thị khớp tuyệt đối với XP thực cộng.
+    // Lỗi 127 + Wave 14 (GỐC 4): XP phân biệt đúng/sai — 0 câu đúng = 0 XP; thưởng hoàn hảo chỉ khi đúng ngay lần đầu 100%.
     const plannedXp =
       correctCount > 0
-        ? earnedXp + (acc === 100 && skippedCount === 0 && attemptCount > 0 ? 20 * finalBoostMult : 0)
+        ? earnedXp + (displayAcc === 100 && skippedCount === 0 && attemptCount > 0 ? 20 * finalBoostMult : 0)
         : 0;
     let totalXp = plannedXp;
     let xpDailyCapHit = false;
@@ -1298,12 +1336,12 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       void zhBrainPlan.labelVi;
 
       if (opts.mode === 'unit') {
-        if (validTopicInCurriculum) {
+        if (validTopicInCurriculum && correctCount > 0) {
           markDuoNodeCompleted(`${track}:t${topicId}:l${safeLessonIdx}`);
           if (safeLessonIdx === 1) markDuoUnitCompleted(topicId);
           void recordUnitCompletedAt(`zh:${track}:t${topicId}`).catch(() => {});
         }
-        if (safeLessonIdx >= totalSubLessons && getXpBoostRemainingSec() === 0) {
+        if (correctCount > 0 && safeLessonIdx >= totalSubLessons && getXpBoostRemainingSec() === 0) {
           const until = activateXpBoost(15, { source: 'legendary' });
           boostUnlocked = Boolean(until);
         }
@@ -1320,15 +1358,15 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           }).catch(() => {});
         }
       } else if (opts.mode === 'components') {
-        if (validTopicInCurriculum) {
+        if (validTopicInCurriculum && correctCount > 0) {
           markDuoNodeCompleted(`${track}:t${topicId}:comp`);
         }
       } else if (opts.mode === 'legendary') {
-        if (validTopicInCurriculum) {
+        if (validTopicInCurriculum && correctCount > 0) {
           markDuoUnitCompleted(topicId);
           markDuoLegendaryCompleted(`${track}:t${topicId}`);
         }
-        if (getXpBoostRemainingSec() === 0) {
+        if (correctCount > 0 && getXpBoostRemainingSec() === 0) {
           const until = activateXpBoost(15, { source: 'legendary' });
           boostUnlocked = Boolean(until);
         }
@@ -1371,13 +1409,15 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             ? Math.min(10, totalXp)
             : totalXp;
       const completedLessonIdForRecord =
-        opts.mode === 'unit' && validTopicInCurriculum
-          ? `${track}:t${topicId}:l${safeLessonIdx}`
-          : opts.mode === 'components' && validTopicInCurriculum
-            ? `${track}:t${topicId}:comp`
-            : opts.mode === 'legendary' && validTopicInCurriculum
-              ? `${track}:t${topicId}:legendary`
-              : undefined;
+        correctCount <= 0
+          ? undefined
+          : opts.mode === 'unit' && validTopicInCurriculum
+            ? `${track}:t${topicId}:l${safeLessonIdx}`
+            : opts.mode === 'components' && validTopicInCurriculum
+              ? `${track}:t${topicId}:comp`
+              : opts.mode === 'legendary' && validTopicInCurriculum
+                ? `${track}:t${topicId}:legendary`
+                : undefined;
       const after = await recordStudyActivity({
         xpEarned: rewardXp,
         gemsEarned:
@@ -1459,11 +1499,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           </div>
           <div style="padding:16px 10px;border-radius:16px;background:var(--ac-brand-soft);border:1.5px solid rgba(16,185,129,0.35);">
             <div style="font-size:11.5px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;">Chính xác</div>
-            <div data-summary-accuracy style="font-size:26px;font-weight:800;color:var(--ac-ink);margin-top:2px;">${unifiedMetrics.gradedCount > 0 ? `${acc}%` : '—'}</div>
+            <div data-summary-accuracy style="font-size:26px;font-weight:800;color:var(--ac-ink);margin-top:2px;">${unifiedMetrics.gradedCount > 0 ? `${displayAcc}%` : '—'}</div>
             ${
               unifiedMetrics.skippedCount > 0
                 ? `<div data-summary-skip-note style="font-size:11px;font-weight:700;color:var(--ac-muted);margin-top:2px;">${unifiedMetrics.gradedCount > 0 ? `${unifiedMetrics.solvedCount}/${unifiedMetrics.gradedCount} câu đã chấm · ` : ''}bỏ qua ${unifiedMetrics.skippedCount}</div>`
-                : ''
+                : displayAcc < acc
+                  ? `<div style="font-size:11px;font-weight:700;color:var(--ac-muted);margin-top:2px;">Hoàn thành sau gợi ý: ${acc}%</div>`
+                  : ''
             }
           </div>
           <div style="padding:16px 10px;border-radius:16px;background:var(--ac-sky-soft);border:1.5px solid rgba(14,165,233,0.35);">
@@ -1486,7 +1528,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             const totalSpk = sum.speaking.asrPassed + sum.speaking.asrBelowThreshold + sum.speaking.ungraded;
             if (totalSpk > 0) {
               pills.push(
-                `<span class="yw-room-pill" data-yl008-speaking-summary>Nói: đạt ASR ${sum.speaking.asrPassed} · dưới ngưỡng ${sum.speaking.asrBelowThreshold} · chưa chấm được ${sum.speaking.ungraded} (${sum.ungradedSpeakingPct}%)</span>`,
+                `<span class="yw-room-pill" data-yl008-speaking-summary>Luyện nói: đạt ${sum.speaking.asrPassed} · cần luyện thêm ${sum.speaking.asrBelowThreshold} · chưa chấm được ${sum.speaking.ungraded} (${sum.ungradedSpeakingPct}%)</span>`,
               );
             }
             return pills.join('');
@@ -1734,8 +1776,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                         <span style="font-size:12.5px;color:var(--ac-muted);font-weight:700;">${escapeHtml(w.meaningVi)}</span>
                       </button>`
                     : `<button type="button" class="yw-match-card ${activeIntroWordIdx === idx ? 'is-selected' : ''}" data-intro-word="${idx}" aria-pressed="${activeIntroWordIdx === idx ? 'true' : 'false'}" ${activeIntroWordIdx === idx ? 'data-vocab-active="1"' : ''} style="min-height:86px;padding:11px 13px;text-align:left;align-items:flex-start;">
-                        <span class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(w.pinyin)}</span>
-                        <span class="hanzi" style="font-size:25px;">${escapeHtml(formatHanziForDisplay(w.hanzi))}</span>
+                        <div style="display:flex;align-items:center;gap:10px;width:100%;">
+                          ${renderConceptVisualBadgeHtml(w.meaningVi, w.hanzi, 40)}
+                          <div style="display:flex;flex-direction:column;min-width:0;flex:1;">
+                            <span class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(w.pinyin)}</span>
+                            <span class="hanzi" style="font-size:25px;">${escapeHtml(formatHanziForDisplay(w.hanzi))}</span>
+                          </div>
+                        </div>
                         <span style="font-size:13px;color:var(--ac-ink-2);font-weight:700;">${escapeHtml(w.meaningVi)}</span>
                         ${w.hanzi.length >= 2 && w.literalVi ? `<span style="font-size:11.5px;color:var(--ac-warn);font-weight:600;margin-top:2px;">${escapeHtml(w.literalVi)}</span>` : ''}
                       </button>`,
@@ -1973,7 +2020,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         ${!feedback && !isPreschool ? `<div style="margin-top:14px;text-align:right;"><button type="button" class="btn btn-sm btn-soft" data-duo-cant-listen>Hiện không nghe được (bỏ qua)</button></div>` : ''}
       `;
     } else if (q.kind === 'listen-tap') {
-      const hideListenTapMeaning = isBlindListenActive;
+      // GỐC 3: Câu nghe xếp thẻ luôn ẩn nghĩa gợi ý trước khi trả lời (trừ chế độ hỗ trợ nghe kém) để không lộ đáp án
+      const hideListenTapMeaning = !feedback && !isDeafMode;
       bodyHtml = `
         <div style="padding:18px 20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:16px 0 20px;">
           ${
@@ -2010,7 +2058,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         <div style="padding:18px 20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:14px 0 18px;">
           <div style="font-size:12px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Dịch sang tiếng Trung</div>
           <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">“${escapeHtml(q.sentenceVi ?? '')}”</div>
-          <button type="button" class="btn btn-sm btn-soft" data-duo-play="1" style="margin-top:10px;">${UI_SVG.speaker} Nghe gợi ý âm thanh</button>
+          ${feedback ? `<button type="button" class="btn btn-sm btn-soft" data-duo-play="1" style="margin-top:10px;">${UI_SVG.speaker} Nghe câu đáp án</button>` : ''}
         </div>
         ${renderWordBankBlock(true)}
       `;
@@ -2167,7 +2215,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           ${effectiveShowPy && clozePy ? `<div class="pinyin" style="font-size:16.5px;margin-bottom:4px;">${colorizeTonePinyin(clozePy)}</div>` : ''}
           <div class="hanzi" style="font-size:32px;margin-bottom:8px;">${escapeHtml(formatHanziForDisplay(q.hanzi ?? ''))}</div>
           <div style="font-size:15px;color:var(--ac-muted);font-weight:600;">Nghĩa: ${escapeHtml(q.sentenceVi ?? '')}</div>
-          ${q.audio || q.sentenceHanzi ? `<button type="button" class="btn btn-sm btn-listen" data-duo-play="1" style="margin-top:10px;">${UI_SVG.speaker} Nghe câu mẫu</button>` : ''}
+          ${feedback && (q.audio || q.sentenceHanzi) ? `<button type="button" class="btn btn-sm btn-listen" data-duo-play="1" style="margin-top:10px;">${UI_SVG.speaker} Nghe câu mẫu</button>` : ''}
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;">
           ${(q.options ?? [])

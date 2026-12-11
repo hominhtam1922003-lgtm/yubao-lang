@@ -28,7 +28,8 @@
     "audio": "audio/teacher-abbd16d013fa.mp3",
     "ageBand": "adult",
     "hanViet": "Điều Kiện",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 9
   },
   {
     "id": "w-bc-t9-2",
@@ -60,7 +61,8 @@
     "audio": "audio/teacher-8955fd9f2b5c.mp3",
     "ageBand": "adult",
     "hanViet": "Nhượng Bộ",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 9
   },
   {
     "id": "w-bc-t9-3",
@@ -92,7 +94,8 @@
     "audio": "audio/teacher-f858164d40bf.mp3",
     "ageBand": "adult",
     "hanViet": "Để Tuyến",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 9
   },
   {
     "id": "w-bc-t9-4",
@@ -123,7 +126,8 @@
     "audio": "audio/teacher-574591f0adc9.mp3",
     "ageBand": "adult",
     "hanViet": "Song Phương",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 9
   },
   {
     "id": "w-bc-t9-5",
@@ -154,7 +158,8 @@
     "audio": "audio/teacher-0e8cd206be9c.mp3",
     "ageBand": "adult",
     "hanViet": "Hiệp Nghị",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 9
   },
   {
     "id": "w-bc-t10-1",
@@ -186,7 +191,8 @@
     "audio": "audio/teacher-8bcad81dede8.mp3",
     "ageBand": "adult",
     "hanViet": "Định Kim",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 10
   },
   {
     "id": "w-bc-t10-2",
@@ -218,7 +224,8 @@
     "audio": "audio/teacher-59b2f986f1da.mp3",
     "ageBand": "adult",
     "hanViet": "Vĩ Khoản",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 10
   },
   {
     "id": "w-bc-t10-3",
@@ -249,7 +256,8 @@
     "audio": "audio/teacher-ef7a2ad28e88.mp3",
     "ageBand": "adult",
     "hanViet": "Chiết Khấu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 10
   },
   {
     "id": "w-bc-t10-4",
@@ -280,7 +288,8 @@
     "audio": "audio/teacher-78164cca44d9.mp3",
     "ageBand": "adult",
     "hanViet": "Đáo Kỳ",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 10
   },
   {
     "id": "w-bc-t10-5",
@@ -312,7 +321,8 @@
     "audio": "audio/teacher-6aacc5e5f371.mp3",
     "ageBand": "adult",
     "hanViet": "Thu Cứ",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 10
   },
   {
     "id": "w-bc-t11-1",
@@ -343,7 +353,8 @@
     "audio": "audio/teacher-c92d1d52fa0d.mp3",
     "ageBand": "adult",
     "hanViet": "Vật Lưu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 11
   },
   {
     "id": "w-bc-t11-2",
@@ -375,7 +386,8 @@
     "audio": "audio/teacher-2ab2bcdd9781.mp3",
     "ageBand": "adult",
     "hanViet": "Phát Hóa",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 11
   },
   {
     "id": "w-bc-t11-3",
@@ -407,7 +419,8 @@
     "audio": "audio/teacher-a46c75a17ec8.mp3",
     "ageBand": "adult",
     "hanViet": "Đáo Hóa",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 11
   },
   {
     "id": "w-bc-t11-4",
@@ -438,7 +451,8 @@
     "audio": "audio/teacher-6bc2862d0e7c.mp3",
     "ageBand": "adult",
     "hanViet": "Diên Trì",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 11
   },
   {
     "id": "w-bc-t11-5",
@@ -470,7 +484,8 @@
     "audio": "audio/teacher-5f768e5d941a.mp3",
     "ageBand": "adult",
     "hanViet": "Khoái Đệ Viên",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 11
   },
   {
     "id": "w-bc-t12-1",
@@ -501,7 +516,8 @@
     "audio": "audio/teacher-052c1e7d4d11.mp3",
     "ageBand": "adult",
     "hanViet": "Khố Tồn",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 12
   },
   {
     "id": "w-bc-t12-2",
@@ -533,7 +549,8 @@
     "audio": "audio/teacher-cc8a4372c55a.mp3",
     "ageBand": "adult",
     "hanViet": "Kiểm Nghiệm",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 12
   },
   {
     "id": "w-bc-t12-3",
@@ -565,7 +582,8 @@
     "audio": "audio/teacher-e2fe7b11e4b2.mp3",
     "ageBand": "adult",
     "hanViet": "Hợp Cách",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 12
   },
   {
     "id": "w-bc-t12-4",
@@ -597,7 +615,8 @@
     "audio": "audio/teacher-1ae75da1b8ea.mp3",
     "ageBand": "adult",
     "hanViet": "Thanh Đơn",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 12
   },
   {
     "id": "w-bc-t12-5",
@@ -629,7 +648,8 @@
     "audio": "audio/teacher-c368abd3cf76.mp3",
     "ageBand": "adult",
     "hanViet": "Thoái Hồi",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 12
   },
   {
     "id": "w-bc-t13-1",
@@ -660,7 +680,8 @@
     "audio": "audio/teacher-fd63515bddf4.mp3",
     "ageBand": "adult",
     "hanViet": "Đầu Tố",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 13
   },
   {
     "id": "w-bc-t13-2",
@@ -691,7 +712,8 @@
     "audio": "audio/teacher-39fcbbc76544.mp3",
     "ageBand": "adult",
     "hanViet": "Xử Lý",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 13
   },
   {
     "id": "w-bc-t13-3",
@@ -722,7 +744,8 @@
     "audio": "audio/teacher-26703c77f9c6.mp3",
     "ageBand": "adult",
     "hanViet": "Thoái Hoán",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 13
   },
   {
     "id": "w-bc-t13-4",
@@ -755,7 +778,8 @@
     "audio": "audio/teacher-e3e3802b3757.mp3",
     "ageBand": "adult",
     "hanViet": "Bồi Thường",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 13
   },
   {
     "id": "w-bc-t13-5",
@@ -786,7 +810,8 @@
     "audio": "audio/teacher-45f39b78c142.mp3",
     "ageBand": "adult",
     "hanViet": "Cải Tiến",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 13
   },
   {
     "id": "w-bc-t14-1",
@@ -817,7 +842,8 @@
     "audio": "audio/teacher-3c7ed114af89.mp3",
     "ageBand": "adult",
     "hanViet": "Điều Khoản",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 14
   },
   {
     "id": "w-bc-t14-2",
@@ -848,7 +874,8 @@
     "audio": "audio/teacher-6678f72e3630.mp3",
     "ageBand": "adult",
     "hanViet": "Thiêm Đính",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 14
   },
   {
     "id": "w-bc-t14-3",
@@ -879,7 +906,8 @@
     "audio": "audio/teacher-60cf96d42e93.mp3",
     "ageBand": "adult",
     "hanViet": "Sinh Hiệu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 14
   },
   {
     "id": "w-bc-t14-4",
@@ -910,7 +938,8 @@
     "audio": "audio/teacher-148c3c57db49.mp3",
     "ageBand": "adult",
     "hanViet": "Vi Ước",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 14
   },
   {
     "id": "w-bc-t14-5",
@@ -941,7 +970,8 @@
     "audio": "audio/teacher-ca0a7bd3c610.mp3",
     "ageBand": "adult",
     "hanViet": "Cái Chương",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 14
   },
   {
     "id": "w-bc-t15-1",
@@ -972,7 +1002,8 @@
     "audio": "audio/teacher-320637ee8867.mp3",
     "ageBand": "adult",
     "hanViet": "Thôi Quảng",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 15
   },
   {
     "id": "w-bc-t15-2",
@@ -1003,7 +1034,8 @@
     "audio": "audio/teacher-2b70e50506f6.mp3",
     "ageBand": "adult",
     "hanViet": "Cừ Đạo",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 15
   },
   {
     "id": "w-bc-t15-3",
@@ -1034,7 +1066,8 @@
     "audio": "audio/teacher-a235f439e84e.mp3",
     "ageBand": "adult",
     "hanViet": "Tiêu Phí Giả",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 15
   },
   {
     "id": "w-bc-t15-4",
@@ -1065,7 +1098,8 @@
     "audio": "audio/teacher-9de09a8fe062.mp3",
     "ageBand": "adult",
     "hanViet": "Xúc Tiêu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 15
   },
   {
     "id": "w-bc-t15-5",
@@ -1097,7 +1131,8 @@
     "audio": "audio/teacher-2d50f2950729.mp3",
     "ageBand": "adult",
     "hanViet": "Khẩu Bi",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 15
   },
   {
     "id": "w-bc-t16-1",
@@ -1128,7 +1163,8 @@
     "audio": "audio/teacher-f591b39dae24.mp3",
     "ageBand": "adult",
     "hanViet": "Chủ Bá",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 16
   },
   {
     "id": "w-bc-t16-2",
@@ -1159,7 +1195,8 @@
     "audio": "audio/teacher-3e67190c680f.mp3",
     "ageBand": "adult",
     "hanViet": "Hạ Đơn",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 16
   },
   {
     "id": "w-bc-t16-3",
@@ -1190,7 +1227,8 @@
     "audio": "audio/teacher-d0ada1d10c1d.mp3",
     "ageBand": "adult",
     "hanViet": "Liên Tiếp",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 16
   },
   {
     "id": "w-bc-t16-4",
@@ -1221,7 +1259,8 @@
     "audio": "audio/teacher-225eae00b486.mp3",
     "ageBand": "adult",
     "hanViet": "Tiêu Lượng",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 16
   },
   {
     "id": "w-bc-t16-5",
@@ -1252,6 +1291,7 @@
     "audio": "audio/teacher-8647827b6497.mp3",
     "ageBand": "adult",
     "hanViet": "Miểu Sát",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "topicId": 16
   }
 ]

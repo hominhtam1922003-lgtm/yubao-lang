@@ -2846,7 +2846,8 @@
       },
       {
         "target": "Our candid clerk acknowledged the invoice mistake with a sincere apology.",
-        "vi": "Nhân viên thẳng thắn đã thừa nhận lỗi sai trên hóa đơn cùng lời xin lỗi chân thành."
+        "vi": "Nhân viên thẳng thắn đã thừa nhận lỗi sai trên hóa đơn cùng lời xin lỗi chân thành.",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"
@@ -3021,12 +3022,14 @@
     "meaningVi": "cân nhắc",
     "example": {
       "target": "Please consider our flexible contract for your summer internship.",
-      "vi": "Vui lòng cân nhắc bản hợp đồng linh hoạt của chúng tôi cho kỳ thực tập mùa hè của bạn."
+      "vi": "Vui lòng cân nhắc bản hợp đồng linh hoạt của chúng tôi cho kỳ thực tập mùa hè của bạn.",
+      "ageBand": "12+"
     },
     "examples": [
       {
         "target": "Please consider our flexible contract for your summer internship.",
-        "vi": "Vui lòng cân nhắc bản hợp đồng linh hoạt của chúng tôi cho kỳ thực tập mùa hè của bạn."
+        "vi": "Vui lòng cân nhắc bản hợp đồng linh hoạt của chúng tôi cho kỳ thực tập mùa hè của bạn.",
+        "ageBand": "12+"
       },
       {
         "target": "We are considering a compact apartment by the peaceful park.",
@@ -3214,7 +3217,8 @@
       },
       {
         "target": "Why did the accountant oppose our merger with that subsidiary?",
-        "vi": "Tại sao kế toán viên lại phản đối việc chúng ta sáp nhập với công ty con đó?"
+        "vi": "Tại sao kế toán viên lại phản đối việc chúng ta sáp nhập với công ty con đó?",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"
@@ -3467,7 +3471,8 @@
       },
       {
         "target": "Our lawyer suggested a reasonable solution in the contract discussion.",
-        "vi": "Luật sư của chúng tôi đã đề xuất một giải pháp hợp lý trong buổi thảo luận hợp đồng."
+        "vi": "Luật sư của chúng tôi đã đề xuất một giải pháp hợp lý trong buổi thảo luận hợp đồng.",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"
@@ -3628,7 +3633,8 @@
       },
       {
         "target": "Our consultant recommended a realistic revenue plan for the startup.",
-        "vi": "Chuyên gia tư vấn của chúng tôi đã đề xuất một kế hoạch doanh thu thực tế cho công ty khởi nghiệp."
+        "vi": "Chuyên gia tư vấn của chúng tôi đã đề xuất một kế hoạch doanh thu thực tế cho công ty khởi nghiệp.",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"
@@ -5698,7 +5704,8 @@
       },
       {
         "target": "I often have strong fatigue on Friday from overtime.",
-        "vi": "Tôi thường cảm thấy mệt mỏi rã rời vào thứ Sáu vì làm thêm giờ."
+        "vi": "Tôi thường cảm thấy mệt mỏi rã rời vào thứ Sáu vì làm thêm giờ.",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"
@@ -6273,7 +6280,8 @@
       },
       {
         "target": "This digital application can streamline our invoice verification.",
-        "vi": "Ứng dụng kỹ thuật số này có thể tinh gọn quy trình xác minh hóa đơn của chúng ta."
+        "vi": "Ứng dụng kỹ thuật số này có thể tinh gọn quy trình xác minh hóa đơn của chúng ta.",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"
@@ -6296,7 +6304,8 @@
       },
       {
         "target": "Consultants evaluate all expenses while reviewing a company contract.",
-        "vi": "Các chuyên gia tư vấn đánh giá toàn bộ chi phí trong khi rà soát hợp đồng công ty."
+        "vi": "Các chuyên gia tư vấn đánh giá toàn bộ chi phí trong khi rà soát hợp đồng công ty.",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"
@@ -6333,12 +6342,14 @@
     "meaningVi": "chủ động đi trước",
     "example": {
       "target": "A proactive recruiter calls candidates early to confirm appointments.",
-      "vi": "Một nhà tuyển dụng chủ động gọi điện sớm cho ứng viên để xác nhận lịch hẹn."
+      "vi": "Một nhà tuyển dụng chủ động gọi điện sớm cho ứng viên để xác nhận lịch hẹn.",
+      "ageBand": "12+"
     },
     "examples": [
       {
         "target": "A proactive recruiter calls candidates early to confirm appointments.",
-        "vi": "Một nhà tuyển dụng chủ động gọi điện sớm cho ứng viên để xác nhận lịch hẹn."
+        "vi": "Một nhà tuyển dụng chủ động gọi điện sớm cho ứng viên để xác nhận lịch hẹn.",
+        "ageBand": "12+"
       },
       {
         "target": "My proactive partner confirmed our accommodation two weeks early.",
@@ -6365,7 +6376,8 @@
       },
       {
         "target": "A transparent contract helps our client understand all expenses.",
-        "vi": "Một bản hợp đồng minh bạch giúp khách hàng của chúng tôi hiểu rõ mọi chi phí."
+        "vi": "Một bản hợp đồng minh bạch giúp khách hàng của chúng tôi hiểu rõ mọi chi phí.",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"
@@ -6411,7 +6423,8 @@
       },
       {
         "target": "Our revenue was very strong in the second quarter of this year.",
-        "vi": "Doanh thu của chúng tôi rất khả quan trong quý hai của năm nay."
+        "vi": "Doanh thu của chúng tôi rất khả quan trong quý hai của năm nay.",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"
@@ -7676,7 +7689,8 @@
       },
       {
         "target": "Enjoy a quiet nap on Saturday to recuperate from overtime.",
-        "vi": "Hãy chợp mắt yên tĩnh vào thứ Bảy để hồi sức sau những giờ làm thêm."
+        "vi": "Hãy chợp mắt yên tĩnh vào thứ Bảy để hồi sức sau những giờ làm thêm.",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"

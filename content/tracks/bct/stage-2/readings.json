@@ -1768,7 +1768,7 @@
     "topicId": 14,
     "title": "Ngày ký hợp đồng lớn",
     "mode": "fluent",
-    "knownPercent": 90,
+    "knownPercent": 88,
     "newWords": [
       "条款",
       "签订"
@@ -1963,12 +1963,8 @@
             "pinyin": "wǒ men"
           },
           {
-            "w": "不",
-            "pinyin": "bù"
-          },
-          {
-            "w": "会",
-            "pinyin": "huì"
+            "w": "不会",
+            "pinyin": "bù huì"
           },
           {
             "w": "违约",

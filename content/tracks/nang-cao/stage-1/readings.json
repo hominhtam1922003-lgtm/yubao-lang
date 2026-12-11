@@ -356,7 +356,7 @@
     "topicId": 2,
     "title": "Yubao đặt mục tiêu điểm số",
     "mode": "fluent",
-    "knownPercent": 67,
+    "knownPercent": 63,
     "newWords": [
       "水平",
       "分数"
@@ -408,12 +408,8 @@
             "pinyin": "tā"
           },
           {
-            "w": "每",
-            "pinyin": "měi"
-          },
-          {
-            "w": "天",
-            "pinyin": "tiān"
+            "w": "每天",
+            "pinyin": "měi tiān"
           },
           {
             "w": "预习",

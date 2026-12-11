@@ -432,12 +432,8 @@
             "pinyin": "rèn shi"
           },
           {
-            "w": "我",
-            "pinyin": "wǒ"
-          },
-          {
-            "w": "们",
-            "pinyin": "men"
+            "w": "我们",
+            "pinyin": "wǒ men"
           },
           {
             "w": "。",
@@ -697,12 +693,8 @@
             "pinyin": ""
           },
           {
-            "w": "我",
-            "pinyin": "wǒ"
-          },
-          {
-            "w": "们",
-            "pinyin": "men"
+            "w": "我们",
+            "pinyin": "wǒ men"
           },
           {
             "w": "很",
@@ -1156,36 +1148,24 @@
             "pinyin": "ài"
           },
           {
-            "w": "我",
-            "pinyin": "wǒ"
-          },
-          {
-            "w": "们",
-            "pinyin": "men"
+            "w": "我们",
+            "pinyin": "wǒ men"
           },
           {
             "w": "。",
             "pinyin": ""
           },
           {
-            "w": "我",
-            "pinyin": "wǒ"
-          },
-          {
-            "w": "们",
-            "pinyin": "men"
+            "w": "我们",
+            "pinyin": "wǒ men"
           },
           {
             "w": "爱",
             "pinyin": "ài"
           },
           {
-            "w": "我",
-            "pinyin": "wǒ"
-          },
-          {
-            "w": "们",
-            "pinyin": "men"
+            "w": "我们",
+            "pinyin": "wǒ men"
           },
           {
             "w": "的",
@@ -1625,7 +1605,7 @@
     "topicId": 6,
     "title": "Buổi chiều ở quán trà sữa",
     "mode": "study",
-    "knownPercent": 82,
+    "knownPercent": 81,
     "newWords": [
       "奶茶",
       "少糖",
@@ -1845,12 +1825,8 @@
             "pinyin": ""
           },
           {
-            "w": "我",
-            "pinyin": "wǒ"
-          },
-          {
-            "w": "们",
-            "pinyin": "men"
+            "w": "我们",
+            "pinyin": "wǒ men"
           },
           {
             "w": "很",
@@ -2266,7 +2242,7 @@
     "topicId": 8,
     "title": "问路",
     "mode": "study",
-    "knownPercent": 82,
+    "knownPercent": 81,
     "newWords": [
       "左边",
       "车站"
@@ -2475,12 +2451,8 @@
             "pinyin": ""
           },
           {
-            "w": "我",
-            "pinyin": "wǒ"
-          },
-          {
-            "w": "们",
-            "pinyin": "men"
+            "w": "我们",
+            "pinyin": "wǒ men"
           },
           {
             "w": "在",
@@ -2777,12 +2749,8 @@
             "pinyin": ""
           },
           {
-            "w": "我",
-            "pinyin": "wǒ"
-          },
-          {
-            "w": "们",
-            "pinyin": "men"
+            "w": "我们",
+            "pinyin": "wǒ men"
           },
           {
             "w": "去",
@@ -2969,12 +2937,8 @@
             "pinyin": ""
           },
           {
-            "w": "他",
-            "pinyin": "tā"
-          },
-          {
-            "w": "们",
-            "pinyin": "men"
+            "w": "他们",
+            "pinyin": "tā men"
           },
           {
             "w": "很",

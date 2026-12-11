@@ -1167,7 +1167,8 @@
       },
       {
         "target": "This modern theory explains how inflation influences household savings.",
-        "vi": "Lý thuyết hiện đại này giải thích cách lạm phát ảnh hưởng đến khoản tiết kiệm của hộ gia đình."
+        "vi": "Lý thuyết hiện đại này giải thích cách lạm phát ảnh hưởng đến khoản tiết kiệm của hộ gia đình.",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"
@@ -1779,12 +1780,14 @@
     "meaningVi": "tiết lộ cho thấy",
     "example": {
       "target": "The annual audit did not reveal any accounting mistakes.",
-      "vi": "Cuộc kiểm toán hàng năm không tiết lộ bất kỳ sai sót kế toán nào."
+      "vi": "Cuộc kiểm toán hàng năm không tiết lộ bất kỳ sai sót kế toán nào.",
+      "ageBand": "12+"
     },
     "examples": [
       {
         "target": "The annual audit did not reveal any accounting mistakes.",
-        "vi": "Cuộc kiểm toán hàng năm không tiết lộ bất kỳ sai sót kế toán nào."
+        "vi": "Cuộc kiểm toán hàng năm không tiết lộ bất kỳ sai sót kế toán nào.",
+        "ageBand": "12+"
       },
       {
         "target": "Ancient pottery bowls reveal how island communities shared dinner together.",
@@ -1871,12 +1874,14 @@
     "meaningVi": "minh họa",
     "example": {
       "target": "These concise statistics illustrate our consistent revenue growth over five years.",
-      "vi": "Những số liệu súc tích này minh họa tốc độ tăng trưởng doanh thu ổn định của chúng tôi trong năm năm."
+      "vi": "Những số liệu súc tích này minh họa tốc độ tăng trưởng doanh thu ổn định của chúng tôi trong năm năm.",
+      "ageBand": "12+"
     },
     "examples": [
       {
         "target": "These concise statistics illustrate our consistent revenue growth over five years.",
-        "vi": "Những số liệu súc tích này minh họa tốc độ tăng trưởng doanh thu ổn định của chúng tôi trong năm năm."
+        "vi": "Những số liệu súc tích này minh họa tốc độ tăng trưởng doanh thu ổn định của chúng tôi trong năm năm.",
+        "ageBand": "12+"
       },
       {
         "target": "The talented designer will illustrate this vivid folklore book.",
@@ -2018,7 +2023,8 @@
       },
       {
         "target": "Reviewing every clause is crucial when signing an international contract.",
-        "vi": "Xem xét từng điều khoản là điều then chốt khi ký một hợp đồng quốc tế."
+        "vi": "Xem xét từng điều khoản là điều then chốt khi ký một hợp đồng quốc tế.",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"
@@ -2492,12 +2498,14 @@
     "meaningVi": "chờ chút / giữ vững",
     "example": {
       "target": "Please hold on for one minute while I find your invoice.",
-      "vi": "Vui lòng chờ một phút trong lúc tôi tìm hóa đơn của bạn."
+      "vi": "Vui lòng chờ một phút trong lúc tôi tìm hóa đơn của bạn.",
+      "ageBand": "12+"
     },
     "examples": [
       {
         "target": "Please hold on for one minute while I find your invoice.",
-        "vi": "Vui lòng chờ một phút trong lúc tôi tìm hóa đơn của bạn."
+        "vi": "Vui lòng chờ một phút trong lúc tôi tìm hóa đơn của bạn.",
+        "ageBand": "12+"
       },
       {
         "target": "Hold on to your seat while the ferry crosses windy harbor clouds.",
@@ -2883,12 +2891,14 @@
     "meaningVi": "suy nghĩ kỹ lại",
     "example": {
       "target": "Take two days to think over our generous internship contract.",
-      "vi": "Hãy dành hai ngày để suy nghĩ kỹ về hợp đồng thực tập hậu hĩnh của chúng tôi."
+      "vi": "Hãy dành hai ngày để suy nghĩ kỹ về hợp đồng thực tập hậu hĩnh của chúng tôi.",
+      "ageBand": "12+"
     },
     "examples": [
       {
         "target": "Take two days to think over our generous internship contract.",
-        "vi": "Hãy dành hai ngày để suy nghĩ kỹ về hợp đồng thực tập hậu hĩnh của chúng tôi."
+        "vi": "Hãy dành hai ngày để suy nghĩ kỹ về hợp đồng thực tập hậu hĩnh của chúng tôi.",
+        "ageBand": "12+"
       },
       {
         "target": "She walked along the garden to think over her uncle viewpoint.",
@@ -2961,7 +2971,8 @@
       },
       {
         "target": "If the client opposes our plan, we are back to square one.",
-        "vi": "Nếu khách hàng phản đối kế hoạch của chúng ta, chúng ta sẽ phải quay lại vạch xuất phát."
+        "vi": "Nếu khách hàng phản đối kế hoạch của chúng ta, chúng ta sẽ phải quay lại vạch xuất phát.",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"
@@ -3159,12 +3170,14 @@
     "meaningVi": "nói ngắn gọn súc tích là",
     "example": {
       "target": "In a nutshell, our quarterly revenue soared and our margins expanded.",
-      "vi": "Nói ngắn gọn súc tích là doanh thu quý của chúng tôi tăng vọt và biên lợi nhuận cũng mở rộng."
+      "vi": "Nói ngắn gọn súc tích là doanh thu quý của chúng tôi tăng vọt và biên lợi nhuận cũng mở rộng.",
+      "ageBand": "12+"
     },
     "examples": [
       {
         "target": "In a nutshell, our quarterly revenue soared and our margins expanded.",
-        "vi": "Nói ngắn gọn súc tích là doanh thu quý của chúng tôi tăng vọt và biên lợi nhuận cũng mở rộng."
+        "vi": "Nói ngắn gọn súc tích là doanh thu quý của chúng tôi tăng vọt và biên lợi nhuận cũng mở rộng.",
+        "ageBand": "12+"
       },
       {
         "target": "Can you describe our modern healthcare policy in a nutshell?",
@@ -3205,16 +3218,19 @@
     "meaningVi": "xoay xở đủ trang trải cuộc sống",
     "example": {
       "target": "Widespread inflation makes it challenging for modest households to make ends meet.",
-      "vi": "Lạm phát lan rộng khiến các hộ gia đình thu nhập khiêm tốn chật vật xoay xở đủ trang trải cuộc sống."
+      "vi": "Lạm phát lan rộng khiến các hộ gia đình thu nhập khiêm tốn chật vật xoay xở đủ trang trải cuộc sống.",
+      "ageBand": "12+"
     },
     "examples": [
       {
         "target": "Widespread inflation makes it challenging for modest households to make ends meet.",
-        "vi": "Lạm phát lan rộng khiến các hộ gia đình thu nhập khiêm tốn chật vật xoay xở đủ trang trải cuộc sống."
+        "vi": "Lạm phát lan rộng khiến các hộ gia đình thu nhập khiêm tốn chật vật xoay xở đủ trang trải cuộc sống.",
+        "ageBand": "12+"
       },
       {
         "target": "He worked overtime at the neighborhood bakery to help make ends meet.",
-        "vi": "Anh ấy đã làm thêm giờ tại tiệm bánh khu phố để xoay xở đủ trang trải cuộc sống."
+        "vi": "Anh ấy đã làm thêm giờ tại tiệm bánh khu phố để xoay xở đủ trang trải cuộc sống.",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"
@@ -3490,7 +3506,8 @@
       },
       {
         "target": "The merger transition plan is still up in the air on Friday.",
-        "vi": "Kế hoạch chuyển giao sáp nhập vào thứ Sáu vẫn còn bỏ ngỏ."
+        "vi": "Kế hoạch chuyển giao sáp nhập vào thứ Sáu vẫn còn bỏ ngỏ.",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"
@@ -3550,12 +3567,14 @@
     "meaningVi": "điền thông tin",
     "example": {
       "target": "Please fill in your full name and address on this visa document.",
-      "vi": "Vui lòng điền đầy đủ họ tên và địa chỉ của bạn vào tờ khai thị thực này."
+      "vi": "Vui lòng điền đầy đủ họ tên và địa chỉ của bạn vào tờ khai thị thực này.",
+      "ageBand": "12+"
     },
     "examples": [
       {
         "target": "Please fill in your full name and address on this visa document.",
-        "vi": "Vui lòng điền đầy đủ họ tên và địa chỉ của bạn vào tờ khai thị thực này."
+        "vi": "Vui lòng điền đầy đủ họ tên và địa chỉ của bạn vào tờ khai thị thực này.",
+        "ageBand": "12+"
       },
       {
         "target": "Every clinic patient must fill in a concise summary at the counter.",
@@ -5261,7 +5280,8 @@
       },
       {
         "target": "The office shared a concise memorandum summarizing the Wednesday agenda.",
-        "vi": "Văn phòng đã gửi một bản ghi nhớ ngắn gọn tóm tắt chương trình làm việc thứ Tư."
+        "vi": "Văn phòng đã gửi một bản ghi nhớ ngắn gọn tóm tắt chương trình làm việc thứ Tư.",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"
@@ -6572,7 +6592,8 @@
       },
       {
         "target": "The bilateral visa agreement streamlines sightseeing between our two capitals.",
-        "vi": "Thỏa thuận thị thực song phương giúp tinh gọn việc tham quan du lịch giữa hai thủ đô."
+        "vi": "Thỏa thuận thị thực song phương giúp tinh gọn việc tham quan du lịch giữa hai thủ đô.",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"
@@ -6710,7 +6731,8 @@
       },
       {
         "target": "We should confer with our lawyer on Tuesday about that contract.",
-        "vi": "Chúng ta nên bàn bạc với luật sư vào thứ Ba về bản hợp đồng đó."
+        "vi": "Chúng ta nên bàn bạc với luật sư vào thứ Ba về bản hợp đồng đó.",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"
@@ -6825,7 +6847,8 @@
       },
       {
         "target": "Clients appreciate consultants who share forthright answers about realistic roadmaps.",
-        "vi": "Khách hàng đánh giá cao những chuyên gia tư vấn chia sẻ câu trả lời thẳng thắn về lộ trình thực tế."
+        "vi": "Khách hàng đánh giá cao những chuyên gia tư vấn chia sẻ câu trả lời thẳng thắn về lộ trình thực tế.",
+        "ageBand": "12+"
       }
     ],
     "ageBand": "7-11"

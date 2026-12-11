@@ -57,6 +57,7 @@ import type { LessonItem, TopicMeta, WordItem } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
 import { colorizeTonePinyin } from '../utils/pinyinLookup';
+import { matchesAccentInsensitive } from '../utils/vietnameseSearch';
 
 const NODE_SVG = {
   lesson: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
@@ -188,13 +189,25 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
     allTopicsInit.find((t) => !duoDoneSet.has(t.id) || t.lessonIds.some((id) => !completedSet.has(id))) ??
     allTopicsInit[0];
   const initUnlock = getStageUnlockStatus('zh', settings, progress);
+  const stageSessionKey = (tr: CurriculumTrack) => `yubao-zh-active-stage-v1:${tr}`;
+  let rememberedStage = 0;
+  try {
+    rememberedStage = Number(window.sessionStorage?.getItem(stageSessionKey(track)) ?? 0);
+  } catch {
+    rememberedStage = 0;
+  }
   activeStageId =
-    duoDoneSet.size === 0 && completedSet.size === 0
-      ? preferredStageFromLevel
-      : (firstUnfinishedTopic?.stage ?? preferredStageFromLevel);
+    rememberedStage >= 1 && rememberedStage <= 4
+      ? rememberedStage
+      : duoDoneSet.size === 0 && completedSet.size === 0
+        ? preferredStageFromLevel
+        : (firstUnfinishedTopic?.stage ?? preferredStageFromLevel);
   if (!initUnlock.isStageUnlocked(activeStageId as 1 | 2 | 3 | 4)) {
     activeStageId = initUnlock.maxUnlockedStage;
   }
+  let searchQuery = '';
+  let isComposingSearch = false;
+  const eligibleChestKeys = new Set<string>();
 
   await ensureStageData(activeStageId);
 
@@ -412,6 +425,10 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
   });
 
   const render = () => {
+    const stageUnlock = getStageUnlockStatus('zh', settings, progress);
+    if (!stageUnlock.isStageUnlocked(activeStageId as 1 | 2 | 3 | 4)) {
+      activeStageId = stageUnlock.maxUnlockedStage;
+    }
     const stage = curriculum.stages.find((s) => s.id === activeStageId) ?? curriculum.stages[0];
     const stageWords = stageWordsCache.get(stage.id) ?? [];
     const stageLessons = stageLessonsCache.get(stage.id) ?? [];
@@ -420,19 +437,19 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
     const legendarySet = new Set(getDuoLegendaryKeys());
     const claimedChestSet = new Set(getClaimedPathChests());
     const microByTopic = new Map<number, TopicMicroLesson[]>();
+    eligibleChestKeys.clear();
     const f0Course = getFoundationCourse('zh');
     // Cụm H (47): Không tính bài Chặng 0 (`foundation:`) hay bài EN/JA làm tiến độ Chặng 1 ZH
     const realZhMainLessonsCount = progress.completedLessons.filter(
       (k) => !k.startsWith('foundation:') && !k.startsWith('en:') && !k.startsWith('ja:') && !k.startsWith('exam:') && !k.startsWith('lab:') && !k.startsWith('review'),
     ).length;
     const f0Gate = getFoundationGateState('zh', settings.startingLevel ?? 1, realZhMainLessonsCount);
-    const stageUnlock = getStageUnlockStatus('zh', settings, progress);
     const f0DoneSet = new Set(getCompletedFoundationNumbers('zh'));
-    let assignedCurrent = !f0Gate.mainPathUnlocked;
+    let assignedCurrent = track === 'co-ban' && activeBand !== '4-6' && stage.id === 1 && !f0Gate.mainPathUnlocked;
 
     const f0Pct = Math.round((f0Gate.doneCount / Math.max(1, f0Gate.totalCount)) * 100);
     const f0SectionHtml =
-      stage.id === 1
+      track === 'co-ban' && stage.id === 1
         ? `
           <section class="yw-path-unit" data-stage0-section>
             <div class="yw-path-unit-header" style="background:linear-gradient(135deg,#0284C7,#0F766E);border-bottom-color:#115E59;">
@@ -554,33 +571,42 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
             })
             .join('')}
         </div>
+
+        <div style="position:relative;margin-top:8px;">
+          <input type="search" data-zh-search value="${escapeHtml(searchQuery)}" placeholder="Tra nhanh từ Chặng ${stage.id} (chữ Hán, Pinyin hoặc nghĩa tiếng Việt)…" style="width:100%;box-sizing:border-box;padding:10px 14px;border-radius:13px;border:2px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:600;" />
+          <div data-zh-search-results></div>
+        </div>
       </div>
 
       ${(() => {
         const lv = settings.startingLevel ?? 1;
-        // Cụm J (62) + Lỗi 131: Banner hiển thị đúng nhịp số từ/bài thực tế của chặng đang xem (không ghi "4 từ/bài" ở Chặng 3–4)
+        // Cụm J (62) + Lỗi 131 + A12: Banner hiển thị đúng nhịp số từ/bài thực tế theo nhóm tuổi & chặng đang xem
         const lvName =
-          stage.id >= 3
-            ? `Chặng ${stage.id} (5–6 từ/bài · Nâng cao dần theo tiến độ)`
-            : stage.id === 2
-              ? 'Chặng 2 · Cơ bản (5 từ/bài · Bật Pinyin)'
-              : lv <= 1
-                ? 'Nhập môn (4 từ/bài · Bật Pinyin)'
-                : lv === 2
-                  ? 'Cơ bản (5 từ/bài · Bật Pinyin)'
-                  : lv === 3
-                    ? 'Giao tiếp (Đủ dạng bài)'
-                    : lv === 4
-                      ? 'Đọc hiểu (Pinyin từ mới)'
-                      : 'Chuyên sâu (Ẩn Pinyin mặc định)';
+          activeBand === '4-6'
+            ? 'Mầm non (2–3 từ/bài · Nghe & chạm hình)'
+            : stage.id >= 3
+              ? `Chặng ${stage.id} (5–6 từ/bài · Nâng cao dần theo tiến độ)`
+              : stage.id === 2
+                ? 'Chặng 2 · Cơ bản (5–6 từ/bài · Bật Pinyin)'
+                : lv <= 1
+                  ? 'Nhập môn (5–6 từ/bài · Bật Pinyin)'
+                  : lv === 2
+                    ? 'Cơ bản (5–6 từ/bài · Bật Pinyin)'
+                    : lv === 3
+                      ? 'Giao tiếp (Đủ dạng bài)'
+                      : lv === 4
+                        ? 'Đọc hiểu (Pinyin từ mới)'
+                        : 'Chuyên sâu (Ẩn Pinyin mặc định)';
         const reasonMeta: Record<string, { label: string; cta: string; href: string }> = {
           career: { label: 'Mục tiêu Sự nghiệp · Ưu tiên giao tiếp công sở', cta: 'Kiểm tra tổng hợp →', href: '#/mock-test' },
           exam: { label: 'Mục tiêu Luyện kiểm tra · Ôn đều 4 kỹ năng', cta: 'Vào Kiểm tra tổng hợp →', href: '#/mock-test' },
           travel: { label: 'Mục tiêu Du lịch · Ưu tiên nghe nói thực chiến', cta: 'Mở Radio & Nhập vai →', href: '#/radio' },
           culture: { label: 'Mục tiêu Phim ảnh & Văn hóa · Ưu tiên đọc hiểu', cta: 'Mở Truyện tương tác →', href: '#/stories' },
-          brain: { label: 'Mục tiêu Thói quen mỗi ngày · Nhẹ nhàng cùng FSRS', cta: 'Mở Ôn tập FSRS →', href: '#/review' },
+          brain: { label: 'Mục tiêu Thói quen mỗi ngày · Nhẹ nhàng ôn tập đều đặn', cta: 'Mở Ôn tập hôm nay →', href: '#/review' },
         };
-        const r = reasonMeta[settings.reason ?? 'brain'] ?? reasonMeta.brain;
+        const r = activeBand === '4-6'
+          ? { label: 'Học nhẹ nhàng qua hình ảnh và âm thanh mỗi ngày', cta: 'Nghe Truyện tranh →', href: '#/stories' }
+          : (reasonMeta[settings.reason ?? 'brain'] ?? reasonMeta.brain);
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;border-radius:14px;background:var(--ac-surface);border:1.5px solid var(--ac-border);margin-bottom:14px;font-size:13px;">
           <div><strong style="color:var(--ac-brand-text);">${escapeHtml(lvName)}</strong> <span style="color:var(--ac-muted);">· ${escapeHtml(adaptInstructionForAgeBand(r.label, activeBand))}</span></div>
           <a href="${r.href}" style="font-weight:800;color:var(--ac-brand-text);text-decoration:none;white-space:nowrap;">${escapeHtml(r.cta)}</a>
@@ -599,7 +625,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         ${stage.topics
           .filter((t) => isUnitAllowedForAgeBand('zh', stage.id, t.id, activeBand))
           .map((t, topicIdx) => {
-            const displayTopicNum = t.id >= 100 ? topicIdx + 1 : t.id;
+            const displayTopicNum = activeBand === '4-6' || activeBand === '7-11' || t.id >= 100 ? topicIdx + 1 : t.id;
             const microLessons = buildTopicMicroLessons(t.id, stage.topics, stageWords, stageLessons);
             microByTopic.set(t.id, microLessons);
             const totalUnitWords = microLessons.reduce((sum, m) => sum + m.words.length, 0);
@@ -645,17 +671,19 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
             addGroupNode('core');
             addGroupNode('dialogue');
 
-            // Node Cấu tạo Hán tự (Component Session) ngay trên Đường Path!
-            const compKey = `${track}:t${t.id}:comp`;
-            nodes.push({
-              key: compKey,
-              iconSvg: NODE_SVG.components,
-              label: adaptInstructionForAgeBand('Cấu tạo Hán tự', activeBand),
-              sub: activeBand === 'adult' ? 'Bộ thủ & Viết nét' : activeBand === '4-6' ? 'Nhìn hình đoán chữ' : 'Ghép mảnh & Tập viết',
-              href: `#/duo/components/${t.id}`,
-              done: doneNodeSet.has(compKey),
-              isDuo: true,
-            });
+            // Node Cấu tạo Hán tự (Component Session) — ẩn khỏi mầm non 4–6 tuổi (GỐC 2)
+            if (activeBand !== '4-6') {
+              const compKey = `${track}:t${t.id}:comp`;
+              nodes.push({
+                key: compKey,
+                iconSvg: NODE_SVG.components,
+                label: adaptInstructionForAgeBand('Cấu tạo Hán tự', activeBand),
+                sub: activeBand === 'adult' ? 'Bộ thủ & Viết nét' : 'Ghép mảnh & Tập viết',
+                href: `#/duo/components/${t.id}`,
+                done: doneNodeSet.has(compKey),
+                isDuo: true,
+              });
+            }
 
             if (groupOrder.includes('expand')) {
               addGroupNode('expand');
@@ -681,33 +709,40 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
               done: doneNodeSet.has(radioKey),
             });
 
-            const completedInUnit = nodes.filter((n) => n.done).length;
-            const chestKey = `${track}:t${t.id}:chest`;
-            const chestClaimed = claimedChestSet.has(chestKey);
-            nodes.push({
-              key: chestKey,
-              iconSvg: NODE_SVG.chest,
-              label: chestClaimed ? 'Đã nhận thưởng' : 'Rương Ngọc & Boost ×2',
-              sub: chestClaimed ? '+25 Ngọc' : 'Xong 2 chặng để mở',
-              chestKey,
-              chestUnlocked: completedInUnit >= 2 && !chestClaimed,
-              done: chestClaimed,
-            });
+            // Wave 14 (GỐC 2, 5, 7): Ẩn Rương Ngọc & Huyền Thoại cho 4–6 tuổi; Rương chỉ sáng khi đã hoàn thành đủ ít nhất 2 chặng bài học thật (có chặng nền tảng core)
+            if (activeBand !== '4-6') {
+              const coreGroupDone = nodes.some((n) => n.key === `${track}:t${t.id}:grp:core` && n.done);
+              const completedLessonNodes = nodes.filter((n) => n.isDuo && n.done).length;
+              const completedInUnit = nodes.filter((n) => n.done).length;
+              const chestKey = `${track}:t${t.id}:chest`;
+              const chestClaimed = claimedChestSet.has(chestKey);
+              const chestEligible = coreGroupDone && (completedLessonNodes >= 2 || completedInUnit >= 2) && !chestClaimed;
+              if (chestEligible) eligibleChestKeys.add(chestKey);
+              nodes.push({
+                key: chestKey,
+                iconSvg: NODE_SVG.chest,
+                label: chestClaimed ? 'Đã nhận thưởng' : 'Rương Ngọc & Boost ×2',
+                sub: chestClaimed ? '+25 Ngọc' : 'Hoàn thành chặng nền tảng + 1 mục khác để mở',
+                chestKey,
+                chestUnlocked: chestEligible,
+                done: chestClaimed,
+              });
 
-            const legKey = `${track}:t${t.id}`;
-            nodes.push({
-              key: `leg-${t.id}`,
-              iconSvg: NODE_SVG.crown,
-              label: 'Huyền Thoại',
-              sub: 'Ẩn 100% Pinyin',
-              href: `#/duo/legendary/${t.id}`,
-              done: legendarySet.has(legKey),
-              isLegendary: true,
-            });
+              const legKey = `${track}:t${t.id}`;
+              nodes.push({
+                key: `leg-${t.id}`,
+                iconSvg: NODE_SVG.crown,
+                label: 'Huyền Thoại',
+                sub: 'Ẩn 100% Pinyin',
+                href: `#/duo/legendary/${t.id}`,
+                done: legendarySet.has(legKey),
+                isLegendary: true,
+              });
+            }
 
             const doneCount = nodes.filter((n) => n.done).length;
             const unitPct = Math.round((doneCount / Math.max(1, nodes.length)) * 100);
-            const isLegendaryDone = legendarySet.has(legKey);
+            const isLegendaryDone = legendarySet.has(`${track}:t${t.id}`);
 
             return `
               <section class="yw-path-unit">
@@ -743,7 +778,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                           : n.isLegendary
                             ? 'is-boss'
                             : '';
-                      const isLockedByF0 = activeBand !== '4-6' && stage.id === 1 && !f0Gate.mainPathUnlocked;
+                      const isLockedByF0 = track === 'co-ban' && activeBand !== '4-6' && stage.id === 1 && !f0Gate.mainPathUnlocked;
                       const glyph = isLockedByF0
                         ? NODE_SVG.lock
                         : n.done
@@ -805,7 +840,20 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
           })
           .join('')}
 
-        <div class="clay-card" style="padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px;border-color:var(--ac-purple);">
+        ${
+          stage.topics.filter((t) => isUnitAllowedForAgeBand('zh', stage.id, t.id, activeBand)).length === 0
+            ? `<section class="clay-card" data-path-empty-stage style="padding:22px;text-align:center;margin-bottom:18px;">
+                <h3 style="margin:0 0 6px;font-size:17px;color:var(--ac-ink);">Chặng ${stage.id} chưa có bài phù hợp nhóm tuổi này</h3>
+                <p style="margin:0 0 12px;font-size:13.5px;color:var(--ac-muted);">Hãy quay về Chặng 1 để tiếp tục các bài học phù hợp độ tuổi của bạn.</p>
+                <button type="button" class="btn btn-sm btn-comm" data-path-stage="1">Về Chặng 1 →</button>
+              </section>`
+            : ''
+        }
+
+        ${
+          activeBand === '4-6'
+            ? ''
+            : `<div class="clay-card" style="padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px;border-color:var(--ac-purple);">
           <div style="display:flex;align-items:center;gap:14px;">
             <div style="width:48px;height:48px;border-radius:14px;background:var(--ac-purple);color:#FFF;display:flex;align-items:center;justify-content:center;flex:none;">${NODE_SVG.trophy}</div>
             <div>
@@ -814,9 +862,81 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
             </div>
           </div>
           <a href="#/mock-test" class="btn btn-sm btn-write">Vào phòng thi thử →</a>
-        </div>
+        </div>`
+        }
       </div>
     `;
+
+    const zhSearchBox = body.querySelector<HTMLInputElement>('[data-zh-search]');
+    const zhSearchResultsEl = body.querySelector<HTMLElement>('[data-zh-search-results]');
+    const renderZhSearchResults = () => {
+      if (!zhSearchResultsEl) return;
+      const trimmed = searchQuery.trim();
+      if (trimmed.length < 1) {
+        zhSearchResultsEl.innerHTML = '';
+        return;
+      }
+      const allowedWords = stageWords.filter(
+        (w) => activeBand !== '4-6' || (typeof w.topicId === 'number' && isUnitAllowedForAgeBand('zh', stage.id, w.topicId, activeBand)),
+      );
+      const hits = allowedWords
+        .filter(
+          (w) =>
+            matchesAccentInsensitive(w.hanzi, trimmed) ||
+            matchesAccentInsensitive(w.pinyin, trimmed) ||
+            matchesAccentInsensitive(w.meaningVi, trimmed),
+        )
+        .slice(0, 12);
+      if (hits.length === 0) {
+        zhSearchResultsEl.innerHTML = `<div class="clay-card" data-zh-search-empty style="margin-top:8px;padding:12px;font-size:13px;color:var(--ac-muted);">Không tìm thấy từ khớp “${escapeHtml(trimmed)}” trong Chặng ${stage.id}. Thử gõ nghĩa Việt ngắn hơn hoặc chữ Hán khác nhé.</div>`;
+        return;
+      }
+      const showPy = settings.pinyinMode !== 'off';
+      zhSearchResultsEl.innerHTML = `
+        <div class="clay-card" style="margin-top:8px;padding:12px;">
+          <div style="font-size:12px;font-weight:700;color:var(--ac-muted);margin-bottom:8px;">Tìm thấy ${hits.length} kết quả (chạm để nghe phát âm):</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;">
+            ${hits
+              .map(
+                (w) => `
+              <button type="button" class="yw-match-card" data-zh-search-speak="${escapeHtml(w.hanzi)}" data-zh-search-audio="${escapeHtml(w.audio ?? '')}" style="min-height:66px;padding:8px 10px;align-items:flex-start;text-align:left;">
+                <span class="hanzi" style="font-size:18px;font-weight:800;color:var(--ac-ink);">${escapeHtml(formatHanziForDisplay(w.hanzi))}</span>
+                ${showPy ? `<span class="pinyin" style="font-size:12px;">${colorizeTonePinyin(w.pinyin)}</span>` : ''}
+                <span style="font-size:12.5px;color:var(--ac-ink-2);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
+              </button>
+            `,
+              )
+              .join('')}
+          </div>
+        </div>`;
+      zhSearchResultsEl.querySelectorAll<HTMLElement>('[data-zh-search-speak]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const a = btn.dataset.zhSearchAudio;
+          const hz = btn.dataset.zhSearchSpeak ?? '';
+          if (a) {
+            void audioService.play(a, 0.95).then((ok) => {
+              if (!ok && hz) speakChineseTts(hz, 0.92);
+            });
+          } else if (hz) {
+            speakChineseTts(hz, 0.92);
+          }
+        });
+      });
+    };
+    renderZhSearchResults();
+    zhSearchBox?.addEventListener('compositionstart', () => {
+      isComposingSearch = true;
+    });
+    zhSearchBox?.addEventListener('compositionend', (e) => {
+      isComposingSearch = false;
+      searchQuery = (e.target as HTMLInputElement).value;
+      renderZhSearchResults();
+    });
+    zhSearchBox?.addEventListener('input', (e) => {
+      if (isComposingSearch || (e as InputEvent).isComposing) return;
+      searchQuery = (e.target as HTMLInputElement).value;
+      renderZhSearchResults();
+    });
 
     body.querySelectorAll<HTMLElement>('[data-path-switch-lang]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -859,6 +979,11 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
           return;
         }
         activeStageId = targetStage;
+        try {
+          window.sessionStorage?.setItem(stageSessionKey(track), String(activeStageId));
+        } catch {
+          // ignore
+        }
         await ensureStageData(activeStageId);
         render();
       });
@@ -944,6 +1069,11 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
       b.addEventListener('click', async () => {
         const cKey = b.dataset.claimChest;
         if (!cKey) return;
+        if (!eligibleChestKeys.has(cKey)) {
+          toastMsg = 'Hoàn thành chặng bài học nền tảng và 1 mục khác trong chủ đề để mở rương nhé.';
+          render();
+          return;
+        }
         // Kiểm tra tươi & chốt nhận rương nguyên tử (chống nhận trùng từ tab thứ 2 / render cũ — DT2-073 H200/H201)
         if (!tryClaimPathChest(cKey)) {
           toastMsg = 'Rương thưởng này đã được nhận rồi.';

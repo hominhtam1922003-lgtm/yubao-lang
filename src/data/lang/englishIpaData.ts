@@ -320,15 +320,24 @@ function convertSingleGenAmIpaToUkRp(rawIpa: string, wordText?: string): string 
   if (!out) return out;
   // 1. Diphthong GOAT: /oʊ/ -> /əʊ/
   out = out.replace(/oʊ/g, 'əʊ');
-  // 2. Non-rhotic coda /r/ (chỉ bỏ /r/ ở cuối âm tiết/từ hoặc trước phụ âm, giữ nguyên /r/ trước nguyên âm)
+  // 2. Rhotic vowels /ɝ, ɚ/ -> /ɜː, ə/ (A6: loại sạch âm -r Mỹ ở giọng UK)
+  out = out.replace(/ɝ/g, 'ɜː').replace(/ɚ/g, 'ə');
+  // 3. Non-rhotic coda /r/ (chỉ bỏ /r/ ở cuối âm tiết/từ hoặc trước phụ âm, giữ nguyên /r/ trước nguyên âm)
   const codaFollow = '(?![aeiɪuʊoɔɒəɜʌæɛ])';
+  out = out.replace(new RegExp(`aɪər${codaFollow}`, 'g'), 'aɪə');
+  out = out.replace(new RegExp(`aʊər${codaFollow}`, 'g'), 'aʊə');
   out = out.replace(new RegExp(`ɪr${codaFollow}`, 'g'), 'ɪə');
+  out = out.replace(new RegExp(`ɛr${codaFollow}`, 'g'), 'eə');
   out = out.replace(new RegExp(`er${codaFollow}`, 'g'), 'eə');
   out = out.replace(new RegExp(`ʊr${codaFollow}`, 'g'), 'ʊə');
   out = out.replace(new RegExp(`ɜːr${codaFollow}`, 'g'), 'ɜː');
+  out = out.replace(new RegExp(`ɜr${codaFollow}`, 'g'), 'ɜː');
   out = out.replace(new RegExp(`ɑːr${codaFollow}`, 'g'), 'ɑː');
+  out = out.replace(new RegExp(`ɑr${codaFollow}`, 'g'), 'ɑː');
   out = out.replace(new RegExp(`ɔːr${codaFollow}`, 'g'), 'ɔː');
+  out = out.replace(new RegExp(`ɔr${codaFollow}`, 'g'), 'ɔː');
   out = out.replace(new RegExp(`ər${codaFollow}`, 'g'), 'ə');
+  out = out.replace(new RegExp(`r${codaFollow}`, 'g'), '');
   return out;
 }
 
@@ -414,9 +423,16 @@ export const ENGLISH_CORE_TENSES: EnglishTenseCard[] = [
   { name: 'Quá khứ đơn (Past Simple)', formula: 'S + V2 / V-ed', whenVi: 'Đã xảy ra và chấm dứt trong quá khứ', example: 'We visited London last summer.', exampleVi: 'Mùa hè năm ngoái chúng tôi đã thăm London.' },
   { name: 'Quá khứ tiếp diễn (Past Continuous)', formula: 'S + was/were + V-ing', whenVi: 'Đang diễn ra tại một thời điểm quá khứ', example: 'I was reading when you called.', exampleVi: 'Tôi đang đọc sách thì bạn gọi.' },
   { name: 'Hiện tại hoàn thành (Present Perfect)', formula: 'S + have/has + V3', whenVi: 'Kinh nghiệm sống, việc kéo dài đến hiện tại', example: 'I have lived here for three years.', exampleVi: 'Tôi đã sống ở đây được ba năm.' },
-  { name: 'Tương lai gần (Be going to)', formula: 'S + am/is/are + going to + V', whenVi: 'Kế hoạch đã dự định từ trước', example: 'We are going to travel to Kyoto.', exampleVi: 'Chúng tôi dự định sẽ đi du lịch Kyoto.' },
-  { name: 'Tương lai đơn (Will)', formula: 'S + will + V', whenVi: 'Quyết định tức thì, lời hứa, dự đoán', example: 'I will send you the report tonight.', exampleVi: 'Tối nay tôi sẽ gửi bạn bản báo cáo.' },
   { name: 'Quá khứ hoàn thành (Past Perfect)', formula: 'S + had + V3', whenVi: 'Hành động đã hoàn tất trước một mốc hoặc hành động khác trong quá khứ', example: 'She had finished her homework before dinner.', exampleVi: 'Cô ấy đã làm xong bài tập về nhà trước bữa tối.' },
+  { name: 'Tương lai đơn (Future Simple · Will)', formula: 'S + will + V', whenVi: 'Quyết định tức thì, lời hứa, dự đoán không có kế hoạch sẵn', example: 'I will send you the report tonight.', exampleVi: 'Tối nay tôi sẽ gửi bạn bản báo cáo.' },
+];
+
+/**
+ * Cấu trúc diễn đạt tương lai gần "be going to" tách riêng khỏi bảng Thì — A12
+ * (trong ngữ pháp tiếng Anh chuẩn, "be going to" là cấu trúc diễn đạt dự định tương lai, không phải 1 trong 12 thì riêng).
+ */
+export const ENGLISH_FUTURE_STRUCTURES: EnglishTenseCard[] = [
+  { name: 'Cấu trúc dự định tương lai (Be going to · không phải thì riêng)', formula: 'S + am/is/are + going to + V', whenVi: 'Kế hoạch đã dự định từ trước hoặc dự đoán có dấu hiệu rõ ràng (đối chiếu với will ở Tương lai đơn)', example: 'We are going to travel to Kyoto.', exampleVi: 'Chúng tôi dự định sẽ đi du lịch Kyoto.' },
 ];
 
 export interface EnglishConditionalCard {

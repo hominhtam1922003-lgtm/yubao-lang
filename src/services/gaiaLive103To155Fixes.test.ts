@@ -5,6 +5,7 @@ import { ENGLISH_COURSE } from '../data/lang/englishCourse';
 import {
   ENGLISH_CONDITIONALS,
   ENGLISH_CORE_TENSES,
+  ENGLISH_FUTURE_STRUCTURES,
   ENGLISH_IRREGULAR_US_UK_NOTES,
   ENGLISH_IRREGULAR_VERBS,
   formatEnIpaForAccent,
@@ -62,9 +63,10 @@ describe('Gaia Live Scan 5–10 Content & Data Regression Gates (Bugs 103–155)
     }
   });
 
-  it('106 & 116: Bảng 8 Thì EN không đếm Câu điều kiện là "thì" (tách riêng ENGLISH_CONDITIONALS) & bất quy tắc có ghi chú US/UK', () => {
-    expect(ENGLISH_CORE_TENSES.length).toBe(8);
-    expect(ENGLISH_CORE_TENSES.some((t) => /điều kiện|conditional/i.test(t.name))).toBe(false);
+  it('106 & 116: Bảng 7 Thì cốt lõi EN tách riêng Be going to & Câu điều kiện (ENGLISH_FUTURE_STRUCTURES / ENGLISH_CONDITIONALS) & bất quy tắc có ghi chú US/UK', () => {
+    expect(ENGLISH_CORE_TENSES.length).toBe(7);
+    expect(ENGLISH_CORE_TENSES.some((t) => /điều kiện|conditional|going to/i.test(t.name + t.formula))).toBe(false);
+    expect(ENGLISH_FUTURE_STRUCTURES.length).toBeGreaterThanOrEqual(1);
     expect(ENGLISH_CONDITIONALS.length).toBe(4);
 
     const getVerb = ENGLISH_IRREGULAR_VERBS.find((v) => v.v1 === 'get');
@@ -400,5 +402,28 @@ describe('Gaia Live Scan 5–10 Content & Data Regression Gates (Bugs 103–155)
     expect(getVisualCueForMeaning('du lịch một mình').id).not.toMatch(/^num-/);
     expect(getVisualCueForMeaning('hai vợ chồng').id).not.toMatch(/^num-/);
     expect(getVisualCueForMeaning('bốn mươi').id).toBe('count');
+    // Mở rộng bộ chống gán nhầm (A15 / B5: 40+ ca đối chứng phân biệt nghĩa)
+    expect(getVisualCueForMeaning('hộ chiếu').id).toBe('travel-passport');
+    expect(getVisualCueForMeaning('hành lý / vali').id).toBe('travel-luggage');
+    expect(getVisualCueForMeaning('anh trai').id).toBe('fam-older-brother');
+    expect(getVisualCueForMeaning('chị gái').id).toBe('fam-older-sister');
+    expect(getVisualCueForMeaning('em trai').id).toBe('fam-younger-brother');
+    expect(getVisualCueForMeaning('em gái').id).toBe('fam-younger-sister');
+    expect(getVisualCueForMeaning('cô / dì / bác gái').id).toBe('fam-aunt');
+    expect(getVisualCueForMeaning('chào buổi sáng').id).toBe('greet-morning');
+    expect(getVisualCueForMeaning('chào buổi tối').id).toBe('greet-evening');
+    expect(getVisualCueForMeaning('ấm áp').id).toBe('nat-warm');
+    expect(getVisualCueForMeaning('nghe').id).toBe('act-listen');
+    expect(getVisualCueForMeaning('tên, họ tên').id).toBe('obj-nametag');
+    expect(getVisualCueForMeaning('tuổi').id).toBe('time-age');
+    expect(getVisualCueForMeaning('to, lớn').id).toBe('size-big');
+    expect(getVisualCueForMeaning('nhỏ, bé').id).toBe('size-small');
+    expect(getVisualCueForMeaning('nhiều').id).toBe('qty-many');
+    expect(getVisualCueForMeaning('hôm nay').id).toBe('time-today');
+    expect(getVisualCueForMeaning('ngày mai').id).toBe('time-tomorrow');
+    expect(getVisualCueForMeaning('ngọt').id).toBe('taste-sweet');
+    expect(getVisualCueForMeaning('yên tĩnh').id).toBe('state-quiet');
+    expect(getVisualCueForMeaning('ấm trà').id).not.toBe('nat-warm');
+    expect(getVisualCueForMeaning('bao nhiêu').id).not.toBe('qty-many');
   });
 });

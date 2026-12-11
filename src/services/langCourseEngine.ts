@@ -124,35 +124,54 @@ export interface LangMicroGroup {
   lessons: LangMicroLesson[];
 }
 
+const PRESCHOOL_PRIORITY_WORDS: Readonly<Record<string, readonly string[]>> = {
+  'ja:2': ['りんご', 'みかん', 'バナナ', '果物', 'いちご', 'ぶどう', 'スイカ', '水', '牛乳', 'パン', 'ごはん', '卵', '魚', '肉', '野菜', 'ケーキ'],
+  'ja:3': ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '本', 'ペン', '鉛筆', 'かばん', '時計', '机', 'いす'],
+  'en:2': ['apple', 'banana', 'orange', 'fruit', 'water', 'milk', 'bread', 'egg', 'cake', 'chicken', 'fish', 'rice', 'cheese', 'butter', 'tomato'],
+  'en:4': ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'red', 'blue', 'green', 'yellow', 'white', 'black', 'pink', 'purple', 'brown', 'color'],
+};
+
 export function buildLangMicroLessons(
   unit: LangUnit,
   stageExtra: LangVocabItem[] = [],
   lang?: LangCode,
+  opts?: { ageBand?: string },
 ): LangMicroLesson[] {
   const merged = mergeUnitWords(unit, stageExtra);
-  // Cấp 1: sắp từ cốt lõi tăng dần độ dễ chuẩn sư phạm:
-  // - Tiếng Nhật: ưu tiên từ thuần Kana (không Kanji) trước, rồi mới lên Kanji cơ bản
-  // - Tiếng Anh: ưu tiên từ đơn 1 từ trước rồi lên cụm 2+ từ (giữ nguyên thứ tự sư phạm trong cùng nhóm để "hello" luôn đứng đầu!)
+  const isPreschool = opts?.ageBand === '4-6';
+  const priorityList = isPreschool && lang ? PRESCHOOL_PRIORITY_WORDS[`${lang}:${unit.id}`] : undefined;
+  // Cấp 1: sắp từ cốt lõi tăng dần độ dễ chuẩn sư phạm (và với 4–6 tuổi B2: ưu tiên đúng từ chủ đề Trái cây / Số đếm 1–10 lên Bài 1!)
   const coreCount = unit.words.length;
-  const words =
-    unit.stage === 1 && coreCount > 1
-      ? [
-          ...merged.slice(0, coreCount).sort((a, b) => {
-            if (lang === 'ja') {
-              const aKanji = /[\u4E00-\u9FFF]/.test(a.text) ? 1 : 0;
-              const bKanji = /[\u4E00-\u9FFF]/.test(b.text) ? 1 : 0;
-              if (aKanji !== bKanji) return aKanji - bKanji;
-              return a.text.length - b.text.length;
-            }
-            const wa = a.text.trim().split(/\s+/).length;
-            const wb = b.text.trim().split(/\s+/).length;
-            return wa - wb;
-          }),
-          ...merged.slice(coreCount),
-        ]
-      : merged;
+  let words: LangVocabItem[];
+  if (priorityList && priorityList.length > 0) {
+    const rankMap = new Map(priorityList.map((t, i) => [t.toLowerCase(), i]));
+    words = [...merged].sort((a, b) => {
+      const ra = rankMap.get(a.text.trim().toLowerCase()) ?? 999;
+      const rb = rankMap.get(b.text.trim().toLowerCase()) ?? 999;
+      if (ra !== rb) return ra - rb;
+      return 0;
+    });
+  } else if (unit.stage === 1 && coreCount > 1) {
+    words = [
+      ...merged.slice(0, coreCount).sort((a, b) => {
+        if (lang === 'ja') {
+          const aKanji = /[\u4E00-\u9FFF]/.test(a.text) ? 1 : 0;
+          const bKanji = /[\u4E00-\u9FFF]/.test(b.text) ? 1 : 0;
+          if (aKanji !== bKanji) return aKanji - bKanji;
+          return a.text.length - b.text.length;
+        }
+        const wa = a.text.trim().split(/\s+/).length;
+        const wb = b.text.trim().split(/\s+/).length;
+        return wa - wb;
+      }),
+      ...merged.slice(coreCount),
+    ];
+  } else {
+    words = merged;
+  }
   if (words.length === 0) return [];
-  const numChunks = words.length <= 6 ? 1 : Math.ceil(words.length / 6);
+  const maxPerLesson = isPreschool ? 3 : 6;
+  const numChunks = words.length <= maxPerLesson ? 1 : Math.ceil(words.length / maxPerLesson);
   const expandTitle = 'Mở rộng từ vựng';
   const out: LangMicroLesson[] = [];
   for (let i = 0; i < numChunks; i++) {
@@ -364,18 +383,44 @@ function expandEnExpectedVariants(expectedTarget: string): string[] {
 
 const EN_CRITICAL_WORDS = new Set(['not', 'no', 'never', 'is', 'are', 'was', 'were', 'in', 'on', 'at', 'to', 'for', 'of']);
 
+const JA_EQUIV_KANJI_KANA_PAIRS: ReadonlyArray<[string, string]> = [
+  ['私', 'わたし'], ['僕', 'ぼく'], ['貴方', 'あなた'], ['人', 'ひと'], ['日本', 'にほん'], ['日本語', 'にほんご'],
+  ['水', 'みず'], ['本', 'ほん'], ['今', 'いま'], ['今日', 'きょう'], ['明日', 'あした'], ['昨日', 'きのう'],
+  ['毎日', 'まいにち'], ['友達', 'ともだち'], ['元気', 'げんき'], ['名前', 'なまえ'], ['先生', 'せんせい'],
+  ['学生', 'がくせい'], ['学校', 'がっこう'], ['食べる', 'たべる'], ['食べます', 'たべます'], ['飲む', 'のむ'],
+  ['飲みます', 'のみます'], ['行く', 'いく'], ['行きます', 'いきます'], ['見る', 'みる'], ['見ます', 'みます'],
+  ['好き', 'すき'], ['大きい', 'おおきい'], ['小さい', 'ちいさい'], ['新しい', 'あたらしい'], ['古い', 'ふるい'],
+  ['家', 'いえ'], ['部屋', 'へや'], ['犬', 'いぬ'], ['猫', 'ねこ'], ['魚', 'さかな'], ['肉', 'にく'],
+  ['野菜', 'やさい'], ['果物', 'くだもの'], ['卵', 'たまご'], ['お茶', 'おちゃ'], ['時間', 'じかん'],
+  ['天気', 'てんき'], ['雨', 'あめ'], ['山', 'やま'], ['川', 'かわ'], ['花', 'はな'], ['車', 'くるま'],
+  ['電車', 'でんしゃ'], ['駅', 'えき'], ['大丈夫', 'だいじょうぶ'], ['美味しい', 'おいしい'], ['有難う', 'ありがとう'],
+];
+
+const JA_EQUIV_SORTED: ReadonlyArray<[string, string]> = [...JA_EQUIV_KANJI_KANA_PAIRS].sort(
+  (a, b) => b[0].length - a[0].length,
+);
+
+function canonicalJaKanaForm(raw: string): string {
+  let out = normalizeJa(raw);
+  for (const [kanji, kana] of JA_EQUIV_SORTED) {
+    if (out.includes(kanji)) out = out.split(kanji).join(kana);
+  }
+  return out;
+}
+
 export function gradeLangTargetAnswer(
   lang: LangCode,
   userRaw: string,
   expectedTarget: string,
   expectedReading?: string,
   expectedRomaji?: string,
+  acceptedVariants?: readonly string[],
 ): { ok: boolean; note?: string } {
   if (lang === 'en') {
     const u = normalizeEn(userRaw);
     if (!u) return { ok: false };
     const cu = canonicalSoftEn(userRaw);
-    const variants = expandEnExpectedVariants(expectedTarget);
+    const variants = [...expandEnExpectedVariants(expectedTarget), ...(acceptedVariants ?? [])];
     for (const v of variants) {
       const e = normalizeEn(v);
       if (!e) continue;
@@ -405,10 +450,18 @@ export function gradeLangTargetAnswer(
 
   const u = normalizeJa(userRaw);
   if (!u) return { ok: false };
-  const exactCands = [expectedTarget, expectedReading, expectedRomaji]
-    .filter((x): x is string => Boolean(x))
-    .map(normalizeJa);
+  const rawCands = [expectedTarget, expectedReading, expectedRomaji, ...(acceptedVariants ?? [])].filter(
+    (x): x is string => Boolean(x),
+  );
+  const exactCands = rawCands.map(normalizeJa);
   if (exactCands.some((c) => c === u)) return { ok: true };
+
+  // B4: Chấp nhận tương đương Kanji ↔ Hiragana hợp lệ (vd 私は学生です ↔ わたしは学生です ↔ わたしはがくせいです)
+  const uCanon = canonicalJaKanaForm(userRaw);
+  const canonCands = rawCands.map(canonicalJaKanaForm).filter(Boolean);
+  if (uCanon && canonCands.some((c) => c === uCanon)) {
+    return { ok: true, note: `Đúng! Cách viết chuẩn trong bài: "${expectedTarget}".` };
+  }
 
   // Chỉ châm chước sai 1 ký tự trên Romaji thuần Latin (>= 8 ký tự) — TUYỆT ĐỐI không bỏ qua lỗi sai trợ từ/Kanji tiếng Nhật!
   if (/^[a-z0-9'-]+$/.test(u) && expectedRomaji) {
@@ -886,11 +939,12 @@ export function buildLangLessonSession(params: {
   allowedPool?: LangVocabItem[];
   isLegendary?: boolean;
   startingLevel?: number;
+  ageBand?: string;
   seed?: number;
 }): LangQuestion[] {
-  const { lang, unit, stepIndex, allCourseWords, extraStageWords = [], isLegendary = false, startingLevel = 3 } = params;
+  const { lang, unit, stepIndex, allCourseWords, extraStageWords = [], isLegendary = false, startingLevel = 3, ageBand } = params;
   const mergedWords = mergeUnitWords(unit, extraStageWords);
-  const micro = buildLangMicroLessons(unit, extraStageWords, lang);
+  const micro = buildLangMicroLessons(unit, extraStageWords, lang, { ageBand });
   const seed = params.seed ?? (unit.id * 97 + stepIndex * 31);
   const isGentleBeginner = !isLegendary && unit.stage === 1 && startingLevel <= 1 && stepIndex <= 3;
   const clampedStepIdx = Math.min(micro.length - 1, Math.max(0, stepIndex - 1));
@@ -1213,14 +1267,15 @@ export function buildLangLessonSession(params: {
           if (c.text.trim().toLowerCase() === pat.answer.trim().toLowerCase()) {
             return {
               label: c.text,
-              sub: c.sub ? `${c.sub} · ${c.vi}` : c.vi,
+              // GỐC 3: Chỉ hiển thị phiên âm thuần (không nhồi gloss `c.vi` như "next to = bên cạnh" làm lộ đáp án ngữ pháp!)
+              sub: c.sub ?? '',
               value: c.text,
             };
           }
           const inferred = inferPrebakedLangOptionDiag(lang, pat.answer, c.text, wordsByText, 'grammar-form');
           return {
             label: c.text,
-            sub: c.sub ? `${c.sub} · ${c.vi}` : c.vi,
+            sub: c.sub ?? '',
             value: c.text,
             diagTag: inferred.diagTag,
             relationTags: inferred.relationTags,

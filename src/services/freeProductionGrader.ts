@@ -200,7 +200,7 @@ export function gradeFreeProductionLocal(
     reasons.push('too-short');
   }
 
-  // Cụm J (55): Chống spam lặp đi lặp lại cùng 1 từ/chữ (vd "hello hello hello hello hello")
+  // Cụm J (55) + B4: Chống spam lặp & chuỗi vô nghĩa (vd "hello hello", "あいうえおこんにちは", "かきくけこ", "あばあばあば")
   if (prompt.lang === 'en') {
     const words = normalizeSoftText(raw)
       .split(/\s+/)
@@ -210,10 +210,35 @@ export function gradeFreeProductionLocal(
       reasons.push('repetitive-spam');
     }
   } else {
-    const chars = Array.from(normalizeForComparison(raw, prompt.lang));
+    const normStr = normalizeForComparison(raw, prompt.lang);
+    const chars = Array.from(normStr);
     const uniqueChars = new Set(chars);
     if (chars.length >= 4 && uniqueChars.size < 3) {
       reasons.push('repetitive-spam');
+    }
+    if (prompt.lang === 'ja') {
+      // B4 + GỐC 4: Chặn chuỗi gõ bừa theo hàng bảng chữ cái / lặp vô nghĩa / ký tự Latin-số rác / thiếu cấu trúc câu ngoài từ đích
+      const jaNonsenseRe =
+        /あいうえ|かきくけ|さしすせ|たちつて|なにぬね|はひふへ|まみむめ|らりるれ|アイウエ|カキクケ|サシスセ|タチツテ|(.{1,2})\1{2,}|[a-z]{4,}|[0-9]{4,}/iu;
+      const targetNorm = normalizeForComparison(prompt.targetWord, 'ja');
+      const restWithoutTarget = targetNorm ? normStr.replace(targetNorm, '') : normStr;
+      // Phần câu xung quanh từ đích phải có ngữ cảnh tiếng Nhật thật (trợ từ / đuôi lịch sự / động từ / đại từ), không thể chỉ là chuỗi kana vô nghĩa
+      const hasJaContextGrammar =
+        /(です|ます|ました|ません|でした|ください|たい|ている|てい|ない|ある|いる|する|した|だ[。！]?$|ましょう|ですよ|ですね|ですか|[はがをにでへとものかよね])/.test(
+          restWithoutTarget,
+        );
+      // Chặn chuỗi toàn hiragana dài >= 7 ký tự liên tiếp không có Kanji/trợ từ/đuôi câu rõ ràng (kiểu gõ bừa "てすとほげふが")
+      const looksLikeRandomKanaMash =
+        restWithoutTarget.length >= 6 &&
+        !/[\u4E00-\u9FFF]/.test(restWithoutTarget) &&
+        !/(です|ます|ました|ません|でした|ください|ありがとう|おはよう|こんにちは|こんばんは|すみません|よろしく|はじめまして|わたし|あなた|これ|それ|あれ|ここ|そこ|どこ|いつ|なに|なん|すき|いい|おいし|たべ|のみ|いき|きま|みま)/.test(
+          restWithoutTarget,
+        );
+      if (jaNonsenseRe.test(normStr) || looksLikeRandomKanaMash) {
+        reasons.push('repetitive-spam');
+      } else if (!hasJaContextGrammar) {
+        reasons.push('grammar-invalid');
+      }
     }
   }
 
@@ -262,6 +287,8 @@ export function gradeFreeProductionLocal(
       hintVi = `Câu của bạn chưa dùng từ đích "${prompt.targetWord}" — hãy đưa từ này vào một câu hoàn chỉnh nhé!`;
     } else if (reasons.includes('missing-grammar-pattern')) {
       hintVi = `Câu chưa đúng khung cấu trúc cần luyện — hãy kiểm tra lại trật tự thành phần sau "${prompt.targetWord}" nhé!`;
+    } else if (reasons.includes('grammar-invalid')) {
+      hintVi = 'Câu cần có cấu trúc ngữ pháp rõ ràng (vd trợ từ は/が/を/に/で hoặc đuôi câu lịch sự です/ます) — không ghép chuỗi ký tự rời rạc nhé!';
     } else if (reasons.includes('too-short')) {
       const unitLabel = prompt.lang === 'en' ? 'từ' : prompt.lang === 'zh' ? 'chữ Hán' : 'ký tự tiếng Nhật';
       hintVi = `Câu còn hơi ngắn (${unitCount}/${minUnits} ${unitLabel}) — hãy viết thêm bối cảnh hoặc chủ ngữ để thành câu trọn vẹn nhé!`;

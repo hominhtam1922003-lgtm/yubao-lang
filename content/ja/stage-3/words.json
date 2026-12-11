@@ -14,7 +14,6 @@
         "reading": "もういちどせつめいしてください。",
         "vi": "Xin vui lòng giải thích lại lần nữa ạ."
       },
-      "hanViet": "Thuyết Minh",
       "examples": [
         {
           "target": "もう一度説明してください。",
@@ -41,7 +40,6 @@
         "reading": "わからないことはしつもんしてください。",
         "vi": "Chỗ nào chưa hiểu hãy cứ hỏi nhé."
       },
-      "hanViet": "Chất Vấn",
       "examples": [
         {
           "target": "わからないことは質問してください。",
@@ -51,7 +49,8 @@
         {
           "target": "会議の最後に手を上げて質問する時間があります。",
           "reading": "かいぎのさいごにてをあげてしつもんするじかんがあります。",
-          "vi": "Cuối cuộc họp có thời gian giơ tay đặt câu hỏi."
+          "vi": "Cuối cuộc họp có thời gian giơ tay đặt câu hỏi.",
+          "ageBand": "12+"
         }
       ],
       "ageBand": "7-11"
@@ -68,7 +67,6 @@
         "reading": "へやまであんないしてもらえますか。",
         "vi": "Nhờ anh dẫn tôi tới phòng được không?"
       },
-      "hanViet": "Án Nội",
       "examples": [
         {
           "target": "部屋まで案内してもらえますか。",
@@ -95,7 +93,6 @@
         "reading": "ともだちをしょうかいしてください。",
         "vi": "Hãy giới thiệu bạn của cậu cho mình nhé."
       },
-      "hanViet": "Giới Thiệu",
       "examples": [
         {
           "target": "友だちを紹介してください。",
@@ -148,7 +145,6 @@
         "reading": "このはこをはこんでください。",
         "vi": "Hãy giúp tôi bê chiếc hộp này."
       },
-      "hanViet": "Vận",
       "examples": [
         {
           "target": "この箱を運んでください。",
@@ -158,7 +154,8 @@
         {
           "target": "同僚と二人で重い机を会議室へ運びました。",
           "reading": "どうりょうとふたりでおもいつくえをかいぎしつへはこびました。",
-          "vi": "Tôi cùng đồng nghiệp khiêng chiếc bàn nặng vào phòng họp."
+          "vi": "Tôi cùng đồng nghiệp khiêng chiếc bàn nặng vào phòng họp.",
+          "ageBand": "12+"
         }
       ],
       "ageBand": "7-11"
@@ -175,7 +172,6 @@
         "reading": "てーぶるにおさらをならべます。",
         "vi": "Bày đĩa lên bàn ăn."
       },
-      "hanViet": "Tịnh",
       "examples": [
         {
           "target": "テーブルにお皿を並べます。",
@@ -202,7 +198,6 @@
         "reading": "にんきてんなのでそとにならんでいます。",
         "vi": "Vì quán nổi tiếng nên mọi người xếp hàng bên ngoài."
       },
-      "hanViet": "Tịnh",
       "examples": [
         {
           "target": "人気店なので外に並んでいます。",
@@ -255,7 +250,6 @@
         "reading": "にもつをいえまでとどけてくれます。",
         "vi": "Họ giao hàng tận nhà cho mình."
       },
-      "hanViet": "Giới",
       "examples": [
         {
           "target": "荷物を家まで届けてくれます。",
@@ -282,7 +276,6 @@
         "reading": "ちゅうもんしたほんがきょうとどきました。",
         "vi": "Quyển sách đặt mua hôm nay đã về tới nơi."
       },
-      "hanViet": "Giới",
       "examples": [
         {
           "target": "注文した本が今日届きました。",
@@ -309,7 +302,6 @@
         "reading": "ろっかーににもつをあずけます。",
         "vi": "Tôi gửi hành lý vào tủ khóa."
       },
-      "hanViet": "Dự",
       "examples": [
         {
           "target": "ロッカーに荷物を預けます。",
@@ -336,7 +328,6 @@
         "reading": "としょかんからしりょうをかりてきました。",
         "vi": "Tôi đã đi mượn tài liệu ở thư viện về."
       },
-      "hanViet": "Tá Lai",
       "examples": [
         {
           "target": "図書館から資料を借りてきました。",
@@ -467,7 +458,6 @@
         "reading": "くるまにきをつけてくださいね。",
         "vi": "Đi đường nhớ cẩn thận xe cộ nhé."
       },
-      "hanViet": "Khí",
       "examples": [
         {
           "target": "車に気をつけてくださいね。",
@@ -520,7 +510,6 @@
         "reading": "てんじひんにはさわらないでください。",
         "vi": "Xin vui lòng không chạm vào hiện vật trưng bày."
       },
-      "hanViet": "Xúc",
       "examples": [
         {
           "target": "展示品には触らないでください。",
@@ -628,7 +617,6 @@
         "reading": "ひとつおねがいがあるのですが。",
         "vi": "Tôi có một chuyện muốn nhờ bạn."
       },
-      "hanViet": "Nguyện",
       "examples": [
         {
           "target": "一つお願いがあるのですが。",
@@ -638,7 +626,8 @@
         {
           "target": "先輩に履歴書のチェックをお願いしました。",
           "reading": "せんぱいにりれきしょのちぇっくをおねがいしました。",
-          "vi": "Tôi đã nhờ anh khóa trên kiểm tra giúp bản sơ yếu lý lịch."
+          "vi": "Tôi đã nhờ anh khóa trên kiểm tra giúp bản sơ yếu lý lịch.",
+          "ageBand": "12+"
         }
       ],
       "ageBand": "7-11"
@@ -655,7 +644,6 @@
         "reading": "こまっているひとをたすけます。",
         "vi": "Giúp đỡ người đang gặp khó khăn."
       },
-      "hanViet": "Trợ",
       "examples": [
         {
           "target": "困っている人を助けます。",
@@ -682,7 +670,6 @@
         "reading": "みちがわからなくてこまっています。",
         "vi": "Tôi đang lúng túng vì không biết đường."
       },
-      "hanViet": "Khốn",
       "examples": [
         {
           "target": "道がわからなくて困っています。",
@@ -709,7 +696,6 @@
         "reading": "まちがいをあかぺんでなおします。",
         "vi": "Tôi sửa lỗi sai bằng bút đỏ."
       },
-      "hanViet": "Trực",
       "examples": [
         {
           "target": "間違いを赤ペンで直します。",
@@ -736,7 +722,6 @@
         "reading": "ぱそこんがきゅうにこわれてしまいました。",
         "vi": "Máy tính bỗng dưng bị hỏng mất rồi."
       },
-      "hanViet": "Hoại",
       "examples": [
         {
           "target": "パソコンが急に壊れてしまいました。",
@@ -763,7 +748,6 @@
         "reading": "えきのほーむできっぷをおとしました。",
         "vi": "Tôi làm rơi vé ở sân ga."
       },
-      "hanViet": "Lạc",
       "examples": [
         {
           "target": "駅のホームで切符を落としました。",
@@ -790,7 +774,6 @@
         "reading": "おちていたさいふをひろいました。",
         "vi": "Tôi nhặt được chiếc ví bị đánh rơi."
       },
-      "hanViet": "Thập",
       "examples": [
         {
           "target": "落ちていた財布を拾いました。",
@@ -817,7 +800,6 @@
         "reading": "たなにあたらしいほんがならんでいます。",
         "vi": "Sách mới đang được xếp đầy trên kệ."
       },
-      "hanViet": "Tịnh",
       "examples": [
         {
           "target": "棚に新しい本が並んでいます。",
@@ -844,7 +826,6 @@
         "reading": "あねはさんねんまえからけっこんしています。",
         "vi": "Chị gái tôi đã kết hôn từ 3 năm trước."
       },
-      "hanViet": "Kết Hôn",
       "examples": [
         {
           "target": "姉は三年前から結婚しています。",
@@ -871,7 +852,6 @@
         "reading": "あのゆうめいなかしゅをしっていますか。",
         "vi": "Bạn có biết ca sĩ nổi tiếng kia không?"
       },
-      "hanViet": "Tri",
       "examples": [
         {
           "target": "あの有名な歌手を知っていますか。",
@@ -898,7 +878,6 @@
         "reading": "あおいしゃつをきているひとがあにです。",
         "vi": "Người đang mặc áo sơ mi xanh là anh tôi."
       },
-      "hanViet": "Trứ",
       "examples": [
         {
           "target": "青いシャツを着ている人が兄です。",
@@ -925,7 +904,6 @@
         "reading": "まどがあいていますよ。",
         "vi": "Cửa sổ đang mở sẵn kìa."
       },
-      "hanViet": "Khai",
       "examples": [
         {
           "target": "窓が開いていますよ。",
@@ -952,7 +930,6 @@
         "reading": "もうみせはしまっています。",
         "vi": "Cửa hàng đã đóng cửa rồi."
       },
-      "hanViet": "Bế",
       "examples": [
         {
           "target": "もう店は閉まっています。",
@@ -988,7 +965,8 @@
         {
           "target": "会議室の明かりがついているのでだれか中にいます。",
           "reading": "かいぎしつのあかりがついているのでだれかなかにいます。",
-          "vi": "Đèn phòng họp đang bật nên chắc có ai đó ở bên trong."
+          "vi": "Đèn phòng họp đang bật nên chắc có ai đó ở bên trong.",
+          "ageBand": "12+"
         }
       ],
       "ageBand": "7-11"
@@ -1005,7 +983,6 @@
         "reading": "てれびがきえています。",
         "vi": "Ti-vi đang tắt."
       },
-      "hanViet": "Tiêu",
       "examples": [
         {
           "target": "テレビが消えています。",
@@ -1032,7 +1009,6 @@
         "reading": "あとじゅっぺーじのこっています。",
         "vi": "Còn lại 10 trang nữa."
       },
-      "hanViet": "Tàn",
       "examples": [
         {
           "target": "あと十ページ残っています。",
@@ -1059,7 +1035,6 @@
         "reading": "よていをらいしゅうにかえました。",
         "vi": "Tôi đã đổi lịch sang tuần sau."
       },
-      "hanViet": "Biến",
       "examples": [
         {
           "target": "予定を来週に変えました。",
@@ -1086,7 +1061,6 @@
         "reading": "きせつがかわってすずしくなりました。",
         "vi": "Giao mùa rồi nên trời mát mẻ hẳn."
       },
-      "hanViet": "Biến",
       "examples": [
         {
           "target": "季節が変わって涼しくなりました。",
@@ -1113,7 +1087,6 @@
         "reading": "にほんのきってをあつめています。",
         "vi": "Tôi đang sưu tầm tem Nhật Bản."
       },
-      "hanViet": "Tập",
       "examples": [
         {
           "target": "日本の切手を集めています。",
@@ -1140,7 +1113,6 @@
         "reading": "じゅうじにえきまえへあつまってください。",
         "vi": "10 giờ mọi người tập trung trước ga nhé."
       },
-      "hanViet": "Tập",
       "examples": [
         {
           "target": "十時に駅前へ集まってください。",
@@ -1167,7 +1139,6 @@
         "reading": "すきなこーすをえらんでください。",
         "vi": "Hãy chọn khóa học bạn thích."
       },
-      "hanViet": "Tuyển",
       "examples": [
         {
           "target": "好きなコースを選んでください。",
@@ -1194,7 +1165,6 @@
         "reading": "ふたつのせいひんをくらべてみます。",
         "vi": "Tôi thử so sánh hai sản phẩm xem sao."
       },
-      "hanViet": "Tỷ",
       "examples": [
         {
           "target": "二つの製品を比べてみます。",
@@ -1221,7 +1191,6 @@
         "reading": "しゅっぱつまえにもちものをたしかめます。",
         "vi": "Kiểm tra đồ mang theo trước khi khởi hành."
       },
-      "hanViet": "Xác",
       "examples": [
         {
           "target": "出発前に持ち物を確かめます。",
@@ -1248,7 +1217,6 @@
         "reading": "りょこうのじゅんびをしています。",
         "vi": "Tôi đang chuẩn bị hành lý đi du lịch."
       },
-      "hanViet": "Chuẩn Bị",
       "examples": [
         {
           "target": "旅行の準備をしています。",
@@ -1258,7 +1226,8 @@
         {
           "target": "明日の会議で使うコピーを今から準備するところです。",
           "reading": "あしたのかいぎでつかうこぴーをいまからじゅんびするところです。",
-          "vi": "Bây giờ tôi chuẩn bị sẵn bản in dùng cho cuộc họp ngày mai."
+          "vi": "Bây giờ tôi chuẩn bị sẵn bản in dùng cho cuộc họp ngày mai.",
+          "ageBand": "12+"
         }
       ],
       "ageBand": "7-11"
@@ -1301,7 +1270,6 @@
         "reading": "にほんのせいかつにもうなれましたか。",
         "vi": "Bạn đã quen với cuộc sống ở Nhật chưa?"
       },
-      "hanViet": "Quán",
       "examples": [
         {
           "target": "日本の生活にもう慣れましたか。",
@@ -1328,7 +1296,6 @@
         "reading": "おぼえたかんじがどんどんふえています。",
         "vi": "Số chữ Kanji nhớ được ngày càng tăng lên."
       },
-      "hanViet": "Tăng",
       "examples": [
         {
           "target": "覚えた漢字がどんどん増えています。",
@@ -1355,7 +1322,6 @@
         "reading": "みすがまえよりずっとへりました。",
         "vi": "Lỗi sai giảm hẳn so với trước."
       },
-      "hanViet": "Giảm",
       "examples": [
         {
           "target": "ミスが前よりずっと減りました。",
@@ -1455,7 +1421,7 @@
       "unitId": 9,
       "text": "マナー",
       "reading": "まなー",
-      "phonetic": "manā",
+      "phonetic": "manaa",
       "meaningVi": "phép lịch sự / văn hóa ứng xử",
       "example": {
         "target": "電車の中ではマナーを守ります。",
@@ -1746,7 +1712,7 @@
       "unitId": 10,
       "text": "留学",
       "reading": "りゅうがく",
-      "phonetic": "ryūgaku",
+      "phonetic": "ryuugaku",
       "meaningVi": "du học",
       "example": {
         "target": "来年、日本へ留学する予定です。",
@@ -1773,7 +1739,7 @@
       "unitId": 10,
       "text": "ホームステイ",
       "reading": "ほーむすてい",
-      "phonetic": "hōmusutei",
+      "phonetic": "houmusutei",
       "meaningVi": "ở nhà người bản xứ (homestay)",
       "example": {
         "target": "日本の家族とホームステイしました。",
@@ -1806,7 +1772,6 @@
         "reading": "あさくさできものをきたことがあります。",
         "vi": "Tôi đã từng mặc Kimono ở Asakusa."
       },
-      "hanViet": "Trứ Vật",
       "examples": [
         {
           "target": "浅草で着物を着たことがあります。",
@@ -2229,7 +2194,7 @@
       "unitId": 10,
       "text": "ツアー",
       "reading": "つあー",
-      "phonetic": "tsuā",
+      "phonetic": "tsuaa",
       "meaningVi": "chuyến du lịch theo đoàn",
       "example": {
         "target": "日帰りバスツアーに参加しました。",
@@ -2262,7 +2227,6 @@
         "reading": "こくさいこうりゅういべんとにさんかします。",
         "vi": "Tôi tham gia sự kiện giao lưu quốc tế."
       },
-      "hanViet": "Tham Gia",
       "examples": [
         {
           "target": "国際交流イベントに参加します。",
@@ -2324,7 +2288,8 @@
         {
           "target": "急な体調の変化で出張のホテルをキャンセルしました。",
           "reading": "きゅうなたいちょうのへんかでしゅっちょうのほてるをきゃんせるしました。",
-          "vi": "Vì sức khỏe đột ngột không tốt nên tôi đã hủy phòng khách sạn công tác."
+          "vi": "Vì sức khỏe đột ngột không tốt nên tôi đã hủy phòng khách sạn công tác.",
+          "ageBand": "12+"
         }
       ],
       "ageBand": "7-11"
@@ -2351,7 +2316,8 @@
         {
           "target": "会議の日程に変更があればすぐメールで連絡します。",
           "reading": "かいぎのにっていにへんこうがあればすぐめーるでれんらくします。",
-          "vi": "Nếu lịch họp có thay đổi tôi sẽ báo ngay qua email."
+          "vi": "Nếu lịch họp có thay đổi tôi sẽ báo ngay qua email.",
+          "ageBand": "12+"
         }
       ],
       "ageBand": "7-11"
@@ -2368,7 +2334,6 @@
         "reading": "よやくばんごうをかくにんしておきます。",
         "vi": "Tôi kiểm tra sẵn mã đặt chỗ."
       },
-      "hanViet": "Xác Nhận",
       "examples": [
         {
           "target": "予約番号を確認しておきます。",
@@ -2395,7 +2360,6 @@
         "reading": "りょこうをおもいきりたのしみました！",
         "vi": "Tôi đã tận hưởng chuyến đi hết mình!"
       },
-      "hanViet": "Lạc",
       "examples": [
         {
           "target": "旅行を思いきり楽しみました！",
@@ -2422,7 +2386,6 @@
         "reading": "うつくしいけしきにかんどうしました。",
         "vi": "Tôi thực sự xúc động trước cảnh đẹp."
       },
-      "hanViet": "Cảm Động",
       "examples": [
         {
           "target": "美しい景色に感動しました。",
@@ -2449,7 +2412,6 @@
         "reading": "にほんのでんしゃのせいかくさにおどろきました。",
         "vi": "Tôi bất ngờ trước độ đúng giờ của tàu điện Nhật."
       },
-      "hanViet": "Kinh",
       "examples": [
         {
           "target": "日本の電車の正確さに驚きました。",
@@ -2476,7 +2438,6 @@
         "reading": "おみやげをわたしたらかぞくがよろこびました。",
         "vi": "Gia đình rất vui khi nhận quà lưu niệm."
       },
-      "hanViet": "Hỷ",
       "examples": [
         {
           "target": "お土産を渡したら家族が喜びました。",
@@ -2604,7 +2565,7 @@
       "unitId": 10,
       "text": "スキー",
       "reading": "すきー",
-      "phonetic": "sukī",
+      "phonetic": "sukii",
       "meaningVi": "trượt tuyết",
       "example": {
         "target": "冬に北海道でスキーをしてみたいです。",
@@ -2763,7 +2724,7 @@
       "unitId": 10,
       "text": "遊園地",
       "reading": "ゆうえんち",
-      "phonetic": "yūenchi",
+      "phonetic": "yuuenchi",
       "meaningVi": "công viên giải trí",
       "example": {
         "target": "友だちと遊園地で一日遊びました。",
@@ -2790,7 +2751,7 @@
       "unitId": 10,
       "text": "コンサート",
       "reading": "こんさーと",
-      "phonetic": "konsāto",
+      "phonetic": "konsaato",
       "meaningVi": "buổi hòa nhạc / live show",
       "example": {
         "target": "好きな歌手のコンサートに行きました。",
@@ -2843,7 +2804,7 @@
       "unitId": 10,
       "text": "交流",
       "reading": "こうりゅう",
-      "phonetic": "kouryū",
+      "phonetic": "kouryuu",
       "meaningVi": "giao lưu văn hóa",
       "example": {
         "target": "日本人学生と交流しました。",
@@ -2904,7 +2865,6 @@
         "reading": "じぶんのゆめをかならずかなえたいです。",
         "vi": "Tôi nhất định sẽ thực hiện ước mơ của mình."
       },
-      "hanViet": "Diệp",
       "examples": [
         {
           "target": "自分の夢を必ず叶えたいです。",
@@ -3102,7 +3062,8 @@
         {
           "target": "出発前にパスポートとチケットを必ず確かめます。",
           "reading": "しゅっぱつまえにぱすぽーととちけっとをかならずたしかめます。",
-          "vi": "Trước khi khởi hành tôi luôn kiểm tra hộ chiếu và vé máy bay."
+          "vi": "Trước khi khởi hành tôi luôn kiểm tra hộ chiếu và vé máy bay.",
+          "ageBand": "12+"
         }
       ],
       "ageBand": "7-11"
@@ -3155,7 +3116,8 @@
         {
           "target": "転職に合わせて会社の近くへ引っ越しを決めました。",
           "reading": "てんしょくにあわせてかいしゃのちかくへひっこしをきめました。",
-          "vi": "Nhân dịp chuyển việc tôi quyết định chuyển nhà về gần công ty."
+          "vi": "Nhân dịp chuyển việc tôi quyết định chuyển nhà về gần công ty.",
+          "ageBand": "12+"
         }
       ],
       "ageBand": "7-11"
@@ -3843,7 +3805,6 @@
         "reading": "えきまえのやっきょくでかぜぐすりをかいます。",
         "vi": "Tôi mua thuốc cảm ở hiệu thuốc trước ga."
       },
-      "hanViet": "Dược Cục",
       "examples": [
         {
           "target": "駅前の薬局で風邪薬を買います。",
@@ -3943,7 +3904,7 @@
       "unitId": 11,
       "text": "入院",
       "reading": "にゅういん",
-      "phonetic": "nyūin",
+      "phonetic": "nyuuin",
       "meaningVi": "nhập viện",
       "example": {
         "target": "祖父が一週間入院しました。",
@@ -4004,7 +3965,6 @@
         "reading": "よくねたらかぜがなおりました！",
         "vi": "Ngủ đủ giấc thế là khỏi cảm luôn!"
       },
-      "hanViet": "Trị",
       "examples": [
         {
           "target": "よく寝たら風邪が治りました！",
@@ -4031,7 +3991,6 @@
         "reading": "きょうはすこしつかれました。",
         "vi": "Hôm nay tôi thấy hơi mệt một chút."
       },
-      "hanViet": "Bì",
       "examples": [
         {
           "target": "今日は少し疲れました。",
@@ -4041,7 +4000,8 @@
         {
           "target": "残業が続いて体が疲れると集中力も落ちます。",
           "reading": "ざんぎょうがつづいてからだがつかれるとしゅうちゅうりょくもおちます。",
-          "vi": "Tăng ca liên tục khiến cơ thể mệt mỏi thì độ tập trung cũng giảm theo."
+          "vi": "Tăng ca liên tục khiến cơ thể mệt mỏi thì độ tập trung cũng giảm theo.",
+          "ageBand": "12+"
         }
       ],
       "ageBand": "7-11"
@@ -4131,7 +4091,7 @@
       "unitId": 11,
       "text": "深呼吸",
       "reading": "しんこきゅう",
-      "phonetic": "shinkokyū",
+      "phonetic": "shinkokyuu",
       "meaningVi": "hít thở sâu",
       "example": {
         "target": "緊張したら深呼吸しましょう。",
@@ -4289,7 +4249,7 @@
       "unitId": 11,
       "text": "体重",
       "reading": "たいじゅう",
-      "phonetic": "taijū",
+      "phonetic": "taijuu",
       "meaningVi": "cân nặng",
       "example": {
         "target": "健康のために体重を管理します。",
@@ -4403,7 +4363,6 @@
         "reading": "たいちょうがわるいときはむりしないでね。",
         "vi": "Lúc không khỏe đừng cố quá sức nhé."
       },
-      "hanViet": "Vô Lý",
       "examples": [
         {
           "target": "体調が悪いときは無理しないでね。",
@@ -4430,7 +4389,6 @@
         "reading": "きょうはたいちょうがとてもいいです。",
         "vi": "Hôm nay sức khỏe tôi rất tốt."
       },
-      "hanViet": "Thể Điều",
       "examples": [
         {
           "target": "今日は体調がとてもいいです。",
@@ -4477,7 +4435,7 @@
       "unitId": 11,
       "text": "救急車",
       "reading": "きゅうきゅうしゃ",
-      "phonetic": "kyūkyūsha",
+      "phonetic": "kyuukyuusha",
       "meaningVi": "xe cứu thương",
       "example": {
         "target": "日本では119番で救急車を呼びます。",
@@ -4504,7 +4462,7 @@
       "unitId": 11,
       "text": "注射",
       "reading": "ちゅうしゃ",
-      "phonetic": "chūsha",
+      "phonetic": "chuusha",
       "meaningVi": "tiêm thuốc",
       "example": {
         "target": "予防接種で注射を受けました。",
@@ -4531,7 +4489,7 @@
       "unitId": 11,
       "text": "アレルギー",
       "reading": "あれるぎー",
-      "phonetic": "arerugī",
+      "phonetic": "arerugii",
       "meaningVi": "dị ứng",
       "example": {
         "target": "食べ物のアレルギーはありますか。",
@@ -4618,7 +4576,6 @@
         "reading": "びょういんのうけつけでなまえをいいます。",
         "vi": "Báo tên ở quầy tiếp đón bệnh viện."
       },
-      "hanViet": "Thụ Phó",
       "examples": [
         {
           "target": "病院の受付で名前を言います。",
@@ -5147,7 +5104,7 @@
       "unitId": 12,
       "text": "給料",
       "reading": "きゅうりょう",
-      "phonetic": "kyūryou",
+      "phonetic": "kyuuryou",
       "meaningVi": "tiền lương",
       "example": {
         "target": "毎月二十五日が給料日です。",
@@ -5174,7 +5131,7 @@
       "unitId": 12,
       "text": "ボーナス",
       "reading": "ぼーなす",
-      "phonetic": "bōnasu",
+      "phonetic": "boonasu",
       "meaningVi": "tiền thưởng",
       "example": {
         "target": "夏と冬にボーナスが出ます。",
@@ -5200,7 +5157,7 @@
       "unitId": 12,
       "text": "有給休暇",
       "reading": "ゆうきゅうきゅうか",
-      "phonetic": "yūkyū kyūka",
+      "phonetic": "yuukyuu kyuuka",
       "meaningVi": "nghỉ phép có lương",
       "example": {
         "target": "来月、有給休暇を取ります。",
@@ -5416,7 +5373,7 @@
       "unitId": 12,
       "text": "コピー",
       "reading": "こぴー",
-      "phonetic": "kopī",
+      "phonetic": "kopii",
       "meaningVi": "sao chụp / photo",
       "example": {
         "target": "この資料を十部コピーします。",
@@ -5575,7 +5532,7 @@
       "unitId": 12,
       "text": "就職",
       "reading": "しゅうしょく",
-      "phonetic": "shūshoku",
+      "phonetic": "shuushoku",
       "meaningVi": "xin việc / tìm việc làm",
       "example": {
         "target": "日本のIT企業に就職したいです。",
@@ -5843,7 +5800,7 @@
       "unitId": 12,
       "text": "チーム",
       "reading": "ちーむ",
-      "phonetic": "chīmu",
+      "phonetic": "chiimu",
       "meaningVi": "đội nhóm",
       "example": {
         "target": "チーム全員で目標を達成しました！",
@@ -5869,7 +5826,7 @@
       "unitId": 12,
       "text": "メール",
       "reading": "めーる",
-      "phonetic": "mēru",
+      "phonetic": "meeru",
       "meaningVi": "thư điện tử (email)",
       "example": {
         "target": "確認メールを送りました。",
@@ -5929,7 +5886,6 @@
         "reading": "しりょうをめーるにてんぷしました。",
         "vi": "Tôi đã đính kèm tài liệu trong email."
       },
-      "hanViet": "Thiêm Phó",
       "examples": [
         {
           "target": "資料をメールに添付しました。",
@@ -5949,7 +5905,7 @@
       "unitId": 12,
       "text": "スケジュール",
       "reading": "すけじゅーる",
-      "phonetic": "sukejūru",
+      "phonetic": "sukejuuru",
       "meaningVi": "lịch trình công việc",
       "example": {
         "target": "今週のスケジュールを調整します。",
@@ -6164,7 +6120,7 @@
       "unitId": 12,
       "text": "優先",
       "reading": "ゆうせん",
-      "phonetic": "yūsen",
+      "phonetic": "yuusen",
       "meaningVi": "ưu tiên",
       "example": {
         "target": "重要な仕事から優先します。",
@@ -6380,7 +6336,7 @@
       "unitId": 12,
       "text": "休憩",
       "reading": "きゅうけい",
-      "phonetic": "kyūkei",
+      "phonetic": "kyuukei",
       "meaningVi": "giờ giải lao",
       "example": {
         "target": "十五分ほど休憩しましょう。",
@@ -6465,7 +6421,8 @@
       "example": {
         "target": "彼女の細かい気配りに感謝します。",
         "reading": "かのじょのこまかいきくばりにかんしゃします。",
-        "vi": "Cảm ơn sự chăm chút tinh tế của cô ấy."
+        "vi": "Cảm ơn sự chăm chút tinh tế của cô ấy.",
+        "ageBand": "12+"
       },
       "examples": [
         {
@@ -6560,7 +6517,6 @@
           "vi": "Nếu có điểm nào chưa hiểu xin đừng ngại mà hãy hỏi ngay nhé."
         }
       ],
-      "hanViet": "Viễn Lự",
       "ageBand": "7-11"
     },
     {
@@ -6587,7 +6543,6 @@
           "vi": "Khi sức khỏe không ổn đừng cố chịu đựng mà hãy đi khám sớm."
         }
       ],
-      "hanViet": "Ngã Mạn",
       "ageBand": "7-11"
     },
     {
@@ -6614,7 +6569,6 @@
           "vi": "Trên con đường hẹp mọi người nhường nhau để đi qua an toàn."
         }
       ],
-      "hanViet": "Nhượng",
       "ageBand": "7-11"
     },
     {
@@ -6641,7 +6595,6 @@
           "vi": "Với yêu cầu quá sức tôi nói rõ lý do và từ chối lịch sự."
         }
       ],
-      "hanViet": "Đoạn",
       "ageBand": "7-11"
     },
     {
@@ -6773,7 +6726,6 @@
           "vi": "Trưởng phòng rất cởi mở nên ngay cả nhân viên mới cũng thoải mái hỏi ý kiến."
         }
       ],
-      "hanViet": "Khí",
       "ageBand": "7-11"
     },
     {
@@ -6808,7 +6760,7 @@
       "unitId": 9,
       "text": "柔軟性",
       "reading": "じゅうなんせい",
-      "phonetic": "jūnansei",
+      "phonetic": "juunansei",
       "meaningVi": "sự linh hoạt ứng biến",
       "example": {
         "target": "変化の多い現場では柔軟性が活きます。",
@@ -6986,10 +6938,10 @@
         {
           "target": "来週の出張のために特急のチケットを手配しました。",
           "reading": "らいしゅうのしゅっちょうのためにとっきゅうのちけっとをてはいしました。",
-          "vi": "Tôi đã đặt trước vé tàu Shinkansen cho chuyến công tác tuần sau."
+          "vi": "Tôi đã đặt trước vé tàu Shinkansen cho chuyến công tác tuần sau.",
+          "ageBand": "12+"
         }
       ],
-      "hanViet": "Thủ Phối",
       "ageBand": "7-11"
     },
     {
@@ -7023,7 +6975,7 @@
       "unitId": 9,
       "text": "記入",
       "reading": "きにゅう",
-      "phonetic": "kinyū",
+      "phonetic": "kinyuu",
       "meaningVi": "điền thông tin vào đơn",
       "example": {
         "target": "こちらの用紙にお名前をご記入ください。",
@@ -7077,7 +7029,7 @@
       "unitId": 9,
       "text": "同封",
       "reading": "どうふう",
-      "phonetic": "doufū",
+      "phonetic": "doufuu",
       "meaningVi": "gửi kèm trong phong bì",
       "example": {
         "target": "案内状を同封してお送りしました。",
@@ -7093,7 +7045,8 @@
         {
           "target": "請求書と一緒に領収書も手紙へ同封しました。",
           "reading": "せいきゅうしょといっしょにりょうしゅうしょもてがみへどうふうしました。",
-          "vi": "Tôi đã gửi kèm cả hóa đơn đỏ chung phong bì với phiếu thanh toán."
+          "vi": "Tôi đã gửi kèm cả hóa đơn đỏ chung phong bì với phiếu thanh toán.",
+          "ageBand": "12+"
         }
       ],
       "hanViet": "Đồng Phong",
@@ -7147,7 +7100,8 @@
         {
           "target": "先輩のような通訳者になるのがわたしの憧れです。",
           "reading": "せんぱいのようなつうやくしゃになるのがわたしのあこがれです。",
-          "vi": "Trở thành thông dịch viên giỏi như anh khóa trên là niềm ao ước của tôi."
+          "vi": "Trở thành thông dịch viên giỏi như anh khóa trên là niềm ao ước của tôi.",
+          "ageBand": "12+"
         }
       ],
       "hanViet": "Sung",
@@ -7308,7 +7262,8 @@
         {
           "target": "出張で三日間ホテルに滞在して顧客と相談します。",
           "reading": "しゅっちょうでみっかかんほてるにたいざいしてこきゃくとそうだんします。",
-          "vi": "Tôi lưu trú ở khách sạn ba ngày trong chuyến công tác để làm việc với khách."
+          "vi": "Tôi lưu trú ở khách sạn ba ngày trong chuyến công tác để làm việc với khách.",
+          "ageBand": "12+"
         }
       ],
       "hanViet": "Trệ Tại",
@@ -7365,7 +7320,6 @@
           "vi": "Tôi dành trọn một ngày thong thả đi tham quan danh thắng và bảo tàng."
         }
       ],
-      "hanViet": "Tuần",
       "ageBand": "7-11"
     },
     {
@@ -7554,7 +7508,6 @@
           "vi": "Tôi dự định thong thả tận hưởng tuyệt cảnh lá đỏ ở hẻm núi mùa thu."
         }
       ],
-      "hanViet": "Kham Năng",
       "ageBand": "7-11"
     },
     {
@@ -7658,7 +7611,8 @@
         {
           "target": "プロジェクトの最後にチームで振り返りの会議を開きます。",
           "reading": "ぷろじぇくとのさいごにちーむでふりかえりのかいぎをひらきます。",
-          "vi": "Cuối dự án cả nhóm mở cuộc họp tổng kết rút kinh nghiệm."
+          "vi": "Cuối dự án cả nhóm mở cuộc họp tổng kết rút kinh nghiệm.",
+          "ageBand": "12+"
         }
       ],
       "ageBand": "7-11"
@@ -8019,7 +7973,7 @@
       "unitId": 11,
       "text": "水分補給",
       "reading": "すいぶんほきゅう",
-      "phonetic": "suibun hokyū",
+      "phonetic": "suibun hokyuu",
       "meaningVi": "bù nước uống đủ nước",
       "example": {
         "target": "運動中はこまめに水分補給をします。",
@@ -8341,7 +8295,7 @@
       "unitId": 11,
       "text": "救急箱",
       "reading": "きゅうきゅうばこ",
-      "phonetic": "kyūkyūbako",
+      "phonetic": "kyuukyuubako",
       "meaningVi": "hộp thuốc sơ cứu",
       "example": {
         "target": "家に救急箱を用意してあります。",
@@ -8441,7 +8395,6 @@
           "vi": "Ăn sáng đầy đủ giúp cả buổi sáng tràn đầy năng lượng."
         }
       ],
-      "hanViet": "Nguyên Khí",
       "ageBand": "7-11"
     },
     {
@@ -8583,7 +8536,7 @@
       "unitId": 12,
       "text": "請求書",
       "reading": "せいきゅうしょ",
-      "phonetic": "seikyūsho",
+      "phonetic": "seikyuusho",
       "meaningVi": "hóa đơn thanh toán (invoice)",
       "example": {
         "target": "請求書をPDFでお送りいたします。",
@@ -8637,7 +8590,7 @@
       "unitId": 12,
       "text": "研修",
       "reading": "けんしゅう",
-      "phonetic": "kenshū",
+      "phonetic": "kenshuu",
       "meaningVi": "đào tạo tập huấn",
       "example": {
         "target": "新入社員研修でビジネスマナーを学びます。",

@@ -2,8 +2,8 @@ import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
 import { renderLangAppShell } from '../components/LangShell';
 import type { LangCode } from '../data/lang/langTypes';
-import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
-import { isUnitAllowedForAgeBand } from '../services/ageContentGate';
+import { isTopicAllowedForPreschool, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import { filterLangWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import { audioService } from '../services/audioPlayer';
 import {
   buildKnownTokenSet,
@@ -13,6 +13,7 @@ import {
 } from '../services/extensiveListeningCoverage';
 import { loadLangCourse, loadLangProgress, markLangStepDone, recordLangMistake } from '../services/langCourseEngine';
 import { getJapaneseFuriganaEnabled, speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { getXpBoostMultiplier } from '../services/mistakeBank';
 import { addCardToSrs, ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { escapeHtml } from '../utils/html';
@@ -27,11 +28,28 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
   const ageBand = resolveEffectiveAgeBand(settings);
 
   if (!unitId) {
-    const lv = settings.startingLevel ?? 1;
-    let activeStage: 1 | 2 | 3 | 4 = ageBand === '4-6' ? 1 : lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
+    const allowedStages = course.stages.filter((st) =>
+      course.units.some(
+        (u) =>
+          u.stage === st.id &&
+          isUnitAllowedForAgeBand(lang, u.stage, u.id, ageBand) &&
+          (ageBand !== '4-6' || isTopicAllowedForPreschool(lang, u.id, 'story')),
+      ),
+    );
+    const savedLibStage = Number(typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(`yubao-lib-stage-${lang}-stories`) : 0) || 0;
+    let activeStage: 1 | 2 | 3 | 4 =
+      ageBand === '4-6'
+        ? 1
+        : savedLibStage >= 1 && savedLibStage <= 4
+          ? (savedLibStage as 1 | 2 | 3 | 4)
+          : lp.lastActiveStage ?? lp.placedStage ?? 1;
+    if (!allowedStages.some((st) => st.id === activeStage)) {
+      activeStage = (allowedStages[0]?.id ?? 1) as 1 | 2 | 3 | 4;
+    }
     const completedUnits = new Set<number>();
     for (const stepKey of doneSet) {
-      const m = stepKey.match(/^u(\d+):/);
+      // GỐC 1: Chỉ tính bài học chính (uX:sY), KHÔNG lấy uX:story hay uX:radio
+      const m = stepKey.match(/^u(\d+):s\d+$/);
       if (m) completedUnits.add(Number(m[1]));
     }
     const knownLangTokens = buildKnownTokenSet(
@@ -41,7 +59,10 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
     const body = renderLangAppShell({ root, lang, progress, settings });
     const renderLib = () => {
       const rawUnits = course.units.filter(
-        (u) => u.stage === activeStage && isUnitAllowedForAgeBand(lang, u.stage, u.id, ageBand),
+        (u) =>
+          u.stage === activeStage &&
+          isUnitAllowedForAgeBand(lang, u.stage, u.id, ageBand) &&
+          (ageBand !== '4-6' || isTopicAllowedForPreschool(lang, u.id, 'story')),
       );
       const evalMap = new Map<number, ExtensiveListeningEval>();
       for (const u of rawUnits) {
@@ -64,7 +85,7 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
           <div style="font-size:14px;color:var(--ac-muted);">Đọc từng lượt thoại kèm âm thanh 2 tốc độ (MP3 đóng gói hoặc giọng thiết bị) và trả lời câu hỏi hiểu ý sau khi đọc xong truyện.</div>
         </div>
         <div class="ac-stage-bar" style="margin-bottom:18px;">
-          ${course.stages
+          ${allowedStages
             .map(
               (st) => `
               <button type="button" class="ac-stage-tab ${st.id === activeStage ? 'is-active' : ''}" data-lst-stage="${st.id}">
@@ -75,7 +96,12 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
             .join('')}
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px;">
-          ${units
+          ${units.length === 0
+            ? `<div class="clay-card" data-lib-empty-stage style="grid-column:1/-1;padding:24px;text-align:center;">
+                 <div style="font-size:15px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">Chặng này chưa có truyện phù hợp độ tuổi của hồ sơ</div>
+                 <a href="#/${lang}/path" class="btn btn-sm btn-comm">Về Lộ trình học</a>
+               </div>`
+            : units
             .map((u) => {
               const isDone = doneSet.has(`u${u.id}:story`);
               return `
@@ -97,6 +123,11 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
       body.querySelectorAll<HTMLElement>('[data-lst-stage]').forEach((b) => {
         b.addEventListener('click', () => {
           activeStage = (Number(b.dataset.lstStage) || 1) as 1 | 2 | 3 | 4;
+          try {
+            if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(`yubao-lib-stage-${lang}-stories`, String(activeStage));
+          } catch {
+            // ignore
+          }
           renderLib();
         });
       });
@@ -109,6 +140,24 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
   }
 
   const unit = course.units.find((u) => u.id === unitId) ?? course.units[0];
+  if (!isUnitAllowedForAgeBand(lang, unit.stage, unit.id, ageBand)) {
+    const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: course.accentColor, backHref: `#/${lang}/stories` });
+    blockedShell.body.innerHTML = `
+      <section class="clay-card" data-age-blocked-story="1" style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
+        <div style="margin-bottom:10px;"><span class="yw-room-pill">Nội dung theo nhóm tuổi</span></div>
+        <h1 style="margin:0 0 8px;font-size:22px;color:var(--ac-ink);">Truyện này dành cho nhóm tuổi lớn hơn</h1>
+        <p style="color:var(--ac-muted);margin:0 0 20px;font-size:14.5px;">Hãy chọn truyện phù hợp lứa tuổi trong thư viện nhé!</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <a href="#/${lang}/stories" class="btn btn-comm">Về thư viện truyện</a>
+          <a href="#/${lang}/path" class="btn btn-soft">Về Lộ trình</a>
+        </div>
+      </section>
+    `;
+    return () => {
+      stopLangSpeech();
+      audioService.stop();
+    };
+  }
   const story = unit.story;
   const shell = renderFocusShell({
     root,
@@ -148,13 +197,14 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
         markLangStepDone(lang, `u${unit.id}:story`);
         void (async () => {
           const before = await ensureProgress();
+          const boostMult = getXpBoostMultiplier();
           const after = await recordStudyActivity({
-            xpEarned: 35,
+            xpEarned: 35 * boostMult,
             source: 'story',
             activityKey: `story:${lang}:u${unit.id}`,
           });
-          // Cụm I (53): Nạp tối đa 6 từ chủ đề vào kho FSRS khi hoàn thành Truyện EN/JA
-          for (const w of unit.words.slice(0, 6)) {
+          // Cụm I (53) + B1: Chỉ nạp từ phù hợp nhóm tuổi vào kho FSRS khi hoàn thành Truyện EN/JA
+          for (const w of filterLangWordsForAgeBand(unit.words, ageBand).slice(0, 6)) {
             await addCardToSrs({
               itemId: w.id,
               facet: 'vocab',
@@ -285,16 +335,19 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
     shell.body.querySelectorAll<HTMLElement>('[data-lst-play]').forEach((b) => {
       b.addEventListener('click', () => {
         const ln = story.lines[Number(b.dataset.lstPlay)];
+        stopLangSpeech();
         if (ln) speakLangText(lang, ln.target, 0.96, undefined, ln.speaker);
       });
     });
     shell.body.querySelectorAll<HTMLElement>('[data-lst-slow]').forEach((b) => {
       b.addEventListener('click', () => {
         const ln = story.lines[Number(b.dataset.lstSlow)];
+        stopLangSpeech();
         if (ln) speakLangText(lang, ln.target, 0.72, undefined, ln.speaker);
       });
     });
     shell.body.querySelector('[data-lst-next]')?.addEventListener('click', () => {
+      stopLangSpeech();
       revealedLines = Math.min(story.lines.length, revealedLines + 1);
       render();
       const ln = story.lines[revealedLines - 1];

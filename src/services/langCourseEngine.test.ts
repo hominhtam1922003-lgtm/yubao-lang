@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { LangVocabItem } from '../data/lang/langTypes';
 import {
   ENGLISH_CORE_TENSES,
+  ENGLISH_FUTURE_STRUCTURES,
   ENGLISH_IPA_GROUPS,
   ENGLISH_IRREGULAR_VERBS,
 } from '../data/lang/englishIpaData';
@@ -52,7 +53,8 @@ describe('langCourseEngine — Trường Anh (A1–B2), Trường Nhật (N5–N
     expect(enCourse.stages.length).toBe(4);
     expect(enCourse.units.length).toBe(16);
     expect(ENGLISH_IPA_GROUPS.reduce((s, g) => s + g.items.length, 0)).toBe(44);
-    expect(ENGLISH_CORE_TENSES.length).toBe(8);
+    expect(ENGLISH_CORE_TENSES.length).toBe(7);
+    expect(ENGLISH_FUTURE_STRUCTURES.length).toBeGreaterThanOrEqual(1);
     expect(ENGLISH_IRREGULAR_VERBS.length).toBe(20);
 
     const stageMap: Record<1 | 2 | 3 | 4, LangVocabItem[]> = {

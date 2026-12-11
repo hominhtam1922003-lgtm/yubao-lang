@@ -5,7 +5,7 @@
     "topicId": 1,
     "title": "Buổi gặp đối tác đầu tiên",
     "mode": "fluent",
-    "knownPercent": 93,
+    "knownPercent": 91,
     "newWords": [
       "交换",
       "部门"
@@ -65,12 +65,8 @@
             "pinyin": ""
           },
           {
-            "w": "您",
-            "pinyin": "nín"
-          },
-          {
-            "w": "好",
-            "pinyin": "hǎo"
+            "w": "您好",
+            "pinyin": "nín hǎo"
           },
           {
             "w": "！",
@@ -1041,7 +1037,7 @@
     "topicId": 4,
     "title": "Chốt đơn ở Dương Sóc",
     "mode": "fluent",
-    "knownPercent": 92,
+    "knownPercent": 89,
     "newWords": [
       "确认",
       "数量"
@@ -1114,12 +1110,8 @@
             "isNew": true
           },
           {
-            "w": "一",
-            "pinyin": "yī"
-          },
-          {
-            "w": "下",
-            "pinyin": "xià"
+            "w": "一下",
+            "pinyin": "yī xià"
           },
           {
             "w": "订单",

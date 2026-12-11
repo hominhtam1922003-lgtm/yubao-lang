@@ -1790,12 +1790,8 @@
             "pinyin": ""
           },
           {
-            "w": "不",
-            "pinyin": "bù"
-          },
-          {
-            "w": "是",
-            "pinyin": "shì"
+            "w": "不是",
+            "pinyin": "bù shì"
           },
           {
             "w": "一个",
@@ -2584,7 +2580,7 @@
     "topicId": 23,
     "title": "Một hiểu lầm nhỏ giữa mùa đông",
     "mode": "fluent",
-    "knownPercent": 94,
+    "knownPercent": 92,
     "newWords": [
       "误会",
       "道歉"
@@ -2760,12 +2756,8 @@
             "pinyin": "Yù bǎo"
           },
           {
-            "w": "不",
-            "pinyin": "bù"
-          },
-          {
-            "w": "是",
-            "pinyin": "shì"
+            "w": "不是",
+            "pinyin": "bù shì"
           },
           {
             "w": "那",

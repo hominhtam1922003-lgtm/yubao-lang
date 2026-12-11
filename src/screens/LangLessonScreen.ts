@@ -19,11 +19,12 @@ import {
   isVoiceCloudAllowedForSettings,
   resolveEffectiveAgeBand,
 } from '../services/ageBandPolicy';
-import { filterLangQuestionsForAgeBand, filterLangWordsForAgeBand } from '../services/ageContentGate';
+import { evaluateTextAgeGate, filterLangQuestionsForAgeBand, filterLangWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import {
   adaptLangLessonForPreschool,
   getVisualCueForMeaning,
   PRESCHOOL_TOUCH_MIN_PX,
+  renderConceptVisualBadgeHtml,
   renderVisualCueTileHtml,
   speakVietnamesePrompt,
 } from '../services/earlyLearnerAdapter';
@@ -198,7 +199,15 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     unit = course.units.find((u) => u.id === opts.unitId) ?? course.units[0];
     stageExtraWords = filterLangWordsForAgeBand(await loadLangStageWords(lang, unit.stage), ageBand);
   }
-  const allWords = filterLangWordsForAgeBand([...course.units.flatMap((u) => u.words), ...stageExtraWords], ageBand);
+  const allowedCourseUnits = course.units.filter((u) => isUnitAllowedForAgeBand(lang, u.stage, u.id, ageBand));
+  const allowedUnitIds = new Set(allowedCourseUnits.map((u) => u.id));
+  const allWords = filterLangWordsForAgeBand(
+    [
+      ...allowedCourseUnits.flatMap((u) => u.words),
+      ...stageExtraWords.filter((w) => !w.unitId || allowedUnitIds.has(w.unitId)),
+    ],
+    ageBand,
+  );
   const wordIndex = new Map<string, LangVocabItem>();
   for (const w of allWords) {
     wordIndex.set(w.text.toLowerCase(), w);
@@ -221,14 +230,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       : unit;
   const brainPlan = getAdaptiveSessionPlan(lang);
   if (opts.mode === 'unit' || opts.mode === 'legendary') {
-    const micros = buildLangMicroLessons(filteredUnit, stageExtraWords, lang);
+    const micros = buildLangMicroLessons(filteredUnit, stageExtraWords, lang, { ageBand });
     totalSteps = Math.max(1, micros.length);
     stepIndex = opts.mode === 'unit' ? Math.max(1, Math.min(totalSteps, opts.stepIndex)) : 1;
     const rawIntroWords =
       opts.mode === 'unit'
-        ? (micros[Math.min(micros.length - 1, Math.max(0, stepIndex - 1))]?.words ?? filteredUnit.words.slice(0, 5))
+        ? (micros[Math.min(micros.length - 1, Math.max(0, stepIndex - 1))]?.words ?? filteredUnit.words.slice(0, isPreschool ? 3 : 5))
         : [];
-    introWords = rawIntroWords.slice(0, 6);
+    introWords = rawIntroWords.slice(0, isPreschool ? 3 : 6);
     const currentUnitPriorWords = isLegendary
       ? micros.flatMap((m) => m.words)
       : micros.slice(0, stepIndex).flatMap((m) => m.words);
@@ -252,6 +261,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       allowedPool,
       isLegendary,
       startingLevel: settings.startingLevel ?? 1,
+      ageBand,
     });
     // Yubao Brain (FSRS-5 R(t)): tự tiêm 1–2 thẻ sắp quên đúng cửa sổ R ∈ [0.50, 0.86] vào bài học mới
     if (opts.mode === 'unit') {
@@ -263,8 +273,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           excludeIds: inSessionIds,
           limit: brainPlan.injectReviewCount,
         });
+        const allowedPoolIds = new Set(allowedPool.map((x) => x.id));
         for (const item of atRisk) {
-          const w = allWords.find((x) => x.id === item.card.itemId);
+          // B1: Chỉ tiêm thẻ FSRS thuộc tập đã dạy hợp lệ theo tuổi (allowedPool) — không bao giờ chèn từ doanh nghiệp/unit bị ẩn!
+          if (!allowedPoolIds.has(item.card.itemId)) continue;
+          const w = allowedPool.find((x) => x.id === item.card.itemId);
           if (!w) continue;
           const fsrsAllowed = allowedPool.some((x) => x.id === w.id) ? allowedPool : [w, ...allowedPool];
           const dist = pickSmartLangDistractors(
@@ -332,7 +345,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       }
     }
   } else if (opts.mode === 'placement') {
-    questions = buildLangPlacementSession(course);
+    const safeCourse =
+      ageBand === 'adult'
+        ? course
+        : {
+            ...course,
+            units: allowedCourseUnits.map((u) => ({ ...u, words: filterLangWordsForAgeBand(u.words, ageBand) })),
+          };
+    questions = buildLangPlacementSession(safeCourse);
   } else if (opts.mode === 'recover-heart') {
     const taughtIds = getLangTaughtSet({
       lang,
@@ -344,7 +364,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     questions = allowedPool.length > 0 ? buildLangHeartRecoverySession(course, allowedPool) : [];
   } else {
     const lp = langProg;
-    const mistakeWords: LangVocabItem[] = lp.mistakes.map(
+    const safeMistakes = lp.mistakes.filter((m) => {
+      if (ageBand === 'adult') return true;
+      if (m.unitId && !allowedUnitIds.has(m.unitId)) return false;
+      return !evaluateTextAgeGate(`${m.text} ${m.meaningVi}`, ageBand);
+    });
+    const mistakeWords: LangVocabItem[] = safeMistakes.map(
       (m) =>
         allWords.find((w) => w.id === m.id) ?? {
           id: m.id,
@@ -365,7 +390,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     });
     const allowedPool = resolveLangTaughtWordPool(allWords, taughtIds, mistakeWords);
 
-    questions = lp.mistakes.slice(0, 6).map((m, idx) => {
+    questions = safeMistakes.slice(0, 6).map((m, idx) => {
       const mWord = mistakeWords[idx];
       const others = pickSmartLangDistractors(mWord, [], allowedPool, 3, idx * 23 + 7, true, allowedPool, {
         lang,
@@ -461,7 +486,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       : opts.mode === 'legendary'
         ? `${lang}:legendary:u${unit.id}`
         : `${lang}:${opts.mode}`;
-  const rawLoadedDraft = loadValidSessionDraft(draftRouteKey);
+  const rawLoadedDraft = loadValidSessionDraft(draftRouteKey, undefined, ageBand);
   let pendingDraft: LessonSessionDraft | null =
     rawLoadedDraft && rawLoadedDraft.kind === 'lang' ? rawLoadedDraft : null;
   let qIdx = 0;
@@ -474,13 +499,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let earnedXp = 0;
   const isPlacement = opts.mode === 'placement';
   const savedLangHintPref = getLangHintsPreference(lang);
+  const langPlacedStage = loadLangProgress(lang).placedStage ?? 1;
   let showHints = isPlacement
     ? true
     : isLegendary
       ? false
       : savedLangHintPref !== null
         ? savedLangHintPref
-        : unit.stage === 1 && (settings.startingLevel ?? 1) <= 2
+        : unit.stage === 1 && langPlacedStage <= 1
           ? true
           : !brainPlan.hideHintsByDefault && (lang === 'en' ? true : getJapaneseFuriganaEnabled());
   let userPinnedHints: boolean | null = savedLangHintPref !== null ? savedLangHintPref : null;
@@ -958,6 +984,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       schemaVersion: 1,
       kind: 'lang',
       routeKey: draftRouteKey,
+      ageBand,
       lang,
       savedAtMs: 0,
       totalQuestions: queue.length,
@@ -1093,14 +1120,15 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       fallbackCorrect: correctCount,
     });
     const acc = unifiedMetrics.accuracyPct;
+    const displayAcc = unifiedMetrics.firstTryAccuracyPct;
     // Lỗi 145: Dùng chung một đồng hồ `sessionTracker` duy nhất cho cả phiên & thời gian làm bài
     const elapsedSec = Math.max(5, Math.round(sessionTracker.getElapsedMs() / 1000));
     const minStr = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
     const finalBoostMult = getEffectiveBoostMult();
-    // Lỗi 127: XP phân biệt rõ đúng/sai — 0 câu đúng = 0 XP; số XP hiển thị khớp tuyệt đối với XP thực cộng.
+    // Lỗi 127 + Wave 14 (GỐC 4): XP phân biệt rõ đúng/sai — 0 câu đúng = 0 XP; thưởng hoàn hảo chỉ khi đúng ngay lần đầu 100%.
     const plannedXp =
       correctCount > 0
-        ? earnedXp + (acc === 100 && skippedCount === 0 && attemptCount > 0 ? 15 * finalBoostMult : 0)
+        ? earnedXp + (displayAcc === 100 && skippedCount === 0 && attemptCount > 0 ? 15 * finalBoostMult : 0)
         : 0;
     let totalXp = plannedXp;
     let xpDailyCapHit = false;
@@ -1114,13 +1142,15 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         audioService.playSfx('cheer');
       }
       if (opts.mode === 'unit') {
-        markLangStepDone(lang, `u${unit.id}:s${stepIndex}`);
-        void recordUnitCompletedAt(`${lang}:u${unit.id}`).catch(() => {});
-        saveLangActiveStage(lang, unit.stage);
-        if (acc >= 90) recordDailyQuestProgress({ highAcc: 1 });
-        if (stepIndex >= totalSteps && getXpBoostRemainingSec() === 0) {
-          const until = activateXpBoost(15, { source: 'legendary' });
-          if (until) boostUnlocked = true;
+        if (correctCount > 0) {
+          markLangStepDone(lang, `u${unit.id}:s${stepIndex}`);
+          void recordUnitCompletedAt(`${lang}:u${unit.id}`).catch(() => {});
+          saveLangActiveStage(lang, unit.stage);
+          if (displayAcc >= 90) recordDailyQuestProgress({ highAcc: 1 });
+          if (stepIndex >= totalSteps && getXpBoostRemainingSec() === 0) {
+            const until = activateXpBoost(15, { source: 'legendary' });
+            if (until) boostUnlocked = true;
+          }
         }
         for (const w of buildLangMicroLessons(unit, stageExtraWords, lang)[stepIndex - 1]?.words ?? []) {
           await addCardToSrs({
@@ -1134,11 +1164,13 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           }).catch(() => {});
         }
       } else if (opts.mode === 'legendary') {
-        markLangLegendaryDone(lang, unit.id, { highAcc: acc >= 90 });
-        saveLangActiveStage(lang, unit.stage);
-        if (getXpBoostRemainingSec() === 0) {
-          const until = activateXpBoost(15, { source: 'legendary' });
-          if (until) boostUnlocked = true;
+        if (correctCount > 0) {
+          markLangLegendaryDone(lang, unit.id, { highAcc: displayAcc >= 90 });
+          saveLangActiveStage(lang, unit.stage);
+          if (getXpBoostRemainingSec() === 0) {
+            const until = activateXpBoost(15, { source: 'legendary' });
+            if (until) boostUnlocked = true;
+          }
         }
       } else if (opts.mode === 'placement') {
         const rawPlaced = computePlacedStageFromScores(placementStageCorrect);
@@ -1226,11 +1258,13 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           </div>
           <div style="padding:15px 10px;border-radius:16px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);">
             <div style="font-size:11.5px;font-weight:800;color:var(--ac-brand-text);">CHÍNH XÁC</div>
-            <div data-summary-accuracy style="font-size:25px;font-weight:800;color:var(--ac-ink);">${unifiedMetrics.gradedCount > 0 ? `${acc}%` : '—'}</div>
+            <div data-summary-accuracy style="font-size:25px;font-weight:800;color:var(--ac-ink);">${unifiedMetrics.gradedCount > 0 ? `${displayAcc}%` : '—'}</div>
             ${
               unifiedMetrics.skippedCount > 0
                 ? `<div data-summary-skip-note style="font-size:11px;font-weight:700;color:var(--ac-muted);margin-top:2px;">${unifiedMetrics.gradedCount > 0 ? `${unifiedMetrics.solvedCount}/${unifiedMetrics.gradedCount} câu đã chấm · ` : ''}bỏ qua ${unifiedMetrics.skippedCount}</div>`
-                : ''
+                : displayAcc < acc
+                  ? `<div style="font-size:11px;font-weight:700;color:var(--ac-muted);margin-top:2px;">Hoàn thành sau gợi ý: ${acc}%</div>`
+                  : ''
             }
           </div>
           <div style="padding:15px 10px;border-radius:16px;background:var(--ac-sky-soft);border:1.5px solid rgba(14,165,233,0.35);">
@@ -1253,7 +1287,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             const totalSpk = sum.speaking.asrPassed + sum.speaking.asrBelowThreshold + sum.speaking.ungraded;
             if (totalSpk > 0) {
               pills.push(
-                `<span class="yw-room-pill" data-yl008-speaking-summary>Nói: đạt ASR ${sum.speaking.asrPassed} · dưới ngưỡng ${sum.speaking.asrBelowThreshold} · chưa chấm được ${sum.speaking.ungraded} (${sum.ungradedSpeakingPct}%)</span>`,
+                `<span class="yw-room-pill" data-yl008-speaking-summary>Luyện nói: đạt ${sum.speaking.asrPassed} · cần luyện thêm ${sum.speaking.asrBelowThreshold} · chưa chấm được ${sum.speaking.ungraded} (${sum.ungradedSpeakingPct}%)</span>`,
               );
             }
             return pills.join('');
@@ -1451,8 +1485,13 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                             <span style="font-size:12.5px;color:var(--ac-muted);font-weight:700;">${escapeHtml(w.meaningVi)}</span>
                           </button>`
                         : `<button type="button" class="yw-match-card ${activeLsIntroWordIdx === idx ? 'is-selected' : ''}" data-ls-intro-word="${idx}" aria-pressed="${activeLsIntroWordIdx === idx ? 'true' : 'false'}" ${activeLsIntroWordIdx === idx ? 'data-vocab-active="1"' : ''} style="min-height:80px;padding:10px 12px;text-align:left;align-items:flex-start;">
-                            <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);">${lang === 'ja' && w.reading && /[\u4E00-\u9FFF]/.test(w.text) ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
-                            <span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:12px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(formatDisplayPhonetic(w.phonetic, w.text))}</span>
+                            <div style="display:flex;align-items:center;gap:10px;width:100%;">
+                              ${renderConceptVisualBadgeHtml(w.meaningVi, w.text, 40)}
+                              <div style="display:flex;flex-direction:column;min-width:0;flex:1;">
+                                <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);">${lang === 'ja' && w.reading && /[\u4E00-\u9FFF]/.test(w.text) ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
+                                <span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:12px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(formatDisplayPhonetic(w.phonetic, w.text))}</span>
+                              </div>
+                            </div>
                             <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
                           </button>`,
                     )
@@ -1746,7 +1785,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             ${
               isListenTap
                 ? `${
-                    isBlindListenActive
+                    !feedback && !isDeafMode
                       ? `<div data-blind-listen-notice style="font-size:13.5px;font-weight:700;color:var(--ac-muted);">Chế độ Nghe mù — nghe kỹ cả câu rồi xếp thẻ theo đúng thứ tự (nghĩa tiếng Việt sẽ hiện sau khi trả lời).</div>`
                       : `<div style="font-size:13.5px;font-weight:700;color:var(--ac-muted);">Nghe kỹ cả câu (Nghĩa: “${escapeHtml(q.sentenceVi ?? '')}”)</div>`
                   }
@@ -1766,7 +1805,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                      </div>`
                   : `<div style="font-size:12px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;">Dịch sang ${lang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'}</div>
                      <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">“${escapeHtml(q.sentenceVi ?? '')}”</div>
-                     <button type="button" class="btn btn-sm btn-soft" data-ls-play="1" style="margin-top:8px;">Nghe gợi ý</button>`
+                     ${feedback ? `<button type="button" class="btn btn-sm btn-soft" data-ls-play="1" style="margin-top:8px;">Nghe câu đáp án</button>` : ''}`
             }
           </div>
           ${toVi ? renderPeekHtml(effHints) : ''}
@@ -2514,6 +2553,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     const tag = document.activeElement?.tagName;
     const typing = tag === 'INPUT' || tag === 'TEXTAREA';
     if (!typing && (e.key === 'r' || e.key === 'R')) {
+      const curQ = queue[qIdx];
+      // GỐC 3: Chặn phím tắt R đọc nguyên câu đáp án trước khi trả lời ở câu điền chỗ trống / dịch sang ngoại ngữ
+      if (!feedback && (curQ?.kind === 'pattern-cloze' || curQ?.kind === 'translate-to-target')) {
+        return;
+      }
       const q = queue[qIdx];
       const txt = q?.sentenceTarget ?? q?.targetText;
       if (txt) {

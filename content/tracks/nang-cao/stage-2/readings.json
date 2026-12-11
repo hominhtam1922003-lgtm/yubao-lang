@@ -1859,7 +1859,7 @@
     "topicId": 14,
     "title": "Con mèo ngoan",
     "mode": "fluent",
-    "knownPercent": 93,
+    "knownPercent": 91,
     "newWords": [
       "照顾",
       "乖"
@@ -2056,12 +2056,8 @@
             "pinyin": "Yù bǎo"
           },
           {
-            "w": "每",
-            "pinyin": "měi"
-          },
-          {
-            "w": "天",
-            "pinyin": "tiān"
+            "w": "每天",
+            "pinyin": "měi tiān"
           },
           {
             "w": "早上",
@@ -2179,7 +2175,7 @@
     "topicId": 15,
     "title": "Khóa học qua mạng",
     "mode": "fluent",
-    "knownPercent": 90,
+    "knownPercent": 87,
     "newWords": [
       "在线",
       "提交"
@@ -2391,12 +2387,8 @@
         "vi": "Mỗi tối, Yubao đều nộp bài tập đúng giờ. Tiếng Trung của cậu ngày càng tốt hơn.",
         "tokens": [
           {
-            "w": "每",
-            "pinyin": "měi"
-          },
-          {
-            "w": "天",
-            "pinyin": "tiān"
+            "w": "每天",
+            "pinyin": "měi tiān"
           },
           {
             "w": "晚上",
@@ -3100,12 +3092,8 @@
             "pinyin": ""
           },
           {
-            "w": "每",
-            "pinyin": "měi"
-          },
-          {
-            "w": "天",
-            "pinyin": "tiān"
+            "w": "每天",
+            "pinyin": "měi tiān"
           },
           {
             "w": "按时",

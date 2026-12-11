@@ -548,7 +548,7 @@ const JARGON_TO_EVERYDAY_RULES: ReadonlyArray<{ rx: RegExp; replace: string }> =
   },
   {
     rx: /trước lượng từ/gi,
-    replace: 'trước chữ đếm (như 个, 杯)',
+    replace: 'trước chữ đếm đi kèm',
   },
   {
     rx: /Quên lượng từ\s+/gi,
@@ -564,7 +564,7 @@ const JARGON_TO_EVERYDAY_RULES: ReadonlyArray<{ rx: RegExp; replace: string }> =
   },
   {
     rx: /BẮT BUỘC có Lượng từ/gi,
-    replace: 'phải có chữ đếm ở giữa (như 个, 杯)',
+    replace: 'phải có chữ đếm ở giữa',
   },
   {
     rx: /Lượng từ đồ uống/gi,
@@ -727,7 +727,7 @@ const JARGON_TO_EVERYDAY_RULES: ReadonlyArray<{ rx: RegExp; replace: string }> =
   },
   {
     rx: /tính từ làm vị ngữ/gi,
-    replace: 'từ tả (như 忙 bận, 好 khỏe)',
+    replace: 'từ tả đặc điểm',
   },
   {
     rx: /Tính từ ngắn/gi,
@@ -823,7 +823,7 @@ const JARGON_TO_EVERYDAY_RULES: ReadonlyArray<{ rx: RegExp; replace: string }> =
   },
   {
     rx: /chủ ngữ/gi,
-    replace: 'người nói hoặc làm (như 我 tôi, 你 bạn)',
+    replace: 'người nói hoặc làm (như tôi, bạn)',
   },
   {
     rx: /vị ngữ/gi,
