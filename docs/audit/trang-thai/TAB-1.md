@@ -522,3 +522,86 @@
 | 22 | `npm run ops:verify-dist` | **PASS** | `releaseId = yubao-lang-v13`, `0` issues |
 
 > **Trạng thái hiện tại:** Đã commit local tại **`f93ff0fa`** (chưa push — chờ user bấm **Push origin**). Mục chưa thể xác minh tại máy cục bộ: kiểm tra sau khi đẩy live `yubao.online` và trải nghiệm thực tế trên thiết bị thật (cần user bấm Push origin, chờ CI xanh rồi 8 Muse quét lại & user phán).
+
+
+---
+
+## ĐỢT SỬA KHẨN P0 — PHÔNG HÁN TỰ & NHẬT TÀNG HÌNH (`17:47 11/12/2026`, `yubao.online/#/duo/unit/3/1`)
+
+- **Commit code/font/test local:** `922fcc72` (chưa push — chờ user bấm **Push origin**).
+- **Trạng thái đối chiếu:** Đã sửa & xác minh cục bộ đủ 22/22 cổng CI + kiểm chứng Chrome thật (chế độ tải phông bình thường & chế độ chặn toàn bộ `.woff2`). Chưa tự kết luận "đạt" — chờ push, CI triển khai và kiểm trên máy thật.
+
+### 1. Bằng chứng đo thật trên live (`https://yubao.online/#/duo/unit/3/1`) & Gốc lỗi
+
+1. **Bản live đo tại thời điểm bắt lỗi:** `releaseId: "yubao-lang-v13:0bcd3e6"` (`commitSha: 0bcd3e68693bb62e5ce3dc02585697a0f0c64933`).
+2. **Tái hiện nguyên vẹn trên Chrome thật mở live `yubao.online/#/duo/unit/3/1`:**
+   - HTTP GET trả `200 OK` (`font/woff2`, chữ ký `wOF2`) cho cả 8 file phông (`yubao-zh-sc-400/700`, `yubao-zh-tc-400/700`, `yubao-ja-jp-400/700`, `yubao-ipa-400/700`).
+   - `document.fonts` báo **`Yubao Noto SC` (`700`) = `status: "loaded"`**.
+   - DOM `.hanzi` vẫn có đủ chữ (`一`, `二`, `三`, `四`, `五`, `六`), `color: rgb(17, 24, 39)`, `opacity: 1`, `visibility: visible`, `width: 115px`, `height: 32px` — **NHƯNG toàn bộ chữ Hán trên màn giới thiệu từ mới, ghi chú (`bộ 一`), và thẻ luyện tập đều TRẮNG TRƠN (0 pixel mực)!**
+3. **Kiểm tra pixel trực tiếp trên Canvas + mổ nhị phân OpenType (bằng chứng gốc 100%, không đoán):**
+   - Thử vẽ từng file `.woff2` độc lập trên Chrome Canvas:
+     - `yubao-zh-sc-400.woff2` (`一二三四五六你好谢谢`): `status: "loaded"` → **`0 darkPixels` (tàng hình hoàn toàn!)**
+     - `yubao-zh-sc-700.woff2` (`一二三四五六你好谢谢`): `status: "loaded"` → **`0 darkPixels` (tàng hình hoàn toàn!)**
+     - `yubao-ja-jp-400.woff2` (`あいうえお日本語`): `status: "loaded"` → **`0 darkPixels` (dính cùng bệnh!)**
+     - `yubao-ja-jp-700.woff2` (`あいうえお日本語`): `status: "loaded"` → **`0 darkPixels` (dính cùng bệnh!)**
+     - `yubao-zh-tc-400/700.woff2` (`學習謝謝國語`): **`4213 / 5763 darkPixels` (bình thường)**
+     - `yubao-ipa-400/700.woff2` (`ɡɪʒʃəŋθð`): **`1734 / 2349 darkPixels` (bình thường)**
+   - Đọc trực tiếp các bảng nhị phân OpenType trong 4 file lỗi (`yubao-zh-sc-400/700`, `yubao-ja-jp-400/700`):
+     - **`maxp.maxPoints = 0`, `maxp.maxContours = 0`** trong khi glyph thật có tới `121` điểm / `22` nét (ZH) và `116` điểm / `22` nét (JA)! Nguyên nhân: `scripts/build-cjk-font-subsets.py` (từ commit `377826d1`) gán cứng `maxp.maxPoints = maxp.maxContours = 0` và gọi `scale_upm(font, 128)` nhưng **không gọi `recalc` cho `maxp`, `head` bounding box (`-1002..2928` chưa chia tỷ lệ), `hhea.advanceWidthMax` (`3000` chưa chia tỷ lệ) và `OS/2.xAvgCharWidth` (`979` chưa chia tỷ lệ)**.
+     - OTS (OpenType Sanitizer) vẫn nhận font → trình duyệt đánh dấu `status: "loaded"` và **chặn rơi về phông hệ thống**; nhưng rasterizer hệ điều hành (DirectWrite/FreeType/CoreText) cấp bộ đệm `0` điểm / `0` đường nét theo `maxp=(0,0)` → bỏ qua vẽ 100% glyph!
+     - `scripts/verify-font-glyphs.mjs` cũ chỉ đọc bảng `cmap` và dung lượng byte nên bỏ lọt `maxp=(0,0)`.
+
+### 2. Cách sửa đã áp dụng (`922fcc72`)
+
+1. **Sửa 4 file WOFF2 bị lỗi (`src/assets/fonts/yubao-zh-sc-400/700.woff2`, `yubao-ja-jp-400/700.woff2`) & khóa pipeline `scripts/build-cjk-font-subsets.py`:**
+   - Thêm hàm `recalc_font_metrics(font)` tính lại chính xác `glyf` bounds, `head` (`xMin/yMin/xMax/yMax`), `hhea` (`advanceWidthMax`, `minLSB/minRSB`, `xMaxExtent`), `OS/2` (`xAvgCharWidth`, `ySubscript*/ySuperscript*`), `maxp.recalc(font)` và `assert maxPoints > 0 and maxContours > 0`.
+   - Sau sửa:
+     - `yubao-zh-sc-400.woff2`: `150,116 B`, `maxp=(121, 22)`, `headBox=(-128,-70,128,169)`, `advMax=128`, `avgW=128`
+     - `yubao-zh-sc-700.woff2`: `152,396 B`, `maxp=(121, 22)`, `headBox=(-130,-71,128,170)`, `advMax=128`, `avgW=128`
+     - `yubao-ja-jp-400.woff2`: `84,948 B`, `maxp=(116, 22)`, `headBox=(-128,-70,128,169)`, `advMax=128`, `avgW=128`
+     - `yubao-ja-jp-700.woff2`: `86,924 B`, `maxp=(116, 22)`, `headBox=(-130,-71,128,170)`, `advMax=128`, `avgW=128`
+   - Tổng dung lượng nằm gọn trong ngân sách: ZH `295.42 KB <= 300 KB`, JA `167.84 KB <= 250 KB`, tổng `463.27 KB <= 550 KB`.
+2. **Gia cố CSS & dự phòng phông hệ thống bắt buộc (`src/styles/cjk-fonts.css`, `src/styles/app.css`):**
+   - Khai báo `font-weight: 100 500` và `600 900` + giữ cứng `font-display: swap` trên toàn bộ `@font-face` để không bao giờ FOIT trắng chữ khi mạng chậm/lỗi.
+   - Bổ sung đầy đủ chuỗi phông hệ thống đa nền tảng (macOS/iOS, Windows, Android/Linux) trên `--ac-font-hanzi`, `--ac-font-ja`, `--ac-font-ipa`, và `--ac-font-ui` (`PingFang SC`, `Hiragino Sans GB`, `Noto Sans CJK SC`, `Microsoft YaHei`, `Hiragino Sans`, `Noto Sans CJK JP`, `Yu Gothic`, `DejaVu Sans`, `Segoe UI`, `sans-serif`).
+3. **Nâng `RELEASE_NUM = 14` (`src/config/releaseVersion.ts` + `public/sw.js` `yubao-lang-v14`):**
+   - Bảo đảm máy người học đã đệm `yubao-lang-v13` (chứa file WOFF2 cũ lỗi) xả sạch cache cũ ngay khi kích hoạt bản mới, cộng thêm tên file hash mới của Vite (`yubao-zh-sc-700-C5UHN1H_.woff2`, `yubao-ja-jp-700-D6wTqm6Q.woff2`, ...).
+4. **Nâng cấp cổng kiểm định `scripts/verify-font-glyphs.mjs` (`qa:fonts` + `qa:fonts:dist`) & thêm test khoá `src/services/hanziFontVisibilityGate.test.ts`:**
+   - Thêm hàm `inspectWoff2Integrity(buf)` thuần Node kiểm tra `maxp.maxPoints > 0`, `maxp.maxContours > 0`, `head`/`hhea`/`OS/2` theo UPM, `glyf` stream có đường nét thật, `font-display: swap` và chuỗi fallback hệ thống cho cả 8 file WOFF2 (kể cả trong `dist/assets/`).
+   - Thêm 6 test khoá trong `src/services/hanziFontVisibilityGate.test.ts`: toàn vẹn 8 WOFF2, kiểm tra âm tính bắt sống `maxp=(0,0)`, kiểm pipeline Python, kiểm `font-display: swap` + fallback hệ thống, kiểm render bài Trung `#/duo/unit/3/1` (giới thiệu + luyện tập), Sổ tay, Truyện, Radio, Lab Hán tự, Thi, Nhật (Kana/Kanji) & IPA Anh ngay cả khi chặn hoàn toàn `.woff2`.
+
+### 3. Kiểm chứng Chrome thật trên `dist/` (Bình thường & Chặn toàn bộ `.woff2`)
+
+| Bề mặt (`dist/` qua HTTP thật) | Chế độ bình thường (11 `.woff2` HTTP 200) | Chế độ chặn toàn bộ `.woff2` (14 req blocked) |
+| --- | --- | --- |
+| `#/duo/unit/3/1` Thẻ giới thiệu (`一 二 三 四 五 六`) | `Yubao Noto SC:600 900` loaded · `darkPixels: 200` (hiện rõ sắc nét) | Phông hệ thống tức thì · `darkPixels: 170` (không trắng trang) |
+| `#/duo/unit/3/1` Luyện tập (`yī 一` + `bộ 一`) | `Yubao Noto SC:600 900` loaded · `darkPixels: 200` | Phông hệ thống tức thì · `darkPixels: 170` |
+| `#/ja/kanji` (`日`, `ニチ・ジツ`, `日本`, `毎日`) | `Yubao Noto JP:100 500 & 600 900` loaded · `darkPixels: 363` | Phông hệ thống tức thì · `darkPixels: 422` |
+| `#/en/phonics` (`/oʊ/, /ɑː/, /ɪr er ʊr/`, `/ʃiːp/`) | `Yubao IPA:600 900` loaded · `darkPixels: 636` | Phông hệ thống tức thì · `darkPixels: 849` |
+
+### 4. Kết quả chạy đủ 22/22 cổng CI (trước commit `922fcc72`)
+
+- **Số test trước / sau:** `169 files / 776 tests` → **`170 files / 782 tests` (+1 file, +6 tests)** — 100% PASS, 0 failed.
+- **Chi tiết từng cổng:**
+  1. `tsc --noEmit`: PASS
+  2. `npm run prereq:check`: PASS (`checksum=9c0491420e5dd5c1`)
+  3. `npm run qa:content`: PASS (0 lỗi reading/alignment/ageBand)
+  4. `npm run qa:readings`: PASS (0 lỗi)
+  5. `npm run qa:audio`: PASS
+  6. `npm run qa:strokes`: PASS (`1590/1590`)
+  7. `npm run qa:regression`: PASS
+  8. `npm run qa:profile`: PASS
+  9. `npm run qa:secrets`: PASS
+  10. `npm run qa:xss`: PASS
+  11. `npm run qa:assets`: PASS (`6/6` icons)
+  12. `npm run qa:anonymity`: PASS
+  13. `npm run qa:fonts`: PASS (8/8 WOFF2 `cmap` + `inspectWoff2Integrity` + `maxp>0` + `swap` + system fallback)
+  14. `npm run qa:display-toggles`: PASS (`3 files / 14 tests`)
+  15. Parallel Vitest suite: PASS (`164 files / 728 tests`)
+  16. `wave1EngineGuards.test.ts`: PASS (`1 file / 7 tests`)
+  17. `deepSessionAudit.test.ts`: PASS (`1 file / 2 tests`)
+  18. `audioBlockGates.test.ts`: PASS (`1 file / 31 tests`)
+  19. `VITE_BASE=/ npm run build`: PASS (`dist/ file count: 19972/20000`)
+  20. `npm run qa:strokes:dist`: PASS (`1590/1590`, HTTP `13/13`)
+  21. `npm run qa:assets:dist`: PASS (`6/6`)
+  22. `npm run qa:fonts:dist` + `npm run ops:verify-dist`: PASS (`releaseNum: 14`, `swCacheName: yubao-lang-v14`, 0 lỗi).
