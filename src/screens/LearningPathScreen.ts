@@ -240,7 +240,13 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
     guidebookModalEl = null;
   };
 
-  const openGuidebook = async (topic: TopicMeta, microLessons: TopicMicroLesson[], isTopicLocked = false, displayTopicSeq?: number) => {
+  const openGuidebook = async (
+    topic: TopicMeta,
+    microLessons: TopicMicroLesson[],
+    isTopicLocked = false,
+    displayTopicSeq?: number,
+    uniqueTopicWords?: WordItem[],
+  ) => {
     closeGuidebook();
     const seqNum = displayTopicSeq ?? topic.id;
     const fmtZh = (s: string) => escapeHtml(formatHanziForDisplay(s));
@@ -281,12 +287,16 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
     const topicLessons = stageLessons.filter((l) => l.topicId === topic.id);
     const lessonCoreIds = new Set<string>(topicLessons.flatMap((l) => l.newWords ?? []));
     const words: WordItem[] = [];
-    const seenW = new Set<string>();
-    for (const ml of microLessons) {
-      for (const w of ml.words) {
-        if (!seenW.has(w.id)) {
-          seenW.add(w.id);
-          words.push(w);
+    if (uniqueTopicWords && uniqueTopicWords.length > 0) {
+      words.push(...uniqueTopicWords);
+    } else {
+      const seenW = new Set<string>();
+      for (const ml of microLessons) {
+        for (const w of ml.words) {
+          if (!seenW.has(w.id)) {
+            seenW.add(w.id);
+            words.push(w);
+          }
         }
       }
     }
@@ -640,8 +650,8 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
               const stNum = st.id as 1 | 2 | 3 | 4;
               const unlocked = stageUnlock.isStageUnlocked(stNum);
               return `
-              <button type="button" role="tab" aria-selected="${st.id === stage.id}" aria-disabled="${!unlocked}" ${!unlocked ? 'data-stage-locked="1"' : ''} class="ac-stage-tab ${st.id === stage.id ? 'is-active' : ''}" data-path-stage="${st.id}" style="${!unlocked ? 'opacity:0.6;' : ''}">
-                ${!unlocked ? '🔒 ' : ''}${escapeHtml(SHORT_STAGE_TITLES[st.id] ?? `Chặng ${st.id}`)}
+              <button type="button" role="tab" aria-selected="${st.id === stage.id}" aria-disabled="${!unlocked}" ${!unlocked ? 'data-stage-locked="1"' : ''} class="ac-stage-tab ${st.id === stage.id ? 'is-active' : ''}" data-path-stage="${st.id}" style="${!unlocked ? 'opacity:0.65;' : ''}">
+                ${escapeHtml(SHORT_STAGE_TITLES[st.id] ?? `Chặng ${st.id}`)}${!unlocked ? ' (Khoá)' : ''}
               </button>
             `;
             })
@@ -848,13 +858,16 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                             ? 'is-boss'
                             : '';
                       const isLockedByF0 = track === 'co-ban' && activeBand !== '4-6' && stage.id === 1 && !f0Gate.mainPathUnlocked;
+                      // Item #7: Giữ nguyên icon riêng của từng mục khi đã hoàn thành, gắn thêm huy hiệu dấu tích nhỏ ở góc
                       const glyph = isLockedByF0
                         ? NODE_SVG.lock
-                        : n.done
-                          ? n.isLegendary
-                            ? NODE_SVG.crown
-                            : NODE_SVG.check
+                        : n.isLegendary
+                          ? NODE_SVG.crown
                           : n.iconSvg;
+                      const doneBadgeHtml =
+                        n.done && !isLockedByF0
+                          ? `<span class="yw-path-node-done-badge" data-node-done-badge aria-hidden="true">${NODE_SVG.check}</span>`
+                          : '';
                       const ringFrac = isLockedByF0
                         ? 0.04
                         : n.done
@@ -864,7 +877,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                             : isCurrent
                               ? 0.16
                               : 0.06;
-                      const ringColor = isLockedByF0 ? '#94A3B8' : n.isLegendary ? '#7C3AED' : 'var(--ac-brand)';
+                      const ringColor = isLockedByF0 ? '#94A3B8' : 'var(--ac-brand)';
 
                       const unitAllDone = doneCount >= nodes.length && nodes.length > 0;
                       const badgeText = isLockedByF0
@@ -885,6 +898,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                         <div class="yb-milestone-ring-wrap">
                           ${renderMilestoneRing(ringFrac, ringColor)}
                           <div class="yb-milestone-icon">${glyph}</div>
+                          ${doneBadgeHtml}
                         </div>
                         <div style="flex:1;min-width:0;">
                           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -1069,6 +1083,19 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
       });
     });
 
+    body.querySelectorAll<HTMLElement>('[role="tablist"]').forEach((list) => {
+      list.addEventListener('keydown', (ev) => {
+        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+        const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]'));
+        const curIdx = tabs.indexOf(document.activeElement as HTMLElement);
+        if (curIdx < 0 || tabs.length < 2) return;
+        ev.preventDefault();
+        const nextIdx = (curIdx + (ev.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        tabs[nextIdx]?.focus();
+        tabs[nextIdx]?.click();
+      });
+    });
+
     body.querySelectorAll<HTMLElement>('[data-path-stage]').forEach((b) => {
       b.addEventListener('click', async () => {
         const targetStage = (Number(b.dataset.pathStage) || 1) as 1 | 2 | 3 | 4;
@@ -1137,9 +1164,10 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
       b.addEventListener('click', () => {
         const tid = Number(b.dataset.openGuidebook);
         const seq = Number(b.dataset.openGuidebookSeq) || tid;
-        const topic = stage.topics.find((x) => x.id === tid);
+        const entry = visibleTopicEntries.find((x) => x.topic.id === tid);
+        const topic = entry?.topic ?? stage.topics.find((x) => x.id === tid);
         const lockedByF0 = activeBand !== '4-6' && track === 'co-ban' && stage.id === 1 && !f0Gate.mainPathUnlocked;
-        if (topic) void openGuidebook(topic, microByTopic.get(tid) ?? [], lockedByF0, seq);
+        if (topic) void openGuidebook(topic, entry?.microLessons ?? microByTopic.get(tid) ?? [], lockedByF0, seq, entry?.uniqueWords);
       });
     });
 

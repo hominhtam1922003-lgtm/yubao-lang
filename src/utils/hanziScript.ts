@@ -32,13 +32,15 @@ export function getS2TPairCount(): number {
   return S2T_MAP.size;
 }
 
+const TRAD_YU_CONTEXT_RE = /([關對由屬終位用處高低等大小善樂易難利源多少早晚近遠忙急基])于/g;
+
 export function toTraditionalHanzi(text: string): string {
   if (!text) return text;
   let out = '';
   for (const ch of text) {
     out += S2T_MAP.get(ch) ?? ch;
   }
-  return out;
+  return out.replace(TRAD_YU_CONTEXT_RE, '$1於');
 }
 
 export function toSimplifiedHanzi(text: string): string {
@@ -47,7 +49,7 @@ export function toSimplifiedHanzi(text: string): string {
   for (const ch of text) {
     out += T2S_MAP.get(ch) ?? ch;
   }
-  return out;
+  return out.replace(/於/g, '于');
 }
 
 export function getHanziScriptMode(): HanziScriptMode {

@@ -118,7 +118,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
                 ? u.radio.title.replace(/^Radio\s+Tập\s+\d+\s*·\s*/i, `Radio Tập ${epDisplayNum} · `)
                 : u.radio.title;
               return `
-                <article class="clay-card" style="padding:18px;display:flex;flex-direction:column;gap:8px;">
+                <article class="clay-card" data-lrd-card-href="#/${lang}/radio/${u.id}" style="padding:18px;display:flex;flex-direction:column;gap:8px;cursor:pointer;">
                   <div style="display:flex;justify-content:space-between;align-items:center;">
                     <span class="chip">${escapeHtml(u.levelBadge)} · Tập ${epDisplayNum}</span>
                     ${isDone ? `<span style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Đã nghe</span>` : ''}
@@ -133,6 +133,13 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
             .join('')}
         </div>
       `;
+      body.querySelectorAll<HTMLElement>('[data-lrd-card-href]').forEach((card) => {
+        card.addEventListener('click', (e) => {
+          if ((e.target as HTMLElement | null)?.closest('a,button')) return;
+          const href = card.dataset.lrdCardHref;
+          if (href) window.location.hash = href;
+        });
+      });
       body.querySelectorAll<HTMLElement>('[data-lrd-stage]').forEach((b) => {
         b.addEventListener('click', () => {
           activeStage = (Number(b.dataset.lrdStage) || 1) as 1 | 2 | 3 | 4;
@@ -591,8 +598,8 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
             .map(
               (o) => `
               <button type="button" class="yw-match-card ${rpAns && o.correct ? 'is-correct' : rpAns && rpAns.picked === o.target && !rpAns.ok ? 'is-wrong' : ''}" data-lrp-pick="${escapeHtml(o.target)}" data-lrp-ok="${o.correct ? '1' : '0'}" style="text-align:left;align-items:flex-start;padding:13px 16px;" ${rpAns ? 'disabled' : ''}>
-                <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:18px;font-weight:800;">${lang === 'ja' && (showFuri || rpAns) && o.reading && o.reading !== o.target && /[\u4E00-\u9FFF]/.test(o.target) ? `<span data-lrd-reading>${renderJapaneseRubyHtml(o.target, o.reading)}</span>` : escapeHtml(o.target)}</span>
-                ${showVi || rpAns ? `<span data-lrd-vi-line style="font-size:13px;color:var(--ac-muted);">${escapeHtml(o.vi)}</span>` : ''}
+                <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:18px;font-weight:800;">${lang === 'ja' && showFuri && o.reading && o.reading !== o.target && /[\u4E00-\u9FFF]/.test(o.target) ? `<span data-lrd-reading>${renderJapaneseRubyHtml(o.target, o.reading)}</span>` : escapeHtml(o.target)}</span>
+                ${showVi ? `<span data-lrd-vi-line style="font-size:13px;color:var(--ac-muted);">${escapeHtml(o.vi)}</span>` : ''}
               </button>
             `,
             )
@@ -603,7 +610,10 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
           rpAns
             ? `<div style="margin-top:16px;padding:14px 16px;border-radius:15px;background:${rpAns.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};border:1.5px solid ${rpAns.ok ? 'var(--ac-brand)' : 'var(--ac-err)'};display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
                 <div style="font-size:14px;font-weight:700;">${rpAns.ok ? 'Đối đáp tự nhiên!' : `Câu đáp chuẩn: ${escapeHtml(rpAns.expected)}`}</div>
-                <button type="button" class="btn btn-sm btn-comm" data-lrp-next>${rpIdx + 1 >= ep.roleplay.length ? 'Hoàn thành' : 'Lượt tiếp →'}</button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  ${!rpAns.ok ? `<button type="button" class="btn btn-sm btn-soft" data-lrp-retry>Thử lại lượt này</button>` : ''}
+                  <button type="button" class="btn btn-sm btn-comm" data-lrp-next>${rpIdx + 1 >= ep.roleplay.length ? 'Hoàn thành' : 'Lượt tiếp →'}</button>
+                </div>
               </div>`
             : ''
         }
@@ -616,6 +626,10 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
     });
     shell.body.querySelector('[data-lrd-furi]')?.addEventListener('click', () => {
       showFuri = !showFuri;
+      render();
+    });
+    shell.body.querySelector('[data-lrp-retry]')?.addEventListener('click', () => {
+      rpAns = null;
       render();
     });
     shell.body.querySelector('[data-lrp-play]')?.addEventListener('click', () => speakLangText(lang, turn.npcTarget, 0.96));

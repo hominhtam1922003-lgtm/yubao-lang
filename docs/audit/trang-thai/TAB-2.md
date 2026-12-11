@@ -214,3 +214,53 @@ Các chủ đề/unit sau đã được **ẩn khỏi hồ sơ `7–11` tuổi**
 - **Production build & 4 cổng `dist/`:** `npm run build` (**PASS**, `13.65s`), `qa:strokes:dist` (**PASS**, `1.590/1.590`, `13/13` HTTP), `qa:assets:dist` (**PASS**, `6/6` icons), `qa:fonts:dist` (**PASS**, `2.457` ZH + `1.343` JA, `0` thiếu), `ops:verify-dist` (**PASS**, `51` `.ybc`, `1.590` strokes, `18.247` MP3).
 
 > **Chốt trung thực:** Đã sửa đủ 12 hạng mục và qua trọn 100% cổng CI; chưa tự kết luận đóng mã — chờ Gaia quét lại 8 Muse và kiểm chứng trực tiếp trên máy thật.
+
+---
+
+## 7. Đợt gộp 11/12/2026 tối: Kiểm lại 12 mục trên live `v14`, Nối 224 SVG vào thẻ & Sửa 5 nhóm UI nội dung toàn diện
+
+### 7.1 Kiểm chứng lại 12 hạng mục đợt 6 trên live `https://yubao.online/` (`v14`, commit `b76a19d`)
+
+- **Đã chết thật trên bản live `b76a19d`:**
+  - Mầm non EN thẻ = sổ (`11, 26, 40, 27` = `104` từ), `0` `excuse me` ở U1; mầm non JA thẻ = sổ (`31, 22, 18` = `71` từ), bài `#/ja/lesson/2/1` dạy Trái cây, `#/ja/lesson/3/1` dạy Số đếm 1–10.
+  - Sổ tay `7–11` EN U1: `0` chữ Trung (`我`/`你`); `#/en/lesson/6/1` chỉ dạy Chỉ đường (`0` từ công việc).
+  - Phồn thể `#/stories` Cấp 1–4, `#/stories/400` 4/4 câu hỏi, Sổ tay T1 đều Phồn thể; `#/ja/kana` có ví dụ `にょきにょき (mọc lên)`; `#/ja/kanji` `月` gọi `data-kj-speak="月"`; `#/profile` có `6/6` icon huy hiệu + `3/3` nút Nghe thử `EN/JA/ZH` tải MP3 HTTP 206; `#/review` có icon SVG minh họa trên thẻ ôn tập.
+- **5 mép còn sót đo thấy trên live `b76a19d` — ĐÃ SỬA DỨT TRONG ĐỢT NÀY:**
+  1. ZH `4–6` tiêu đề chặng báo `92` nhưng tổng thẻ từng chủ đề là `94` → `LearningPathScreen.ts` truyền thẳng `entry.uniqueWords` vào Sổ tay, đồng bộ 1 nguồn (`29+9+25+20+9 = 92`).
+  2. Tiêu đề bên trong bài học JA `4–6` (`#/ja/lesson/2/1`, `3/1`) vẫn hiện `"Ẩm thực, Ramen & Gọi món"` / `"Số đếm, Giờ giấc & Cửa hàng tiện lợi"` → `LangLessonScreen.ts` dùng `getDisplayUnitMeta(lang, unit, ageBand).title` (đã xác nhận trên `dist/`: `"Trái cây & Đồ ăn ngon"`, `"Số đếm & Đồ vật quanh bé"`).
+  3. Sổ tay `7–11` EN U1 vẫn lặp `"Từ nối am / is / are (am / is / are)"` và còn cụm `"từ chỉ việc làm \"be\""` → bổ sung 2 quy tắc khớp cụm đầy đủ trong `childCopyAdapter.ts` (đã xác nhận trên `dist/`: `"Từ nối \"be\" (am / is / are)"`, `0` lặp).
+  4. Truyện Phồn thể `#/stories/400` Đoạn 2/4 còn `關于` thay vì `關於` → bổ sung quy tắc ngữ cảnh `TRAD_YU_CONTEXT_RE` (`關於/終於/對於/由於/屬於/位於/用於/處於/...`) trong `hanziScript.ts` + giữ sạch `qa:fonts` (`0` thiếu glyph).
+  5. Radio EN U15 Chặng 4 còn `"Phrasal Verbs công sở"` → đổi thành `"Radio Tập 15 · Cụm động từ giao tiếp hằng ngày"` trong `englishCourse.ts`.
+
+### 7.2 Nối tranh SVG minh họa vào toàn bộ thẻ & đồng nhất icon theo nghĩa (3 ngôn ngữ × 4.337 từ)
+
+| Hạng mục | Trước | Sau | Chi tiết & Tệp |
+|---|---|---|---|
+| **Kho SVG đặc thù (`BESPOKE_CONCEPT_RULES`)** | `192` → `215` hình | **`224` hình riêng** (`+9` SVG mới: `act-rest`, `act-travel`, `act-work`, `act-plan`, `body-health`, `edu-memory`, `dir-front`, `dir-inside`, `state-want`) | `src/data/vocabConceptSvgs.ts` |
+| **Độ phủ mầm non `4–6` cả 3 ngôn ngữ** | ZH `126/130 (97%)` · EN `104/104` · JA `97/97` | **ZH `130/130 (100%)` · EN `104/104 (100%)` · JA `97/97 (100%)` → Tổng `331/331 (100%)` (`0` fallback)** | `tab2LiveReaudit12Gates.test.ts` (#16) |
+| **Độ phủ `7–11` Chặng 1–2 (không ép từ trừu tượng sai nghĩa)** | Chưa đo tách | ZH `479/639 (75%)` · EN `345/544 (63%)` · JA `449/643 (70%)` (từ hư từ/trừu tượng giữ trung tính, không gán hình lệch nghĩa) | Đo trực tiếp trên toàn kho `words.json` + `course.units` |
+| **Nối tranh + icon loa (`[data-card-speaker]`) vào mọi bề mặt thẻ** | Sổ tay & thẻ tra từ 3 NN chỉ chữ, `0` tranh, `0` icon loa; mầm non Trung thiếu hình & Pinyin ở Sổ tay | Nối tranh `[data-visual-cue]` + icon loa `[data-card-speaker]` vào **Sổ tay 3 NN**, **Thẻ tra từ 3 NN**, **Thẻ giới thiệu từ mới** (`DuoLessonScreen`, `LangLessonScreen`, tăng độ rộng cột lên `minmax(210px, 1fr)` chống vỡ từ), **Thẻ đáp án nghe-chạm hình `4–6` & `7–11`** (khoá qua `areOptionVisualsDistinct` chống 2 nghĩa khác nhau chung 1 hình trong cùng câu hỏi); mầm non Trung luôn bật hình + Pinyin + loa. | `LearningPathScreen.ts`, `LangPathScreen.ts`, `DuoLessonScreen.ts`, `LangLessonScreen.ts`, `earlyLearnerAdapter.ts` |
+| **Đồng nhất icon theo nghĩa & chống gán nhầm** | `"you"` bị bong bóng thoại chung, `"sugar"` trùng `"road"`, `"cô / dì"` rơi `family`, `"home"` rơi `nat-warm` | Thêm bảng neo chính xác `EXACT_TARGET_TO_CUE_ID` xuyên 3 NN (`you/你/您/あなた → you`, `Good morning/早上好/おはよう → greet-morning`, `sugar/糖/砂糖 → food-candy`, `road/路/道 → transport`, `phone/电话/電話 → phone`, `name/名字/名前 → obj-nametag`, `home/房子/うち → home`) + tách lớp `SPECIFIC_VISUAL_RULES` chạy trước `GENERAL_FALLBACK_RULES`; mở rộng bộ test chống gán nhầm từ `26/26 → 36/36` + `20` nhóm đồng nghĩa xuyên 3 NN. | `earlyLearnerAdapter.ts`, `tab2LiveReaudit12Gates.test.ts` (#14, #16), `gaiaLive103To155Fixes.test.ts`, `tab2Wave1112Gates.test.ts` |
+
+### 7.3 Khắc phục 5 nhóm UI nội dung toàn diện (`PROMPT-TAB2-UI-TOANDIEN-2026-12-11.md`)
+
+| Nhóm | Thực trạng & Sửa gốc | Tệp & Cổng khoá | Trạng thái |
+|---|---|---|---|
+| **Nhóm 1 (Nhật)** | Bật/tắt Furigana bị bỏ qua ở 4 vị trí trong `LangLabScreen.ts` (bảng chia thể, Drill độ dài, từ ghép Kanji) và `showFuri \|\| rpAns` trong `LangRadioScreen.ts`; thẻ Kana thiếu nút nghe chậm; quiz Kana khi sai thiếu nút `"Nghe lại"` & luật tính điểm; `Kho Kanji cốt lõi` không cập nhật số đếm khi gõ tìm; `formatLangExplain` có thể lặp `(sushi)`. → Khoá đủ `getJapaneseFuriganaEnabled()` ở cả 4 vị trí + Radio; thêm nút `Chậm 0.7×` (`data-kana-speak-slow`, tốc độ `0.68×`); quiz Kana hiển thị `"Đúng ngay lần đầu: +1 điểm"` + nút `"Nghe lại"` khi sai; thêm `[data-kj-count]` cập nhật sống trong `updateKjListOnly()`; khử trùng `(sushi)` trong `langCourseEngine.ts` & `LangLessonScreen.ts`. | `LangLabScreen.ts`, `LangRadioScreen.ts`, `LangLessonScreen.ts`, `langCourseEngine.ts`, `tab2LiveReaudit12Gates.test.ts` (#17) | Đã sửa + kiểm mắt `dist/` |
+| **Nhóm 2 (Anh)** | Bấm nghe IPA ở `#/en/phonics` không đánh dấu `"Đã nghe"` vì gắn nhầm vào `masteredSymbols` của quiz; ẩn dịch Việt ở Radio nhập vai vẫn lộ khi `rpAns` có giá trị; chọn sai ở nhập vai Radio không có nút thử lại. → Lưu dấu nghe cục bộ `yubao_en_ipa_heard_v1` hiển thị nhãn `[data-ipa-heard]` (`"Đã nghe"`) ngay khi chạm nghe IPA (vẫn giữ GỐC 1 không tự cộng XP/Ngọc); bỏ `showVi \|\| rpAns` trong `LangRadioScreen.ts`; thêm nút `"Thử lại lượt này"` (`data-lrp-retry`) khi chọn sai. | `LangLabScreen.ts`, `LangRadioScreen.ts`, `tab2LiveReaudit12Gates.test.ts` (#17) | Đã sửa + kiểm mắt `dist/` |
+| **Nhóm 3 & 4 (Trung, Truyện & Tra từ)** | Truyện BCT (`content/tracks/bct/stage-1/readings.json` `r-bc-t1` và `stage-3/readings.json` `r-bc-t22/23/24`) bịa thêm nhân vật `"chị Hà"` không tồn tại trong văn bản chữ Hán (`6` vị trí); tra từ `LangPathScreen.ts` chỉ khớp tên từ ở chặng hiện tại. → Sửa sạch `6/6` câu dịch & câu hỏi khớp đúng chữ Hán (`Yubao`, `quản lý`, `mọi người`) mà giữ nguyên `100%` khoá audio `zh-slow` (`0` stale manifest); mở rộng tra từ `LangPathScreen.ts` khớp thêm `example.target`/`example.reading` và quét đa chặng hợp lệ theo tuổi (ghi chú: `therefore` thuộc từ nối B2 `12+`, nên hồ sơ `7–11` chủ đích chặn theo luật lọc tuổi). | `content/tracks/bct/stage-1/readings.json`, `content/tracks/bct/stage-3/readings.json`, `LangPathScreen.ts`, `tab2LiveReaudit12Gates.test.ts` (#17, #18) | Đã sửa + khoá cổng |
+| **Nhóm 5 (Hoàn thành bài)** | Xác minh `FreeProductionCard` tắt hoàn toàn với `4–6` và nút `"Hoàn thành ngữ pháp"` khoá đúng tới khi đặt câu đạt; sửa lưới thẻ giới thiệu `minmax(210px, 1fr)` chống gãy chữ (`goodby / e`). | `LangLessonScreen.ts`, `DuoLessonScreen.ts`, `FreeProductionCard.ts` | Đã kiểm & chỉnh |
+
+### 7.4 Kiểm bằng mắt trên bản đóng gói `dist/` (`http://127.0.0.1:4173/`) & Kết quả đủ cổng CI
+
+- **Kiểm mắt trực tiếp trên `dist/` (`1280×800`, cả giao diện Sáng & Tối):**
+  - Mầm non `4–6` ZH: `#/path` hiện `5 chủ đề · 92 từ` (tổng khớp `29+9+25+20+9 = 92`); Sổ tay Chủ đề 1 hiện `29` SVG + `29` icon loa + Pinyin; `#/duo/1/1` hiện `3` thẻ giới thiệu đủ hình + Pinyin + loa và câu hỏi 1/5 hiện `3` thẻ đáp án SVG cân đối (`218×118px`, không vỡ nút).
+  - Mầm non `4–6` EN & JA: Sổ tay EN U1 hiện `11` SVG + `11` loa; `#/en/lesson/1/1` hiện `2` thẻ đủ hình + loa; `#/ja/lesson/2/1` tiêu đề hiện `"Chặng 1 · Trái cây & Đồ ăn ngon"` (`0` chữ Ramen) + `2` thẻ trái cây `りんご`/`みかん` đủ hình + loa.
+  - `7–11` EN: Sổ tay U1 hiện `"Từ nối \"be\" (am / is / are)"` (`0` lặp, `0` `"từ chỉ việc làm"`), `#/en/lesson/1/1` sắc nét ở cả `data-theme="light"` và `data-theme="dark"` (`5` SVG + `5` loa), `#/en/phonics` bấm `"Nghe chuẩn"` hiện ngay nhãn `"Đã nghe"` (`[data-ipa-heard]`).
+  - JA Kana & Kanji: `#/ja/kana` có nút `"Chậm 0.7×"`, tab Kiểm tra hiện `"Đúng ngay lần đầu: +1 điểm"` và bấm sai mở ngay `"Nghe lại"`; `#/ja/kanji` gõ `NHẬT` cập nhật số đếm sống `100 → 2` (`日 NHẬT`, `一 NHẤT`).
+  - Phồn thể `#/stories/400`: Đoạn 2/4 hiện `關於` (`0` `關于`). Ảnh chụp bằng chứng xác thực máy chủ: `browser_evidence/6c715c87-1ff7-49c7-ac91-27fcbc172650/final_step_67.png`.
+- **Kết quả chạy đủ cổng CI (worktree sạch của riêng Tab 2 trên `HEAD` + bộ Vitest toàn kho):**
+  - **18/18 cổng CLI + Build + `dist/` PASS:** `tsc --noEmit`, `prereq:check` (`9c0491420e5dd5c1`), `qa:content` (`4.337` từ, `0` lỗi), `qa:readings` (`0` lỗi), `qa:audio` (`18.247/18.247` MP3, `0` thiếu, `0` stale), `qa:strokes`, `qa:regression`, `qa:profile`, `qa:secrets`, `qa:xss`, `qa:assets`, `qa:anonymity`, `qa:fonts` (`2.458` ZH + `1.343` JA, `0` thiếu glyph), `npm run build`, `qa:strokes:dist` (`1.590/1.590`, `13/13` HTTP), `qa:assets:dist` (`6/6`), `qa:fonts:dist` (`0` thiếu), `ops:verify-dist` (`51` `.ybc`, `1.590` strokes, `18.247` MP3).
+  - **Vitest toàn kho:** `qa:display-toggles` (**PASS** `14/14`), `tab2LiveReaudit12Gates.test.ts` (**PASS** `18/18`), `tab2Wave1112Gates.test.ts` (**PASS** `10/10`), `gaiaLive103To155Fixes.test.ts` (**PASS** `9/9`), `dt2002PreschoolMode.test.ts` (**PASS** `4/4`), 3 suite nặng cô lập (`wave1EngineGuards.test.ts`, `deepSessionAudit.test.ts`, `audioBlockGates.test.ts` `31/31`: **3/3 PASS**), cùng `163/163` suite song song không đụng tệp WIP của Tab 1 (`6` ca lỗi ở cây làm việc chung nằm hoàn toàn trong các tệp Tab 1 đang sửa song song: `AppShell.ts`, `ParentGateModal.ts`, `ProfileScreen.ts`, `PrivacyScreen.ts`; `0` lỗi thuộc mã Tab 2).
+
+> **Chốt trung thực (Đợt 7):** Đã nối xong tranh SVG + icon loa vào toàn bộ thẻ, kiểm bằng mắt trên bản đóng gói `dist/` và qua đủ cổng CI; **chưa tự kết luận đạt hay đóng mã** — chờ người dùng bấm Push origin, Gaia quét lại trên bản live và kiểm chứng trực tiếp trên máy thật.

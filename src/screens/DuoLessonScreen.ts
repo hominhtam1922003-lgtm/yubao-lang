@@ -28,6 +28,7 @@ import {
 import { evaluateTextAgeGate, filterDuoQuestionsForAgeBand, filterZhWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import {
   adaptDuoLessonForPreschool,
+  areOptionVisualsDistinct,
   PRESCHOOL_TOUCH_MIN_PX,
   renderConceptVisualBadgeHtml,
   renderVisualCueTileHtml,
@@ -1771,12 +1772,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                 </div>`
               : ''
           }
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${isPreschool ? '185px' : '175px'},1fr));gap:12px;margin-bottom:14px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${isPreschool ? '185px' : '210px'},1fr));gap:12px;margin-bottom:14px;">
             ${introWords
               .map(
                 (w, idx) =>
                   isPreschool
-                    ? `<button type="button" class="yw-match-card kids-option-card ${activeIntroWordIdx === idx ? 'is-selected' : ''}" data-intro-word="${idx}" aria-pressed="${activeIntroWordIdx === idx ? 'true' : 'false'}" ${activeIntroWordIdx === idx ? 'data-vocab-active="1"' : ''} style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;padding:14px 12px;">
+                    ? `<button type="button" class="yw-match-card kids-option-card ${activeIntroWordIdx === idx ? 'is-selected' : ''}" data-intro-word="${idx}" aria-pressed="${activeIntroWordIdx === idx ? 'true' : 'false'}" ${activeIntroWordIdx === idx ? 'data-vocab-active="1"' : ''} style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;padding:14px 12px;position:relative;">
+                        <span data-card-speaker aria-hidden="true" style="position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:999px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);color:var(--ac-brand-text);display:inline-flex;align-items:center;justify-content:center;">${UI_SVG.speaker}</span>
                         ${renderVisualCueTileHtml(w.meaningVi, w.hanzi, 60)}
                         <span class="hanzi" style="font-size:26px;">${escapeHtml(formatHanziForDisplay(w.hanzi))}</span>
                         ${!userManuallyDisabledPinyin ? `<span class="pinyin" style="font-size:13px;">${colorizeTonePinyin(w.pinyin)}</span>` : ''}
@@ -1789,6 +1791,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                             ${!userManuallyDisabledPinyin ? `<span class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(w.pinyin)}</span>` : ''}
                             <span class="hanzi" style="font-size:25px;">${escapeHtml(formatHanziForDisplay(w.hanzi))}</span>
                           </div>
+                          <span data-card-speaker aria-hidden="true" style="width:26px;height:26px;border-radius:999px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);color:var(--ac-brand-text);display:inline-flex;align-items:center;justify-content:center;flex:none;">${UI_SVG.speaker}</span>
                         </div>
                         <span style="font-size:13px;color:var(--ac-ink-2);font-weight:700;">${escapeHtml(w.meaningVi)}</span>
                         ${w.hanzi.length >= 2 && w.literalVi ? `<span style="font-size:11.5px;color:var(--ac-warn);font-weight:600;margin-top:2px;">${escapeHtml(formatHanziForDisplay(w.literalVi))}</span>` : ''}
@@ -1973,17 +1976,24 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(${isPreschool ? '180px' : '220px'},1fr));gap:12px;">
-          ${(q.options ?? [])
-            .map((opt) => {
-              const isRight = feedback && opt.value === q.answer;
-              return `
-                <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${isRight ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
-                  ${isPreschool ? renderVisualCueTileHtml(opt.label, opt.sub ?? '', 60) : ''}
-                  <span style="font-size:${isPreschool ? '14px' : '16px'};${isPreschool ? 'color:var(--ac-muted);font-weight:700;' : ''}">${escapeHtml(opt.label)}</span>
-                </button>
-              `;
-            })
-            .join('')}
+          ${(() => {
+            const opts = q.options ?? [];
+            const showChildBadges =
+              !isPreschool &&
+              ageBand === '7-11' &&
+              areOptionVisualsDistinct(opts.map((o) => ({ meaningVi: o.label, target: o.sub ?? '' })));
+            return opts
+              .map((opt) => {
+                const isRight = feedback && opt.value === q.answer;
+                return `
+                  <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${isRight ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
+                    ${isPreschool ? renderVisualCueTileHtml(opt.label, opt.sub ?? '', 60) : showChildBadges ? renderConceptVisualBadgeHtml(opt.label, opt.sub ?? '', 36) : ''}
+                    <span style="font-size:${isPreschool ? '14px' : '16px'};${isPreschool ? 'color:var(--ac-muted);font-weight:700;' : ''}">${escapeHtml(opt.label)}</span>
+                  </button>
+                `;
+              })
+              .join('');
+          })()}
         </div>
         ${!feedback && !isPreschool ? `<div style="margin-top:14px;text-align:right;"><button type="button" class="btn btn-sm btn-soft" data-duo-cant-listen>Hiện không nghe được (bỏ qua)</button></div>` : ''}
       `;
@@ -2018,20 +2028,29 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
-          ${(q.options ?? [])
-            .map((opt) => {
-              const isRight = feedback && opt.value === q.answer;
-              const matchW = stageWordIndex.get(opt.label);
-              const optPy = opt.sub || matchW?.pinyin || pinyinForHanzi(opt.label);
-              return `
-                <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${isRight ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
-                  ${isPreschool ? renderVisualCueTileHtml(matchW?.meaningVi ?? opt.label, opt.label, 54) : ''}
-                  <span class="hanzi" style="font-size:34px;">${escapeHtml(formatHanziForDisplay(opt.label))}</span>
-                  ${effectiveShowPy && optPy ? `<span class="pinyin" data-tile-phonetic style="font-size:14.5px;">${colorizeTonePinyin(optPy)}</span>` : ''}
-                </button>
-              `;
-            })
-            .join('')}
+          ${(() => {
+            const opts = q.options ?? [];
+            const showChildBadges =
+              !isPreschool &&
+              ageBand === '7-11' &&
+              areOptionVisualsDistinct(
+                opts.map((o) => ({ meaningVi: stageWordIndex.get(o.label)?.meaningVi ?? o.label, target: o.label })),
+              );
+            return opts
+              .map((opt) => {
+                const isRight = feedback && opt.value === q.answer;
+                const matchW = stageWordIndex.get(opt.label);
+                const optPy = opt.sub || matchW?.pinyin || pinyinForHanzi(opt.label);
+                return `
+                  <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${isRight ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
+                    ${isPreschool ? renderVisualCueTileHtml(matchW?.meaningVi ?? opt.label, opt.label, 54) : showChildBadges ? renderConceptVisualBadgeHtml(matchW?.meaningVi ?? opt.label, opt.label, 34) : ''}
+                    <span class="hanzi" style="font-size:34px;">${escapeHtml(formatHanziForDisplay(opt.label))}</span>
+                    ${effectiveShowPy && optPy ? `<span class="pinyin" data-tile-phonetic style="font-size:14.5px;">${colorizeTonePinyin(optPy)}</span>` : ''}
+                  </button>
+                `;
+              })
+              .join('');
+          })()}
         </div>
         ${!feedback && !isPreschool ? `<div style="margin-top:14px;text-align:right;"><button type="button" class="btn btn-sm btn-soft" data-duo-cant-listen>Hiện không nghe được (bỏ qua)</button></div>` : ''}
       `;
@@ -2112,7 +2131,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                 const cls = matched ? 'is-matched' : wrong ? 'is-wrong' : selected ? 'is-selected' : '';
                 return `
                   <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${cls}" data-mp-right="${escapeHtml(item.id)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${matched || feedback ? 'disabled' : ''}>
-                    ${isPreschool ? renderVisualCueTileHtml(item.vi, '', 48) : ''}
+                    ${isPreschool ? renderVisualCueTileHtml(item.vi, mpLeftOrder.find((l) => l.id === item.id)?.hanzi ?? '', 48) : ''}
                     <span style="font-size:${isPreschool ? '13px' : '15.5px'};">${escapeHtml(item.vi)}</span>
                   </button>
                 `;

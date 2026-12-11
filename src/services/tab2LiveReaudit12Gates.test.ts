@@ -33,6 +33,9 @@ import {
   type WorksheetItem,
 } from './parentHomeWorksheet';
 import { gradeVietnameseTranslation } from './translationGrader';
+import { BESPOKE_CONCEPT_RULES } from '../data/vocabConceptSvgs';
+import { areOptionVisualsDistinct, getVisualCueForMeaning } from './earlyLearnerAdapter';
+import { getDisplayUnitMeta } from '../screens/LangPathScreen';
 import { formatHanziForDisplay, safeRadicalGlyph, toTraditionalHanzi } from '../utils/hanziScript';
 import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
 import { formatJapaneseSentenceRomaji } from '../utils/langPhoneticLookup';
@@ -498,5 +501,211 @@ describe('Tab 2 — 12 cổng khoá hồi quy toàn kho sau quét lại 11/12/20
       }
     }
     expect(stepsAudited).toBeGreaterThanOrEqual(400);
+  });
+
+  it('13. Thẻ từ Sổ tay & Tra từ cả 3 ngôn ngữ đều có tranh khái niệm + icon loa; mầm non Trung luôn bật hình & Pinyin', () => {
+    const zhPathSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/LearningPathScreen.ts'), 'utf8');
+    expect(zhPathSrc).toContain('renderVisualCueTileHtml');
+    expect(zhPathSrc).toContain('renderConceptVisualBadgeHtml');
+    expect(zhPathSrc).toContain("activeBand === '4-6' || settings.pinyinMode !== 'off'");
+    expect((zhPathSrc.match(/data-card-speaker/g) ?? []).length).toBeGreaterThanOrEqual(2);
+
+    const langPathSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/LangPathScreen.ts'), 'utf8');
+    expect(langPathSrc).toContain('renderVisualCueTileHtml');
+    expect(langPathSrc).toContain('renderConceptVisualBadgeHtml');
+    expect((langPathSrc.match(/data-card-speaker/g) ?? []).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('14. Toàn kho icon theo nghĩa xuyên 3 NN: cùng nghĩa cùng icon, khác nghĩa khác icon ("you" không bong bóng thoại, "sugar" ≠ đường phố)', () => {
+    // Cùng nghĩa xuyên 3 ngôn ngữ -> đúng 1 icon giống nhau
+    const sameMeaningGroups: Array<{ label: string; expectedId: string; pairs: Array<[string, string]> }> = [
+      { label: 'you (ngôi 2)', expectedId: 'you', pairs: [['you', 'bạn'], ['你', 'bạn'], ['您', 'ngài, ông/bà, anh/chị (kính ngữ)'], ['あなた', 'bạn / anh / chị']] },
+      { label: 'I (ngôi 1)', expectedId: 'self', pairs: [['I', 'tôi'], ['我', 'tôi, mình'], ['わたし', 'tôi']] },
+      { label: 'he (nam)', expectedId: 'he-boy', pairs: [['he', 'anh ấy'], ['他', 'anh ấy'], ['彼', 'anh ấy / bạn trai']] },
+      { label: 'she (nữ)', expectedId: 'she-girl', pairs: [['she', 'cô ấy'], ['她', 'cô ấy'], ['彼女', 'cô ấy / bạn gái']] },
+      { label: 'they/we (nhóm)', expectedId: 'group', pairs: [['they', 'họ'], ['他们', 'họ, bọn họ'], ['她们', 'họ, bọn họ (nữ)'], ['我们', 'chúng tôi, chúng mình']] },
+      { label: 'Good morning', expectedId: 'greet-morning', pairs: [['Good morning', 'chào buổi sáng'], ['早上好', 'chào buổi sáng'], ['おはよう', 'chào buổi sáng'], ['おはようございます', 'chào buổi sáng (lịch sự)']] },
+      { label: 'Good evening', expectedId: 'greet-evening', pairs: [['Good evening', 'chào buổi tối'], ['晚上好', 'chào buổi tối'], ['こんばんは', 'chào buổi tối']] },
+      { label: 'Hello', expectedId: 'greet', pairs: [['Hello', 'xin chào'], ['你好', 'xin chào'], ['こんにちは', 'xin chào']] },
+      { label: 'Goodbye', expectedId: 'bye', pairs: [['Goodbye', 'tạm biệt'], ['再见', 'tạm biệt'], ['さようなら', 'tạm biệt']] },
+      { label: 'Thank you', expectedId: 'thanks', pairs: [['Thank you', 'cảm ơn bạn'], ['谢谢', 'cảm ơn'], ['ありがとう', 'cảm ơn']] },
+      { label: 'name', expectedId: 'obj-nametag', pairs: [['name', 'tên'], ['名字', 'tên, họ tên'], ['名前', 'tên']] },
+      { label: 'phone', expectedId: 'phone', pairs: [['phone', 'điện thoại'], ['电话', 'điện thoại, cuộc gọi'], ['電話', 'điện thoại']] },
+      { label: 'sugar', expectedId: 'food-candy', pairs: [['sugar', 'đường'], ['糖', 'đường, kẹo'], ['砂糖', 'đường']] },
+      { label: 'road', expectedId: 'transport', pairs: [['road', 'đường'], ['路', 'đường'], ['道', 'con đường']] },
+      { label: 'home', expectedId: 'home', pairs: [['home', 'nhà / tổ ấm'], ['房子', 'nhà, căn hộ']] },
+      { label: 'rest', expectedId: 'act-rest', pairs: [['rest', 'nghỉ ngơi'], ['休息', 'nghỉ ngơi'], ['休む', 'nghỉ ngơi / nghỉ học']] },
+      { label: 'travel', expectedId: 'act-travel', pairs: [['travel', 'du lịch'], ['旅游', 'du lịch, đi chơi'], ['旅行', 'du lịch']] },
+      { label: 'work', expectedId: 'act-work', pairs: [['work', 'công việc'], ['工作', 'công việc, làm việc'], ['仕事', 'công việc']] },
+      { label: 'plan', expectedId: 'act-plan', pairs: [['plan', 'kế hoạch'], ['计划', 'kế hoạch, lên kế hoạch'], ['計画', 'kế hoạch']] },
+      { label: 'body', expectedId: 'body-health', pairs: [['body', 'cơ thể'], ['身体', 'cơ thể, sức khỏe'], ['体', 'cơ thể']] },
+    ];
+    const distinctIds = new Set<string>();
+    for (const grp of sameMeaningGroups) {
+      for (const [target, vi] of grp.pairs) {
+        const cue = getVisualCueForMeaning(vi, target);
+        expect(cue.id, `${grp.label}: ${target} (${vi})`).toBe(grp.expectedId);
+      }
+      distinctIds.add(grp.expectedId);
+    }
+    // 20 nhóm nghĩa khác nhau -> 20 icon ID khác nhau hoàn toàn (0 trùng icon khác nghĩa!)
+    expect(distinctIds.size).toBe(sameMeaningGroups.length);
+  });
+
+  it('15. Khoá các mép còn sót từ kiểm live 11/12: 關於/終於 Phồn thể, to be 7-11 không lặp, tiêu đề bài học mầm non JA, Radio U15 sạch chữ công sở', () => {
+    expect(toTraditionalHanzi('准备了一个关于体育的新想法')).toBe('準備了一個關於體育的新想法');
+    expect(toTraditionalHanzi('终于完成了')).toBe('終於完成了');
+
+    const toBeTitle = adaptExplanationForAgeBand('Động từ To Be (am / is / are)', '7-11').simpleVi;
+    expect(toBeTitle).not.toMatch(/\(am \/ is \/ are\).*\(am \/ is \/ are\)/i);
+    const toBeExplain = adaptExplanationForAgeBand('Tiếng Anh bắt buộc có động từ "be" (am/is/are) khi nối Chủ ngữ với danh từ hoặc tính từ.', '7-11').simpleVi;
+    expect(toBeExplain.toLowerCase()).not.toContain('từ chỉ việc làm "be"');
+
+    const jaU2 = JAPANESE_COURSE.units.find((u) => u.id === 2)!;
+    const jaU3 = JAPANESE_COURSE.units.find((u) => u.id === 3)!;
+    expect(getDisplayUnitMeta('ja', jaU2, '4-6').title).toBe('Trái cây & Đồ ăn ngon');
+    expect(getDisplayUnitMeta('ja', jaU3, '4-6').title).toBe('Số đếm & Đồ vật quanh bé');
+    const langLessonSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/LangLessonScreen.ts'), 'utf8');
+    expect(langLessonSrc).toContain('getDisplayUnitMeta(lang, unit, ageBand).title');
+
+    const enU15 = ENGLISH_COURSE.units.find((u) => u.id === 15)!;
+    expect(enU15.radio.title.toLowerCase()).not.toContain('công sở');
+  });
+
+  it('16. Phủ 100% tranh khái niệm cho Mầm non 4–6 cả 3 ngôn ngữ (331/331), >=224 SVG đặc thù, chống gán nhầm 36/36 & chống trùng icon cùng câu hỏi', () => {
+    expect(BESPOKE_CONCEPT_RULES.length).toBeGreaterThanOrEqual(224);
+
+    // Kiểm 100% từ mầm non 4-6 cả 3 ngôn ngữ: 0 từ bị rơi fallback
+    const zhS1 = filterZhWordsForAgeBand(readZhStageWords(1), '4-6');
+    const zhFallbacks = zhS1.filter((w) => getVisualCueForMeaning(w.meaningVi, w.hanzi).id === 'word-card');
+    expect(zhFallbacks.map((w) => `${w.hanzi}:${w.meaningVi}`)).toEqual([]);
+
+    const enS1Extra = readLangStageWords('en', 1);
+    const enKids = ENGLISH_COURSE.units
+      .filter((u) => u.stage === 1 && isUnitAllowedForAgeBand('en', 1, u.id, '4-6'))
+      .flatMap((u) => filterLangWordsForAgeBand(mergeUnitWords(u, enS1Extra), '4-6'));
+    const enFallbacks = enKids.filter((w) => getVisualCueForMeaning(w.meaningVi, w.text).id === 'word-card');
+    expect(enFallbacks.map((w) => `${w.text}:${w.meaningVi}`)).toEqual([]);
+
+    const jaS1Extra = readLangStageWords('ja', 1);
+    const jaKids = JAPANESE_COURSE.units
+      .filter((u) => u.stage === 1 && isUnitAllowedForAgeBand('ja', 1, u.id, '4-6'))
+      .flatMap((u) => filterLangWordsForAgeBand(mergeUnitWords(u, jaS1Extra), '4-6'));
+    const jaFallbacks = jaKids.filter((w) => getVisualCueForMeaning(w.meaningVi, w.text).id === 'word-card');
+    expect(jaFallbacks.map((w) => `${w.text}:${w.meaningVi}`)).toEqual([]);
+
+    // Mở rộng bộ test chống gán nhầm 36/36 (từ 26/26 cũ + 10 ca mới)
+    const antiMismatch36: Array<[string, string, string]> = [
+      ['con mèo', '猫', 'animal-cat'],
+      ['con chó', '狗', 'animal-dog'],
+      ['con cá', '鱼', 'animal-fish'],
+      ['con chim', '鸟', 'animal-bird'],
+      ['quả táo', '苹果', 'fruit-apple'],
+      ['quả chuối', '香蕉', 'fruit-banana'],
+      ['quả cam', '橙子', 'fruit-orange'],
+      ['dưa hấu', '西瓜', 'fruit-watermelon'],
+      ['bánh mì', '面包', 'food-bread'],
+      ['cơm', '米饭', 'food-rice'],
+      ['trà', '茶', 'drink-tea'],
+      ['cà phê', '咖啡', 'drink-coffee'],
+      ['sữa', '牛奶', 'drink-milk'],
+      ['nước', '水', 'drink-water'],
+      ['máy bay', '飞机', 'trans-airplane'],
+      ['tàu hỏa', '火车', 'trans-train'],
+      ['xe buýt', '公共汽车', 'trans-bus'],
+      ['xe đạp', '自行车', 'trans-bicycle'],
+      ['mưa', '雨', 'nat-rain'],
+      ['tuyết', '雪', 'nat-snow'],
+      ['cầu vồng', '彩虹', 'nat-rainbow'],
+      ['bệnh viện', '医院', 'place-hospital'],
+      ['trường học', '学校', 'edu-school'],
+      ['hộ chiếu', 'passport', 'travel-passport'],
+      ['vé máy bay', 'ticket', 'trans-ticket'],
+      ['hành lý', 'luggage', 'travel-luggage'],
+      ['đường', 'sugar', 'food-candy'],
+      ['đường', 'road', 'transport'],
+      ['điện thoại', 'phone', 'phone'],
+      ['tên', 'name', 'obj-nametag'],
+      ['phía trước', '前', 'dir-front'],
+      ['bên trong', '里', 'dir-inside'],
+      ['muốn', '想', 'state-want'],
+      ['nghỉ ngơi', 'rest', 'act-rest'],
+      ['du lịch', 'travel', 'act-travel'],
+      ['công việc', 'work', 'act-work'],
+    ];
+    expect(antiMismatch36.length).toBe(36);
+    const unique36Ids = new Set<string>();
+    for (const [vi, target, expectedId] of antiMismatch36) {
+      const cue = getVisualCueForMeaning(vi, target);
+      expect(cue.id, `Chống gán nhầm ${target} (${vi})`).toBe(expectedId);
+      unique36Ids.add(cue.id);
+    }
+    expect(unique36Ids.size).toBe(36);
+
+    // Chống trùng icon trong cùng câu hỏi
+    expect(
+      areOptionVisualsDistinct([
+        { meaningVi: 'con mèo', target: '猫' },
+        { meaningVi: 'con chó', target: '狗' },
+        { meaningVi: 'con cá', target: '鱼' },
+      ]),
+    ).toBe(true);
+    expect(
+      areOptionVisualsDistinct([
+        { meaningVi: 'con mèo', target: '猫' },
+        { meaningVi: 'mèo con', target: '小猫' },
+      ]),
+    ).toBe(false);
+
+    // Nối tranh + icon loa vào thẻ giới thiệu & đáp án 7-11
+    const duoLessonSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/DuoLessonScreen.ts'), 'utf8');
+    const langLessonSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/LangLessonScreen.ts'), 'utf8');
+    expect(duoLessonSrc).toContain('areOptionVisualsDistinct');
+    expect(duoLessonSrc).toContain('data-card-speaker');
+    expect(langLessonSrc).toContain('areOptionVisualsDistinct');
+    expect(langLessonSrc).toContain('data-card-speaker');
+  });
+
+  it('17. Toàn diện UI 5 nhóm: Furigana Lab/Radio tôn trọng công tắc, Kana chậm + Nghe lại khi sai, Kanji đếm sống, IPA Đã nghe, Radio thử lại khi sai, tra từ đa chặng, không lặp (sushi)(sushi)', () => {
+    const labSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/LangLabScreen.ts'), 'utf8');
+    expect(labSrc).toContain('yubao_en_ipa_heard_v1');
+    expect(labSrc).toContain('data-ipa-heard');
+    expect(labSrc).toContain('data-kana-speak-slow');
+    expect(labSrc).toContain('Đúng ngay lần đầu: +1 điểm');
+    expect(labSrc).toContain('data-kj-count');
+    expect(labSrc).toContain('getJapaneseFuriganaEnabled() ? renderJapaneseRubyHtml');
+
+    const radioSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/LangRadioScreen.ts'), 'utf8');
+    expect(radioSrc).not.toContain('showFuri || rpAns');
+    expect(radioSrc).not.toContain('showVi || rpAns');
+    expect(radioSrc).toContain('data-lrp-retry');
+
+    const langPathSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/LangPathScreen.ts'), 'utf8');
+    expect(langPathSrc).toContain('w.example?.target');
+    expect(langPathSrc).toContain('allAllowedWords');
+
+    const engineSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/services/langCourseEngine.ts'), 'utf8');
+    expect(engineSrc).toContain('paren.toLowerCase() === viClean.toLowerCase()');
+  });
+
+  it('18. Truyện BCT & toàn kho readings.json: không bịa thêm nhân vật không có trong chữ Hán (0 sót "chị Hà")', () => {
+    const readingFiles = [
+      'content/stage-1/readings.json',
+      'content/stage-2/readings.json',
+      'content/stage-3/readings.json',
+      'content/stage-4/readings.json',
+      'content/tracks/bct/stage-1/readings.json',
+      'content/tracks/bct/stage-2/readings.json',
+      'content/tracks/bct/stage-3/readings.json',
+      'content/tracks/bct/stage-4/readings.json',
+      'content/tracks/nang-cao/stage-1/readings.json',
+      'content/tracks/nang-cao/stage-2/readings.json',
+      'content/tracks/nang-cao/stage-3/readings.json',
+      'content/tracks/nang-cao/stage-4/readings.json',
+    ];
+    for (const rel of readingFiles) {
+      const raw = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
+      expect(raw, `${rel} vẫn sót nhân vật bịa "chị Hà"`).not.toMatch(/chị\s+hà/i);
+    }
   });
 });

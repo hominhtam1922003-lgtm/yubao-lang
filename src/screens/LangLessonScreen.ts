@@ -10,6 +10,7 @@ import { renderListeningCycleStepperHtml } from '../components/ListeningCycle4St
 import { mountSessionDiagnosticSummary } from '../components/SessionDiagnosticSummary';
 import { requestVoiceCloudGate } from '../components/VoiceConsentModal';
 import { parseHashRoute } from '../router';
+import { getDisplayUnitMeta } from './LangPathScreen';
 import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
 import type { LangCode, LangUnit, LangVocabItem } from '../data/lang/langTypes';
 import { formatEnIpaForAccent } from '../data/lang/englishIpaData';
@@ -22,6 +23,7 @@ import {
 import { evaluateTextAgeGate, filterLangQuestionsForAgeBand, filterLangWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import {
   adaptLangLessonForPreschool,
+  areOptionVisualsDistinct,
   getVisualCueForMeaning,
   PRESCHOOL_TOUCH_MIN_PX,
   renderConceptVisualBadgeHtml,
@@ -175,6 +177,8 @@ export type LangLessonRouteOpts =
   | { lang: LangCode; mode: 'mistakes' }
   | { lang: LangCode; mode: 'recover-heart' }
   | { lang: LangCode; mode: 'placement' };
+
+const LS_SPEAKER_ICON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>`;
 
 export async function renderLangLessonScreen(root: HTMLElement, opts: LangLessonRouteOpts): Promise<() => void> {
   const { lang } = opts;
@@ -1454,7 +1458,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           }
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
             <span class="yw-room-pill">${isPreschool ? 'Nghe & Chạm hình (4–6 tuổi)' : 'Làm quen từ mới · Chạm để nghe'}</span>
-            <span style="font-size:13px;font-weight:700;color:var(--ac-muted);">${escapeHtml(unit.levelBadge)} · ${escapeHtml(unit.title)}</span>
+            <span style="font-size:13px;font-weight:700;color:var(--ac-muted);">${escapeHtml(unit.levelBadge)} · ${escapeHtml(getDisplayUnitMeta(lang, unit, ageBand).title)}</span>
           </div>
           ${
             isPreschool
@@ -1483,11 +1487,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           }
           ${
             introWords.length > 0
-              ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${isPreschool ? '185px' : '175px'},1fr));gap:10px;margin-bottom:12px;">
+              ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${isPreschool ? '185px' : '210px'},1fr));gap:10px;margin-bottom:12px;">
                   ${introWords
                     .map((w, idx) =>
                       isPreschool
-                        ? `<button type="button" class="yw-match-card kids-option-card ${activeLsIntroWordIdx === idx ? 'is-selected' : ''}" data-ls-intro-word="${idx}" aria-pressed="${activeLsIntroWordIdx === idx ? 'true' : 'false'}" ${activeLsIntroWordIdx === idx ? 'data-vocab-active="1"' : ''} style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;padding:12px;">
+                        ? `<button type="button" class="yw-match-card kids-option-card ${activeLsIntroWordIdx === idx ? 'is-selected' : ''}" data-ls-intro-word="${idx}" aria-pressed="${activeLsIntroWordIdx === idx ? 'true' : 'false'}" ${activeLsIntroWordIdx === idx ? 'data-vocab-active="1"' : ''} style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;padding:12px;position:relative;">
+                            <span data-card-speaker aria-hidden="true" style="position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:999px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);color:var(--ac-brand-text);display:inline-flex;align-items:center;justify-content:center;">${LS_SPEAKER_ICON_SVG}</span>
                             ${renderVisualCueTileHtml(w.meaningVi, w.text, 58)}
                             <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:20px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)}</span>
                             <span style="font-size:12.5px;color:var(--ac-muted);font-weight:700;">${escapeHtml(w.meaningVi)}</span>
@@ -1499,6 +1504,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                                 <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);">${lang === 'ja' && getJapaneseFuriganaEnabled() && w.reading && /[\u4E00-\u9FFF]/.test(w.text) ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
                                 ${getLangHintsPreference(lang) ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:12px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(formatDisplayPhonetic(w.phonetic, w.text))}</span>` : ''}
                               </div>
+                              <span data-card-speaker aria-hidden="true" style="width:26px;height:26px;border-radius:999px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);color:var(--ac-brand-text);display:inline-flex;align-items:center;justify-content:center;flex:none;">${LS_SPEAKER_ICON_SVG}</span>
                             </div>
                             <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
                           </button>`,
@@ -1537,7 +1543,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           const w = introWords[idx];
           if (!w) return;
           activeLsIntroWordIdx = idx;
-          lsIntroWordNotice = `Đang nghe: ${w.text}${getLangHintsPreference(lang) && w.phonetic ? ` (${w.phonetic})` : ''} — ${w.meaningVi}`;
+          const ph = getLangHintsPreference(lang) ? formatDisplayPhonetic(w.phonetic, w.text) : '';
+          const dupPh = ph && ph.toLowerCase() === w.meaningVi.trim().toLowerCase();
+          lsIntroWordNotice = `Đang nghe: ${w.text}${ph && !dupPh ? ` (${ph})` : ''} — ${w.meaningVi}`;
           render();
           speakLangText(lang, w.text, 0.96);
         });
@@ -1640,16 +1648,23 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           </div>
         </div>
         <div style="display:grid;grid-template-columns:${isPreschool ? 'repeat(auto-fit,minmax(175px,1fr))' : (q.options ?? []).length === 4 ? 'repeat(2,minmax(0,1fr))' : 'repeat(auto-fit,minmax(220px,1fr))'};gap:12px;">
-          ${(q.options ?? [])
-            .map(
-              (o) => `
-              <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
-                ${isPreschool ? renderVisualCueTileHtml(o.label, '', 58) : ''}
-                <span style="font-size:${isPreschool ? '14px' : '16px'};${isPreschool ? 'color:var(--ac-muted);font-weight:700;' : ''}">${escapeHtml(o.label)}</span>
-              </button>
-            `,
-            )
-            .join('')}
+          ${(() => {
+            const opts = q.options ?? [];
+            const showChildBadges =
+              !isPreschool &&
+              ageBand === '7-11' &&
+              areOptionVisualsDistinct(opts.map((o) => ({ meaningVi: o.label, target: o.sub ?? '' })));
+            return opts
+              .map(
+                (o) => `
+                <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
+                  ${isPreschool ? renderVisualCueTileHtml(o.label, '', 58) : showChildBadges ? renderConceptVisualBadgeHtml(o.label, o.sub ?? '', 36) : ''}
+                  <span style="font-size:${isPreschool ? '14px' : '16px'};${isPreschool ? 'color:var(--ac-muted);font-weight:700;' : ''}">${escapeHtml(o.label)}</span>
+                </button>
+              `,
+              )
+              .join('');
+          })()}
         </div>
       `;
     } else if (q.kind === 'meaning-to-target') {
@@ -1687,21 +1702,33 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           </div>
         </div>
         <div style="display:grid;grid-template-columns:${isPreschool ? 'repeat(auto-fit,minmax(175px,1fr))' : (q.options ?? []).length === 4 ? 'repeat(2,minmax(0,1fr))' : 'repeat(auto-fit,minmax(180px,1fr))'};gap:12px;">
-          ${(q.options ?? [])
-            .map((o) => {
-              const foundW = wordIndex.get(o.label.toLowerCase()) ?? wordIndex.get(o.label);
-              const optPh =
-                formatDisplayPhonetic(o.sub, o.label) ||
-                resolveLangTokenPhonetic(lang, o.label, wordIndex, activeEnAccent);
-              return `
-              <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
-                ${isPreschool ? renderVisualCueTileHtml(foundW?.meaningVi ?? o.label, o.label, 54) : ''}
-                <span style="font-size:21px;font-weight:800;">${escapeHtml(o.label)}</span>
-                ${effHints && optPh ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-tile-phonetic style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(optPh)}</span>` : ''}
-              </button>
-            `;
-            })
-            .join('')}
+          ${(() => {
+            const opts = q.options ?? [];
+            const showChildBadges =
+              !isPreschool &&
+              ageBand === '7-11' &&
+              areOptionVisualsDistinct(
+                opts.map((o) => {
+                  const foundW = wordIndex.get(o.label.toLowerCase()) ?? wordIndex.get(o.label);
+                  return { meaningVi: foundW?.meaningVi ?? o.label, target: o.label };
+                }),
+              );
+            return opts
+              .map((o) => {
+                const foundW = wordIndex.get(o.label.toLowerCase()) ?? wordIndex.get(o.label);
+                const optPh =
+                  formatDisplayPhonetic(o.sub, o.label) ||
+                  resolveLangTokenPhonetic(lang, o.label, wordIndex, activeEnAccent);
+                return `
+                <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
+                  ${isPreschool ? renderVisualCueTileHtml(foundW?.meaningVi ?? o.label, o.label, 54) : showChildBadges ? renderConceptVisualBadgeHtml(foundW?.meaningVi ?? o.label, o.label, 34) : ''}
+                  <span style="font-size:21px;font-weight:800;">${escapeHtml(o.label)}</span>
+                  ${effHints && optPh ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-tile-phonetic style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(optPh)}</span>` : ''}
+                </button>
+              `;
+              })
+              .join('');
+          })()}
         </div>
       `;
     } else if (q.kind === 'pattern-cloze') {

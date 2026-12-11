@@ -42,6 +42,7 @@ import {
 } from '../services/langCourseEngine';
 import {
   getEnglishAccent,
+  getJapaneseFuriganaEnabled,
   preloadLangAudioManifest,
   resolvePackagedAudioPath,
   setEnglishAccent,
@@ -112,6 +113,27 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
     let qScore = 0;
     let qAns: { picked: string; ok: boolean } | null = null;
     let qDone = false;
+
+    const EN_IPA_HEARD_KEY = 'yubao_en_ipa_heard_v1';
+    const loadHeardIpaSet = (): Set<string> => {
+      try {
+        const raw = localStorage.getItem(EN_IPA_HEARD_KEY);
+        const arr = raw ? (JSON.parse(raw) as unknown) : [];
+        return new Set(Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string') : []);
+      } catch {
+        return new Set();
+      }
+    };
+    const heardIpaSet = loadHeardIpaSet();
+    const markIpaHeard = (ipaSym: string) => {
+      if (!ipaSym) return;
+      heardIpaSet.add(ipaSym);
+      try {
+        localStorage.setItem(EN_IPA_HEARD_KEY, JSON.stringify(Array.from(heardIpaSet)));
+      } catch {
+        /* ignore quota */
+      }
+    };
 
     const refreshIpaForAccent = (nextAccent: EnglishAccent) => {
       enAccent = nextAccent;
@@ -199,7 +221,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                     <button type="button" class="yw-match-card ${it.ipa === selectedIpa.ipa ? 'is-selected' : ''}" data-pick-ipa="${escapeHtml(it.ipa)}" style="min-height:70px;padding:8px;">
                       <span class="ipa-text" style="font-size:19px;color:var(--ac-brand-text);">/${escapeHtml(it.ipa)}/</span>
                       <span style="font-size:13px;font-weight:700;color:var(--ac-ink);">${escapeHtml(it.example)}</span>
-                      ${masteredSet.has(it.ipa) ? `<span style="font-size:10px;color:#059669;">Đã nghe</span>` : ''}
+                      ${masteredSet.has(it.ipa) ? `<span data-ipa-mastered style="font-size:10px;color:#059669;font-weight:700;">Đã nắm ✓</span>` : heardIpaSet.has(it.ipa) ? `<span data-ipa-heard style="font-size:10px;color:#0284C7;font-weight:700;">Đã nghe</span>` : ''}
                     </button>
                   `,
                   )
@@ -516,14 +538,19 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           const found = allIpa.find((x) => x.ipa === b.dataset.pickIpa);
           if (found) {
             selectedIpa = found;
-            // GỐC 1: Chạm xem bảng âm chỉ phát âm thanh, không tự cộng tiến độ/nhiệm vụ/Ngọc khi chưa làm quiz
+            // GỐC 1: Chạm xem bảng âm chỉ đánh dấu Đã nghe cục bộ & phát âm thanh, không tự cộng tiến độ/nhiệm vụ/Ngọc khi chưa làm quiz
+            markIpaHeard(found.ipa);
             speakLangText('en', found.example, 0.92);
             renderEn();
           }
         });
       });
       body.querySelectorAll<HTMLElement>('[data-ipa-play]').forEach((b) => {
-        b.addEventListener('click', () => speakLangText('en', selectedIpa.example, Number(b.dataset.ipaPlay) || 1));
+        b.addEventListener('click', () => {
+          markIpaHeard(selectedIpa.ipa);
+          speakLangText('en', selectedIpa.example, Number(b.dataset.ipaPlay) || 1);
+          renderEn();
+        });
       });
       body.querySelectorAll<HTMLElement>('[data-speak-en]').forEach((b) => {
         b.addEventListener('click', () => speakLangText('en', b.dataset.speakEn ?? '', 0.92));
@@ -724,7 +751,10 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                 <div style="font-size:14px;color:var(--ac-ink-2);margin-top:4px;">Mẹo nhớ: ${escapeHtml(selectedKana.tipVi)}</div>
               </div>
             </div>
-            <button type="button" class="btn btn-sm btn-listen" data-kana-speak="${escapeHtml(selectedKana.kana)}">Nghe phát âm</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-listen" data-kana-speak="${escapeHtml(selectedKana.kana)}">Nghe phát âm</button>
+              <button type="button" class="btn btn-sm btn-soft" data-kana-speak-slow="${escapeHtml(selectedKana.kana)}">Chậm 0.7×</button>
+            </div>
           </div>
 
           <section class="clay-card" style="padding:18px;">
@@ -785,7 +815,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                 <div style="padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
                     <div>
-                      <strong lang="ja" class="ja-text" style="font-size:18px;color:var(--ac-ink);margin-right:6px;">${renderJapaneseRubyHtml(v.dict, v.reading)}</strong>
+                      <strong lang="ja" class="ja-text" style="font-size:18px;color:var(--ac-ink);margin-right:6px;">${getJapaneseFuriganaEnabled() ? renderJapaneseRubyHtml(v.dict, v.reading) : escapeHtml(v.dict)}</strong>
                       <span style="font-size:13.5px;color:var(--ac-muted);">= ${escapeHtml(v.vi)}</span>
                     </div>
                     <span class="chip" style="font-size:11px;">${escapeHtml(v.group)}</span>
@@ -848,8 +878,9 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           );
           mainHtml = `
             <section class="clay-card" style="padding:24px;max-width:580px;margin:0 auto;text-align:center;">
-              <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
                 <span class="yw-room-pill">Chữ ${qIdx + 1}/${quizItems.length}</span>
+                <span style="font-size:12px;font-weight:700;color:var(--ac-muted);">Đúng ngay lần đầu: +1 điểm</span>
                 <span style="font-weight:800;color:var(--ac-brand-text);">Đúng: ${qScore}</span>
               </div>
               <div lang="ja" class="ja-text" style="font-size:64px;font-weight:800;color:var(--ac-ink);margin:8px 0;">${escapeHtml(cur.kana)}</div>
@@ -874,14 +905,20 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
               </div>
               ${
                 qRetryHint && !qAns
-                  ? `<div data-kana-retry-hint role="status" style="margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:13.5px;font-weight:700;">${escapeHtml(qRetryHint)}</div>`
+                  ? `<div data-kana-retry-hint role="status" style="margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:13.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                      <span>${escapeHtml(qRetryHint)}</span>
+                      <button type="button" class="btn btn-sm btn-listen" data-kana-speak="${escapeHtml(cur.kana)}">Nghe lại</button>
+                    </div>`
                   : ''
               }
               ${
                 qAns
-                  ? `<div style="margin-top:16px;padding:12px 14px;border-radius:14px;background:${qAns.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};display:flex;justify-content:space-between;align-items:center;">
+                  ? `<div style="margin-top:16px;padding:12px 14px;border-radius:14px;background:${qAns.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
                       <strong style="font-size:14px;">${qAns.ok ? 'Chính xác!' : `Đáp án: ${cur.kana} = ${cur.romaji}`}</strong>
-                      <button type="button" class="btn btn-sm btn-comm" data-kana-qnext>${qIdx + 1 >= quizItems.length ? 'Xem kết quả' : 'Chữ tiếp →'}</button>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        ${!qAns.ok ? `<button type="button" class="btn btn-sm btn-listen" data-kana-speak="${escapeHtml(cur.kana)}">Nghe lại</button>` : ''}
+                        <button type="button" class="btn btn-sm btn-comm" data-kana-qnext>${qIdx + 1 >= quizItems.length ? 'Xem kết quả' : 'Chữ tiếp →'}</button>
+                      </div>
                     </div>`
                   : ''
               }
@@ -932,7 +969,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                             return `
                               <button type="button" class="yw-match-card ${cls}" data-ja-dur-pick="${escapeHtml(opt.wordId)}" ${durAns ? 'disabled' : ''} style="padding:10px 12px;">
                                 <span style="font-size:15px;font-weight:800;color:var(--ac-ink);">${escapeHtml(opt.meaningVi)}</span>
-                                ${durAns ? `<span lang="ja" class="ja-text" style="font-size:16px;font-weight:800;color:var(--ac-brand-text);">${renderJapaneseRubyHtml(opt.text, opt.reading)}</span>` : ''}
+                                ${durAns ? `<span lang="ja" class="ja-text" style="font-size:16px;font-weight:800;color:var(--ac-brand-text);">${getJapaneseFuriganaEnabled() ? renderJapaneseRubyHtml(opt.text, opt.reading) : escapeHtml(opt.text)}</span>` : ''}
                                 ${durAns ? `<span data-ja-mora-pattern style="font-size:12px;font-weight:800;color:var(--ac-ink-2);">${escapeHtml(opt.moraPattern)} (${opt.moraCount} phách)</span>` : ''}
                               </button>
                             `;
@@ -943,7 +980,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                         durAns
                           ? `<div data-ja-dur-feedback style="padding:11px 13px;border-radius:12px;background:${durAns.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};margin-bottom:10px;">
                               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-                                <strong style="font-size:14px;color:var(--ac-ink);">${durAns.ok ? 'Chuẩn xác!' : 'Đáp án đúng:'} <span lang="ja" class="ja-text">${renderJapaneseRubyHtml(cur.target.text, cur.target.reading)}</span> · Nhịp: <span data-ja-target-mora>${escapeHtml(cur.target.moraPattern)}</span> (${cur.target.moraCount} phách)</strong>
+                                <strong style="font-size:14px;color:var(--ac-ink);">${durAns.ok ? 'Chuẩn xác!' : 'Đáp án đúng:'} <span lang="ja" class="ja-text">${getJapaneseFuriganaEnabled() ? renderJapaneseRubyHtml(cur.target.text, cur.target.reading) : escapeHtml(cur.target.text)}</span> · Nhịp: <span data-ja-target-mora>${escapeHtml(cur.target.moraPattern)}</span> (${cur.target.moraCount} phách)</strong>
                                 <button type="button" class="btn btn-sm btn-comm" data-ja-dur-next>${durIdx + 1 >= durQuestions.length ? 'Hoàn thành' : 'Câu tiếp →'}</button>
                               </div>
                               <div style="font-size:12.5px;color:var(--ac-ink-2);">💡 ${escapeHtml(cur.tipVi)}</div>
@@ -1025,22 +1062,43 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           renderKana();
         });
       });
+      const playKanaWithFeedback = (btn: HTMLButtonElement | null, txt: string, rate: number) => {
+        const wasPlaying = Boolean(btn && btn.dataset.audioPlaying === '1');
+        body.querySelectorAll<HTMLElement>('[data-kana-speak],[data-kana-speak-slow]').forEach((el) => {
+          el.removeAttribute('data-audio-playing');
+        });
+        stopLangSpeech();
+        audioService.stop();
+        if (wasPlaying) return;
+        const explicit = resolvePackagedAudioPath('ja', txt);
+        if (btn) {
+          btn.dataset.audioPlaying = '1';
+          window.setTimeout(() => btn.removeAttribute('data-audio-playing'), 2600);
+        }
+        speakLangText('ja', txt, rate, () => btn?.removeAttribute('data-audio-playing'), undefined, explicit);
+      };
       body.querySelectorAll<HTMLElement>('[data-pick-kana]').forEach((b) => {
         b.addEventListener('click', () => {
           const found = allKana.find((x) => x.kana === b.dataset.pickKana);
           if (found) {
             selectedKana = found;
             // GỐC 1: Chạm nghe bảng Kana không tự cộng tiến độ/nhiệm vụ/Ngọc
-            speakLangText('ja', found.kana, 0.9);
+            stopLangSpeech();
+            audioService.stop();
+            const explicit = resolvePackagedAudioPath('ja', found.kana);
+            speakLangText('ja', found.kana, 0.9, undefined, undefined, explicit);
             renderKana();
           }
         });
       });
-      body.querySelectorAll<HTMLElement>('[data-kana-speak]').forEach((b) => {
+      body.querySelectorAll<HTMLButtonElement>('[data-kana-speak]').forEach((b) => {
         b.addEventListener('click', () => {
-          const txt = b.dataset.kanaSpeak ?? '';
-          const explicit = resolvePackagedAudioPath('ja', txt);
-          speakLangText('ja', txt, 0.9, undefined, undefined, explicit);
+          playKanaWithFeedback(b, b.dataset.kanaSpeak ?? '', 0.9);
+        });
+      });
+      body.querySelectorAll<HTMLButtonElement>('[data-kana-speak-slow]').forEach((b) => {
+        b.addEventListener('click', () => {
+          playKanaWithFeedback(b, b.dataset.kanaSpeakSlow ?? '', 0.68);
         });
       });
       body.querySelectorAll<HTMLElement>('[data-kana-qpick]').forEach((b) => {
@@ -1364,7 +1422,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                 .map(
                   (c) => `
                   <button type="button" class="btn btn-sm btn-soft" data-kj-speak="${escapeHtml(c.word)}">
-                    <strong lang="ja" class="ja-text">${renderJapaneseRubyHtml(c.word, c.reading)}</strong> · ${escapeHtml(c.vi)}
+                    <strong lang="ja" class="ja-text">${getJapaneseFuriganaEnabled() ? renderJapaneseRubyHtml(c.word, c.reading) : escapeHtml(c.word)}</strong> · ${escapeHtml(c.vi)}
                   </button>
                 `,
                 )
@@ -1379,7 +1437,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
 
       <section class="clay-card" style="padding:18px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-          <h2 style="margin:0;font-size:16.5px;color:var(--ac-ink);">Kho Kanji cốt lõi (${filteredKanji.length}/${JAPANESE_KANJI_CARDS.length} chữ)</h2>
+          <h2 style="margin:0;font-size:16.5px;color:var(--ac-ink);">Kho Kanji cốt lõi (<span data-kj-count>${filteredKanji.length}</span>/${JAPANESE_KANJI_CARDS.length} chữ)</h2>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             ${(
               [
@@ -1577,6 +1635,8 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           matchesAccentInsensitive(k.kunyomi, qTrim)
         );
       });
+      const countEl = body.querySelector<HTMLElement>('[data-kj-count]');
+      if (countEl) countEl.textContent = String(nextFiltered.length);
       container.innerHTML =
         nextFiltered.length === 0
           ? `<div data-kj-empty-state role="status" style="padding:18px 14px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px dashed var(--ac-border);text-align:center;font-size:13.5px;color:var(--ac-muted);font-weight:700;">
@@ -1625,7 +1685,12 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
       });
     });
     body.querySelector('[data-kj-anim]')?.addEventListener('click', () => {
-      writerInst?.animateAndResume(
+      if (!writerInst) {
+        const stEl = body.querySelector<HTMLElement>('[data-kj-status]');
+        if (stEl) stEl.textContent = `Bạn tô trực tiếp lên nét mờ chữ "${selectedKanji.char}" trong khung viết nhé!`;
+        return;
+      }
+      writerInst.animateAndResume(
         () => {
           const stEl = body.querySelector<HTMLElement>('[data-kj-status]');
           if (stEl) stEl.textContent = `Đang chiếu thứ tự nét chữ "${selectedKanji.char}"…`;

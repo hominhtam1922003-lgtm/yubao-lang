@@ -1674,7 +1674,7 @@
     "paragraphs": [
       {
         "hanzi": "今天玉宝和 经理去参加展会。他们的展位在门口，很多人来这里看展品。",
-        "vi": "Hôm nay Yubao cùng chị Hà đi tham gia hội chợ. Gian hàng của họ ở ngay cửa ra vào, rất nhiều người tới đây xem sản phẩm trưng bày.",
+        "vi": "Hôm nay Yubao cùng quản lý đi tham gia hội chợ. Gian hàng của họ ở ngay cửa ra vào, rất nhiều người tới đây xem sản phẩm trưng bày.",
         "tokens": [
           {
             "w": "今天",
@@ -1912,7 +1912,7 @@
       },
       {
         "hanzi": "一天下来，玉宝记录了三十位潜在客户。 大家说，这些潜在客户对公司很重要。",
-        "vi": "Hết một ngày, Yubao ghi lại ba mươi khách hàng tiềm năng. Chị Hà nói, những khách hàng tiềm năng này rất quan trọng với công ty.",
+        "vi": "Hết một ngày, Yubao ghi lại ba mươi khách hàng tiềm năng. Mọi người nói, những khách hàng tiềm năng này rất quan trọng với công ty.",
         "tokens": [
           {
             "w": "一",
@@ -2067,7 +2067,7 @@
     "paragraphs": [
       {
         "hanzi": "今天早上有一个突发情况：我们的产品到不了了。大家都很急，但是 经理说，先别急，我们有应急方案。",
-        "vi": "Sáng nay có một tình huống đột xuất: hàng của chúng tôi không tới được nữa. Mọi người đều rất sốt ruột, nhưng chị Hà nói, đừng vội trước đã, chúng ta có phương án ứng phó khẩn cấp.",
+        "vi": "Sáng nay có một tình huống đột xuất: hàng của chúng tôi không tới được nữa. Mọi người đều rất sốt ruột, nhưng quản lý nói, đừng vội trước đã, chúng ta có phương án ứng phó khẩn cấp.",
         "tokens": [
           {
             "w": "今天",
@@ -2495,7 +2495,7 @@
     "paragraphs": [
       {
         "hanzi": "明天玉宝要去看经理。 大家说，送礼要得体，我们先了解一下这里的禁忌。",
-        "vi": "Ngày mai Yubao sẽ đi thăm quản lý. Chị Hà nói, tặng quà phải đúng mực, chúng ta tìm hiểu trước điều kiêng kỵ ở đây.",
+        "vi": "Ngày mai Yubao sẽ đi thăm quản lý. Mọi người nói, tặng quà phải đúng mực, chúng ta tìm hiểu trước điều kiêng kỵ ở đây.",
         "tokens": [
           {
             "w": "明天",
@@ -2828,7 +2828,7 @@
       {
         "id": "q-r-bc-t24-1",
         "type": "mcq",
-        "q": "Trước khi tặng quà, chị Hà dặn Yubao làm gì?",
+        "q": "Trước khi tặng quà, mọi người dặn Yubao làm gì?",
         "options": [
           "Tìm hiểu điều kiêng kỵ",
           "Mua quà đắt nhất",

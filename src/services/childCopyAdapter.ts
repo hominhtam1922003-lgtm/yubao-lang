@@ -706,8 +706,16 @@ const JARGON_TO_EVERYDAY_RULES: ReadonlyArray<{ rx: RegExp; replace: string }> =
     replace: 'từ nói "có ai / có vật gì"',
   },
   {
+    rx: /động từ\s+to[\s-]be\s*\(am\s*\/\s*is\s*\/\s*are\)/gi,
+    replace: 'từ nối "be" (am / is / are)',
+  },
+  {
     rx: /động từ\s+to[\s-]be/gi,
     replace: 'từ nối am / is / are',
+  },
+  {
+    rx: /động từ\s+["“']?be["”']?/gi,
+    replace: 'từ nối "be"',
   },
   {
     rx: /động từ năng lực/gi,

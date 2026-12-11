@@ -79,7 +79,7 @@ function renderMilestoneRing(fraction: number, color: string): string {
   `;
 }
 
-function getDisplayUnitMeta(lang: LangCode, unit: LangUnit, activeBand: string): {
+export function getDisplayUnitMeta(lang: LangCode, unit: LangUnit, activeBand: string): {
   title: string;
   subtitle: string;
   grammarOverride?: LangUnit['grammar'];
@@ -454,7 +454,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
       activeStage === 1 && activeBand !== '4-6'
         ? `
           <section class="yw-path-unit" data-lang-stage0>
-            <div class="yw-path-unit-header" style="background:${lang === 'en' ? 'linear-gradient(135deg,#1D4ED8,#0284C7)' : 'linear-gradient(135deg,#BE123C,#9333EA)'};border-bottom-color:${course.accentDeep};">
+            <div class="yw-path-unit-header" style="background:linear-gradient(135deg,#0E7C66,#095C4C);border-bottom-color:#074C3F;">
               <div style="flex:1;min-width:220px;">
                 <div style="font-size:12px;font-weight:800;opacity:0.94;letter-spacing:0.05em;text-transform:uppercase;">
                   Chặng 0 · Nền tảng nhập môn · ${f0Gate.doneCount}/${f0Gate.totalCount} bài ${f0Gate.allDone ? '· Đã tốt nghiệp' : f0Gate.skipped ? '· Đã bỏ qua · Mở tự do để ôn lại' : '· Mở khóa tuần tự'}
@@ -495,7 +495,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                           : '';
                   const inner = `
                     <div class="yb-milestone-ring-wrap">
-                      ${renderMilestoneRing(isDone ? 1 : isCurrentF0 ? 0.25 : 0.06, isUnlocked ? course.accentColor : '#94A3B8')}
+                      ${renderMilestoneRing(isDone ? 1 : isCurrentF0 ? 0.25 : 0.06, isUnlocked ? 'var(--ac-brand)' : '#94A3B8')}
                       <div class="yb-milestone-icon">${glyph}</div>
                     </div>
                     <div style="flex:1;min-width:0;">
@@ -517,39 +517,24 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         `
         : '';
 
+    // Hệ thiết kế 1 màu nhấn duy nhất #0E7C66 cho cả Anh & Nhật (sáng & tối đều rõ nét, không chữ đỏ trên nền tối)
     const unitBannerBg =
-      lang === 'en'
-        ? activeStage === 1
-          ? '#2563EB'
-          : activeStage === 2
-            ? '#0284C7'
-            : activeStage === 3
-              ? '#4F46E5'
-              : '#1E3A8A'
-        : activeStage === 1
-          ? '#E11D48'
-          : activeStage === 2
-            ? '#DB2777'
-            : activeStage === 3
-              ? '#9333EA'
-              : '#B45309';
+      activeStage === 1
+        ? '#0E7C66'
+        : activeStage === 2
+          ? '#0B6B58'
+          : activeStage === 3
+            ? '#0A5E4E'
+            : '#084F42';
 
     const unitBannerLip =
-      lang === 'en'
-        ? activeStage === 1
-          ? '#1D4ED8'
-          : activeStage === 2
-            ? '#0369A1'
-            : activeStage === 3
-              ? '#3730A3'
-              : '#172554'
-        : activeStage === 1
-          ? '#BE123C'
-          : activeStage === 2
-            ? '#9D174D'
-            : activeStage === 3
-              ? '#6B21A8'
-              : '#78350F';
+      activeStage === 1
+        ? '#095C4C'
+        : activeStage === 2
+          ? '#074C3F'
+          : activeStage === 3
+            ? '#064236'
+            : '#05362D';
 
     body.innerHTML = `
       <div class="ac-path-controls">
@@ -593,8 +578,8 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
               const stNum = st.id as 1 | 2 | 3 | 4;
               const unlocked = stageUnlock.isStageUnlocked(stNum);
               return `
-              <button type="button" role="tab" aria-selected="${st.id === activeStage}" aria-disabled="${!unlocked}" ${!unlocked ? 'data-stage-locked="1"' : ''} class="ac-stage-tab ${st.id === activeStage ? 'is-active' : ''}" data-lang-stage="${st.id}" style="${!unlocked ? 'opacity:0.6;' : ''}">
-                ${!unlocked ? '🔒 ' : ''}${escapeHtml(st.shortLabel)}
+              <button type="button" role="tab" aria-selected="${st.id === activeStage}" aria-disabled="${!unlocked}" ${!unlocked ? 'data-stage-locked="1"' : ''} class="ac-stage-tab ${st.id === activeStage ? 'is-active' : ''}" data-lang-stage="${st.id}" style="${!unlocked ? 'opacity:0.65;' : ''}">
+                ${escapeHtml(st.shortLabel)}${!unlocked ? ' (Khoá)' : ''}
               </button>
             `;
             })
@@ -631,8 +616,8 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
           ? { label: 'Học nhẹ nhàng qua hình ảnh và âm thanh mỗi ngày', cta: 'Nghe Truyện tranh →', href: `#/${lang}/stories` }
           : (reasonMeta[settings.reason ?? 'brain'] ?? reasonMeta.brain);
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;border-radius:14px;background:var(--ac-surface);border:1.5px solid var(--ac-border);margin-bottom:14px;font-size:13px;">
-          <div><strong style="color:${course.accentText};">${escapeHtml(adaptInstructionForAgeBand(lvName, activeBand))}</strong> <span style="color:var(--ac-muted);">· ${escapeHtml(adaptInstructionForAgeBand(r.label, activeBand))}</span></div>
-          <a href="${r.href}" style="font-weight:800;color:${course.accentText};text-decoration:none;white-space:nowrap;">${escapeHtml(r.cta)}</a>
+          <div><strong style="color:var(--ac-brand-text);">${escapeHtml(adaptInstructionForAgeBand(lvName, activeBand))}</strong> <span style="color:var(--ac-muted);">· ${escapeHtml(adaptInstructionForAgeBand(r.label, activeBand))}</span></div>
+          <a href="${r.href}" style="font-weight:800;color:var(--ac-brand-text);text-decoration:none;white-space:nowrap;">${escapeHtml(r.cta)}</a>
         </div>`;
       })()}
 
@@ -801,13 +786,16 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                             ? 'is-boss'
                             : '';
                       const isLockedByF0 = activeBand !== '4-6' && activeStage === 1 && !f0Gate.mainPathUnlocked;
+                      // Item #7: Giữ nguyên icon riêng của từng mục khi đã hoàn thành, gắn thêm huy hiệu dấu tích ở góc
                       const glyph = isLockedByF0
                         ? NODE_SVG.lock
-                        : n.done
-                          ? n.isLegendary
-                            ? NODE_SVG.crown
-                            : NODE_SVG.check
+                        : n.isLegendary
+                          ? NODE_SVG.crown
                           : n.iconSvg;
+                      const doneBadgeHtml =
+                        n.done && !isLockedByF0
+                          ? `<span class="yw-path-node-done-badge" data-node-done-badge aria-hidden="true">${NODE_SVG.check}</span>`
+                          : '';
                       const ringFrac = isLockedByF0
                         ? 0.04
                         : n.done
@@ -843,8 +831,9 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
 
                       const cardInner = `
                         <div class="yb-milestone-ring-wrap">
-                          ${renderMilestoneRing(ringFrac, isLockedByF0 ? '#94A3B8' : n.isLegendary ? '#7C3AED' : course.accentColor)}
+                          ${renderMilestoneRing(ringFrac, isLockedByF0 ? '#94A3B8' : 'var(--ac-brand)')}
                           <div class="yb-milestone-icon">${glyph}</div>
+                          ${doneBadgeHtml}
                         </div>
                         <div style="flex:1;min-width:0;">
                           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -867,7 +856,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                       const unitTotalDenom = n.unitTotalSteps ?? n.groupLessons?.length ?? 1;
                       const popoverHtml =
                         isPopOpen && n.groupLessons && chosenMicro && n.unitId
-                          ? `<div class="clay-card yb-popover-drawer" style="padding:16px 18px;border-color:${course.accentColor};box-shadow:0 10px 26px rgba(15,23,42,0.08);">
+                          ? `<div class="clay-card yb-popover-drawer" style="padding:16px 18px;border-color:var(--ac-brand);box-shadow:0 10px 26px rgba(15,23,42,0.08);">
                                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
                                  <strong style="font-size:15.5px;color:var(--ac-ink);">${escapeHtml(n.label)} · Phần ${chosenMicro.stepIndex}/${unitTotalDenom}</strong>
                                  <button type="button" class="btn btn-sm btn-soft" data-close-pop style="padding:3px 9px;font-size:12px;">✕</button>
@@ -881,7 +870,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                                      const prevDone = !prevLesson || doneSet.has(`u${n.unitId}:s${prevLesson.stepIndex}`);
                                      const isSequentialLocked = !mDone && !prevDone;
                                      const active = m.stepIndex === chosenMicro.stepIndex;
-                                     return `<button type="button" class="btn btn-sm ${active ? 'btn-comm' : 'btn-soft'}" data-pop-step="${escapeHtml(n.key)}|${m.stepIndex}" ${isSequentialLocked ? 'disabled title="Hoàn thành phần trước để mở tuần tự"' : ''} style="padding:4px 10px;font-size:12px;${isSequentialLocked ? 'opacity:0.5;' : ''}">${mDone ? '✓ ' : isSequentialLocked ? '🔒 ' : ''}Phần ${m.stepIndex}</button>`;
+                                     return `<button type="button" class="btn btn-sm ${active ? 'btn-comm' : 'btn-soft'}" data-pop-step="${escapeHtml(n.key)}|${m.stepIndex}" ${isSequentialLocked ? 'disabled title="Hoàn thành phần trước để mở tuần tự"' : ''} style="padding:4px 10px;font-size:12px;${isSequentialLocked ? 'opacity:0.55;' : ''}">${mDone ? '✓ ' : ''}Phần ${m.stepIndex}${isSequentialLocked ? ' (Khoá)' : ''}</button>`;
                                    })
                                    .join('')}
                                </div>
@@ -896,7 +885,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                                    )
                                    .join('')}
                                </div>
-                               <a href="#/${lang}/lesson/${n.unitId}/${chosenMicro.stepIndex}" class="btn btn-comm" style="width:100%;box-sizing:border-box;background:${course.accentColor};border-color:${course.accentColor};border-bottom-color:${course.accentDeep};">
+                               <a href="#/${lang}/lesson/${n.unitId}/${chosenMicro.stepIndex}" class="btn btn-comm" style="width:100%;box-sizing:border-box;">
                                  ${doneSet.has(`u${n.unitId}:s${chosenMicro.stepIndex}`) ? `Ôn lại Phần ${chosenMicro.stepIndex}/${unitTotalDenom} (nhận XP theo độ chính xác)` : `Bắt đầu Phần ${chosenMicro.stepIndex}/${unitTotalDenom} (thưởng XP theo độ chính xác) →`}
                                </a>
                              </div>`
@@ -953,6 +942,19 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
       });
     });
 
+    body.querySelectorAll<HTMLElement>('[role="tablist"]').forEach((list) => {
+      list.addEventListener('keydown', (ev) => {
+        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+        const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]'));
+        const curIdx = tabs.indexOf(document.activeElement as HTMLElement);
+        if (curIdx < 0 || tabs.length < 2) return;
+        ev.preventDefault();
+        const nextIdx = (curIdx + (ev.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        tabs[nextIdx]?.focus();
+        tabs[nextIdx]?.click();
+      });
+    });
+
     let stageSwitchSeq = 0;
     body.querySelectorAll<HTMLElement>('[data-lang-stage]').forEach((b) => {
       b.addEventListener('click', async () => {
@@ -1001,19 +1003,34 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         searchResultsEl.innerHTML = '';
         return;
       }
-      const hits = stageAllWords
-        .filter((w) => {
-          const displayPh = lang === 'en' ? formatEnIpaForAccent(w.phonetic, enAccent, w.text) : w.phonetic;
-          return (
-            matchesAccentInsensitive(w.text, trimmed) ||
-            matchesAccentInsensitive(w.reading, trimmed) ||
-            matchesAccentInsensitive(w.phonetic, trimmed) ||
-            matchesAccentInsensitive(displayPh, trimmed) ||
-            matchesAccentInsensitive(w.meaningVi, trimmed) ||
-            matchesAccentInsensitive(w.hanViet, trimmed)
-          );
-        })
-        .slice(0, 12);
+      const matchWord = (w: LangVocabItem): boolean => {
+        const displayPh = lang === 'en' ? formatEnIpaForAccent(w.phonetic, enAccent, w.text) : w.phonetic;
+        return (
+          matchesAccentInsensitive(w.text, trimmed) ||
+          matchesAccentInsensitive(w.reading, trimmed) ||
+          matchesAccentInsensitive(w.phonetic, trimmed) ||
+          matchesAccentInsensitive(displayPh, trimmed) ||
+          matchesAccentInsensitive(w.meaningVi, trimmed) ||
+          matchesAccentInsensitive(w.hanViet, trimmed) ||
+          matchesAccentInsensitive(w.example?.target, trimmed) ||
+          matchesAccentInsensitive(w.example?.reading, trimmed)
+        );
+      };
+      let hits = stageAllWords.filter(matchWord).slice(0, 12);
+      if (hits.length === 0) {
+        const allAllowedWords: LangVocabItem[] = [];
+        const seenIds = new Set<string>();
+        for (const u of course.units) {
+          if (!isUnitAllowedForAgeBand(lang, u.stage, u.id, activeBand)) continue;
+          for (const w of filterLangWordsForAgeBand(u.words, activeBand)) {
+            if (!seenIds.has(w.id)) {
+              seenIds.add(w.id);
+              allAllowedWords.push(w);
+            }
+          }
+        }
+        hits = allAllowedWords.filter(matchWord).slice(0, 12);
+      }
       const showJaFuri = lang !== 'ja' || getJapaneseFuriganaEnabled();
       const showHints = getLangHintsPreference(lang);
       const unlockedStagesCount = ([1, 2, 3, 4] as const).filter((s) => stageUnlock.isStageUnlocked(s)).length;

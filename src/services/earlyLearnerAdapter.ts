@@ -50,7 +50,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     labelVi: 'Không sao / Lịch sự',
     bg: '#F0FDFA',
     color: '#0D9488',
-    matchVi: viWordRe('không có gì|không sao đâu|không sao|đừng khách sáo|có thể|được'),
+    matchVi: viWordRe('không có gì|không sao đâu|không sao|đừng khách sáo|có thể|được|hoàn thành'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="M16 24.5l5.5 5.5L33 18.5"/></svg>',
   },
   // 2. Nghi vấn / Câu hỏi (đứng trước "không" để "không? (trợ từ nghi vấn)" luôn ra dấu hỏi ?)
@@ -59,7 +59,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     labelVi: 'Câu hỏi',
     bg: '#EEF2FF',
     color: '#4F46E5',
-    matchVi: /(?:không\?|trợ từ nghi vấn|thế còn|\?|câu hỏi|xin hỏi|(?<![\p{L}\p{M}0-9])(?:hỏi|cái gì|gì|ai|ở đâu|đâu|bao nhiêu|mấy|tại sao|vì sao|thế nào|nào)(?![\p{L}\p{M}0-9]))/iu,
+    matchVi: /(?:không\?|trợ từ nghi vấn|thế còn|\?|câu hỏi|xin hỏi|vấn đề|(?<![\p{L}\p{M}0-9])(?:hỏi|cái gì|gì|ai|ở đâu|đâu|bao nhiêu|mấy|tại sao|vì sao|thế nào|nào)(?![\p{L}\p{M}0-9]))/iu,
     excludeVi: viWordRe('không có gì|không sao đâu|nơi nào đó|bất kỳ|thế nào cũng được'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="M19 18.5a5.2 5.2 0 0 1 10.1 1.7c0 3.2-4.6 4.2-5.1 6.8"/><circle cx="24" cy="33.5" r="1.4" fill="currentColor"/></svg>',
   },
@@ -143,7 +143,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     labelVi: 'Không / Phủ định',
     bg: '#FEF2F2',
     color: '#DC2626',
-    matchVi: viWordRe('không|không phải|không có|chưa|đừng|sai|từ chối'),
+    matchVi: viWordRe('không|không phải|không có|chưa|đừng|sai|từ chối|phản đối'),
     excludeVi: viWordRe('không sao|không có gì|không khí|không gian|số không'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="M17 17l14 14M31 17L17 31"/></svg>',
   },
@@ -153,8 +153,8 @@ const CONCEPT_RULES: ConceptRule[] = [
     labelVi: 'Đúng / Có / Vâng',
     bg: '#ECFDF5',
     color: '#16A34A',
-    matchVi: viWordRe('đúng|đúng vậy|chính xác|vâng|dạ|là|có'),
-    excludeVi: viWordRe('có thể|không có|còn có|tên là|gọi là|có vị|thật là'),
+    matchVi: viWordRe('đúng vậy|chính xác|vâng|dạ|^đúng$|^là$|^có$'),
+    excludeVi: viWordRe('có thể|không có|còn có|tên là|gọi là|có vị|thật là|hay là|hoặc là|có chút|có lúc|có người|có một'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 25l9 9 17-18"/></svg>',
   },
   // 9. Tốt / Khỏe / Giỏi / Ngon (Ngón cái khen — KHÔNG dùng ngôi sao!)
@@ -183,7 +183,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     bg: '#FDF2F8',
     color: '#DB2777',
     matchVi: viWordRe('thích|yêu|yêu thích|thương|quý mến'),
-    excludeVi: viWordRe('giải thích|chú thích|thích hợp'),
+    excludeVi: viWordRe('giải thích|chú thích|thích hợp|thương hiệu|thương mại|thương lượng|thân thích|tổn thương|vết thương'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 39S10 29.5 10 19.5a7.5 7.5 0 0 1 14-3.8 7.5 7.5 0 0 1 14 3.8C38 29.5 24 39 24 39Z" fill="currentColor" fill-opacity="0.14"/></svg>',
   },
   // 12. Buồn / Mệt / Ốm
@@ -204,13 +204,13 @@ const CONCEPT_RULES: ConceptRule[] = [
     matchVi: viWordRe('thầy giáo|cô giáo|giáo viên|thầy|giảng viên'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="9" width="34" height="21" rx="3"/><path d="M14 16h12M14 22h8"/><path d="M24 30v9M16 39h16"/></svg>',
   },
-  // 14. Nhóm nhiều người (chúng tôi / các bạn / bạn bè / đồng hành)
+  // 14. Nhóm nhiều người (chúng tôi / các bạn / họ / bạn bè / đồng hành)
   {
     id: 'group',
     labelVi: 'Bạn bè / Nhóm',
     bg: '#F5F3FF',
     color: '#7C3AED',
-    matchVi: viWordRe('chúng tôi|chúng mình|chúng ta|các bạn|bạn bè|bạn thân|bạn học|bạn cùng lớp|bạn đồng hành|mọi người'),
+    matchVi: viWordRe('chúng tôi|chúng mình|chúng ta|các bạn|bọn họ|^họ$|bạn bè|bạn thân|bạn học|bạn cùng lớp|bạn đồng hành|mọi người'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="17" r="5.5"/><circle cx="32" cy="18" r="5"/><path d="M8 38c0-5.5 4-9.5 9-9.5s9 4 9 9.5"/><path d="M26 38c0-4.5 3-8 7-8s7 3.5 7 8"/></svg>',
   },
   // 15. Gia đình (đứng TRƯỚC you và person để "chú/bác/cậu", "anh chị em họ", "người nhà, gia đình", "bố/mẹ" luôn ra icon gia đình!)
@@ -219,7 +219,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     labelVi: 'Gia đình',
     bg: '#FEF2F2',
     color: '#DC2626',
-    matchVi: viWordRe('gia đình|người nhà|mẹ|má|bố|cha|ông|bà|bố mẹ|cha mẹ|ông bà|chú|bác|dì|cô|anh chị em họ'),
+    matchVi: viWordRe('gia đình|người nhà|mẹ|má|bố|cha|ông|bà|bố mẹ|cha mẹ|ông bà|chú|bác|dì|cô|anh chị em họ|^vợ$|^chồng$|vợ chồng|vợ con'),
     excludeVi: viWordRe('ông ấy|bà ấy|cô ấy|ông chủ|bà chủ|đàn ông|đàn bà|cô giáo|cô gái|cô bé|chú ý|ghi chú|chú tâm|bác bỏ|uyên bác|bác sĩ'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="16" r="4.5"/><circle cx="33" cy="16" r="4.5"/><circle cx="24" cy="22" r="3.5"/><path d="M8 38c0-5 3.2-8.5 7-8.5s7 3.5 7 8.5"/><path d="M26 38c0-5 3.2-8.5 7-8.5s7 3.5 7 8.5"/><path d="M19 38c0-3.5 2.2-6 5-6s5 2.5 5 6"/></svg>',
   },
@@ -230,7 +230,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     bg: '#EDE9FE',
     color: '#6D28D9',
     matchVi: viWordRe('bạn|cậu|ngài'),
-    excludeVi: viWordRe('bạn bè|bạn học|bạn thân|bạn cùng lớp|bạn đồng hành|các bạn|chú|bác'),
+    excludeVi: viWordRe('bạn bè|bạn học|bạn thân|bạn cùng lớp|bạn đồng hành|bạn trai|bạn gái|cậu con trai|các bạn|chú|bác'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="16" r="6"/><path d="M20 38c0-5.5 4.5-10 10-10s10 4.5 10 10"/><path d="M8 24h10M14 20l4 4-4 4"/></svg>',
   },
   // 17. Anh ấy / Nam giới (tách riêng khỏi Bạn và Bản thân!)
@@ -381,7 +381,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     labelVi: 'Thời gian',
     bg: '#F0FDFA',
     color: '#0F766E',
-    matchVi: viWordRe('đồng hồ|giờ|phút|giây|thời gian|bây giờ|hiện tại|hôm nay|ngày mai|hôm qua|ngày|buổi chiều|tuần|tháng|năm|thứ hai|thứ ba|thứ tư|thứ năm|thứ sáu|thứ bảy|chủ nhật|sinh nhật|tuổi|tuổi tác|lúc|khi|sớm|muộn'),
+    matchVi: viWordRe('đồng hồ|giờ|phút|giây|thời gian|bây giờ|hiện tại|hôm nay|ngày mai|hôm qua|ngày|buổi chiều|tuần|tháng|năm|thứ hai|thứ ba|thứ tư|thứ năm|thứ sáu|thứ bảy|chủ nhật|sinh nhật|tuổi|tuổi tác|lúc|khi|sớm|muộn|thỉnh thoảng|thường xuyên|sau này|rảnh rỗi'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><path d="M24 14v10l7 4"/></svg>',
   },
   // 33a. Màu sắc cụ thể (chấm màu chuẩn từng màu — không dùng chung 1 icon!)
@@ -410,8 +410,8 @@ const CONCEPT_RULES: ConceptRule[] = [
     labelVi: 'Ngồi / Xin mời',
     bg: '#FFFBEB',
     color: '#B45309',
-    matchVi: viWordRe('ngồi|mời ngồi|xin mời|ghế|chiếc ghế|cái bàn|bàn'),
-    excludeVi: viWordRe('đèn bàn|bàn chải|bàn tay|bàn chân'),
+    matchVi: viWordRe('ngồi|mời ngồi|xin mời|ghế|chiếc ghế|cái bàn|^bàn$'),
+    excludeVi: viWordRe('đèn bàn|bàn chải|bàn tay|bàn chân|bàn luận|bàn bạc|bàn giao|cơ bản'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 11v15h18"/><path d="M15 26v13M33 26v13M15 32h18"/></svg>',
   },
   // 35. Đi vào / Mở cửa / Đi / Đến / Về
@@ -420,7 +420,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     labelVi: 'Đi / Vào / Di chuyển',
     bg: '#ECFDF5',
     color: '#0D9488',
-    matchVi: viWordRe('vào|ra|đi|đến|về|chạy|đi bộ|đứng|nhảy|bơi|xuống|lên|mở|đóng'),
+    matchVi: viWordRe('vào|ra|đi|đến|về|chạy|đi bộ|đứng|nhảy|bơi|xuống|lên|mở|đóng|rời khỏi'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="11" r="4"/><path d="M19 22l6-4 5 5 5 1M24 23l-5 15M25 27l7 11"/></svg>',
   },
   // 36. Giao thông (xe, tàu, máy bay, sân bay, nhà ga — tránh "ít đường"!)
@@ -439,16 +439,26 @@ const CONCEPT_RULES: ConceptRule[] = [
     labelVi: 'Nhìn / Gặp / Thấy',
     bg: '#F0F9FF',
     color: '#0284C7',
-    matchVi: viWordRe('nhìn|xem|gặp|thấy|mắt|tìm|phim|tivi|ảnh'),
+    matchVi: viWordRe('nhìn|xem|gặp|thấy|mắt|tìm|phim|tivi|ảnh|tra cứu'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 24s7-11 18-11 18 11 18 11-7 11-18 11S6 24 6 24Z"/><circle cx="24" cy="24" r="5"/></svg>',
   },
-  // 38. Nói / Nghe / Tên / Giới thiệu / Trả lời / Nhắc lại
+  // 38a. Điện thoại / Công nghệ (đứng TRƯỚC speak-name để "điện thoại, cuộc gọi" luôn nhận icon điện thoại thay vì bong bóng thoại!)
+  {
+    id: 'phone',
+    labelVi: 'Điện thoại',
+    bg: '#EFF6FF',
+    color: '#2563EB',
+    matchVi: viWordRe('điện thoại|máy tính|mạng|tin nhắn|gọi điện|cuộc gọi'),
+    svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="7" width="20" height="34" rx="4"/><path d="M21 35h6"/></svg>',
+  },
+  // 38. Nói / Giới thiệu / Trả lời / Nhắc lại (không bắt đại từ "họ" hay "điện thoại / gọi món")
   {
     id: 'speak-name',
-    labelVi: 'Nói / Tên / Giao tiếp',
+    labelVi: 'Nói / Giao tiếp',
     bg: '#F5F3FF',
     color: '#6D28D9',
-    matchVi: viWordRe('nói|nghe|tên|tên gọi|tên là|gọi|gọi là|họ|họ tên|giới thiệu|trả lời|câu trả lời|nhắc lại|hát|nhạc|bài hát'),
+    matchVi: viWordRe('nói|nói chuyện|phát biểu|tên là|gọi là|giới thiệu|trả lời|câu trả lời|nhắc lại|hát|nhạc|bài hát'),
+    excludeVi: viWordRe('bọn họ|họ hàng|điện thoại|cuộc gọi|gọi món|nói chung'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14a5 5 0 0 1 5-5h20a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H20l-9 7v-7a5 5 0 0 1-2-4V14Z"/><path d="M17 19h14M17 25h9"/></svg>',
   },
   // 39. Cho / Tặng / Giúp đỡ / Mua bán / Tiền
@@ -457,7 +467,8 @@ const CONCEPT_RULES: ConceptRule[] = [
     labelVi: 'Cho / Giúp / Mua sắm',
     bg: '#FFF7ED',
     color: '#D97706',
-    matchVi: viWordRe('cho|đưa cho|giúp|giúp đỡ|quà|mua|bán|tiền|cửa hàng|quán|chợ|siêu thị|đắt|rẻ|giá'),
+    matchVi: viWordRe('^cho$|đưa cho|tặng|giúp|giúp đỡ|quà|mua|bán|tiền|cửa hàng|quán|chợ|siêu thị|đắt|rẻ|giá'),
+    excludeVi: viWordRe('cho nên|cho đến|cho phép|vì, cho, để'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="19" width="30" height="20" rx="3"/><path d="M7 19h34v-5H7v5ZM24 14v25M24 14c-3-5-9-5-9-1s6 1 9 1Zm0 0c3-5 9-5 9-1s-6 1-9 1Z"/></svg>',
   },
   // 40. Đất nước / Thành phố / Địa điểm / Thiên nhiên
@@ -468,15 +479,6 @@ const CONCEPT_RULES: ConceptRule[] = [
     color: '#0E7490',
     matchVi: viWordRe('đất nước|quốc gia|quốc tịch|nước ngoài|thành phố|việt nam|trung quốc|nhật bản|bắc kinh|công viên|bệnh viện|khách sạn|nhà hàng|núi|sông|biển|hoa|cây'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7c5 5 5 29 0 34M24 7c-5 5-5 29 0 34"/></svg>',
-  },
-  // 41. Điện thoại / Công nghệ
-  {
-    id: 'phone',
-    labelVi: 'Điện thoại',
-    bg: '#EFF6FF',
-    color: '#2563EB',
-    matchVi: viWordRe('điện thoại|máy tính|mạng|tin nhắn|gọi điện'),
-    svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="7" width="20" height="34" rx="4"/><path d="M21 35h6"/></svg>',
   },
   // 42. Quần áo / Màu sắc / Cơ thể (tránh mặc dù, bắt đầu, chân thành, đầu tư!)
   {
@@ -527,23 +529,86 @@ const ORDERED_VISUAL_RULES: ConceptRule[] = [
   ...GENERAL_FALLBACK_RULES,
 ];
 
-export function getVisualCueForMeaning(meaningVi: string, _targetText = ''): VisualCue {
+const VISUAL_RULE_BY_ID: ReadonlyMap<string, ConceptRule> = new Map(
+  ORDERED_VISUAL_RULES.map((r) => [r.id, r]),
+);
+
+/** Neo cứng các từ lõi đa nghĩa / đồng âm tiếng Việt xuyên 3 ngôn ngữ (cùng nghĩa -> đúng 1 icon, khác nghĩa -> icon khác). */
+const EXACT_TARGET_TO_CUE_ID: Readonly<Record<string, string>> = {
+  // Đại từ nhân xưng (tuyệt đối không rơi vào bong bóng thoại hay bà ngoại!)
+  you: 'you', '你': 'you', '您': 'you', 'あなた': 'you',
+  i: 'self', me: 'self', '我': 'self', 'わたし': 'self', '私': 'self', 'ぼく': 'self',
+  he: 'he-boy', him: 'he-boy', '他': 'he-boy', '彼': 'he-boy',
+  she: 'she-girl', her: 'she-girl', '她': 'she-girl', '彼女': 'she-girl',
+  we: 'group', us: 'group', '我们': 'group', '私たち': 'group',
+  they: 'group', them: 'group', '他们': 'group', '她们': 'group', '你们': 'group', '彼ら': 'group',
+  // Chào hỏi xuyên 3 ngôn ngữ (cùng nghĩa = cùng icon)
+  hello: 'greet', hi: 'greet', '你好': 'greet', '您好': 'greet', 'こんにちは': 'greet',
+  'good morning': 'greet-morning', '早上好': 'greet-morning', '早安': 'greet-morning', 'おはよう': 'greet-morning', 'おはようございます': 'greet-morning',
+  'good evening': 'greet-evening', '晚上好': 'greet-evening', 'こんばんは': 'greet-evening',
+  'good night': 'moon-night', '晚安': 'moon-night', 'おやすみ': 'moon-night', 'おやすみなさい': 'moon-night',
+  goodbye: 'bye', bye: 'bye', '再见': 'bye', '拜拜': 'bye', 'さようなら': 'bye',
+  'thank you': 'thanks', thanks: 'thanks', '谢谢': 'thanks', '感谢': 'thanks', 'ありがとう': 'thanks', 'ありがとうございます': 'thanks',
+  // Đồng âm tiếng Việt (đường ăn ≠ con đường; tên = bảng tên; điện thoại = phone; nghỉ ngơi = act-rest)
+  sugar: 'food-candy', '糖': 'food-candy', '砂糖': 'food-candy',
+  road: 'transport', street: 'transport', '路': 'transport', '道': 'transport',
+  name: 'obj-nametag', '名字': 'obj-nametag', '名前': 'obj-nametag',
+  phone: 'phone', telephone: 'phone', '电话': 'phone', '手机': 'phone', '電話': 'phone',
+  rest: 'act-rest', '休息': 'act-rest', '休む': 'act-rest',
+  home: 'home', house: 'home', '房子': 'home', 'うち': 'home',
+  aunt: 'fam-aunt',
+};
+
+const SPECIFIC_VISUAL_RULES: ConceptRule[] = [...EXACT_PRIORITY_RULES, ...BESPOKE_CONCEPT_RULES];
+
+function ruleToVisualCue(rule: ConceptRule): VisualCue {
+  return {
+    id: rule.id,
+    labelVi: rule.labelVi,
+    bg: rule.bg,
+    color: rule.color,
+    svg: rule.svg,
+  };
+}
+
+function matchRuleList(rules: ConceptRule[], probe: string): VisualCue | null {
+  for (const rule of rules) {
+    if (rule.matchVi.test(probe) && (!rule.excludeVi || !rule.excludeVi.test(probe))) {
+      return ruleToVisualCue(rule);
+    }
+  }
+  return null;
+}
+
+export function getVisualCueForMeaning(meaningVi: string, targetText = ''): VisualCue {
+  const normTarget = String(targetText ?? '').trim().toLowerCase().replace(/[.!?。！？]+$/g, '');
+  if (normTarget) {
+    const exactId = EXACT_TARGET_TO_CUE_ID[normTarget];
+    if (exactId) {
+      const rule = VISUAL_RULE_BY_ID.get(exactId);
+      if (rule) return ruleToVisualCue(rule);
+    }
+  }
   const cleanVi = String(meaningVi ?? '').trim();
   if (cleanVi) {
     // Ưu tiên khớp trên phần nghĩa cốt lõi (bỏ chú thích trong ngoặc đơn để tránh "(của người khác)", "(đồ ăn/đồ uống)", "(đến nơi nào đó)" gây gán nhầm icon!)
     const coreVi = cleanVi.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
     const matchTarget = /trợ từ nghi vấn/i.test(cleanVi) ? cleanVi : (coreVi || cleanVi);
-    for (const rule of ORDERED_VISUAL_RULES) {
-      if (rule.matchVi.test(matchTarget) && (!rule.excludeVi || !rule.excludeVi.test(matchTarget))) {
-        return {
-          id: rule.id,
-          labelVi: rule.labelVi,
-          bg: rule.bg,
-          color: rule.color,
-          svg: rule.svg,
-        };
-      }
+    const primarySense = matchTarget.split(/[,/;]/)[0]?.trim() ?? '';
+    // Pass 1: Khớp các luật đặc thù (Exact + 224+ SVG riêng) trên nghĩa chính trước, rồi toàn nghĩa — không để nhóm chung (family/speak) cướp match của fam-aunt!
+    if (primarySense && primarySense !== matchTarget) {
+      const specPrimary = matchRuleList(SPECIFIC_VISUAL_RULES, primarySense);
+      if (specPrimary) return specPrimary;
     }
+    const specFull = matchRuleList(SPECIFIC_VISUAL_RULES, matchTarget);
+    if (specFull) return specFull;
+    // Pass 2: Nhóm khái niệm chung (ưu tiên nghĩa chính trước dấu phẩy/gạch chéo)
+    if (primarySense && primarySense !== matchTarget) {
+      const genPrimary = matchRuleList(GENERAL_FALLBACK_RULES, primarySense);
+      if (genPrimary) return genPrimary;
+    }
+    const genFull = matchRuleList(GENERAL_FALLBACK_RULES, matchTarget);
+    if (genFull) return genFull;
   }
   return NEUTRAL_WORD_CUE;
 }
@@ -559,6 +624,22 @@ export function renderConceptVisualBadgeHtml(meaningVi: string, targetText = '',
   const cue = getVisualCueForMeaning(meaningVi, targetText);
   if (cue.id === 'word-card') return '';
   return `<span class="kids-visual-icon" data-visual-cue="${escapeHtml(cue.id)}" aria-hidden="true" style="width:${sizePx}px;height:${sizePx}px;border-radius:12px;background:${cue.bg};color:${cue.color};border:1.5px solid ${cue.color}44;display:inline-flex;align-items:center;justify-content:center;flex:none;">${cue.svg}</span>`;
+}
+
+/**
+ * Kiểm tra bộ phương án có ánh xạ sang các hình khái niệm đặc thù, KHÔNG trùng icon giữa 2 nghĩa khác nhau.
+ * Dùng cho thẻ đáp án 7–11 tuổi để không bao giờ gán chung 1 hình cho 2 nghĩa khác nhau trong cùng một câu hỏi.
+ */
+export function areOptionVisualsDistinct(items: Array<{ meaningVi: string; target?: string }>): boolean {
+  if (items.length < 2) return false;
+  const seenIds = new Set<string>();
+  for (const item of items) {
+    const cue = getVisualCueForMeaning(item.meaningVi, item.target ?? '');
+    if (!cue || cue.id === 'word-card') return false;
+    if (seenIds.has(cue.id)) return false;
+    seenIds.add(cue.id);
+  }
+  return true;
 }
 
 let lastSpokenViPrompt = '';

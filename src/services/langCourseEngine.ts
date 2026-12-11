@@ -926,7 +926,14 @@ function formatLangExplain(lang: LangCode, w: LangVocabItem): string {
     Boolean(w.reading) &&
     w.reading !== w.text &&
     (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(w.text));
-  return `${w.text} (${showReading ? `${w.reading} · ` : ''}${w.phonetic}) = ${w.meaningVi}`;
+  const phClean = (w.phonetic ?? '').trim();
+  const viClean = (w.meaningVi ?? '').trim();
+  const paren = `${showReading ? `${w.reading} · ` : ''}${phClean}`.trim();
+  if (!paren) return `${w.text} = ${viClean}`;
+  if (paren.toLowerCase() === viClean.toLowerCase()) {
+    return `${w.text} (${paren})`;
+  }
+  return `${w.text} (${paren}) = ${viClean}`;
 }
 
 export function buildLangLessonSession(params: {
