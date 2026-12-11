@@ -27,7 +27,7 @@ import {
 } from '../services/mistakeBank';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import type { WordItem } from '../types/curriculum';
-import { formatHanziForDisplay } from '../utils/hanziScript';
+import { formatHanziForDisplay, safeRadicalGlyph } from '../utils/hanziScript';
 import { createManagedHanziWriter, type ManagedHanziWriter } from '../utils/hanziWriterHelper';
 import { escapeHtml } from '../utils/html';
 import { matchesAccentInsensitive } from '../utils/vietnameseSearch';
@@ -289,7 +289,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                 const isDone = completedRadSet.has(r);
                 return `
                   <button type="button" class="yw-match-card ${r === activeRadical ? 'is-selected' : ''}" data-hl-rad="${escapeHtml(r)}" style="min-height:74px;padding:8px 10px;">
-                    <span lang="zh-Hans" class="hanzi" style="font-size:30px;font-weight:700;font-family:var(--ac-font-hanzi);">${escapeHtml(r)}</span>
+                    <span lang="zh-Hans" class="hanzi" style="font-size:30px;font-weight:700;font-family:var(--ac-font-hanzi);">${escapeHtml(safeRadicalGlyph(formatHanziForDisplay(r)))}</span>
                     <span style="font-size:11.5px;color:var(--ac-muted);font-weight:700;">${escapeHtml(info?.meaning ?? '')}</span>
                     ${isDone ? `<span style="font-size:10.5px;color:#15803D;font-weight:900;">✓ Đã luyện</span>` : ''}
                   </button>
@@ -301,16 +301,16 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
           <div style="padding:14px 16px;border-radius:14px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
             <div>
               <div style="font-size:17px;font-weight:700;color:var(--ac-ink);">
-                Bộ thủ <span lang="zh-Hans" class="hanzi" style="font-size:28px;font-weight:700;font-family:var(--ac-font-hanzi);color:var(--ac-brand-deep);margin:0 4px;">${escapeHtml(activeRadical)}</span>
+                Bộ thủ <span lang="zh-Hans" class="hanzi" style="font-size:28px;font-weight:700;font-family:var(--ac-font-hanzi);color:var(--ac-brand-deep);margin:0 4px;">${escapeHtml(safeRadicalGlyph(formatHanziForDisplay(activeRadical)))}</span>
                 ${radData?.pinyin ? `<span class="pinyin" style="font-size:15px;">(${colorizeTonePinyin(radData.pinyin)})</span>` : ''}
                 — ${escapeHtml(radData?.meaning ?? 'Bộ thủ cấu tạo chữ')}
               </div>
               <div style="font-size:13.5px;color:var(--ac-muted);margin-top:2px;">${radData?.strokes ?? 1} nét · Xuất hiện trong <strong>${radData?.chars.length ?? 0}</strong> chữ Hán</div>
             </div>
-            <button type="button" class="btn btn-sm btn-comm" data-hl-practice-rad="${escapeHtml(activeRadical)}">Luyện ghép bộ "${escapeHtml(activeRadical)}"</button>
+            <button type="button" class="btn btn-sm btn-comm" data-hl-practice-rad="${escapeHtml(activeRadical)}">Luyện ghép bộ "${escapeHtml(safeRadicalGlyph(formatHanziForDisplay(activeRadical)))}"</button>
           </div>
 
-          <div style="font-weight:800;font-size:14px;margin-bottom:8px;">Gia đình chữ mang bộ "${escapeHtml(activeRadical)}" (chạm để chiết tự & tập viết):</div>
+          <div style="font-weight:800;font-size:14px;margin-bottom:8px;">Gia đình chữ mang bộ "${escapeHtml(safeRadicalGlyph(formatHanziForDisplay(activeRadical)))}" (chạm để chiết tự & tập viết):</div>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:8px;">
             ${familyChars
               .map((ch) => {
@@ -344,8 +344,8 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                   <span class="pinyin">${colorizeTonePinyin(analysis.pinyin)}</span>
                   ${analysis.meaningVi ? ` — ${escapeHtml(analysis.meaningVi)}` : ownerWord ? ` — gặp trong "${escapeHtml(formatHanziForDisplay(ownerWord.hanzi))}" (${escapeHtml(ownerWord.meaningVi)})` : ''}
                 </div>
-                <div style="font-size:14px;color:var(--ac-ink-2);margin-top:4px;">${escapeHtml(analysis.explainVi)}</div>
-                ${analysis.mnemonicVi ? `<div style="font-size:13.5px;color:var(--ac-warn);margin-top:4px;font-weight:700;">Mẹo nhớ: ${escapeHtml(analysis.mnemonicVi)}</div>` : ''}
+                <div style="font-size:14px;color:var(--ac-ink-2);margin-top:4px;">${escapeHtml(formatHanziForDisplay(analysis.explainVi))}</div>
+                ${analysis.mnemonicVi ? `<div style="font-size:13.5px;color:var(--ac-warn);margin-top:4px;font-weight:700;">Mẹo nhớ: ${escapeHtml(formatHanziForDisplay(analysis.mnemonicVi))}</div>` : ''}
               </div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -393,24 +393,24 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
               <span class="yw-room-pill">Ghép mảnh ${asmIdx + 1}/${asmQuiz.length}</span>
               <span style="font-weight:800;color:var(--ac-brand-text);">Đúng: ${asmScore}</span>
             </div>
-            <h2 style="margin:0 0 14px;font-size:19px;color:var(--ac-ink);">Chọn bộ thủ chỉ nghĩa ghép với “${escapeHtml(cur.otherPart)}” để tạo chữ có nghĩa “${escapeHtml(cur.meaningVi)}”:</h2>
+            <h2 style="margin:0 0 14px;font-size:19px;color:var(--ac-ink);">Chọn bộ thủ chỉ nghĩa ghép với “${escapeHtml(formatHanziForDisplay(safeRadicalGlyph(cur.otherPart)))}” để tạo chữ có nghĩa “${escapeHtml(cur.meaningVi)}”:</h2>
             <div style="display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin:14px 0 20px;padding:18px;border-radius:18px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
               <div style="display:flex;flex-direction:${isTB ? 'column' : 'row'};align-items:center;gap:8px;">
                 ${
                   cur.radicalPosition === 1
                     ? `<div class="hanzi" style="width:68px;height:68px;border-radius:15px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);display:flex;align-items:center;justify-content:center;font-size:34px;">
-                        ${escapeHtml(cur.otherPart)}
+                        ${escapeHtml(formatHanziForDisplay(safeRadicalGlyph(cur.otherPart)))}
                       </div>
                       <strong style="font-size:20px;color:var(--ac-muted);">+</strong>
                       <div class="hanzi" style="width:68px;height:68px;border-radius:15px;border:2px dashed var(--ac-brand);background:var(--ac-brand-soft);display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--ac-brand-text);">
-                        ${asmAnswered ? escapeHtml(cur.radical) : '?'}
+                        ${asmAnswered ? escapeHtml(safeRadicalGlyph(cur.radical)) : '?'}
                       </div>`
                     : `<div class="hanzi" style="width:68px;height:68px;border-radius:15px;border:2px dashed var(--ac-brand);background:var(--ac-brand-soft);display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--ac-brand-text);">
-                        ${asmAnswered ? escapeHtml(cur.radical) : '?'}
+                        ${asmAnswered ? escapeHtml(safeRadicalGlyph(cur.radical)) : '?'}
                       </div>
                       <strong style="font-size:20px;color:var(--ac-muted);">+</strong>
                       <div class="hanzi" style="width:68px;height:68px;border-radius:15px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);display:flex;align-items:center;justify-content:center;font-size:34px;">
-                        ${escapeHtml(cur.otherPart)}
+                        ${escapeHtml(formatHanziForDisplay(safeRadicalGlyph(cur.otherPart)))}
                       </div>`
                 }
               </div>
@@ -426,7 +426,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                 .map(
                   (o) => `
                   <button type="button" class="yw-match-card ${asmAnswered && o.sym === cur.radical ? 'is-correct' : asmAnswered && asmAnswered.picked === o.sym && !asmAnswered.ok ? 'is-wrong' : ''}" data-hl-asm-pick="${escapeHtml(o.sym)}" ${asmAnswered ? 'disabled' : ''}>
-                    <span class="hanzi" style="font-size:30px;">${escapeHtml(o.sym)}</span>
+                    <span class="hanzi" style="font-size:30px;">${escapeHtml(safeRadicalGlyph(o.sym))}</span>
                     <span style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(o.meaningVi)}</span>
                   </button>
                 `,
@@ -437,7 +437,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
               asmAnswered
                 ? `<div style="margin-top:16px;padding:13px 16px;border-radius:14px;background:${asmAnswered.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};border:1.5px solid ${asmAnswered.ok ? 'var(--ac-brand)' : 'var(--ac-err)'};display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
                     <div style="font-size:14px;font-weight:700;color:var(--ac-ink);">
-                      <strong>${asmAnswered.ok ? 'Chuẩn xác!' : 'Đáp án:'}</strong> ${escapeHtml(formatHanziForDisplay(cur.char))} (${escapeHtml(cur.pinyin)}) — ${escapeHtml(cur.explainVi)}
+                      <strong>${asmAnswered.ok ? 'Chuẩn xác!' : 'Đáp án:'}</strong> ${escapeHtml(formatHanziForDisplay(cur.char))} (${escapeHtml(cur.pinyin)}) — ${escapeHtml(formatHanziForDisplay(cur.explainVi))}
                     </div>
                     <button type="button" class="btn btn-sm btn-comm" data-hl-asm-next>${asmIdx + 1 >= asmQuiz.length ? 'Xem kết quả' : 'Câu tiếp →'}</button>
                   </div>`
@@ -488,13 +488,13 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                 <span class="pinyin" style="font-size:20px;">${colorizeTonePinyin(analysis.pinyin.toLowerCase())}</span>
               </div>
               <div style="font-size:15.5px;font-weight:700;margin-bottom:8px;color:var(--ac-ink);">
-                Nghĩa: ${escapeHtml(analysis.meaningVi || (ownerWord ? `gặp trong "${ownerWord.hanzi}" (${ownerWord.meaningVi})` : 'Chữ Hán giáo trình'))}
+                Nghĩa: ${escapeHtml(formatHanziForDisplay(analysis.meaningVi || (ownerWord ? `gặp trong "${ownerWord.hanzi}" (${ownerWord.meaningVi})` : 'Chữ Hán giáo trình')))}
               </div>
               ${
                 writeLevel === 3
                   ? `<div style="font-size:13.5px;line-height:1.5;color:var(--ac-muted);margin-bottom:10px;">Hãy nghe âm đọc và nhớ lại mặt chữ để tự viết trên khung ô bên trái (chuyển về Mức 1–2 nếu muốn xem chữ mẫu).</div>`
-                  : `<div style="font-size:14.5px;line-height:1.55;color:var(--ac-ink-2);margin-bottom:6px;">${escapeHtml(analysis.explainVi)}</div>
-                     ${analysis.mnemonicVi ? `<div style="font-size:14px;color:var(--ac-warn);font-weight:600;margin-bottom:12px;">Mẹo nhớ: ${escapeHtml(analysis.mnemonicVi)}</div>` : ''}`
+                  : `<div style="font-size:14.5px;line-height:1.55;color:var(--ac-ink-2);margin-bottom:6px;">${escapeHtml(formatHanziForDisplay(analysis.explainVi))}</div>
+                     ${analysis.mnemonicVi ? `<div style="font-size:14px;color:var(--ac-warn);font-weight:600;margin-bottom:12px;">Mẹo nhớ: ${escapeHtml(formatHanziForDisplay(analysis.mnemonicVi))}</div>` : ''}`
               }
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
                 ${([1, 2, 3] as const)
@@ -540,7 +540,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                       const showPy = settings.pinyinMode !== 'off';
                       return `
                 <button type="button" class="yw-match-card ${ch === selectedChar ? 'is-selected' : ''}" data-hl-select-write="${escapeHtml(ch)}" style="min-height:66px;padding:6px 4px;${masteredSet.has(ch) ? 'background:var(--ac-brand-soft);' : ''}">
-                  <span class="hanzi" style="font-size:26px;">${escapeHtml(ch)}</span>
+                  <span class="hanzi" style="font-size:26px;">${escapeHtml(formatHanziForDisplay(ch))}</span>
                   <span class="pinyin" style="font-size:12.5px;color:var(--ac-muted);">${masteredSet.has(ch) ? '✓' : showPy ? colorizeTonePinyin(pyClean) : ''}</span>
                 </button>
               `;
@@ -576,7 +576,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                         .map(
                           (o) => `
                           <button type="button" class="yw-match-card ${lkAnswered && o.hanzi === q.target.hanzi ? 'is-selected' : lkAnswered && lkAnswered.picked === o.hanzi && !lkAnswered.ok ? 'is-wrong' : ''}" data-hl-lk-pick="${escapeHtml(o.hanzi)}" ${lkAnswered ? 'disabled' : ''}>
-                            <span class="hanzi" style="font-size:34px;font-weight:900;">${escapeHtml(o.hanzi)}</span>
+                            <span class="hanzi" style="font-size:34px;font-weight:900;">${escapeHtml(formatHanziForDisplay(o.hanzi))}</span>
                             ${lkAnswered ? `<span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(o.vi)}</span>` : ''}
                           </button>
                         `,
@@ -586,7 +586,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                     ${
                       lkAnswered
                         ? `<div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;font-weight:700;">
-                            <span>${lkAnswered.ok ? '🎉 Chính xác!' : '💡 Ghi nhớ:'} ${escapeHtml(q.target.hanzi)} — ${escapeHtml(q.target.tipVi)}</span>
+                            <span>${lkAnswered.ok ? '🎉 Chính xác!' : '💡 Ghi nhớ:'} ${escapeHtml(formatHanziForDisplay(q.target.hanzi))} — ${escapeHtml(formatHanziForDisplay(q.target.tipVi))}</span>
                             <button type="button" class="btn btn-sm btn-comm" data-hl-lk-next>${lkIdx + 1 >= lkQuiz.length ? 'Xem kết quả' : 'Câu tiếp →'}</button>
                           </div>`
                         : ''
@@ -608,7 +608,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
           ${LOOKALIKE_GROUPS.map(
             (grp) => `
             <article class="clay-card" style="padding:14px 16px;">
-              <h3 style="margin:0 0 10px;font-size:15px;color:#9A3412;">${escapeHtml(grp.titleVi)}</h3>
+              <h3 style="margin:0 0 10px;font-size:15px;color:#9A3412;">${escapeHtml(formatHanziForDisplay(grp.titleVi))}</h3>
               <div style="display:flex;flex-direction:column;gap:8px;">
                 ${grp.chars
                   .map(
@@ -617,7 +617,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                       <button type="button" class="hanzi btn btn-sm btn-soft" data-hl-speak="${escapeHtml(c.hanzi)}" style="font-size:24px;min-width:46px;">${escapeHtml(formatHanziForDisplay(c.hanzi))}</button>
                       <div style="flex:1;">
                         <div style="font-weight:900;font-size:13.5px;"><span class="pinyin">${colorizeTonePinyin(c.pinyin)}</span> · ${escapeHtml(c.vi)}</div>
-                        <div style="font-size:12px;color:var(--ac-muted);">${escapeHtml(c.tipVi)}</div>
+                        <div style="font-size:12px;color:var(--ac-muted);">${escapeHtml(formatHanziForDisplay(c.tipVi))}</div>
                       </div>
                     </div>
                   `,
@@ -816,7 +816,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                   const pyClean = (wordByHanzi.get(ch)?.pinyin || pinyinForHanzi(ch) || '').toLowerCase();
                   return `
                 <button type="button" class="yw-match-card ${ch === selectedChar ? 'is-selected' : ''}" data-hl-select-write="${escapeHtml(ch)}" style="min-height:66px;padding:6px 4px;${masteredSet.has(ch) ? 'background:var(--ac-brand-soft);' : ''}">
-                  <span class="hanzi" style="font-size:26px;">${escapeHtml(ch)}</span>
+                  <span class="hanzi" style="font-size:26px;">${escapeHtml(formatHanziForDisplay(ch))}</span>
                   <span class="pinyin" style="font-size:12.5px;color:var(--ac-muted);">${masteredSet.has(ch) ? '✓' : showPy ? colorizeTonePinyin(pyClean) : ''}</span>
                 </button>
               `;

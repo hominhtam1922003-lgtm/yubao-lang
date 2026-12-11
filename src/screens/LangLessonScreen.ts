@@ -133,10 +133,12 @@ import {
 } from '../services/sessionDraft';
 import {
   addCardToSrs,
+  ECONOMY_CONFIG,
   ensureProgress,
   ensureSettings,
   getAllCards,
   getGems,
+  getTodayXp,
   recordMistakeInFsrs,
   recordRetentionCheckAttempt,
   recordStudyActivity,
@@ -160,7 +162,8 @@ import {
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { escapeHtml } from '../utils/html';
 import {
-  kanaToRomaji,
+  formatJapaneseSentenceRomaji,
+  resolveJaTokenKanaReading,
   resolveLangSentencePhonetic,
   resolveLangTokenPhonetic,
 } from '../utils/langPhoneticLookup';
@@ -175,10 +178,11 @@ export type LangLessonRouteOpts =
 
 export async function renderLangLessonScreen(root: HTMLElement, opts: LangLessonRouteOpts): Promise<() => void> {
   const { lang } = opts;
-  const [course, settings, prereqMap] = await Promise.all([
+  const [course, settings, prereqMap, progress] = await Promise.all([
     loadLangCourse(lang),
     ensureSettings(),
     withContentFallback('LangLessonScreen', 'content/prereq-map.json', loadPrereqMap(), null),
+    ensureProgress(),
     preloadLangAudioManifest(lang),
   ]);
   const langPrereqNodes = prereqMap?.tracks?.[lang] ?? [];
@@ -497,6 +501,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let attemptCount = 0;
   let skippedCount = 0;
   let earnedXp = 0;
+  const initialTodayXp = getTodayXp(progress);
   const isPlacement = opts.mode === 'placement';
   const savedLangHintPref = getLangHintsPreference(lang);
   const langPlacedStage = loadLangProgress(lang).placedStage ?? 1;
@@ -899,7 +904,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         if (opts.mode === 'placement' && q.stageLevel) {
           placementStageCorrect[q.stageLevel] = (placementStageCorrect[q.stageLevel] ?? 0) + 1;
         }
-        const pts = (isHardBirdbrain ? 20 : combo >= 3 ? 15 : 10) * (isLegendary ? 2 : 1) * getEffectiveBoostMult();
+        const rawPts = (isHardBirdbrain ? 20 : combo >= 3 ? 15 : 10) * (isLegendary ? 2 : 1) * getEffectiveBoostMult();
+        // Wave 15 (#13): Chạm trần 600 XP/ngày thì không hiện "+20 XP" giả
+        const remainingCap = Math.max(0, ECONOMY_CONFIG.dailyActivityXpCap - (initialTodayXp + earnedXp));
+        const pts = Math.min(rawPts, remainingCap);
         lastQuestionXp = pts;
         earnedXp += pts;
         audioService.playSfx(combo >= 3 ? 'cheer' : 'ok');
@@ -1488,8 +1496,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                             <div style="display:flex;align-items:center;gap:10px;width:100%;">
                               ${renderConceptVisualBadgeHtml(w.meaningVi, w.text, 40)}
                               <div style="display:flex;flex-direction:column;min-width:0;flex:1;">
-                                <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);">${lang === 'ja' && w.reading && /[\u4E00-\u9FFF]/.test(w.text) ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
-                                <span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:12px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(formatDisplayPhonetic(w.phonetic, w.text))}</span>
+                                <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);">${lang === 'ja' && getJapaneseFuriganaEnabled() && w.reading && /[\u4E00-\u9FFF]/.test(w.text) ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
+                                ${getLangHintsPreference(lang) ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:12px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(formatDisplayPhonetic(w.phonetic, w.text))}</span>` : ''}
                               </div>
                             </div>
                             <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
@@ -1509,7 +1517,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                   </div>
                   <p style="margin:0 0 8px;font-size:14px;line-height:1.55;color:var(--ac-ink-2);">${escapeHtml(g.explainVi)}</p>
                   <div style="padding:9px 12px;border-radius:10px;background:var(--ac-surface);border:1.5px solid var(--ac-border);">
-                    <div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);margin:2px 0;">${lang === 'ja' && g.example.reading && /[\u4E00-\u9FFF]/.test(g.example.target) ? renderJapaneseRubyHtml(g.example.target, g.example.reading) : escapeHtml(g.example.target)}</div>
+                    <div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);margin:2px 0;">${lang === 'ja' && getJapaneseFuriganaEnabled() && g.example.reading && /[\u4E00-\u9FFF]/.test(g.example.target) ? renderJapaneseRubyHtml(g.example.target, g.example.reading) : escapeHtml(g.example.target)}</div>
                     <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(g.example.vi)}</div>
                   </div>
                 </div>`
@@ -1529,7 +1537,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           const w = introWords[idx];
           if (!w) return;
           activeLsIntroWordIdx = idx;
-          lsIntroWordNotice = `Đang nghe: ${w.text}${w.phonetic ? ` (${w.phonetic})` : ''} — ${w.meaningVi}`;
+          lsIntroWordNotice = `Đang nghe: ${w.text}${getLangHintsPreference(lang) && w.phonetic ? ` (${w.phonetic})` : ''} — ${w.meaningVi}`;
           render();
           speakLangText(lang, w.text, 0.96);
         });
@@ -1545,8 +1553,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       shell.body.querySelector('[data-lang-start]')?.addEventListener('click', () => {
         showGrammarIntro = false;
         render();
-        const firstText = queue[0]?.sentenceTarget ?? queue[0]?.targetText;
-        if (firstText) {
+        const q0 = queue[0];
+        const firstText = q0?.sentenceTarget ?? q0?.targetText;
+        if (firstText && (q0.kind === 'listen-meaning' || q0.kind === 'listen-target' || q0.kind === 'listen-tap')) {
           window.setTimeout(() => {
             if (!disposed) speakLangText(lang, firstText, 0.96);
           }, 180);
@@ -1620,7 +1629,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                 isBlindListen
                   ? `<div data-blind-listen-notice style="font-size:14px;font-weight:700;color:var(--ac-muted);">${isPreschool ? 'Bấm loa để nghe rồi chạm đúng hình nhé!' : 'Chế độ Nghe mù — nghe âm thanh trước rồi chọn nghĩa đúng bên dưới (chữ & phiên âm sẽ hiện sau khi trả lời).'}</div>`
                   : `<div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:32px;font-weight:800;color:var(--ac-ink);">${lmTargetHtml}</div>
-                     ${effHints && lmPhonetic ? `<div class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-sentence-phonetic style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(lmPhonetic)}${q.hanViet ? ` · Hán–Việt: ${escapeHtml(q.hanViet)}` : ''}</div>` : ''}`
+                     ${effHints && lmPhonetic ? `<div class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-sentence-phonetic style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(lmPhonetic)}${feedback && q.hanViet ? ` · Hán–Việt: ${escapeHtml(q.hanViet)}` : ''}</div>` : ''}`
               }
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
                 <button type="button" class="btn ${isPreschool ? 'btn-listen' : 'btn-sm btn-listen'}" data-ls-play="1" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''}>Nghe mẫu${isPreschool ? '' : ' (R)'}</button>
@@ -1696,7 +1705,15 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         </div>
       `;
     } else if (q.kind === 'pattern-cloze') {
-      const clozePromptPh = resolveLangSentencePhonetic(lang, q.targetText, wordIndex, activeEnAccent);
+      const clozePromptPh =
+        (lang === 'ja' && q.reading
+          ? q.reading
+              .split(/[_＿]{2,}/)
+              .map((seg) => formatJapaneseSentenceRomaji(seg, seg, wordIndex))
+              .join(' ___ ')
+              .replace(/\s{2,}/g, ' ')
+              .trim()
+          : '') || resolveLangSentencePhonetic(lang, q.targetText, wordIndex, activeEnAccent);
       bodyHtml = `
         <div style="padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:14px 0 20px;">
           <div style="font-size:28px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">${escapeHtml(q.targetText ?? '')}</div>
@@ -1763,8 +1780,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           ? formatDisplayPhonetic(q.phonetic, q.sentenceTarget) ||
             resolveLangSentencePhonetic('en', q.sentenceTarget, wordIndex, activeEnAccent)
           : (q.sentenceReading && q.sentenceReading !== q.sentenceTarget
-              ? `${q.sentenceReading} · ${kanaToRomaji(q.sentenceReading)}`
-              : resolveLangSentencePhonetic('ja', q.sentenceTarget, wordIndex))
+              ? `${q.sentenceReading} · ${formatJapaneseSentenceRomaji(q.sentenceTarget, q.sentenceReading, wordIndex)}`
+              : formatJapaneseSentenceRomaji(q.sentenceTarget, q.sentenceReading, wordIndex) ||
+                resolveLangSentencePhonetic('ja', q.sentenceTarget, wordIndex))
         : '';
       const tilePhoneticMap = (q as { bankTilePhonetics?: Record<string, string> }).bankTilePhonetics;
       const renderTileContent = (text: string): string => {
@@ -1772,10 +1790,21 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         const tilePh =
           formatDisplayPhonetic(tilePhoneticMap?.[text] || tilePhoneticMap?.[text.trim()], text) ||
           resolveLangTokenPhonetic(lang, text, wordIndex, activeEnAccent);
+        const jaTileKana =
+          lang === 'ja' && effHints && /[\u4E00-\u9FFF]/.test(text)
+            ? (tilePh.split('·')[0]?.trim() && /^[\u3040-\u30FFー・]+$/.test(tilePh.split('·')[0].trim())
+                ? tilePh.split('·')[0].trim()
+                : resolveJaTokenKanaReading(text, wordIndex))
+            : '';
+        const jaTileDisplay = jaTileKana ? renderJapaneseRubyHtml(text, jaTileKana) : escapeHtml(text);
+        const jaTileSub =
+          lang === 'ja' && jaTileKana && tilePh.includes('·')
+            ? tilePh.split('·').slice(1).join('·').trim()
+            : tilePh;
         return `
-          <span style="display:flex;flex-direction:column;align-items:center;line-height:1.25;">
-            <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:16px;font-weight:800;">${escapeHtml(text)}</span>
-            ${effHints && tilePh ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-tile-phonetic style="font-size:11.5px;font-weight:600;color:var(--ac-muted);margin-top:2px;">${escapeHtml(tilePh)}</span>` : ''}
+          <span style="display:flex;flex-direction:column;align-items:center;line-height:1.35;">
+            <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:16px;font-weight:800;">${jaTileDisplay}</span>
+            ${effHints && jaTileSub ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-tile-phonetic style="font-size:11.5px;font-weight:600;color:var(--ac-muted);margin-top:2px;">${escapeHtml(jaTileSub)}</span>` : ''}
           </span>
         `;
       };
@@ -2032,7 +2061,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                       ? 'Thử nghe lại nhé!'
                       : 'Xem lại đáp án nhé'
             }</strong>
-            ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span data-feedback-xp style="margin-left:8px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,0.6);font-size:12.5px;font-weight:800;">+${lastQuestionXp} XP</span>` : ''}
+            ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span data-feedback-xp style="margin-left:8px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,0.6);font-size:12.5px;font-weight:800;">${lastQuestionXp > 0 ? `+${lastQuestionXp} XP` : 'Đã chạm trần 600 XP/ngày'}</span>` : ''}
             <div data-feedback-msg style="font-size:14.5px;font-weight:600;margin-top:3px;">${escapeHtml(adaptedFeedbackMsg.simpleVi)}</div>
             ${adaptedCoach ? `<div data-feedback-coach style="margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.78);color:#0F172A;font-size:13px;font-weight:600;">${escapeHtml(adaptedCoach.simpleVi)}</div>` : ''}
             ${renderLearnMoreDetailsHtml(deeperNote, ageBand, escapeHtml)}

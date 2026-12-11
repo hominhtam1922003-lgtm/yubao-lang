@@ -1339,7 +1339,7 @@ const ENGLISH_UNITS: LangUnit[] = [
     },
     radio: {
       unitId: 14,
-      title: 'Radio Tập 14 · Bàn tròn về Đổi mới sáng tạo',
+      title: 'Radio Tập 14 · Học tập suốt đời và kỹ năng thích ứng',
       subtitleVi: 'Luyện nghe lập luận và từ nối học thuật',
       tracks: [
         { speaker: 'Host', target: 'Why is lifelong learning so significant today?', vi: 'Vì sao học tập suốt đời lại quan trọng đến vậy ngày nay?' },

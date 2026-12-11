@@ -1231,14 +1231,50 @@ export function buildLangLessonSession(params: {
       return false;
     };
 
+    const EN_PATTERN_STOPWORDS = new Set([
+      'am', 'is', 'are', 'was', 'were', 'be', 'do', 'does', 'did',
+      'i', 'you', 'we', 'they', 'he', 'she', 'it', 'my', 'your', 'our',
+      'the', 'a', 'an', 'to', 'in', 'on', 'at', 'of', 'for', 'and', 'or', 'so', 'no', 'hi',
+    ]);
+    const chosenTokens = new Set<string>();
+    for (const cw of chosen) {
+      const clean = cw.text.trim().toLowerCase();
+      if (clean) chosenTokens.add(clean);
+      if (lang === 'en') {
+        for (const tok of clean.split(/[^a-z']+/).filter((x) => x.length >= 2 && !EN_PATTERN_STOPWORDS.has(x))) {
+          chosenTokens.add(tok);
+        }
+      }
+    }
+    const isPatternRelevantToCurrentStep = (p: (typeof unit.patterns)[number]): boolean => {
+      // Các bước lõi đầu tiên (step 1–2) của unit luôn dạy đúng mẫu ngữ pháp lõi của unit;
+      // các bước mở rộng sau chỉ hỏi mẫu ngữ pháp khi từ đích của bài học hiện tại có liên quan tới mẫu đó (#12).
+      if (stepIndex <= 2) return true;
+      const ans = p.answer.trim().toLowerCase();
+      const ex = (p.exampleTarget ?? '').toLowerCase();
+      const frame = (p.frame ?? '').toLowerCase();
+      if (chosenTokens.has(ans)) return true;
+      if (lang === 'en') {
+        const patWords = new Set(`${frame} ${ex}`.split(/[^a-z']+/).filter((x) => x.length >= 2 && !EN_PATTERN_STOPWORDS.has(x)));
+        for (const tok of chosenTokens) {
+          if (patWords.has(tok)) return true;
+        }
+        return false;
+      }
+      for (const tok of chosenTokens) {
+        if (tok.length >= 2 && (frame.includes(tok) || ex.includes(tok))) return true;
+      }
+      return false;
+    };
+
     const validUnitPatterns = unit.patterns.filter((p) => {
       const ans = p.answer.trim().toLowerCase();
       if (!ans || !Array.isArray(p.choices) || p.choices.length < 2) return false;
       const uniq = new Set(p.choices.map((c) => c.text.trim().toLowerCase()).filter(Boolean));
       return uniq.size >= 2 && uniq.has(ans);
     });
-    const coveredPatterns = validUnitPatterns.filter(isPatternCoveredByTaughtOrGrammar);
-    const candidatePatterns = coveredPatterns.length > 0 ? coveredPatterns : validUnitPatterns;
+    const coveredPatterns = validUnitPatterns.filter((p) => isPatternCoveredByTaughtOrGrammar(p) && isPatternRelevantToCurrentStep(p));
+    const candidatePatterns = coveredPatterns.length > 0 ? coveredPatterns : stepIndex <= 2 ? validUnitPatterns : [];
 
     if (candidatePatterns.length > 0) {
       const pat = candidatePatterns[(stepIndex - 1) % candidatePatterns.length];
@@ -1286,6 +1322,62 @@ export function buildLangLessonSession(params: {
         explainVi: `${pat.exampleTarget} — ${pat.exampleVi}`,
         coachTipVi: unit.grammar.commonMistakeVi,
       });
+    } else {
+      // #12: Khi bước mở rộng không trùng mẫu ngữ pháp đầu chặng, tự dựng câu điền khuyết từ CHÍNH từ đã dạy trong bước này!
+      const clozeHost = chosen.find((cw) => {
+        const exT = cw.example?.target ?? '';
+        if (!exT || !cw.text) return false;
+        if (lang === 'en') {
+          const esc = cw.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          return new RegExp(`\\b${esc}\\b`, 'i').test(exT);
+        }
+        return exT.includes(cw.text);
+      });
+      if (clozeHost && clozeHost.example?.target) {
+        const exT = clozeHost.example.target;
+        const blanked =
+          lang === 'en'
+            ? exT.replace(new RegExp(`\\b${clozeHost.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i'), '＿＿')
+            : exT.replace(clozeHost.text, '＿＿');
+        const hostReadingKey = (clozeHost.reading || clozeHost.text || '').trim();
+        const blankedReading =
+          lang === 'ja' && clozeHost.example.reading && hostReadingKey && clozeHost.example.reading.includes(hostReadingKey)
+            ? clozeHost.example.reading.replace(hostReadingKey, '＿＿')
+            : undefined;
+        const dist = pickDistractors(clozeHost, 61, 2);
+        if (blanked.includes('＿＿') && dist.length >= 1) {
+          qs.push({
+            id: `${lang}-pat-step-${clozeHost.id}`,
+            kind: 'pattern-cloze',
+            badge: 'Điền từ vào câu vừa học',
+            promptVi: `Chọn từ phù hợp điền vào chỗ trống (${clozeHost.example.vi}):`,
+            targetText: blanked,
+            reading: blankedReading,
+            sentenceTarget: exT,
+            sentenceReading: clozeHost.example.reading,
+            sentenceVi: clozeHost.example.vi,
+            options: shuffleWithSeed<LangOption>(
+              [
+                { label: clozeHost.text, sub: formatLangSub(lang, clozeHost), value: clozeHost.text },
+                ...dist.map((x) => ({
+                  label: x.text,
+                  sub: formatLangSub(lang, x),
+                  value: x.text,
+                  diagTag: x.relation.primary,
+                  relationTags: x.relation.tags,
+                  diagDetail: x.relation.detail,
+                  untaught: x.relation.untaught,
+                })),
+              ],
+              seed + 63,
+            ),
+            answer: clozeHost.text,
+            explainVi: `${exT} — ${clozeHost.example.vi}`,
+            coachTipVi: clozeHost.noteVi || `${clozeHost.text} = ${clozeHost.meaningVi}`,
+            sourceWord: clozeHost,
+          });
+        }
+      }
     }
   }
 

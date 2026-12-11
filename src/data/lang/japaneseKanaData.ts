@@ -154,7 +154,7 @@ export const KANA_MODIFIERS = [
       { kana: 'きゃ · きゅ · きょ', romaji: 'kya · kyu · kyo', ex: 'きょうと (Kyoto) · きょう (hôm nay)' },
       { kana: 'しゃ · しゅ · しょ', romaji: 'sha · shu · sho', ex: 'しゃしん (ảnh) · しゅくだい (bài tập)' },
       { kana: 'ちゃ · ちゅ · ちょ', romaji: 'cha · chu · cho', ex: 'おちゃ (trà) · ちょっと (một chút)' },
-      { kana: 'にゃ · にゅ · にょ', romaji: 'nya · nyu · nyo', ex: 'ぎゅうにゅう (sữa bò) · にゃん (tiếng mèo)' },
+      { kana: 'にゃ · にゅ · にょ', romaji: 'nya · nyu · nyo', ex: 'ぎゅうにゅう (sữa bò) · にゃん (tiếng mèo) · にょきにょき (mọc lên)' },
       { kana: 'ひゃ · ひゅ · ひょ', romaji: 'hya · hyu · hyo', ex: 'ひゃく (một trăm) · ひょう (bảng biểu)' },
       { kana: 'みゃ · みゅ · みょ', romaji: 'mya · myu · myo', ex: 'みょうじ (họ tên) · みゃく (mạch đập)' },
       { kana: 'りゃ · りゅ · りょ', romaji: 'rya · ryu · ryo', ex: 'りょこう (du lịch) · りゅうがく (du học)' },

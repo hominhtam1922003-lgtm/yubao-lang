@@ -6485,11 +6485,11 @@
     "id": "w2-265",
     "hanzi": "本子",
     "pinyin": "běn zi",
-    "meaningVi": "vở, sổ tay, doujinshi",
+    "meaningVi": "vở, sổ tay",
     "radical": "木",
     "level": 2,
     "frequency": 12849,
-    "mnemonic": "Gắn với bộ mộc (cây gỗ), ghi nhớ cụm 「本子」 (běn zi) = vở, sổ tay, doujinshi.",
+    "mnemonic": "Gắn với bộ mộc (cây gỗ), ghi nhớ cụm 「本子」 (běn zi) = vở, sổ tay.",
     "examples": [
       {
         "hanzi": "请把你的名字写在这个本子上。",
@@ -6500,7 +6500,7 @@
       }
     ],
     "audio": "audio/teacher-6b2f88db5bca.mp3",
-    "topicId": 13,
+    "topicId": 11,
     "ageBand": "7-11",
     "hanViet": "Bản Tử",
     "falseFriendLevel": 0,
@@ -6740,7 +6740,7 @@
       }
     ],
     "audio": "audio/teacher-7aacac4f99bd.mp3",
-    "topicId": 13,
+    "topicId": 9,
     "ageBand": "7-11",
     "hanViet": "Đả Xa",
     "falseFriendLevel": 0,
@@ -6794,7 +6794,7 @@
       }
     ],
     "audio": "audio/teacher-875ae6a645a5.mp3",
-    "topicId": 13,
+    "topicId": 9,
     "ageBand": "7-11",
     "hanViet": "Cầu Hài",
     "falseFriendLevel": 0,

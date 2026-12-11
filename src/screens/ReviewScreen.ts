@@ -5,6 +5,7 @@ import { openConfirmActionModal } from '../components/ConfirmActionModal';
 import { audioService } from '../services/audioPlayer';
 import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { evaluateTextAgeGate } from '../services/ageContentGate';
+import { renderConceptVisualBadgeHtml } from '../services/earlyLearnerAdapter';
 import type { SrsCardRecord } from '../services/db';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
@@ -75,9 +76,18 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
           const probe = `${c.hanzi ?? ''} ${c.meaningVi ?? ''} ${c.example?.hanzi ?? ''} ${c.example?.vi ?? ''}`;
           return !evaluateTextAgeGate(probe, activeBand);
         });
-  const body = renderAppShell({ root, progress, settings });
-
   const activeLang = settings.activeLang ?? 'zh';
+  // Wave 15 (#10): Giữ nguyên trường ngôn ngữ đang học khi vào Ôn tập thông minh
+  const body = renderAppShell({ root, lang: activeLang, progress, settings });
+  let focusedWeeklyPass = false;
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('yubao-review-focus') === 'weekly-pass') {
+      focusedWeeklyPass = true;
+      sessionStorage.removeItem('yubao-review-focus');
+    }
+  } catch {
+    // ignore private mode
+  }
   const hasCardsForActive = allCards.some((c) => cardLang(c) === activeLang);
   let langFilter: 'all' | 'zh' | 'en' | 'ja' = hasCardsForActive ? activeLang : 'all';
   let filter: 'due' | 'weak' | 'all' = 'due';
@@ -281,11 +291,11 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
 
     const weeklyPassBannerHtml =
       passStatus.state === 'active'
-        ? `<div data-rv-pass-active style="margin-bottom:14px;padding:10px 14px;border-radius:12px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);font-size:13px;font-weight:700;color:var(--ac-brand-text);">
-             ✓ Gói Luyện Tuần đang bật (+50% XP mỗi thẻ đến hạn) · Hạn dùng: hết Chủ nhật (${escapeHtml(passStatus.expiryDateIso)}).
+        ? `<div id="weekly-pass-section" data-rv-weekly-pass-section data-rv-pass-active style="margin-bottom:14px;padding:12px 14px;border-radius:12px;background:var(--ac-brand-soft);border:${focusedWeeklyPass ? '2.5px' : '1.5px'} solid var(--ac-brand);font-size:13px;font-weight:700;color:var(--ac-brand-text);${focusedWeeklyPass ? 'box-shadow:0 0 0 3px var(--ac-brand-ring);' : ''}">
+             ✓ Gói Luyện Tuần đang bật (+50% XP mỗi thẻ đến hạn · áp dụng cả 3 ngôn ngữ) · Hạn dùng: hết Chủ nhật (${escapeHtml(passStatus.expiryDateIso)}).
            </div>`
-        : passStatus.state === 'expired' || requestedWeeklyPass
-          ? `<div data-rv-pass-expired style="margin-bottom:14px;padding:12px 14px;border-radius:12px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);font-size:13px;color:var(--ac-ink);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        : passStatus.state === 'expired' || requestedWeeklyPass || focusedWeeklyPass
+          ? `<div id="weekly-pass-section" data-rv-weekly-pass-section data-rv-pass-expired style="margin-bottom:14px;padding:12px 14px;border-radius:12px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);font-size:13px;color:var(--ac-ink);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
                <div>
                  <div style="font-weight:800;color:var(--ac-err-deep);">Gói Luyện Tuần đã hết hạn${passStatus.lastExpiredDateIso ? ` (hết ngày ${escapeHtml(passStatus.lastExpiredDateIso)})` : ''}</div>
                  <div style="font-size:12.5px;color:var(--ac-ink-2);margin-top:2px;">Quyền lợi +50% XP ôn thẻ đã tạm khoá. Gia hạn cho tuần mới (hạn hết Chủ nhật ${escapeHtml(passStatus.expiryDateIso)}) để tiếp tục nhận thưởng.</div>
@@ -371,7 +381,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
           openConfirmActionModal({
             modalKey: 'review-renew-practice-pass',
             titleVi: 'Xác nhận gia hạn Gói Luyện Tuần?',
-            bodyVi: `Bạn sẽ dùng ${PRACTICE_PASS_GEM_PRICE} Ngọc để mở Gói Luyện Tuần (+50% XP ôn thẻ đến hết Chủ nhật tuần này).`,
+            bodyVi: `Bạn sẽ dùng ${PRACTICE_PASS_GEM_PRICE} Ngọc để mở Gói Luyện Tuần (+50% XP ôn thẻ, hạn dùng: hết Chủ nhật ${passStatus.expiryDateIso}).`,
             confirmLabelVi: `Gia hạn (${PRACTICE_PASS_GEM_PRICE} Ngọc)`,
             onConfirm: async () => {
               const res = await buyPracticePassWithGems(`weekly-drill:${currentWeekKey()}`, PRACTICE_PASS_GEM_PRICE);
@@ -469,11 +479,14 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
             : ''
         }
 
-        <div lang="${cl === 'zh' ? 'zh-Hans' : cl}" class="${cl === 'zh' ? 'hanzi' : cl === 'ja' ? 'ja-text' : ''}" style="font-size:44px;font-weight:800;color:var(--ac-ink);">${
-          cl === 'ja' && flipped && /[\u4E00-\u9FFF]/.test(cur.hanzi)
-            ? renderJapaneseRubyHtml(cur.hanzi, cur.pinyin.split(' · ')[0] ?? cur.pinyin)
-            : escapeHtml(displayFront)
-        }</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;">
+          ${renderConceptVisualBadgeHtml(cur.meaningVi, cur.hanzi, 54)}
+          <div lang="${cl === 'zh' ? 'zh-Hans' : cl}" class="${cl === 'zh' ? 'hanzi' : cl === 'ja' ? 'ja-text' : ''}" style="font-size:44px;font-weight:800;color:var(--ac-ink);">${
+            cl === 'ja' && flipped && /[\u4E00-\u9FFF]/.test(cur.hanzi)
+              ? renderJapaneseRubyHtml(cur.hanzi, cur.pinyin.split(' · ')[0] ?? cur.pinyin)
+              : escapeHtml(displayFront)
+          }</div>
+        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
           <button type="button" class="btn btn-sm btn-listen" data-rv-play="0.96">Nghe phát âm (R)</button>
           <button type="button" class="btn btn-sm btn-soft" data-rv-play="0.72">Nghe chậm</button>
@@ -492,7 +505,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
                        )
                  }</div>
                  <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">${escapeHtml(cur.meaningVi)}</div>
-                 ${cur.example ? `<div style="font-size:13.5px;color:var(--ac-muted);margin-top:8px;">${escapeHtml(cur.example.hanzi)} — ${escapeHtml(cur.example.vi)}</div>` : ''}
+                 ${cur.example ? `<div style="font-size:13.5px;color:var(--ac-muted);margin-top:8px;">${escapeHtml(cl === 'zh' ? formatHanziForDisplay(cur.example.hanzi) : cur.example.hanzi)} — ${escapeHtml(cur.example.vi)}</div>` : ''}
                </div>
                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:540px;margin-top:12px;">
                  ${(

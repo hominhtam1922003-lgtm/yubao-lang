@@ -192,23 +192,34 @@ export function renderJapaneseRubyHtml(text: string, reading?: string): string {
     const seg = segments[i];
     if (!seg.isKanji) {
       const anchor = toHiragana(seg.text).replace(/[。、！？「」『』・（）(),.!?\s]/g, '');
+      const punctAnchor = seg.text.trim();
       if (anchor) {
         const found = hiraReading.indexOf(anchor, rPos);
         if (found >= 0) {
           rPos = found + anchor.length;
+        }
+      } else if (punctAnchor) {
+        const foundPunct = hiraReading.indexOf(punctAnchor, rPos);
+        if (foundPunct >= 0) {
+          rPos = foundPunct + punctAnchor.length;
         }
       }
       htmlParts.push(escapeHtml(seg.text));
       continue;
     }
 
-    // Tìm neo non-Kanji tiếp theo để cắt đúng phần reading cho cụm Kanji này
+    // Tìm neo non-Kanji tiếp theo để cắt đúng phần reading cho cụm Kanji này (giữ cả dấu câu `、。！？` nếu có trong reading!)
     let nextAnchor = '';
     for (let j = i + 1; j < segments.length; j++) {
       if (!segments[j].isKanji) {
         const stripped = toHiragana(segments[j].text).replace(/[。、！？「」『』・（）(),.!?\s]/g, '');
         if (stripped) {
           nextAnchor = stripped;
+          break;
+        }
+        const rawPunct = segments[j].text.trim();
+        if (rawPunct && hiraReading.indexOf(rawPunct, Math.min(cleanReading.length, rPos + 1)) > rPos) {
+          nextAnchor = rawPunct;
           break;
         }
       }

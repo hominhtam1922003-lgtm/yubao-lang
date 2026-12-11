@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedBy": "scripts/generate-prereq-map.mjs (auto-generated — do not edit manually)",
-  "checksum": "c970323054cc17e4",
+  "checksum": "9c0491420e5dd5c1",
   "tracks": {
     "zh": {
       "co-ban": [
@@ -1601,8 +1601,7 @@
             "w2-024",
             "w2-174",
             "w2-252",
-            "w2-032",
-            "w2-035"
+            "w2-032"
           ]
         },
         {
@@ -1617,12 +1616,11 @@
             "co-ban:t9:l2"
           ],
           "newWordIds": [
+            "w2-035",
             "w2-112",
             "w2-127",
             "w2-187",
-            "w2-190",
-            "w2-211",
-            "w2-230"
+            "w2-190"
           ]
         },
         {
@@ -1637,12 +1635,12 @@
             "co-ban:t9:l3"
           ],
           "newWordIds": [
+            "w2-211",
+            "w2-230",
             "w2-236",
             "w2-243",
-            "w2-292",
-            "w2-294",
-            "w2-198",
-            "w2-237"
+            "w2-274",
+            "w2-276"
           ]
         },
         {
@@ -1657,7 +1655,25 @@
             "co-ban:t9:l4"
           ],
           "newWordIds": [
-            "w2-258",
+            "w2-292",
+            "w2-294",
+            "w2-198",
+            "w2-237",
+            "w2-258"
+          ]
+        },
+        {
+          "id": "co-ban:t9:l6",
+          "lang": "zh",
+          "track": "co-ban",
+          "stage": 2,
+          "topicId": 9,
+          "lessonIndex": 6,
+          "groupKey": "expand",
+          "prereqNodes": [
+            "co-ban:t9:l5"
+          ],
+          "newWordIds": [
             "w2-272",
             "w2-280",
             "w2-287",
@@ -1675,7 +1691,7 @@
           "lessonIndex": 1,
           "groupKey": "core",
           "prereqNodes": [
-            "co-ban:t9:l5"
+            "co-ban:t9:l6"
           ],
           "newWordIds": [
             "w2-043",
@@ -1868,7 +1884,8 @@
             "w2-086",
             "w2-090",
             "w2-097",
-            "w2-099"
+            "w2-099",
+            "w2-105"
           ]
         },
         {
@@ -1883,12 +1900,12 @@
             "co-ban:t11:l2"
           ],
           "newWordIds": [
-            "w2-105",
             "w2-107",
             "w2-109",
             "w2-118",
             "w2-128",
-            "w2-138"
+            "w2-138",
+            "w2-139"
           ]
         },
         {
@@ -1903,12 +1920,12 @@
             "co-ban:t11:l3"
           ],
           "newWordIds": [
-            "w2-139",
             "w2-140",
             "w2-143",
             "w2-147",
             "w2-150",
-            "w2-007"
+            "w2-007",
+            "w2-015"
           ]
         },
         {
@@ -1923,12 +1940,12 @@
             "co-ban:t11:l4"
           ],
           "newWordIds": [
-            "w2-015",
             "w2-020",
             "w2-030",
             "w2-098",
             "w2-102",
-            "w2-103"
+            "w2-103",
+            "w2-104"
           ]
         },
         {
@@ -1943,12 +1960,12 @@
             "co-ban:t11:l5"
           ],
           "newWordIds": [
-            "w2-104",
             "w2-115",
             "w2-121",
             "w2-123",
             "w2-129",
-            "w2-130"
+            "w2-130",
+            "w2-131"
           ]
         },
         {
@@ -1963,12 +1980,12 @@
             "co-ban:t11:l6"
           ],
           "newWordIds": [
-            "w2-131",
             "w2-132",
             "w2-133",
             "w2-146",
             "w2-154",
-            "w2-156"
+            "w2-156",
+            "w2-265"
           ]
         },
         {
@@ -2110,8 +2127,7 @@
             "w2-083",
             "w2-084",
             "w2-093",
-            "w2-136",
-            "w2-158"
+            "w2-136"
           ]
         },
         {
@@ -2126,12 +2142,12 @@
             "co-ban:t13:l2"
           ],
           "newWordIds": [
+            "w2-158",
             "w2-185",
             "w2-074",
             "w2-081",
             "w2-113",
-            "w2-120",
-            "w2-135"
+            "w2-120"
           ]
         },
         {
@@ -2146,13 +2162,12 @@
             "co-ban:t13:l3"
           ],
           "newWordIds": [
+            "w2-135",
             "w2-149",
             "w2-151",
             "w2-155",
             "w2-163",
-            "w2-164",
-            "w2-167",
-            "w2-181"
+            "w2-164"
           ]
         },
         {
@@ -2167,12 +2182,12 @@
             "co-ban:t13:l4"
           ],
           "newWordIds": [
+            "w2-167",
+            "w2-181",
             "w2-191",
             "w2-205",
             "w2-227",
-            "w2-238",
-            "w2-239",
-            "w2-250"
+            "w2-238"
           ]
         },
         {
@@ -2187,12 +2202,12 @@
             "co-ban:t13:l5"
           ],
           "newWordIds": [
-            "w2-265",
-            "w2-274",
-            "w2-276",
+            "w2-239",
+            "w2-250",
             "w2-279",
             "w2-282",
-            "w2-283"
+            "w2-283",
+            "w2-286"
           ]
         },
         {
@@ -2207,7 +2222,6 @@
             "co-ban:t13:l6"
           ],
           "newWordIds": [
-            "w2-286",
             "w2-300",
             "w2-193",
             "w2-215",
@@ -6924,8 +6938,7 @@
           "en-u5-w13",
           "en-u5-w14",
           "en-s2-u5-1",
-          "en-s2-u5-2",
-          "en-s2-u5-3"
+          "en-s2-u5-2"
         ]
       },
       {
@@ -6939,12 +6952,12 @@
           "en:u5:s3"
         ],
         "newWordIds": [
+          "en-s2-u5-3",
           "en-s2-u5-4",
           "en-s2-u5-5",
           "en-s2-u5-6",
           "en-s2-u5-7",
-          "en-s2-u5-8",
-          "en-s2-u5-9"
+          "en-s2-u5-8"
         ]
       },
       {
@@ -6958,6 +6971,7 @@
           "en:u5:s4"
         ],
         "newWordIds": [
+          "en-s2-u5-9",
           "en-s2-u5-10",
           "en-s2-u5-11",
           "en-s2-u5-12",
@@ -6980,8 +6994,7 @@
           "en-s2-u5-17",
           "en-s2-u5-18",
           "en-s2-u5-19",
-          "en-s2-u5-21",
-          "en-s2-u5-22"
+          "en-s2-u5-21"
         ]
       },
       {
@@ -6995,12 +7008,12 @@
           "en:u5:s6"
         ],
         "newWordIds": [
+          "en-s2-u5-22",
           "en-s2-u5-23",
           "en-s2-u5-24",
           "en-s2-u5-25",
           "en-s2-u5-26",
-          "en-s2-u5-27",
-          "en-s2-u5-28"
+          "en-s2-u5-27"
         ]
       },
       {
@@ -7014,12 +7027,12 @@
           "en:u5:s7"
         ],
         "newWordIds": [
+          "en-s2-u5-28",
           "en-s2-u5-29",
           "en-s2-u5-30",
           "en-s2-u5-31",
           "en-s2-u5-32",
-          "en-s2-u5-33",
-          "en-s2-u5-34"
+          "en-s2-u5-33"
         ]
       },
       {
@@ -7033,12 +7046,11 @@
           "en:u5:s8"
         ],
         "newWordIds": [
+          "en-s2-u5-34",
           "en-s2-u5-35",
           "en-s2-u5-36",
           "en-s2-u5-37",
-          "en-s2-u5-38",
-          "en-s2-u5-39",
-          "en-s2-u5-40"
+          "en-s2-u5-38"
         ]
       },
       {
@@ -7052,11 +7064,12 @@
           "en:u5:s9"
         ],
         "newWordIds": [
+          "en-s2-u5-39",
+          "en-s2-u5-40",
           "en-s2-u5-41",
           "en-s2-u5-42",
           "en-s2-u5-43",
-          "en-s2-u5-44",
-          "en-s2-u5-45"
+          "en-s2-u5-44"
         ]
       },
       {
@@ -7070,12 +7083,12 @@
           "en:u5:s10"
         ],
         "newWordIds": [
+          "en-s2-u5-45",
           "en-s2-u5-46",
           "en-s2-u5-47",
           "en-s2-u5-48",
           "en-s2-u5-49",
-          "en-s2-u5-50",
-          "en-s2-u5-51"
+          "en-s2-u5-50"
         ]
       },
       {
@@ -7089,12 +7102,11 @@
           "en:u5:s11"
         ],
         "newWordIds": [
+          "en-s2-u5-51",
           "en-s2-u5-52",
           "en-s2-u5-53",
           "en-s2-u5-54",
-          "en-s2-u5-55",
-          "en-s2-u5-56",
-          "en-s2-u5-57"
+          "en-s2-u5-55"
         ]
       },
       {
@@ -7108,11 +7120,11 @@
           "en:u5:s12"
         ],
         "newWordIds": [
+          "en-s2-u5-56",
+          "en-s2-u5-57",
           "en-s2-u5-58",
           "en-s2-u5-59",
           "en-s2-u5-60",
-          "en-s2-u5-b1",
-          "en-s2-u5-b2",
           "en-s2-u5-b3"
         ]
       },
@@ -7206,8 +7218,7 @@
           "en-s2-u6-7",
           "en-s2-u6-8",
           "en-s2-u6-9",
-          "en-s2-u6-10",
-          "en-s2-u6-11"
+          "en-s2-u6-10"
         ]
       },
       {
@@ -7221,12 +7232,12 @@
           "en:u6:s4"
         ],
         "newWordIds": [
+          "en-s2-u6-11",
           "en-s2-u6-12",
           "en-s2-u6-13",
           "en-s2-u6-14",
           "en-s2-u6-15",
-          "en-s2-u6-16",
-          "en-s2-u6-17"
+          "en-s2-u6-16"
         ]
       },
       {
@@ -7235,17 +7246,17 @@
         "stage": 2,
         "topicId": 6,
         "lessonIndex": 6,
-        "groupKey": "core",
+        "groupKey": "dialogue",
         "prereqNodes": [
           "en:u6:s5"
         ],
         "newWordIds": [
+          "en-s2-u6-17",
           "en-s2-u6-18",
           "en-s2-u6-19",
           "en-s2-u6-20",
           "en-s2-u6-21",
-          "en-s2-u6-22",
-          "en-s2-u6-23"
+          "en-s2-u6-22"
         ]
       },
       {
@@ -7259,12 +7270,11 @@
           "en:u6:s6"
         ],
         "newWordIds": [
+          "en-s2-u6-23",
           "en-s2-u6-24",
           "en-s2-u6-25",
           "en-s2-u6-26",
-          "en-s2-u6-27",
-          "en-s2-u6-28",
-          "en-s2-u6-29"
+          "en-s2-u6-27"
         ]
       },
       {
@@ -7278,12 +7288,12 @@
           "en:u6:s7"
         ],
         "newWordIds": [
+          "en-s2-u6-28",
+          "en-s2-u6-29",
           "en-s2-u6-30",
           "en-s2-u6-31",
           "en-s2-u6-32",
-          "en-s2-u6-33",
-          "en-s2-u6-34",
-          "en-s2-u6-35"
+          "en-s2-u6-33"
         ]
       },
       {
@@ -7297,11 +7307,12 @@
           "en:u6:s8"
         ],
         "newWordIds": [
+          "en-s2-u6-34",
+          "en-s2-u6-35",
           "en-s2-u6-36",
           "en-s2-u6-37",
           "en-s2-u6-38",
-          "en-s2-u6-39",
-          "en-s2-u6-40"
+          "en-s2-u6-39"
         ]
       },
       {
@@ -7310,17 +7321,16 @@
         "stage": 2,
         "topicId": 6,
         "lessonIndex": 10,
-        "groupKey": "dialogue",
+        "groupKey": "expand",
         "prereqNodes": [
           "en:u6:s9"
         ],
         "newWordIds": [
+          "en-s2-u6-40",
           "en-s2-u6-41",
           "en-s2-u6-42",
           "en-s2-u6-43",
-          "en-s2-u6-44",
-          "en-s2-u6-45",
-          "en-s2-u6-46"
+          "en-s2-u6-44"
         ]
       },
       {
@@ -7329,17 +7339,17 @@
         "stage": 2,
         "topicId": 6,
         "lessonIndex": 11,
-        "groupKey": "dialogue",
+        "groupKey": "expand",
         "prereqNodes": [
           "en:u6:s10"
         ],
         "newWordIds": [
+          "en-s2-u6-45",
+          "en-s2-u6-46",
           "en-s2-u6-47",
           "en-s2-u6-48",
           "en-s2-u6-49",
-          "en-s2-u6-50",
-          "en-s2-u6-51",
-          "en-s2-u6-52"
+          "en-s2-u6-50"
         ]
       },
       {
@@ -7353,12 +7363,12 @@
           "en:u6:s11"
         ],
         "newWordIds": [
+          "en-s2-u6-51",
+          "en-s2-u6-52",
           "en-s2-u6-53",
           "en-s2-u6-54",
           "en-s2-u6-55",
-          "en-s2-u6-56",
-          "en-s2-u6-57",
-          "en-s2-u6-58"
+          "en-s2-u6-56"
         ]
       },
       {
@@ -7372,69 +7382,12 @@
           "en:u6:s12"
         ],
         "newWordIds": [
+          "en-s2-u6-57",
+          "en-s2-u6-58",
           "en-s2-u6-59",
           "en-s2-u6-60",
-          "en-s2-u6-b10",
-          "en-s2-u6-b11",
-          "en-s2-u6-b12",
-          "en-s2-u6-b13"
-        ]
-      },
-      {
-        "id": "en:u6:s14",
-        "lang": "en",
-        "stage": 2,
-        "topicId": 6,
-        "lessonIndex": 14,
-        "groupKey": "expand",
-        "prereqNodes": [
-          "en:u6:s13"
-        ],
-        "newWordIds": [
-          "en-s2-u6-b14",
-          "en-s2-u6-b15",
-          "en-s2-u6-b16",
-          "en-s2-u6-b17",
-          "en-s2-u6-b18",
-          "en-s2-u6-b19"
-        ]
-      },
-      {
-        "id": "en:u6:s15",
-        "lang": "en",
-        "stage": 2,
-        "topicId": 6,
-        "lessonIndex": 15,
-        "groupKey": "expand",
-        "prereqNodes": [
-          "en:u6:s14"
-        ],
-        "newWordIds": [
-          "en-s2-u6-b20",
-          "en-s2-u6-b21",
-          "en-s2-u6-b22",
-          "en-s2-u6-b23",
-          "en-s2-u6-b24",
-          "en-s2-u6-b25"
-        ]
-      },
-      {
-        "id": "en:u6:s16",
-        "lang": "en",
-        "stage": 2,
-        "topicId": 6,
-        "lessonIndex": 16,
-        "groupKey": "expand",
-        "prereqNodes": [
-          "en:u6:s15"
-        ],
-        "newWordIds": [
-          "en-s2-u6-b26",
-          "en-s2-u6-b27",
-          "en-s2-u6-b28",
-          "en-s2-u6-b29",
-          "en-s2-u6-b30",
-          "en-s2-u6-b31"
+          "en-s2-u5-b1",
+          "en-s2-u5-b2"
         ]
       },
       {
@@ -7445,7 +7398,7 @@
         "lessonIndex": 1,
         "groupKey": "core",
         "prereqNodes": [
-          "en:u6:s16"
+          "en:u6:s13"
         ],
         "newWordIds": [
           "en-u7-w1",
@@ -7837,7 +7790,7 @@
         "stage": 2,
         "topicId": 8,
         "lessonIndex": 6,
-        "groupKey": "dialogue",
+        "groupKey": "core",
         "prereqNodes": [
           "en:u8:s5"
         ],
@@ -7856,7 +7809,7 @@
         "stage": 2,
         "topicId": 8,
         "lessonIndex": 7,
-        "groupKey": "dialogue",
+        "groupKey": "core",
         "prereqNodes": [
           "en:u8:s6"
         ],
@@ -7865,8 +7818,7 @@
           "en-s2-u8-27",
           "en-s2-u8-28",
           "en-s2-u8-31",
-          "en-s2-u8-32",
-          "en-s2-u8-33"
+          "en-s2-u8-32"
         ]
       },
       {
@@ -7880,12 +7832,12 @@
           "en:u8:s7"
         ],
         "newWordIds": [
+          "en-s2-u8-33",
           "en-s2-u8-34",
           "en-s2-u8-35",
           "en-s2-u8-36",
           "en-s2-u8-37",
-          "en-s2-u8-39",
-          "en-s2-u8-40"
+          "en-s2-u8-39"
         ]
       },
       {
@@ -7899,12 +7851,12 @@
           "en:u8:s8"
         ],
         "newWordIds": [
+          "en-s2-u8-40",
           "en-s2-u8-41",
           "en-s2-u8-42",
           "en-s2-u8-45",
           "en-s2-u8-46",
-          "en-s2-u8-47",
-          "en-s2-u8-48"
+          "en-s2-u8-47"
         ]
       },
       {
@@ -7918,12 +7870,12 @@
           "en:u8:s9"
         ],
         "newWordIds": [
+          "en-s2-u8-48",
           "en-s2-u8-49",
           "en-s2-u8-50",
           "en-s2-u8-51",
           "en-s2-u8-52",
-          "en-s2-u8-53",
-          "en-s2-u8-54"
+          "en-s2-u8-53"
         ]
       },
       {
@@ -7932,17 +7884,17 @@
         "stage": 2,
         "topicId": 8,
         "lessonIndex": 11,
-        "groupKey": "expand",
+        "groupKey": "dialogue",
         "prereqNodes": [
           "en:u8:s10"
         ],
         "newWordIds": [
+          "en-s2-u8-54",
           "en-s2-u8-55",
           "en-s2-u8-56",
           "en-s2-u8-57",
           "en-s2-u8-58",
-          "en-s2-u8-59",
-          "en-s2-u8-60"
+          "en-s2-u8-59"
         ]
       },
       {
@@ -7951,17 +7903,17 @@
         "stage": 2,
         "topicId": 8,
         "lessonIndex": 12,
-        "groupKey": "expand",
+        "groupKey": "dialogue",
         "prereqNodes": [
           "en:u8:s11"
         ],
         "newWordIds": [
-          "en-s2-u8-b53",
-          "en-s2-u8-b54",
-          "en-s2-u8-b55",
-          "en-s2-u8-b56",
-          "en-s2-u8-b57",
-          "en-s2-u8-b58"
+          "en-s2-u8-60",
+          "en-s2-u6-b10",
+          "en-s2-u6-b11",
+          "en-s2-u6-b12",
+          "en-s2-u6-b13",
+          "en-s2-u6-b14"
         ]
       },
       {
@@ -7970,17 +7922,16 @@
         "stage": 2,
         "topicId": 8,
         "lessonIndex": 13,
-        "groupKey": "expand",
+        "groupKey": "dialogue",
         "prereqNodes": [
           "en:u8:s12"
         ],
         "newWordIds": [
-          "en-s2-u8-b59",
-          "en-s2-u8-b60",
-          "en-s2-u8-b61",
-          "en-s2-u8-b62",
-          "en-s2-u8-b63",
-          "en-s2-u8-b64"
+          "en-s2-u6-b15",
+          "en-s2-u6-b16",
+          "en-s2-u6-b17",
+          "en-s2-u6-b18",
+          "en-s2-u6-b19"
         ]
       },
       {
@@ -7994,12 +7945,12 @@
           "en:u8:s13"
         ],
         "newWordIds": [
-          "en-s2-u8-b65",
-          "en-s2-u8-b66",
-          "en-s2-u8-b67",
-          "en-s2-u8-b68",
-          "en-s2-u8-b69",
-          "en-s2-u8-b70"
+          "en-s2-u6-b20",
+          "en-s2-u6-b21",
+          "en-s2-u6-b22",
+          "en-s2-u6-b23",
+          "en-s2-u6-b24",
+          "en-s2-u6-b25"
         ]
       },
       {
@@ -8011,6 +7962,82 @@
         "groupKey": "expand",
         "prereqNodes": [
           "en:u8:s14"
+        ],
+        "newWordIds": [
+          "en-s2-u6-b26",
+          "en-s2-u6-b27",
+          "en-s2-u6-b28",
+          "en-s2-u6-b29",
+          "en-s2-u6-b30",
+          "en-s2-u6-b31"
+        ]
+      },
+      {
+        "id": "en:u8:s16",
+        "lang": "en",
+        "stage": 2,
+        "topicId": 8,
+        "lessonIndex": 16,
+        "groupKey": "expand",
+        "prereqNodes": [
+          "en:u8:s15"
+        ],
+        "newWordIds": [
+          "en-s2-u8-b53",
+          "en-s2-u8-b54",
+          "en-s2-u8-b55",
+          "en-s2-u8-b56",
+          "en-s2-u8-b57",
+          "en-s2-u8-b58"
+        ]
+      },
+      {
+        "id": "en:u8:s17",
+        "lang": "en",
+        "stage": 2,
+        "topicId": 8,
+        "lessonIndex": 17,
+        "groupKey": "expand",
+        "prereqNodes": [
+          "en:u8:s16"
+        ],
+        "newWordIds": [
+          "en-s2-u8-b59",
+          "en-s2-u8-b60",
+          "en-s2-u8-b61",
+          "en-s2-u8-b62",
+          "en-s2-u8-b63",
+          "en-s2-u8-b64"
+        ]
+      },
+      {
+        "id": "en:u8:s18",
+        "lang": "en",
+        "stage": 2,
+        "topicId": 8,
+        "lessonIndex": 18,
+        "groupKey": "expand",
+        "prereqNodes": [
+          "en:u8:s17"
+        ],
+        "newWordIds": [
+          "en-s2-u8-b65",
+          "en-s2-u8-b66",
+          "en-s2-u8-b67",
+          "en-s2-u8-b68",
+          "en-s2-u8-b69",
+          "en-s2-u8-b70"
+        ]
+      },
+      {
+        "id": "en:u8:s19",
+        "lang": "en",
+        "stage": 2,
+        "topicId": 8,
+        "lessonIndex": 19,
+        "groupKey": "expand",
+        "prereqNodes": [
+          "en:u8:s18"
         ],
         "newWordIds": [
           "en-s2-u8-b71",
@@ -8029,7 +8056,7 @@
         "lessonIndex": 1,
         "groupKey": "core",
         "prereqNodes": [
-          "en:u8:s15"
+          "en:u8:s19"
         ],
         "newWordIds": [
           "en-u9-w1",

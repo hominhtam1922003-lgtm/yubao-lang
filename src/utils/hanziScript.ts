@@ -72,3 +72,20 @@ export function setHanziScriptMode(mode: HanziScriptMode): HanziScriptMode {
 export function formatHanziForDisplay(text: string, mode: HanziScriptMode = getHanziScriptMode()): string {
   return mode === 'traditional' ? toTraditionalHanzi(text) : text;
 }
+
+const SAFE_RADICAL_GLYPH_MAP: Readonly<Record<string, string>> = {
+  '⺀': '冫',
+  '⺌': '小',
+  '⺮': '竹',
+  '⺼': '月',
+  '⺊': '卜',
+  '⺷': '羊',
+  '⺺': '耂',
+  '⺍': '小',
+  '⺈': '刀',
+};
+
+/** Quy đổi 9 ký tự CJK Radicals Supplement (U+2E80..2FDF) sang chữ chuẩn CJK để không vỡ nét / hiện ô vuông. */
+export function safeRadicalGlyph(sym: string): string {
+  return Array.from(sym).map((ch) => SAFE_RADICAL_GLYPH_MAP[ch] ?? ch).join('');
+}

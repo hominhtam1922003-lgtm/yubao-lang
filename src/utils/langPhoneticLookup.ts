@@ -517,6 +517,132 @@ export function resolveLangTokenPhonetic(
 }
 
 /**
+ * Trích phần đọc Kana thuần cho 1 thẻ từ tiếng Nhật chứa Kanji (dùng gắn Furigana `<ruby>` lên thẻ ghép câu — #7).
+ */
+export function resolveJaTokenKanaReading(
+  rawToken: string,
+  wordIndex: Map<string, LangVocabItem>,
+): string {
+  const clean = stripEdgePunct(rawToken);
+  if (!clean || !/[\u4E00-\u9FFF]/.test(clean)) return '';
+  const found = wordIndex.get(clean) ?? wordIndex.get(clean.toLowerCase());
+  if (found?.reading && found.reading !== clean && !/[\u4E00-\u9FFF]/.test(found.reading)) {
+    return found.reading;
+  }
+  const ph = resolveLangTokenPhonetic('ja', clean, wordIndex);
+  const firstPart = ph.split('·')[0]?.trim() ?? '';
+  if (firstPart && /[\u3040-\u30FF]/.test(firstPart) && !/[\u4E00-\u9FFF]/.test(firstPart)) {
+    return firstPart;
+  }
+  return '';
+}
+
+/**
+ * Chuyển cả câu tiếng Nhật (từ chuỗi Kanji+Kana hoặc Kana thuần) sang Romaji Hepburn có tách từ rõ ràng
+ * (xử lý trợ từ は→wa, を→o, へ→e và tách sau trợ từ / đuôi câu lịch sự để không dính liền thành 1 chuỗi dài — #7).
+ */
+export function formatJapaneseSentenceRomaji(
+  sentenceTarget: string | undefined,
+  sentenceReading: string | undefined,
+  wordIndex: Map<string, LangVocabItem>,
+): string {
+  const target = String(sentenceTarget ?? '').trim();
+  const reading = String(sentenceReading ?? '').trim();
+  if (!target && !reading) return '';
+
+  // Nếu có target chứa Kanji/Kana và reading, tách theo cụm từ từ `target` khi khớp được hoặc chèn dấu cách thông minh trên reading
+  const srcKana = reading && !/[\u4E00-\u9FFF]/.test(reading) ? reading : (!/[\u4E00-\u9FFF]/.test(target) ? target : '');
+  if (!srcKana) {
+    return resolveLangSentencePhonetic('ja', target, wordIndex);
+  }
+  if (/\s/.test(srcKana)) {
+    return srcKana
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((tok) => (tok === 'は' ? 'wa' : tok === 'を' ? 'o' : tok === 'へ' ? 'e' : kanaToRomaji(tok)))
+      .join(' ');
+  }
+
+  // Tách ranh giới từ tiếng Nhật thông minh (từ vựng trong wordIndex + đuôi câu lịch sự + trợ từ)
+  const boundaryTokens: string[] = [];
+  const kanaSource = srcKana;
+  const knownKanas = new Set<string>([
+    'おはようございます', 'ありがとうございます', 'おやすみなさい', 'すみませんでした', 'はじめまして',
+    'こんにちは', 'こんばんは', 'さようなら', 'ありがとう', 'すみません', 'ごめんなさい', 'いらっしゃいませ',
+    'わたし', 'あなた', 'わたしたち', 'がくせい', 'せんせい', 'ともだち', 'かぞく', 'なまえ', 'げんき',
+    'にほんご', 'にほん', 'べとなむ', 'きょう', 'あした', 'きのう', 'まいにち', 'いま', 'てんき', 'じかん',
+    'がっこう', 'かいしゃ', 'でんしゃ', 'えき', 'みず', 'ごはん', 'りんご', 'みかん', 'ばなな', 'おちゃ',
+    'おいしい', 'おおきい', 'ちいさい', 'あたらしい', 'ふるい', 'たかい', 'やすい', 'たのしい', 'きれい',
+    'ください', 'ています', 'ていました', 'たいです', 'ましょう', 'でしょう', 'ませんでした', 'ました', 'ません', 'でした', 'ですか', 'ますか', 'です', 'ます',
+  ]);
+  for (const w of wordIndex.values()) {
+    const r = (w.reading || w.text || '').trim();
+    if (r.length >= 2 && /^[\u3040-\u30FFー]+$/.test(r)) knownKanas.add(r);
+  }
+  const sortedKanas = Array.from(knownKanas).sort((a, b) => b.length - a.length);
+  const PARTICLES = new Set(['は', 'が', 'を', 'に', 'で', 'へ', 'と', 'の', 'も', 'か', 'ね', 'よ']);
+  const PUNCT = /^[。、！？,.!?「」『』・]$/;
+
+  let pos = 0;
+  let buf = '';
+  const flushBuf = () => {
+    if (buf) {
+      boundaryTokens.push(buf);
+      buf = '';
+    }
+  };
+  while (pos < kanaSource.length) {
+    const ch = kanaSource[pos];
+    if (PUNCT.test(ch)) {
+      flushBuf();
+      boundaryTokens.push(ch);
+      pos += 1;
+      continue;
+    }
+    let matchedWord = '';
+    for (const kw of sortedKanas) {
+      if (kanaSource.startsWith(kw, pos)) {
+        matchedWord = kw;
+        break;
+      }
+    }
+    if (matchedWord) {
+      flushBuf();
+      boundaryTokens.push(matchedWord);
+      pos += matchedWord.length;
+      continue;
+    }
+    if (PARTICLES.has(ch) && (buf.length > 0 || boundaryTokens.length > 0)) {
+      flushBuf();
+      boundaryTokens.push(ch);
+      pos += 1;
+      continue;
+    }
+    buf += ch;
+    pos += 1;
+  }
+  flushBuf();
+
+  const out: string[] = [];
+  for (const tok of boundaryTokens) {
+    if (PUNCT.test(tok)) {
+      const asciiPunct = tok === '。' ? '.' : tok === '、' ? ',' : tok === '！' ? '!' : tok === '？' ? '?' : tok;
+      if (out.length > 0) out[out.length - 1] += asciiPunct;
+      else out.push(asciiPunct);
+    } else if (tok === 'は' && out.length > 0) {
+      out.push('wa');
+    } else if (tok === 'を') {
+      out.push('o');
+    } else if (tok === 'へ' && out.length > 0) {
+      out.push('e');
+    } else {
+      out.push(kanaToRomaji(tok));
+    }
+  }
+  return out.join(' ').replace(/\s+([.,!?])/g, '$1').trim();
+}
+
+/**
  * Dựng dòng phiên âm cho cả câu (dùng cho `translate-to-vi` EN, `pattern-cloze` và `quick-speak` fallback).
  * Bảo toàn vị trí ô trống (`___` / `＿＿`) để câu đề `pattern-cloze` đọc được trọn vẹn mà không lộ đáp án.
  */

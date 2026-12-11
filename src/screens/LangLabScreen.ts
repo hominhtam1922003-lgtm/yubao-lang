@@ -1159,6 +1159,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
   // =========================================================================
   // 3. PHÒNG 100 KANJI HÁN–VIỆT + Ô MỄ TỰ CÁCH + TÌM KIẾM + QUIZ (`#/ja/kanji`)
   // =========================================================================
+  await preloadLangAudioManifest('ja');
   let kanjiMode: 'study' | 'quiz' = 'study';
   let kanjiFilter: 'all' | 'N5' | 'N4' | 'todo' = 'all';
   let kanjiQuery = '';
@@ -1327,7 +1328,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
             <div data-ja-hw class="ac-mizige"></div>
             <div style="display:flex;gap:8px;">
-              <button type="button" class="btn btn-sm btn-listen" data-kj-speak="${escapeHtml(selectedKanji.compounds[0]?.word ?? selectedKanji.char)}">Nghe âm</button>
+              <button type="button" class="btn btn-sm btn-listen" data-kj-speak="${escapeHtml(selectedKanji.char)}">Nghe âm</button>
               <button type="button" class="btn btn-sm btn-soft" data-kj-anim>Xem nét</button>
               <button type="button" class="btn btn-sm btn-soft" data-kj-reset>Viết lại</button>
             </div>

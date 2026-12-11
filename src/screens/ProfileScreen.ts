@@ -31,7 +31,7 @@ import { requestDeleteAccountFlow } from '../components/DeleteAccountModal';
 import { openParentGateModal } from '../components/ParentGateModal';
 import { openConfirmActionModal } from '../components/ConfirmActionModal';
 import { openSignOutConfirmModal } from '../components/SignOutConfirmModal';
-import { switchAgeBandSafely } from '../services/parentProfileStore';
+import { loadFamilyRoster, switchAgeBandSafely, syncActiveProfileMetaFromSettings } from '../services/parentProfileStore';
 import {
   getAgeBandPolicy,
   getAllAgeBandPolicies,
@@ -57,6 +57,7 @@ import {
   getAudioEnvironmentDiagnostics,
   getEnglishAccent,
   getJapaneseFuriganaEnabled,
+  preloadLangAudioManifest,
   setEnglishAccent,
   setJapaneseFuriganaEnabled,
   speakChineseTts,
@@ -90,6 +91,9 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     ensureSettings(),
     queryMicrophonePermissionState(),
     getAllCards().catch(() => []),
+    preloadLangAudioManifest('en').catch(() => {}),
+    preloadLangAudioManifest('ja').catch(() => {}),
+    preloadLangAudioManifest('zh').catch(() => {}),
   ]);
   const totalSrsCardsCount = allCardsInit.length;
   let fsrsTelemetry: FsrsTelemetrySummary | null = null;
@@ -99,7 +103,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     fsrsTelemetry = null;
   }
   const currentMicPerm: MicPermissionState = micPermState;
-  let body = renderAppShell({ root, progress, settings });
+  let body = renderAppShell({ root, lang: settings.activeLang ?? 'zh', progress, settings });
   const enP = loadLangProgress('en');
   const jaP = loadLangProgress('ja');
   const zhScore = getYubaoScore('zh');
@@ -194,46 +198,58 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
 
   const achievements = [
     {
+      id: 'streak',
       title: 'Ngọn lửa kiên trì',
       desc: 'Đạt chuỗi 7 ngày học liên tiếp',
       cur: progress.bestStreak,
       target: 7,
       color: '#F59E0B',
+      iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4.4 0 7-3.2 7-7.2 0-3.3-2-5.9-3.6-7.7-.4 1.6-1.4 2.5-2.6 2.8C13.6 7 12.8 4 10.6 2 10.2 5.4 7 7.6 5.8 11c-.5 1.3-.8 2.5-.8 3.8C5 18.8 7.6 22 12 22z"/></svg>',
     },
     {
+      id: 'polyglot',
       title: 'Học giả Đa ngôn ngữ',
       desc: 'Hoàn thành bài học ở cả 3 ngôn ngữ Trung · Anh · Nhật',
       cur: langsActive,
       target: 3,
       color: '#10B981',
+      iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>',
     },
     {
+      id: 'symbols',
       title: 'Bậc thầy Ký tự & Phát âm',
       desc: 'Luyện 30 Hán tự / Âm IPA / Kana & Kanji',
       cur: totalSymbols,
       target: 30,
       color: '#2563EB',
+      iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h10M9 3v2M6 5c0 4.5 2.5 8 7 10M12 5c-1 4-4 7.5-8 10"/><path d="M14 19l3.5-9 3.5 9M15.2 16h4.6"/></svg>',
     },
     {
+      id: 'xp',
       title: 'Cột mốc 1.000 XP',
       desc: 'Tích lũy 1.000 XP học tập trên toàn hệ thống',
       cur: progress.xp,
       target: 1000,
       color: '#0EA5E9',
+      iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
     },
     {
+      id: 'legendary',
       title: 'Huy chương Huyền Thoại',
       desc: 'Vượt qua 3 thử thách Huyền Thoại ẩn phiên âm',
       cur: totalLegendaries,
       target: 3,
       color: '#8B5CF6',
+      iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18l-2-10-4.5 4L12 5l-2.5 7L5 8l-2 10z"/></svg>',
     },
     {
+      id: 'match',
       title: 'Xạ thủ Ghép cặp 60s',
       desc: 'Ghi từ 200 điểm trở lên ở Match Madness',
       cur: bestMatch,
       target: 200,
       color: '#E11D48',
+      iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
     },
   ];
 
@@ -296,7 +312,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       <!-- Thống kê 3 ngôn ngữ tách 3 lớp độc lập (YL-042) -->
       <section class="clay-card" style="padding:20px;margin-bottom:18px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-          <h2 style="margin:0;font-size:16.5px;color:var(--ac-ink);">Tiến độ Học tập 3 Lớp (Nội bộ)</h2>
+          <h2 style="margin:0;font-size:16.5px;color:var(--ac-ink);">Tiến độ học tập</h2>
           <button type="button" class="btn btn-sm btn-soft" data-pr-copy-cert>Sao chép Tóm tắt Tiến độ</button>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
@@ -310,18 +326,18 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             <div style="padding:14px;border-radius:14px;background:${item.bg};border:1.5px solid ${item.border};display:flex;flex-direction:column;gap:7px;">
               <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:${item.color};">
                 <span>${item.label}</span>
-                <span style="opacity:0.85;">${escapeHtml(item.s.levelBand)}</span>
+                <span style="opacity:0.85;">${escapeHtml(item.s.levelBand.replace(/Kiểm tra nội bộ/gi, 'Kiểm tra'))}</span>
               </div>
               <div data-progress-layer="coverage" style="padding:7px 9px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);font-size:12px;">
                 <div style="font-weight:800;color:var(--ac-ink);">1. Đã học qua: ${item.s.coverage.coveragePct}%</div>
                 <div style="color:var(--ac-muted);">${item.s.coverage.completedSteps}/${item.s.coverage.targetSteps} bài · ${item.s.coverage.symbolsMastered}/${item.s.coverage.targetSymbols} ${item.symUnit}</div>
               </div>
               <div data-progress-layer="verified" style="padding:7px 9px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);font-size:12px;">
-                <div style="font-weight:800;color:var(--ac-ink);">2. Điểm kiểm tra nội bộ: ${item.s.verified.hasVerifiedAttempt ? `${item.s.verified.mockBestPct}%${item.s.verified.verifiedStage ? ` (Chặng ${item.s.verified.verifiedStage}/4)` : ''}` : 'Chưa làm bài kiểm tra'}</div>
-                <div style="color:${item.s.verified.passedInternalBenchmark ? 'var(--ac-brand-text)' : 'var(--ac-muted)'};">${escapeHtml(item.s.verified.statusLabelVi)}</div>
+                <div style="font-weight:800;color:var(--ac-ink);">2. Điểm bài kiểm tra: ${item.s.verified.hasVerifiedAttempt ? `${item.s.verified.mockBestPct}%${item.s.verified.verifiedStage ? ` (Chặng ${item.s.verified.verifiedStage}/4)` : ''}` : 'Chưa làm bài kiểm tra'}</div>
+                <div style="color:${item.s.verified.passedInternalBenchmark ? 'var(--ac-brand-text)' : 'var(--ac-muted)'};">${escapeHtml(item.s.verified.statusLabelVi.replace(/nội bộ/gi, 'tự đánh giá'))}</div>
               </div>
               <div data-progress-layer="cando" style="padding:7px 9px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);font-size:12px;">
-                <div style="font-weight:800;color:var(--ac-ink);">3. Mục tiêu Can-do: ${item.s.canDo.unlockedCount}/${item.s.canDo.totalCount} mốc</div>
+                <div style="font-weight:800;color:var(--ac-ink);">3. Mục tiêu giao tiếp: ${item.s.canDo.unlockedCount}/${item.s.canDo.totalCount} mốc</div>
                 <div style="color:var(--ac-ink-2);line-height:1.4;">${escapeHtml(item.s.canDo.currentCanDoVi)}</div>
               </div>
             </div>
@@ -330,7 +346,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             .join('')}
         </div>
         <div data-pr-internal-disclaimer style="margin-top:10px;font-size:12px;color:var(--ac-muted);font-weight:600;">
-          Đây là thống kê tiến độ nội bộ theo chương trình Yubao Lang, không phải chứng chỉ khảo thí chính thức (HSK / CEFR / JLPT).
+          Đây là thống kê tiến độ tự học trong ứng dụng Yubao Lang, không phải chứng chỉ khảo thí chính thức (HSK / CEFR / JLPT).
         </div>
         ${(() => {
           const delayedStats = computeDelayedRetentionStats(progress);
@@ -467,10 +483,13 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
               const pct = Math.min(100, Math.round((a.cur / Math.max(1, a.target)) * 100));
               const unlocked = a.cur >= a.target;
               return `
-              <div style="padding:13px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid ${unlocked ? a.color : 'var(--ac-border)'};">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
-                  <strong style="font-size:14px;color:var(--ac-ink);">${escapeHtml(a.title)}</strong>
-                  <span style="font-size:11.5px;font-weight:800;color:${unlocked ? a.color : 'var(--ac-muted)'};">${unlocked ? '✓ Đạt' : `${Math.min(a.cur, a.target)}/${a.target}`}</span>
+              <div data-pr-badge="${a.id}" style="padding:13px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid ${unlocked ? a.color : 'var(--ac-border)'};">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                  <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+                    <span data-pr-badge-icon style="width:32px;height:32px;border-radius:10px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:${unlocked ? a.color : 'var(--ac-surface)'};color:${unlocked ? '#FFFFFF' : a.color};border:1.5px solid ${a.color};">${a.iconSvg}</span>
+                    <strong style="font-size:14px;color:var(--ac-ink);">${escapeHtml(a.title)}</strong>
+                  </div>
+                  <span style="font-size:11.5px;font-weight:800;flex-shrink:0;color:${unlocked ? a.color : 'var(--ac-muted)'};">${unlocked ? '✓ Đạt' : `${Math.min(a.cur, a.target)}/${a.target}`}</span>
                 </div>
                 <div style="font-size:12px;color:var(--ac-muted);margin-bottom:8px;">${escapeHtml(a.desc)}</div>
                 <div class="progress-track" style="height:7px;">
@@ -515,6 +534,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
               <div style="font-size:12px;color:var(--ac-muted);">Hán tự: ${zhScript === 'traditional' ? 'Phồn thể (繁體)' : 'Giản thể (简体)'} · Giao diện: ${isDark ? 'Tối (Dark)' : 'Sáng (Light)'}</div>
             </div>
             <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm btn-listen" data-pr-test-zh>Nghe thử</button>
               <button type="button" class="btn btn-sm btn-soft" data-pr-zh-script>Đổi ${zhScript === 'traditional' ? 'Giản thể' : 'Phồn thể'}</button>
               <button type="button" class="btn btn-sm btn-soft" data-pr-theme>Đổi ${isDark ? 'Sáng' : 'Tối'}</button>
             </div>
@@ -596,7 +616,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       <section class="clay-card" style="padding:20px;margin-bottom:18px;">
         <h2 style="margin:0 0 12px;font-size:16.5px;color:var(--ac-ink);">Cài đặt học tập & Sao lưu</h2>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:${nameNotice ? '6px' : '14px'};">
-          <input type="text" data-pr-name value="${escapeHtml(settings.learnerName)}" placeholder="Tên hiển thị" style="flex:1;min-width:200px;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:700;" />
+          <input type="text" maxlength="40" data-pr-name value="${escapeHtml(settings.learnerName)}" placeholder="Tên hiển thị (tối đa 40 ký tự)" style="flex:1;min-width:200px;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:700;" />
           <button type="button" class="btn btn-sm btn-comm" data-pr-save-name>Lưu tên</button>
         </div>
         ${nameNotice ? `<div data-pr-name-msg role="status" style="margin-bottom:14px;font-size:12.5px;font-weight:700;color:${nameNoticeIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(nameNotice)}</div>` : ''}
@@ -653,6 +673,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
           <a href="#/parents" class="btn btn-sm btn-comm" data-pr-parent-area>Khu vực phụ huynh</a>
           <a href="#/for-parents" class="btn btn-sm btn-soft" data-pr-for-parents>Dành cho phụ huynh</a>
           <a href="#/privacy" class="btn btn-sm btn-soft" data-pr-privacy-link>Chính sách bảo mật</a>
+          <a href="#/terms" class="btn btn-sm btn-soft" data-pr-terms-link>Điều khoản &amp; Hoàn tiền</a>
           <button type="button" class="btn btn-sm btn-soft" data-pr-re-onboard>Chạy lại chọn nhóm tuổi &amp; ngôn ngữ</button>
           <button type="button" class="btn btn-sm btn-soft" data-pr-reset-brain>Đặt lại độ khó bài học</button>
           <button type="button" class="btn btn-sm btn-soft" data-pr-export>Tải bản sao lưu</button>
@@ -747,10 +768,10 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     });
 
     body.querySelector('[data-pr-copy-cert]')?.addEventListener('click', async () => {
-      const txt = `Yubao Lang — Tóm tắt tiến độ 3 lớp nội bộ của ${settings.learnerName}: Tiếng Trung (Đã học ${zhScore.coverage.coveragePct}% · Kiểm chứng ${zhScore.verified.mockBestPct}% · Can-do ${zhScore.canDo.unlockedCount}/4) · Tiếng Anh (Đã học ${enScore.coverage.coveragePct}% · Kiểm chứng ${enScore.verified.mockBestPct}% · Can-do ${enScore.canDo.unlockedCount}/4) · Tiếng Nhật (Đã học ${jaScore.coverage.coveragePct}% · Kiểm chứng ${jaScore.verified.mockBestPct}% · Can-do ${jaScore.canDo.unlockedCount}/4). (Thống kê tiến độ nội bộ chương trình Yubao, không phải chứng chỉ khảo thí HSK/CEFR/JLPT.)`;
+      const txt = `Yubao Lang — Tóm tắt tiến độ học của ${settings.learnerName}: Tiếng Trung (Đã học ${zhScore.coverage.coveragePct}% · Kiểm tra ${zhScore.verified.mockBestPct}% · Mục tiêu giao tiếp ${zhScore.canDo.unlockedCount}/4) · Tiếng Anh (Đã học ${enScore.coverage.coveragePct}% · Kiểm tra ${enScore.verified.mockBestPct}% · Mục tiêu giao tiếp ${enScore.canDo.unlockedCount}/4) · Tiếng Nhật (Đã học ${jaScore.coverage.coveragePct}% · Kiểm tra ${jaScore.verified.mockBestPct}% · Mục tiêu giao tiếp ${jaScore.canDo.unlockedCount}/4). (Thống kê tiến độ tự học trong ứng dụng Yubao Lang, không phải chứng chỉ khảo thí HSK/CEFR/JLPT.)`;
       try {
         await navigator.clipboard.writeText(txt);
-        syncNotice = 'Đã sao chép tóm tắt tiến độ 3 lớp nội bộ vào bộ nhớ tạm!';
+        syncNotice = 'Đã sao chép tóm tắt tiến độ học vào bộ nhớ tạm!';
       } catch {
         syncNotice = txt;
       }
@@ -765,19 +786,25 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       render();
     });
     body.querySelector('[data-pr-reset-brain]')?.addEventListener('click', () => {
-      // Cụm L (71): Hỏi xác nhận rõ trước khi đặt lại độ khó thích ứng cho cả 3 ngôn ngữ
-      openConfirmActionModal({
-        modalKey: 'reset-irt',
-        titleVi: 'Đặt lại độ khó bài học cho cả 3 ngôn ngữ?',
-        bodyVi:
-          'Thao tác này sẽ đưa mức độ khó gợi ý bài học của cả Tiếng Trung, Tiếng Anh và Tiếng Nhật về mặc định ban đầu. Tiến độ bài đã xong, điểm XP và thẻ ôn tập vẫn được giữ nguyên.',
-        confirmLabelVi: 'Xác nhận đặt lại',
-        cancelLabelVi: 'Giữ nguyên',
-        danger: true,
-        onConfirm: () => {
-          resetAllBrainStates();
-          syncNotice = 'Đã đặt lại độ khó gợi ý bài học về mức mặc định cho cả 3 ngôn ngữ.';
-          render();
+      // Wave 15 (#6): Đặt lại độ khó phải qua Cổng phụ huynh trước khi mở hộp xác nhận
+      openParentGateModal({
+        actionLabelVi: 'đặt lại độ khó bài học cho cả 3 ngôn ngữ',
+        requireFresh: true,
+        onPass: () => {
+          openConfirmActionModal({
+            modalKey: 'reset-irt',
+            titleVi: 'Đặt lại độ khó bài học cho cả 3 ngôn ngữ?',
+            bodyVi:
+              'Thao tác này sẽ đưa mức độ khó gợi ý bài học của cả Tiếng Trung, Tiếng Anh và Tiếng Nhật về mặc định ban đầu. Tiến độ bài đã xong, điểm XP và thẻ ôn tập vẫn được giữ nguyên.',
+            confirmLabelVi: 'Xác nhận đặt lại',
+            cancelLabelVi: 'Giữ nguyên',
+            danger: true,
+            onConfirm: () => {
+              resetAllBrainStates();
+              syncNotice = 'Đã đặt lại độ khó gợi ý bài học về mức mặc định cho cả 3 ngôn ngữ.';
+              render();
+            },
+          });
         },
       });
     });
@@ -861,7 +888,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       }
     });
     body.querySelector('[data-pr-test-en]')?.addEventListener('click', () => {
-      speakLangText('en', 'Hello! Welcome to Yubao Language Academy.', 0.96);
+      speakLangText('en', 'Hello! Welcome to Yubao Language Academy.', 0.96, undefined, undefined, 'audio/en/c82bf3bf6d21.mp3');
     });
     const syncShellToggles = () => {
       const furiBtn = root.querySelector<HTMLElement>('[data-toggle-ja-furi]');
@@ -879,8 +906,8 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       render();
     });
     body.querySelector('[data-pr-test-ja]')?.addEventListener('click', () => {
-      // Wave 14 (GỐC 7): Dùng từ nằm trong kho MP3 tiếng Nhật đóng gói ("こんにちは") để luôn phát đúng giọng Nhật, không rơi về giọng Anh trên máy thiếu TTS Nhật
-      speakLangText('ja', 'こんにちは', 0.95);
+      // Truyền thẳng đường dẫn MP3 tiếng Nhật đóng gói ("こんにちは") để phát đồng bộ ngay trong user gesture, không bị chặn tự phát khi chờ tải manifest
+      speakLangText('ja', 'こんにちは', 0.95, undefined, undefined, 'audio/ja/20427a708c3f.mp3');
     });
     body.querySelector('[data-pr-ja-furi]')?.addEventListener('click', () => {
       const nextFuri = !getJapaneseFuriganaEnabled();
@@ -888,6 +915,13 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       setLangHintsPreference('ja', nextFuri);
       syncShellToggles();
       render();
+    });
+    body.querySelector('[data-pr-test-zh]')?.addEventListener('click', () => {
+      void audioService.playDetailed('audio/zh/35d8f5946cf0.mp3', { rate: 0.94, callOnEndOnFailure: false }).then((res) => {
+        if (!res.ok && res.reason !== 'superseded' && res.reason !== 'autoplay-blocked') {
+          speakChineseTts('你好！欢迎来到 Yubao。', 0.94);
+        }
+      });
     });
     body.querySelector('[data-pr-zh-script]')?.addEventListener('click', () => {
       setHanziScriptMode(getHanziScriptMode() === 'traditional' ? 'simplified' : 'traditional');
@@ -923,8 +957,22 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         return;
       }
       const val = sanitizeLearnerName(raw);
-      await saveSettings({ learnerName: val });
+      // Wave 15 (#7): Chặn trùng tên với hồ sơ khác trên cùng thiết bị
+      const roster = loadFamilyRoster();
+      const lowerVal = val.toLowerCase();
+      const dup = roster.profiles.find(
+        (p) => p.id !== roster.activeProfileId && p.name.trim().toLowerCase() === lowerVal,
+      );
+      if (dup) {
+        nameNoticeIsErr = true;
+        nameNotice = `Tên "${val}" đã được dùng cho một hồ sơ khác trên máy — hãy chọn tên khác để tránh nhầm lẫn.`;
+        syncNotice = nameNotice;
+        render();
+        return;
+      }
+      const saved = await saveSettings({ learnerName: val });
       settings.learnerName = val;
+      syncActiveProfileMetaFromSettings(saved);
       // Cụm N (83): Nếu tên bị cắt gọn hoặc loại bỏ ký tự đặc biệt so với chuỗi người dùng gõ, thông báo rõ thay vì cắt im lặng
       const wasModified = val !== raw.replace(/\s+/g, ' ').trim();
       nameNoticeIsErr = false;
@@ -978,17 +1026,23 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         return;
       }
       const next = !readTelemetryOptIn();
-      // MỚI-12D (PA1) + Wave 14 (GỐC 7): Cập nhật & lưu ngay lập tức, đồng bộ hoàn toàn trước khi hoàn tất thao tác
-      settings.anonymousContentTelemetryOptIn = next;
-      syncNotice = next
-        ? 'Đã bật đóng góp thống kê ẩn danh phát hiện câu hỏi hỏng (lưu nhãn cục bộ trên máy, 0 thông tin cá nhân, 0 đáp án gõ tự do).'
-        : 'Đã tắt đóng góp thống kê ẩn danh và dọn sạch hàng đợi thống kê cục bộ.';
-      render();
-      const saved = await saveSettings({ anonymousContentTelemetryOptIn: next }).catch(() => null);
-      if (saved) {
-        settings.anonymousContentTelemetryOptIn = saved.anonymousContentTelemetryOptIn;
-        render();
-      }
+      // Wave 15 (#6): Công tắc thống kê ẩn danh qua Cổng phụ huynh ở mọi hồ sơ
+      openParentGateModal({
+        actionLabelVi: next ? 'bật đóng góp thống kê ẩn danh phát hiện câu hỏi hỏng' : 'tắt đóng góp thống kê ẩn danh',
+        requireFresh: true,
+        onPass: async () => {
+          settings.anonymousContentTelemetryOptIn = next;
+          syncNotice = next
+            ? 'Đã bật đóng góp thống kê ẩn danh phát hiện câu hỏi hỏng (lưu nhãn cục bộ trên máy, 0 thông tin cá nhân, 0 đáp án gõ tự do).'
+            : 'Đã tắt đóng góp thống kê ẩn danh và dọn sạch hàng đợi thống kê cục bộ.';
+          render();
+          const saved = await saveSettings({ anonymousContentTelemetryOptIn: next }).catch(() => null);
+          if (saved) {
+            settings.anonymousContentTelemetryOptIn = saved.anonymousContentTelemetryOptIn;
+            render();
+          }
+        },
+      });
     });
     body.querySelectorAll<HTMLElement>('[data-pr-goal]').forEach((b) => {
       b.addEventListener('click', async () => {
@@ -1002,7 +1056,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         } catch {
           // ignore
         }
-        body = renderAppShell({ root, progress, settings });
+        body = renderAppShell({ root, lang: settings.activeLang ?? 'zh', progress, settings });
         render();
       });
     });
@@ -1070,7 +1124,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         if (disposed) return;
         Object.assign(progress, freshP);
         Object.assign(settings, freshS);
-        body = renderAppShell({ root, progress, settings });
+        body = renderAppShell({ root, lang: settings.activeLang ?? 'zh', progress, settings });
         render();
       });
     }

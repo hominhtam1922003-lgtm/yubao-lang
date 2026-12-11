@@ -18,8 +18,14 @@ import {
 import { triggerBackgroundSync } from '../services/authService';
 import { CURRENT_ONBOARDING_VERSION, type ActiveLanguage, type CurriculumTrack } from '../services/db';
 import { applyLangPlacementStage, exportMultiLangCloudSnapshot, saveLangActiveStage } from '../services/langProgressStore';
-import { ensureFamilyRosterInitialized } from '../services/parentProfileStore';
-import { setJapaneseFuriganaEnabled, speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { ensureFamilyRosterInitialized, syncActiveProfileMetaFromSettings } from '../services/parentProfileStore';
+import {
+  preloadLangAudioManifest,
+  setJapaneseFuriganaEnabled,
+  speakChineseTts,
+  speakLangText,
+  stopLangSpeech,
+} from '../services/langSpeech';
 import { exportDuoCloudSnapshot } from '../services/mistakeBank';
 import { applyAccessibilityDocumentClasses } from '../services/accessibilityPrefs';
 import { bindInAppBrowserBanner, renderInAppBrowserBannerHtml } from '../services/platformEnv';
@@ -198,6 +204,11 @@ function clearOnboardingDraft(): void {
 
 export async function renderOnboardingScreen(root: HTMLElement): Promise<() => void> {
   const settings = await ensureSettings();
+  void Promise.all([
+    preloadLangAudioManifest('zh').catch(() => {}),
+    preloadLangAudioManifest('en').catch(() => {}),
+    preloadLangAudioManifest('ja').catch(() => {}),
+  ]);
   const draft = loadOnboardingDraft();
   // Tối đa 2 màn: step 0 (Màn 1: Band tuổi + Ngôn ngữ + Vào Bài 1 ngay) | step 1 (Màn 2 tuỳ chọn: Trình độ / Xếp cấp)
   let step: 0 | 1 = draft.step === 1 ? 1 : 0;
@@ -244,7 +255,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
         applyLangPlacementStage(selectedLang, startPlan.stage, []);
       }
     }
-    await saveSettings({
+    const saved = await saveSettings({
       activeLang: selectedLang,
       ageBand: band,
       sessionLimitMinutes: undefined,
@@ -257,8 +268,23 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
       onboardingDone: true,
       onboardingVersion: CURRENT_ONBOARDING_VERSION,
     });
-    // GỐC 1: Đồng bộ ngay hồ sơ gia đình với tuổi/ngôn ngữ/giới hạn phiên vừa chọn (không để roster cũ ghi đè lại tuổi/phút)
+    // Wave 15 (#1 & #8): Đồng bộ 1 nguồn sự thật hồ sơ gia đình + xoá bộ nhớ Chặng cũ tránh rơi vào chặng trống
     await ensureFamilyRosterInitialized().catch(() => {});
+    syncActiveProfileMetaFromSettings(saved);
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        for (const k of Object.keys(sessionStorage)) {
+          if (k.startsWith('yubao-zh-active-stage-v1:') || k.startsWith('yubao-lib-stage-')) {
+            sessionStorage.removeItem(k);
+          }
+        }
+      }
+    } catch {
+      // ignore private mode
+    }
+    if (selectedLang === 'en' || selectedLang === 'ja') {
+      saveLangActiveStage(selectedLang, startPlan.stage);
+    }
     clearOnboardingDraft();
     void triggerBackgroundSync('Onboarding:finish');
     if (target === 'lesson1') {
@@ -275,9 +301,12 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
   const render = () => {
     persistDraft();
     const langMeta = LANG_CARDS.find((l) => l.id === selectedLang) ?? LANG_CARDS[0];
-    const accentStyle = `--ac-brand:${langMeta.brand};--ac-brand-deep:${langMeta.deep};--ac-brand-soft:${langMeta.soft};--ac-brand-text:${langMeta.deep};`;
+    // Wave 15 (#5): Không ghi đè --ac-brand-soft bằng màu nền sáng cứng để chế độ tối giữ tương phản cao
+    const accentStyle = `--ac-brand:${langMeta.brand};--ac-brand-deep:${langMeta.deep};--ac-brand-soft:color-mix(in srgb, ${langMeta.brand} 16%, var(--ac-card));--ac-brand-text:var(--ac-ink);`;
     const policies = getAllAgeBandPolicies();
     const canContinue = selectedAgeBand !== null;
+    const isReonboarding = Boolean(settings.onboardingDone);
+    const currentPathHref = (settings.activeLang ?? 'zh') === 'zh' ? '#/path' : `#/${settings.activeLang}/path`;
 
     let contentHtml = '';
 
@@ -304,6 +333,14 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
             </div>
             <h1 style="margin:4px 0 6px;font-size:25px;font-weight:800;color:var(--ac-ink);">Ai sẽ học trên hồ sơ này?</h1>
             <p style="margin:0 0 14px;font-size:14px;color:var(--ac-muted);">Chọn nhóm tuổi (bắt buộc) để mở đúng chế độ nghe–chạm, thời lượng nghỉ và nội dung phù hợp.</p>
+            ${
+              isReonboarding
+                ? `<div data-ob-reonboard-warn style="margin-bottom:14px;padding:10px 13px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:13px;line-height:1.5;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                     <span>⚠️ <strong>Bạn đang thiết lập lại hồ sơ đang học:</strong> Đổi nhóm tuổi hoặc ngôn ngữ sẽ cập nhật chế độ học của hồ sơ hiện tại (đã chọn sẵn cài đặt hiện tại ở dưới).</span>
+                     <a href="${currentPathHref}" class="btn btn-sm btn-soft" data-ob-keep-current>Giữ hiện tại &amp; về Lộ trình</a>
+                   </div>`
+                : ''
+            }
 
             <div role="radiogroup" aria-label="Chọn nhóm tuổi" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:14px;">
               ${policies
@@ -316,7 +353,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
                       aria-checked="${active}"
                       class="yw-match-card ${active ? 'is-selected' : ''}"
                       data-ob-age-band="${p.band}"
-                      style="padding:14px 13px;align-items:flex-start;text-align:left;min-height:104px;${active ? `border-color:${p.badgeColor};border-bottom-color:${p.badgeColor};background:var(--ac-brand-soft);` : ''}"
+                      style="padding:14px 13px;align-items:flex-start;text-align:left;min-height:104px;${active ? `border-color:${p.badgeColor};border-bottom-color:${p.badgeColor};background:color-mix(in srgb, ${p.badgeColor} 15%, var(--ac-card));` : ''}"
                     >
                       <div style="display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:5px;">
                         <span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;color:${p.badgeColor};background:var(--ac-bg-soft);border:1px solid ${p.badgeColor}66;">${escapeHtml(p.shortLabelVi)}</span>
@@ -342,7 +379,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
                 const active = selectedLang === l.id;
                 const isKid = selectedAgeBand ? isChildAgeBand(selectedAgeBand) : false;
                 return `
-                  <div class="yw-match-card ${active ? 'is-selected' : ''}" data-ob-lang-card="${l.id}" style="padding:13px 14px;align-items:flex-start;text-align:left;${active ? `border-color:${l.brand};border-bottom-color:${l.deep};background:var(--ac-brand-soft);` : ''}">
+                  <div class="yw-match-card ${active ? 'is-selected' : ''}" data-ob-lang-card="${l.id}" style="padding:13px 14px;align-items:flex-start;text-align:left;${active ? `border-color:${l.brand};border-bottom-color:${l.deep};background:color-mix(in srgb, ${l.brand} 15%, var(--ac-card));` : ''}">
                     <div style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
                       <button type="button" data-ob-lang="${l.id}" aria-pressed="${active ? 'true' : 'false'}" style="flex:1;display:flex;align-items:center;gap:9px;background:transparent;border:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit;">
                         <span style="width:36px;height:36px;border-radius:10px;background:${l.brand};color:#FFF;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0;">${l.badge}</span>
@@ -469,6 +506,8 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
         <footer style="max-width:860px;margin:18px auto 0;text-align:center;font-size:12.5px;color:var(--ac-muted);">
           <a href="#/privacy" data-ob-privacy-link style="color:var(--ac-muted);font-weight:700;text-decoration:underline;">Chính sách bảo mật &amp; Dữ liệu trẻ em</a>
           ·
+          <a href="#/terms" data-ob-terms-link style="color:var(--ac-muted);font-weight:700;text-decoration:underline;">Điều khoản &amp; Hoàn tiền</a>
+          ·
           <a href="#/for-parents" style="color:var(--ac-muted);font-weight:700;text-decoration:underline;">Dành cho phụ huynh</a>
         </footer>
       </div>
@@ -571,8 +610,10 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
         const id = b.dataset.obHear as ActiveLanguage;
         const meta = LANG_CARDS.find((x) => x.id === id);
         if (!meta) return;
-        if (id === 'en' || id === 'ja') {
-          speakLangText(id, meta.samplePhrase, 0.95);
+        if (id === 'en') {
+          speakLangText('en', meta.samplePhrase, 0.95, undefined, undefined, 'audio/en/c82bf3bf6d21.mp3');
+        } else if (id === 'ja') {
+          speakLangText('ja', meta.samplePhrase, 0.95, undefined, undefined, 'audio/ja/96443de0c347.mp3');
         } else {
           speakChineseTts(meta.samplePhrase, 0.92);
         }

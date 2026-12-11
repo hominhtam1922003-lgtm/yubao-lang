@@ -108,15 +108,21 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
                  <a href="#/${lang}/path" class="btn btn-sm btn-comm">Về Lộ trình học</a>
                </div>`
             : units
-            .map((u) => {
+            .map((u, epIdx) => {
               const isDone = doneSet.has(`u${u.id}:radio`);
+              const fullStageCount = course.units.filter((x) => x.stage === activeStage).length;
+              const isFilteredStage = units.length < fullStageCount;
+              const epDisplayNum = isFilteredStage ? epIdx + 1 : u.id;
+              const epDisplayTitle = isFilteredStage
+                ? u.radio.title.replace(/^Radio\s+Tập\s+\d+\s*·\s*/i, `Radio Tập ${epDisplayNum} · `)
+                : u.radio.title;
               return `
                 <article class="clay-card" style="padding:18px;display:flex;flex-direction:column;gap:8px;">
                   <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span class="chip">${escapeHtml(u.levelBadge)} · Tập ${u.id}</span>
+                    <span class="chip">${escapeHtml(u.levelBadge)} · Tập ${epDisplayNum}</span>
                     ${isDone ? `<span style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Đã nghe</span>` : ''}
                   </div>
-                  <h3 style="margin:0;font-size:17px;color:var(--ac-ink);">${escapeHtml(u.radio.title)}</h3>
+                  <h3 style="margin:0;font-size:17px;color:var(--ac-ink);">${escapeHtml(epDisplayTitle)}</h3>
                   ${renderExtensiveBadgeHtml(evalMap.get(u.id)!)}
                   <div style="font-size:13px;color:var(--ac-muted);">${escapeHtml(u.radio.subtitleVi)}</div>
                   <a href="#/${lang}/radio/${u.id}" class="btn btn-sm btn-listen" style="margin-top:auto;">Nghe Radio & Nhập vai →</a>
@@ -165,11 +171,13 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
     };
   }
   const ep = unit.radio;
+  // Wave 15 (#10 & #15): Nút Back của Radio luôn về thư viện Radio của ngôn ngữ hiện tại; thanh tiến độ bắt đầu ở 0% trước khi phát
   const shell = renderFocusShell({
     root,
-    progressPct: 16,
+    progressPct: 0,
     accentVar: course.accentColor,
     backHref: `#/${lang}/radio`,
+    preferExplicitBackHref: true,
   });
   const stageEl = root.querySelector<HTMLElement>('.yw-study-stage');
   if (stageEl) {
@@ -227,6 +235,16 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
         blindListenCount += 1;
         if (showTranscript && speed === 1) {
           replayCompleted = true;
+        }
+        // Wave 15 (#15): Nghe hết tập Radio là đánh dấu "Đã nghe" ngay trên thư viện & ghi nhận vào Hồ sơ
+        if (!recorded) {
+          markLangStepDone(lang, `u${unit.id}:radio`);
+          void recordStudyActivity({
+            xpEarned: 10,
+            completedLessonId: `radio:${lang}:u${unit.id}`,
+            source: 'radio',
+            activityKey: `radio-listen:${lang}:u${unit.id}`,
+          });
         }
       }
       playingIdx = -1;
@@ -293,6 +311,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
           const plannedXp = 40 * boostMult;
           const after = await recordStudyActivity({
             xpEarned: plannedXp,
+            completedLessonId: `radio:${lang}:u${unit.id}`,
             source: 'radio',
             activityKey: `radio:${lang}:u${unit.id}`,
           });
@@ -354,23 +373,41 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
         showTranscript = true;
         deafAutoOpenedTranscript = true;
       }
-      // Lỗi 117: Bước "2. Phản hồi" trên Radio EN/JA có câu kiểm tra hiểu nhanh có thật thay vì vỏ trống
+      // Lỗi 117 & #10: Bước "2. Phản hồi" trên Radio EN/JA luôn dùng câu Việt hoàn chỉnh (không độn từ lẻ như "bền vững") và xáo trộn vị trí đáp án
       const keyTrack = ep.tracks[0];
-      const recallOptions = keyTrack
-        ? Array.from(
-            new Set([
-              keyTrack.vi,
-              ...ep.tracks.slice(1, 3).map((t) => t.vi),
-              ...unit.words.slice(0, 3).map((w) => w.meaningVi),
-            ].filter(Boolean)),
-          ).slice(0, 3)
+      const stageVisibleUnits = course.units.filter(
+        (u) => u.stage === unit.stage && isUnitAllowedForAgeBand(lang, u.stage, u.id, ageBand),
+      );
+      const stageFullCount = course.units.filter((u) => u.stage === unit.stage).length;
+      const stageEpIdx = stageVisibleUnits.findIndex((u) => u.id === unit.id);
+      const displayEpNum =
+        stageVisibleUnits.length < stageFullCount && stageEpIdx >= 0 ? stageEpIdx + 1 : unit.id;
+      const displayEpTitle =
+        stageVisibleUnits.length < stageFullCount && stageEpIdx >= 0
+          ? ep.title.replace(/Tập\s+\d+/i, `Tập ${displayEpNum}`)
+          : ep.title;
+      const sentenceDistractors = [
+        ...ep.tracks.slice(1).map((t) => t.vi),
+        ...(unit.story?.lines ?? []).map((l) => l.vi),
+        ...(ep.roleplay ?? []).map((r) => r.npcVi),
+        ...unit.words.map((w) => w.example?.vi ?? ''),
+      ].filter((s) => Boolean(s) && s.trim().split(/\s+/).length >= 4 && s.trim() !== keyTrack?.vi?.trim());
+      const recallPool = keyTrack
+        ? Array.from(new Set([keyTrack.vi, ...sentenceDistractors])).slice(0, 3)
         : [];
-      shell.setProgress(playingIdx >= 0 ? 35 : 22);
+      const recallOptions = recallPool.length >= 2 ? shuffleWithSeed(recallPool, unit.id * 41 + 7) : recallPool;
+      const lrdPct =
+        playingIdx >= 0
+          ? Math.min(48, Math.round(((playingIdx + 1) / Math.max(1, ep.tracks.length)) * 48))
+          : blindListenCount > 0
+            ? 50
+            : 0;
+      shell.setProgress(lrdPct);
       shell.body.innerHTML = `
         <section class="ac-question-stage">
-          <div style="margin-bottom:10px;"><span class="yw-room-pill">${escapeHtml(unit.levelBadge)} · Đài Radio Tập ${unit.id}</span></div>
+          <div style="margin-bottom:10px;"><span class="yw-room-pill">${escapeHtml(unit.levelBadge)} · Đài Radio Tập ${displayEpNum}</span></div>
           ${renderListeningCycleStepperHtml(listenState)}
-          <h2 style="margin:0 0 6px;font-size:23px;color:var(--ac-ink);">${escapeHtml(ep.title)}</h2>
+          <h2 style="margin:0 0 6px;font-size:23px;color:var(--ac-ink);">${escapeHtml(displayEpTitle)}</h2>
           <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);">${escapeHtml(ep.subtitleVi)}</p>
 
           <div class="clay-card" style="padding:26px 22px;margin-bottom:18px;text-align:center;">

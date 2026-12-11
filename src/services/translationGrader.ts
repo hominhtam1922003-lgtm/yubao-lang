@@ -470,7 +470,28 @@ function matchesAllowedVietnameseReorder(a: string, b: string): boolean {
   return false;
 }
 
-const VI_OPTIONAL_POLITE_TOKENS = new Set(['ạ', 'nhé', 'nha', 'ơi', 'xin', 'vui', 'lòng', 'rất', 'của', 'là', 'thì']);
+const VI_OPTIONAL_POLITE_TOKENS = new Set([
+  'ạ', 'nhé', 'nha', 'ơi', 'xin', 'vui', 'lòng', 'rất', 'của', 'là', 'thì',
+  'có', 'vẫn', 'đang', 'nhỉ', 'chứ', 'à', 'thế', 'vậy', 'đấy', 'luôn',
+]);
+
+function stripVietnameseDiacritics(s: string): string {
+  return s
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFC');
+}
+
+function normalizeViOptionalQuestionParticles(s: string): string {
+  // "bạn có khỏe không" ↔ "bạn khỏe không"; "hôm nay bạn có bận không" ↔ "hôm nay bạn bận không"
+  return s
+    .replace(/(?<!\p{L})có\s+((?:\p{L}+\s+){0,2}\p{L}+)\s+không(?!\p{L})/gu, '$1 không')
+    .replace(/(?<!\p{L})chào\s+bạn(?!\p{L})/gu, 'xin chào')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 function stripOptionalViTokens(s: string): string {
   const toks = s.split(/\s+/).filter(Boolean);
@@ -478,47 +499,95 @@ function stripOptionalViTokens(s: string): string {
   return core.length >= 2 ? core.join(' ') : s;
 }
 
-/** Chấm câu dịch tiếng Việt bằng chuẩn hóa mềm (YL-034: dấu câu/khoảng trắng/hoa thường/biến thể ngoặc-gạch chéo/đồng nghĩa/đảo trạng ngữ + dung sai gõ phím có bảo vệ phủ định). */
+function hasVietnameseNegation(normalizedVi: string): boolean {
+  // Bỏ tiểu từ nghi vấn cuối câu ("... không?", "... chưa?", "... phải không ạ?") để không nhận nhầm câu hỏi khẳng định thành phủ định!
+  const noAccent = stripVietnameseDiacritics(normalizedVi)
+    .replace(/\s+(?:khong|chua|phai khong|dung khong|duoc khong)(?:\s+(?:a|nhi|nhe|nha|vay|the|chu|sao|ha|da|oi))*$/i, '')
+    .trim();
+  if (!noAccent) return false;
+  return /(?:^|\s)(?:khong|chang|cha|dung|cho|chua)(?:\s|$)/.test(noAccent);
+}
+
+/** Chấm câu dịch tiếng Việt bằng chuẩn hóa mềm (YL-034 + Tab 2 #5: chấp nhận biến thể đúng nghĩa, có/không dấu, thừa/thiếu từ đệm không đổi nghĩa, bảo vệ từ phủ định). */
 export function gradeVietnameseTranslation(
   userRaw: string,
   expectedRaw: string,
 ): { ok: boolean; typoNotice?: string } {
   const u = normalizeViAnswer(normalizeSoftText(userRaw));
   if (!u) return { ok: false };
-  const cu = canonicalVietnamese(u);
+  const cu = normalizeViOptionalQuestionParticles(canonicalVietnamese(u));
   const cuWords = cu.split(' ').filter(Boolean);
+  const cuStripped = stripOptionalViTokens(cu);
+  const cuNoAccent = stripVietnameseDiacritics(cu);
+  const cuStrippedNoAccent = stripVietnameseDiacritics(cuStripped);
+  const hasNegU = hasVietnameseNegation(cu);
 
   const expectedVariants = expandSoftExpectedVariants(expectedRaw);
   for (const variant of expectedVariants) {
     const e = normalizeViAnswer(variant);
     if (!e) continue;
     if (u === e) return { ok: true };
-    const ce = canonicalVietnamese(e);
+    const ce = normalizeViOptionalQuestionParticles(canonicalVietnamese(e));
     if (cu === ce) return { ok: true };
     if (matchesAllowedVietnameseReorder(cu, ce)) return { ok: true };
-    // GỐC 4: Chấp nhận câu dịch tiếng Việt tự nhiên thêm/bớt hư từ lịch sự (vd "ạ/nhé/của/xin") miễn 0 thay đổi phủ định
-    if (cuWords.length >= 3 && ce.split(' ').length >= 3) {
-      const hasNegU = cuWords.some((w) => VI_NEGATION_WORDS.has(w));
-      const hasNegE = ce.split(' ').some((w) => VI_NEGATION_WORDS.has(w));
-      if (hasNegU === hasNegE && stripOptionalViTokens(cu) === stripOptionalViTokens(ce)) {
-        return { ok: true };
+
+    const ceStripped = stripOptionalViTokens(ce);
+    const ceNoAccent = stripVietnameseDiacritics(ce);
+    const ceStrippedNoAccent = stripVietnameseDiacritics(ceStripped);
+    const hasNegE = hasVietnameseNegation(ce);
+
+    // Chấp nhận thêm/bớt hư từ đệm (vd "có", "ạ", "nhé", "của", "xin") miễn không đổi cực phủ định
+    if (hasNegU === hasNegE && (cuStripped === ceStripped || matchesAllowedVietnameseReorder(cuStripped, ceStripped))) {
+      return { ok: true };
+    }
+
+    // Chấp nhận gõ không dấu tiếng Việt khi khớp trọn nghĩa & không đổi cực phủ định (báo nhẹ nhắc gõ dấu)
+    if (hasNegU === hasNegE) {
+      if (
+        cuNoAccent === ceNoAccent ||
+        cuStrippedNoAccent === ceStrippedNoAccent ||
+        matchesAllowedVietnameseReorder(cuNoAccent, ceNoAccent) ||
+        matchesAllowedVietnameseReorder(cuStrippedNoAccent, ceStrippedNoAccent)
+      ) {
+        return { ok: true, typoNotice: `Đúng nghĩa! Lần sau nhớ gõ đủ dấu tiếng Việt nhé. Câu mẫu: “${expectedRaw}”` };
       }
     }
   }
 
   // Dung sai lỗi gõ phím mềm (1 ký tự cho câu >= 6 ký tự; tối đa 2 ký tự cho câu dài >= 16 ký tự)
-  // luôn bảo vệ từ phủ định (không/chưa/chẳng/đừng) để không chấm sai nghĩa!
+  // và kiểm khớp theo ý (tập từ nội dung khớp >= 85% với chênh lệch <= 1 từ đệm) luôn bảo vệ từ phủ định!
   for (const variant of expectedVariants) {
-    const ce = canonicalVietnamese(variant);
+    const ce = normalizeViOptionalQuestionParticles(canonicalVietnamese(variant));
     const ceWords = ce.split(' ').filter(Boolean);
-    if (ce.length < 6 || cuWords.length !== ceWords.length) continue;
-    const negationChanged = ceWords.some(
-      (ew, idx) => (VI_NEGATION_WORDS.has(ew) || VI_NEGATION_WORDS.has(cuWords[idx])) && ew !== cuWords[idx],
-    );
-    if (negationChanged) continue;
-    const maxDist = ce.length >= 16 ? 2 : 1;
-    if (levenshtein(cu, ce) <= maxDist) {
-      return { ok: true, typoNotice: `Gần chuẩn chính tả! Câu mẫu: “${expectedRaw}”` };
+    const ceNoAccent = stripVietnameseDiacritics(ce);
+    const hasNegE = hasVietnameseNegation(ce);
+    if (hasNegU !== hasNegE) continue;
+
+    if (ce.length >= 6 && cuWords.length === ceWords.length) {
+      const negationChanged = ceWords.some(
+        (ew, idx) => (VI_NEGATION_WORDS.has(ew) || VI_NEGATION_WORDS.has(cuWords[idx])) && ew !== cuWords[idx],
+      );
+      if (!negationChanged) {
+        const maxDist = ce.length >= 16 ? 2 : 1;
+        if (levenshtein(cu, ce) <= maxDist || levenshtein(cuNoAccent, ceNoAccent) <= maxDist) {
+          return { ok: true, typoNotice: `Gần chuẩn chính tả! Câu mẫu: “${expectedRaw}”` };
+        }
+      }
+    }
+
+    // Khớp theo ý cho câu >= 4 từ lõi (không dấu): toàn bộ từ lõi của đáp án xuất hiện đủ và chỉ thừa tối đa 1 từ đệm
+    const coreE = stripVietnameseDiacritics(stripOptionalViTokens(ce)).split(' ').filter(Boolean);
+    const coreU = cuStrippedNoAccent.split(' ').filter(Boolean);
+    if (coreE.length >= 4 && Math.abs(coreU.length - coreE.length) <= 1) {
+      const setU = new Set(coreU);
+      const matched = coreE.filter((w) => setU.has(w)).length;
+      if (matched === coreE.length) {
+        const accentExact = stripOptionalViTokens(cu) === stripOptionalViTokens(ce);
+        return {
+          ok: true,
+          typoNotice: accentExact ? undefined : `Đúng ý! Câu mẫu tham khảo: “${expectedRaw}”`,
+        };
+      }
     }
   }
 

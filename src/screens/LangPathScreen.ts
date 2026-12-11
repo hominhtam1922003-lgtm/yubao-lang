@@ -35,19 +35,23 @@ import {
   adaptInstructionForAgeBand,
   renderLearnMoreDetailsHtml,
 } from '../services/childCopyAdapter';
+import { getLangHintsPreference } from '../services/hintPreferenceStore';
 import { saveLangActiveStage, tryClaimLangChest } from '../services/langProgressStore';
-import { getEnglishAccent, speakLangText, stopLangSpeech } from '../services/langSpeech';
-import { activateXpBoost } from '../services/mistakeBank';
+import { getEnglishAccent, getJapaneseFuriganaEnabled, speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { activateXpBoost, getXpBoostRemainingSec } from '../services/mistakeBank';
 import { earnGems, ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
 import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
-import { matchesAccentInsensitive } from '../utils/vietnameseSearch';
+import { findFuzzySuggestions, matchesAccentInsensitive } from '../utils/vietnameseSearch';
 import { getStageUnlockStatus, showViewportLockedToast } from '../services/stageUnlockPolicy';
 import { switchAgeBandSafely } from '../services/parentProfileStore';
 
 const NODE_SVG = {
   star: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+  layers: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+  target: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
   lab: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>',
+  kanaBrush: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M12 3v4"/><path d="M7 11c0 5 3 9 10 10"/><path d="M16 10c-2 4-5 7-11 9"/></svg>',
   story: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
   radio: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>',
   chest: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12"/><path d="M3 12h18"/><path d="M7 8a2.5 2.5 0 0 1 5 0 2.5 2.5 0 0 1 5 0"/></svg>',
@@ -75,6 +79,20 @@ function getDisplayUnitMeta(lang: LangCode, unit: LangUnit, activeBand: string):
   subtitle: string;
   grammarOverride?: LangUnit['grammar'];
 } {
+  if (activeBand === '4-6' && lang === 'en' && unit.id === 1) {
+    return {
+      title: 'Chào hỏi & Làm quen',
+      subtitle: 'Nghe & chạm chọn lời chào, cảm ơn và tạm biệt thân quen',
+      grammarOverride: {
+        title: 'Chào hỏi bạn bè mỗi ngày',
+        formula: 'Hello · Good morning · Thank you · Goodbye',
+        explainVi: 'Bé nghe và làm quen các lời chào vui vẻ khi gặp gỡ, cảm ơn và tạm biệt bạn bè.',
+        vsVietnameseVi: 'Mỗi lời chào tiếng Anh ngắn gọn, bé chạm thẻ nghe to rồi nhắc lại theo nhịp nhé.',
+        commonMistakeVi: 'Nghe kỹ âm đầu để phân biệt Hello (xin chào) và Goodbye (tạm biệt) nhé!',
+        example: { target: 'Hello! Good morning!', vi: 'Xin chào! Chào buổi sáng!' },
+      },
+    };
+  }
   if (activeBand === '4-6' && lang === 'en' && unit.id === 2) {
     return {
       title: 'Trái cây & Đồ ăn ngon',
@@ -89,6 +107,20 @@ function getDisplayUnitMeta(lang: LangCode, unit: LangUnit, activeBand: string):
       },
     };
   }
+  if (activeBand === '4-6' && lang === 'en' && unit.id === 3) {
+    return {
+      title: 'Gia đình & Ngôi nhà của bé',
+      subtitle: 'Nghe & chạm chọn người thân, thú cưng và đồ dùng trong nhà',
+      grammarOverride: {
+        title: 'Gọi tên người thân & đồ vật quanh bé',
+        formula: 'My + Người thân / Đồ vật',
+        explainVi: 'Bé nghe và nhận biết bố, mẹ, anh chị em cùng các con vật, đồ vật thân quen trong nhà.',
+        vsVietnameseVi: 'Tiếng Anh dùng "my" trước tên người thân hoặc đồ vật để nói "của bé" (my mom = mẹ của bé).',
+        commonMistakeVi: 'Nghe kỹ từng tranh để phân biệt mom (mẹ), dad (bố), cat (mèo), dog (chó) nhé!',
+        example: { target: 'This is my mom.', vi: 'Đây là mẹ của bé.' },
+      },
+    };
+  }
   if (activeBand === '4-6' && lang === 'en' && unit.id === 4) {
     return {
       title: 'Số đếm & Màu sắc vui',
@@ -100,6 +132,20 @@ function getDisplayUnitMeta(lang: LangCode, unit: LangUnit, activeBand: string):
         vsVietnameseVi: 'Tiếng Anh đặt màu sắc trước tên đồ vật: red apple (quả táo đỏ), blue ball (quả bóng xanh).',
         commonMistakeVi: 'Đọc chậm từng con số và ghép đúng màu sắc trên hình nhé!',
         example: { target: 'Two red apples.', vi: 'Hai quả táo đỏ.' },
+      },
+    };
+  }
+  if (activeBand === '4-6' && lang === 'ja' && unit.id === 1) {
+    return {
+      title: 'Chào hỏi & Làm quen',
+      subtitle: 'Nghe & chạm chọn lời chào lễ phép, cảm ơn và giới thiệu thân quen',
+      grammarOverride: {
+        title: 'Chào hỏi lễ phép mỗi ngày',
+        formula: 'おはよう · こんにちは · ありがとう',
+        explainVi: 'Bé nghe các lời chào buổi sáng, buổi trưa, lời cảm ơn và tạm biệt trong tiếng Nhật.',
+        vsVietnameseVi: 'Mỗi tiếng Nhật đọc đều nhịp và rõ âm, bé chạm thẻ nghe chậm rồi nói theo nhé.',
+        commonMistakeVi: 'Phân biệt おはよう (chào buổi sáng) và こんにちは (xin chào ban ngày) nhé!',
+        example: { target: 'こんにちは！', reading: 'こんにちは！', vi: 'Xin chào!' },
       },
     };
   }
@@ -140,11 +186,24 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
   const activeBand = resolveEffectiveAgeBand(settings);
   const bandPolicy = getAgeBandPolicy(activeBand);
   const sessionLimitMin = getEffectiveSessionLimitMinutes(settings);
-  // D12: Không kế thừa `settings.startingLevel` (cấp tiếng Trung) sang EN/JA khiến lộ trình mới mở nhảy thẳng Chặng 4.
-  // Khi ngôn ngữ này chưa chọn chặng hoặc chưa xếp lớp riêng -> luôn mặc định mở Chặng 1.
+  // Wave 15 (#8 & #19): Kẹp activeStage hợp lệ TRƯỚC khi nạp loadLangStageWords để tổng số từ mầm non Anh (17↔78) và tab Nhật không bao giờ lệch theo trạng thái cũ!
+  const initStageUnlock = getStageUnlockStatus(lang, settings, progress);
   const savedLangStage = initLp.lastActiveStage ?? initLp.placedStage;
   let activeStage: 1 | 2 | 3 | 4 =
-    savedLangStage === 2 || savedLangStage === 3 || savedLangStage === 4 ? savedLangStage : 1;
+    activeBand === '4-6'
+      ? 1
+      : savedLangStage === 2 || savedLangStage === 3 || savedLangStage === 4
+        ? savedLangStage
+        : 1;
+  if (!initStageUnlock.isStageUnlocked(activeStage)) {
+    activeStage = initStageUnlock.maxUnlockedStage;
+  }
+  const hasAllowedUnitInStage = (stId: 1 | 2 | 3 | 4) =>
+    course.units.some((u) => u.stage === stId && isUnitAllowedForAgeBand(lang, stId, u.id, activeBand));
+  if (!hasAllowedUnitInStage(activeStage)) {
+    activeStage =
+      (([1, 2, 3, 4] as const).find((s) => initStageUnlock.isStageUnlocked(s) && hasAllowedUnitInStage(s)) ?? 1) as 1 | 2 | 3 | 4;
+  }
   let stageExtraWords: LangVocabItem[] = filterLangWordsForAgeBand(await loadLangStageWords(lang, activeStage), activeBand);
   let toastMsg = '';
   let searchQuery = '';
@@ -202,11 +261,34 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
     }
     const g = displayMeta.grammarOverride ?? unit.grammar;
     const allUnitWords = filterLangWordsForAgeBand(mergeUnitWords(unit, stageExtraWords), activeBand);
+    const DISCOURSE_CONNECTOR_WORDS = new Set([
+      'nevertheless', 'furthermore', 'meanwhile', 'however', 'moreover', 'therefore',
+      'consequently', 'nonetheless', 'additionally', 'otherwise', 'instead', 'although',
+    ]);
+    const isConnectorWord = (w: LangVocabItem) =>
+      lang === 'en' && DISCOURSE_CONNECTOR_WORDS.has(w.text.trim().toLowerCase());
+    const topicCoreWords = allUnitWords.filter((w) => !isConnectorWord(w));
+    const connectorWords = allUnitWords.filter((w) => isConnectorWord(w));
     let showAllWords = false;
     const modal = document.createElement('div');
     modal.className = 'yw-guidebook-modal';
+    const showJaFuri = lang !== 'ja' || getJapaneseFuriganaEnabled();
+    const showHints = getLangHintsPreference(lang);
+    const renderWordCardsHtml = (list: LangVocabItem[]) =>
+      list
+        .map((w) => {
+          const displayPhonetic = lang === 'en' ? formatEnIpaForAccent(w.phonetic, enAccent, w.text) : w.phonetic;
+          return `
+              <button type="button" class="yw-match-card" data-gb-speak="${escapeHtml(w.text)}" data-gb-phonetic="${escapeHtml(showHints ? displayPhonetic : '')}" data-gb-vi="${escapeHtml(w.meaningVi)}" aria-pressed="false" style="min-height:78px;padding:10px 12px;text-align:left;align-items:flex-start;">
+                <span lang="${lang === 'ja' ? 'ja' : 'en'}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);line-height:1.7;">${lang === 'ja' && showJaFuri && w.reading ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
+                ${showHints ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:12px;color:var(--ac-muted);font-weight:600;">${escapeHtml(displayPhonetic)}${w.hanViet ? ` · Hán–Việt: ${escapeHtml(w.hanViet)}` : ''}</span>` : ''}
+                <span style="font-size:13px;color:var(--ac-ink-2);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
+              </button>
+            `;
+        })
+        .join('');
     const renderModal = () => {
-      const displayWords = showAllWords ? allUnitWords : allUnitWords.slice(0, 18);
+      const displayWords = showAllWords ? topicCoreWords : topicCoreWords.slice(0, 18);
       modal.innerHTML = `
       <div class="yw-guidebook-card">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1.5px solid var(--ac-border);">
@@ -236,8 +318,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
           </div>
           ${renderLearnMoreDetailsHtml(deeper, activeBand, escapeHtml)}
           <div style="margin-top:10px;padding:10px 14px;border-radius:11px;background:var(--ac-surface);border:1.5px solid var(--ac-border);">
-            ${lang === 'ja' && g.example.reading && g.example.reading !== g.example.target && /[\u4E00-\u9FFF]/.test(g.example.target) ? `<div style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(g.example.reading)}</div>` : ''}
-            <div style="font-size:19px;font-weight:800;color:var(--ac-ink);margin:2px 0;">${escapeHtml(g.example.target)}</div>
+            <div lang="${lang === 'ja' ? 'ja' : 'en'}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);margin:2px 0;line-height:1.8;">${lang === 'ja' && showJaFuri && g.example.reading ? renderJapaneseRubyHtml(g.example.target, g.example.reading) : escapeHtml(g.example.target)}</div>
             <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(g.example.vi)}</div>
           </div>
         </div>`;
@@ -246,26 +327,25 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
           <h3 style="margin:0;font-size:16px;color:var(--ac-ink);">Kho từ vựng Chủ đề (${allUnitWords.length} từ — chạm để nghe)</h3>
           ${
-            allUnitWords.length > 18
-              ? `<button type="button" class="btn btn-sm btn-soft" data-gb-toggle>${showAllWords ? 'Thu gọn 18 từ đầu' : `Xem đủ ${allUnitWords.length} từ`}</button>`
+            topicCoreWords.length > 18
+              ? `<button type="button" class="btn btn-sm btn-soft" data-gb-toggle>${showAllWords ? 'Thu gọn 18 từ đầu' : `Xem đủ ${topicCoreWords.length} từ chủ đề`}</button>`
               : ''
           }
         </div>
         <div data-vocab-status role="status" style="display:none;margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);color:var(--ac-brand-text);font-size:13px;font-weight:700;"></div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px;margin-bottom:20px;">
-          ${displayWords
-            .map((w) => {
-              const displayPhonetic = lang === 'en' ? formatEnIpaForAccent(w.phonetic, enAccent, w.text) : w.phonetic;
-              return `
-              <button type="button" class="yw-match-card" data-gb-speak="${escapeHtml(w.text)}" data-gb-phonetic="${escapeHtml(displayPhonetic)}" data-gb-vi="${escapeHtml(w.meaningVi)}" aria-pressed="false" style="min-height:78px;padding:10px 12px;text-align:left;align-items:flex-start;">
-                <span lang="${lang === 'ja' ? 'ja' : 'en'}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);line-height:1.7;">${lang === 'ja' && w.reading ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
-                <span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:12px;color:var(--ac-muted);font-weight:600;">${escapeHtml(displayPhonetic)}${w.hanViet ? ` · Hán–Việt: ${escapeHtml(w.hanViet)}` : ''}</span>
-                <span style="font-size:13px;color:var(--ac-ink-2);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
-              </button>
-            `;
-            })
-            .join('')}
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px;margin-bottom:${connectorWords.length > 0 ? '14px' : '20px'};">
+          ${renderWordCardsHtml(displayWords)}
         </div>
+        ${
+          connectorWords.length > 0
+            ? `<div data-gb-connectors style="margin-bottom:20px;padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
+                 <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);margin-bottom:8px;">Từ nối & chuyển ý ôn kèm (${connectorWords.length} từ — tách riêng khỏi từ vựng chủ đề)</div>
+                 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px;">
+                   ${renderWordCardsHtml(connectorWords)}
+                 </div>
+               </div>`
+            : ''
+        }
 
         <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
           <a href="#/${lang}/lesson/${unit.id}/1" class="btn btn-comm" style="background:${course.accentColor};border-color:${course.accentColor};border-bottom-color:${course.accentDeep};">Bắt đầu học →</a>
@@ -339,7 +419,14 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         isUnitAllowedForAgeBand(lang, activeStage, u.id, activeBand) &&
         filterLangWordsForAgeBand(mergeUnitWords(u, stageExtraWords), activeBand).length > 0,
     );
-    const stageAllWords = stageUnits.flatMap((u) => filterLangWordsForAgeBand(mergeUnitWords(u, stageExtraWords), activeBand));
+    // Wave 15 (#19): Khử trùng ID để tổng số từ trên tiêu đề, thẻ chủ đề và ô tra nhanh dùng đúng 1 nguồn duy nhất
+    const stageWordMap = new Map<string, LangVocabItem>();
+    for (const u of stageUnits) {
+      for (const w of filterLangWordsForAgeBand(mergeUnitWords(u, stageExtraWords), activeBand)) {
+        if (!stageWordMap.has(w.id)) stageWordMap.set(w.id, w);
+      }
+    }
+    const stageAllWords = Array.from(stageWordMap.values());
     const totalStageWords = stageAllWords.length;
     const f0Course = getFoundationCourse(lang);
     const langPlacedLevel = (lp.placedStage ?? 1) >= 2 ? 3 : 1;
@@ -557,16 +644,17 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
               ? groups[0].lessons.every((m) => doneSet.has(`u${u.id}:s${m.stepIndex}`))
               : false;
 
-            const lessonNodes = groups.map((grp) => {
+            const lessonNodes = groups.map((grp, grpIdx) => {
               const gDone = grp.lessons.filter((m) => doneSet.has(`u${u.id}:s${m.stepIndex}`)).length;
               const gNext = grp.lessons.find((m) => !doneSet.has(`u${u.id}:s${m.stepIndex}`)) ?? grp.lessons[0];
               const gAllDone = gDone >= grp.lessons.length;
               const gWordsCount = grp.lessons.reduce((s, m) => s + m.words.length, 0);
               const firstStep = grp.lessons[0]?.stepIndex ?? 1;
               const lastStep = grp.lessons[grp.lessons.length - 1]?.stepIndex ?? firstStep;
+              const grpIcon = grpIdx === 0 ? NODE_SVG.star : grpIdx === 1 ? NODE_SVG.layers : NODE_SVG.target;
               return {
                 key: `u${u.id}:grp:${grp.key}`,
-                iconSvg: NODE_SVG.star,
+                iconSvg: grpIcon,
                 label: grp.titleVi,
                 // Lỗi 145: Thống nhất mẫu số tổng phần của chủ đề (`Phần A–B / tổng N phần`) giữa Lộ trình và màn hoàn thành
                 sub: gAllDone
@@ -608,7 +696,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                 : [
                     {
                       key: `u${u.id}:lab`,
-                      iconSvg: NODE_SVG.lab,
+                      iconSvg: lang === 'en' ? NODE_SVG.lab : NODE_SVG.kanaBrush,
                       label: lang === 'en' ? 'Phát âm IPA' : 'Kana & Kanji',
                       sub: lang === 'en' ? 'Luyện 44 âm chuẩn' : 'Bảng chữ & 100 Kanji',
                       href: `#/${lang}/${lang === 'en' ? 'phonics' : 'kanji'}`,
@@ -642,7 +730,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                         key: `u${u.id}:chest`,
                         iconSvg: NODE_SVG.chest,
                         label: chestSet.has(u.id) ? 'Đã nhận thưởng' : 'Rương Ngọc & Boost ×2',
-                        sub: chestSet.has(u.id) ? '+25 Ngọc' : 'Hoàn thành chặng từ nền tảng để mở',
+                        sub: chestSet.has(u.id) ? '+25 Ngọc' : 'Hoàn thành chặng từ nền tảng của chủ đề để mở',
                         chestUnitId: u.id,
                         chestUnlocked: chestEligible,
                         done: chestSet.has(u.id),
@@ -668,7 +756,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                 <div class="yw-path-unit-header" style="background:${unitBannerBg};border-bottom-color:${unitBannerLip};">
                   <div style="flex:1;min-width:220px;">
                     <div style="font-size:12px;font-weight:800;opacity:0.92;letter-spacing:0.05em;text-transform:uppercase;">
-                      ${escapeHtml(u.levelBadge)} · Chủ đề ${displayUnitSeq} · ${mergedWords.length} từ · ${doneCount}/${nodes.length} mục
+                      Chặng ${u.stage} · Chủ đề ${displayUnitSeq} · ${mergedWords.length} từ · ${doneCount}/${nodes.length} mục
                     </div>
                     <h2 style="margin:3px 0 3px;font-size:21px;font-weight:800;color:#FFFFFF;">${escapeHtml(displayUnitTitle)}</h2>
                     <div style="font-size:13.5px;opacity:0.94;">${escapeHtml(displayUnitSub)}</div>
@@ -906,11 +994,36 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
           );
         })
         .slice(0, 12);
+      const showJaFuri = lang !== 'ja' || getJapaneseFuriganaEnabled();
+      const showHints = getLangHintsPreference(lang);
       const unlockedStagesCount = ([1, 2, 3, 4] as const).filter((s) => stageUnlock.isStageUnlocked(s)).length;
+      const fuzzy =
+        hits.length === 0
+          ? findFuzzySuggestions(
+              trimmed,
+              stageAllWords,
+              (w) => [w.text, w.reading, w.phonetic, w.meaningVi, w.hanViet],
+              4,
+            )
+          : [];
       searchResultsEl.innerHTML = `<div class="clay-card" style="margin-top:8px;padding:12px;">
         ${
           hits.length === 0
-            ? `<div data-lang-search-empty style="font-size:13px;color:var(--ac-muted);">Không thấy từ khớp “${escapeHtml(trimmed)}” trong Chặng ${activeStage}. ${unlockedStagesCount > 1 ? 'Thử chuyển tab Chặng khác đã mở hoặc rút gọn từ khóa nhé.' : 'Thử gõ từ ngắn hơn (nghĩa Việt không dấu, từ gốc hoặc phiên âm).'}</div>`
+            ? `<div data-lang-search-empty style="font-size:13px;color:var(--ac-muted);">
+                 <div>Không thấy từ khớp “${escapeHtml(trimmed)}” trong Chặng ${activeStage}. ${unlockedStagesCount > 1 ? 'Thử chuyển tab Chặng khác đã mở hoặc rút gọn từ khóa nhé.' : 'Thử gõ từ ngắn hơn (nghĩa Việt không dấu, từ gốc hoặc phiên âm).'}</div>
+                 ${
+                   fuzzy.length > 0
+                     ? `<div data-search-fuzzy-box style="margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                          <span style="font-size:12px;font-weight:800;color:var(--ac-ink);">Có phải bạn muốn tìm:</span>
+                          ${fuzzy
+                            .map(
+                              (w) => `<button type="button" class="btn btn-sm btn-soft" data-lang-search-suggest="${escapeHtml(w.text)}" style="padding:3px 9px;font-size:12px;">${escapeHtml(w.text)} · ${escapeHtml(w.meaningVi)}</button>`,
+                            )
+                            .join('')}
+                        </div>`
+                     : ''
+                 }
+               </div>`
             : `<div style="font-size:12px;font-weight:700;color:var(--ac-muted);margin-bottom:8px;">Tìm thấy ${hits.length} kết quả (chạm để nghe phát âm):</div>
                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;">
                  ${hits
@@ -918,8 +1031,8 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                      const displayPhonetic = lang === 'en' ? formatEnIpaForAccent(w.phonetic, enAccent, w.text) : w.phonetic;
                      return `
                    <button type="button" class="yw-match-card" data-search-speak="${escapeHtml(w.text)}" style="min-height:66px;padding:8px 10px;align-items:flex-start;text-align:left;">
-                     <span lang="${lang === 'ja' ? 'ja' : 'en'}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:16px;font-weight:800;color:var(--ac-ink);line-height:1.6;">${lang === 'ja' && w.reading ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
-                     <span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:11.5px;color:var(--ac-muted);">${escapeHtml(displayPhonetic)}${w.hanViet ? ` · Hán–Việt: ${escapeHtml(w.hanViet)}` : ''}</span>
+                     <span lang="${lang === 'ja' ? 'ja' : 'en'}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:16px;font-weight:800;color:var(--ac-ink);line-height:1.6;">${lang === 'ja' && showJaFuri && w.reading ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
+                     ${showHints ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:11.5px;color:var(--ac-muted);">${escapeHtml(displayPhonetic)}${w.hanViet ? ` · Hán–Việt: ${escapeHtml(w.hanViet)}` : ''}</span>` : ''}
                      <span style="font-size:12.5px;color:var(--ac-ink-2);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
                    </button>
                  `;
@@ -928,6 +1041,13 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                </div>`
         }
       </div>`;
+      searchResultsEl.querySelectorAll<HTMLButtonElement>('[data-lang-search-suggest]').forEach((sb) => {
+        sb.addEventListener('click', () => {
+          searchQuery = sb.dataset.langSearchSuggest ?? '';
+          if (searchInput) searchInput.value = searchQuery;
+          renderLangSearchResults();
+        });
+      });
       bindSearchSpeak(searchResultsEl);
     };
     renderLangSearchResults();
@@ -1021,11 +1141,18 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
           render();
           return;
         }
+        const boostBefore = getXpBoostRemainingSec();
         activateXpBoost(15, { source: 'legendary' });
+        const boostAfter = getXpBoostRemainingSec();
         await earnGems(25);
         void triggerBackgroundSync(`LangPath:${lang}:claimChest`);
         audioService.playSfx('coin');
-        toastMsg = 'Đã mở Rương Thưởng: +25 Ngọc và kích hoạt XP Boost ×2 trong 15 phút.';
+        toastMsg =
+          boostAfter > 0
+            ? boostBefore > 0
+              ? `Đã mở Rương Thưởng: +25 Ngọc và gia hạn XP Boost ×2 (còn ${Math.ceil(boostAfter / 60)} phút).`
+              : 'Đã mở Rương Thưởng: +25 Ngọc và kích hoạt XP Boost ×2 trong 15 phút.'
+            : 'Đã mở Rương Thưởng: +25 Ngọc (XP Boost ×2 hôm nay đã dùng hết giới hạn).';
         render();
       });
     });

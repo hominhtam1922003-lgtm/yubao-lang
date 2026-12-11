@@ -119,6 +119,84 @@ function isMeaningRepeatingTerm(lang: ActiveLanguage, term: string, meaningVi: s
   return a === b;
 }
 
+const JA_WORKSHEET_KANJI_READINGS: Readonly<Record<string, string>> = {
+  '先生': 'せんせい · sensei',
+  '学生': 'がくせい · gakusei',
+  '日本': 'にほん · nihon',
+  '日本語': 'にほんご · nihongo',
+  '友達': 'ともだち · tomodachi',
+  '家族': 'かぞく · kazoku',
+  '名前': 'なまえ · namae',
+  '元気': 'げんき · genki',
+  '水': 'みず · mizu',
+  '本': 'ほん · hon',
+  '今日': 'きょう · kyou',
+  '明日': 'あした · ashita',
+  '昨日': 'きのう · kinou',
+  '毎日': 'まいにち · mainichi',
+  '時間': 'じかん · jikan',
+  '天気': 'てんき · tenki',
+  '学校': 'がっこう · gakkou',
+  '電車': 'でんしゃ · densha',
+  '駅': 'えき · eki',
+  '病院': 'びょういん · byouin',
+  '図書館': 'としょかん · toshokan',
+  '公園': 'こうえん · kouen',
+  '野菜': 'やさい · yasai',
+  '果物': 'くだもの · kudamono',
+  '牛乳': 'ぎゅうにゅう · gyuunyuu',
+  '卵': 'たまご · tamago',
+  '魚': 'さかな · sakana',
+  '肉': 'にく · niku',
+  '料理': 'りょうり · ryouri',
+  '写真': 'しゃしん · shashin',
+  '音楽': 'おんがく · ongaku',
+  '映画': 'えいが · eiga',
+  '運動': 'うんどう · undou',
+  '勉強': 'べんきょう · benkyou',
+  '練習': 'れんしゅう · renshuu',
+  '電話': 'でんわ · denwa',
+  '手紙': 'てがみ · tegami',
+  '部屋': 'へや · heya',
+  '時計': 'とけい · tokei',
+  '机': 'つくえ · tsukue',
+  '鉛筆': 'えんぴつ · enpitsu',
+  '誕生日': 'たんじょうび · tanjoubi',
+  '一': 'いち · ichi',
+  '二': 'に · ni',
+  '三': 'さん · san',
+  '四': 'よん · yon',
+  '五': 'ご · go',
+  '六': 'ろく · roku',
+  '七': 'なな · nana',
+  '八': 'はち · hachi',
+  '九': 'きゅう · kyuu',
+  '十': 'じゅう · juu',
+  '私': 'わたし · watashi',
+  '私達': 'わたしたち · watashitachi',
+};
+
+function isValidWorksheetExamplePair(
+  lang: ActiveLanguage,
+  exampleTarget?: string,
+  exampleVi?: string,
+): boolean {
+  const tgt = (exampleTarget ?? '').trim();
+  const vi = (exampleVi ?? '').trim();
+  if (!tgt || !vi) return false;
+  // Chặn bản dịch tiếng Anh lọt vào cột nghĩa Việt (vd "nice weather today" bị ghép vào câu Nhật こんばんは!)
+  const hasViDiacritic = /[àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]/i.test(vi);
+  const looksPureEnglish =
+    !hasViDiacritic &&
+    /^[a-z0-9\s.,!?'"’\-:;()]+$/i.test(vi) &&
+    /\b(the|is|are|am|you|we|they|today|weather|nice|good|morning|evening|hello|please|thank|this|that|have|has|was|were)\b/i.test(vi);
+  if (looksPureEnglish) return false;
+  if (lang === 'zh' && !/[\u4E00-\u9FFF]/.test(tgt)) return false;
+  if (lang === 'ja' && !/[\u3040-\u30FF\u4E00-\u9FFF]/.test(tgt)) return false;
+  if (lang === 'en' && !/[a-zA-Z]/.test(tgt)) return false;
+  return true;
+}
+
 function resolveWorksheetPhonetic(lang: ActiveLanguage, term: string, rawReading: string): string {
   const clean = rawReading.trim();
   if (clean && clean !== '—' && clean !== '-') return clean;
@@ -126,6 +204,7 @@ function resolveWorksheetPhonetic(lang: ActiveLanguage, term: string, rawReading
     const py = pinyinForHanzi(term);
     if (py) return py;
   } else if (lang === 'ja') {
+    if (JA_WORKSHEET_KANJI_READINGS[term]) return JA_WORKSHEET_KANJI_READINGS[term];
     if (/^[\u3040-\u30FFー・\s]+$/.test(term)) {
       const rom = kanaToRomaji(term);
       if (rom) return rom;
@@ -147,24 +226,60 @@ function formatDateVi(isoDate: string): string {
 
 function buildHomeActivitiesFromItems(items: WorksheetItem[], profileName: string, ageBand: AgeBand): ParentHomeActivity[] {
   if (items.length === 0) return [];
-  const top3 = items.slice(0, 3);
-  const first = top3[0];
+  const langOrder: ActiveLanguage[] = ['zh', 'en', 'ja'];
+  const presentLangs = langOrder.filter((l) => items.some((it) => it.lang === l));
+
+  // #6: Nếu phiếu có nhiều ngôn ngữ, tạo hoạt động phủ đều từng ngôn ngữ thay vì chỉ lấy 3 từ đầu (tránh chỉ có tiếng Anh!)
+  const representative: WorksheetItem[] = [];
+  if (presentLangs.length > 1) {
+    for (const l of presentLangs) {
+      const firstOfLang = items.find((it) => it.lang === l);
+      if (firstOfLang) representative.push(firstOfLang);
+    }
+  } else {
+    representative.push(...items.slice(0, 3));
+  }
+
+  const first = representative[0] ?? items[0];
+  const langSummarySteps =
+    presentLangs.length > 1
+      ? presentLangs
+          .map((l) => {
+            const sub = items.filter((it) => it.lang === l).slice(0, 2);
+            return `${langLabelVi(l)}: ${sub.map((x) => `“${x.meaningVi}” → ${x.term}${x.readingOrPhonetic ? ` (${x.readingOrPhonetic})` : ''}`).join(', ')}`;
+          })
+          .join(' · ')
+      : '';
+
   const activities: ParentHomeActivity[] = [
     {
       titleVi: '1. Đố vui 2 phút không màn hình (giờ ăn / trên đường đi học)',
       stepsVi:
-        ageBand === '4-6'
-          ? `Ba mẹ nói nghĩa tiếng Việt “${first.meaningVi}” và gợi ý bằng cử chỉ vui, để ${profileName} bật ra “${first.term}” (${first.readingOrPhonetic || 'xem trang đáp án'}). Khen ngay khi bé nhớ được!`
-          : `Ba mẹ đọc nghĩa tiếng Việt của ${top3.length} từ (${top3.map((x) => `“${x.meaningVi}”`).join(', ')}), để ${profileName} nói lại bằng ${langLabelVi(first.lang)} rồi tự kiểm tra bằng trang đáp án.`,
-      targetTerms: top3.map((x) => x.term),
+        presentLangs.length > 1
+          ? `Ba mẹ đọc nghĩa tiếng Việt lần lượt theo từng ngôn ngữ để ${profileName} bật ra từ tương ứng: ${langSummarySteps}.`
+          : ageBand === '4-6'
+            ? `Ba mẹ nói nghĩa tiếng Việt “${first.meaningVi}” và gợi ý bằng cử chỉ vui, để ${profileName} bật ra từ ${langLabelVi(first.lang)} “${first.term}” (${first.readingOrPhonetic || 'xem trang đáp án'}). Khen ngay khi bé nhớ được!`
+            : `Ba mẹ đọc nghĩa tiếng Việt của ${representative.length} từ (${representative.map((x) => `“${x.meaningVi}”`).join(', ')}), để ${profileName} nói lại bằng ${langLabelVi(first.lang)} rồi tự kiểm tra bằng trang đáp án.`,
+      targetTerms: representative.map((x) => x.term),
     },
   ];
 
   if (items.length >= 2) {
-    const sample = items.slice(0, Math.min(4, items.length));
+    // Lấy thẻ giấy cân bằng across presentLangs
+    const sample: WorksheetItem[] = [];
+    const seen = new Set<string>();
+    for (let round = 0; round < 4 && sample.length < Math.min(4, items.length); round++) {
+      for (const l of presentLangs) {
+        const list = items.filter((it) => it.lang === l);
+        if (list[round] && !seen.has(list[round].id) && sample.length < Math.min(4, items.length)) {
+          seen.add(list[round].id);
+          sample.push(list[round]);
+        }
+      }
+    }
     activities.push({
       titleVi: '2. Trò chơi bốc thẻ giấy ôn trí nhớ',
-      stepsVi: `Cắt ${sample.length} mảnh giấy nhỏ ghi mặt nghĩa tiếng Việt của: ${sample.map((x) => `“${x.meaningVi}”`).join(' · ')}. Úp xuống bàn để ${profileName} bốc ngẫu nhiên, đọc to và đặt 1 câu ngắn cùng ba mẹ.`,
+      stepsVi: `Cắt ${sample.length} mảnh giấy nhỏ ghi mặt nghĩa tiếng Việt của: ${sample.map((x) => `“${x.meaningVi}” (${langLabelVi(x.lang)})`).join(' · ')}. Úp xuống bàn để ${profileName} bốc ngẫu nhiên, đọc to và đặt 1 câu ngắn cùng ba mẹ.`,
       targetTerms: sample.map((x) => x.term),
     });
   }
@@ -252,6 +367,9 @@ export async function buildParentHomeWorksheet(opts: BuildWorksheetOptions = {})
     if (evaluateTextAgeGate(ageProbe, ageBand)) return;
     if (c.lang === 'zh' && /^w-bc-/i.test(c.id) && ageBand !== 'adult') return;
 
+    const validEx = isValidWorksheetExamplePair(c.lang, c.exampleTarget, c.exampleVi);
+    const safeExTarget = validEx ? c.exampleTarget?.trim() : undefined;
+    const safeExVi = validEx ? c.exampleVi?.trim() : undefined;
     const resolvedReading = resolveWorksheetPhonetic(c.lang, cleanTerm, c.readingOrPhonetic);
     // B6: Khử trùng theo (ngôn ngữ + mặt từ đã chuẩn hóa) để không bao giờ lặp こんにちは ×2 khi khác ID!
     const normTermKey = normalizeWorksheetTermKey(c.lang, cleanTerm);
@@ -263,10 +381,20 @@ export async function buildParentHomeWorksheet(opts: BuildWorksheetOptions = {})
       existing.misses = Math.max(existing.misses, c.misses);
       existing.dueMs = Math.min(existing.dueMs, c.dueMs);
       if (!existing.readingOrPhonetic && resolvedReading) existing.readingOrPhonetic = resolvedReading;
-      if (!existing.exampleTarget && c.exampleTarget) existing.exampleTarget = c.exampleTarget;
-      if (!existing.exampleVi && c.exampleVi) existing.exampleVi = c.exampleVi;
+      if (!existing.exampleTarget && safeExTarget && safeExVi) {
+        existing.exampleTarget = safeExTarget;
+        existing.exampleVi = safeExVi;
+      }
     } else {
-      map.set(key, { ...c, term: cleanTerm, meaningVi: cleanMeaning, readingOrPhonetic: resolvedReading, key });
+      map.set(key, {
+        ...c,
+        term: cleanTerm,
+        meaningVi: cleanMeaning,
+        readingOrPhonetic: resolvedReading,
+        exampleTarget: safeExTarget,
+        exampleVi: safeExVi,
+        key,
+      });
     }
   };
 
@@ -558,7 +686,18 @@ export function renderPrintableWorksheetHtml(ws: ParentHomeWorksheet): string {
         .join('')
     : renderAnswerTable(ws.items, 0);
 
-  const sentenceItems = ws.items.filter((i) => i.exampleTarget && i.exampleVi).slice(0, 4);
+  // #6: Lấy câu ôn vòng tròn theo từng ngôn ngữ có mặt (không chỉ lấy 4 câu đầu dễ thành chỉ tiếng Anh!)
+  const sentenceItems: WorksheetItem[] = [];
+  const sentenceByLang = presentLangs.map((l) =>
+    ws.items.filter((i) => i.lang === l && isValidWorksheetExamplePair(i.lang, i.exampleTarget, i.exampleVi)),
+  );
+  for (let round = 0; round < 4 && sentenceItems.length < 6; round++) {
+    for (const bucket of sentenceByLang) {
+      if (bucket[round] && sentenceItems.length < 6) {
+        sentenceItems.push(bucket[round]);
+      }
+    }
+  }
   const sentenceSection =
     sentenceItems.length > 0
       ? `<section style="margin-top:20px;">
@@ -569,7 +708,7 @@ export function renderPrintableWorksheetHtml(ws: ParentHomeWorksheet): string {
                 const masked = item.exampleTarget!.includes(item.term)
                   ? item.exampleTarget!.replace(item.term, ' ______ ')
                   : '______';
-                return `<li><strong>${escapeHtml(masked)}</strong> <span style="color:#475569;">(${escapeHtml(item.exampleVi!)})</span></li>`;
+                return `<li data-worksheet-sentence-lang="${item.lang}"><span style="font-size:11.5px;font-weight:700;color:#0F766E;">[${escapeHtml(langLabelVi(item.lang))}]</span> <strong>${escapeHtml(masked)}</strong> <span style="color:#475569;">(${escapeHtml(item.exampleVi!)})</span></li>`;
               })
               .join('')}
           </ol>

@@ -141,9 +141,11 @@ import {
 } from '../services/sessionDraft';
 import {
   addCardToSrs,
+  ECONOMY_CONFIG,
   ensureProgress,
   ensureSettings,
   getGems,
+  getTodayXp,
   getUnifiedDueCardsForSession,
   recordMistakeInFsrs,
   recordRetentionCheckAttempt,
@@ -164,7 +166,7 @@ import {
   renderLearnMoreDetailsHtml,
 } from '../services/childCopyAdapter';
 import type { GrammarSpotlight, PatternItem, WordItem } from '../types/curriculum';
-import { formatHanziForDisplay } from '../utils/hanziScript';
+import { formatHanziForDisplay, safeRadicalGlyph } from '../utils/hanziScript';
 import { createManagedHanziWriter, type ManagedHanziWriter } from '../utils/hanziWriterHelper';
 import { escapeHtml } from '../utils/html';
 import { colorizeTonePinyin, pinyinForHanzi } from '../utils/pinyinLookup';
@@ -566,6 +568,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let attemptCount = 0;
   let skippedCount = 0;
   let earnedXp = 0;
+  const initialTodayXp = getTodayXp(progress);
   // YL-014: Người mới / Chặng 1 mặc định BẬT Pinyin; nếu người học đã chủ động tắt tay (`pinyinMode === 'off'`),
   // ghi nhớ tuyệt đối lựa chọn đó và KHÔNG tự bật lại đè kể cả khi vào vùng support!
   const isPlacement = opts.mode === 'placement';
@@ -1040,7 +1043,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         combo += 1;
         maxCombo = Math.max(maxCombo, combo);
         const basePts = combo >= 3 ? 15 : 10;
-        const pts = basePts * (isLegendary ? 2 : 1) * getEffectiveBoostMult();
+        const rawPts = basePts * (isLegendary ? 2 : 1) * getEffectiveBoostMult();
+        // Wave 15 (#13): Chạm trần 600 XP/ngày thì không bao giờ hiện "+20 XP" giả
+        const remainingCap = Math.max(0, ECONOMY_CONFIG.dailyActivityXpCap - (initialTodayXp + earnedXp));
+        const pts = Math.min(rawPts, remainingCap);
         lastQuestionXp = pts;
         earnedXp += pts;
         audioService.playSfx(combo >= 3 ? 'cheer' : 'ok');
@@ -1773,19 +1779,19 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                     ? `<button type="button" class="yw-match-card kids-option-card ${activeIntroWordIdx === idx ? 'is-selected' : ''}" data-intro-word="${idx}" aria-pressed="${activeIntroWordIdx === idx ? 'true' : 'false'}" ${activeIntroWordIdx === idx ? 'data-vocab-active="1"' : ''} style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;padding:14px 12px;">
                         ${renderVisualCueTileHtml(w.meaningVi, w.hanzi, 60)}
                         <span class="hanzi" style="font-size:26px;">${escapeHtml(formatHanziForDisplay(w.hanzi))}</span>
-                        <span class="pinyin" style="font-size:13px;">${colorizeTonePinyin(w.pinyin)}</span>
+                        ${!userManuallyDisabledPinyin ? `<span class="pinyin" style="font-size:13px;">${colorizeTonePinyin(w.pinyin)}</span>` : ''}
                         <span style="font-size:12.5px;color:var(--ac-muted);font-weight:700;">${escapeHtml(w.meaningVi)}</span>
                       </button>`
                     : `<button type="button" class="yw-match-card ${activeIntroWordIdx === idx ? 'is-selected' : ''}" data-intro-word="${idx}" aria-pressed="${activeIntroWordIdx === idx ? 'true' : 'false'}" ${activeIntroWordIdx === idx ? 'data-vocab-active="1"' : ''} style="min-height:86px;padding:11px 13px;text-align:left;align-items:flex-start;">
                         <div style="display:flex;align-items:center;gap:10px;width:100%;">
                           ${renderConceptVisualBadgeHtml(w.meaningVi, w.hanzi, 40)}
                           <div style="display:flex;flex-direction:column;min-width:0;flex:1;">
-                            <span class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(w.pinyin)}</span>
+                            ${!userManuallyDisabledPinyin ? `<span class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(w.pinyin)}</span>` : ''}
                             <span class="hanzi" style="font-size:25px;">${escapeHtml(formatHanziForDisplay(w.hanzi))}</span>
                           </div>
                         </div>
                         <span style="font-size:13px;color:var(--ac-ink-2);font-weight:700;">${escapeHtml(w.meaningVi)}</span>
-                        ${w.hanzi.length >= 2 && w.literalVi ? `<span style="font-size:11.5px;color:var(--ac-warn);font-weight:600;margin-top:2px;">${escapeHtml(w.literalVi)}</span>` : ''}
+                        ${w.hanzi.length >= 2 && w.literalVi ? `<span style="font-size:11.5px;color:var(--ac-warn);font-weight:600;margin-top:2px;">${escapeHtml(formatHanziForDisplay(w.literalVi))}</span>` : ''}
                       </button>`,
               )
               .join('')}
@@ -1805,7 +1811,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                   ${
                     topicGrammar.examples?.[0]
                       ? `<div style="margin-top:10px;padding:10px 12px;border-radius:11px;background:var(--ac-surface);border:1.5px solid var(--ac-border);">
-                          <div class="pinyin" style="font-size:14px;">${colorizeTonePinyin(topicGrammar.examples[0].pinyin)}</div>
+                          ${!userManuallyDisabledPinyin ? `<div class="pinyin" style="font-size:14px;">${colorizeTonePinyin(topicGrammar.examples[0].pinyin)}</div>` : ''}
                           <div class="hanzi" style="font-size:22px;margin:2px 0;">${escapeHtml(formatHanziForDisplay(topicGrammar.examples[0].hanzi))}</div>
                           <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(topicGrammar.examples[0].vi)}</div>
                         </div>`
@@ -1839,7 +1845,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           const w = introWords[idx];
           if (!w) return;
           activeIntroWordIdx = idx;
-          introWordNotice = `Đang nghe: ${formatHanziForDisplay(w.hanzi)} (${w.pinyin}) — ${w.meaningVi}`;
+          introWordNotice = `Đang nghe: ${formatHanziForDisplay(w.hanzi)}${!userManuallyDisabledPinyin && w.pinyin ? ` (${w.pinyin})` : ''} — ${w.meaningVi}`;
           render();
           playWordAudio(w.audio, w.hanzi, 1);
         });
@@ -1847,10 +1853,19 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       shell.body.querySelector('[data-start-after-grammar]')?.addEventListener('click', () => {
         showGrammarIntro = false;
         render();
-        if (queue[0]?.audio || queue[0]?.hanzi || queue[0]?.sentenceHanzi) {
+        const q0 = queue[0];
+        if (
+          q0 &&
+          (q0.audio || q0.hanzi || q0.sentenceHanzi) &&
+          (q0.kind === 'listen-hanzi' ||
+            q0.kind === 'listen-tap' ||
+            q0.kind === 'listen-meaning' ||
+            q0.kind === 'tone-pair' ||
+            q0.kind === 'tone-identify')
+        ) {
           window.setTimeout(() => {
             if (disposed) return;
-            playWordAudio(queue[0].sourceWord?.audio && queue[0].audio === queue[0].sourceWord.audio && queue[0].sentenceHanzi && queue[0].sentenceHanzi !== queue[0].sourceWord.hanzi ? undefined : queue[0].audio, queue[0].sentenceHanzi ?? queue[0].hanzi, 1);
+            playWordAudio(q0.sourceWord?.audio && q0.audio === q0.sourceWord.audio && q0.sentenceHanzi && q0.sentenceHanzi !== q0.sourceWord.hanzi ? undefined : q0.audio, q0.sentenceHanzi ?? q0.hanzi, 1);
           }, 180);
         }
       });
@@ -1950,7 +1965,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                   ? `<div class="yw-transcript-box" style="align-self:flex-start;">
                       ${effectiveShowPy && py ? `<div class="pinyin" style="font-size:17.5px;">${colorizeTonePinyin(py)}</div>` : ''}
                       ${renderPeekableSentence(q.hanzi, 38)}
-                      ${!isPreschool && q.isNewWord && q.sourceWord?.literalVi ? `<div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(q.sourceWord.literalVi)}</div>` : ''}
+                      ${!isPreschool && q.isNewWord && q.sourceWord?.literalVi ? `<div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(formatHanziForDisplay(q.sourceWord.literalVi))}</div>` : ''}
                     </div>`
                   : ''
             }
@@ -2173,18 +2188,18 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             ${
               rc.radicalPosition === 1
                 ? `<div style="width:68px;height:68px;border-radius:16px;border:2px solid var(--ac-border-strong);background:var(--ac-bg-soft);display:flex;align-items:center;justify-content:center;font-size:34px;" class="hanzi">
-                    ${escapeHtml(rc.otherPart)}
+                    ${escapeHtml(safeRadicalGlyph(formatHanziForDisplay(rc.otherPart)))}
                   </div>
                   <span style="font-size:20px;font-weight:800;color:var(--ac-muted);">+</span>
                   <div style="width:68px;height:68px;border-radius:16px;border:2px dashed var(--ac-brand);background:var(--ac-brand-soft);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:var(--ac-brand-text);" class="hanzi">
-                    ${feedback ? escapeHtml(rc.radical) : '?'}
+                    ${feedback ? escapeHtml(safeRadicalGlyph(formatHanziForDisplay(rc.radical))) : '?'}
                   </div>`
                 : `<div style="width:68px;height:68px;border-radius:16px;border:2px dashed var(--ac-brand);background:var(--ac-brand-soft);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:var(--ac-brand-text);" class="hanzi">
-                    ${feedback ? escapeHtml(rc.radical) : '?'}
+                    ${feedback ? escapeHtml(safeRadicalGlyph(formatHanziForDisplay(rc.radical))) : '?'}
                   </div>
                   <span style="font-size:20px;font-weight:800;color:var(--ac-muted);">+</span>
                   <div style="width:68px;height:68px;border-radius:16px;border:2px solid var(--ac-border-strong);background:var(--ac-bg-soft);display:flex;align-items:center;justify-content:center;font-size:34px;" class="hanzi">
-                    ${escapeHtml(rc.otherPart)}
+                    ${escapeHtml(safeRadicalGlyph(formatHanziForDisplay(rc.otherPart)))}
                   </div>`
             }
           </div>
@@ -2201,7 +2216,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             .map(
               (opt) => `
               <button type="button" class="yw-match-card ${feedback && opt.value === q.answer ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${feedback ? 'disabled' : ''}>
-                <span class="hanzi" style="font-size:32px;">${escapeHtml(opt.label)}</span>
+                <span class="hanzi" style="font-size:32px;">${escapeHtml(safeRadicalGlyph(formatHanziForDisplay(opt.label)))}</span>
                 <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(opt.sub ?? '')}</span>
               </button>
             `,
@@ -2648,7 +2663,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                         ? 'Thử nghe lại nhé!'
                         : 'Xem lại đáp án nhé'
               }</strong>
-              ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span data-feedback-xp style="padding:2px 9px;border-radius:999px;background:rgba(255,255,255,0.6);font-size:12.5px;font-weight:800;">+${lastQuestionXp} XP</span>` : ''}
+              ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span data-feedback-xp style="padding:2px 9px;border-radius:999px;background:rgba(255,255,255,0.6);font-size:12.5px;font-weight:800;">${lastQuestionXp > 0 ? `+${lastQuestionXp} XP` : 'Đã chạm trần 600 XP/ngày'}</span>` : ''}
             </div>
             <div data-feedback-msg style="font-size:14.5px;font-weight:600;">${escapeHtml(adaptedFeedbackMsg.simpleVi)}</div>
             ${
@@ -2818,6 +2833,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
     shell.body.querySelectorAll<HTMLElement>('[data-duo-play]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        // Wave 15 (#14): Chặn phát nguyên câu đáp án trên câu ghép câu / điền chỗ trống / nghĩa->chữ trước khi trả lời
+        if (!feedback && (q.kind === 'word-bank' || q.kind === 'meaning-to-hanzi' || q.kind === 'cloze-blank')) {
+          return;
+        }
         if (autoplayBlockedHint) {
           autoplayBlockedHint = false;
           shell.body.querySelector('[data-audio-autoplay-prompt]')?.remove();
@@ -3380,7 +3399,15 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   document.addEventListener('visibilitychange', onVisChange);
   document.addEventListener('keydown', onKey);
   render();
-  if (!showGrammarIntro && queue[0]?.audio) {
+  if (
+    !showGrammarIntro &&
+    queue[0]?.audio &&
+    (queue[0].kind === 'listen-hanzi' ||
+      queue[0].kind === 'listen-tap' ||
+      queue[0].kind === 'listen-meaning' ||
+      queue[0].kind === 'tone-pair' ||
+      queue[0].kind === 'tone-identify')
+  ) {
     window.setTimeout(() => {
       if (disposed) return;
       playWordAudio(

@@ -706,7 +706,7 @@ const JARGON_TO_EVERYDAY_RULES: ReadonlyArray<{ rx: RegExp; replace: string }> =
     replace: 'từ nói "có ai / có vật gì"',
   },
   {
-    rx: /động từ to-be/gi,
+    rx: /động từ\s+to[\s-]be/gi,
     replace: 'từ nối am / is / are',
   },
   {
@@ -930,6 +930,10 @@ const JARGON_TO_EVERYDAY_RULES: ReadonlyArray<{ rx: RegExp; replace: string }> =
   {
     rx: /Mễ Tự Cách/gi,
     replace: 'ô vuông luyện viết',
+  },
+  {
+    rx: /bộ thủ chỉ nghĩa/gi,
+    replace: 'mảnh chữ gợi nghĩa',
   },
   {
     rx: /bộ thủ/gi,

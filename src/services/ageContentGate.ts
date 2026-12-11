@@ -284,7 +284,7 @@ export function isUnitAllowedForAgeBand(
 ): boolean {
   if (band === '12+' || band === 'adult') return true;
   if (band === '7-11') {
-    if (lang === 'zh') return ![12, 14, 16, 26].includes(unitOrTopicId);
+    if (lang === 'zh') return ![6, 7, 12, 14, 16, 26].includes(unitOrTopicId);
     if (lang === 'en') return ![5, 9, 10, 13, 16].includes(unitOrTopicId);
     return ![12, 14, 16].includes(unitOrTopicId);
   }
@@ -446,42 +446,62 @@ export function filterLangWordsForAgeBand(words: LangVocabItem[], band: AgeBand)
 
 export function filterDuoQuestionsForAgeBand<T extends DuoQuestion>(questions: T[], band: AgeBand): T[] {
   if (band === 'adult') return questions;
-  return questions.filter((q) => {
-    if (isValidContentAgeBand(q.sourceWord?.ageBand) && !isBandAtLeast(band, q.sourceWord.ageBand)) {
-      return false;
-    }
-    const probe = [
-      q.hanzi ?? '',
-      q.meaningVi ?? '',
-      q.sentenceHanzi ?? '',
-      q.sentenceVi ?? '',
-      q.explainVi ?? '',
-      q.sourceWord?.hanzi ?? '',
-      q.sourceWord?.meaningVi ?? '',
-    ].join(' ');
-    if (evaluateTextAgeGate(probe, band)) return false;
-    if (q.pairs && q.pairs.some((p) => evaluateTextAgeGate(`${p.hanzi} ${p.vi}`, band))) return false;
-    return true;
-  });
+  return questions
+    .filter((q) => {
+      if (isValidContentAgeBand(q.sourceWord?.ageBand) && !isBandAtLeast(band, q.sourceWord.ageBand)) {
+        return false;
+      }
+      const probe = [
+        q.hanzi ?? '',
+        q.meaningVi ?? '',
+        q.sentenceHanzi ?? '',
+        q.sentenceVi ?? '',
+        q.explainVi ?? '',
+        q.sourceWord?.hanzi ?? '',
+        q.sourceWord?.meaningVi ?? '',
+      ].join(' ');
+      if (evaluateTextAgeGate(probe, band)) return false;
+      if (q.pairs && q.pairs.some((p) => evaluateTextAgeGate(`${p.hanzi} ${p.vi}`, band))) return false;
+      return true;
+    })
+    .flatMap((q) => {
+      if (!q.options || q.options.length === 0) return [q];
+      const safeOpts = q.options.filter((o) => {
+        if (o.value === q.answer) return true;
+        return !evaluateTextAgeGate(`${o.label} ${o.sub ?? ''} ${o.value}`, band);
+      });
+      if (safeOpts.length < 2) return [];
+      return safeOpts.length !== q.options.length ? [{ ...q, options: safeOpts }] : [q];
+    });
 }
 
 export function filterLangQuestionsForAgeBand<T extends LangQuestion>(questions: T[], band: AgeBand): T[] {
   if (band === 'adult') return questions;
-  return questions.filter((q) => {
-    if (isValidContentAgeBand(q.sourceWord?.ageBand) && !isBandAtLeast(band, q.sourceWord.ageBand)) {
-      return false;
-    }
-    const probe = [
-      q.targetText ?? '',
-      q.meaningVi ?? '',
-      q.sentenceTarget ?? '',
-      q.sentenceVi ?? '',
-      q.explainVi ?? '',
-      q.sourceWord?.text ?? '',
-      q.sourceWord?.meaningVi ?? '',
-    ].join(' ');
-    if (evaluateTextAgeGate(probe, band)) return false;
-    if (q.pairs && q.pairs.some((p) => evaluateTextAgeGate(`${p.target} ${p.vi}`, band))) return false;
-    return true;
-  });
+  return questions
+    .filter((q) => {
+      if (isValidContentAgeBand(q.sourceWord?.ageBand) && !isBandAtLeast(band, q.sourceWord.ageBand)) {
+        return false;
+      }
+      const probe = [
+        q.targetText ?? '',
+        q.meaningVi ?? '',
+        q.sentenceTarget ?? '',
+        q.sentenceVi ?? '',
+        q.explainVi ?? '',
+        q.sourceWord?.text ?? '',
+        q.sourceWord?.meaningVi ?? '',
+      ].join(' ');
+      if (evaluateTextAgeGate(probe, band)) return false;
+      if (q.pairs && q.pairs.some((p) => evaluateTextAgeGate(`${p.target} ${p.vi}`, band))) return false;
+      return true;
+    })
+    .flatMap((q) => {
+      if (!q.options || q.options.length === 0) return [q];
+      const safeOpts = q.options.filter((o) => {
+        if (o.value === q.answer) return true;
+        return !evaluateTextAgeGate(`${o.label} ${o.sub ?? ''} ${o.value}`, band);
+      });
+      if (safeOpts.length < 2) return [];
+      return safeOpts.length !== q.options.length ? [{ ...q, options: safeOpts }] : [q];
+    });
 }
