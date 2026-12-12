@@ -9,13 +9,20 @@
  * 4. **0 điểm `%` giả (`QĐ9`)**, **0 tham chiếu ASR (`D-07`)**, **0 gửi audio lên mạng (`D-13`)**;
  *    huỷ tức thì PCM (`pcm.fill(0)`) + `URL.revokeObjectURL` ngay khi thu lại, xoá hoặc rời màn hình.
  */
+import { UI_STROKE_ICONS } from './uiFlags';
 import { audioService } from '../services/audioPlayer';
-import { renderLiveMicMeterHtml, updateLiveMicMeterDom } from '../services/audioQualityAnalyzer';
+import {
+  renderWave24Html,
+  updateLiveMicMeterDom,
+  updateWave24Dom,
+} from '../services/audioQualityAnalyzer';
 import type { ActiveLanguage } from '../services/db';
 import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import {
   createShadowRecorder,
   playRecordedAudio,
+  queryMicrophonePermissionState,
+  renderMicPermissionRecoveryHtml,
   revokeRecordedAudio,
   stopRecordedPlayback,
   type ShadowRecorder,
@@ -118,10 +125,14 @@ export function mountShadowingWaveformOverlay(
     onLevel: (level01) => {
       updateLiveMicMeterDom(host, level01);
     },
+    onSpectrum24: (bars) => {
+      updateWave24Dom(host, bars);
+    },
   });
 
   let isRecording = false;
   let recorderErr = '';
+  let micPermissionDenied = false;
   let learnerPcm: Float32Array | null = null;
   let recordedUrl: string | null = null;
   let learnerPeaks: number[] | null = null;
@@ -193,8 +204,10 @@ export function mountShadowingWaveformOverlay(
     learnerPeaks = null;
     learnerSilent = false;
     recorderErr = '';
+    micPermissionDenied = false;
     const started = await recorder.start();
     if (!started) {
+      micPermissionDenied = recorder.lastError === 'permission-denied';
       recorderErr = recorder.getLastErrorMessage() || 'Không mở được micro cục bộ lúc này.';
       render();
       return;
@@ -277,19 +290,20 @@ export function mountShadowingWaveformOverlay(
             ? `<div data-wf-silent-notice style="margin-bottom:10px;padding:8px 11px;border-radius:10px;background:var(--ac-gold-soft);color:var(--ac-gold-deep, #B45309);font-size:12px;font-weight:700;">Chưa nghe rõ âm lượng giọng bạn — hãy đưa máy gần hơn và đọc to rõ lại nhé.</div>`
             : ''
         }
-        ${isRecording ? `<div style="margin-bottom:10px;">${renderLiveMicMeterHtml()}</div>` : ''}
+        ${isRecording ? `<div style="margin-bottom:10px;">${renderWave24Html()}</div>` : ''}
         ${recorderErr ? `<div style="margin-bottom:10px;padding:8px 11px;border-radius:10px;background:var(--ac-err-soft);color:var(--ac-err-deep);font-size:12px;font-weight:700;">${escapeHtml(recorderErr)}</div>` : ''}
+        ${micPermissionDenied ? renderMicPermissionRecoveryHtml() : ''}
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <button type="button" class="btn btn-sm ${isRecording ? 'btn-err' : 'btn-comm'}" data-wf-rec-btn ${!recorder.supported && !opts.recorderFactory ? 'disabled' : ''}>
-            ${isRecording ? '⏹ Dừng & Vẽ sóng âm' : learnerPeaks ? '🎙 Thu lại' : '🎙 Thu giọng Shadowing'}
+            ${isRecording ? `${UI_STROKE_ICONS.stop} <span>Dừng &amp; Vẽ sóng âm</span>` : learnerPeaks ? `${UI_STROKE_ICONS.mic} <span>Thu lại</span>` : `${UI_STROKE_ICONS.mic} <span>Thu giọng Shadowing</span>`}
           </button>
           <button type="button" class="btn btn-sm btn-listen" data-wf-play-seq ${recordedUrl ? '' : 'data-ref-only="1"'}>
-            ${recordedUrl ? '🔊 Nghe nối tiếp (Mẫu → Giọng mình)' : '🔊 Nghe mẫu'}
+            ${UI_STROKE_ICONS.speaker} <span>${recordedUrl ? 'Nghe nối tiếp (Mẫu → Giọng mình)' : 'Nghe mẫu'}</span>
           </button>
           ${
             recordedUrl
-              ? `<button type="button" class="btn btn-sm btn-soft" data-wf-play-sync>▶ Phát song song đồng bộ</button>
+              ? `<button type="button" class="btn btn-sm btn-soft" data-wf-play-sync>${UI_STROKE_ICONS.play} <span>Phát song song đồng bộ</span></button>
                  <button type="button" class="btn btn-sm btn-soft" data-wf-clear style="color:var(--ac-muted);">Xoá bản thu</button>`
               : ''
           }
@@ -299,6 +313,15 @@ export function mountShadowingWaveformOverlay(
 
     host.querySelector('[data-wf-rec-btn]')?.addEventListener('click', () => {
       void handleToggleRecord();
+    });
+    host.querySelector('[data-mic-retry]')?.addEventListener('click', () => {
+      void queryMicrophonePermissionState().then((st) => {
+        if (st !== 'denied') {
+          micPermissionDenied = false;
+          recorderErr = '';
+          void handleToggleRecord();
+        }
+      });
     });
     host.querySelector('[data-wf-play-seq]')?.addEventListener('click', () => {
       if (seqTimer !== null) {

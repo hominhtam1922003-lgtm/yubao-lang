@@ -1,0 +1,228 @@
+/**
+ * Component Mic 7 Trạng Thái Dùng Chung (`SpeakingMicPanel.ts` — NC-MIC-03):
+ * - Đủ 7 trạng thái icon SVG nét thống nhất (0 emoji):
+ *   1. `idle` (mic sẵn sàng)
+ *   2. `loading-model` (đang chuẩn bị bộ nghe lần đầu + thanh tiến trình)
+ *   3. `listening` (đang thu — bấm tắt hoặc VAD tự dừng sau 900ms im lặng)
+ *   4. `analyzing` (đang chấm điểm)
+ *   5. `passed` (đạt / đã qua luyện nói)
+ *   6. `retry-or-uncertain` (thử lại hoặc máy nghe chưa chắc)
+ *   7. `blocked-or-error` (chặn quyền mic / lỗi thiết bị — kèm hướng dẫn 3 bước đúng OS)
+ * - Tích hợp thanh sóng 24 cột (`renderWave24Html`), cảnh báo tín hiệu nhỏ/ồn/rè TRƯỚC khi chấm ASR,
+ *   nút nghe lại bản thu của mình và nút `"Mình đã tự đọc theo mẫu → Tiếp tục"` luôn hiện sẵn.
+ */
+
+import {
+  renderMicQualityAdviceHtml,
+  renderWave24Html,
+  type RecordingQualityReport,
+} from '../services/audioQualityAnalyzer';
+import type { ActiveLanguage } from '../services/db';
+import {
+  evaluatePityOutcome,
+  renderPhoneticFeedbackHtml,
+  type PityEvaluationState,
+  type WeightedPhoneticScore,
+} from '../services/phoneticScoringEngine';
+import { renderMicPermissionRecoveryHtml } from '../services/recorder';
+import { escapeHtml } from '../utils/html';
+import { UI_STROKE_ICONS } from './uiFlags';
+
+export type SpeakingMicUiState =
+  | 'idle'
+  | 'loading-model'
+  | 'listening'
+  | 'analyzing'
+  | 'passed'
+  | 'retry-or-uncertain'
+  | 'blocked-or-error';
+
+export interface SpeakingMicPanelProps {
+  prefix: 'duo' | 'ls';
+  lang: ActiveLanguage;
+  state: SpeakingMicUiState;
+  legacyMicState: 'unsupported' | 'denied' | 'granted' | 'ready';
+  hasAsr: boolean;
+  canRec: boolean;
+  isRecording: boolean;
+  isListeningAsr: boolean;
+  hasFeedback: boolean;
+  recordedUrl: string | null;
+  speakStatus: string;
+  speakStatusIsErr: boolean;
+  micPermissionDenied: boolean;
+  unsupportedReasonVi: string;
+  qualityReport: RecordingQualityReport | null | undefined;
+  phoneticScore: WeightedPhoneticScore | null;
+  attemptCount: number;
+  modelProgressPct?: number;
+  extraAudioControlsHtml?: string;
+  playAttr?: string;
+}
+
+const STATE_META: Record<SpeakingMicUiState, { labelVi: string; toneCss: string; iconHtml: string }> = {
+  idle: {
+    labelVi: 'Sẵn sàng đọc mẫu',
+    toneCss: 'background:var(--ac-bg-soft);color:var(--ac-ink-2);border-color:var(--ac-border);',
+    iconHtml: UI_STROKE_ICONS.mic,
+  },
+  'loading-model': {
+    labelVi: 'Đang chuẩn bị bộ nghe…',
+    toneCss: 'background:var(--ac-sky-soft, #E0F2FE);color:var(--ac-ink);border-color:var(--ac-sky, #0284C7);',
+    iconHtml: UI_STROKE_ICONS.loader,
+  },
+  listening: {
+    labelVi: 'Đang nghe · Tự dừng sau 900ms im lặng',
+    toneCss: 'background:var(--ac-brand-soft);color:var(--ac-brand-text);border-color:var(--ac-brand);',
+    iconHtml: UI_STROKE_ICONS.mic,
+  },
+  analyzing: {
+    labelVi: 'Đang đối chiếu phát âm…',
+    toneCss: 'background:var(--ac-sky-soft, #E0F2FE);color:var(--ac-ink);border-color:var(--ac-brand);',
+    iconHtml: UI_STROKE_ICONS.loader,
+  },
+  passed: {
+    labelVi: 'Đã ghi nhận luyện nói',
+    toneCss: 'background:var(--ac-brand-soft);color:var(--ac-brand-text);border-color:var(--ac-brand);',
+    iconHtml: UI_STROKE_ICONS.check,
+  },
+  'retry-or-uncertain': {
+    labelVi: 'Thử đọc lại hoặc bỏ qua nhẹ',
+    toneCss: 'background:var(--ac-gold-soft);color:var(--ac-ink);border-color:var(--ac-gold);',
+    iconHtml: UI_STROKE_ICONS.warn,
+  },
+  'blocked-or-error': {
+    labelVi: 'Cần kiểm tra quyền micro',
+    toneCss: 'background:var(--ac-err-soft);color:var(--ac-err-deep);border-color:var(--ac-err);',
+    iconHtml: UI_STROKE_ICONS.micOff,
+  },
+};
+
+export function resolveSpeakingMicUiState(opts: {
+  micPermissionDenied: boolean;
+  hasMicSupport: boolean;
+  isLoadingModel?: boolean;
+  isListening: boolean;
+  isAnalyzing?: boolean;
+  phoneticScore: WeightedPhoneticScore | null;
+  qualityReport?: RecordingQualityReport | null;
+  hasError?: boolean;
+}): SpeakingMicUiState {
+  if (opts.micPermissionDenied || !opts.hasMicSupport) return 'blocked-or-error';
+  if (opts.isLoadingModel) return 'loading-model';
+  if (opts.isAnalyzing) return 'analyzing';
+  if (opts.isListening) return 'listening';
+  if (opts.phoneticScore) {
+    if (opts.phoneticScore.verdict === 'passed' || opts.phoneticScore.verdict === 'pity-passed') {
+      return 'passed';
+    }
+    return 'retry-or-uncertain';
+  }
+  if (opts.qualityReport && opts.qualityReport.verdict !== 'good') {
+    return opts.qualityReport.verdict === 'silent-zero-stream' ? 'blocked-or-error' : 'retry-or-uncertain';
+  }
+  if (opts.hasError) return 'retry-or-uncertain';
+  return 'idle';
+}
+
+export function renderSpeakingMicPanelHtml(props: SpeakingMicPanelProps): string {
+  const isDuo = props.prefix === 'duo';
+  const attrPlay = isDuo ? 'data-duo-play' : 'data-ls-play';
+  const attrAsr = isDuo ? 'data-duo-asr' : 'data-ls-asr';
+  const attrAsrStop = isDuo ? 'data-duo-asr-stop' : 'data-ls-asr-stop';
+  const attrRec = isDuo ? 'data-duo-rec' : 'data-ls-rec';
+  const attrPlayRec = isDuo ? 'data-duo-play-rec' : 'data-ls-playrec';
+  const attrMicUnavail = isDuo ? 'data-duo-mic-unavailable' : 'data-ls-mic-unavailable';
+  const attrStatus = isDuo ? 'data-duo-speak-status' : 'data-ls-speak-status';
+  const attrDone = isDuo ? 'data-duo-speak-done' : 'data-ls-spdone';
+  const attrSkip = isDuo ? 'data-duo-speak-skip' : 'data-ls-spskip';
+
+  const meta = STATE_META[props.state];
+  const waveTone =
+    props.qualityReport && props.qualityReport.verdict !== 'good'
+      ? props.qualityReport.verdict === 'silent-zero-stream'
+        ? 'err'
+        : 'warn'
+      : 'brand';
+
+  const loadingBarHtml =
+    props.state === 'loading-model'
+      ? `<div data-mic-model-progress style="margin-top:8px;">
+           <div style="height:6px;border-radius:999px;background:var(--ac-border);overflow:hidden;">
+             <div style="height:100%;width:${Math.max(5, Math.min(100, props.modelProgressPct ?? 15))}%;background:var(--ac-brand);transition:width 120ms linear;"></div>
+           </div>
+         </div>`
+      : '';
+
+  const pityState: PityEvaluationState | undefined = props.phoneticScore
+    ? evaluatePityOutcome(props.phoneticScore.verdict, props.attemptCount)
+    : undefined;
+
+  const canUseSmartMic = props.canRec || props.hasAsr;
+
+  return `
+    <div data-speaking-mic-panel data-mic-panel-state="${props.state}" style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span data-mic-status-badge="${props.state}" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1.5px solid;font-size:12px;font-weight:800;${meta.toneCss}">
+          ${meta.iconHtml}
+          <span>${escapeHtml(meta.labelVi)}</span>
+        </span>
+        ${props.attemptCount > 0 && props.state !== 'passed' ? `<span data-mic-pity-counter style="font-size:12px;font-weight:700;color:var(--ac-muted);">Lượt thử: ${props.attemptCount}/2</span>` : ''}
+      </div>
+
+      <div data-mic-state="${props.legacyMicState}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="btn btn-listen" ${attrPlay}="1">${UI_STROKE_ICONS.speaker} <span>Nghe mẫu</span></button>
+        <button type="button" class="btn btn-soft" ${attrPlay}="0.72"><span>Đọc chậm</span></button>
+        ${props.extraAudioControlsHtml ?? ''}
+        ${
+          canUseSmartMic
+            ? props.isListeningAsr
+              ? `<button type="button" class="btn btn-write" ${attrAsrStop}>${UI_STROKE_ICONS.stop} <span>Đang nghe… (Bấm để dừng &amp; chấm)</span></button>`
+              : `<button type="button" class="btn btn-comm" ${attrAsr} ${props.hasFeedback || props.isRecording || props.state === 'analyzing' ? 'disabled' : ''}>${meta.iconHtml} <span>${props.phoneticScore ? 'Nói lại để chấm điểm' : 'Nói để chấm điểm'}</span></button>`
+            : ''
+        }
+        ${
+          props.canRec
+            ? `<button type="button" class="btn ${props.isRecording ? 'btn-write' : 'btn-soft'}" ${attrRec} ${props.isListeningAsr || props.hasFeedback ? 'disabled' : ''}>${UI_STROKE_ICONS.mic} <span>${props.isRecording ? 'Dừng thu WAV' : props.recordedUrl ? 'Thu lại giọng' : 'Thu âm tự nghe'}</span></button>`
+            : ''
+        }
+        ${
+          !canUseSmartMic
+            ? `<button type="button" class="btn btn-soft" ${attrMicUnavail} ${props.hasFeedback ? 'disabled' : ''}>${UI_STROKE_ICONS.micOff} <span>Micro không khả dụng</span></button>`
+            : ''
+        }
+        ${
+          props.recordedUrl
+            ? `<button type="button" class="btn btn-soft" ${attrPlayRec} data-mic-playback>${UI_STROKE_ICONS.play} <span>Nghe lại giọng mình</span></button>`
+            : ''
+        }
+      </div>
+
+      ${loadingBarHtml}
+      ${props.canRec ? renderWave24Html(undefined, { tone: waveTone }) : ''}
+
+      ${
+        props.unsupportedReasonVi && !props.hasFeedback && !(props.speakStatus && props.speakStatusIsErr)
+          ? `<div data-mic-unsupported-notice role="status" style="padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;background:var(--ac-gold-soft);border:1.5px solid rgba(217,119,6,0.45);color:var(--ac-ink);line-height:1.45;">${escapeHtml(props.unsupportedReasonVi)}</div>`
+          : ''
+      }
+      ${
+        props.speakStatus && (!(props.micPermissionDenied && !props.hasFeedback && props.speakStatusIsErr) || props.speakStatus.includes('đang chặn quyền micro'))
+          ? `<div ${attrStatus} role="status" style="padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${props.speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${props.speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(props.speakStatus)}</div>`
+          : ''
+      }
+      ${!props.isRecording && !props.isListeningAsr ? renderMicQualityAdviceHtml(props.qualityReport) : ''}
+      ${props.micPermissionDenied && !props.hasFeedback ? renderMicPermissionRecoveryHtml() : ''}
+      ${props.phoneticScore ? renderPhoneticFeedbackHtml(props.phoneticScore, props.lang, pityState) : ''}
+
+      ${
+        !props.hasFeedback
+          ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;padding-top:12px;border-top:1.5px solid var(--ac-border);">
+               <button type="button" class="btn btn-soft" ${attrDone}>Mình đã tự đọc theo mẫu → Tiếp tục</button>
+               <button type="button" class="btn btn-soft" ${attrSkip}>Hiện không nói được (tắt bài nói 1 giờ)</button>
+             </div>`
+          : ''
+      }
+    </div>
+  `;
+}

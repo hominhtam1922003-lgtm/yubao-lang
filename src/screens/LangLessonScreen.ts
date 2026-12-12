@@ -7,6 +7,10 @@ import {
   mountFreeProductionCard,
 } from '../components/FreeProductionCard';
 import { renderListeningCycleStepperHtml } from '../components/ListeningCycle4Step';
+import {
+  renderSpeakingMicPanelHtml,
+  resolveSpeakingMicUiState,
+} from '../components/SpeakingMicPanel';
 import { mountSessionDiagnosticSummary } from '../components/SessionDiagnosticSummary';
 import { requestVoiceCloudGate } from '../components/VoiceConsentModal';
 import { parseHashRoute } from '../router';
@@ -43,10 +47,19 @@ import {
 import { audioService } from '../services/audioPlayer';
 import type { AttemptLogRecord } from '../services/db';
 import {
-  renderLiveMicMeterHtml,
-  renderMicQualityAdviceHtml,
   updateLiveMicMeterDom,
+  updateWave24Dom,
 } from '../services/audioQualityAnalyzer';
+import {
+  preloadLocalAsrModel,
+  recognizeLocalOrFallback,
+  selectAsrRoute,
+} from '../services/localAsrEngine';
+import {
+  evaluatePhoneticPronunciation,
+  evaluatePityOutcome,
+  type WeightedPhoneticScore,
+} from '../services/phoneticScoringEngine';
 import {
   resolveNextHeartsAfterWrongAnswer,
   resolvePracticeSessionMode,
@@ -104,21 +117,16 @@ import {
 import { activateXpBoost, getXpBoostMultiplier, getXpBoostRemainingSec } from '../services/mistakeBank';
 import {
   createShadowRecorder,
+  getRecorderErrorMessage,
   isSpeakingMuted,
   playRecordedAudio,
   purgeAllRecordedBuffers,
   queryMicrophonePermissionState,
-  renderMicPermissionRecoveryHtml,
   revokeRecordedAudio,
   snoozeSpeakingExercises,
   stopRecordedPlayback,
   type ShadowRecorder,
 } from '../services/recorder';
-import {
-  pickBestPronunciationReport,
-  renderPronunciationReportHtml,
-  type PronunciationReport,
-} from '../services/pronunciationCoach';
 import {
   getSpeechRecognitionCtor,
   RecognizeError,
@@ -550,7 +558,6 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let explainingBusy = false;
   let activeLsIntroWordIdx: number | null = null;
   let lsIntroWordNotice = '';
-  let pronReport: PronunciationReport | null = null;
   let done = false;
   let summaryStarted = false;
   let sessionRestReached = false;
@@ -581,14 +588,26 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let useKeyboard = false;
   let typedAnswer = '';
 
+  let onVadAutoStop: (() => void) | null = null;
   const recorder: ShadowRecorder = createShadowRecorder({
+    captureMode: 'speech',
+    vadAutoStopMs: 900,
+    onAutoSilenceStop: () => {
+      onVadAutoStop?.();
+    },
     onLevel: (level01) => {
       updateLiveMicMeterDom(shell.body, level01);
+    },
+    onSpectrum24: (bars) => {
+      updateWave24Dom(shell.body, bars);
     },
   });
   const hasAsr = Boolean(getSpeechRecognitionCtor());
   let isRecording = false;
   let isListeningAsr = false;
+  let isAnalyzingSpeech = false;
+  let isLoadingAsrModel = false;
+  let modelProgressPct = 0;
   let asrFailedOnce = false;
   let activeAsrAbort: AbortController | null = null;
   let activeAsrStop: AbortController | null = null;
@@ -605,9 +624,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let speakStatus = '';
   let speakStatusIsErr = false;
   let micPermissionDenied = false;
+  let phoneticScore: WeightedPhoneticScore | null = null;
+  let speakAttemptCount = 0;
 
   const stopAllMicCapture = () => {
     clearAsrScoringWatchdog();
+    onVadAutoStop = null;
     activeAsrStop = null;
     if (activeAsrAbort) {
       try {
@@ -618,6 +640,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       activeAsrAbort = null;
     }
     isListeningAsr = false;
+    isAnalyzingSpeech = false;
+    isLoadingAsrModel = false;
     if (isRecording) {
       isRecording = false;
       void recorder.stop().catch(() => null);
@@ -672,10 +696,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     useKeyboard = false;
     typedAnswer = '';
     asrFailedOnce = false;
+    isAnalyzingSpeech = false;
+    isLoadingAsrModel = false;
+    modelProgressPct = 0;
     speakStatus = '';
     speakStatusIsErr = false;
     micPermissionDenied = false;
-    pronReport = null;
+    phoneticScore = null;
+    speakAttemptCount = 0;
     if (q.kind === 'quick-speak') {
       const tok = questionToken;
       void queryMicrophonePermissionState().then((st) => {
@@ -1922,54 +1950,49 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         ? 'unsupported'
         : micPermissionDenied
           ? 'denied'
-          : isRecording || isListeningAsr || Boolean(recordedUrl) || Boolean(pronReport)
+          : isRecording || isListeningAsr || Boolean(recordedUrl) || Boolean(phoneticScore)
             ? 'granted'
             : 'ready';
       const unsupportedReasonVi = !hasAsr && !canRec
-        ? 'Trình duyệt hoặc thiết bị hiện tại chưa hỗ trợ micro và nhận dạng giọng nói (hoặc trang chưa mở qua HTTPS). Bạn bấm "Nghe mẫu" rồi tự đọc theo, sau đó chọn "Mình đã tự đọc theo mẫu → Tiếp tục" nhé.'
-        : !hasAsr
-          ? 'Trình duyệt này chưa hỗ trợ chấm phát âm tự động — bạn dùng nút "Thu âm tự nghe" ngay bên trên để tự nghe lại giọng mình nhé.'
-          : !canRec
-            ? 'Trình duyệt này chưa hỗ trợ thu âm WAV cục bộ — bạn dùng nút "Nói để chấm điểm" hoặc tự đọc theo mẫu nhé.'
-            : '';
+        ? 'Trình duyệt hoặc thiết bị hiện tại chưa hỗ trợ micro và nhận dạng giọng nói (hoặc trang chưa mở qua HTTPS). Bạn bấm "Nghe mẫu" rồi tự đọc theo, sau chọn "Mình đã tự đọc theo mẫu → Tiếp tục" nhé.'
+        : '';
+      const panelState = resolveSpeakingMicUiState({
+        micPermissionDenied,
+        hasMicSupport: hasAsr || canRec,
+        isLoadingModel: isLoadingAsrModel,
+        isListening: isListeningAsr || isRecording,
+        isAnalyzing: isAnalyzingSpeech,
+        phoneticScore,
+        qualityReport: recorder.lastQualityReport,
+        hasError: speakStatusIsErr,
+      });
       bodyHtml = `
         <div class="yw-transcript-box" style="width:100%;box-sizing:border-box;margin:14px 0 18px;">
           <div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:26px;font-weight:800;color:var(--ac-ink);">${lang === 'ja' && effHints && q.reading && q.reading !== q.targetText && /[\u4E00-\u9FFF]/.test(q.targetText ?? '') ? `<span data-sentence-phonetic>${renderJapaneseRubyHtml(q.targetText ?? '', q.reading)}</span>` : escapeHtml(q.targetText ?? '')}</div>
           ${effHints && speakFallbackPh ? `<div class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-sentence-phonetic style="font-size:14px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(speakFallbackPh)}</div>` : ''}
           <div style="font-size:14.5px;color:var(--ac-muted);">${escapeHtml(q.meaningVi ?? '')}</div>
         </div>
-        <div data-mic-state="${micState}" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
-          <button type="button" class="btn btn-listen" data-ls-play="1">Nghe mẫu</button>
-          <button type="button" class="btn btn-soft" data-ls-play="0.72">Đọc chậm</button>
-          ${renderAudioSourceChipHtml(lang, q.targetText ?? '', q.sourceWord?.audio)}
-          ${
-            hasAsr
-              ? isListeningAsr
-                ? `<button type="button" class="btn btn-write" data-ls-asr-stop>Đang nghe… (Bấm để dừng & chấm)</button>`
-                : `<button type="button" class="btn btn-comm" data-ls-asr ${feedback || isRecording ? 'disabled' : ''}>${pronReport ? 'Nói lại để chấm điểm' : 'Nói để chấm điểm'}</button>`
-              : ''
-          }
-          ${canRec ? `<button type="button" class="btn ${isRecording ? 'btn-write' : 'btn-soft'}" data-ls-rec ${isListeningAsr || feedback ? 'disabled' : ''}>${isRecording ? 'Dừng thu âm' : recordedUrl ? 'Thu lại giọng' : 'Thu âm tự nghe'}</button>${isRecording ? renderLiveMicMeterHtml() : ''}` : ''}
-          ${!hasAsr && !canRec ? `<button type="button" class="btn btn-soft" data-ls-mic-unavailable ${feedback ? 'disabled' : ''}>Micro không khả dụng</button>` : ''}
-          ${recordedUrl ? `<button type="button" class="btn btn-soft" data-ls-playrec>Nghe lại giọng mình</button>` : ''}
-        </div>
-        ${
-          unsupportedReasonVi && !feedback
-            ? `<div data-mic-unsupported-notice role="status" style="padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;background:var(--ac-gold-soft);border:1.5px solid rgba(217,119,6,0.45);color:var(--ac-ink);line-height:1.45;margin-bottom:10px;">${escapeHtml(unsupportedReasonVi)}</div>`
-            : ''
-        }
-        ${speakStatus && (!(micPermissionDenied && !feedback && speakStatusIsErr) || speakStatus.includes('đang chặn quyền micro')) ? `<div data-ls-speak-status role="status" style="padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};margin-bottom:10px;">${escapeHtml(speakStatus)}</div>` : ''}
-        ${!isRecording ? renderMicQualityAdviceHtml(recorder.lastQualityReport) : ''}
-        ${micPermissionDenied && !feedback ? renderMicPermissionRecoveryHtml() : ''}
-        ${pronReport ? renderPronunciationReportHtml(pronReport, lang) : ''}
-        ${
-          !feedback
-            ? `<div style="display:flex;gap:10px;padding-top:12px;border-top:1.5px solid var(--ac-border);flex-wrap:wrap;">
-                ${recordedUrl || !hasAsr || asrFailedOnce || speakStatusIsErr || !recorder.supported ? `<button type="button" class="btn btn-soft" data-ls-spdone>Mình đã tự đọc theo mẫu → Tiếp tục</button>` : ''}
-                <button type="button" class="btn btn-soft" data-ls-spskip>Hiện không nói được (tắt bài nói 1 giờ)</button>
-              </div>`
-            : ''
-        }
+        ${renderSpeakingMicPanelHtml({
+          prefix: 'ls',
+          lang,
+          state: panelState,
+          legacyMicState: micState,
+          hasAsr,
+          canRec,
+          isRecording,
+          isListeningAsr,
+          hasFeedback: Boolean(feedback),
+          recordedUrl,
+          speakStatus,
+          speakStatusIsErr,
+          micPermissionDenied,
+          unsupportedReasonVi,
+          qualityReport: recorder.lastQualityReport,
+          phoneticScore,
+          attemptCount: speakAttemptCount,
+          modelProgressPct,
+          extraAudioControlsHtml: renderAudioSourceChipHtml(lang, q.targetText ?? '', q.sourceWord?.audio),
+        })}
       `;
     }
 
@@ -2362,6 +2385,143 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       }
     });
 
+    const applyLangPhoneticOutcome = (res: {
+      transcript: string;
+      alternatives: Array<{ text: string; confidence?: number }>;
+      confidence?: number;
+      hadUnknownToken?: boolean;
+      pcm16k?: Float32Array;
+    }) => {
+      const evaluated = evaluatePhoneticPronunciation({
+        lang,
+        expected: q.targetText ?? '',
+        expectedReading: q.reading,
+        expectedIpa: q.sourceWord?.phonetic ?? q.phonetic,
+        transcript: res.transcript,
+        alternatives: res.alternatives,
+        confidence: res.confidence,
+        hadUnknownToken: res.hadUnknownToken,
+        ageBand: settings.ageBand,
+        pcm16k: res.pcm16k,
+      });
+      if (evaluated.verdict !== 'passed') {
+        speakAttemptCount += 1;
+      }
+      const pity = evaluatePityOutcome(evaluated.verdict, speakAttemptCount);
+      phoneticScore = pity.pityActivated ? { ...evaluated, verdict: 'pity-passed', verdictLabelVi: 'Đã qua' } : evaluated;
+      const g = gradeLangTargetAnswer(lang, evaluated.heardTranscript || res.transcript, q.targetText ?? '', q.reading, q.phonetic);
+      if (pity.verdict === 'passed' || pity.pityActivated || (g.ok && !evaluated.isMachineUncertain)) {
+        sessionOutcome.recordSpeaking('asr-passed');
+        speakStatusIsErr = false;
+        speakStatus = pity.pityActivated
+          ? pity.messageVi
+          : `Đạt — ${evaluated.reasonVi}`;
+        finishQ(true, q, speakStatus);
+      } else {
+        sessionOutcome.recordSpeaking('asr-below-threshold');
+        recordBrainAttempt({
+          lang,
+          questionKind: 'quick-speak',
+          ok: false,
+          itemId: q.sourceWord?.id ?? q.id,
+          isPlacement: opts.mode === 'placement',
+        });
+        speakStatusIsErr = !evaluated.isMachineUncertain;
+        speakStatus = pity.messageVi;
+        render();
+      }
+    };
+
+    const finishSmartLangMicStop = async () => {
+      if (disposed || feedback || !isListeningAsr) return;
+      const myToken = questionToken;
+      onVadAutoStop = null;
+      isListeningAsr = false;
+      isAnalyzingSpeech = true;
+      speakStatusIsErr = false;
+      speakStatus = 'Đang kiểm tra chất lượng âm thanh và đối chiếu phát âm…';
+      render();
+      try {
+        const url = await recorder.stop();
+        if (myToken !== questionToken || queue[qIdx]?.id !== q.id || feedback) {
+          if (url) revokeRecordedAudio(url);
+          return;
+        }
+        if (url) {
+          if (recordedUrl) revokeRecordedAudio(recordedUrl);
+          recordedUrl = url;
+        }
+        const quality = recorder.lastQualityReport;
+        if (quality && quality.verdict !== 'good') {
+          isAnalyzingSpeech = false;
+          speakStatusIsErr = quality.verdict === 'silent-zero-stream';
+          if (recorder.lastError === 'permission-denied') micPermissionDenied = true;
+          speakStatus = quality.adviceVi ?? recorder.getLastErrorMessage();
+          render();
+          return;
+        }
+        const pcm16k = recorder.getLastPcm16k?.() ?? undefined;
+        const lessonWords = queue.map((item) => item.targetText ?? '').filter(Boolean);
+        let watchdogTimer: ReturnType<typeof setTimeout> | null = null;
+        const armScoringWatchdog = (rejectFn: (e: Error) => void) => {
+          if (watchdogTimer) clearTimeout(watchdogTimer);
+          watchdogTimer = setTimeout(() => rejectFn(new RecognizeError('timeout')), 4500);
+        };
+        const recognized = await new Promise<Awaited<ReturnType<typeof recognizeLocalOrFallback>>>((resolveRec, rejectRec) => {
+          armScoringWatchdog(rejectRec);
+          void recognizeLocalOrFallback({
+            lang,
+            target: q.targetText ?? '',
+            targetReading: q.reading,
+            lessonWords,
+            pcm16k,
+            settings,
+            onModelProgress: (pct) => {
+              if (myToken !== questionToken || disposed) return;
+              isLoadingAsrModel = pct < 100;
+              modelProgressPct = pct;
+              armScoringWatchdog(rejectRec);
+            },
+          })
+            .then((res) => {
+              if (watchdogTimer) clearTimeout(watchdogTimer);
+              resolveRec(res);
+            })
+            .catch((err) => {
+              if (watchdogTimer) clearTimeout(watchdogTimer);
+              rejectRec(err);
+            });
+        });
+        isLoadingAsrModel = false;
+        isAnalyzingSpeech = false;
+        if (myToken !== questionToken || queue[qIdx]?.id !== q.id || feedback) return;
+        if (recognized.engine === 'none' && recognized.unavailableReasonVi) {
+          asrFailedOnce = true;
+          speakStatusIsErr = false;
+          speakStatus = recognized.unavailableReasonVi;
+          render();
+          return;
+        }
+        applyLangPhoneticOutcome({
+          transcript: recognized.transcript,
+          alternatives: recognized.alternatives,
+          confidence: recognized.confidence,
+          hadUnknownToken: recognized.hadUnknownToken,
+          pcm16k,
+        });
+      } catch (err) {
+        isLoadingAsrModel = false;
+        isAnalyzingSpeech = false;
+        if (myToken !== questionToken || queue[qIdx]?.id !== q.id || feedback) return;
+        const kind = err instanceof RecognizeError ? err.kind : 'unknown';
+        asrFailedOnce = true;
+        speakStatusIsErr = true;
+        if (kind === 'not-allowed') micPermissionDenied = true;
+        speakStatus = `${recognizeErrorMessage(kind)} Bạn có thể nghe lại bản thu hoặc bấm tiếp tục không trừ tim.`;
+        render();
+      }
+    };
+
     shell.body.querySelector('[data-ls-asr-stop]')?.addEventListener('click', () => {
       if (activeAsrStop) {
         const stopToken = questionToken;
@@ -2370,7 +2530,6 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         speakStatus = 'Đang chấm điểm phần bạn vừa đọc…';
         const stEl = shell.body.querySelector<HTMLElement>('[data-ls-speak-status]');
         if (stEl) stEl.textContent = speakStatus;
-        // Lỗi 156 (iPhone/Safari): Watchdog cứng phía UI (3.5s) chống kẹt vô hạn ở "Đang chấm điểm..."
         clearAsrScoringWatchdog();
         asrScoringWatchdog = setTimeout(() => {
           asrScoringWatchdog = null;
@@ -2392,6 +2551,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         activeAsrStop = null;
         return;
       }
+      if (isListeningAsr && recorder.supported) {
+        void finishSmartLangMicStop();
+        return;
+      }
       stopAllMicCapture();
       speakStatusIsErr = false;
       speakStatus = 'Đã dừng lắng nghe — bấm "Nói để chấm điểm" khi bạn sẵn sàng đọc lại.';
@@ -2399,95 +2562,118 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     });
 
     shell.body.querySelector('[data-ls-asr]')?.addEventListener('click', () => {
-      if (isListeningAsr || feedback) return;
-      // DT2-007: Mọi đường mở Web Speech mic bắt buộc đi qua cổng đồng ý duy nhất!
+      if (isListeningAsr || isAnalyzingSpeech || feedback) return;
+      if (recorder.supported) {
+        void (async () => {
+          stopAllMicCapture();
+          stopLangSpeech();
+          stopRecordedPlayback();
+          const myToken = questionToken;
+          onVadAutoStop = () => {
+            if (myToken === questionToken && isListeningAsr) {
+              void finishSmartLangMicStop();
+            }
+          };
+          let okStart = false;
+          try {
+            okStart = await recorder.start();
+          } catch (err) {
+            okStart = false;
+            const errName = err instanceof Error ? err.name : '';
+            if (/NotAllowedError|PermissionDeniedError/i.test(errName)) {
+              micPermissionDenied = true;
+            }
+          }
+          if (myToken !== questionToken || queue[qIdx]?.id !== q.id) {
+            if (okStart) void recorder.stop().catch(() => null);
+            return;
+          }
+          if (okStart) {
+            isListeningAsr = true;
+            micPermissionDenied = false;
+            speakStatusIsErr = false;
+            speakStatus = 'Đang nghe… đọc rõ (tự dừng sau 900ms im lặng hoặc bấm dừng).';
+            void preloadLocalAsrModel(lang, selectAsrRoute(lang, q.targetText ?? '', q.reading)).catch(() => {});
+          } else {
+            onVadAutoStop = null;
+            isListeningAsr = false;
+            speakStatusIsErr = true;
+            if (recorder.lastError === 'permission-denied') micPermissionDenied = true;
+            speakStatus = recorder.getLastErrorMessage();
+          }
+          render();
+        })();
+        return;
+      }
+
+      // Fallback Web Speech trực tiếp khi trình duyệt không hỗ trợ AudioContext/MediaRecorder
       const startAsr = async () => {
         stopAllMicCapture();
-      audioService.stop();
-      stopLangSpeech();
-      stopRecordedPlayback();
-      const myToken = questionToken;
-      const controller = new AbortController();
-      const stopController = new AbortController();
-      activeAsrAbort = controller;
-      activeAsrStop = stopController;
-      isListeningAsr = true;
-      speakStatusIsErr = false;
-      speakStatus = 'Đang nghe… hãy đọc rõ rồi dừng hoặc bấm "Dừng & chấm".';
-      const recognitionPromise = recognizeOnce({
-        target: q.targetText,
-        lang: lang === 'en' ? getEnglishAccent() : 'ja-JP',
-        timeoutMs: 12000,
-        stopTimeoutMs: 2500,
-        signal: controller.signal,
-        stopSignal: stopController.signal,
-        voiceCloudPolicy: { allowed: isVoiceCloudAllowedForSettings(settings) },
-        onInterim: (liveText) => {
-          if (myToken !== questionToken || !isListeningAsr) return;
-          speakStatus = `Đang nghe: “${liveText}” — đọc xong bấm "Dừng & chấm".`;
-          const stEl = shell.body.querySelector<HTMLElement>('[data-ls-speak-status]');
-          if (stEl) stEl.textContent = speakStatus;
-        },
-      });
-      render();
-      try {
-        const res = await recognitionPromise;
-        clearAsrScoringWatchdog();
-        if (activeAsrAbort === controller) activeAsrAbort = null;
-        if (activeAsrStop === stopController) activeAsrStop = null;
-        if (myToken !== questionToken || queue[qIdx]?.id !== q.id || feedback) return;
-        isListeningAsr = false;
-        const alts = res.alternatives.length > 0 ? res.alternatives : [res.transcript];
-        const best = pickBestPronunciationReport(lang, q.targetText ?? '', alts, q.reading);
-        pronReport = best.report;
-        const matchedTranscript = best.transcript || res.transcript;
-        const g = gradeLangTargetAnswer(lang, matchedTranscript, q.targetText ?? '', q.reading, q.phonetic);
-        if (g.ok || pronReport.verdict === 'passed') {
-          sessionOutcome.recordSpeaking('asr-passed');
-          speakStatusIsErr = false;
-          speakStatus = `Đạt — máy nghe ra thành “${matchedTranscript}”. Bấm "Tiếp tục" bên dưới.`;
-          finishQ(true, q, `Đạt — máy nghe ra thành “${matchedTranscript}”.`);
-        } else {
-          sessionOutcome.recordSpeaking('asr-below-threshold');
-          // DT2-080: Lượt ASR trượt ghi ok=false để theta.speak có lực kéo 2 chiều
-          recordBrainAttempt({
-            lang,
-            questionKind: 'quick-speak',
-            ok: false,
-            itemId: q.sourceWord?.id ?? q.id,
-            isPlacement: opts.mode === 'placement',
-          });
-          speakStatusIsErr = true;
-          speakStatus = `Chưa rõ — máy nghe ra thành “${matchedTranscript}”. ${pronReport.tipVi}`;
-          render();
-        }
-      } catch (err) {
-        clearAsrScoringWatchdog();
-        if (activeAsrAbort === controller) activeAsrAbort = null;
-        if (activeAsrStop === stopController) activeAsrStop = null;
-        if (myToken !== questionToken || queue[qIdx]?.id !== q.id) return;
-        isListeningAsr = false;
-        const kind = err instanceof RecognizeError ? err.kind : 'unknown';
-        // Lỗi 156: Chỉ bỏ qua im lặng khi hủy cứng do đổi câu/rời màn; khi người dùng đã bấm "Dừng & chấm" thì PHẢI báo lỗi & mở nút qua bài không phạt!
-        if (kind === 'aborted' && controller.signal.aborted && !stopController.signal.aborted) {
-          render();
-          return;
-        }
-        asrFailedOnce = true;
-        speakStatusIsErr = true;
-        if (kind === 'not-allowed') {
-          micPermissionDenied = true;
-        }
-        speakStatus =
-          kind === 'timeout'
-            ? recognizeErrorMessage('timeout')
-            : kind === 'aborted'
-              ? 'Trình duyệt không trả kết quả chấm nói sau khi dừng (thường gặp trên iOS Safari khi tắt Đọc chính tả). Bạn hãy dùng "Thu âm tự nghe" hoặc bấm "Mình đã tự đọc theo mẫu → Tiếp tục" (không bị phạt).'
-              : err instanceof RecognizeError
-                ? `${recognizeErrorMessage(err.kind)} Bạn hãy thử lại, dùng "Thu âm tự nghe", hoặc bấm qua bài không bị phạt.`
-                : 'Chưa nhận diện được giọng — hãy nói to rõ hơn, dùng "Thu âm tự nghe", hoặc bấm qua bài không bị phạt.';
+        audioService.stop();
+        stopLangSpeech();
+        stopRecordedPlayback();
+        const myToken = questionToken;
+        const controller = new AbortController();
+        const stopController = new AbortController();
+        activeAsrAbort = controller;
+        activeAsrStop = stopController;
+        isListeningAsr = true;
+        speakStatusIsErr = false;
+        speakStatus = 'Đang nghe… hãy đọc rõ rồi dừng hoặc bấm "Dừng & chấm".';
+        const recognitionPromise = recognizeOnce({
+          target: q.targetText,
+          lang: lang === 'en' ? getEnglishAccent() : 'ja-JP',
+          timeoutMs: 12000,
+          stopTimeoutMs: 2500,
+          signal: controller.signal,
+          stopSignal: stopController.signal,
+          voiceCloudPolicy: { allowed: isVoiceCloudAllowedForSettings(settings) },
+          onInterim: (liveText) => {
+            if (myToken !== questionToken || !isListeningAsr) return;
+            speakStatus = `Đang nghe: “${liveText}” — đọc xong bấm "Dừng & chấm".`;
+            const stEl = shell.body.querySelector<HTMLElement>('[data-ls-speak-status]');
+            if (stEl) stEl.textContent = speakStatus;
+          },
+        });
         render();
-      }
+        try {
+          const res = await recognitionPromise;
+          clearAsrScoringWatchdog();
+          if (activeAsrAbort === controller) activeAsrAbort = null;
+          if (activeAsrStop === stopController) activeAsrStop = null;
+          if (myToken !== questionToken || queue[qIdx]?.id !== q.id || feedback) return;
+          isListeningAsr = false;
+          const alts =
+            res.alternativeConfidences && res.alternativeConfidences.length > 0
+              ? res.alternativeConfidences.map((a) => ({ text: a.transcript, confidence: a.confidence }))
+              : res.alternatives.map((t) => ({ text: t, confidence: 0.65 }));
+          applyLangPhoneticOutcome({
+            transcript: res.transcript,
+            alternatives: alts,
+            confidence: alts[0]?.confidence ?? 0.65,
+          });
+        } catch (err) {
+          clearAsrScoringWatchdog();
+          if (activeAsrAbort === controller) activeAsrAbort = null;
+          if (activeAsrStop === stopController) activeAsrStop = null;
+          if (myToken !== questionToken || queue[qIdx]?.id !== q.id) return;
+          isListeningAsr = false;
+          const kind = err instanceof RecognizeError ? err.kind : 'unknown';
+          if (kind === 'aborted' && controller.signal.aborted && !stopController.signal.aborted) {
+            render();
+            return;
+          }
+          asrFailedOnce = true;
+          speakStatusIsErr = true;
+          if (kind === 'not-allowed') micPermissionDenied = true;
+          speakStatus =
+            kind === 'timeout'
+              ? recognizeErrorMessage('timeout')
+              : err instanceof RecognizeError
+                ? `${recognizeErrorMessage(err.kind)} Bạn hãy thử lại hoặc bấm qua bài không bị phạt.`
+                : 'Chưa nhận diện được giọng — hãy thử lại hoặc bấm qua bài không bị phạt.';
+          render();
+        }
       };
       requestVoiceCloudGate({
         settings,
@@ -2597,8 +2783,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       } else {
         micPermissionDenied = true;
         speakStatusIsErr = true;
-        speakStatus =
-          'Trình duyệt vẫn đang chặn quyền micro — bạn mở biểu tượng ổ khoá trên thanh địa chỉ, chọn Cho phép Micro rồi bấm Thử lại nhé.';
+        speakStatus = `Trình duyệt vẫn đang chặn quyền micro — ${getRecorderErrorMessage('permission-denied')}`;
         render();
       }
     });
