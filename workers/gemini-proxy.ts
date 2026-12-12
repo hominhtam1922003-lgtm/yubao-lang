@@ -33,7 +33,7 @@ export interface WorkerEnv {
   GEMINI_KEY_10?: string;
   GEMINI_KEY_11?: string;
   GEMINI_KEY_12?: string;
-  /** Model live siêu nhanh/rẻ mặc định (`gemini-2.5-flash-lite`); hoặc ghi đè qua wrangler.toml. */
+  /** Model live siêu nhanh/rẻ mặc định (`gemini-3.5-flash-lite`); hoặc ghi đè qua wrangler.toml. */
   GEMINI_LIVE_MODEL?: string;
   /** Chỉ gửi `thinkingConfig.thinkingLevel` khi model hỗ trợ (mặc định `LOW` cho model Gemini 4). */
   GEMINI_LIVE_THINKING?: 'MINIMAL' | 'LOW' | 'MEDIUM' | 'HIGH' | 'OFF';
@@ -80,7 +80,7 @@ export const PERMANENT_VIP_EMAIL_SHA256: readonly string[] = [
   'd3b729a77c174c8999981f189da6712dfca8739da1b9d521b471fb519f91fbc4',
 ];
 
-export const WORKER_DEFAULT_LIVE_MODEL = 'gemini-2.5-flash-lite';
+export const WORKER_DEFAULT_LIVE_MODEL = 'gemini-3.5-flash-lite';
 export const WORKER_DEFAULT_LIVE_VOICE_MODEL = 'gemini-2.5-flash-native-audio-preview-12-2025';
 export const WORKER_GEMINI_MODEL = WORKER_DEFAULT_LIVE_MODEL;
 export const WORKER_THINKING_LEVEL = 'LOW' as const;
@@ -117,7 +117,7 @@ const SERVER_BLOCK_PATTERNS: RegExp[] = [
 ];
 
 const OUTPUT_LEAK_RE =
-  /AIza[0-9A-Za-z\-_]{16,}|gemini-4|hydrogen|argon|thinkingLevel|systemInstruction|x-goog-api-key|wrangler|```|<script|\[c4\]/i;
+  /AIza[0-9A-Za-z\-_]{16,}|AQ\.[0-9A-Za-z\-_]{16,}|gemini-4|hydrogen|argon|thinkingLevel|systemInstruction|x-goog-api-key|wrangler|```|<script|\[c4\]/i;
 
 const REFUSAL_VI =
   'Trợ lý Yubao chỉ hỗ trợ luyện giao tiếp ngắn và sửa lỗi Tiếng Trung · Tiếng Anh · Tiếng Nhật trong bài học.';
@@ -295,6 +295,13 @@ async function computeExplainCacheKey(lang: string, userMsg: string, expectedTar
   return `exp:v1:${hex}`;
 }
 
+function normalizeRawApiKey(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^["'\[\]]+|["'\[\]]+$/g, '')
+    .trim();
+}
+
 export function extractKeysFromEnv(env: WorkerEnv): string[] {
   const raw: string[] = [];
   if (env.GEMINI_API_KEYS) {
@@ -309,7 +316,7 @@ export function extractKeysFromEnv(env: WorkerEnv): string[] {
     const val = env[slot];
     if (typeof val === 'string' && val.trim()) raw.push(val.trim());
   }
-  return Array.from(new Set(raw.map((k) => k.trim()).filter((k) => k.length >= 10)));
+  return Array.from(new Set(raw.map(normalizeRawApiKey).filter((k) => k.length >= 10)));
 }
 
 function canonicalize(raw: string): { clean: string; collapsed: string } {
@@ -399,6 +406,68 @@ function sanitizeServerJsonText(rawText: string, mode: 'roleplay' | 'explain'): 
   } catch {
     return null;
   }
+}
+
+interface GeminiUpstreamErrorInfo {
+  googleStatus: string;
+  googleReason: string;
+  safeMessage: string;
+  isKeyError: boolean;
+}
+
+const KEY_ERROR_RE =
+  /API_KEY_(INVALID|SERVICE_BLOCKED|HTTP_REFERRER_BLOCKED|IP_ADDRESS_BLOCKED|ANDROID_APP_BLOCKED|IOS_APP_BLOCKED)|API key not valid|API key expired/i;
+
+async function inspectGeminiUpstreamError(upstream: Response): Promise<GeminiUpstreamErrorInfo> {
+  const raw = (await upstream.text().catch(() => '')).slice(0, 800);
+  let googleStatus = '';
+  let googleReason = '';
+  let msg = raw;
+  try {
+    const parsed = JSON.parse(raw) as {
+      error?: { status?: string; message?: string; details?: Array<{ reason?: string }> };
+    };
+    googleStatus = typeof parsed?.error?.status === 'string' ? parsed.error.status : '';
+    const firstDetail = parsed?.error?.details?.find((d) => typeof d?.reason === 'string');
+    googleReason = firstDetail?.reason ?? '';
+    if (typeof parsed?.error?.message === 'string') msg = parsed.error.message;
+  } catch {
+    // non-JSON upstream response
+  }
+  const safeMessage = msg
+    .replace(/AIza[0-9A-Za-z\-_]{8,}|AQ\.[0-9A-Za-z\-_]{16,}/g, '[REDACTED_KEY]')
+    .replace(/[\r\n]+/g, ' ')
+    .trim()
+    .slice(0, 180);
+  const isKeyError =
+    upstream.status === 401 ||
+    upstream.status === 403 ||
+    (upstream.status === 400 && KEY_ERROR_RE.test(`${googleReason} ${msg}`));
+  return { googleStatus, googleReason, safeMessage, isKeyError };
+}
+
+function logGeminiUpstreamFailure(
+  route: '/live/token' | '/',
+  attempt: number,
+  picked: { index: number; key: string },
+  upstreamStatus: number,
+  errInfo: GeminiUpstreamErrorInfo,
+): void {
+  console.warn(
+    JSON.stringify({
+      event: 'yubao_gemini_upstream_error',
+      route,
+      attempt,
+      totalKeys: isolateRotator.size(),
+      keyIndex: picked.index,
+      keyLen: picked.key.length,
+      startsWithAIza: picked.key.startsWith('AIza'),
+      upstreamStatus,
+      googleStatus: errInfo.googleStatus,
+      googleReason: errInfo.googleReason,
+      safeMessage: errInfo.safeMessage,
+    }),
+  );
 }
 
 function resolveCorsHeaders(origin: string, allowedSpec: string): { allowed: boolean; headers: Record<string, string> } {
@@ -1144,7 +1213,7 @@ async function handleLiveToken(
   });
 
   const tried = new Set<number>();
-  const maxAttempts = Math.min(4, isolateRotator.size());
+  const maxAttempts = Math.min(12, isolateRotator.size());
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const picked = isolateRotator.pickRandomHealthyKey(tried);
@@ -1227,8 +1296,10 @@ async function handleLiveToken(
         );
       }
 
+      const errInfo = await inspectGeminiUpstreamError(upstream);
+      logGeminiUpstreamFailure('/live/token', attempt + 1, picked, upstream.status, errInfo);
       if (upstream.status === 429) isolateRotator.markRateLimited(picked.index);
-      else if (upstream.status === 401 || upstream.status === 403) isolateRotator.markInvalidOrForbidden(picked.index);
+      else if (errInfo.isKeyError) isolateRotator.markInvalidOrForbidden(picked.index);
       else if (upstream.status >= 500) isolateRotator.markTransientError(picked.index);
       else {
         logLiveAnomaly('upstream-auth-token-400', ip, '/live/token', uid, `status=${upstream.status}`);
@@ -1534,7 +1605,7 @@ export default {
     isolateRotator.syncKeys(keys);
 
     const tried = new Set<number>();
-    const maxAttempts = Math.min(4, isolateRotator.size());
+    const maxAttempts = Math.min(12, isolateRotator.size());
 
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       const picked = isolateRotator.pickRandomHealthyKey(tried);
@@ -1581,9 +1652,11 @@ export default {
           continue;
         }
 
+        const errInfo = await inspectGeminiUpstreamError(upstream);
+        logGeminiUpstreamFailure('/', attempt + 1, picked, upstream.status, errInfo);
         if (upstream.status === 429) {
           isolateRotator.markRateLimited(picked.index);
-        } else if (upstream.status === 401 || upstream.status === 403) {
+        } else if (errInfo.isKeyError) {
           isolateRotator.markInvalidOrForbidden(picked.index);
         } else if (upstream.status >= 500) {
           isolateRotator.markTransientError(picked.index);

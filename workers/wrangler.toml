@@ -8,7 +8,7 @@ compatibility_date = "2026-04-01"
 [vars]
 ALLOWED_ORIGIN = "https://yubao.online,https://yubao-lang.pages.dev,http://localhost:5173"
 # Model text nhẹ (cho endpoint POST / hiện có)
-GEMINI_LIVE_MODEL = "gemini-2.5-flash-lite"
+GEMINI_LIVE_MODEL = "gemini-3.5-flash-lite"
 GEMINI_LIVE_THINKING = "OFF"
 MAX_DAILY_AI_CALLS = "25"
 

@@ -133,6 +133,78 @@ describe('1. Cloudflare Worker Trung Gian — Xoay Ngẫu Nhiên 12 Key Phía Se
     expect(new Set(seenKeys).size).toBe(3);
   });
 
+  it('Tự làm sạch dấu ngoặc kép/JSON array trong GEMINI_API_KEYS & xoay sang key kế tiếp khi Google trả 400 API_KEY_INVALID (không rò key ra log)', () => {
+    const [k1, k2, k3] = TWELVE_SECRET_KEYS;
+    const dirtyEnv = makeWorkerEnv({
+      GEMINI_API_KEYS: `["${k1}", "${k2}"], '${k3}'`,
+    });
+    const cleaned = extractKeysFromEnv(dirtyEnv);
+    expect(cleaned).toEqual([k1, k2, k3]);
+  });
+
+  it('POST / xoay sang key kế tiếp khi Google trả HTTP 400 API_KEY_INVALID và không rò key vào console log hay response', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const seenKeys: string[] = [];
+    let attempt = 0;
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        const key = (init?.headers as Record<string, string>)['x-goog-api-key'];
+        seenKeys.push(key);
+        attempt++;
+        if (attempt === 1) {
+          return new Response(
+            JSON.stringify({
+              error: {
+                code: 400,
+                message: `API key not valid. Please pass a valid API key. (${key})`,
+                status: 'INVALID_ARGUMENT',
+                details: [{ reason: 'API_KEY_INVALID' }],
+              },
+            }),
+            { status: 400, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      text: JSON.stringify({
+                        npcTarget: '你好！',
+                        npcReading: 'Nǐ hǎo!',
+                        npcVi: 'Xin chào!',
+                        correctionVi: 'Phát âm rõ ràng!',
+                        suggestions: [],
+                      }),
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }),
+    );
+
+    const res = await workerProxy.fetch(
+      makeWorkerReq({ mode: 'roleplay', lang: 'zh', userMessage: 'Hǎo' }),
+      makeWorkerEnv({ GEMINI_API_KEYS: `${TWELVE_SECRET_KEYS[0]}, ${TWELVE_SECRET_KEYS[1]}` }),
+    );
+
+    expect(res.status).toBe(200);
+    expect(seenKeys.length).toBe(2);
+    expect(seenKeys[0]).not.toBe(seenKeys[1]);
+    const warns = warnSpy.mock.calls.map((c) => c.join(' ')).join('\n');
+    expect(warns).toContain('yubao_gemini_upstream_error');
+    expect(warns).toContain('API_KEY_INVALID');
+    expect(warns).not.toContain('AIzaSy');
+  });
+
   it('Worker chặn Origin lạ, Bot UA, multipart/file (415), injection giấu trong metadata & khóa IP 15p sau 3 strike', async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal('fetch', fetchSpy);
