@@ -419,8 +419,18 @@ function contentStaticPlugin(base: string): Plugin {
 export default defineConfig(({ command }) => {
   const isPreview = process.argv.includes('preview');
   const base = command === 'build' || isPreview ? (process.env.VITE_BASE || '/') : '/';
+  let pkgVersion = '1.0.0';
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')) as { version?: string };
+    if (pkg.version) pkgVersion = pkg.version;
+  } catch {
+    // ignore
+  }
   return {
     base,
+    define: {
+      __YUBAO_APP_VERSION__: JSON.stringify(pkgVersion),
+    },
     plugins: [contentStaticPlugin(base)],
     build: {
       outDir: 'dist',
@@ -468,6 +478,8 @@ export default defineConfig(({ command }) => {
               norm.includes('/src/services/langSpeech.ts') ||
               norm.includes('/src/services/accessibilityPrefs.ts') ||
               norm.includes('/src/services/platformEnv.ts') ||
+              norm.includes('/src/services/nativeShell.ts') ||
+              norm.includes('/src/services/nativeUpdater.ts') ||
               norm.includes('/src/services/yubaoScore.ts') ||
               norm.includes('/src/components/AppShell.ts') ||
               norm.includes('/src/components/AuthModal.ts') ||
@@ -485,6 +497,8 @@ export default defineConfig(({ command }) => {
               norm.includes('/src/screens/ForParentsScreen') ||
               norm.includes('/src/screens/ParentAreaScreen') ||
               norm.includes('/src/screens/StatusScreen') ||
+              norm.includes('/src/screens/DownloadAppScreen') ||
+              norm.includes('/src/screens/NativeAuthBridgeScreen') ||
               norm.includes('/src/screens/LeaderboardScreen') ||
               norm.includes('/src/screens/AiTutorScreen') ||
               norm.includes('/src/screens/MockTestScreen') ||

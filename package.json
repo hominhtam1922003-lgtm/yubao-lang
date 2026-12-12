@@ -46,9 +46,16 @@
     "ops:rollback": "node scripts/release-rollback.mjs --rollback --dist dist --archive .release-archive",
     "worker:dev": "npx wrangler dev -c workers/wrangler.toml",
     "worker:deploy": "npx wrangler deploy -c workers/wrangler.toml",
-    "worker:secret": "npx wrangler secret put GEMINI_API_KEYS -c workers/wrangler.toml"
+    "worker:secret": "npx wrangler secret put GEMINI_API_KEYS -c workers/wrangler.toml",
+    "native:sync-version": "node scripts/sync-native-version.mjs",
+    "native:build-dist": "node scripts/build-native-dist.mjs",
+    "native:icons": "node scripts/generate-native-icons.mjs",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "node scripts/sync-native-version.mjs && node scripts/build-native-dist.mjs && tauri build",
+    "android:sync": "node scripts/sync-native-version.mjs && node scripts/build-native-dist.mjs && cap sync android"
   },
   "dependencies": {
+    "@capacitor/core": "^7.6.11",
     "@fontsource/be-vietnam-pro": "^5.3.1",
     "canvas-confetti": "^1.9.3",
     "firebase": "^13.4.0",
@@ -58,6 +65,9 @@
     "ts-fsrs": "^5.1.1"
   },
   "devDependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/cli": "^7.6.11",
+    "@tauri-apps/cli": "^2.13.0",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^26.6.11",
     "fake-indexeddb": "^6.1.0",

@@ -3,6 +3,7 @@
  * Facebook, Messenger, Instagram, TikTok, Line, WeChat — nơi micro và IndexedDB hay bị chặn.
  */
 import { escapeHtml } from '../utils/html';
+import { isNativeAppRuntime } from './nativeShell';
 
 export type InAppBrowserName =
   | 'Zalo'
@@ -23,6 +24,10 @@ export interface InAppBrowserInfo {
  * Trả `{ isInApp: false, appName: null }` cho Safari chuẩn và Chrome chuẩn.
  */
 export function detectInAppBrowser(ua?: string): InAppBrowserInfo {
+  // Ứng dụng gốc Tauri / Capacitor Android tự chủ WebView, không phải In-App Browser bên thứ ba.
+  if (typeof ua !== 'string' && isNativeAppRuntime()) {
+    return { isInApp: false, appName: null };
+  }
   const raw =
     typeof ua === 'string'
       ? ua

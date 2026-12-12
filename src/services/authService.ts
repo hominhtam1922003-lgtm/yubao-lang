@@ -83,6 +83,13 @@ import {
 import { clearSessionDraft } from './sessionDraft';
 import { purgeAllRecordedBuffers } from './recorder';
 import { detectInAppBrowser, detectPlatformEnv } from './platformEnv';
+import {
+  getGoogleWebClientId,
+  isCapacitorAndroidRuntime,
+  isTauriRuntime,
+  requestAndroidGoogleIdToken,
+  waitForTauriGoogleCallback,
+} from './nativeShell';
 import { recordPrivacyConsent } from './privacyConsent';
 import { getTrustedNowIso, syncServerClock } from './trustedClock';
 import {
@@ -501,7 +508,7 @@ export function mapFirebaseError(err: unknown): string {
   }
 }
 
-async function ensureFirebase() {
+export async function ensureFirebase() {
   if (!isFirebaseConfigured()) {
     throw new Error('Tính năng tài khoản đám mây chưa sẵn sàng trên bản này. Tiến độ học vẫn đang được lưu an toàn trên máy của bạn.');
   }
@@ -1502,6 +1509,8 @@ export interface GoogleAuthDriver {
   getRedirectResult: () => Promise<{ user: AuthUserView } | null>;
   /** Tuỳ chọn: giả lập `auth.currentUser` đã hydrate sẵn sau `authStateReady()` dù `getRedirectResult` trả null. */
   getCurrentUser?: () => Promise<AuthUserView | null>;
+  /** Tuỳ chọn: giả lập `signInWithCredential` cho Tauri deep-link / Android Credential Manager. */
+  signInWithCredential?: (cred: { idToken?: string; accessToken?: string }) => Promise<{ user: AuthUserView }>;
 }
 
 let testGoogleAuthDriver: GoogleAuthDriver | null = null;
@@ -1818,10 +1827,82 @@ export async function initAuthService(): Promise<void> {
   }
 }
 
+async function signInWithNativeGoogleTokens(tokens: {
+  idToken?: string;
+  accessToken?: string;
+}): Promise<AuthUserView> {
+  if (testGoogleAuthDriver?.signInWithCredential) {
+    const res = await testGoogleAuthDriver.signInWithCredential(tokens);
+    return res.user;
+  }
+  const { auth } = await ensureFirebase();
+  const { GoogleAuthProvider, signInWithCredential } = await import('firebase/auth');
+  const credential = GoogleAuthProvider.credential(tokens.idToken ?? null, tokens.accessToken ?? null);
+  const cred = await signInWithCredential(auth, credential);
+  return toUserView(cred.user);
+}
+
 export async function signInWithGoogle(opts?: {
   parentalConsentAccepted?: boolean;
   forceMode?: 'popup' | 'redirect';
 }): Promise<{ ok: boolean; redirecting?: boolean; error?: string; code?: string; syncOk?: boolean; syncError?: string }> {
+  // 1) Bản Windows Desktop Tauri 2: mở trình duyệt hệ thống thật + hứng deep-link `yubao://auth/callback`
+  if (isTauriRuntime() && opts?.forceMode !== 'popup' && opts?.forceMode !== 'redirect') {
+    googleAuthInFlight = true;
+    try {
+      const tokens = await waitForTauriGoogleCallback();
+      const userView = await signInWithNativeGoogleTokens({
+        idToken: tokens.idToken,
+        accessToken: tokens.accessToken,
+      });
+      notifySignedIn(userView);
+      void onUserSignedInStoragePersist();
+      recordAuthDiagnostic({ flow: 'google-popup', outcome: 'ok', code: 'tauri-deeplink-ok', mode: 'popup' });
+      const syncRes = await syncCloudProgress();
+      return { ok: true, redirecting: false, syncOk: syncRes.ok, syncError: syncRes.ok ? undefined : syncRes.error };
+    } catch (err) {
+      const rawCode = extractRawFirebaseErrorCode(err);
+      const fallbackCode = rawCode === 'unknown' && err instanceof Error && err.message.startsWith('auth/') ? err.message : rawCode;
+      recordAuthDiagnostic({
+        flow: 'google-popup',
+        outcome: 'error',
+        code: fallbackCode,
+        rawMessage: extractRawErrorMessage(err),
+        mode: 'popup',
+      });
+      return { ok: false, code: fallbackCode, error: mapFirebaseError(err) };
+    } finally {
+      googleAuthInFlight = false;
+    }
+  }
+
+  // 2) Bản Android Capacitor: gọi Android Credential Manager gốc -> Firebase Credential (0 WebView popup/redirect)
+  if (isCapacitorAndroidRuntime() && opts?.forceMode !== 'popup' && opts?.forceMode !== 'redirect') {
+    googleAuthInFlight = true;
+    try {
+      const idToken = await requestAndroidGoogleIdToken(getGoogleWebClientId());
+      const userView = await signInWithNativeGoogleTokens({ idToken });
+      notifySignedIn(userView);
+      void onUserSignedInStoragePersist();
+      recordAuthDiagnostic({ flow: 'google-popup', outcome: 'ok', code: 'android-credential-ok', mode: 'popup' });
+      const syncRes = await syncCloudProgress();
+      return { ok: true, redirecting: false, syncOk: syncRes.ok, syncError: syncRes.ok ? undefined : syncRes.error };
+    } catch (err) {
+      const rawCode = extractRawFirebaseErrorCode(err);
+      const fallbackCode = rawCode === 'unknown' && err instanceof Error && err.message.startsWith('auth/') ? err.message : rawCode;
+      recordAuthDiagnostic({
+        flow: 'google-popup',
+        outcome: 'error',
+        code: fallbackCode,
+        rawMessage: extractRawErrorMessage(err),
+        mode: 'popup',
+      });
+      return { ok: false, code: fallbackCode, error: mapFirebaseError(err) };
+    } finally {
+      googleAuthInFlight = false;
+    }
+  }
+
   const inApp = detectInAppBrowser();
   if (inApp.isInApp && opts?.forceMode !== 'popup') {
     recordAuthDiagnostic({

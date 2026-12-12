@@ -873,3 +873,34 @@
   2. Android Chrome: cấp quyền micro → thu nói → xác nhận VAD 900ms tự ngắt khi ngừng nói và hiện điểm thang `x,x / 10` (12+/Người lớn) hoặc nhãn tích cực (4–6/7–11).
   3. iPhone Safari: thử từ chối quyền micro → kiểm tra hướng dẫn 3 bước đúng Safari Mobile / PWA; mở tab giữ sẵn trước deploy rồi chuyển route sau deploy → tự tải lại 1 lần không hiện lỗi chunk tiếng Anh.
 - **Mục chưa thực hiện tự động:** bấm **Push origin** lên remote (theo quy tắc không tự `git push`), chuyển DNS Cloudflare Dashboard và test máy thật có mic phần cứng trên iOS/Android.
+
+---
+
+## ĐỢT 22: Đóng gói Native Windows EXE (Tauri 2), Android APK (Capacitor 7) & CI Release Pipeline — `CHỜ NGHIỆM THU`
+
+### 1. Hạng mục đã hoàn thiện
+- **Runtime & Asset Separation (`src/services/nativeShell.ts`, `src/services/audioPlayer.ts`, `src/services/platformEnv.ts`, `src/main.ts`):**
+  - Tách nhận diện runtime `windows-tauri`, `android-capacitor`, `web`; đồng bộ version `__YUBAO_APP_VERSION__` (`1.0.0`) từ `package.json`.
+  - Đọc âm thanh MP3 từ `https://yubao.online/audio/...` và lazy-cache vào `CacheStorage` (`yubao-native-audio-v1`) trên app native; giữ nguyên bundle web không phình dung lượng.
+  - Vô hiệu hoá thông báo in-app-browser sai khi chạy trong WebView native và tắt SW hot-update trên shell native.
+- **Đăng nhập & Auto-update (`src/services/authService.ts`, `src/services/nativeUpdater.ts`, `src/screens/NativeAuthBridgeScreen.ts`, `src-tauri/`, `android/`):**
+  - Windows EXE (Tauri 2): Google OAuth mở trình duyệt hệ thống rồi quay về app qua deep link `yubao://auth/callback` (có kiểm tra CSRF `state`); tích hợp updater kiểm tra GitHub Release và hoãn cài đặt khi đang học bài.
+  - Android APK (Capacitor 7, `online.yubao.lang`, `versionCode 10000`): Google Credential Manager (`YubaoGoogleAuthPlugin.java`) đăng nhập thẳng bằng Firebase Credential, xin quyền micro `RECORD_AUDIO` theo nhu cầu tại `BridgeWebChromeClient.onPermissionRequest`. Email/OTP hoạt động trực tiếp trong app.
+- **Trang tải & UI (`src/screens/DownloadAppScreen.ts`, `src/components/AppInstallPrompt.ts`, `src/router.ts`):**
+  - Bổ sung route `#/download` kèm hướng dẫn Windows SmartScreen (`More info → Run anyway`) và trạng thái thiết bị Windows/Android.
+- **Script build, Icons & CI Release (`scripts/sync-native-version.mjs`, `scripts/build-native-dist.mjs`, `scripts/generate-native-icons.mjs`, `.github/workflows/release-native.yml`, `docs/ops/RELEASE-EXE-APK.md`):**
+  - Tạo pipeline tag `v*.*.*` tự động build `Yubao-Lang-Setup.exe` (NSIS), `Yubao-Lang.apk` (ký bằng GitHub Secrets keystore) và xuất `SHA256SUMS.txt`.
+  - Link tải trực tiếp sau khi tạo tag release:
+    - `https://github.com/hominhtam1922003-lgtm/yubao-lang/releases/latest/download/Yubao-Lang-Setup.exe`
+    - `https://github.com/hominhtam1922003-lgtm/yubao-lang/releases/latest/download/Yubao-Lang.apk`
+    - `https://github.com/hominhtam1922003-lgtm/yubao-lang/releases/latest/download/SHA256SUMS.txt`
+
+### 2. Kết quả kiểm tra thực tế
+- `node scripts/sync-native-version.mjs --check`: `{"ok":true,"mode":"check","version":"1.0.0","versionCode":10000}`.
+- `npx.cmd cap sync android`: đồng bộ `android/` trong `0.414s`.
+- Web build & CI gates: `dist/` = `19,996 / 20,000` file; `dist-app/` = `1,728` file (`25.8 MB`, `0` `.mp3`, `51` `.ybc`, `1,590` strokes, `5` manifests).
+- Kiểm thử tự động: tổng hợp `175/175` file (`834/834` tests PASS, gồm `wave22NativePackagingGate.test.ts` `6/6` và `domChaosAllScreens.test.ts` `4/4`), `qa:twa` PASS, `qa:secrets` PASS, Chrome headless offline trên `dist-app/` không lỗi runtime (`overflow: false`).
+
+### 3. Mục chưa thể xác minh cục bộ & bước tiếp theo
+- **Chưa xác minh cục bộ (do máy cục bộ thiếu Rust/MSVC & JDK/Android SDK):** biên dịch binary `.exe` / `.apk`, mã SHA-256 thực tế từ artifact CI và kiểm thử thiết bị thật Windows/Android (cài mới, nâng cấp giữ dữ liệu, deep link OAuth, micro phần cứng).
+- **Việc user cần làm:** bấm **Push origin** trên GitHub Desktop → nạp GitHub Secrets cho Android keystore → tạo/push tag `v1.0.0` để GitHub Actions build & phát hành `Yubao-Lang-Setup.exe`, `Yubao-Lang.apk`, `SHA256SUMS.txt`.

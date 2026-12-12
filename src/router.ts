@@ -46,6 +46,10 @@ export function prefetchRouteModule(hash: string): void {
     void import('./screens/ReviewScreen').catch(noop);
   } else if (p0 === 'profile') {
     void import('./screens/ProfileScreen').catch(noop);
+  } else if (p0 === 'download') {
+    void import('./screens/DownloadAppScreen').catch(noop);
+  } else if (p0 === 'native-auth') {
+    void import('./screens/NativeAuthBridgeScreen').catch(noop);
   } else if (p0 === 'en' || p0 === 'ja') {
     if (p1 === 'foundation') void import('./screens/FoundationLessonScreen').catch(noop);
     else if (p1 === 'lesson' || p1 === 'legendary' || p1 === 'mistakes' || p1 === 'recover-heart') {
@@ -216,6 +220,7 @@ function isReturnableAppRoute(hash: string): boolean {
     p0 === 'privacy' ||
     p0 === 'terms' ||
     p0 === 'status' ||
+    p0 === 'download' ||
     p0 === 'ai-tutor'
   ) {
     return true;
@@ -484,6 +489,14 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           const { renderStatusScreen } = await safeDynamicImport(() => import('./screens/StatusScreen'));
           if (seq !== navSeq) return;
           cleanup = await renderStatusScreen(root);
+        } else if (parts[0] === 'download') {
+          const { renderDownloadAppScreen } = await safeDynamicImport(() => import('./screens/DownloadAppScreen'));
+          if (seq !== navSeq) return;
+          cleanup = await renderDownloadAppScreen(root);
+        } else if (parts[0] === 'native-auth') {
+          const { renderNativeAuthBridgeScreen } = await safeDynamicImport(() => import('./screens/NativeAuthBridgeScreen'));
+          if (seq !== navSeq) return;
+          cleanup = await renderNativeAuthBridgeScreen(root);
         } else if (parts[0] === 'review') {
           const { renderReviewScreen } = await safeDynamicImport(() => import('./screens/ReviewScreen'));
           if (seq !== navSeq) return;

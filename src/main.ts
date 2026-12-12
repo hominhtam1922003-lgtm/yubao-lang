@@ -14,6 +14,8 @@ import {
 import { probeStorageEphemerality } from './services/storageGuard';
 import { initSwHotUpdate } from './services/swUpdateBanner';
 import { attemptOneShotChunkReload } from './services/chunkRecovery';
+import { isNativeAppRuntime, isTauriRuntime } from './services/nativeShell';
+import { initNativeDesktopUpdater } from './services/nativeUpdater';
 
 if (typeof window !== 'undefined') {
   window.addEventListener('vite:preloadError', (ev) => {
@@ -23,8 +25,11 @@ if (typeof window !== 'undefined') {
   });
 }
 
-if (import.meta.env.PROD) {
+if (import.meta.env.PROD && !isNativeAppRuntime()) {
   initSwHotUpdate(import.meta.env.BASE_URL);
+}
+if (isTauriRuntime()) {
+  initNativeDesktopUpdater();
 }
 
 // PHẦN 6: Nạp công tắc tắt tính năng từ xa (không chặn khởi động, mặc định mọi tính năng giữ nguyên)

@@ -6,6 +6,7 @@
  * - Tôn trọng quy tắc trẻ em: không bật lời mời cài ở nhóm `4-6` tuổi; nhường banner cho cảnh báo In-App Browser (`YL-052`).
  */
 import type { AgeBand } from '../services/ageBandPolicy';
+import { getNativePlatform, isNativeAppRuntime } from '../services/nativeShell';
 import { detectPlatformEnv, type PlatformEnvSnapshot } from '../services/platformEnv';
 import {
   safeStorageGetItem,
@@ -21,6 +22,8 @@ export interface BeforeInstallPromptEventLike extends Event {
 }
 
 export type AppInstallState =
+  | 'installed-windows'
+  | 'installed-android'
   | 'installed-twa'
   | 'installed-pwa'
   | 'installable'
@@ -88,6 +91,10 @@ export function getAppInstallState(opts?: {
   referrer?: string;
 }): AppInstallState {
   initAppInstallListener();
+  const nativePlatform = getNativePlatform();
+  if (nativePlatform === 'windows-tauri') return 'installed-windows';
+  if (nativePlatform === 'android-capacitor') return 'installed-android';
+
   const env = opts?.env ?? detectPlatformEnv();
   const ref =
     typeof opts?.referrer === 'string'
@@ -167,6 +174,7 @@ export function renderAppInstallBannerHtml(opts?: {
   env?: PlatformEnvSnapshot;
   referrer?: string;
 }): string {
+  if (isNativeAppRuntime()) return '';
   const env = opts?.env ?? detectPlatformEnv();
   if (env.isInAppBrowser) return '';
   if (opts?.ageBand === '4-6') return '';
@@ -209,7 +217,21 @@ export function renderAppInstallCardHtml(opts?: {
     'Bạn có thể cài Yubao Lang lên màn hình chính từ trình đơn trình duyệt (⋮ → Cài đặt ứng dụng) để mở toàn màn hình không thanh địa chỉ.';
   let actionHtml = '';
 
-  if (state === 'installed-twa') {
+  if (state === 'installed-windows') {
+    badgeLabel = 'Đã cài đặt · Ứng dụng Windows (.exe)';
+    badgeBg = 'var(--ac-brand-soft)';
+    badgeColor = 'var(--ac-brand-text)';
+    descHtml =
+      'Bạn đang dùng ứng dụng Yubao Lang bản Windows (.exe). Dữ liệu học được lưu bền trên máy, tự kiểm tra cập nhật khi mở ngoài bài học.';
+    actionHtml = `<a href="#/download" class="btn btn-sm btn-soft" data-open-download-page>Trang tải &amp; Ghi chú bản mới</a>`;
+  } else if (state === 'installed-android') {
+    badgeLabel = 'Đã cài đặt · Ứng dụng Android (.apk)';
+    badgeBg = 'var(--ac-brand-soft)';
+    badgeColor = 'var(--ac-brand-text)';
+    descHtml =
+      'Bạn đang dùng ứng dụng Yubao Lang bản Android (.apk) với lõi học offline sẵn trong máy; âm thanh và mô hình nói được tự tải lười khi dùng.';
+    actionHtml = `<a href="#/download" class="btn btn-sm btn-soft" data-open-download-page>Kiểm tra bản cập nhật</a>`;
+  } else if (state === 'installed-twa') {
     badgeLabel = 'Đã cài đặt · Ứng dụng Android (Google Play)';
     badgeBg = 'var(--ac-brand-soft)';
     badgeColor = 'var(--ac-brand-text)';
@@ -227,13 +249,15 @@ export function renderAppInstallCardHtml(opts?: {
     badgeColor = 'var(--ac-sky-deep, #0369A1)';
     descHtml =
       'Thiết bị hỗ trợ cài đặt trực tiếp. Chạm nút bên dưới để thêm biểu tượng Yubao Lang ra Màn hình chính và mở toàn màn hình.';
-    actionHtml = `<button type="button" class="btn btn-sm btn-comm" data-install-app-btn>Cài ứng dụng Yubao Lang</button>`;
+    actionHtml = `<button type="button" class="btn btn-sm btn-comm" data-install-app-btn>Cài ứng dụng Yubao Lang</button><a href="#/download" class="btn btn-sm btn-soft" data-open-download-page>Tải .EXE / .APK</a>`;
   } else if (state === 'ios-guide') {
     badgeLabel = 'Cài trên iPhone / iPad';
     badgeBg = 'var(--ac-sky-soft, #E0F2FE)';
     badgeColor = 'var(--ac-sky-deep, #0369A1)';
     descHtml =
       `Trên Safari iPhone/iPad: chạm nút <strong>Chia sẻ ${UI_STROKE_ICONS.share}</strong> ở thanh dưới rồi chọn <strong>"Thêm vào Màn hình chính"</strong> để dùng ở chế độ toàn màn hình.`;
+  } else {
+    actionHtml = `<a href="#/download" class="btn btn-sm btn-soft" data-open-download-page>Tải bản Windows (.exe) / Android (.apk)</a>`;
   }
 
   return `

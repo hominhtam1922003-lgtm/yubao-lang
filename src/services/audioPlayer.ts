@@ -6,11 +6,13 @@ import {
   type AudioPlayResult,
 } from './audioUnlock';
 import { isSafeInternalAssetPath } from './securityGuard';
+import { getNativeRemoteAssetOrigin, isNativeAppRuntime } from './nativeShell';
 
 export type { AudioPlayFailureReason, AudioPlayResult } from './audioUnlock';
 
 const base = import.meta.env.BASE_URL;
 const DEFAULT_STALLED_TIMEOUT_MS = 8_000;
+export const NATIVE_AUDIO_CACHE_NAME = 'yubao-native-audio-v1';
 
 class AudioService {
   private current: HTMLAudioElement | null = null;
@@ -83,15 +85,58 @@ class AudioService {
   }
 
   resolveUrl(relPath: string): string {
-    return `${base}${relPath.replace(/^\//, '')}`;
+    const clean = relPath.replace(/^\//, '');
+    if (isNativeAppRuntime() && /^audio\/.+\.mp3(?:[?#].*)?$/i.test(clean)) {
+      return `${getNativeRemoteAssetOrigin()}/${clean}`;
+    }
+    return `${base}${clean}`;
+  }
+
+  private async resolvePlayableUrlForNative(remoteUrl: string): Promise<{ url: string; objectUrl: string | null }> {
+    if (!isNativeAppRuntime() || !/^https?:\/\//i.test(remoteUrl) || typeof caches === 'undefined') {
+      return { url: remoteUrl, objectUrl: null };
+    }
+    try {
+      const cache = await caches.open(NATIVE_AUDIO_CACHE_NAME);
+      const hit = await cache.match(remoteUrl);
+      if (hit) {
+        const blob = await hit.blob();
+        if (blob.size > 0 && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+          const objUrl = URL.createObjectURL(blob);
+          return { url: objUrl, objectUrl: objUrl };
+        }
+      }
+      // Chưa có trong CacheStorage: phát thẳng URL từ CDN/web gốc và âm thầm lưu cache cho lần nghe offline sau
+      void fetch(remoteUrl)
+        .then((res) => {
+          if (res.ok) return cache.put(remoteUrl, res);
+          return undefined;
+        })
+        .catch(() => {});
+    } catch {
+      // ignore CacheStorage unavailability
+    }
+    return { url: remoteUrl, objectUrl: null };
   }
 
   preload(relPaths: (string | undefined)[]) {
     for (const rel of relPaths) {
       if (!rel) continue;
+      const url = this.resolveUrl(rel);
+      if (isNativeAppRuntime() && /^https?:\/\//i.test(url) && typeof caches !== 'undefined') {
+        void caches
+          .open(NATIVE_AUDIO_CACHE_NAME)
+          .then(async (cache) => {
+            if (await cache.match(url)) return;
+            const res = await fetch(url);
+            if (res.ok) await cache.put(url, res);
+          })
+          .catch(() => {});
+        continue;
+      }
       const audio = new Audio();
       audio.preload = 'auto';
-      audio.src = this.resolveUrl(rel);
+      audio.src = url;
     }
   }
 
@@ -168,13 +213,22 @@ class AudioService {
 
     configureIosPlaybackAudioSession();
 
-    const attemptOnce = (isRetry: boolean): Promise<AudioPlayResult> =>
-      new Promise<AudioPlayResult>((resolve) => {
-        if (seq !== this.playSeq) {
-          resolve({ ok: false, reason: 'superseded', retried: isRetry });
-          return;
-        }
-        const url = isRetry ? `${this.resolveUrl(relPath)}${relPath.includes('?') ? '&' : '?'}retry=1` : this.resolveUrl(relPath);
+    const attemptOnce = async (isRetry: boolean): Promise<AudioPlayResult> => {
+      if (seq !== this.playSeq) {
+        return { ok: false, reason: 'superseded', retried: isRetry };
+      }
+      const rawUrl = isRetry
+        ? `${this.resolveUrl(relPath)}${relPath.includes('?') ? '&' : '?'}retry=1`
+        : this.resolveUrl(relPath);
+      const { url, objectUrl } = isNativeAppRuntime() && !isRetry
+        ? await this.resolvePlayableUrlForNative(rawUrl)
+        : { url: rawUrl, objectUrl: null };
+      if (seq !== this.playSeq) {
+        if (objectUrl && typeof URL !== 'undefined') URL.revokeObjectURL(objectUrl);
+        return { ok: false, reason: 'superseded', retried: isRetry };
+      }
+
+      return new Promise<AudioPlayResult>((resolve) => {
         const audio = new Audio(url);
         audio.loop = false;
         audio.setAttribute?.('playsinline', '');
@@ -197,6 +251,18 @@ class AudioService {
         let playSettled = false;
         let endedHandled = false;
         let watchdogId: ReturnType<typeof setTimeout> | null = null;
+        let releasedObjectUrl = false;
+
+        const revokeObjectUrlOnce = () => {
+          if (objectUrl && !releasedObjectUrl) {
+            releasedObjectUrl = true;
+            try {
+              URL.revokeObjectURL(objectUrl);
+            } catch {
+              // ignore
+            }
+          }
+        };
 
         const clearWatchdog = () => {
           if (watchdogId !== null) {
@@ -207,6 +273,7 @@ class AudioService {
 
         const cleanupPlayback = (fireOnEnd: boolean) => {
           clearWatchdog();
+          revokeObjectUrlOnce();
           this.activeAudios.delete(audio);
           if (this.current === audio) this.current = null;
           if (fireOnEnd && !endedHandled) {
@@ -363,6 +430,7 @@ class AudioService {
             settlePlay({ ok: false, reason, retried: isRetry });
           });
       });
+    };
 
     let res = await attemptOnce(false);
     // YL-066: Retry đúng 1 lần khi lỗi mạng/stalled và đang online; TUYỆT ĐỐI không retry khi autoplay-blocked / superseded!

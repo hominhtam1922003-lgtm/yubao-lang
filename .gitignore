@@ -14,3 +14,10 @@ src/config/geminiKeys.local.ts
 *.p12
 signing-key-passwords.txt
 twa-build/
+dist-app/
+src-tauri/target/
+android/app/build/
+android/.gradle/
+android/local.properties
+*.sig
+tauri-signing.key
