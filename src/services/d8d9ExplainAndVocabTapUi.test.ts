@@ -109,7 +109,7 @@ describe('D8 & D9: Nút "Giải thích lỗi sâu" & phản hồi chạm thẻ t
     window.location.hash = '#/duo/unit/1/1?autostart=1';
     const cZh = await renderDuoLessonScreen(root, { mode: 'unit', topicId: 1, lessonIndex: 1 });
     try {
-      for (let qGuard = 0; qGuard < 12; qGuard++) {
+      for (let qGuard = 0; qGuard < 24; qGuard++) {
         const opts = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-duo-opt]'));
         if (opts.length >= 2) {
           // Bấm phương án cuối cùng 2 lần (nếu vô tình trúng đáp án đúng, sang câu kế)
@@ -120,9 +120,18 @@ describe('D8 & D9: Nút "Giải thích lỗi sâu" & phản hồi chạm thẻ t
             await flush(20);
           }
         } else {
-          // Tab K flake fix: nếu câu kế là xếp từ/nói/nghe không có [data-duo-opt], nộp đáp án sai hoặc bỏ qua thay vì break sớm
+          const typedBox = root.querySelector<HTMLTextAreaElement | HTMLInputElement>('[data-duo-typed]');
           const wbPick = root.querySelector<HTMLButtonElement>('[data-wb-pick]');
-          if (wbPick) {
+          if (typedBox) {
+            for (let attempt = 0; attempt < 2 && !document.querySelector('.feedback-bar'); attempt++) {
+              offset += 2500;
+              typedBox.value = 'sai-hoan-toan';
+              typedBox.dispatchEvent(new Event('input', { bubbles: true }));
+              await flush(10);
+              root.querySelector<HTMLButtonElement>('[data-wb-check]')?.click();
+              await flush(20);
+            }
+          } else if (wbPick) {
             for (let attempt = 0; attempt < 2 && !document.querySelector('.feedback-bar'); attempt++) {
               offset += 2500;
               root.querySelector<HTMLButtonElement>('[data-wb-pick]')?.click();
@@ -131,7 +140,9 @@ describe('D8 & D9: Nút "Giải thích lỗi sâu" & phản hồi chạm thẻ t
               await flush(20);
             }
           } else {
-            const skipBtn = root.querySelector<HTMLButtonElement>('[data-duo-cant-listen], [data-duo-speak-skip]');
+            const skipBtn = root.querySelector<HTMLButtonElement>(
+              '[data-duo-stroke-skip], [data-skip-speak-snooze], [data-duo-cant-listen], [data-duo-speak-skip]',
+            );
             if (skipBtn) {
               skipBtn.click();
               await flush(20);
@@ -144,8 +155,12 @@ describe('D8 & D9: Nút "Giải thích lỗi sâu" & phản hồi chạm thẻ t
           const explainBtn = errBar.querySelector<HTMLButtonElement>('[data-duo-explain]');
           expect(explainBtn).not.toBeNull();
           explainBtn!.click();
-          await flush(80);
-          const panel = document.querySelector<HTMLElement>('.feedback-bar [data-deep-explain-panel]');
+          let panel: HTMLElement | null = null;
+          for (let w = 0; w < 20; w++) {
+            await flush(25);
+            panel = document.querySelector<HTMLElement>('.feedback-bar [data-deep-explain-panel]');
+            if (panel) break;
+          }
           expect(panel).not.toBeNull();
           expect(panel?.querySelectorAll('li').length ?? 0).toBeGreaterThanOrEqual(1);
           expect(panel?.textContent?.trim().length ?? 0).toBeGreaterThan(15);
@@ -166,7 +181,7 @@ describe('D8 & D9: Nút "Giải thích lỗi sâu" & phản hồi chạm thẻ t
     window.location.hash = '#/en/lesson/1/1?autostart=1';
     const cEn = await renderLangLessonScreen(root, { lang: 'en', mode: 'unit', unitId: 1, stepIndex: 1 });
     try {
-      for (let qGuard = 0; qGuard < 12; qGuard++) {
+      for (let qGuard = 0; qGuard < 24; qGuard++) {
         const opts = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ls-opt]'));
         if (opts.length >= 2) {
           for (let attempt = 0; attempt < 2 && !document.querySelector('.feedback-bar'); attempt++) {
@@ -176,8 +191,18 @@ describe('D8 & D9: Nút "Giải thích lỗi sâu" & phản hồi chạm thẻ t
             await flush(20);
           }
         } else {
+          const typedBox = root.querySelector<HTMLTextAreaElement | HTMLInputElement>('[data-ls-typed]');
           const wbPick = root.querySelector<HTMLButtonElement>('[data-wb-pick]');
-          if (wbPick) {
+          if (typedBox) {
+            for (let attempt = 0; attempt < 2 && !document.querySelector('.feedback-bar'); attempt++) {
+              offset += 2500;
+              typedBox.value = 'sai-hoan-toan';
+              typedBox.dispatchEvent(new Event('input', { bubbles: true }));
+              await flush(10);
+              root.querySelector<HTMLButtonElement>('[data-wb-check]')?.click();
+              await flush(20);
+            }
+          } else if (wbPick) {
             for (let attempt = 0; attempt < 2 && !document.querySelector('.feedback-bar'); attempt++) {
               offset += 2500;
               root.querySelector<HTMLButtonElement>('[data-wb-pick]')?.click();
@@ -186,7 +211,9 @@ describe('D8 & D9: Nút "Giải thích lỗi sâu" & phản hồi chạm thẻ t
               await flush(20);
             }
           } else {
-            const skipBtn = root.querySelector<HTMLButtonElement>('[data-ls-spskip], [data-ls-cant-listen]');
+            const skipBtn = root.querySelector<HTMLButtonElement>(
+              '[data-ls-spskip], [data-ls-cant-listen], [data-skip-speak-snooze], [data-ls-stroke-skip]',
+            );
             if (skipBtn) {
               skipBtn.click();
               await flush(20);
@@ -199,8 +226,12 @@ describe('D8 & D9: Nút "Giải thích lỗi sâu" & phản hồi chạm thẻ t
           const explainBtn = errBar.querySelector<HTMLButtonElement>('[data-ls-explain]');
           expect(explainBtn).not.toBeNull();
           explainBtn!.click();
-          await flush(80);
-          const panel = document.querySelector<HTMLElement>('.feedback-bar [data-deep-explain-panel]');
+          let panel: HTMLElement | null = null;
+          for (let w = 0; w < 20; w++) {
+            await flush(25);
+            panel = document.querySelector<HTMLElement>('.feedback-bar [data-deep-explain-panel]');
+            if (panel) break;
+          }
           expect(panel).not.toBeNull();
           expect(panel?.querySelectorAll('li').length ?? 0).toBeGreaterThanOrEqual(1);
           break;

@@ -38,6 +38,13 @@ import { clearAllDbStores, resetDbHandle } from './db';
 
 const flush = (ms = 25) => new Promise((r) => setTimeout(r, ms));
 
+async function waitForModalClose(maxTicks = 40): Promise<void> {
+  for (let i = 0; i < maxTicks; i++) {
+    await flush(25);
+    if (document.querySelector('[role="dialog"]') === null) return;
+  }
+}
+
 function tickConsent() {
   const cb = document.querySelector<HTMLInputElement>('[data-auth-consent-checkbox]')!;
   cb.checked = true;
@@ -120,7 +127,7 @@ describe('AuthModal Email & Google trọn luồng thành công + nhánh lỗi + 
     setInput('[data-em-name]', 'An Nhiên');
     setInput('[data-em-pass]', 'AnNhien2026');
     document.querySelector<HTMLButtonElement>('[data-em-submit]')!.click();
-    await flush();
+    await waitForModalClose();
     expect(authMocks.signUpWithEmail).toHaveBeenCalledWith('newuser@yubao.online', 'AnNhien2026', 'An Nhiên');
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(onSuccess).toHaveBeenCalledTimes(1);

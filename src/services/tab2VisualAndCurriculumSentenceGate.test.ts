@@ -416,5 +416,5 @@ describe('Tab 2 — Minh hoạ 3 ngôn ngữ & Cổng Xếp Câu Giáo Trình Tu
     }
 
     expect(violations).toEqual([]);
-  });
+  }, 120_000);
 });

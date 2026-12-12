@@ -190,8 +190,11 @@ describe('Màn Lộ trình học: mở khoá đổi tại chỗ, dọn nhãn n�
     const pgIn1 = document.querySelector<HTMLInputElement>('[data-pg-input]')!;
     pgIn1.value = pgQ1!.dataset.pgExpected ?? '';
     document.querySelector<HTMLFormElement>('[data-pg-form]')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    await flush(60);
-    await waitForRouterIdle();
+    for (let w = 0; w < 25; w++) {
+      await flush(40);
+      await waitForRouterIdle();
+      if (root.querySelector('[data-path-band-meta]')?.textContent?.includes('8p')) break;
+    }
 
     const s46 = await ensureSettings();
     expect(s46.ageBand).toBe('4-6');
@@ -221,8 +224,11 @@ describe('Màn Lộ trình học: mở khoá đổi tại chỗ, dọn nhãn n�
     const pgIn2 = document.querySelector<HTMLInputElement>('[data-pg-input]')!;
     pgIn2.value = pgQ2!.dataset.pgExpected ?? '';
     document.querySelector<HTMLFormElement>('[data-pg-form]')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    await flush(60);
-    await waitForRouterIdle();
+    for (let w = 0; w < 25; w++) {
+      await flush(40);
+      await waitForRouterIdle();
+      if (root.querySelector('[data-path-band-meta]')?.textContent?.includes('8p')) break;
+    }
 
     expect(root.querySelector('[data-switch-track="bct"]')).not.toBeNull();
     expect(root.querySelector('[data-switch-track="nang-cao"]')).not.toBeNull();

@@ -250,43 +250,53 @@ export function renderAppShell(opts: {
   const agePolicy = getAgeBandPolicy(activeAgeBand);
   const isChildProfile = isChildAgeBand(activeAgeBand);
   const sessionLimitMin = getEffectiveSessionLimitMinutes(opts.settings);
-  const allNavItems =
+  type NavGroupKey = 'core' | 'practice' | 'personal';
+  interface ShellNavItem {
+    href: string;
+    label: string;
+    short: string;
+    icon: string;
+    active: boolean;
+    mobileCore: boolean;
+    group: NavGroupKey;
+  }
+  const allNavItems: ShellNavItem[] =
     lang === 'zh'
       ? [
-          { href: '#/path', label: 'Lộ trình học', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/path'), mobileCore: true },
-          { href: '#/hanzi-lab', label: 'Hán tự & Bộ thủ', short: 'Hán tự', icon: NAV_ICONS.hanzi, active: hash.startsWith('#/hanzi-lab'), mobileCore: false },
-          { href: '#/pinyin-lab', label: 'Pinyin & Thanh điệu', short: 'Pinyin', icon: NAV_ICONS.sound, active: hash.startsWith('#/pinyin-lab'), mobileCore: false },
-          { href: '#/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/stories'), mobileCore: false },
-          { href: '#/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/radio'), mobileCore: false },
-          { href: '#/ai-tutor', label: 'Gọi Yubao AI', short: 'Gọi AI', icon: NAV_ICONS.ai, active: hash.startsWith('#/ai-tutor'), mobileCore: false },
-          { href: '#/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/mock-test'), mobileCore: true },
-          { href: '#/review', label: 'Ôn tập thông minh', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
-          { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
-          { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true },
+          { href: '#/path', label: 'Lộ trình học', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/path'), mobileCore: true, group: 'core' },
+          { href: '#/hanzi-lab', label: 'Hán tự & Bộ thủ', short: 'Hán tự', icon: NAV_ICONS.hanzi, active: hash.startsWith('#/hanzi-lab'), mobileCore: false, group: 'core' },
+          { href: '#/pinyin-lab', label: 'Pinyin & Thanh điệu', short: 'Pinyin', icon: NAV_ICONS.sound, active: hash.startsWith('#/pinyin-lab'), mobileCore: false, group: 'core' },
+          { href: '#/review', label: 'Ôn tập thông minh', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true, group: 'core' },
+          { href: '#/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/mock-test'), mobileCore: true, group: 'core' },
+          { href: '#/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/stories'), mobileCore: false, group: 'practice' },
+          { href: '#/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/radio'), mobileCore: false, group: 'practice' },
+          { href: '#/ai-tutor', label: 'Gọi Yubao AI', short: 'Gọi AI', icon: NAV_ICONS.ai, active: hash.startsWith('#/ai-tutor'), mobileCore: false, group: 'practice' },
+          { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true, group: 'personal' },
+          { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true, group: 'personal' },
         ]
       : lang === 'en'
         ? [
-            { href: '#/en/path', label: 'Lộ trình học', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/en/path'), mobileCore: true },
-            { href: '#/en/phonics', label: '44 Âm IPA & Thì', short: 'IPA', icon: NAV_ICONS.sound, active: hash.startsWith('#/en/phonics'), mobileCore: false },
-            { href: '#/en/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/en/stories'), mobileCore: false },
-            { href: '#/en/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/en/radio'), mobileCore: false },
-            { href: '#/en/ai-tutor', label: 'Gọi Yubao AI', short: 'Gọi AI', icon: NAV_ICONS.ai, active: hash.startsWith('#/en/ai-tutor'), mobileCore: false },
-            { href: '#/en/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/en/mock-test'), mobileCore: true },
-            { href: '#/review', label: 'Ôn tập thông minh', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
-            { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
-            { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true },
+            { href: '#/en/path', label: 'Lộ trình học', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/en/path'), mobileCore: true, group: 'core' },
+            { href: '#/en/phonics', label: '44 Âm IPA & Thì', short: 'IPA', icon: NAV_ICONS.sound, active: hash.startsWith('#/en/phonics'), mobileCore: false, group: 'core' },
+            { href: '#/review', label: 'Ôn tập thông minh', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true, group: 'core' },
+            { href: '#/en/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/en/mock-test'), mobileCore: true, group: 'core' },
+            { href: '#/en/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/en/stories'), mobileCore: false, group: 'practice' },
+            { href: '#/en/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/en/radio'), mobileCore: false, group: 'practice' },
+            { href: '#/en/ai-tutor', label: 'Gọi Yubao AI', short: 'Gọi AI', icon: NAV_ICONS.ai, active: hash.startsWith('#/en/ai-tutor'), mobileCore: false, group: 'practice' },
+            { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true, group: 'personal' },
+            { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true, group: 'personal' },
           ]
         : [
-            { href: '#/ja/path', label: 'Lộ trình học', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/ja/path'), mobileCore: true },
-            { href: '#/ja/kana', label: 'Kana & Chia thể', short: 'Kana', icon: NAV_ICONS.sound, active: hash.startsWith('#/ja/kana'), mobileCore: false },
-            { href: '#/ja/kanji', label: '100 Kanji Hán–Việt', short: 'Kanji', icon: NAV_ICONS.hanzi, active: hash.startsWith('#/ja/kanji'), mobileCore: false },
-            { href: '#/ja/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/ja/stories'), mobileCore: false },
-            { href: '#/ja/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/ja/radio'), mobileCore: false },
-            { href: '#/ja/ai-tutor', label: 'Gọi Yubao AI', short: 'Gọi AI', icon: NAV_ICONS.ai, active: hash.startsWith('#/ja/ai-tutor'), mobileCore: false },
-            { href: '#/ja/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/ja/mock-test'), mobileCore: true },
-            { href: '#/review', label: 'Ôn tập thông minh', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
-            { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
-            { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true },
+            { href: '#/ja/path', label: 'Lộ trình học', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/ja/path'), mobileCore: true, group: 'core' },
+            { href: '#/ja/kana', label: 'Kana & Chia thể', short: 'Kana', icon: NAV_ICONS.sound, active: hash.startsWith('#/ja/kana'), mobileCore: false, group: 'core' },
+            { href: '#/ja/kanji', label: '100 Kanji Hán–Việt', short: 'Kanji', icon: NAV_ICONS.hanzi, active: hash.startsWith('#/ja/kanji'), mobileCore: false, group: 'core' },
+            { href: '#/review', label: 'Ôn tập thông minh', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true, group: 'core' },
+            { href: '#/ja/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/ja/mock-test'), mobileCore: true, group: 'core' },
+            { href: '#/ja/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/ja/stories'), mobileCore: false, group: 'practice' },
+            { href: '#/ja/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/ja/radio'), mobileCore: false, group: 'practice' },
+            { href: '#/ja/ai-tutor', label: 'Gọi Yubao AI', short: 'Gọi AI', icon: NAV_ICONS.ai, active: hash.startsWith('#/ja/ai-tutor'), mobileCore: false, group: 'practice' },
+            { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true, group: 'personal' },
+            { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true, group: 'personal' },
           ];
   const showShopAndStats = allowShopAndStatsForAgeBand(activeAgeBand);
   const navItems = allNavItems.filter((n) => {
@@ -311,6 +321,22 @@ export function renderAppShell(opts: {
     }
     return true;
   });
+
+  const navGroups: Array<{ key: NavGroupKey; title: string; items: ShellNavItem[] }> = (
+    [
+      { key: 'core', title: 'Học chính' },
+      { key: 'practice', title: 'Phòng luyện & AI' },
+      { key: 'personal', title: 'Cá nhân' },
+    ] as const
+  )
+    .map((g) => ({
+      key: g.key,
+      title: g.title,
+      items: navItems.filter((n) => n.group === g.key),
+    }))
+    .filter((g) => g.items.length > 0);
+  const mobileToolItems = navItems.filter((n) => !n.mobileCore);
+  const initWideDesktop = typeof window !== 'undefined' && window.innerWidth >= 1280;
 
   const yScore = getYubaoScore(lang);
 
@@ -357,6 +383,22 @@ export function renderAppShell(opts: {
           </button>
         </div>
       </header>
+      ${
+        mobileToolItems.length > 0
+          ? `<nav class="ac-mobile-tools-strip" data-mobile-tools-strip aria-label="Công cụ học nhanh">
+              ${mobileToolItems
+                .map(
+                  (n) => `
+                  <a href="${safeHref(n.href)}" class="ac-mobile-tool-pill ${n.active ? 'is-active' : ''}" ${n.active ? 'aria-current="page"' : ''}>
+                    ${n.icon}
+                    <span>${escapeHtml(n.short)}</span>
+                  </a>
+                `,
+                )
+                .join('')}
+            </nav>`
+          : ''
+      }
       <div class="ac-layout">
         <aside class="ac-sidebar" aria-label="Điều hướng chính">
           <a href="${lang === 'zh' ? '#/path' : `#/${lang}/path`}" class="ac-brand" style="flex-shrink:0;padding:4px 8px 12px;margin-bottom:2px;">
@@ -370,14 +412,23 @@ export function renderAppShell(opts: {
           ${renderSchoolSwitcherHtml(lang)}
 
           <nav class="ac-nav-scroll" aria-label="Danh mục học">
-            ${navItems
+            ${navGroups
               .map(
-                (n) => `
-                <a href="${safeHref(n.href)}" class="ac-nav-item ${n.active ? 'is-active' : ''} ${n.mobileCore ? 'is-mobile-core' : ''}" ${n.active ? 'aria-current="page"' : ''}>
-                  ${n.icon}
-                  <span class="ac-nav-label-full">${escapeHtml(n.label)}</span>
-                  <span class="ac-nav-label-short">${escapeHtml(n.short)}</span>
-                </a>
+                (group) => `
+                <div class="ac-nav-group" data-nav-group="${group.key}">
+                  <div class="ac-nav-group-label" aria-hidden="true">${escapeHtml(group.title)}</div>
+                  ${group.items
+                    .map(
+                      (n) => `
+                      <a href="${safeHref(n.href)}" class="ac-nav-item ${n.active ? 'is-active' : ''} ${n.mobileCore ? 'is-mobile-core' : ''}" ${n.active ? 'aria-current="page"' : ''}>
+                        ${n.icon}
+                        <span class="ac-nav-label-full">${escapeHtml(n.label)}</span>
+                        <span class="ac-nav-label-short">${escapeHtml(n.short)}</span>
+                      </a>
+                    `,
+                    )
+                    .join('')}
+                </div>
               `,
               )
               .join('')}
@@ -560,7 +611,7 @@ export function renderAppShell(opts: {
                   <div data-rail-goal-fill class="progress-fill" style="--p:${goalPct / 100};background:var(--ac-brand);"></div>
                 </div>
               </div>
-              <button type="button" class="ac-rail-toggle-btn" data-rail-toggle="progress" aria-expanded="false">
+              <button type="button" class="ac-rail-toggle-btn" data-rail-toggle="progress" aria-expanded="${initWideDesktop ? 'true' : 'false'}">
                 <span>Nhiệm vụ &amp; Ngọc</span>
                 <span class="ac-rail-chevron">${UI_STROKE_ICONS.chevronDown}</span>
               </button>
@@ -709,7 +760,7 @@ export function renderAppShell(opts: {
           <!-- Khối 2/2 cột phải: Luyện tập nhanh (thu gọn) -->
           <div class="ac-rail-card ac-rail-collapsible-card ac-rail-practice-pill" data-rail-block="practice-and-account">
             <div class="ac-rail-bar-head">
-              <button type="button" class="ac-rail-toggle-btn ac-rail-toggle-full" data-rail-toggle="practice" aria-expanded="false">
+              <button type="button" class="ac-rail-toggle-btn ac-rail-toggle-full" data-rail-toggle="practice" aria-expanded="${initWideDesktop ? 'true' : 'false'}">
                 <span style="display:inline-flex;align-items:center;gap:6px;">${UI_STROKE_ICONS.zap}<span>Luyện nhanh</span></span>
                 ${mistakeCount > 0 ? `<span class="ac-rail-badge">${mistakeCount} lỗi</span>` : ''}
                 <span class="ac-rail-chevron">${UI_STROKE_ICONS.chevronDown}</span>
@@ -760,6 +811,7 @@ export function renderAppShell(opts: {
     </div>
   `;
 
+  const isWideDesktop = () => typeof window !== 'undefined' && window.innerWidth >= 1280;
   opts.root.querySelectorAll<HTMLButtonElement>('[data-rail-toggle]').forEach((toggleBtn) => {
     toggleBtn.addEventListener('click', () => {
       const targetKey = toggleBtn.dataset.railToggle;
@@ -767,6 +819,14 @@ export function renderAppShell(opts: {
       const bodyEl = opts.root.querySelector<HTMLElement>(`[data-rail-drawer-body="${targetKey}"]`);
       const cardEl = toggleBtn.closest<HTMLElement>('.ac-rail-collapsible-card');
       if (!bodyEl) return;
+      if (isWideDesktop()) {
+        const willExpand = bodyEl.classList.contains('is-desktop-collapsed');
+        bodyEl.classList.toggle('is-desktop-collapsed', !willExpand);
+        bodyEl.classList.remove('is-collapsed');
+        cardEl?.classList.toggle('is-expanded', willExpand);
+        toggleBtn.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
+        return;
+      }
       const willExpand = bodyEl.classList.contains('is-collapsed');
       bodyEl.classList.toggle('is-collapsed', !willExpand);
       cardEl?.classList.toggle('is-expanded', willExpand);

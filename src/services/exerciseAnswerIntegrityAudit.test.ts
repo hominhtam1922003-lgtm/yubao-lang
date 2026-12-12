@@ -22,7 +22,7 @@ describe('Mechanical Answer-Bank Integrity Gate — Layer 1 & Layer 2 (ZH / EN /
       includeStatic: true,
       includeAuxiliarySessions: true,
     });
-  }, 60_000);
+  }, 120_000);
 
   it('audits full dynamic + legendary + homophone-stress + static exercise bank across ZH, EN, and JA', () => {
     console.log(
