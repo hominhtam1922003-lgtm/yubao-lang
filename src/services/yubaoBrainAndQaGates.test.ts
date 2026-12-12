@@ -12,7 +12,12 @@ import {
   verifyReadingAgainstDictionary,
   verifyWordInDictionary,
 } from '../../scripts/content-qa-gates.mjs';
-import workerProxy, { resetWorkerStateForTests, type KvNamespaceLike, type WorkerEnv } from '../../workers/gemini-proxy';
+import workerProxy, {
+  resetWorkerStateForTests,
+  WORKER_DEFAULT_LIVE_MODEL,
+  type KvNamespaceLike,
+  type WorkerEnv,
+} from '../../workers/gemini-proxy';
 import { explainAnswerWithAi } from './aiTutorService';
 import type { SrsCardRecord } from './db';
 import { setPrebakedTrapsForTests, type PrebakedTrapEntry } from './prebakedTraps';
@@ -145,7 +150,7 @@ describe('2. Kho Bẫy Ngữ Pháp Sinh Sẵn (0đ, <2ms) & Worker Edge Cache (1
     };
 
     const fetchSpy = vi.fn(async (url: string, init?: RequestInit) => {
-      expect(url).toContain('gemini-2.5-flash-lite');
+      expect(url).toContain(WORKER_DEFAULT_LIVE_MODEL);
       const body = JSON.parse(String(init?.body ?? '{}'));
       expect(body.generationConfig?.maxOutputTokens).toBeLessThanOrEqual(220);
       return new Response(

@@ -156,7 +156,15 @@ describe('YubaoAssistiveCallButton — Nút Gọi Yubao Nổi Kiểu AssistiveTo
     setVipStatusForTests(false);
     setLiveProxyUrlForTests('https://yubao-gemini-proxy.yubao-app.workers.dev');
 
-    const teardown = installYubaoAssistiveCallButton();
+    const teardown = installYubaoAssistiveCallButton({
+      fetchImpl: (async () =>
+        new Response(JSON.stringify({ ok: true, isVip: false, source: 'none' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })) as unknown as typeof fetch,
+      getIdToken: async () => 'normal-jwt',
+      proxyBaseUrl: 'https://yubao-gemini-proxy.yubao-app.workers.dev',
+    });
     await syncYubaoAssistiveCallButton({ hash: '#/en/path', settings });
 
     const rootEl = document.querySelector<HTMLElement>('[data-yubao-assistive-root]')!;

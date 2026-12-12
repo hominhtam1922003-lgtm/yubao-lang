@@ -400,7 +400,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         }
         // Wave 15 (Mục 5): Áp cỡ chữ lớn +15% & trợ năng xuyên suốt MỌI màn hình gồm cả thi thử, 404 và thẻ khoá
         applyAccessibilityDocumentClasses();
-        void syncYubaoAssistiveCallButton({ hash: curHashForHistory, settings: curSettings });
+        void syncYubaoAssistiveCallButton({ hash: curHashForHistory, settings: curSettings }).catch(() => {});
 
         const effectiveAgeBand = resolveEffectiveAgeBand(curSettings);
         const isPreschoolProfile = effectiveAgeBand === '4-6';
@@ -853,7 +853,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         const settledHash = window.location.hash || '#/';
         const didChangeRoute = !root.dataset.route || root.dataset.route !== settledHash;
         root.dataset.route = settledHash;
-        void syncYubaoAssistiveCallButton({ hash: settledHash, settings: curSettings });
+        void syncYubaoAssistiveCallButton({ hash: settledHash, settings: curSettings }).catch(() => {});
         if (isReturnableAppRoute(settledHash)) {
           lastReturnableRouteHash = settledHash;
         }

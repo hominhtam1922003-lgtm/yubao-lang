@@ -871,10 +871,15 @@ export function installYubaoAssistiveCallButton(deps?: YubaoLiveControllerDeps):
   rt.unsubAuth = onAuthState(() => {
     if (activeRuntime !== rt) return;
     rt.vipLoadedForAuthKey = null;
-    if (rt.isVisible) {
+    if (getAuthState().kind !== 'signed-in' && !rt.deps?.getIdToken) {
+      rt.vipEntitlement = { isVip: false, source: 'none', checkedServer: false };
+    }
+    if (rt.isVisible && rt.isOpen) {
       void refreshEntitlementAndCards(rt).then(() => {
-        if (rt.isOpen) renderSheet(rt);
+        if (activeRuntime === rt && rt.isOpen) renderSheet(rt);
       });
+    } else if (rt.isVisible) {
+      applyOrbVisualState(rt);
     }
   });
 
@@ -892,7 +897,6 @@ export function installYubaoAssistiveCallButton(deps?: YubaoLiveControllerDeps):
 
   activeRuntime = rt;
   applyOrbVisualState(rt);
-  void syncYubaoAssistiveCallButton();
 
   return () => {
     if (activeRuntime === rt) {
@@ -909,7 +913,12 @@ export async function syncYubaoAssistiveCallButton(opts?: {
   const rt = activeRuntime;
   if (!rt) return;
 
-  const settings = opts?.settings ?? (await ensureSettings());
+  let settings: SettingsRecord;
+  try {
+    settings = opts?.settings ?? (await ensureSettings());
+  } catch {
+    return;
+  }
   if (activeRuntime !== rt) return;
 
   const hash = opts?.hash ?? (typeof window !== 'undefined' ? window.location.hash || '#/' : '#/');
@@ -938,15 +947,19 @@ export async function syncYubaoAssistiveCallButton(opts?: {
 
   const vp = getViewportSize();
   rt.coords = resolveAssistiveCoordsFromState(rt.posState, vp.w, vp.h);
+  if (getCurrentAuthKey() === 'guest' && !rt.deps?.getIdToken) {
+    rt.vipEntitlement = { isVip: false, source: 'none', checkedServer: false };
+  }
   applyOrbVisualState(rt);
   armIdleFade(rt);
 
-  if (rt.vipLoadedForAuthKey !== getCurrentAuthKey()) {
-    void refreshEntitlementAndCards(rt).then(() => {
-      if (activeRuntime === rt && rt.isOpen) renderSheet(rt);
-    });
-  } else if (rt.isOpen) {
-    renderSheet(rt);
+  if (rt.isOpen) {
+    if (rt.vipLoadedForAuthKey !== getCurrentAuthKey()) {
+      await refreshEntitlementAndCards(rt);
+    }
+    if (activeRuntime === rt && rt.isOpen) {
+      renderSheet(rt);
+    }
   }
 }
 

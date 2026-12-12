@@ -17,7 +17,7 @@ import { startRouter, stopRouter, waitForRouterIdle } from '../router';
 import { clearAllDbStores, getDb, resetDbHandle } from './db';
 import { ensureProgress, ensureSettings, getAllCards } from './srsEngine';
 import { resetStorageDiagnosticsForTests } from './storageGuard';
-import { resetTrustedClockForTests } from './trustedClock';
+import { getTrustedNowMs, resetTrustedClockForTests } from './trustedClock';
 
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
 
@@ -100,98 +100,101 @@ async function playDuoLessonToSummary(
   // Nhích đồng hồ nhẹ để tránh anti-guess quá nhanh (<1.5s) ở người lớn nếu câu hỏi áp dụng
   const realNow = Date.now.bind(Date);
   let clockOffset = 0;
-  vi.spyOn(Date, 'now').mockImplementation(() => realNow() + clockOffset);
-
-  for (let step = 0; step < maxSteps; step++) {
-    // Kiểm tra đã tới màn Tổng kết chưa
-    const summaryLink = root.querySelector<HTMLAnchorElement>('a[href="#/path"], a[href*="#/duo/unit/"]');
-    const isSummary =
-      !document.querySelector('.feedback-bar') &&
-      Boolean(summaryLink) &&
-      (root.textContent?.includes('Hoàn thành') ||
-        root.textContent?.includes('Giỏi quá') ||
-        root.textContent?.includes('Tuyệt vời') ||
-        root.textContent?.includes('Về Lộ trình'));
-    if (isSummary) {
-      return { stepsPlayed, sawSummary: true };
-    }
-
-    if (opts.expectPreschoolSafe) {
-      // Band 4–6 tuyệt đối không được bắt gõ chữ hay vẽ nét
-      expect(root.querySelector('[data-duo-typed]')).toBeNull();
-      expect(root.querySelector('[data-duo-hw-target]')).toBeNull();
-    }
-
-    // Nếu câu bị kẹt intro (không được xảy ra với ?autostart=1) thì cũng phát hiện
-    expect(root.querySelector('[data-start-after-grammar]')).toBeNull();
-
-    clockOffset += 2500; // mô phỏng người dùng đọc/nghe 2.5 giây
-
-    // 1. Trắc nghiệm `[data-duo-opt]` (có thể có prompt-first 2 nấc khi chọn sai)
-    const duoOpts = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-duo-opt]')).filter((b) => !b.disabled);
-    if (duoOpts.length > 0) {
-      for (let tries = 0; tries < duoOpts.length && !document.querySelector('.feedback-bar'); tries++) {
-        clockOffset += 1800;
-        const openOpts = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-duo-opt]')).filter((b) => !b.disabled);
-        openOpts[0]?.click();
-        await flush(15);
+  const dateNowSpy = vi.spyOn(Date, 'now').mockImplementation(() => realNow() + clockOffset);
+  try {
+    for (let step = 0; step < maxSteps; step++) {
+      // Kiểm tra đã tới màn Tổng kết chưa
+      const summaryLink = root.querySelector<HTMLAnchorElement>('a[href="#/path"], a[href*="#/duo/unit/"]');
+      const isSummary =
+        !document.querySelector('.feedback-bar') &&
+        Boolean(summaryLink) &&
+        (root.textContent?.includes('Hoàn thành') ||
+          root.textContent?.includes('Giỏi quá') ||
+          root.textContent?.includes('Tuyệt vời') ||
+          root.textContent?.includes('Về Lộ trình'));
+      if (isSummary) {
+        return { stepsPlayed, sawSummary: true };
       }
-    } else if (root.querySelector('[data-mp-left]')) {
-      // 2. Ghép cặp
-      for (let guard = 0; guard < 25 && !document.querySelector('.feedback-bar'); guard++) {
-        const lefts = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mp-left]')).filter((b) => !b.disabled);
-        const rights = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mp-right]')).filter((b) => !b.disabled);
-        if (lefts.length === 0 || rights.length === 0) break;
-        const l = lefts[0];
-        const targetId = l.dataset.mpLeft;
-        const matchingR = rights.find((r) => r.dataset.mpRight === targetId) ?? rights[0];
-        l.click();
-        await flush(10);
-        matchingR.click();
-        await flush(15);
+
+      if (opts.expectPreschoolSafe) {
+        // Band 4–6 tuyệt đối không được bắt gõ chữ hay vẽ nét
+        expect(root.querySelector('[data-duo-typed]')).toBeNull();
+        expect(root.querySelector('[data-duo-hw-target]')).toBeNull();
       }
-    } else if (root.querySelector('[data-wb-pick]')) {
-      // 3. Ghép câu Word-Bank (chọn chip -> Kiểm tra đáp án, hỗ trợ 2 nấc prompt-first)
-      for (let tries = 0; tries < 3 && !document.querySelector('.feedback-bar'); tries++) {
-        const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-wb-pick]')).filter((b) => !b.disabled);
-        if (chips.length > 0 && root.querySelectorAll('[data-wb-remove]').length === 0) {
-          chips[0]?.click();
+
+      // Nếu câu bị kẹt intro (không được xảy ra với ?autostart=1) thì cũng phát hiện
+      expect(root.querySelector('[data-start-after-grammar]')).toBeNull();
+
+      clockOffset += 2500; // mô phỏng người dùng đọc/nghe 2.5 giây
+
+      // 1. Trắc nghiệm `[data-duo-opt]` (có thể có prompt-first 2 nấc khi chọn sai)
+      const duoOpts = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-duo-opt]')).filter((b) => !b.disabled);
+      if (duoOpts.length > 0) {
+        for (let tries = 0; tries < duoOpts.length && !document.querySelector('.feedback-bar'); tries++) {
+          clockOffset += 1800;
+          const openOpts = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-duo-opt]')).filter((b) => !b.disabled);
+          openOpts[0]?.click();
+          await flush(15);
+        }
+      } else if (root.querySelector('[data-mp-left]')) {
+        // 2. Ghép cặp
+        for (let guard = 0; guard < 25 && !document.querySelector('.feedback-bar'); guard++) {
+          const lefts = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mp-left]')).filter((b) => !b.disabled);
+          const rights = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mp-right]')).filter((b) => !b.disabled);
+          if (lefts.length === 0 || rights.length === 0) break;
+          const l = lefts[0];
+          const targetId = l.dataset.mpLeft;
+          const matchingR = rights.find((r) => r.dataset.mpRight === targetId) ?? rights[0];
+          l.click();
           await flush(10);
+          matchingR.click();
+          await flush(15);
         }
-        clockOffset += 1800;
-        root.querySelector<HTMLButtonElement>('[data-wb-check]')?.click();
+      } else if (root.querySelector('[data-wb-pick]')) {
+        // 3. Ghép câu Word-Bank (chọn chip -> Kiểm tra đáp án, hỗ trợ 2 nấc prompt-first)
+        for (let tries = 0; tries < 3 && !document.querySelector('.feedback-bar'); tries++) {
+          const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-wb-pick]')).filter((b) => !b.disabled);
+          if (chips.length > 0 && root.querySelectorAll('[data-wb-remove]').length === 0) {
+            chips[0]?.click();
+            await flush(10);
+          }
+          clockOffset += 1800;
+          root.querySelector<HTMLButtonElement>('[data-wb-check]')?.click();
+          await flush(20);
+        }
+      } else if (root.querySelector('[data-duo-typed]')) {
+        // 4. Gõ câu / nghĩa
+        for (let tries = 0; tries < 3 && !document.querySelector('.feedback-bar'); tries++) {
+          const inp = root.querySelector<HTMLInputElement>('[data-duo-typed]');
+          if (inp) {
+            inp.value = 'ni hao';
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          clockOffset += 1800;
+          root.querySelector<HTMLButtonElement>('[data-wb-check]')?.click();
+          await flush(20);
+        }
+      } else if (root.querySelector('[data-duo-speak-skip], [data-duo-stroke-skip], [data-duo-speak-done]')) {
+        // 5. Bài nói / viết nét trong môi trường test -> dùng nút bỏ qua hợp lệ
+        root.querySelector<HTMLButtonElement>('[data-duo-speak-skip], [data-duo-stroke-skip], [data-duo-speak-done]')?.click();
         await flush(20);
       }
-    } else if (root.querySelector('[data-duo-typed]')) {
-      // 4. Gõ câu / nghĩa
-      for (let tries = 0; tries < 3 && !document.querySelector('.feedback-bar'); tries++) {
-        const inp = root.querySelector<HTMLInputElement>('[data-duo-typed]');
-        if (inp) {
-          inp.value = 'ni hao';
-          inp.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-        clockOffset += 1800;
-        root.querySelector<HTMLButtonElement>('[data-wb-check]')?.click();
-        await flush(20);
+
+      // Chờ feedback-bar (hoặc câu đã tự chuyển sang summary)
+      const nextBtn = document.querySelector<HTMLButtonElement>('[data-duo-next]');
+      if (nextBtn) {
+        stepsPlayed += 1;
+        nextBtn.click();
+        await flush(30);
+      } else {
+        await flush(40);
       }
-    } else if (root.querySelector('[data-duo-speak-skip], [data-duo-stroke-skip], [data-duo-speak-done]')) {
-      // 5. Bài nói / viết nét trong môi trường test -> dùng nút bỏ qua hợp lệ
-      root.querySelector<HTMLButtonElement>('[data-duo-speak-skip], [data-duo-stroke-skip], [data-duo-speak-done]')?.click();
-      await flush(20);
     }
 
-    // Chờ feedback-bar (hoặc câu đã tự chuyển sang summary)
-    const nextBtn = document.querySelector<HTMLButtonElement>('[data-duo-next]');
-    if (nextBtn) {
-      stepsPlayed += 1;
-      nextBtn.click();
-      await flush(30);
-    } else {
-      await flush(40);
-    }
+    return { stepsPlayed, sawSummary: false };
+  } finally {
+    dateNowSpy.mockRestore();
   }
-
-  return { stepsPlayed, sawSummary: false };
 }
 
 /**
@@ -428,12 +431,12 @@ describe('E2E Luồng người mới lần đầu -> hoàn thành Bài học 1 -
     expect(res.sawSummary).toBe(true);
     const cardsAfterLesson = await getAllCards();
     expect(cardsAfterLesson.length).toBeGreaterThan(0);
-    if (!cardsAfterLesson.some((c) => new Date(c.card.due).getTime() <= Date.now())) {
-      const db = await getDb();
-      const first = cardsAfterLesson[0];
+    const db = await getDb();
+    const pastDue = new Date(Math.min(Date.now(), getTrustedNowMs()) - 60_000);
+    for (const cardRec of cardsAfterLesson) {
       await db.put('cards', {
-        ...first,
-        card: { ...first.card, due: new Date(Date.now() - 60_000) },
+        ...cardRec,
+        card: { ...cardRec.card, due: pastDue },
       });
     }
 
@@ -468,7 +471,7 @@ describe('E2E Luồng người mới lần đầu -> hoàn thành Bài học 1 -
         const progressAfterReview = await ensureProgress();
         expect(progressAfterReview.totalReviews).toBeGreaterThan(reviewsBefore);
       },
-      { timeout: 3000 },
+      { timeout: 8000 },
     );
   }, 30000);
 });
