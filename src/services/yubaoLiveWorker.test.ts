@@ -2,9 +2,12 @@
  * Kiểm định Cloudflare Worker Gateway cho Gọi trực tiếp Yubao AI (`yubaoLiveWorker.test.ts`):
  * Chạy trên môi trường Node để giữ nguyên các header chuẩn trình duyệt (`Origin`, `User-Agent`).
  */
+import crypto from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import workerProxy, {
+  checkServerVipEntitlement,
   GEMINI_LIVE_WS_CONSTRAINED_URL,
+  PERMANENT_VIP_EMAIL_SHA256,
   resetWorkerStateForTests,
   setFirebaseVerifierForTests,
   setLiveAnomalyLoggerForTests,
@@ -335,5 +338,89 @@ describe('1. Worker Gateway /live/token & Bảo mật VIP Gemini Live', () => {
     );
     expect(capRes.status).toBe(429);
     expect(((await capRes.json()) as { code: string }).code).toBe('daily-budget-cap');
+  });
+
+  it('Cấp VIP vĩnh viễn phía server qua SHA-256 allowlist (PERMANENT_VIP_EMAIL_SHA256 & VIP_EMAIL_HASHES) khi đã xác minh email', async () => {
+    expect(PERMANENT_VIP_EMAIL_SHA256.length).toBeGreaterThanOrEqual(1);
+    for (const h of PERMANENT_VIP_EMAIL_SHA256) {
+      expect(h).toMatch(/^[0-9a-f]{64}$/);
+    }
+    expect(PERMANENT_VIP_EMAIL_SHA256).toContain('d3b729a77c174c8999981f189da6712dfca8739da1b9d521b471fb519f91fbc4');
+
+    const testHash = crypto.createHash('sha256').update('hashvip@yubao.online').digest('hex');
+    const env = makeEnv({ VIP_EMAIL_HASHES: testHash });
+
+    // Trực tiếp qua checkServerVipEntitlement: khớp không phân biệt hoa thường/khoảng trắng, chặn email chưa xác minh
+    await expect(
+      checkServerVipEntitlement(env, { uid: 'u-hash-1', email: '  HashVip@Yubao.Online ', emailVerified: true }),
+    ).resolves.toEqual({ isVip: true, source: 'allowlist' });
+    await expect(
+      checkServerVipEntitlement(env, { uid: 'u-hash-unverified', email: 'hashvip@yubao.online', emailVerified: false }),
+    ).resolves.toEqual({ isVip: false, source: 'none' });
+    await expect(
+      checkServerVipEntitlement(env, { uid: 'u-other', email: 'other@yubao.online', emailVerified: true }),
+    ).resolves.toEqual({ isVip: false, source: 'none' });
+
+    // End-to-end qua HTTP /live/entitlement và /live/token
+    setFirebaseVerifierForTests(async (tok) => {
+      if (tok === 'hash-vip-token') {
+        return { ok: true, user: { uid: 'u-hash-1', email: 'hashvip@yubao.online', emailVerified: true } };
+      }
+      return { ok: true, user: { uid: 'u-hash-unverified', email: 'hashvip@yubao.online', emailVerified: false } };
+    });
+    const fetchSpy = vi.fn(async () =>
+      new Response(JSON.stringify({ name: 'auth_tokens/hash-vip-tok' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const entOk = await workerProxy.fetch(
+      makeLiveReq('/live/entitlement', undefined, { method: 'GET', token: 'hash-vip-token' }),
+      env,
+    );
+    expect(entOk.status).toBe(200);
+    expect(await entOk.json()).toMatchObject({ ok: true, isVip: true, source: 'allowlist' });
+
+    const tokOk = await workerProxy.fetch(
+      makeLiveReq(
+        '/live/token',
+        {
+          lang: 'zh',
+          ageBand: 'adult',
+          topicId: 'pronunciation-tones',
+          learnedWords: ['好 (hǎo): tốt'],
+          weakWords: [],
+          focusTarget: '好 (hǎo)',
+          parentalGatePassed: true,
+          voiceCloudAllowed: true,
+        },
+        { token: 'hash-vip-token' },
+      ),
+      env,
+    );
+    expect(tokOk.status).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    const tokUnverified = await workerProxy.fetch(
+      makeLiveReq(
+        '/live/token',
+        {
+          lang: 'zh',
+          ageBand: 'adult',
+          topicId: 'pronunciation-tones',
+          learnedWords: ['好 (hǎo): tốt'],
+          weakWords: [],
+          focusTarget: '好 (hǎo)',
+          parentalGatePassed: true,
+          voiceCloudAllowed: true,
+        },
+        { token: 'hash-unverified-token' },
+      ),
+      env,
+    );
+    expect(tokUnverified.status).toBe(403);
+    expect(((await tokUnverified.json()) as { code: string }).code).toBe('vip-required');
   });
 });
