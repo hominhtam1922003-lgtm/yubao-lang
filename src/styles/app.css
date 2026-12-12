@@ -2851,3 +2851,192 @@ html[data-theme='dark'] .kids-visual-icon.is-pos-badge {
     color: #0f172a;
   }
 }
+
+/* =========================================================================
+   Yubao AssistiveTouch Floating Call Button (nút trợ năng iPhone nổi)
+   ========================================================================= */
+.yb-assistive-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9500;
+}
+
+.yb-assistive-orb {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  margin: 0;
+  border-radius: 18px;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 27, 38, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 10px 28px rgba(15, 23, 42, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease,
+    background-color 220ms ease;
+}
+
+.yb-assistive-orb.is-idle {
+  opacity: 0.56;
+}
+
+.yb-assistive-orb:hover,
+.yb-assistive-orb:focus-visible,
+.yb-assistive-orb.is-dragging,
+.yb-assistive-orb.is-open,
+.yb-assistive-orb.is-calling {
+  opacity: 1;
+}
+
+.yb-assistive-orb:focus-visible {
+  outline: 2.5px solid #34d399;
+  outline-offset: 2px;
+}
+
+.yb-assistive-orb.is-dragging {
+  transition: none;
+  cursor: grabbing;
+  transform-origin: center;
+}
+
+.yb-assistive-orb.is-calling {
+  background: rgba(6, 78, 59, 0.88);
+  border-color: #34d399;
+  box-shadow:
+    0 0 0 6px rgba(16, 185, 129, 0.28),
+    0 10px 28px rgba(16, 185, 129, 0.38);
+  animation: ybAssistivePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes ybAssistivePulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 4px rgba(16, 185, 129, 0.25),
+      0 10px 26px rgba(16, 185, 129, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 9px rgba(16, 185, 129, 0.12),
+      0 12px 30px rgba(16, 185, 129, 0.45);
+  }
+}
+
+.yb-assistive-core {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ecfdf5;
+  pointer-events: none;
+}
+
+.yb-assistive-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 18px;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.32);
+}
+
+.yb-assistive-badge.is-vip {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #ffffff;
+}
+
+.yb-assistive-badge.is-lock {
+  background: rgba(51, 65, 85, 0.94);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.yb-assistive-badge.is-timer {
+  background: #10b981;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.yb-assistive-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9590;
+  background: rgba(15, 23, 42, 0.28);
+  pointer-events: auto;
+}
+
+.yb-assistive-sheet {
+  position: fixed;
+  z-index: 9600;
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(76vh, 560px);
+  overflow-y: auto;
+  border-radius: 22px;
+  padding: 16px;
+  pointer-events: auto;
+  background: var(--ac-surface, #ffffff);
+  border: 1.5px solid var(--ac-border, rgba(148, 163, 184, 0.32));
+  box-shadow: 0 22px 54px rgba(15, 23, 42, 0.28);
+  color: var(--ac-ink, #0f172a);
+}
+
+.yb-assistive-sheet.edge-left {
+  left: 14px;
+  bottom: 20px;
+}
+
+.yb-assistive-sheet.edge-right {
+  right: 14px;
+  bottom: 20px;
+}
+
+@media (max-width: 768px) {
+  .yb-assistive-sheet.edge-left,
+  .yb-assistive-sheet.edge-right {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yb-assistive-orb,
+  .yb-assistive-orb.is-calling {
+    transition: none;
+    animation: none;
+  }
+}

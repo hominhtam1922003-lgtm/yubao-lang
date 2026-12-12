@@ -1,5 +1,9 @@
 import { isFeatureEnabled, type RemoteFeatureFlagKey } from './config/featureFlags';
 import { openParentGateModal } from './components/ParentGateModal';
+import {
+  installYubaoAssistiveCallButton,
+  syncYubaoAssistiveCallButton,
+} from './components/YubaoAssistiveCallButton';
 import { applyAccessibilityDocumentClasses } from './services/accessibilityPrefs';
 import { isChildAgeBand, isTopicAllowedForPreschool, resolveEffectiveAgeBand } from './services/ageBandPolicy';
 import { isUnitAllowedForAgeBand } from './services/ageContentGate';
@@ -346,6 +350,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
   }
 
   let activeNavHash: string | null = null;
+  const teardownAssistive = installYubaoAssistiveCallButton();
 
   const navigate = async (allowDbRetry = true) => {
     const seq = ++navSeq;
@@ -395,6 +400,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         }
         // Wave 15 (Mục 5): Áp cỡ chữ lớn +15% & trợ năng xuyên suốt MỌI màn hình gồm cả thi thử, 404 và thẻ khoá
         applyAccessibilityDocumentClasses();
+        void syncYubaoAssistiveCallButton({ hash: curHashForHistory, settings: curSettings });
 
         const effectiveAgeBand = resolveEffectiveAgeBand(curSettings);
         const isPreschoolProfile = effectiveAgeBand === '4-6';
@@ -847,6 +853,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         const settledHash = window.location.hash || '#/';
         const didChangeRoute = !root.dataset.route || root.dataset.route !== settledHash;
         root.dataset.route = settledHash;
+        void syncYubaoAssistiveCallButton({ hash: settledHash, settings: curSettings });
         if (isReturnableAppRoute(settledHash)) {
           lastReturnableRouteHash = settledHash;
         }
@@ -1000,6 +1007,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
   document.addEventListener('pointerenter', onLinkIntent, true);
   document.addEventListener('focusin', onLinkIntent, true);
   teardownActiveRouter = () => {
+    teardownAssistive();
     window.removeEventListener('hashchange', onHashChange);
     window.removeEventListener('popstate', onHashChange);
     document.removeEventListener('click', onSameHashClick);
