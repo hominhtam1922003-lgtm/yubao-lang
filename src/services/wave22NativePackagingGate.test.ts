@@ -231,6 +231,12 @@ describe('Đợt 22: Đóng gói Windows EXE (Tauri 2) + Android APK (Capacitor 
     expect(releaseYml).toContain('Yubao-Lang-Setup.exe');
     expect(releaseYml).toContain('Yubao-Lang.apk');
     expect(releaseYml).toContain('SHA256SUMS.txt');
+    expect(releaseYml).not.toContain('android-actions/setup-android');
+    expect(releaseYml).toContain('platforms;android-35');
+    expect(releaseYml).toContain('build-tools;35.0.0');
+    expect(releaseYml).toContain('always()');
+    expect(releaseYml).toContain("needs.build-windows-exe.result == 'success' || needs.build-android-apk.result == 'success'");
+    expect(releaseYml).toContain('if [ -f release-assets/yubao-android-apk/SHA256SUMS-android.txt ]');
 
     const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const headersTxt = fs.readFileSync(path.join(ROOT, 'public/_headers'), 'utf8');

@@ -15,6 +15,11 @@ on:
         type: boolean
         required: false
         default: false
+      publish_release:
+        description: "Xuất bản tài sản lên GitHub Release vX.Y.Z khi chạy thủ công"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -165,8 +170,36 @@ jobs:
           distribution: "temurin"
           java-version: "21"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Setup Android SDK (API 35)
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          mkdir -p "${SDK_ROOT}"
+          SDKMANAGER="$(find "${SDK_ROOT}" -path '*/cmdline-tools/*/bin/sdkmanager' -type f 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "${SDKMANAGER}" ]; then
+            echo "cmdline-tools chưa có sẵn trong ${SDK_ROOT}, tải trực tiếp commandlinetools-linux từ Google..."
+            TMP_ZIP="/tmp/android-cmdline-tools.zip"
+            curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o "${TMP_ZIP}"
+            mkdir -p "${SDK_ROOT}/cmdline-tools"
+            unzip -q -o "${TMP_ZIP}" -d /tmp/android-cmdline-extract
+            rm -rf "${SDK_ROOT}/cmdline-tools/latest"
+            mv /tmp/android-cmdline-extract/cmdline-tools "${SDK_ROOT}/cmdline-tools/latest"
+            rm -rf "${TMP_ZIP}" /tmp/android-cmdline-extract
+            SDKMANAGER="${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          echo "Using Android SDK at ${SDK_ROOT} (${SDKMANAGER})"
+          set +o pipefail
+          yes | "${SDKMANAGER}" --sdk_root="${SDK_ROOT}" --licenses >/dev/null 2>&1 || true
+          set -o pipefail
+          "${SDKMANAGER}" --sdk_root="${SDK_ROOT}" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+          echo "ANDROID_HOME=${SDK_ROOT}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "$GITHUB_ENV"
+          echo "${SDK_ROOT}/platform-tools" >> "$GITHUB_PATH"
+          echo "$(dirname "${SDKMANAGER}")" >> "$GITHUB_PATH"
 
       - name: Install npm dependencies
         run: npm ci
@@ -200,7 +233,7 @@ jobs:
           mkdir -p out-android
           VER="${{ steps.ver.outputs.version }}"
           cd android
-          chmod +x gradlew
+          sed -i 's/\r$//' gradlew && chmod +x gradlew
           if [ -n "${ANDROID_KEYSTORE_BASE64}" ]; then
             echo "${ANDROID_KEYSTORE_BASE64}" | base64 -d > /tmp/yubao-release.keystore
             export ANDROID_KEYSTORE_PATH="/tmp/yubao-release.keystore"
@@ -237,27 +270,58 @@ jobs:
     name: Publish GitHub Release Assets
     needs: [build-windows-exe, build-android-apk]
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: >-
+      always() &&
+      (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)) &&
+      (needs.build-windows-exe.result == 'success' || needs.build-android-apk.result == 'success')
     steps:
-      - name: Download build artifacts
+      - name: Download Windows artifact
+        if: needs.build-windows-exe.result == 'success'
         uses: actions/download-artifact@v4
         with:
-          path: release-assets
+          name: yubao-windows-exe
+          path: release-assets/yubao-windows-exe
+
+      - name: Download Android artifact
+        if: needs.build-android-apk.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: yubao-android-apk
+          path: release-assets/yubao-android-apk
 
       - name: Merge SHA256SUMS & updater metadata
+        id: meta
         run: |
           set -euo pipefail
-          mkdir -p final-assets
+          mkdir -p release-assets final-assets
           find release-assets -type f -not -name 'SHA256SUMS*.txt' -exec cp {} final-assets/ \;
-          cat release-assets/yubao-windows-exe/SHA256SUMS-windows.txt release-assets/yubao-android-apk/SHA256SUMS-android.txt > final-assets/SHA256SUMS.txt
+
+          : > final-assets/SHA256SUMS.txt
+          if [ -f release-assets/yubao-windows-exe/SHA256SUMS-windows.txt ]; then
+            cat release-assets/yubao-windows-exe/SHA256SUMS-windows.txt >> final-assets/SHA256SUMS.txt
+          fi
+          if [ -f release-assets/yubao-android-apk/SHA256SUMS-android.txt ]; then
+            cat release-assets/yubao-android-apk/SHA256SUMS-android.txt >> final-assets/SHA256SUMS.txt
+          fi
+          if [ ! -s final-assets/SHA256SUMS.txt ]; then
+            echo "::error::Không có tệp SHA256SUMS nào được tạo từ Windows hoặc Android artifact."
+            exit 1
+          fi
           echo "=== SHA256SUMS.txt ==="
           cat final-assets/SHA256SUMS.txt
+
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            VER="${{ needs.build-windows-exe.outputs.version || needs.build-android-apk.outputs.version || '1.0.0' }}"
+            TAG="v${VER}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
           # Tạo latest.json nếu Tauri tạo tệp .sig updater
           SIG_FILE="$(find final-assets -name '*.nsis.zip.sig' | head -n 1 || true)"
           ZIP_FILE="$(find final-assets -name '*.nsis.zip' | head -n 1 || true)"
           if [ -n "${SIG_FILE}" ] && [ -n "${ZIP_FILE}" ]; then
-            TAG="${GITHUB_REF_NAME}"
             SIG_BODY="$(cat "${SIG_FILE}" | tr -d '\r\n')"
             ZIP_NAME="$(basename "${ZIP_FILE}")"
             cat > final-assets/latest.json <<EOF
@@ -278,18 +342,18 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: "Yubao Lang ${{ github.ref_name }} (Windows .exe + Android .apk)"
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "Yubao Lang ${{ steps.meta.outputs.tag }} (Windows .exe + Android .apk)"
           draft: false
           prerelease: false
           files: final-assets/*
           body: |
-            ## Yubao Lang ${{ github.ref_name }}
+            ## Yubao Lang ${{ steps.meta.outputs.tag }}
 
             ### Cài đặt nhanh
-            - **Windows 10/11 (64-bit):** Tải `Yubao-Lang-Setup.exe`
+            - **Windows 10/11 (64-bit):** Tải `Yubao-Lang-Setup.exe` (build status: `${{ needs.build-windows-exe.result }}`)
               > **Lưu ý Windows SmartScreen:** Vì file cài đặt miễn phí (0 đồng) chưa ký chứng thư số thương mại, Windows có thể hiện cảnh báo xanh *"Windows protected your PC"*. Bạn bấm **More info** → **Run anyway** để cài đặt.
-            - **Android (7.0+):** Tải `Yubao-Lang.apk` (lõi học offline ~15–40 MB; âm thanh & mô hình giọng nói tải lười khi dùng; cài đè giữ nguyên tiến độ).
+            - **Android (7.0+):** Tải `Yubao-Lang.apk` (build status: `${{ needs.build-android-apk.result }}`; lõi học offline ~26 MB; âm thanh & mô hình giọng nói tải lười khi dùng; cài đè giữ nguyên tiến độ).
 
             ### Kiểm tra toàn vẹn SHA-256
             Xem file `SHA256SUMS.txt` đính kèm bên dưới.
