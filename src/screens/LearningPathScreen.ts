@@ -546,7 +546,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
       track === 'co-ban' && stage.id === 1
         ? `
           <section class="yw-path-unit" data-stage0-section>
-            <div class="yw-path-unit-header" style="background:linear-gradient(135deg,#0284C7,#0F766E);border-bottom-color:#115E59;">
+            <div class="yw-path-unit-header is-hero-f0" style="background:linear-gradient(135deg,#0284C7,#0F766E);border-bottom-color:#115E59;">
               <div style="flex:1;min-width:220px;">
                 <div style="font-size:12px;font-weight:800;opacity:0.94;letter-spacing:0.05em;text-transform:uppercase;">
                   Chặng 0 · Nền tảng · ${f0Gate.doneCount}/${f0Gate.totalCount} bài ${f0Gate.allDone ? '· Hoàn thành' : f0Gate.skipped ? '· Mở tự do để ôn lại' : ''}
@@ -593,7 +593,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                     <div style="flex:1;min-width:0;">
                       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                         <span style="font-size:15px;font-weight:800;color:var(--ac-ink);">Bài 0.${fl.lessonNum} · ${escapeHtml(fl.shortLabelVi)}</span>
-                        ${badgeText ? `<span class="yw-room-pill" style="padding:1px 7px;font-size:10px;${!isUnlocked ? 'background:var(--ac-bg-soft);color:var(--ac-muted);border-color:var(--ac-border);' : ''}">${escapeHtml(badgeText)}</span>` : ''}
+                        ${badgeText ? `<span class="yw-room-pill ${isCurrentF0 ? 'is-active-badge' : ''}" style="padding:1px 7px;font-size:10px;${!isUnlocked ? 'background:var(--ac-bg-soft);color:var(--ac-muted);border-color:var(--ac-border);' : ''}">${escapeHtml(badgeText)}</span>` : ''}
                       </div>
                       <div style="font-size:12.5px;color:var(--ac-muted);font-weight:600;margin-top:2px;">${escapeHtml(fl.subtitleVi)}</div>
                     </div>
@@ -601,7 +601,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                   `;
                   return isUnlocked
                     ? `<a href="${escapeHtml(getFoundationRoute('zh', fl.lessonNum))}" class="yb-milestone-card ${stateCls}">${inner}</a>`
-                    : `<button type="button" class="yb-milestone-card" data-zh-locked-msg="Hoàn thành Bài 0.${fl.lessonNum - 1} trước (hoặc bấm 'Tôi đã biết Pinyin · Bỏ qua' ở trên) để mở Bài 0.${fl.lessonNum}." style="opacity:0.65;text-align:left;">${inner}</button>`;
+                    : `<button type="button" class="yb-milestone-card is-locked" data-zh-locked-msg="Hoàn thành Bài 0.${fl.lessonNum - 1} trước (hoặc bấm 'Tôi đã biết Pinyin · Bỏ qua' ở trên) để mở Bài 0.${fl.lessonNum}." style="text-align:left;">${inner}</button>`;
                 })
                 .join('')}
             </div>
@@ -837,10 +837,11 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
             const doneCount = nodes.filter((n) => n.done).length;
             const unitPct = Math.round((doneCount / Math.max(1, nodes.length)) * 100);
             const isLegendaryDone = legendarySet.has(`${track}:t${t.id}`);
+            const isUnitLockedByF0 = track === 'co-ban' && activeBand !== '4-6' && stage.id === 1 && !f0Gate.mainPathUnlocked;
 
             return `
               <section class="yw-path-unit">
-                <div class="yw-path-unit-header stage-${stage.id}">
+                <div class="yw-path-unit-header stage-${stage.id} ${isUnitLockedByF0 ? 'is-locked-unit' : ''}">
                   <div style="flex:1;min-width:220px;">
                     <div style="font-size:12px;font-weight:800;opacity:0.92;letter-spacing:0.05em;text-transform:uppercase;">
                       Chặng ${stage.id} · Chủ đề ${displayTopicNum} · ${totalUnitWords} từ · ${doneCount}/${nodes.length} ${isLegendaryDone ? '· Huyền Thoại' : ''}
@@ -926,7 +927,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                       `;
 
                       return isLockedByF0
-                        ? `<button type="button" class="yb-milestone-card" data-zh-locked-msg="Hoàn thành Chặng 0 Pinyin ở trên (hoặc bấm 'Tôi đã biết Pinyin · Bỏ qua') để mở khóa Chủ đề ${t.id}!" style="opacity:0.65;text-align:left;">${inner}</button>`
+                        ? `<button type="button" class="yb-milestone-card is-locked" data-zh-locked-msg="Hoàn thành Chặng 0 Pinyin ở trên (hoặc bấm 'Tôi đã biết Pinyin · Bỏ qua') để mở khóa Chủ đề ${t.id}!" style="text-align:left;">${inner}</button>`
                         : n.chestKey
                           ? `<button type="button" class="yb-milestone-card ${n.chestUnlocked ? 'is-current' : n.done ? 'is-done' : ''}" data-claim-chest="${escapeHtml(n.chestKey)}" ${n.chestUnlocked ? '' : 'disabled'}>${inner}</button>`
                           : `<a href="${escapeHtml(n.href ?? '#/path')}" class="yb-milestone-card ${stateCls}">${inner}</a>`;

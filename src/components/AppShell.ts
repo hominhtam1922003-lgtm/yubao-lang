@@ -596,25 +596,29 @@ export function renderAppShell(opts: {
             showShopAndStats
               ? `<div class="ac-rail-card ac-rail-collapsible-card" data-rail-block="progress">
             <div class="ac-rail-bar-head">
-              <div data-rail-active-profile-label class="ac-rail-profile-chip">
-                <span style="display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${UI_STROKE_ICONS.userBadge}<span data-rail-profile-name>${escapeHtml(profileContextLabel)}</span></span>
-                <a href="#/profile" style="color:var(--ac-brand-text);font-weight:800;text-decoration:none;white-space:nowrap;flex:none;">Đổi</a>
+              <div class="ac-rail-profile-row">
+                <div data-rail-active-profile-label class="ac-rail-profile-chip">
+                  <span style="display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${UI_STROKE_ICONS.userBadge}<span data-rail-profile-name>${escapeHtml(profileContextLabel)}</span></span>
+                  <a href="#/profile" style="color:var(--ac-brand-text);font-weight:800;text-decoration:none;white-space:nowrap;flex:none;">Đổi</a>
+                </div>
+                <button type="button" class="ac-rail-toggle-btn" data-rail-toggle="progress" aria-expanded="${initWideDesktop ? 'true' : 'false'}">
+                  <span>Nhiệm vụ &amp; Ngọc</span>
+                  <span class="ac-rail-chevron">${UI_STROKE_ICONS.chevronDown}</span>
+                </button>
               </div>
-              <div class="ac-stats-bar ac-rail-compact-stats">
-                <span class="ac-stat-chip" data-streak-chip="rail" title="Chuỗi ngày học liên tiếp">${NAV_ICONS.flame}<span data-streak-value="rail">${effectiveStreak}</span></span>
-                <span class="ac-stat-chip" data-freeze-chip title="${escapeHtml(streakPreview.freezeTooltipVi)}">${NAV_ICONS.freeze}<span data-freeze-count>${effectiveFreezesLeft}</span></span>
-                <span class="ac-stat-chip" title="Ngọc học tập · ${escapeHtml(profileContextLabel)}">${NAV_ICONS.gem}<span data-gem-shop-balance>${gems.toLocaleString('en-US')} Ngọc</span></span>
-              </div>
-              <div class="ac-rail-goal-pill">
-                <span data-rail-today-xp style="font-size:12px;font-weight:800;color:var(--ac-brand-text);white-space:nowrap;">${escapeHtml(formatDailyGoalXpLabel(todayXp, dailyGoal))}</span>
-                <div class="progress-track" style="height:6px;width:36px;min-width:36px;">
-                  <div data-rail-goal-fill class="progress-fill" style="--p:${goalPct / 100};background:var(--ac-brand);"></div>
+              <div class="ac-rail-metrics-row">
+                <div class="ac-stats-bar ac-rail-compact-stats">
+                  <span class="ac-stat-chip ac-rail-stat-flame" data-streak-chip="rail" title="Chuỗi ngày học liên tiếp">${NAV_ICONS.flame}<span data-streak-value="rail">${effectiveStreak}</span></span>
+                  <span class="ac-stat-chip ac-rail-stat-freeze" data-freeze-chip title="${escapeHtml(streakPreview.freezeTooltipVi)}">${NAV_ICONS.freeze}<span data-freeze-count>${effectiveFreezesLeft}</span></span>
+                  <span class="ac-stat-chip ac-rail-stat-gem" title="Ngọc học tập · ${escapeHtml(profileContextLabel)}">${NAV_ICONS.gem}<span data-gem-shop-balance>${gems.toLocaleString('en-US')} Ngọc</span></span>
+                </div>
+                <div class="ac-rail-goal-pill">
+                  <span data-rail-today-xp style="font-size:12px;font-weight:800;color:var(--ac-brand-text);white-space:nowrap;">${escapeHtml(formatDailyGoalXpLabel(todayXp, dailyGoal))}</span>
+                  <div class="progress-track" style="height:6px;width:36px;min-width:36px;">
+                    <div data-rail-goal-fill class="progress-fill" style="--p:${goalPct / 100};background:var(--ac-brand);"></div>
+                  </div>
                 </div>
               </div>
-              <button type="button" class="ac-rail-toggle-btn" data-rail-toggle="progress" aria-expanded="${initWideDesktop ? 'true' : 'false'}">
-                <span>Nhiệm vụ &amp; Ngọc</span>
-                <span class="ac-rail-chevron">${UI_STROKE_ICONS.chevronDown}</span>
-              </button>
             </div>
 
             <div class="ac-rail-drawer-body is-collapsed" data-rail-drawer-body="progress">
@@ -625,20 +629,20 @@ export function renderAppShell(opts: {
                     <span data-rail-boost-slot>${boostSec > 0 ? `<strong style="color:var(--ac-gold-deep);">XP ×2 · ${Math.ceil(boostSec / 60)}p</strong>` : `<span data-streak-value="goal">${effectiveStreak} ngày liên tiếp</span>`}</span>
                   </div>
 
-                  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px;">
+                  <div class="ac-week-cal">
                     ${weekCal
                       .map(
                         (d) => `
                       <div style="text-align:center;" title="${escapeHtml(d.dateKey)}">
                         <div style="font-size:10px;font-weight:700;color:var(--ac-muted);margin-bottom:3px;">${d.dayLabel}</div>
-                        <div style="height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;${
+                        <div class="ac-week-dot ${
                           d.status === 'active'
-                            ? 'background:var(--ac-gold);color:#FFFFFF;'
+                            ? 'is-active'
                             : d.status === 'frozen'
-                              ? 'background:var(--ac-sky-soft);color:var(--ac-sky-deep);border:1px solid var(--ac-sky);'
+                              ? 'is-frozen'
                               : d.status === 'today'
-                                ? 'background:var(--ac-brand-soft);color:var(--ac-brand-text);border:1.5px dashed var(--ac-brand);'
-                                : 'background:var(--ac-bg-soft);color:var(--ac-muted);border:1px solid var(--ac-border);'
+                                ? 'is-today'
+                                : ''
                         }">${d.status === 'active' ? UI_STROKE_ICONS.check : d.status === 'frozen' ? `${UI_STROKE_ICONS.snowflake}<span class="yb-sr-only">❄</span>` : '·'}</div>
                       </div>
                     `,
@@ -646,14 +650,14 @@ export function renderAppShell(opts: {
                       .join('')}
                   </div>
 
-                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-                    <div style="padding:8px 10px;border-radius:11px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
-                      <div style="font-size:11px;color:var(--ac-muted);font-weight:700;">Bài đã xong</div>
-                      <div data-rail-completed-count style="font-size:17px;font-weight:800;color:var(--ac-ink);">${completedCount}</div>
+                  <div class="ac-rail-kpi-grid">
+                    <div class="ac-rail-kpi-box">
+                      <div class="ac-rail-kpi-label">Bài đã xong</div>
+                      <div data-rail-completed-count class="ac-rail-kpi-val">${completedCount}</div>
                     </div>
-                    <div style="padding:8px 10px;border-radius:11px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
-                      <div style="font-size:11px;color:var(--ac-muted);font-weight:700;">${lang === 'zh' ? 'Chữ Hán viết' : lang === 'en' ? 'Âm IPA' : 'Kana/Kanji'}</div>
-                      <div data-rail-mastered-count style="font-size:17px;font-weight:800;color:var(--ac-ink);">${masteredCount}</div>
+                    <div class="ac-rail-kpi-box">
+                      <div class="ac-rail-kpi-label">${lang === 'zh' ? 'Chữ Hán viết' : lang === 'en' ? 'Âm IPA' : 'Kana/Kanji'}</div>
+                      <div data-rail-mastered-count class="ac-rail-kpi-val">${masteredCount}</div>
                     </div>
                   </div>
 
@@ -697,51 +701,53 @@ export function renderAppShell(opts: {
                   <div data-free-streak-cushion style="font-size:11.5px;color:var(--ac-ink-2);font-weight:600;padding:7px 9px;border-radius:10px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);line-height:1.4;">
                     Bảo vệ chuỗi miễn&nbsp;phí: <strong>${effectiveFreezesLeft}/${MAX_STREAK_FREEZES}</strong> lượt (0 Ngọc).
                   </div>
-                  <div class="yb-shop-item" data-shop-item="xp-boost">
-                    <div class="yb-shop-item-head">
-                      <span style="font-size:12.5px;font-weight:800;color:var(--ac-ink);">XP Boost ×2 · 15p</span>
-                      <span class="yb-shop-price-pill">${XP_BOOST_GEM_PRICE}&nbsp;Ngọc</span>
-                    </div>
-                    <div style="font-size:11.5px;color:var(--ac-muted);line-height:1.35;">Nhân đôi XP trong 15 phút (1 lượt/ngày).</div>
-                    ${
-                      boostSec > 0
-                        ? `<div data-xp-boost-active style="font-size:11.5px;color:var(--ac-brand-text);font-weight:800;display:inline-flex;align-items:center;gap:5px;">${UI_STROKE_ICONS.check}<span>Đang bật · còn ${Math.ceil(boostSec / 60)} phút</span></div>`
-                        : opts.progress.lastBoostShopDate !== todayIsoDate()
-                          ? `<button type="button" class="btn btn-sm ${gems >= XP_BOOST_GEM_PRICE ? 'btn-comm' : 'btn-soft'}" data-buy-boost style="width:100%;">Mua ngay (${XP_BOOST_GEM_PRICE}&nbsp;Ngọc)</button>`
-                          : `<div data-xp-boost-expired style="font-size:11.5px;color:var(--ac-muted);font-weight:700;">Hôm nay đã dùng · Mở lại ngày mai</div>`
-                    }
-                  </div>
-                  ${(() => {
-                    const passStatus = getWeeklyPracticePassStatus(opts.progress);
-                    if (passStatus.state === 'active') {
-                      return `<div class="yb-shop-item" data-practice-pass-active style="background:var(--ac-brand-soft);border-color:var(--ac-brand);color:var(--ac-ink);">
-                           <div class="yb-shop-item-head">
-                             <span style="font-size:12.5px;font-weight:800;color:var(--ac-brand-text);">Gói Luyện Tuần đang mở</span>
-                             <span class="yb-shop-price-pill">+50%&nbsp;XP</span>
-                           </div>
-                           <div style="font-size:11.5px;color:var(--ac-ink-2);line-height:1.35;">+50% XP ôn tập · Hạn: hết Chủ nhật (${escapeHtml(passStatus.expiryDateIso)}).</div>
-                           <a href="#/review?pass=weekly" class="btn btn-sm btn-comm yb-nowrap" data-open-weekly-pass style="width:100%;box-sizing:border-box;text-align:center;">Vào Gói Luyện Tuần ngay&nbsp;→</a>
-                         </div>`;
-                    }
-                    if (passStatus.state === 'expired') {
-                      return `<div class="yb-shop-item" data-practice-pass-expired style="background:var(--ac-err-soft);border-color:var(--ac-err);color:var(--ac-ink);">
-                           <div class="yb-shop-item-head">
-                             <span style="font-size:12.5px;font-weight:800;color:var(--ac-err-deep);">Gói Luyện Tuần đã hết hạn</span>
-                             <span class="yb-shop-price-pill">${PRACTICE_PASS_GEM_PRICE}&nbsp;Ngọc</span>
-                           </div>
-                           <div style="font-size:11.5px;color:var(--ac-ink-2);line-height:1.35;">Hết hạn ${escapeHtml(passStatus.lastExpiredDateIso ?? '')}. Gia hạn đến ${escapeHtml(passStatus.expiryDateIso)}.</div>
-                           <button type="button" class="btn btn-sm btn-comm" data-buy-pass style="width:100%;">Gia hạn ngay (${PRACTICE_PASS_GEM_PRICE}&nbsp;Ngọc)</button>
-                         </div>`;
-                    }
-                    return `<div class="yb-shop-item" data-shop-item="weekly-pass">
+                  <div class="yb-shop-grid">
+                    <div class="yb-shop-item" data-shop-item="xp-boost">
                       <div class="yb-shop-item-head">
-                        <span style="font-size:12.5px;font-weight:800;color:var(--ac-ink);">Gói Luyện Tuần</span>
-                        <span class="yb-shop-price-pill">${PRACTICE_PASS_GEM_PRICE}&nbsp;Ngọc</span>
+                        <span style="font-size:12px;font-weight:800;color:var(--ac-ink);">XP Boost ×2 · 15p</span>
+                        <span class="yb-shop-price-pill">${XP_BOOST_GEM_PRICE}&nbsp;Ngọc</span>
                       </div>
-                      <div style="font-size:11.5px;color:var(--ac-muted);line-height:1.35;">+50% XP ôn tập đến Chủ nhật (${escapeHtml(passStatus.expiryDateIso)}).</div>
-                      <button type="button" class="btn btn-sm ${gems >= PRACTICE_PASS_GEM_PRICE ? 'btn-comm' : 'btn-soft'}" data-buy-pass style="width:100%;">Mở gói ngay (${PRACTICE_PASS_GEM_PRICE}&nbsp;Ngọc)</button>
-                    </div>`;
-                  })()}
+                      <div style="font-size:11px;color:var(--ac-muted);line-height:1.35;">Nhân đôi XP trong 15 phút (1 lượt/ngày).</div>
+                      ${
+                        boostSec > 0
+                          ? `<div data-xp-boost-active style="font-size:11px;color:var(--ac-brand-text);font-weight:800;display:inline-flex;align-items:center;gap:5px;">${UI_STROKE_ICONS.check}<span>Đang bật · còn ${Math.ceil(boostSec / 60)}p</span></div>`
+                          : opts.progress.lastBoostShopDate !== todayIsoDate()
+                            ? `<button type="button" class="btn btn-sm ${gems >= XP_BOOST_GEM_PRICE ? 'btn-comm' : 'btn-soft'}" data-buy-boost style="width:100%;">Mua (${XP_BOOST_GEM_PRICE})</button>`
+                            : `<div data-xp-boost-expired style="font-size:11px;color:var(--ac-muted);font-weight:700;">Hôm nay đã dùng</div>`
+                      }
+                    </div>
+                    ${(() => {
+                      const passStatus = getWeeklyPracticePassStatus(opts.progress);
+                      if (passStatus.state === 'active') {
+                        return `<div class="yb-shop-item" data-practice-pass-active style="background:var(--ac-brand-soft);border-color:var(--ac-brand);color:var(--ac-ink);">
+                             <div class="yb-shop-item-head">
+                               <span style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Gói Tuần đang mở</span>
+                               <span class="yb-shop-price-pill">+50%&nbsp;XP</span>
+                             </div>
+                             <div style="font-size:11px;color:var(--ac-ink-2);line-height:1.35;">+50% XP ôn tập · Hạn: ${escapeHtml(passStatus.expiryDateIso)}.</div>
+                             <a href="#/review?pass=weekly" class="btn btn-sm btn-comm yb-nowrap" data-open-weekly-pass style="width:100%;box-sizing:border-box;text-align:center;">Vào ôn&nbsp;→</a>
+                           </div>`;
+                      }
+                      if (passStatus.state === 'expired') {
+                        return `<div class="yb-shop-item" data-practice-pass-expired style="background:var(--ac-err-soft);border-color:var(--ac-err);color:var(--ac-ink);">
+                             <div class="yb-shop-item-head">
+                               <span style="font-size:12px;font-weight:800;color:var(--ac-err-deep);">Gói Tuần hết hạn</span>
+                               <span class="yb-shop-price-pill">${PRACTICE_PASS_GEM_PRICE}&nbsp;Ngọc</span>
+                             </div>
+                             <div style="font-size:11px;color:var(--ac-ink-2);line-height:1.35;">Hết hạn ${escapeHtml(passStatus.lastExpiredDateIso ?? '')}. Gia hạn đến ${escapeHtml(passStatus.expiryDateIso)}.</div>
+                             <button type="button" class="btn btn-sm btn-comm" data-buy-pass style="width:100%;">Gia hạn (${PRACTICE_PASS_GEM_PRICE})</button>
+                           </div>`;
+                      }
+                      return `<div class="yb-shop-item" data-shop-item="weekly-pass">
+                        <div class="yb-shop-item-head">
+                          <span style="font-size:12px;font-weight:800;color:var(--ac-ink);">Gói Luyện Tuần</span>
+                          <span class="yb-shop-price-pill">${PRACTICE_PASS_GEM_PRICE}&nbsp;Ngọc</span>
+                        </div>
+                        <div style="font-size:11px;color:var(--ac-muted);line-height:1.35;">+50% XP ôn tập đến CN (${escapeHtml(passStatus.expiryDateIso)}).</div>
+                        <button type="button" class="btn btn-sm ${gems >= PRACTICE_PASS_GEM_PRICE ? 'btn-comm' : 'btn-soft'}" data-buy-pass style="width:100%;">Mở (${PRACTICE_PASS_GEM_PRICE})</button>
+                      </div>`;
+                    })()}
+                  </div>
                   <div data-freeze-msg data-gem-shop-msg role="status" aria-live="polite" style="font-size:12px;font-weight:700;display:none;margin-top:8px;padding:7px 9px;border-radius:9px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);"></div>
                   <div style="margin-top:8px;font-size:11px;color:var(--ac-muted);line-height:1.4;">
                     Ngọc thưởng miễn&nbsp;phí 0 đồng · <a href="#/terms" data-shop-terms-link style="color:var(--ac-brand-text);font-weight:700;text-decoration:underline;">Điều khoản &amp; Hoàn tiền</a>
