@@ -45,6 +45,10 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .setup(|app| {
+            // Bật chống chụp/quay màn hình ở tầng Win32 (SetWindowDisplayAffinity via Tauri set_content_protected).
+            if let Some(win) = app.get_webview_window("main") {
+                let _ = win.set_content_protected(true);
+            }
             let handle = app.handle().clone();
             let _ = app.deep_link().register_all();
             app.deep_link().on_open_url(move |event| {

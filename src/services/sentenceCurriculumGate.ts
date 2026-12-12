@@ -353,11 +353,17 @@ export function buildTaughtLexicon(params: {
     const r = String(w.reading ?? '').trim();
     if (t) {
       taughtTokens.add(t);
-      expandJapaneseInflections(t, taughtJaUnits);
+      for (const part of t.split(/\s*[/／]\s*/).map((s) => s.trim()).filter(Boolean)) {
+        taughtTokens.add(part);
+        expandJapaneseInflections(part, taughtJaUnits);
+      }
     }
     if (r) {
       taughtTokens.add(r);
-      expandJapaneseInflections(r, taughtJaUnits);
+      for (const part of r.split(/\s*[/／]\s*/).map((s) => s.trim()).filter(Boolean)) {
+        taughtTokens.add(part);
+        expandJapaneseInflections(part, taughtJaUnits);
+      }
     }
   }
   // Trích tên nhân vật nếu ngữ pháp/hội thoại bài có dùng cố định (ví dụ ミン, ケンジ, さくら...)
@@ -445,7 +451,7 @@ export function validateSentenceAgainstTaught(
   }
 
   // JA: Khớp longest-match trên toàn bộ chữ/Kana/Kanji — cấm cả Kanji lạ lẫn từ Katakana/Hiragana nội dung chưa dạy!
-  const jaClean = clean.replace(/[。、！？「」『』・.,!?\s\u30000-9０-９]/g, '');
+  const jaClean = clean.replace(/[。、！？「」『』・.,!?/／\s\u30000-9０-９]/g, '');
   if (!jaClean) return { ok: false, unknownTokens: ['<empty>'], matchedWords: [] };
   const unknown: string[] = [];
   const matched: string[] = [];

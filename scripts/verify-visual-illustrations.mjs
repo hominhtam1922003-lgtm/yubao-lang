@@ -194,6 +194,17 @@ async function main() {
       if (!html.includes('is-pos-badge') || !html.includes('<svg viewBox="0 0 48 48"')) {
         errors.push(`[pos-badge] (${p.target}) thiếu SVG POS badge viewBox="0 0 48 48"`);
       }
+      const textMatches = [...html.matchAll(/<text[^>]*font-size="([\d.]+)"[^>]*>([^<]+)<\/text>/g)];
+      if (textMatches.length === 0) {
+        errors.push(`[pos-badge] (${p.target}) thiếu thẻ <text> bên trong SVG POS badge`);
+      }
+      for (const tm of textMatches) {
+        const fs = Number(tm[1]);
+        const txt = String(tm[2] ?? '').trim();
+        if (!(fs > 0 && fs <= 11.5) || txt.length > 6) {
+          errors.push(`[pos-badge] (${p.target}) chữ "${txt}" (font-size=${fs}) có nguy cơ tràn/cắt chữ trong viewBox 48x48`);
+        }
+      }
       for (const tok of p.expectTokens) {
         if (!html.includes(tok)) {
           errors.push(`[pos-badge] (${p.target}) thiếu nhãn "${tok}" trong SVG POS badge`);
@@ -205,6 +216,7 @@ async function main() {
     const ruleById = new Map(BESPOKE_CONCEPT_RULES.map((r) => [r.id, r]));
     const requiredTimeLabels = [
       ['cal-day-num', 'NGÀY'],
+      ['cal-sunday', 'THỨ'],
       ['cal-week', 'TUẦN'],
       ['cal-month', 'THÁNG'],
       ['cal-year', 'NĂM'],

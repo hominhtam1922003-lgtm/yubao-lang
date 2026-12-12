@@ -16,6 +16,7 @@ import { initSwHotUpdate } from './services/swUpdateBanner';
 import { attemptOneShotChunkReload } from './services/chunkRecovery';
 import { isNativeAppRuntime, isTauriRuntime } from './services/nativeShell';
 import { initNativeDesktopUpdater } from './services/nativeUpdater';
+import { initScreenProtection } from './services/screenProtection';
 
 if (typeof window !== 'undefined') {
   window.addEventListener('vite:preloadError', (ev) => {
@@ -31,6 +32,7 @@ if (import.meta.env.PROD && !isNativeAppRuntime()) {
 if (isTauriRuntime()) {
   initNativeDesktopUpdater();
 }
+initScreenProtection();
 
 // PHẦN 6: Nạp công tắc tắt tính năng từ xa (không chặn khởi động, mặc định mọi tính năng giữ nguyên)
 void loadRemoteFeatureFlags().catch(() => {});

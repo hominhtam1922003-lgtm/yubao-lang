@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Cổng cứng Giáo trình & Đọc/Nghe hiểu theo topic 1..k / unit 1..k tích luỹ (Đợt 10 · 12/12/2026):
  *   - Quét đủ 5 nhánh: ZH Core (32 đọc + 57 Radio), ZH BCT (32 đọc + 57 Radio),

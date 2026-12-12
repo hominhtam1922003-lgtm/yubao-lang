@@ -12,6 +12,7 @@ import {
   type ProgressRecord,
   type SettingsRecord,
 } from '../services/db';
+import { isFeatureEnabled } from '../config/featureFlags';
 import { getAuthState, triggerBackgroundSync } from '../services/authService';
 import { getContentVaultDiagnostics } from '../services/contentVault';
 import { setLangHintsPreference } from '../services/hintPreferenceStore';
@@ -255,6 +256,7 @@ export function renderAppShell(opts: {
           { href: '#/pinyin-lab', label: 'Pinyin & Thanh điệu', short: 'Pinyin', icon: NAV_ICONS.sound, active: hash.startsWith('#/pinyin-lab'), mobileCore: false },
           { href: '#/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/stories'), mobileCore: false },
           { href: '#/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/radio'), mobileCore: false },
+          { href: '#/ai-tutor', label: 'Gọi Yubao AI', short: 'Gọi AI', icon: NAV_ICONS.ai, active: hash.startsWith('#/ai-tutor'), mobileCore: false },
           { href: '#/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/mock-test'), mobileCore: true },
           { href: '#/review', label: 'Ôn tập thông minh', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
           { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
@@ -266,6 +268,7 @@ export function renderAppShell(opts: {
             { href: '#/en/phonics', label: '44 Âm IPA & Thì', short: 'IPA', icon: NAV_ICONS.sound, active: hash.startsWith('#/en/phonics'), mobileCore: false },
             { href: '#/en/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/en/stories'), mobileCore: false },
             { href: '#/en/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/en/radio'), mobileCore: false },
+            { href: '#/en/ai-tutor', label: 'Gọi Yubao AI', short: 'Gọi AI', icon: NAV_ICONS.ai, active: hash.startsWith('#/en/ai-tutor'), mobileCore: false },
             { href: '#/en/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/en/mock-test'), mobileCore: true },
             { href: '#/review', label: 'Ôn tập thông minh', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
             { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
@@ -277,6 +280,7 @@ export function renderAppShell(opts: {
             { href: '#/ja/kanji', label: '100 Kanji Hán–Việt', short: 'Kanji', icon: NAV_ICONS.hanzi, active: hash.startsWith('#/ja/kanji'), mobileCore: false },
             { href: '#/ja/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/ja/stories'), mobileCore: false },
             { href: '#/ja/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/ja/radio'), mobileCore: false },
+            { href: '#/ja/ai-tutor', label: 'Gọi Yubao AI', short: 'Gọi AI', icon: NAV_ICONS.ai, active: hash.startsWith('#/ja/ai-tutor'), mobileCore: false },
             { href: '#/ja/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/ja/mock-test'), mobileCore: true },
             { href: '#/review', label: 'Ôn tập thông minh', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
             { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
@@ -297,6 +301,12 @@ export function renderAppShell(opts: {
       return false;
     }
     if (activeAgeBand === '4-6' && (n.href === '#/mock-test' || n.href === '#/en/mock-test' || n.href === '#/ja/mock-test')) return false;
+    if (
+      (n.href === '#/ai-tutor' || n.href === '#/en/ai-tutor' || n.href === '#/ja/ai-tutor') &&
+      (activeAgeBand === '4-6' || !isFeatureEnabled('aiTutor') || !isFeatureEnabled('liveVoiceCall'))
+    ) {
+      return false;
+    }
     return true;
   });
 

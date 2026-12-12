@@ -194,6 +194,31 @@ async function main() {
                 if (q.options?.some((o) => o.untaught)) {
                   violations.push(`[${loc}] ${q.id} (${q.kind}) chứa option.untaught=true`);
                 }
+                if (q.kind === 'match-pairs' && Array.isArray(q.pairs)) {
+                  for (const pr of q.pairs) {
+                    const h = String(pr.hanzi ?? '').trim();
+                    if (h) {
+                      const prRes = validateSentenceAgainstTaught('zh', h, lexicon);
+                      if (!prRes.ok) {
+                        violations.push(
+                          `[${loc}] ${q.id} (match-pairs) cặp ghép chứa từ chưa dạy "${h}" (unknown=${prRes.unknownTokens.join(',')})`,
+                        );
+                      }
+                    }
+                  }
+                }
+                if ((q.kind === 'listen-hanzi' || q.kind === 'meaning-to-hanzi') && Array.isArray(q.options)) {
+                  for (const opt of q.options) {
+                    const val = String(opt.value ?? opt.label ?? '').trim();
+                    if (!val) continue;
+                    const optRes = validateSentenceAgainstTaught('zh', val, lexicon);
+                    if (!optRes.ok) {
+                      violations.push(
+                        `[${loc}] ${q.id} (${q.kind}) phương án nhiễu chưa dạy "${val}" (unknown=${optRes.unknownTokens.join(',')})`,
+                      );
+                    }
+                  }
+                }
                 if (!ZH_SENTENCE_KINDS.has(q.kind)) continue;
                 zhSentenceQs += 1;
 
@@ -323,6 +348,31 @@ async function main() {
             for (const q of qs) {
               if (q.options?.some((o) => o.untaught)) {
                 violations.push(`[${loc}] ${q.id} (${q.kind}) chứa option.untaught=true`);
+              }
+              if (q.kind === 'match-pairs' && Array.isArray(q.pairs)) {
+                for (const pr of q.pairs) {
+                  const t = String(pr.target ?? '').trim();
+                  if (t) {
+                    const prRes = validateSentenceAgainstTaught(lang, t, lexicon);
+                    if (!prRes.ok) {
+                      violations.push(
+                        `[${loc}] ${q.id} (match-pairs) cặp ghép chứa từ chưa dạy "${t}" (unknown=${prRes.unknownTokens.join(',')})`,
+                      );
+                    }
+                  }
+                }
+              }
+              if ((q.kind === 'listen-target' || q.kind === 'meaning-to-target') && Array.isArray(q.options)) {
+                for (const opt of q.options) {
+                  const val = String(opt.value ?? opt.label ?? '').trim();
+                  if (!val) continue;
+                  const optRes = validateSentenceAgainstTaught(lang, val, lexicon);
+                  if (!optRes.ok) {
+                    violations.push(
+                      `[${loc}] ${q.id} (${q.kind}) phương án nhiễu chưa dạy "${val}" (unknown=${optRes.unknownTokens.join(',')})`,
+                    );
+                  }
+                }
               }
               if (!LANG_SENTENCE_KINDS.has(q.kind)) continue;
               if (lang === 'en') enSentenceQs += 1;

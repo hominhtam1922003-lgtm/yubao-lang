@@ -148,6 +148,16 @@ export async function renderPrivacyScreen(root: HTMLElement): Promise<() => void
             <li><strong>Chính sách hoàn tiền &amp; Hỗ trợ:</strong> Vì ứng dụng không phát sinh bất kỳ giao dịch thu tiền nào, người học và phụ huynh sẽ không bao giờ bị trừ tiền. Nếu phát hiện lỗi kỹ thuật, mất tiến độ hoặc cần hỗ trợ về tài khoản, bạn có thể gửi thư tới ${emailLinkHtml('data-privacy-terms-contact')} để được phản hồi trong vòng 72 giờ. Xem đầy đủ tại <a href="#/terms" style="font-weight:700;text-decoration:underline;">Trang Điều khoản &amp; Hoàn tiền</a>.</li>
           </ul>
         </section>
+
+        <!-- MỤC 9: BẢO VỆ NỘI DUNG & GIỚI HẠN CHỐNG CHỤP / QUAY MÀN HÌNH -->
+        <section class="clay-card" data-privacy-sec="screen-protection" style="padding:20px 22px;">
+          <h2 style="margin:0 0 8px;font-size:17.5px;font-weight:800;color:var(--ac-ink);">9. Bảo vệ học liệu &amp; Giới hạn chống chụp / quay màn hình theo nền tảng</h2>
+          <ul style="margin:0;padding-left:20px;display:grid;gap:7px;font-size:13.5px;color:var(--ac-ink-2);line-height:1.6;">
+            <li><strong>Android (.apk):</strong> Ứng dụng bật cờ <code>FLAG_SECURE</code> ở tầng hệ điều hành để chặn chụp ảnh màn hình và quay màn hình nội bộ thiết bị.</li>
+            <li><strong>Windows (.exe):</strong> Ứng dụng bật khóa bảo vệ cửa sổ hệ điều hành (<code>SetWindowDisplayAffinity</code>) để công cụ chụp/quay màn hình chỉ thu được khung đen.</li>
+            <li><strong>Web / PWA trên trình duyệt:</strong> Hệ thống áp dụng mức hạn chế tối đa phía trình duyệt (tạm che màn khi nhấn PrintScreen, chặn in trang mặc định ngoài Phiếu ôn tập phụ huynh, chặn kéo/lưu nhanh hình minh hoạ). Tuy nhiên, do giới hạn của mọi trình duyệt web, phiên bản Web <strong>không thể ngăn hoàn toàn</strong> công cụ chụp/quay màn hình cấp hệ điều hành hoặc thiết bị ghi hình từ bên ngoài.</li>
+          </ul>
+        </section>
       </div>
     </div>
   `;

@@ -3,16 +3,34 @@ main = "gemini-proxy.ts"
 compatibility_date = "2026-04-01"
 
 # TUYỆT ĐỐI KHÔNG GHI API KEY VÀO FILE NÀY.
-# Nạp 12 key trực tiếp lên kho bí mật mã hóa của Cloudflare bằng lệnh:
+# Nạp key trực tiếp lên kho bí mật mã hóa của Cloudflare bằng lệnh:
 #   npx wrangler secret put GEMINI_API_KEYS -c workers/wrangler.toml
 [vars]
-ALLOWED_ORIGIN = "http://localhost:5173"
-# Model live siêu nhanh/siêu rẻ (cắt >95% chi phí so với HIGH thinking); đổi nếu cần
+ALLOWED_ORIGIN = "https://yubao.online,https://yubao-lang.pages.dev,http://localhost:5173"
+# Model text nhẹ (cho endpoint POST / hiện có)
 GEMINI_LIVE_MODEL = "gemini-2.5-flash-lite"
 GEMINI_LIVE_THINKING = "OFF"
 MAX_DAILY_AI_CALLS = "25"
 
-# Tùy chọn bật Cloudflare KV Cache dùng chung 30 ngày cho Explain My Answer:
+# Cấu hình Gọi trực tiếp Yubao AI (Gemini Live 2 chiều thời gian thực)
+GEMINI_LIVE_VOICE_MODEL = "gemini-2.5-flash-native-audio-preview-12-2025"
+LIVE_CALL_ENABLED = "true"
+LIVE_KILL_SWITCH = "false"
+LIVE_MAX_SESSION_SECONDS = "180"
+LIVE_MAX_MINUTES_PER_USER_DAY = "10"
+LIVE_MAX_MINUTES_PER_IP_DAY = "15"
+LIVE_MAX_CALLS_PER_USER_DAY = "6"
+LIVE_MAX_CALLS_PER_IP_DAY = "10"
+LIVE_DAILY_BUDGET_USD = "2.0"
+LIVE_ESTIMATED_USD_PER_MIN = "0.03"
+# Bắt buộc điền đúng Firebase Project ID (không phải secret) để Worker xác thực chữ ký RS256 Firebase ID Token:
+FIREBASE_PROJECT_ID = "baobao-b23ad"
+
+# Khuyến nghị bind Cloudflare KV để lưu quota/trần chi/cờ tắt khẩn dùng chung giữa các isolate:
+# [[kv_namespaces]]
+# binding = "LIVE_QUOTA_KV"
+# id = "<KV_NAMESPACE_ID>"
+#
 # [[kv_namespaces]]
 # binding = "EXPLAIN_CACHE"
 # id = "<KV_NAMESPACE_ID>"

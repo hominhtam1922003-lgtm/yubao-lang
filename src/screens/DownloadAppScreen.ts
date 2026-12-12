@@ -121,6 +121,15 @@ export async function renderDownloadAppScreen(root: HTMLElement): Promise<() => 
             <a href="${escapeHtml(RELEASES_LATEST_PAGE_URL)}" data-dl-releases-btn class="btn btn-sm btn-soft" target="_blank" rel="noopener noreferrer">Mở trang Releases</a>
           </div>
         </section>
+
+        <section class="clay-card" data-screen-protection-disclosure style="padding:16px 20px;">
+          <div style="font-size:14px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">${SHIELD_SVG} Bảo vệ chống chụp / quay màn hình theo từng nền tảng</div>
+          <ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--ac-ink-2);line-height:1.6;">
+            <li><strong>Android (.apk):</strong> Bật cờ bảo mật hệ điều hành (<code>FLAG_SECURE</code>) chặn chụp ảnh màn hình và quay màn hình ứng dụng.</li>
+            <li><strong>Windows (.exe):</strong> Bật khóa bảo vệ cửa sổ hệ điều hành (<code>SetWindowDisplayAffinity</code>) để công cụ chụp/quay màn hình chỉ thấy khung đen.</li>
+            <li><strong>Trình duyệt Web / PWA:</strong> Áp dụng lớp hạn chế tối đa trong phạm vi trình duyệt (che màn khi nhấn PrintScreen, chặn in/lưu nhanh và kéo thả ảnh). Do giới hạn kiến trúc trình duyệt, Web <strong>không thể ngăn hoàn toàn</strong> phần mềm quay màn hình cấp hệ điều hành hoặc chụp bằng thiết bị ngoài — nên dùng bản <strong>.apk</strong> / <strong>.exe</strong> khi cần bảo vệ chặt hơn.</li>
+          </ul>
+        </section>
       </div>
     </div>
   `;

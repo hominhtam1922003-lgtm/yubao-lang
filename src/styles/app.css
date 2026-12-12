@@ -2433,3 +2433,50 @@ html[data-theme='dark'] .kids-visual-icon.is-pos-badge {
   color: var(--ac-ink) !important;
   border-color: var(--ac-border-strong) !important;
 }
+
+/* =========================================================================
+ * Bảo vệ chống chụp/in nhanh trên trình duyệt Web (giới hạn tối đa phía browser)
+ * ========================================================================= */
+.yb-screen-protected .kids-visual-icon,
+.yb-screen-protected .duo-word-card img,
+.yb-screen-protected .duo-word-card svg {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.yb-screen-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: rgba(15, 23, 42, 0.96);
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.yb-screen-veil-card {
+  max-width: 420px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: rgba(30, 41, 59, 0.95);
+  border: 1.5px solid rgba(45, 212, 191, 0.45);
+}
+
+@media print {
+  body:not([data-allow-print='1']) #app {
+    display: none !important;
+  }
+  body:not([data-allow-print='1'])::after {
+    content: 'Nội dung học Yubao Lang bị ẩn khi in trên trình duyệt (chỉ cho phép in Phiếu ôn tập từ Khu vực phụ huynh).';
+    display: block;
+    padding: 32px;
+    font-family: system-ui, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+}

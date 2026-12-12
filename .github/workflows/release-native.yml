@@ -93,6 +93,7 @@ jobs:
           VITE_TURNSTILE_SITE_KEY: ${{ secrets.VITE_TURNSTILE_SITE_KEY }}
           VITE_TURNSTILE_VERIFY_ENDPOINT: ${{ secrets.VITE_TURNSTILE_VERIFY_ENDPOINT }}
           VITE_GOOGLE_WEB_CLIENT_ID: ${{ secrets.VITE_GOOGLE_WEB_CLIENT_ID }}
+          VITE_GEMINI_PROXY_URL: ${{ vars.VITE_GEMINI_PROXY_URL || secrets.VITE_GEMINI_PROXY_URL }}
         run: node scripts/build-native-dist.mjs
 
       - name: Build Tauri 2 Windows NSIS (.exe)
@@ -196,6 +197,11 @@ jobs:
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
+          if [ ! -d "${SDK_ROOT}/platforms/android-35" ] || [ ! -d "${SDK_ROOT}/build-tools/35.0.0" ]; then
+            echo "::error::Android SDK API 35 hoặc build-tools 35.0.0 chưa được cài đặt tại ${SDK_ROOT}."
+            exit 1
+          fi
+          printf 'sdk.dir=%s\n' "${SDK_ROOT}" > android/local.properties
           echo "ANDROID_HOME=${SDK_ROOT}" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "$GITHUB_ENV"
           echo "${SDK_ROOT}/platform-tools" >> "$GITHUB_PATH"
@@ -217,6 +223,7 @@ jobs:
           VITE_TURNSTILE_SITE_KEY: ${{ secrets.VITE_TURNSTILE_SITE_KEY }}
           VITE_TURNSTILE_VERIFY_ENDPOINT: ${{ secrets.VITE_TURNSTILE_VERIFY_ENDPOINT }}
           VITE_GOOGLE_WEB_CLIENT_ID: ${{ secrets.VITE_GOOGLE_WEB_CLIENT_ID }}
+          VITE_GEMINI_PROXY_URL: ${{ vars.VITE_GEMINI_PROXY_URL || secrets.VITE_GEMINI_PROXY_URL }}
         run: |
           node scripts/sync-native-version.mjs --version "${{ steps.ver.outputs.version }}" --write-pkg
           node scripts/build-native-dist.mjs
@@ -350,10 +357,12 @@ jobs:
           body: |
             ## Yubao Lang ${{ steps.meta.outputs.tag }}
 
-            ### Cài đặt nhanh
-            - **Windows 10/11 (64-bit):** Tải `Yubao-Lang-Setup.exe` (build status: `${{ needs.build-windows-exe.result }}`)
-              > **Lưu ý Windows SmartScreen:** Vì file cài đặt miễn phí (0 đồng) chưa ký chứng thư số thương mại, Windows có thể hiện cảnh báo xanh *"Windows protected your PC"*. Bạn bấm **More info** → **Run anyway** để cài đặt.
-            - **Android (7.0+):** Tải `Yubao-Lang.apk` (build status: `${{ needs.build-android-apk.result }}`; lõi học offline ~26 MB; âm thanh & mô hình giọng nói tải lười khi dùng; cài đè giữ nguyên tiến độ).
+            ### Link tải trực tiếp
+            - **Windows 10/11 (64-bit .exe):** [Yubao-Lang-Setup.exe](https://github.com/${{ github.repository }}/releases/download/${{ steps.meta.outputs.tag }}/Yubao-Lang-Setup.exe) (build: `${{ needs.build-windows-exe.result }}`)
+              > **Cảnh báo Windows SmartScreen / Chưa ký số:** Vì bộ cài miễn phí (0 đồng) chưa ký chứng thư số thương mại EV/OV, Windows có thể hiển thị màn hình *"Windows protected your PC"*. Hãy bấm **More info** → **Run anyway** để tiếp tục cài đặt.
+            - **Android (7.0+ .apk):** [Yubao-Lang.apk](https://github.com/${{ github.repository }}/releases/download/${{ steps.meta.outputs.tag }}/Yubao-Lang.apk) (build: `${{ needs.build-android-apk.result }}`; lõi học offline ~26 MB; âm thanh & mô hình giọng nói tải lười khi dùng; cài đè giữ nguyên tiến độ).
+              > **Cảnh báo cài đặt ngoài Google Play:** Khi cài trực tiếp file `.apk`, Android sẽ yêu cầu bật **"Cài đặt ứng dụng từ nguồn không xác định"** và Google Play Protect có thể nhắc kiểm tra gói chưa phát hành qua Play Store.
+            - **Mã băm toàn vẹn SHA-256:** [SHA256SUMS.txt](https://github.com/${{ github.repository }}/releases/download/${{ steps.meta.outputs.tag }}/SHA256SUMS.txt)
 
             ### Kiểm tra toàn vẹn SHA-256
-            Xem file `SHA256SUMS.txt` đính kèm bên dưới.
+            Đối chiếu file tải về với tệp `SHA256SUMS.txt` đính kèm bằng `Get-FileHash <ten-file> -Algorithm SHA256` (Windows PowerShell) hoặc `sha256sum -c SHA256SUMS.txt` (Linux/macOS).

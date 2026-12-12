@@ -3,6 +3,7 @@ package online.yubao.lang;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.view.WindowManager;
 import android.webkit.PermissionRequest;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -33,6 +34,9 @@ public class MainActivity extends BridgeActivity {
         );
 
         super.onCreate(savedInstanceState);
+
+        // Chống chụp/quay màn hình ở tầng hệ điều hành Android (FLAG_SECURE).
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
 
         // Chỉ xin quyền RECORD_AUDIO khi người học bấm nút micro trong bài (không xin lúc mở app).
         if (this.bridge != null && this.bridge.getWebView() != null) {

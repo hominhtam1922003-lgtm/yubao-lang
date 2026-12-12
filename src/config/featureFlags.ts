@@ -82,6 +82,7 @@ export function evaluateD08CalibrationGate(report: D08CalibrationReport | null |
  */
 export const REMOTE_FEATURE_FLAG_DEFAULTS = Object.freeze({
   aiTutor: true,
+  liveVoiceCall: true,
   voiceScoring: true,
   cloudSync: true,
   weeklyPracticePass: true,

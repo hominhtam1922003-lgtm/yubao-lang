@@ -3,6 +3,7 @@
   "updatedAt": "2026-12-11T00:00:00Z",
   "flags": {
     "aiTutor": true,
+    "liveVoiceCall": true,
     "voiceScoring": true,
     "cloudSync": true,
     "weeklyPracticePass": true,

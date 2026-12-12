@@ -409,6 +409,30 @@ export function getAuthState(): AuthState {
   return state;
 }
 
+let testFirebaseIdTokenProvider: ((forceRefresh?: boolean) => Promise<string | null>) | null = null;
+
+export function setFirebaseIdTokenProviderForTests(
+  provider: ((forceRefresh?: boolean) => Promise<string | null>) | null,
+): void {
+  testFirebaseIdTokenProvider = provider;
+}
+
+export async function getCurrentFirebaseIdToken(forceRefresh = false): Promise<string | null> {
+  if (testFirebaseIdTokenProvider) {
+    return testFirebaseIdTokenProvider(forceRefresh);
+  }
+  if (state.kind !== 'signed-in') return null;
+  try {
+    const rt = fbRuntime ?? (await ensureFirebase());
+    const user = rt.auth.currentUser;
+    if (!user) return null;
+    const tok = await user.getIdToken(forceRefresh);
+    return typeof tok === 'string' && tok.trim() ? tok.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
 export function isGuestMode(): boolean {
   return state.kind !== 'signed-in';
 }
