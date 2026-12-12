@@ -777,13 +777,59 @@ function composeSafeCurriculumSentence(params: {
       }
     }
   } else {
-    // ZH Tier 3: ghép từ chính những chữ/từ Hán ĐÃ DẠY trong bài/tổng tích luỹ
+    // ZH Tier 3: ghép câu tự nhiên đúng ngữ pháp từ chữ/từ Hán ĐÃ DẠY (tách riêng đại từ, hư từ/trợ từ và thực từ)
     const hasZh = (ch: string) => lexicon.taughtHanziChars.has(ch) || lexicon.grammarGlueTokens.has(ch);
+    const ZH_PRONOUNS = new Set(['我', '你', '您', '他', '她', '它', '我们', '你们', '他们', '她们']);
+    const ZH_FUNCTION_WORDS = new Set([
+      '的', '了', '吗', '呢', '吧', '啊', '得', '地', '着', '过',
+      '很', '太', '更', '最', '不', '没', '没有', '是', '有',
+      '叫', '姓', '这', '那', '什么', '谁', '哪', '哪儿', '哪里', '几', '多少', '怎么', '怎么样', '为什么',
+    ]);
     for (const fw of primaryFocus) {
       const h = String(fw.hanzi ?? fw.text ?? '').trim();
       const py = String(fw.pinyin ?? '').trim();
       const m = String(fw.meaningVi ?? '').split('(')[0].split(/[,/]/)[0].trim();
       if (!h) continue;
+      if (ZH_PRONOUNS.has(h)) {
+        if (hasZh('很') && hasZh('好')) {
+          tryPush(`${h}很好。`, `${m} rất khỏe.`, undefined, `${py} hěn hǎo.`, fw);
+        }
+        if (h === '我' && hasZh('是') && hasZh('的')) {
+          tryPush('是我的。', 'Là của tôi.', undefined, 'shì wǒ de.', fw);
+          if (hasZh('不')) tryPush('不是我的。', 'Không phải của tôi.', undefined, 'bú shì wǒ de.', fw);
+          if (hasZh('吗')) tryPush('是我的吗？', 'Có phải của tôi không?', undefined, 'shì wǒ de ma?', fw);
+        }
+        if (lexicon.taughtHanziChars.has('谢') && h !== '我' && h !== '我们') {
+          tryPush(`谢谢${h}！`, `Cảm ơn ${m}!`, undefined, `xiè xie ${py}!`, fw);
+        }
+        if (hasZh('好') && hasZh('吗') && (h === '你' || h === '您' || h === '你们')) {
+          tryPush(`${h}好吗？`, `${m} khỏe không?`, undefined, `${py} hǎo ma?`, fw);
+        }
+        continue;
+      }
+      if (ZH_FUNCTION_WORDS.has(h)) {
+        if (h === '什么' && lexicon.taughtHanziChars.has('我') && lexicon.taughtHanziChars.has('叫')) {
+          tryPush('我叫什么？', 'Tôi tên là gì?', undefined, 'wǒ jiào shén me?', fw);
+        }
+        if (h === '什么' && lexicon.taughtHanziChars.has('你') && lexicon.taughtHanziChars.has('叫')) {
+          tryPush('你叫什么？', 'Bạn tên là gì?', undefined, 'nǐ jiào shén me?', fw);
+        }
+        if (h === '什么' && hasZh('是')) {
+          tryPush('是什么？', 'Là cái gì?', undefined, 'shì shén me?', fw);
+        }
+        if (h === '什么' && hasZh('有')) {
+          tryPush('有什么？', 'Có cái gì?', undefined, 'yǒu shén me?', fw);
+        }
+        if (h === '叫' && lexicon.taughtHanziChars.has('我') && lexicon.taughtHanziChars.has('什么')) {
+          tryPush('我叫什么？', 'Tôi tên là gì?', undefined, 'wǒ jiào shén me?', fw);
+        }
+        if ((h === '是' || h === '的') && lexicon.taughtHanziChars.has('我') && hasZh('是') && hasZh('的')) {
+          tryPush('是我的。', 'Là của tôi.', undefined, 'shì wǒ de.', fw);
+          if (hasZh('不')) tryPush('不是我的。', 'Không phải của tôi.', undefined, 'bú shì wǒ de.', fw);
+          if (hasZh('吗')) tryPush('是我的吗？', 'Có phải của tôi không?', undefined, 'shì wǒ de ma?', fw);
+        }
+        continue;
+      }
       if (hasZh('很') && hasZh('好')) {
         tryPush(`${h}很好。`, `${m} rất tốt.`, undefined, `${py} hěn hǎo.`, fw);
       }
@@ -796,17 +842,14 @@ function composeSafeCurriculumSentence(params: {
       if (lexicon.taughtHanziChars.has('谢')) {
         tryPush(`谢谢${h}！`, `Cảm ơn ${m}!`, undefined, `xiè xie ${py}!`, fw);
       }
-      if (hasZh('是') && hasZh('吗') && h !== '是' && h !== '吗') {
+      if (hasZh('是') && hasZh('吗')) {
         tryPush(`是${h}吗？`, `Là ${m} phải không?`, undefined, `shì ${py} ma?`, fw);
       }
-      if (hasZh('有') && hasZh('吗') && h !== '有' && h !== '没有' && h !== '吗') {
+      if (hasZh('有') && hasZh('吗')) {
         tryPush(`有${h}吗？`, `Có ${m} không?`, undefined, `yǒu ${py} ma?`, fw);
       }
-      if (hasZh('不') && hasZh('是') && h !== '不' && h !== '是') {
+      if (hasZh('不') && hasZh('是')) {
         tryPush(`不是${h}。`, `Không phải ${m}.`, undefined, `bú shì ${py}.`, fw);
-      }
-      if (hasZh('很') && hasZh('的') && h !== '很' && h !== '的') {
-        tryPush(`很${h}的。`, `Rất ${m}.`, undefined, `hěn ${py} de.`, fw);
       }
     }
   }

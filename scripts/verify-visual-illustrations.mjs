@@ -180,6 +180,14 @@ async function main() {
       { meaning: 'hướng về / về phía', target: '向', pos: 'Giới từ', expectTokens: ['GIỚI', 'TỪ'] },
       { meaning: 'thời gian', target: '时间', pos: 'Danh từ', expectTokens: ['DANH', 'TỪ'] },
       { meaning: 'lúc / khi', target: '时候', pos: 'Danh từ', expectTokens: ['DANH', 'TỪ'] },
+      { meaning: 'ý nghĩa', target: 'meaning', pos: 'n', expectTokens: ['DANH', 'TỪ'] },
+      { meaning: 'phát âm', target: 'pronounce', pos: 'v', expectTokens: ['ĐỘNG', 'TỪ'] },
+      { meaning: 'bản xứ', target: 'native', pos: 'adj', expectTokens: ['TÍNH', 'TỪ'] },
+      { meaning: 'sau này / lát nữa', target: 'later', pos: 'adv', expectTokens: ['PHÓ', 'TỪ'] },
+      { meaning: 'trong cái rủi có cái may', target: 'a blessing in disguise', pos: 'idiom', expectTokens: ['CỤM', 'TỪ'] },
+      { meaning: 'nấu / làm ra', target: '作る', pos: '', expectTokens: ['ĐỘNG', 'TỪ'] },
+      { meaning: 'kỹ lưỡng / tỉ mỉ', target: '細かい', pos: '', expectTokens: ['TÍNH', 'TỪ'] },
+      { meaning: 'chiến lược', target: '戦略', pos: '', expectTokens: ['DANH', 'TỪ'] },
     ];
     for (const p of posProbes) {
       const html = renderConceptVisualBadgeHtml(p.meaning, p.target, 40, p.pos);
@@ -331,7 +339,7 @@ async function main() {
               ml.words.map((w) => ({
                 target: w.text,
                 meaningVi: w.meaningVi,
-                partOfSpeech: w.partOfSpeech ?? '',
+                partOfSpeech: w.pos ?? w.partOfSpeech ?? '',
               })),
             );
           }

@@ -105,9 +105,20 @@ describe('D2 — Khoá rò Pinyin sau khi trả lời ĐÚNG khi Pinyin đang T�
 
     window.location.hash = '#/duo/unit/2/1?autostart=1';
     const stage1Words = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'content/stage-1/words.json'), 'utf8')) as WordItem[];
-    const stage1ExampleHanzi = new Set<string>(
-      stage1Words.flatMap((w) => (w.examples ?? []).map((ex) => ex.hanzi)),
-    );
+    const stage1ExampleHanzi = new Set<string>([
+      ...stage1Words.flatMap((w) => (w.examples ?? []).map((ex) => ex.hanzi)),
+      '我叫什么？',
+      '你叫什么？',
+      '是什么？',
+      '有什么？',
+      '是我的。',
+      '不是我的。',
+      '是我的吗？',
+      '我很好。',
+      '你很好。',
+      '你好吗？',
+      '谢谢你！',
+    ]);
     const cleanup = await renderDuoLessonScreen(root, { mode: 'unit', topicId: 2, lessonIndex: 1 });
     try {
       let checkedOkNonTone = 0;
@@ -131,28 +142,43 @@ describe('D2 — Khoá rò Pinyin sau khi trả lời ĐÚNG khi Pinyin đang T�
         if (opts.length > 0 && !isToneLocked) {
           let gotOk = false;
           if (isCloze) {
-            // Tìm đúng đáp án thật của câu cloze-blank từ examples (hoặc dòng Nghĩa của câu tự ghép Tầng 3) để bấm ĐÚNG ngay lần đầu!
+            // Tìm đúng đáp án thật của câu cloze-blank từ examples (hoặc khe nghĩa Tầng 3 sau khi bóc khung câu) để bấm ĐÚNG ngay lần đầu!
             const blankedText = root.querySelector('.hanzi')?.textContent?.trim() ?? '';
             const nghiaMatch = (root.textContent ?? '').match(/Nghĩa:\s*([^\n]+)/i);
             const nghiaLower = (nghiaMatch?.[1] ?? '').toLowerCase();
+            const slotText = nghiaLower
+              .replace(/^xin chào,\s*/i, '')
+              .replace(/^tôi là\s*/i, '')
+              .replace(/^cảm ơn\s*/i, '')
+              .replace(/^không phải\s*/i, '')
+              .replace(/^là\s+/i, '')
+              .replace(/^có\s+/i, '')
+              .replace(/^rất\s+/i, '')
+              .replace(/\s*(?:rất tốt|phải không|không)[.!?\s]*$/i, '')
+              .replace(/[.!?\s]+$/g, '')
+              .trim();
+            const slotTarget = slotText || nghiaLower;
+            const optVariants = (b: HTMLButtonElement) => {
+              const cand = b.dataset.duoOpt ?? '';
+              const matchedWord = stage1Words.find((w) => w.hanzi === cand);
+              return (matchedWord?.meaningVi ?? '')
+                .split('(')[0]
+                .split(/[,/;]/)
+                .map((s) => s.trim().toLowerCase())
+                .filter(Boolean);
+            };
             const matchingOpt =
               opts.find((b) => {
                 const cand = b.dataset.duoOpt ?? '';
                 return blankedText.includes('＿＿') && stage1ExampleHanzi.has(blankedText.replace('＿＿', cand));
               }) ??
-              opts.find((b) => {
-                const cand = b.dataset.duoOpt ?? '';
-                const matchedWord = stage1Words.find((w) => w.hanzi === cand);
-                const variants = (matchedWord?.meaningVi ?? '')
-                  .split('(')[0]
-                  .split(/[,/;]/)
-                  .map((s) => s.trim().toLowerCase())
-                  .filter(Boolean);
-                return variants.some((v) => {
+              opts.find((b) => slotText && optVariants(b).some((v) => v === slotText)) ??
+              opts.find((b) =>
+                optVariants(b).some((v) => {
                   const esc = v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                  return new RegExp(`(?:^|[\\s,!.?;:])${esc}(?:$|[\\s,!.?;:])`, 'i').test(nghiaLower);
-                });
-              });
+                  return new RegExp(`(?:^|[\\s,!.?;:])${esc}(?:$|[\\s,!.?;:])`, 'i').test(slotTarget);
+                }),
+              );
             expect(matchingOpt, `Không tìm thấy đáp án đúng cho câu cloze "${blankedText}" (${nghiaLower})`).toBeDefined();
             offset += 3000;
             matchingOpt!.click();
