@@ -73,6 +73,14 @@ describe('Tab 2 — Minh hoạ 3 ngôn ngữ & Cổng Xếp Câu Giáo Trình Tu
       { meaning: 'hướng về / về phía', target: '向', pos: 'Giới từ', tokens: ['GIỚI', 'TỪ'] },
       { meaning: 'thời gian', target: '时间', pos: 'Danh từ', tokens: ['DANH', 'TỪ'] },
       { meaning: 'lúc / khi', target: '时候', pos: 'Danh từ', tokens: ['DANH', 'TỪ'] },
+      { meaning: 'ý nghĩa', target: 'meaning', pos: 'n', tokens: ['DANH', 'TỪ'] },
+      { meaning: 'phát âm', target: 'pronounce', pos: 'v', tokens: ['ĐỘNG', 'TỪ'] },
+      { meaning: 'bản xứ', target: 'native', pos: 'adj', tokens: ['TÍNH', 'TỪ'] },
+      { meaning: 'sau này / lát nữa', target: 'later', pos: 'adv', tokens: ['PHÓ', 'TỪ'] },
+      { meaning: 'trong cái rủi có cái may', target: 'a blessing in disguise', pos: 'idiom', tokens: ['CỤM', 'TỪ'] },
+      { meaning: 'nấu / làm ra', target: '作る', pos: '', tokens: ['ĐỘNG', 'TỪ'] },
+      { meaning: 'kỹ lưỡng / tỉ mỉ', target: '細かい', pos: '', tokens: ['TÍNH', 'TỪ'] },
+      { meaning: 'chiến lược', target: '戦略', pos: '', tokens: ['DANH', 'TỪ'] },
     ];
     for (const pc of posChecks) {
       const html = renderConceptVisualBadgeHtml(pc.meaning, pc.target, 40, pc.pos);
@@ -200,7 +208,7 @@ describe('Tab 2 — Minh hoạ 3 ngôn ngữ & Cổng Xếp Câu Giáo Trình Tu
               ml.words.map((w) => ({
                 target: w.text,
                 meaningVi: w.meaningVi,
-                partOfSpeech: (w as { partOfSpeech?: string }).partOfSpeech,
+                partOfSpeech: w.pos ?? (w as { partOfSpeech?: string }).partOfSpeech,
               })),
             );
           }

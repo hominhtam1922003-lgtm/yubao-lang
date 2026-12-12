@@ -925,21 +925,21 @@ function resolveGrammarPosMeta(meaningVi: string, targetText: string, partOfSpee
     return { id: 'pos-pron', line1: 'ĐẠI', line2: 'TỪ', label: 'Đại từ', ...POS_THEME_BY_CAT.pron };
   }
 
-  // 2. Nếu có trường partOfSpeech chuẩn trong dữ liệu từ vựng (ZH)
+  // 2. Nếu có trường pos/partOfSpeech chuẩn trong dữ liệu từ vựng (ZH tiếng Việt hoặc EN mã ngắn n/v/adj/adv...)
   if (pos) {
-    if (pos.includes('lượng từ')) return { id: 'pos-measure', line1: 'L.TỪ', label: 'Lượng từ', ...POS_THEME_BY_CAT.measure };
-    if (pos.includes('trợ động')) return { id: 'pos-modal', line1: 'TRỢ', line2: 'Đ.TỪ', label: 'Trợ động từ', ...POS_THEME_BY_CAT.modal };
-    if (pos.includes('trợ từ')) return { id: 'pos-part', line1: 'TRỢ', line2: 'TỪ', label: 'Trợ từ', ...POS_THEME_BY_CAT.part };
-    if (pos.includes('giới từ')) return { id: 'pos-prep', line1: 'GIỚI', line2: 'TỪ', label: 'Giới từ', ...POS_THEME_BY_CAT.prep };
-    if (pos.includes('liên từ')) return { id: 'pos-conj', line1: 'LIÊN', line2: 'TỪ', label: 'Liên từ', ...POS_THEME_BY_CAT.conj };
-    if (pos.includes('đại từ')) return { id: 'pos-pron', line1: 'ĐẠI', line2: 'TỪ', label: 'Đại từ', ...POS_THEME_BY_CAT.pron };
-    if (pos.includes('phó từ')) return { id: 'pos-adv', line1: 'PHÓ', line2: 'TỪ', label: 'Phó từ', ...POS_THEME_BY_CAT.adv };
-    if (pos.includes('tính từ')) return { id: 'pos-adj', line1: 'TÍNH', line2: 'TỪ', label: 'Tính từ', ...POS_THEME_BY_CAT.adj };
-    if (pos.includes('động từ')) return { id: 'pos-verb', line1: 'ĐỘNG', line2: 'TỪ', label: 'Động từ', ...POS_THEME_BY_CAT.verb };
-    if (pos.includes('danh từ')) return { id: 'pos-noun', line1: 'DANH', line2: 'TỪ', label: 'Danh từ', ...POS_THEME_BY_CAT.noun };
-    if (pos.includes('số từ')) return { id: 'pos-ordinal', line1: 'SỐ', line2: 'TỪ', label: 'Số từ', ...POS_THEME_BY_CAT.ordinal };
-    if (pos.includes('thán từ')) return { id: 'pos-interj', line1: 'THÁN', line2: 'TỪ', label: 'Thán từ', ...POS_THEME_BY_CAT.interj };
-    if (pos.includes('cụm từ')) return { id: 'pos-phrase', line1: 'CỤM', line2: 'TỪ', label: 'Cụm từ', ...POS_THEME_BY_CAT.noun };
+    if (pos.includes('lượng từ') || pos === 'measure') return { id: 'pos-measure', line1: 'L.TỪ', label: 'Lượng từ', ...POS_THEME_BY_CAT.measure };
+    if (pos.includes('trợ động') || pos === 'modal') return { id: 'pos-modal', line1: 'TRỢ', line2: 'Đ.TỪ', label: 'Trợ động từ', ...POS_THEME_BY_CAT.modal };
+    if (pos.includes('trợ từ') || pos === 'part' || pos === 'particle') return { id: 'pos-part', line1: 'TRỢ', line2: 'TỪ', label: 'Trợ từ', ...POS_THEME_BY_CAT.part };
+    if (pos.includes('giới từ') || pos === 'prep' || pos === 'preposition') return { id: 'pos-prep', line1: 'GIỚI', line2: 'TỪ', label: 'Giới từ', ...POS_THEME_BY_CAT.prep };
+    if (pos.includes('liên từ') || pos === 'conj' || pos === 'conjunction') return { id: 'pos-conj', line1: 'LIÊN', line2: 'TỪ', label: 'Liên từ', ...POS_THEME_BY_CAT.conj };
+    if (pos.includes('đại từ') || pos === 'pron' || pos === 'pronoun') return { id: 'pos-pron', line1: 'ĐẠI', line2: 'TỪ', label: 'Đại từ', ...POS_THEME_BY_CAT.pron };
+    if (pos.includes('phó từ') || pos === 'adv' || pos === 'adverb') return { id: 'pos-adv', line1: 'PHÓ', line2: 'TỪ', label: 'Phó từ', ...POS_THEME_BY_CAT.adv };
+    if (pos.includes('tính từ') || pos === 'adj' || pos === 'adjective') return { id: 'pos-adj', line1: 'TÍNH', line2: 'TỪ', label: 'Tính từ', ...POS_THEME_BY_CAT.adj };
+    if (pos.includes('động từ') || pos === 'v' || pos === 'verb') return { id: 'pos-verb', line1: 'ĐỘNG', line2: 'TỪ', label: 'Động từ', ...POS_THEME_BY_CAT.verb };
+    if (pos.includes('danh từ') || pos === 'n' || pos === 'noun') return { id: 'pos-noun', line1: 'DANH', line2: 'TỪ', label: 'Danh từ', ...POS_THEME_BY_CAT.noun };
+    if (pos.includes('số từ') || pos === 'num' || pos === 'number') return { id: 'pos-ordinal', line1: 'SỐ', line2: 'TỪ', label: 'Số từ', ...POS_THEME_BY_CAT.ordinal };
+    if (pos.includes('thán từ') || pos === 'interj' || pos === 'interjection') return { id: 'pos-interj', line1: 'THÁN', line2: 'TỪ', label: 'Thán từ', ...POS_THEME_BY_CAT.interj };
+    if (pos.includes('cụm từ') || pos === 'idiom' || pos === 'phr' || pos === 'phrase') return { id: 'pos-phrase', line1: 'CỤM', line2: 'TỪ', label: 'Cụm từ', ...POS_THEME_BY_CAT.noun };
   }
 
   // 3. Phân loại theo từ vựng tiếng Anh/Nhật và nghĩa tiếng Việt (tránh tuyệt đối nhầm "thời gian" thành Phó từ!)
@@ -966,6 +966,23 @@ function resolveGrammarPosMeta(meaningVi: string, targetText: string, partOfSpee
     /(?:^|[\s,])(?:đồ nội thất|nội thất|thời gian rảnh|giải trí|truyền thống|phong tục|văn hóa|kỷ niệm|thói quen|ý nghĩa|giọng điệu|quê hương|thủ đô|ngôi làng|hàng xóm|khách mời|biệt danh|mùi hương|cách gọi|thông tin liên hệ|nét mặt|lần sau|lần trước)(?=$|[\s,/])/.test(m)
   ) {
     return { id: 'pos-noun', line1: 'DANH', line2: 'TỪ', label: 'Danh từ', ...POS_THEME_BY_CAT.noun };
+  }
+  // 4. Suy luận hình thái từ tiếng Nhật khi kho JA không gắn sẵn trường pos
+  const rawJa = String(targetText ?? '').trim().replace(/[。！？.!?]+$/g, '');
+  if (/[\u3040-\u30FF\u4E00-\u9FFF]/.test(rawJa)) {
+    if ((rawJa.endsWith('する') && rawJa.length >= 3) || /^.*[\u4E00-\u9FFF][\u3040-\u309F]*[うくぐすつぬぶむる]$/.test(rawJa)) {
+      return { id: 'pos-verb', line1: 'ĐỘNG', line2: 'TỪ', label: 'Động từ', ...POS_THEME_BY_CAT.verb };
+    }
+    if (
+      /[\u4E00-\u9FFF\u3040-\u309F]い$/.test(rawJa) &&
+      rawJa.length >= 2 &&
+      !/(?:合い|払い|祝い|笑い|思い|使い|願い|違い|手伝い|見舞い|住まい|試合|場合|間違い)$/.test(rawJa)
+    ) {
+      return { id: 'pos-adj', line1: 'TÍNH', line2: 'TỪ', label: 'Tính từ', ...POS_THEME_BY_CAT.adj };
+    }
+    if (/^[\u30A1-\u30FA\u30FC・]+$/.test(rawJa) || /^[\u4E00-\u9FFF々]{2,}$/.test(rawJa)) {
+      return { id: 'pos-noun', line1: 'DANH', line2: 'TỪ', label: 'Danh từ', ...POS_THEME_BY_CAT.noun };
+    }
   }
   return { id: 'pos-concept', line1: 'TỪ', line2: 'VỰNG', label: 'Từ vựng', ...POS_THEME_BY_CAT.noun };
 }

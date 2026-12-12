@@ -1551,7 +1551,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                           </button>`
                         : `<button type="button" class="yw-match-card ${activeLsIntroWordIdx === idx ? 'is-selected' : ''}" data-ls-intro-word="${idx}" aria-pressed="${activeLsIntroWordIdx === idx ? 'true' : 'false'}" ${activeLsIntroWordIdx === idx ? 'data-vocab-active="1"' : ''} style="min-height:80px;padding:10px 12px;text-align:left;align-items:flex-start;">
                             <div style="display:flex;align-items:center;gap:10px;width:100%;">
-                              ${renderConceptVisualBadgeHtml(w.meaningVi, w.text, 40)}
+                              ${renderConceptVisualBadgeHtml(w.meaningVi, w.text, 40, w.pos ?? '')}
                               <div style="display:flex;flex-direction:column;min-width:0;flex:1;">
                                 <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);">${lang === 'ja' && getJapaneseFuriganaEnabled() && w.reading && /[\u4E00-\u9FFF]/.test(w.text) ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
                                 ${getLangHintsPreference(lang) ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:12px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(formatDisplayPhonetic(w.phonetic, w.text))}</span>` : ''}
@@ -1711,10 +1711,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             return opts
               .map(
                 (o) => {
-                  const optTarget = wordById.get(o.value)?.text ?? o.sub ?? '';
+                  const wOpt = wordById.get(o.value);
+                  const optTarget = wOpt?.text ?? o.sub ?? '';
                   return `
                 <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
-                  ${isPreschool ? renderVisualCueTileHtml(o.label, optTarget, 58) : showChildBadges ? renderConceptVisualBadgeHtml(o.label, optTarget, 36) : ''}
+                  ${isPreschool ? renderVisualCueTileHtml(o.label, optTarget, 58) : showChildBadges ? renderConceptVisualBadgeHtml(o.label, optTarget, 36, wOpt?.pos ?? '') : ''}
                   <span style="font-size:${isPreschool ? '14px' : '16px'};${isPreschool ? 'color:var(--ac-muted);font-weight:700;' : ''}">${escapeHtml(o.label)}</span>
                 </button>
               `;
@@ -1778,7 +1779,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                   resolveLangTokenPhonetic(lang, o.label, wordIndex, activeEnAccent);
                 return `
                 <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
-                  ${isPreschool ? renderVisualCueTileHtml(foundW?.meaningVi ?? o.label, o.label, 54) : showChildBadges ? renderConceptVisualBadgeHtml(foundW?.meaningVi ?? o.label, o.label, 34) : ''}
+                  ${isPreschool ? renderVisualCueTileHtml(foundW?.meaningVi ?? o.label, o.label, 54) : showChildBadges ? renderConceptVisualBadgeHtml(foundW?.meaningVi ?? o.label, o.label, 34, foundW?.pos ?? '') : ''}
                   <span style="font-size:21px;font-weight:800;">${escapeHtml(o.label)}</span>
                   ${effHints && optPh ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-tile-phonetic style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(optPh)}</span>` : ''}
                 </button>

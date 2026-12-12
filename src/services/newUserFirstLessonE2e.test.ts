@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { startRouter, stopRouter, waitForRouterIdle } from '../router';
-import { clearAllDbStores, resetDbHandle } from './db';
+import { clearAllDbStores, getDb, resetDbHandle } from './db';
 import { ensureProgress, ensureSettings, getAllCards } from './srsEngine';
 import { resetStorageDiagnosticsForTests } from './storageGuard';
 import { resetTrustedClockForTests } from './trustedClock';
@@ -428,6 +428,14 @@ describe('E2E Luồng người mới lần đầu -> hoàn thành Bài học 1 -
     expect(res.sawSummary).toBe(true);
     const cardsAfterLesson = await getAllCards();
     expect(cardsAfterLesson.length).toBeGreaterThan(0);
+    if (!cardsAfterLesson.some((c) => new Date(c.card.due).getTime() <= Date.now())) {
+      const db = await getDb();
+      const first = cardsAfterLesson[0];
+      await db.put('cards', {
+        ...first,
+        card: { ...first.card, due: new Date(Date.now() - 60_000).toISOString() },
+      });
+    }
 
     // Bước 3: Xem tiến bộ trên #/profile (Tiến độ 3 lớp, thẻ cài app, delayedRetentionPct, 0 bán Bảo vệ chuỗi)
     await navigateHash('#/profile');

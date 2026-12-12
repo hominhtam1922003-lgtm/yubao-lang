@@ -298,7 +298,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
           const visualHtml =
             activeBand === '4-6'
               ? renderVisualCueTileHtml(w.meaningVi, w.text, 46)
-              : renderConceptVisualBadgeHtml(w.meaningVi, w.text, 38);
+              : renderConceptVisualBadgeHtml(w.meaningVi, w.text, 38, w.pos ?? '');
           return `
               <button type="button" class="yw-match-card" data-gb-speak="${escapeHtml(w.text)}" data-gb-phonetic="${escapeHtml(showHints ? displayPhonetic : '')}" data-gb-vi="${escapeHtml(w.meaningVi)}" aria-pressed="false" style="min-height:84px;padding:10px 12px;text-align:left;align-items:flex-start;">
                 <div style="display:flex;align-items:center;gap:10px;width:100%;">
@@ -1129,7 +1129,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                      const visualHtml =
                        activeBand === '4-6'
                          ? renderVisualCueTileHtml(w.meaningVi, w.text, 40)
-                         : renderConceptVisualBadgeHtml(w.meaningVi, w.text, 34);
+                         : renderConceptVisualBadgeHtml(w.meaningVi, w.text, 34, w.pos ?? '');
                      return `
                    <button type="button" class="yw-match-card" data-search-speak="${escapeHtml(w.text)}" style="min-height:72px;padding:8px 10px;align-items:flex-start;text-align:left;">
                      <div style="display:flex;align-items:center;gap:8px;width:100%;">
