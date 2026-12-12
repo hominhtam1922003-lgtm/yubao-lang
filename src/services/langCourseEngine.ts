@@ -34,6 +34,14 @@ import {
 } from './langProgressStore';
 import { buildNearSynonymCoachTip, langWordToNearSynonymUnit } from './nearSynonymEngine';
 import { areEnWordsSameConcept } from './enConceptCrossRef';
+import {
+  buildTaughtLexicon,
+  buildTaughtViDistractors,
+  buildUnitGrammarLexiconText,
+  expandJapaneseInflections,
+  selectOrComposeCurriculumSentence,
+  validateSentenceAgainstTaught,
+} from './sentenceCurriculumGate';
 import { gradeVietnameseTranslation, levenshtein } from './translationGrader';
 
 export {
@@ -271,6 +279,8 @@ export interface LangQuestion {
   /** Cờ true nếu câu này được tiêm trực tiếp từ hàng đợi thẻ FSRS đến hạn (YL-050). */
   isFsrsDue?: boolean;
   hasUntaughtDistractor?: boolean;
+  /** Tầng nguồn câu trong `selectOrComposeCurriculumSentence` (1 = ví dụ gốc của sourceWord, 2/3 = câu đã học của unit hoặc câu tự ghép). */
+  curriculumSentenceTier?: 1 | 2 | 3;
 }
 
 function normalizeEn(raw: string): string {
@@ -590,6 +600,15 @@ const JA_FIXED_LEXICON: string[] = [
   'はい',
   'いいえ',
   'また',
+  'あります',
+  'ありません',
+  'ありました',
+  'ありませんでした',
+  'ありますか',
+  'います',
+  'いません',
+  'いました',
+  'おります',
   'さん',
   'いい',
 ];
@@ -603,9 +622,15 @@ function getJaDictByFirstChar(vocabPool: LangVocabItem[]): Map<string, string[]>
   const cached = jaDictByFirstCharCache.get(vocabPool);
   if (cached) return cached;
   const dictSet = new Set<string>(JA_FIXED_LEXICON);
+  const inflectedForms = new Set<string>();
   for (const w of vocabPool) {
     const t = w.text.trim();
-    if (t.length >= 2) dictSet.add(t);
+    if (t) expandJapaneseInflections(t, inflectedForms);
+    const r = (w.reading ?? '').trim();
+    if (r) expandJapaneseInflections(r, inflectedForms);
+  }
+  for (const f of inflectedForms) {
+    if (f.length >= 2 || /^[\u4E00-\u9FFF]$/.test(f)) dictSet.add(f);
   }
   const byFirst = new Map<string, string[]>();
   for (const w of dictSet) {
@@ -716,12 +741,20 @@ export function splitLangTargetTiles(lang: LangCode, sentence: string, vocabPool
         continue;
       }
 
-      // 4. Giữ nguyên cụm Kanji (VD: 大学生, 図書館)
+      // 4. Giữ nguyên cụm Kanji (VD: 大学生, 図書館), nhưng không nuốt chữ Kanji đầu của từ/động từ kế tiếp
       const kanjiMatch = /^[\u4E00-\u9FFF々]+/.exec(rest);
       if (kanjiMatch) {
         flushHira();
-        out.push(kanjiMatch[0]);
-        i += kanjiMatch[0].length;
+        let takeLen = kanjiMatch[0].length;
+        for (let j = 1; j < takeLen; j++) {
+          const nextBucket = dictByFirst.get(rest[j]);
+          if (nextBucket?.some((w) => w.length >= 2 && rest.slice(j).startsWith(w))) {
+            takeLen = j;
+            break;
+          }
+        }
+        out.push(kanjiMatch[0].slice(0, takeLen));
+        i += takeLen;
         continue;
       }
 
@@ -758,12 +791,6 @@ function splitViTiles(sentenceVi: string): string[] {
     .split(/\s+/)
     .map((t) => t.trim())
     .filter(Boolean);
-}
-
-function pickExampleForWord(w: LangVocabItem, seed: number) {
-  const all = [w.example, ...(w.examples ?? [])].filter((ex) => Boolean(ex?.target));
-  if (all.length <= 1) return w.example;
-  return all[Math.abs(seed) % all.length];
 }
 
 /**
@@ -949,7 +976,7 @@ export function buildLangLessonSession(params: {
   ageBand?: string;
   seed?: number;
 }): LangQuestion[] {
-  const { lang, unit, stepIndex, allCourseWords, extraStageWords = [], isLegendary = false, startingLevel = 3, ageBand } = params;
+  const { lang, unit, stepIndex, allCourseWords: _allCourseWords, extraStageWords = [], isLegendary = false, startingLevel = 3, ageBand } = params;
   const mergedWords = mergeUnitWords(unit, extraStageWords);
   const micro = buildLangMicroLessons(unit, extraStageWords, lang, { ageBand });
   const seed = params.seed ?? (unit.id * 97 + stepIndex * 31);
@@ -959,7 +986,6 @@ export function buildLangLessonSession(params: {
     ? shuffleWithSeed(mergedWords, seed + 5).slice(0, 8)
     : (micro[clampedStepIdx]?.words ?? mergedWords.slice(0, 5));
   const chosen = baseChosen.slice(0, 6);
-  const pool = allCourseWords.length >= 8 ? allCourseWords : mergedWords;
 
   // Xây allowedPool cứng (taught_set) — tuyệt đối bỏ fallback toàn khóa (YL-002)
   const effectiveAllowedPool: LangVocabItem[] = [];
@@ -1164,23 +1190,48 @@ export function buildLangLessonSession(params: {
     });
   }
 
-  const isNaturalExTarget = (t?: string) =>
-    Boolean(t && !/Understanding "|You will often hear "|helps you communicate naturally/.test(t));
+  const unitTaughtIds = new Set(defaultUnitTaught.map((w) => w.id));
+  const unitTaughtWords = effectiveAllowedPool.filter((w) => unitTaughtIds.has(w.id));
+  const unitGrammarText = buildUnitGrammarLexiconText(unit.grammar);
+  const lexicon = buildTaughtLexicon({
+    lang,
+    allowedWords: effectiveAllowedPool,
+    grammarText: unitGrammarText,
+    unitOrTopicId: unit.id,
+    stage: unit.stage,
+  });
+  const extraUnitCandidates = [
+    ...(unit.patterns ?? []).map((p) => ({ target: p.exampleTarget, vi: p.exampleVi })),
+    ...(unit.story?.lines ?? []).map((l) => ({ target: l.target, vi: l.vi })),
+    ...(unit.grammar?.example?.target ? [{ target: unit.grammar.example.target, vi: unit.grammar.example.vi }] : []),
+  ];
+  const usedSentenceTargets = new Set<string>();
 
   // 5: Nghe cả câu -> Xếp thẻ — bỏ qua ở 2 bài đầu của người mới hoàn toàn (tránh quá tải khi mới quen từ)
-  const ltWord = isGentleBeginner
-    ? undefined
-    : (chosen.find((w) => isNaturalExTarget(w.example?.target)) ?? chosen[1] ?? chosen[0]);
-  const ltEx = ltWord ? pickExampleForWord(ltWord, seed + 5) : undefined;
-  if (ltWord && ltEx?.target) {
-    const tiles = splitLangTargetTiles(lang, ltEx.target, pool);
+  const ltCand = isGentleBeginner
+    ? null
+    : selectOrComposeCurriculumSentence({
+        lang,
+        focusWords: chosen,
+        unitTaughtWords,
+        allowedWords: effectiveAllowedPool,
+        lexicon,
+        extraUnitCandidates,
+        excludeTargets: usedSentenceTargets,
+        seed: seed + 5,
+      });
+  if (ltCand?.target) {
+    usedSentenceTargets.add(ltCand.target.toLowerCase());
+    const ltWord = (ltCand.sourceWord as LangVocabItem | undefined) ?? chosen[1] ?? chosen[0];
+    const tiles = splitLangTargetTiles(lang, ltCand.target, effectiveAllowedPool);
     const tileNormSet = new Set(tiles.map((t) => t.trim().toLowerCase()));
-    const extraCandidates = pickDistractors(ltWord, 53, 6);
+    const extraCandidates = pickDistractors(ltWord, 53, 8);
     const extraWords: ScoredLangDistractor[] = [];
     const seenExtra = new Set<string>(tileNormSet);
     for (const d of extraCandidates) {
       const key = d.text.trim().toLowerCase();
       if (!key || seenExtra.has(key)) continue;
+      if (!validateSentenceAgainstTaught(lang, d.text, lexicon).ok) continue;
       seenExtra.add(key);
       extraWords.push(d);
       if (extraWords.length >= 2) break;
@@ -1192,13 +1243,13 @@ export function buildLangLessonSession(params: {
       kind: 'listen-tap',
       badge: 'Nghe câu · Xếp thẻ (Listen & Tap)',
       promptVi: 'Nghe câu mẫu (không hiện chữ) rồi chạm thẻ ghép lại đúng câu vừa nghe:',
-      sentenceTarget: ltEx.target,
-      sentenceReading: ltEx.reading,
-      sentenceVi: ltEx.vi,
+      sentenceTarget: ltCand.target,
+      sentenceReading: ltCand.reading,
+      sentenceVi: ltCand.vi,
       bankTiles: ltapTiles,
-      bankTilePhonetics: buildLangBankTilePhonetics(lang, ltapTiles, [ltWord, ...extraWords, ...effectiveAllowedPool, ...pool]),
-      answer: ltEx.target,
-      explainVi: `${ltEx.target} — ${ltEx.vi}`,
+      bankTilePhonetics: buildLangBankTilePhonetics(lang, ltapTiles, [ltWord, ...extraWords, ...effectiveAllowedPool]),
+      answer: ltCand.target,
+      explainVi: `${ltCand.target} — ${ltCand.vi}`,
       coachTipVi:
         ltWord.noteVi ||
         (lang === 'en'
@@ -1206,26 +1257,20 @@ export function buildLangLessonSession(params: {
           : `Từ trọng tâm: 「${ltWord.text}」 = ${ltWord.meaningVi}. Chú ý trợ từ và trật tự cuối câu tiếng Nhật.`),
       sourceWord: ltWord,
       hideHintsBeforeAnswer: isLegendary || unit.stage >= 2,
+      curriculumSentenceTier: ltCand.tier,
     });
   }
 
-  // 6: Điền khung ngữ pháp (`patterns`) — bỏ qua ở 3 bài đầu người mới tinh (tránh chứa từ chưa học như "Where/from" hay "わたし/学生")
-  // Kiểm cơ học: lọc trùng lựa chọn, đảm bảo đáp án nằm trong lựa chọn, ưu tiên pattern có đáp án thuộc taught_set/grammar của chặng!
+  // 6: Điền khung ngữ pháp (`patterns`) — lọc sạch lựa chọn trùng, bắt buộc cả khung câu lẫn mọi lựa chọn đều nằm trong `taught_set`
   if (!isGentleBeginner && unit.patterns.length > 0) {
-    const grammarHaystack = [
-      unit.grammar.title,
-      unit.grammar.formula,
-      unit.grammar.explainVi,
-      unit.grammar.vsVietnameseVi,
-      unit.grammar.commonMistakeVi,
-      unit.grammar.example?.target ?? '',
-    ]
-      .join(' ')
-      .toLowerCase();
+    const grammarHaystack = unitGrammarText.toLowerCase();
     const taughtTextSet = new Set(effectiveAllowedPool.map((w) => w.text.trim().toLowerCase()));
     const isPatternCoveredByTaughtOrGrammar = (p: (typeof unit.patterns)[number]): boolean => {
       const ans = p.answer.trim().toLowerCase();
       if (!ans) return false;
+      const fullSent = (p.exampleTarget || p.frame.replace(/_{2,}/g, p.answer)).trim();
+      if (!validateSentenceAgainstTaught(lang, fullSent, lexicon).ok) return false;
+      if (!p.choices.every((c) => validateSentenceAgainstTaught(lang, c.text, lexicon).ok)) return false;
       if (taughtTextSet.has(ans)) return true;
       if (grammarHaystack.includes(ans)) return true;
       for (const t of taughtTextSet) {
@@ -1254,8 +1299,6 @@ export function buildLangLessonSession(params: {
       }
     }
     const isPatternRelevantToCurrentStep = (p: (typeof unit.patterns)[number]): boolean => {
-      // Các bước lõi đầu tiên (step 1–2) của unit luôn dạy đúng mẫu ngữ pháp lõi của unit;
-      // các bước mở rộng sau chỉ hỏi mẫu ngữ pháp khi từ đích của bài học hiện tại có liên quan tới mẫu đó (#12).
       if (stepIndex <= 2) return true;
       const ans = p.answer.trim().toLowerCase();
       const ex = (p.exampleTarget ?? '').toLowerCase();
@@ -1280,8 +1323,9 @@ export function buildLangLessonSession(params: {
       const uniq = new Set(p.choices.map((c) => c.text.trim().toLowerCase()).filter(Boolean));
       return uniq.size >= 2 && uniq.has(ans);
     });
-    const coveredPatterns = validUnitPatterns.filter((p) => isPatternCoveredByTaughtOrGrammar(p) && isPatternRelevantToCurrentStep(p));
-    const candidatePatterns = coveredPatterns.length > 0 ? coveredPatterns : stepIndex <= 2 ? validUnitPatterns : [];
+    const taughtUnitPatterns = validUnitPatterns.filter(isPatternCoveredByTaughtOrGrammar);
+    const coveredPatterns = taughtUnitPatterns.filter(isPatternRelevantToCurrentStep);
+    const candidatePatterns = coveredPatterns.length > 0 ? coveredPatterns : stepIndex <= 2 ? taughtUnitPatterns : [];
 
     if (candidatePatterns.length > 0) {
       const pat = candidatePatterns[(stepIndex - 1) % candidatePatterns.length];
@@ -1310,7 +1354,6 @@ export function buildLangLessonSession(params: {
           if (c.text.trim().toLowerCase() === pat.answer.trim().toLowerCase()) {
             return {
               label: c.text,
-              // GỐC 3: Chỉ hiển thị phiên âm thuần (không nhồi gloss `c.vi` như "next to = bên cạnh" làm lộ đáp án ngữ pháp!)
               sub: c.sub ?? '',
               value: c.text,
             };
@@ -1330,39 +1373,73 @@ export function buildLangLessonSession(params: {
         coachTipVi: unit.grammar.commonMistakeVi,
       });
     } else {
-      // #12: Khi bước mở rộng không trùng mẫu ngữ pháp đầu chặng, tự dựng câu điền khuyết từ CHÍNH từ đã dạy trong bước này!
-      const clozeHost = chosen.find((cw) => {
-        const exT = cw.example?.target ?? '';
-        if (!exT || !cw.text) return false;
-        if (lang === 'en') {
-          const esc = cw.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          return new RegExp(`\\b${esc}\\b`, 'i').test(exT);
+      // #12: Khi bước mở rộng không trùng mẫu ngữ pháp đầu chặng, tự dựng câu điền khuyết từ CHÍNH câu ĐÃ HỌC ở bước này!
+      let clozeHost: LangVocabItem | undefined;
+      let clozeEx: { target: string; reading?: string; vi: string } | undefined;
+      for (const cw of chosen) {
+        if (!cw.text) continue;
+        const cands = [cw.example, ...(cw.examples ?? [])].filter((ex) => Boolean(ex?.target));
+        const safeEx = cands.find((ex) => {
+          const exT = ex.target;
+          const hasWord =
+            lang === 'en'
+              ? new RegExp(`\\b${cw.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(exT)
+              : exT.includes(cw.text);
+          return hasWord && validateSentenceAgainstTaught(lang, exT, lexicon).ok;
+        });
+        if (safeEx) {
+          clozeHost = cw;
+          clozeEx = safeEx;
+          break;
         }
-        return exT.includes(cw.text);
-      });
-      if (clozeHost && clozeHost.example?.target) {
-        const exT = clozeHost.example.target;
+      }
+      if (!clozeHost && chosen.length > 0) {
+        const composed = selectOrComposeCurriculumSentence({
+          lang,
+          focusWords: chosen,
+          unitTaughtWords: [],
+          allowedWords: effectiveAllowedPool,
+          lexicon,
+          seed: seed + 61,
+        });
+        if (composed) {
+          const matchesTarget = (cw: LangVocabItem | undefined): cw is LangVocabItem =>
+            Boolean(
+              cw?.text &&
+                (lang === 'en'
+                  ? new RegExp(`\\b${cw.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(composed.target)
+                  : composed.target.includes(cw.text)),
+            );
+          const owner = chosen.find(matchesTarget);
+          if (owner) {
+            clozeHost = owner;
+            clozeEx = { target: composed.target, reading: composed.reading, vi: composed.vi };
+          }
+        }
+      }
+      if (clozeHost && clozeEx) {
+        const exT = clozeEx.target;
         const blanked =
           lang === 'en'
             ? exT.replace(new RegExp(`\\b${clozeHost.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i'), '＿＿')
             : exT.replace(clozeHost.text, '＿＿');
         const hostReadingKey = (clozeHost.reading || clozeHost.text || '').trim();
         const blankedReading =
-          lang === 'ja' && clozeHost.example.reading && hostReadingKey && clozeHost.example.reading.includes(hostReadingKey)
-            ? clozeHost.example.reading.replace(hostReadingKey, '＿＿')
+          lang === 'ja' && clozeEx.reading && hostReadingKey && clozeEx.reading.includes(hostReadingKey)
+            ? clozeEx.reading.replace(hostReadingKey, '＿＿')
             : undefined;
-        const dist = pickDistractors(clozeHost, 61, 2);
+        const dist = pickDistractors(clozeHost, 61, 2).filter((d) => validateSentenceAgainstTaught(lang, d.text, lexicon).ok);
         if (blanked.includes('＿＿') && dist.length >= 1) {
           qs.push({
             id: `${lang}-pat-step-${clozeHost.id}`,
             kind: 'pattern-cloze',
             badge: 'Điền từ vào câu vừa học',
-            promptVi: `Chọn từ phù hợp điền vào chỗ trống (${clozeHost.example.vi}):`,
+            promptVi: `Chọn từ phù hợp điền vào chỗ trống (${clozeEx.vi}):`,
             targetText: blanked,
             reading: blankedReading,
             sentenceTarget: exT,
-            sentenceReading: clozeHost.example.reading,
-            sentenceVi: clozeHost.example.vi,
+            sentenceReading: clozeEx.reading,
+            sentenceVi: clozeEx.vi,
             options: shuffleWithSeed<LangOption>(
               [
                 { label: clozeHost.text, sub: formatLangSub(lang, clozeHost), value: clozeHost.text },
@@ -1379,7 +1456,7 @@ export function buildLangLessonSession(params: {
               seed + 63,
             ),
             answer: clozeHost.text,
-            explainVi: `${exT} — ${clozeHost.example.vi}`,
+            explainVi: `${exT} — ${clozeEx.vi}`,
             coachTipVi: clozeHost.noteVi || `${clozeHost.text} = ${clozeHost.meaningVi}`,
             sourceWord: clozeHost,
           });
@@ -1388,28 +1465,36 @@ export function buildLangLessonSession(params: {
     }
   }
 
-  // 7: Dịch Ngoại ngữ -> Việt — bỏ qua ở 3 bài đầu người mới tinh để 100% bài học xoay quanh đúng 4 từ lõi
-  const wToVi = isGentleBeginner
-    ? undefined
-    : (chosen.find((w) => isNaturalExTarget(w.example?.target)) ?? chosen.find((w) => w.example?.target) ?? chosen[0]);
-  if (wToVi) {
-    const exViObj = pickExampleForWord(wToVi, seed + 19);
-    const viToks = splitViTiles(exViObj.vi);
+  // 7: Dịch Ngoại ngữ -> Việt — chỉ dùng câu đã dạy + thẻ nhiễu tiếng Việt rút từ `effectiveAllowedPool`
+  const toViCand = isGentleBeginner
+    ? null
+    : selectOrComposeCurriculumSentence({
+        lang,
+        focusWords: chosen,
+        unitTaughtWords,
+        allowedWords: effectiveAllowedPool,
+        lexicon,
+        extraUnitCandidates,
+        excludeTargets: usedSentenceTargets,
+        seed: seed + 19,
+      });
+  if (toViCand?.target) {
+    usedSentenceTargets.add(toViCand.target.toLowerCase());
+    const wToVi = (toViCand.sourceWord as LangVocabItem | undefined) ?? chosen[0];
+    const viToks = splitViTiles(toViCand.vi);
     const viLower = new Set(viToks.map((t) => t.toLowerCase()));
-    const extraVi = ['tôi', 'bạn', 'rất', 'không', 'đi', 'thích', 'vui', 'khỏe'].filter(
-      (x) => !viLower.has(x),
-    );
+    const extraVi = buildTaughtViDistractors(effectiveAllowedPool, viLower, seed + 71, 3);
     qs.push({
       id: `${lang}-tovi-${wToVi.id}`,
       kind: 'translate-to-vi',
       badge: lang === 'en' ? 'Dịch Anh → Việt' : 'Dịch Nhật → Việt',
       promptVi: 'Đọc/nghe câu sau và dịch sang tiếng Việt (chạm từng từ để soi nghĩa):',
-      sentenceTarget: exViObj.target,
-      sentenceReading: exViObj.reading,
-      sentenceVi: exViObj.vi,
-      bankTiles: shuffleWithSeed([...viToks, ...extraVi.slice(0, 3)], seed + 71),
-      answer: exViObj.vi,
-      explainVi: `${exViObj.target} → "${exViObj.vi}"`,
+      sentenceTarget: toViCand.target,
+      sentenceReading: toViCand.reading,
+      sentenceVi: toViCand.vi,
+      bankTiles: shuffleWithSeed([...viToks, ...extraVi], seed + 71),
+      answer: toViCand.vi,
+      explainVi: `${toViCand.target} → "${toViCand.vi}"`,
       coachTipVi:
         wToVi.noteVi ||
         (lang === 'en'
@@ -1417,23 +1502,35 @@ export function buildLangLessonSession(params: {
           : `Từ trọng tâm: 「${wToVi.text}」 (${wToVi.meaningVi}). Đọc kỹ chủ đề câu và sắc thái lịch sự ở cuối câu.`),
       sourceWord: wToVi,
       hideHintsBeforeAnswer: isLegendary || unit.stage >= 3,
+      curriculumSentenceTier: toViCand.tier,
     });
   }
 
-  // 8: Dịch Việt -> Ngoại ngữ — bỏ qua ở 2 bài đầu của người mới hoàn toàn (Duolingo chỉ mở sau khi quen từ)
-  const wToTarget = isGentleBeginner
-    ? undefined
-    : ([...chosen].reverse().find((w) => isNaturalExTarget(w.example?.target)) ?? chosen[3] ?? chosen[1] ?? chosen[0]);
-  if (wToTarget) {
-    const exTgtObj = pickExampleForWord(wToTarget, seed + 29);
-    const targetToks = splitLangTargetTiles(lang, exTgtObj.target, pool);
+  // 8: Dịch Việt -> Ngoại ngữ — chỉ dùng câu + thẻ nhiễu nằm 100% trong `taught_set`
+  const toTgtCand = isGentleBeginner
+    ? null
+    : selectOrComposeCurriculumSentence({
+        lang,
+        focusWords: [...chosen].reverse(),
+        unitTaughtWords,
+        allowedWords: effectiveAllowedPool,
+        lexicon,
+        extraUnitCandidates,
+        excludeTargets: usedSentenceTargets,
+        seed: seed + 29,
+      });
+  if (toTgtCand?.target) {
+    usedSentenceTargets.add(toTgtCand.target.toLowerCase());
+    const wToTarget = (toTgtCand.sourceWord as LangVocabItem | undefined) ?? chosen[chosen.length - 1] ?? chosen[0];
+    const targetToks = splitLangTargetTiles(lang, toTgtCand.target, effectiveAllowedPool);
     const tgtNormSet = new Set(targetToks.map((t) => t.trim().toLowerCase()));
-    const distCandidates = pickDistractors(wToTarget, 83, 6);
+    const distCandidates = pickDistractors(wToTarget, 83, 8);
     const distractorWords: ScoredLangDistractor[] = [];
     const seenTgtDist = new Set<string>(tgtNormSet);
     for (const d of distCandidates) {
       const key = d.text.trim().toLowerCase();
       if (!key || seenTgtDist.has(key)) continue;
+      if (!validateSentenceAgainstTaught(lang, d.text, lexicon).ok) continue;
       seenTgtDist.add(key);
       distractorWords.push(d);
       if (distractorWords.length >= 2) break;
@@ -1445,13 +1542,13 @@ export function buildLangLessonSession(params: {
       kind: 'translate-to-target',
       badge: lang === 'en' ? 'Dịch Việt → Anh' : 'Dịch Việt → Nhật',
       promptVi: `Dịch câu tiếng Việt sang ${lang === 'en' ? 'tiếng Anh' : 'tiếng Nhật'} (chạm thẻ từ hoặc gõ phím):`,
-      sentenceTarget: exTgtObj.target,
-      sentenceReading: exTgtObj.reading,
-      sentenceVi: exTgtObj.vi,
+      sentenceTarget: toTgtCand.target,
+      sentenceReading: toTgtCand.reading,
+      sentenceVi: toTgtCand.vi,
       bankTiles: targetBankTiles,
-      bankTilePhonetics: buildLangBankTilePhonetics(lang, targetBankTiles, [wToTarget, ...distractorWords, ...effectiveAllowedPool, ...pool]),
-      answer: exTgtObj.target,
-      explainVi: `${exTgtObj.target} — ${exTgtObj.vi}`,
+      bankTilePhonetics: buildLangBankTilePhonetics(lang, targetBankTiles, [wToTarget, ...distractorWords, ...effectiveAllowedPool]),
+      answer: toTgtCand.target,
+      explainVi: `${toTgtCand.target} — ${toTgtCand.vi}`,
       coachTipVi:
         wToTarget.noteVi ||
         (lang === 'en'
@@ -1459,18 +1556,30 @@ export function buildLangLessonSession(params: {
           : `Từ trọng tâm: 「${wToTarget.text}」 (${wToTarget.meaningVi}). Kiểm tra đúng trợ từ và đuôi động từ cuối câu.`),
       sourceWord: wToTarget,
       hideHintsBeforeAnswer: isLegendary,
+      curriculumSentenceTier: toTgtCand.tier,
     });
   }
 
-  // 9: Nói to chấm điểm — người mới tinh chỉ đọc 1 từ đơn/cụm ngắn vừa học, không ép đọc cả câu dài!
+  // 9: Nói to chấm điểm — người mới tinh chỉ đọc 1 từ đơn/cụm ngắn vừa học; các chặng sau đọc câu ĐÃ DẠY hợp lệ!
+  const spCand = isGentleBeginner
+    ? null
+    : selectOrComposeCurriculumSentence({
+        lang,
+        focusWords: [...chosen].reverse(),
+        unitTaughtWords,
+        allowedWords: effectiveAllowedPool,
+        lexicon,
+        extraUnitCandidates,
+        seed: seed + 37,
+      });
   const spW =
     isGentleBeginner
       ? (chosen[chosen.length - 1] ?? chosen[0])
-      : ([...chosen].reverse().find((w) => isNaturalExTarget(w.example?.target)) ?? chosen[chosen.length - 1] ?? chosen[0]);
+      : ((spCand?.sourceWord as LangVocabItem | undefined) ?? chosen[chosen.length - 1] ?? chosen[0]);
   if (spW) {
-    const speakTarget = isGentleBeginner ? spW.text : spW.example.target;
-    const speakReading = isGentleBeginner ? spW.reading : spW.example.reading;
-    const speakVi = isGentleBeginner ? spW.meaningVi : spW.example.vi;
+    const speakTarget = isGentleBeginner ? spW.text : (spCand?.target ?? spW.text);
+    const speakReading = isGentleBeginner ? spW.reading : (spCand?.reading ?? spW.reading);
+    const speakVi = isGentleBeginner ? spW.meaningVi : (spCand?.vi ?? spW.meaningVi);
     qs.push({
       id: `${lang}-speak-${spW.id}`,
       kind: 'quick-speak',

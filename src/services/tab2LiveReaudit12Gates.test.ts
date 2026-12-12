@@ -877,7 +877,7 @@ describe('Tab 2 — 12 cổng khoá hồi quy toàn kho sau quét lại 11/12/20
       ['ngày (trong tháng), số hiệu', '号', 'cal-day-num'],
       ['tuần, thứ', '星期', 'cal-week'],
       ['Chủ nhật (khẩu ngữ)', '星期天', 'cal-sunday'],
-      ['Chủ nhật (văn viết)', '星期日', 'cal-sunday'],
+      ['Chủ nhật (văn viết)', '星期日', 'cal-sun-formal'],
       ['nửa năm', '半年', 'cal-half-year'],
       ['thứ hai, thứ nhì', '第二', 'ord-second'],
     ];

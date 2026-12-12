@@ -304,7 +304,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                 <div style="display:flex;align-items:center;gap:10px;width:100%;">
                   ${visualHtml}
                   <div style="display:flex;flex-direction:column;min-width:0;flex:1;">
-                    <span lang="${lang === 'ja' ? 'ja' : 'en'}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:18px;font-weight:800;color:var(--ac-ink);line-height:1.5;">${lang === 'ja' && showJaFuri && w.reading ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
+                    <span lang="${lang === 'ja' ? 'ja' : 'en'}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:16.5px;font-weight:800;color:var(--ac-ink);line-height:1.45;word-break:normal;overflow-wrap:normal;">${lang === 'ja' && showJaFuri && w.reading ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
                     ${showHints ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:12px;color:var(--ac-muted);font-weight:600;">${escapeHtml(displayPhonetic)}${w.hanViet ? ` · Hán–Việt: ${escapeHtml(w.hanViet)}` : ''}</span>` : ''}
                   </div>
                   <span data-card-speaker aria-hidden="true" style="width:26px;height:26px;border-radius:8px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:var(--ac-brand-soft);color:${course.accentText};">${NODE_SVG.speaker}</span>
@@ -360,14 +360,14 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
           }
         </div>
         <div data-vocab-status role="status" style="display:none;margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);color:var(--ac-brand-text);font-size:13px;font-weight:700;"></div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px;margin-bottom:${connectorWords.length > 0 ? '14px' : '20px'};">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin-bottom:${connectorWords.length > 0 ? '14px' : '20px'};">
           ${renderWordCardsHtml(displayWords)}
         </div>
         ${
           connectorWords.length > 0
             ? `<div data-gb-connectors style="margin-bottom:20px;padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
                  <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);margin-bottom:8px;">Từ nối & chuyển ý ôn kèm (${connectorWords.length} từ — tách riêng khỏi từ vựng chủ đề)</div>
-                 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px;">
+                 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;">
                    ${renderWordCardsHtml(connectorWords)}
                  </div>
                </div>`
@@ -376,7 +376,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
 
         <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
           <a href="#/${lang}/lesson/${unit.id}/1" class="btn btn-comm" style="background:${course.accentColor};border-color:${course.accentColor};border-bottom-color:${course.accentDeep};">Bắt đầu học →</a>
-          <a href="#/${lang}/legendary/${unit.id}" class="btn btn-write">Thử Huyền Thoại</a>
+          ${activeBand === '4-6' ? '' : `<a href="#/${lang}/legendary/${unit.id}" class="btn btn-write">Thử Huyền Thoại</a>`}
         </div>
       </div>
     `;
@@ -625,7 +625,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
           brain: { label: 'Mục tiêu Thói quen mỗi ngày · Nhẹ nhàng ôn tập đều đặn', cta: 'Mở Ôn tập hôm nay →', href: '#/review' },
         };
         const r = activeBand === '4-6'
-          ? { label: 'Học nhẹ nhàng qua hình ảnh và âm thanh mỗi ngày', cta: 'Nghe Truyện tranh →', href: `#/${lang}/stories` }
+          ? { label: 'Học qua hình ảnh và âm thanh mỗi ngày', cta: 'Nghe Truyện tranh →', href: `#/${lang}/stories` }
           : (reasonMeta[settings.reason ?? 'brain'] ?? reasonMeta.brain);
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;border-radius:14px;background:var(--ac-surface);border:1.5px solid var(--ac-border);margin-bottom:14px;font-size:13px;">
           <div><strong style="color:var(--ac-brand-text);">${escapeHtml(adaptInstructionForAgeBand(lvName, activeBand))}</strong> <span style="color:var(--ac-muted);">· ${escapeHtml(adaptInstructionForAgeBand(r.label, activeBand))}</span></div>

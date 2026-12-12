@@ -14,6 +14,10 @@ import {
 import { buildTopicMicroLessons } from './duoSessionGenerator';
 import { buildLangMicroLessons } from './langCourseEngine';
 import { gradeVietnameseTranslation } from './translationGrader';
+import { sanitizeHintAgainstAnswerLeak } from './promptFirstFeedback';
+import { adaptInstructionForAgeBand } from './childCopyAdapter';
+import { evaluateExtensiveListeningCoverage } from './extensiveListeningCoverage';
+import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
 import type { CurriculumMeta, LessonItem, WordItem } from '../types/curriculum';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
@@ -102,7 +106,7 @@ describe('Tab 2 Wave 10 — Visual Coverage, 0-Collision per Lesson, Calendar SV
       ['ngày (trong tháng), số hiệu', '号', 'cal-day-num'],
       ['tuần, thứ', '星期', 'cal-week'],
       ['Chủ nhật (khẩu ngữ)', '星期天', 'cal-sunday'],
-      ['Chủ nhật (văn viết)', '星期日', 'cal-sunday'],
+      ['Chủ nhật (văn viết)', '星期日', 'cal-sun-formal'],
       ['hôm qua', '昨天', 'cal-yesterday'],
       ['thứ hai, thứ nhì', '第二', 'ord-second'],
       ['tuổi', '岁', 'age-years'],
@@ -273,5 +277,43 @@ describe('Tab 2 Wave 10 — Visual Coverage, 0-Collision per Lesson, Calendar SV
     expect(gradeVietnameseTranslation('Tên bạn là gì?', 'Bạn tên là gì?').ok).toBe(true);
     expect(gradeVietnameseTranslation('Bạn tên gì là', 'Bạn tên là gì?').ok).toBe(false);
     expect(gradeVietnameseTranslation('Tên là bạn gì', 'Bạn tên là gì?').ok).toBe(false);
+  });
+
+  it('5. CI #135 live-audit regressions: Furigana 音楽が, VI đồng nghĩa giáo viên, ẩn (•••), badge POS gọn 1 dòng & không cụt chữ', () => {
+    // 1. Furigana anchor matching: 音楽が -> おん・がく + 好 -> す
+    const ruby = renderJapaneseRubyHtml('わたしは写真と音楽が好きです。', 'わたしはしゃしんとおんがくがすきです。');
+    expect(ruby).toBe(
+      'わたしは<ruby class="yb-ruby">写<rt>しゃ</rt></ruby><ruby class="yb-ruby">真<rt>しん</rt></ruby>と<ruby class="yb-ruby">音<rt>おん</rt></ruby><ruby class="yb-ruby">楽<rt>がく</rt></ruby>が<ruby class="yb-ruby">好<rt>す</rt></ruby>きです。',
+    );
+
+    // 2. Đồng nghĩa giáo viên / cô giáo + gõ không dấu đồng nhất
+    expect(gradeVietnameseTranslation('Cô ấy là giáo viên của tôi', 'Cô ấy là cô giáo của tôi.').ok).toBe(true);
+    expect(gradeVietnameseTranslation('Co ay la co giao cua toi', 'Cô ấy là cô giáo của tôi.').ok).toBe(true);
+    expect(gradeVietnameseTranslation('Co ay la giao vien cua toi', 'Cô ấy là cô giáo của tôi.').ok).toBe(true);
+
+    // 3. Hint nấc 2 không còn rò (•••)
+    const cleanHint = sanitizeHintAgainstAnswerLeak('Ví dụ: Cô ấy là cô giáo của tôi. (She is my teacher).', 'She is my teacher');
+    expect(cleanHint).not.toContain('(•••)');
+
+    // 4. POS badge gọn 1 dòng, không còn chữ LƯỢNG hay Khái niệm bị cắt
+    const posBadge = renderConceptVisualBadgeHtml('cái (lượng từ chung)', '个', 38);
+    expect(posBadge).toContain('L.TỪ');
+    expect(posBadge).not.toContain('LƯỢNG');
+    expect(posBadge).not.toContain('Khái niệm');
+    expect(renderConceptVisualBadgeHtml('trân trọng', 'cherish', 38)).toContain('ĐỘNG');
+    expect(renderConceptVisualBadgeHtml('đồ nội thất', 'furniture', 38)).toContain('DANH');
+
+    // 5. Extensive listening không lặp "trước trước"
+    const evalRes = evaluateExtensiveListeningCoverage({
+      lang: 'zh',
+      texts: ['很高兴认识你'],
+      knownTokens: new Set<string>(),
+      prereqTopicId: 101,
+    });
+    expect(evalRes.badgeVi).not.toContain('trước trước');
+
+    // 6. Không còn "mỗi!" hay "sai sẽ!" khi rút gọn cho trẻ
+    expect(adaptInstructionForAgeBand('Học qua hình ảnh và âm thanh mỗi ngày', '4-6')).not.toMatch(/mỗi!$/);
+    expect(adaptInstructionForAgeBand('Nghe âm và viết lại chữ "một" (sai sẽ hiện mẫu):', '7-11')).not.toContain('sai sẽ!');
   });
 });

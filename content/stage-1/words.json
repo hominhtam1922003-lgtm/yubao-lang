@@ -569,7 +569,7 @@
     "hanViet": "Dã",
     "falseFriendLevel": 0,
     "partOfSpeech": "Phó từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Dã\", bộ 乚 — 乚",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Dã\", bộ 乚 — nét sổ cong",
     "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"cũng\" cho câu. Vd: 我也是学生。 (Tôi cũng là học sinh.)."
   },
   {
@@ -1534,7 +1534,7 @@
     "hanViet": "Tái",
     "falseFriendLevel": 0,
     "partOfSpeech": "Phó từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Tái\", bộ 冂 — 冂",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Tái\", bộ 冂 — khung ngoài",
     "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"lại\" cho câu. Vd: 明天再见！ (Ngày mai gặp lại nhé!)."
   },
   {
@@ -1567,7 +1567,7 @@
     "hanViet": "Tiên",
     "falseFriendLevel": 0,
     "partOfSpeech": "Phó từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Tiên\", bộ 儿 — 儿",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Tiên\", bộ 儿 — người đi, chân",
     "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"trước\" cho câu. Vd: 你先走吧。 (Bạn đi trước đi.)."
   },
   {
@@ -2433,7 +2433,7 @@
     "hanViet": "Tả",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Tả\", bộ 冖 — 冖",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Tả\", bộ 冖 — mái che, trùm",
     "usageNoteVi": "Động từ diễn tả hành động \"viết\", phủ định bằng 不 hoặc 没 phía trước. Vd: 小朋友正在学写汉字。 (Các bạn nhỏ đang học viết chữ Hán.)."
   },
   {
@@ -2582,7 +2582,7 @@
     "hanViet": "Yếu",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Yếu\", bộ 覀 — 覀",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Yếu\", bộ 覀 — che phủ, phía tây",
     "usageNoteVi": "Chỉ hành động \"muốn\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 我要一杯茶。 (Cho tôi một ly trà.)."
   },
   {
@@ -2646,7 +2646,7 @@
     "hanViet": "Năng",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Năng\", bộ ⺼ — ⺼",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Năng\", bộ ⺼ — thịt, cơ thể",
     "usageNoteVi": "Động từ diễn tả hành động \"có thể\", phủ định bằng 不 hoặc 没 phía trước. Vd: 你能帮我买张车票吗？ (Bạn có thể giúp mình mua một tấm vé xe không?)."
   },
   {
@@ -2763,7 +2763,7 @@
     "hanViet": "Liễu",
     "falseFriendLevel": 0,
     "partOfSpeech": "Trợ từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Liễu\", bộ 亅 — 亅",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Liễu\", bộ 亅 — nét móc",
     "usageNoteVi": "Từ nhỏ đứng kèm động từ/danh từ hoặc cuối câu để tạo sắc thái \"rồi\". Vd: 我来了！ (Tôi đến rồi!)."
   },
   {
@@ -3054,7 +3054,7 @@
     "hanViet": "Đa",
     "falseFriendLevel": 0,
     "partOfSpeech": "Số từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Đa\", bộ 夕 — 夕",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Đa\", bộ 夕 — chiều tối",
     "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"nhiều\", thường đi cùng lượng từ trước danh từ. Vd: 我的房间号是多少？ (Số phòng của tôi là số nào?)."
   },
   {
@@ -3299,7 +3299,7 @@
     "hanViet": "Băng",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Băng\", bộ 冫 — 冫",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Băng\", bộ 冫 — băng giá",
     "usageNoteVi": "Từ gọi tên \"đá lạnh\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我要一杯冰茶。 (Cho tôi một ly trà đá.)."
   },
   {
@@ -3359,7 +3359,7 @@
     "hanViet": "Điềm",
     "falseFriendLevel": 0,
     "partOfSpeech": "Tính từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Điềm\", bộ 甘 — 甘",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Điềm\", bộ 甘 — ngọt ngào",
     "usageNoteVi": "Dùng miêu tả đặc điểm \"ngọt\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 这杯奶茶太甜了，少糖吧！ (Ly trà sữa này ngọt quá, ít đường đi!)."
   },
   {
@@ -4990,7 +4990,7 @@
     "hanViet": "Sự",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Sự\", bộ 亅 — 亅",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Sự\", bộ 亅 — nét móc",
     "usageNoteVi": "Dùng gọi \"việc\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我现在有很多事要做。 (Tôi có rất nhiều việc cần làm bây giờ.)."
   },
   {
@@ -6020,7 +6020,7 @@
     "hanViet": "Ngoại",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Ngoại\", bộ 夕 — 夕",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Ngoại\", bộ 夕 — chiều tối",
     "usageNoteVi": "Danh từ chỉ \"ngoài\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 学校外有一家新书店。 (Bên ngoài trường học có một hiệu sách mới.)."
   },
   {
@@ -6543,7 +6543,7 @@
     "hanViet": "Nguyên",
     "falseFriendLevel": 0,
     "partOfSpeech": "Lượng từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Nguyên\", bộ 儿 — 儿",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Nguyên\", bộ 儿 — người đi, chân",
     "usageNoteVi": "Đặt giữa số từ hoặc 这/那 và danh từ khi đếm theo đơn vị \"tệ\". Vd: 这本汉语书二十元。 (Quyển sách tiếng Hán này hai mươi tệ.)."
   },
   {
@@ -7301,7 +7301,7 @@
     "hanViet": "Lãnh",
     "falseFriendLevel": 0,
     "partOfSpeech": "Tính từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Lãnh\", bộ 冫 — 冫",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Lãnh\", bộ 冫 — băng giá",
     "usageNoteVi": "Tính từ tả trạng thái \"lạnh\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 今天有点冷。 (Hôm nay trời hơi lạnh.)."
   },
   {
@@ -11021,7 +11021,7 @@
     "hanViet": "Tựu",
     "falseFriendLevel": 0,
     "partOfSpeech": "Phó từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Tựu\", bộ 尢 — 尢",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Tựu\", bộ 尢 — bước chân khập khiễng",
     "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"thì\" cho câu. Vd: 明天我八点就去学校。 (Ngày mai tám giờ tôi liền đến trường.)."
   },
   {
@@ -11308,7 +11308,7 @@
     "hanViet": "Tối",
     "falseFriendLevel": 0,
     "partOfSpeech": "Phó từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Tối\", bộ 曰 — 曰",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Tối\", bộ 曰 — nói, lời nói",
     "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"nhất\" cho câu. Vd: 我最爱喝去冰奶茶。 (Tôi thích nhất là uống trà sữa không đá.)."
   },
   {
@@ -11598,7 +11598,7 @@
     "hanViet": "Mỗi",
     "falseFriendLevel": 0,
     "partOfSpeech": "Đại từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Mỗi\", bộ 母 — 母",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Mỗi\", bộ 母 — mẹ",
     "usageNoteVi": "Dùng thay cho người, vật, nơi chốn hay câu hỏi \"mỗi\" trong giao tiếp. Vd: 每个小朋友都有苹果。 (Mỗi bạn nhỏ đều có táo.)."
   },
   {
@@ -11681,7 +11681,7 @@
     "hanViet": "Ly",
     "falseFriendLevel": 0,
     "partOfSpeech": "Giới từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Ly\", bộ 禸 — 禸",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Ly\", bộ 禸 — dấu chân thú",
     "usageNoteVi": "Đứng trước danh từ/đại từ để nối ý \"cách\" vào hành động chính của câu. Vd: 我们学校离车站不远。 (Trường chúng tôi cách nhà ga không xa.)."
   },
   {
@@ -11863,7 +11863,7 @@
     "hanViet": "Hựu",
     "falseFriendLevel": 0,
     "partOfSpeech": "Phó từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Hựu\", bộ 又 — 又",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Hựu\", bộ 又 — bàn tay phải, lặp lại",
     "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"lại\" cho câu. Vd: 这杯奶茶又甜又好喝！ (Ly trà sữa này vừa ngọt vừa ngon!)."
   },
   {
@@ -11888,7 +11888,7 @@
     "ageBand": "7-11",
     "hanViet": "Cai",
     "falseFriendLevel": 0,
-    "partOfSpeech": "Đại từ",
+    "partOfSpeech": "Động từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Cai\", bộ 讠 — ngôn (lời nói)",
     "usageNoteVi": "Dùng thay cho người, vật, nơi chốn hay câu hỏi \"đến lúc phải\" trong giao tiếp. Vd: 我该去睡觉了。 (Tôi phải đi ngủ.)."
   },
@@ -11915,7 +11915,7 @@
     "hanViet": "Cánh",
     "falseFriendLevel": 0,
     "partOfSpeech": "Phó từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Cánh\", bộ 曰 — 曰",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Cánh\", bộ 曰 — nói, lời nói",
     "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"hơn\" cho câu. Vd: 这家饭店的饺子更好吃。 (Sủi cảo của nhà hàng này ngon hơn.)."
   },
   {

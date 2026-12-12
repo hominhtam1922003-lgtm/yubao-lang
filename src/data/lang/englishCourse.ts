@@ -135,7 +135,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Radio Tập 1 · Làm quen ở quán Café London',
       subtitleVi: 'Luyện nghe đoạn chào hỏi tự nhiên giữa hai sinh viên mới gặp nhau',
       tracks: [
-        { speaker: 'Alex', target: 'Excuse me, is this seat nice?', vi: 'Xin lỗi, chỗ này còn trống không?' },
+        { speaker: 'Alex', target: 'Excuse me, is this seat free?', vi: 'Xin lỗi, chỗ này còn trống không?' },
         { speaker: 'Linh', target: 'Yes, welcome! My name is Linh.', vi: 'Vâng, mời bạn ngồi! Mình tên là Linh.' },
         { speaker: 'Alex', target: 'Nice to meet you, Linh. I am Alex from London.', vi: 'Rất vui được gặp Linh. Mình là Alex ở London.' },
         { speaker: 'Linh', target: 'Nice to meet you too! How are you today?', vi: 'Mình cũng rất vui được gặp bạn! Hôm nay bạn khỏe không?' },

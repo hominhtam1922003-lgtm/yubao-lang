@@ -57,6 +57,10 @@ jobs:
         run: npm run qa:content
       - name: Run Content Readings & Polyphone Gate (DT2-024/025/026/YL-016/030/UAT-BUG-002)
         run: npm run qa:readings
+      - name: Run 3-Language Visual Illustrations & SVG POS Badge Gate (Tab 2)
+        run: npm run qa:visuals
+      - name: Run 3-Language Cumulative Curriculum Sentence Gate (Tab 2)
+        run: npm run qa:curriculum-sentences
       - name: Run Audio Integrity & Manifest Gate (DT2-013/040/YL-037)
         run: npm run qa:audio
       - name: Run Stroke Data & Naming Gate (DT2-045/046/052)

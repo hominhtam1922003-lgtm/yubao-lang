@@ -750,7 +750,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           if (isPreschoolProfile && targetId && !isTopicAllowedForPreschool('zh', targetId, 'story')) {
             renderPreschoolBlockedCard(root, `zh-story-${targetId}`, `Truyện Chủ đề ${targetId}`, '#/stories');
           } else if (targetId && targetId < 100 && zhStUnlock && !zhStUnlock.isStageUnlocked(zhSt)) {
-            renderStageLockedCard(root, zhSt, zhStUnlock.lockReasonVi(zhSt), '#/stories');
+            renderStageLockedCard(root, zhSt, zhStUnlock.lockReasonVi(zhSt), '#/path');
           } else if (!isFeatureEnabled('stories')) {
             renderDisabledFeatureCard(root, 'stories', 'Truyện tương tác', '#/path');
           } else {
@@ -768,7 +768,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           if (isPreschoolProfile && targetId && !isTopicAllowedForPreschool('zh', targetId, 'radio')) {
             renderPreschoolBlockedCard(root, `zh-radio-${targetId}`, `Radio Chủ đề ${targetId}`, '#/radio');
           } else if (targetId && targetId < 100 && zhRdUnlock && !zhRdUnlock.isStageUnlocked(zhRd)) {
-            renderStageLockedCard(root, zhRd, zhRdUnlock.lockReasonVi(zhRd), '#/radio');
+            renderStageLockedCard(root, zhRd, zhRdUnlock.lockReasonVi(zhRd), '#/path');
           } else if (!isFeatureEnabled('radio')) {
             renderDisabledFeatureCard(root, 'radio', 'Radio & Nhập vai', '#/path');
           } else {

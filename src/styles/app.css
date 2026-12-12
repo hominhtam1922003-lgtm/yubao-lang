@@ -136,7 +136,9 @@ ruby.yb-ruby rt {
   font-family: var(--ac-font-ja);
 }
 
-html[data-theme='dark'] {
+html[data-theme='dark'],
+html.theme-dark,
+body[data-theme='dark'] {
   color-scheme: dark;
   --ac-bg: #0A0F1C;
   --ac-bg-soft: #111827;
@@ -217,6 +219,49 @@ html[data-theme='dark'] .yb-milestone-card.is-done * {
 html[data-theme='dark'] .yb-milestone-card.is-current .yb-milestone-icon {
   background: var(--ac-brand-deep);
   color: #FFFFFF !important;
+}
+
+html[data-theme='dark'] .yw-study-stage,
+html.theme-dark .yw-study-stage {
+  background: #0A0F1C;
+  color: #F8FAFC;
+}
+
+html[data-theme='dark'] .clay-card,
+html.theme-dark .clay-card,
+html[data-theme='dark'] .ac-sidebar,
+html[data-theme='dark'] .ac-rail-card,
+html[data-theme='dark'] .ac-mobile-header {
+  background: #161F31;
+  color: #F8FAFC;
+  border-color: #283448;
+}
+
+html[data-theme='dark'] .yw-study-stage .btn-soft,
+html[data-theme='dark'] .yw-guidebook-modal .btn-soft,
+html.theme-dark .yw-study-stage .btn-soft {
+  background: #161F31;
+  border-color: #3B4963;
+  border-bottom-color: #3B4963;
+  color: #F8FAFC;
+}
+
+html[data-theme='dark'] .yb-milestone-card,
+html[data-theme='dark'] .yb-milestone-card[data-lang-locked-msg] {
+  background: #161F31;
+  border-color: #283448;
+  border-bottom-color: #3B4963;
+  color: #F8FAFC;
+}
+
+html[data-theme='dark'] .yb-milestone-card[data-lang-locked-msg] {
+  background: #1B2538;
+  color: #E2E8F0;
+}
+
+html[data-theme='dark'] .yw-unit-visual {
+  background: rgba(241, 245, 249, 0.92) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
 }
 
 html[data-theme='dark'] [data-shell-age-badge] {
@@ -2379,6 +2424,12 @@ html.ac-font-large .clay-card {
 
 html[data-theme='dark'] .kids-visual-icon.is-fluent-color,
 html[data-theme='dark'] .kids-visual-icon {
-  background: rgba(255, 255, 255, 0.08) !important;
-  border-color: rgba(255, 255, 255, 0.16) !important;
+  background: rgba(241, 245, 249, 0.92) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+html[data-theme='dark'] .kids-visual-icon.is-pos-badge {
+  background: var(--ac-surface-soft) !important;
+  color: var(--ac-ink) !important;
+  border-color: var(--ac-border-strong) !important;
 }

@@ -135,7 +135,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       subtitleVi: 'Nghe mẫu giới thiệu chuẩn giọng Tokyo và nhập vai đáp lại',
       tracks: [
         { speaker: 'Kenji', target: 'こんにちは、けんじです。', reading: 'こんにちは、けんじです。', vi: 'Xin chào, mình là Kenji.' },
-        { speaker: 'Lan', target: 'はじめまして、ミンです。学生です。', reading: 'はじめまして、ミンです。がくせいです。', vi: 'Rất hân hạnh, mình là Minh. Mình là sinh viên.' },
+        { speaker: 'Minh', target: 'はじめまして、ミンです。学生です。', reading: 'はじめまして、ミンです。がくせいです。', vi: 'Rất hân hạnh, mình là Minh. Mình là sinh viên.' },
         { speaker: 'Kenji', target: 'よろしくお願いします！', reading: 'よろしくおねがいします！', vi: 'Rất mong được làm quen nhé!' },
       ],
       roleplay: [

@@ -15,6 +15,8 @@
     "qa:content:strict": "node scripts/content-qa-gates.mjs --audit-repo --strict && node scripts/generate-prereq-map.mjs --check",
     "qa:audio": "node scripts/verify-audio-integrity.mjs",
     "qa:readings": "node scripts/verify-content-readings.mjs && node scripts/generate-prereq-map.mjs --check",
+    "qa:visuals": "node scripts/verify-visual-illustrations.mjs",
+    "qa:curriculum-sentences": "node scripts/verify-curriculum-sentence-gate.mjs",
     "qa:sync-all": "node scripts/generate-prereq-map.mjs && node scripts/verify-build-profile.mjs --sync",
     "qa:fonts": "node scripts/verify-font-glyphs.mjs",
     "qa:fonts:dist": "node scripts/verify-font-glyphs.mjs --dist",

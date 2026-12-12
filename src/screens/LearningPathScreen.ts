@@ -326,7 +326,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
       const visualHtml =
         activeBand === '4-6'
           ? renderVisualCueTileHtml(w.meaningVi, w.hanzi, 46)
-          : renderConceptVisualBadgeHtml(w.meaningVi, w.hanzi, 38);
+          : renderConceptVisualBadgeHtml(w.meaningVi, w.hanzi, 38, w.partOfSpeech ?? '');
       return `
               <button type="button" class="yw-match-card" data-gb-audio="${escapeHtml(w.audio ?? '')}" data-gb-hanzi="${escapeHtml(w.hanzi)}" data-gb-pinyin="${escapeHtml(showGuidePinyin ? w.pinyin : '')}" data-gb-vi="${escapeHtml(w.meaningVi)}" aria-pressed="false" style="min-height:84px;padding:10px 12px;text-align:left;align-items:flex-start;">
                 <div style="display:flex;align-items:center;gap:10px;width:100%;">
@@ -435,7 +435,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
           <a href="#/duo/unit/${topic.id}/1" class="btn btn-comm">Bắt đầu học →</a>
           <a href="#/duo/components/${topic.id}" class="btn btn-soft">${escapeHtml(adaptInstructionForAgeBand('Cấu tạo Hán tự', activeBand))}</a>
-          <a href="#/duo/legendary/${topic.id}" class="btn btn-write">Thử Huyền Thoại</a>
+          ${activeBand === '4-6' ? '' : `<a href="#/duo/legendary/${topic.id}" class="btn btn-write">Thử Huyền Thoại</a>`}
         </div>
       </div>
     `;
@@ -692,7 +692,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
           brain: { label: 'Mục tiêu Thói quen mỗi ngày · Nhẹ nhàng ôn tập đều đặn', cta: 'Mở Ôn tập hôm nay →', href: '#/review' },
         };
         const r = activeBand === '4-6'
-          ? { label: 'Học nhẹ nhàng qua hình ảnh và âm thanh mỗi ngày', cta: 'Nghe Truyện tranh →', href: '#/stories' }
+          ? { label: 'Học qua hình ảnh và âm thanh mỗi ngày', cta: 'Nghe Truyện tranh →', href: '#/stories' }
           : (reasonMeta[settings.reason ?? 'brain'] ?? reasonMeta.brain);
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;border-radius:14px;background:var(--ac-surface);border:1.5px solid var(--ac-border);margin-bottom:14px;font-size:13px;">
           <div><strong style="color:var(--ac-brand-text);">${escapeHtml(lvName)}</strong> <span style="color:var(--ac-muted);">· ${escapeHtml(adaptInstructionForAgeBand(r.label, activeBand))}</span></div>
@@ -1075,7 +1075,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                 const visualHtml =
                   activeBand === '4-6'
                     ? renderVisualCueTileHtml(w.meaningVi, w.hanzi, 40)
-                    : renderConceptVisualBadgeHtml(w.meaningVi, w.hanzi, 34);
+                    : renderConceptVisualBadgeHtml(w.meaningVi, w.hanzi, 34, w.partOfSpeech ?? '');
                 return `
               <button type="button" class="yw-match-card" data-zh-search-speak="${escapeHtml(w.hanzi)}" data-zh-search-audio="${escapeHtml(w.audio ?? '')}" style="min-height:72px;padding:8px 10px;align-items:flex-start;text-align:left;">
                 <div style="display:flex;align-items:center;gap:8px;width:100%;">

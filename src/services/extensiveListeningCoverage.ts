@@ -110,16 +110,16 @@ export function evaluateExtensiveListeningCoverage(opts: {
     };
   }
   if (pct < 85) {
-    const topicHint =
+    const badgeVi =
       opts.prereqTopicId && opts.prereqTopicId < 100
-        ? `Chủ đề ${opts.prereqTopicId}`
-        : 'các bài học trước';
+        ? `Nên học thêm từ ở Chủ đề ${opts.prereqTopicId} trước (${pct}%)`
+        : `Nên học thêm từ ở các bài học trước (${pct}%)`;
     return {
       knownCoveragePct: pct,
       knownUnits,
       totalUnits,
       tier: 'needs-prereq',
-      badgeVi: `Nên học thêm từ ở ${topicHint} trước (${pct}%)`,
+      badgeVi,
       prereqTopicId: opts.prereqTopicId,
     };
   }

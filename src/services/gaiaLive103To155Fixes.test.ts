@@ -386,8 +386,8 @@ describe('Gaia Live Scan 5–10 Content & Data Regression Gates (Bugs 103–155)
     expect(getVisualCueForMeaning('nóng (đồ ăn/đồ uống)').id).toBe('nat-hot');
     expect(getVisualCueForMeaning('bố (của người khác / gọi bố)').id).toBe('fam-dad');
     expect(getVisualCueForMeaning('mẹ (của người khác / gọi mẹ)').id).toBe('fam-mom');
-    expect(getVisualCueForMeaning('chú / bác / cậu').id).toBe('family');
-    expect(getVisualCueForMeaning('anh chị em họ').id).toBe('family');
+    expect(getVisualCueForMeaning('chú / bác / cậu').id).toBe('fam-uncle');
+    expect(getVisualCueForMeaning('anh chị em họ').id).toBe('person-cousin');
 
     // Chống gán nhầm từ đồng âm / cụm trừu tượng
     expect(getVisualCueForMeaning('băng qua').id).not.toBe('drink-ice');

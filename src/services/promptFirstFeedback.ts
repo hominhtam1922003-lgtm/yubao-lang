@@ -153,7 +153,10 @@ export function sanitizeHintAgainstAnswerLeak(
       }
     }
   }
-  return out.replace(/•••(\s*•••)+/g, '•••').trim();
+  return out
+    .replace(/•••(\s*•••)+/g, '•••')
+    .replace(/\s*\(\s*•••\s*\)/g, '')
+    .trim();
 }
 
 /**

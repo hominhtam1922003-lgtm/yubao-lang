@@ -1852,7 +1852,7 @@
     "hanViet": "Thụ",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Thụ\", bộ 又 — 又",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Thụ\", bộ 又 — bàn tay phải, lặp lại",
     "usageNoteVi": "Dùng nói việc \"nhận\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 这个节目很受小朋友欢迎。 (Chương trình này rất được các bạn nhỏ yêu thích.)."
   },
   {
@@ -2147,7 +2147,7 @@
     "hanViet": "Biến",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Biến\", bộ 又 — 又",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Biến\", bộ 又 — bàn tay phải, lặp lại",
     "usageNoteVi": "Chỉ hành động \"thay đổi\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 秋天到了，天气慢慢变凉快了。 (Mùa thu đến rồi, thời tiết từ từ trở nên mát mẻ rồi.)."
   },
   {
@@ -2280,7 +2280,7 @@
     "hanViet": "Nan",
     "falseFriendLevel": 0,
     "partOfSpeech": "Tính từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Nan\", bộ 又 — 又",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Nan\", bộ 又 — bàn tay phải, lặp lại",
     "usageNoteVi": "Dùng miêu tả đặc điểm \"khó\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 我觉得写汉字有一点儿难。 (Mình cảm thấy viết chữ Hán có hơi khó một chút.)."
   },
   {
@@ -2491,7 +2491,7 @@
     "hanViet": "Thanh",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Thanh\", bộ 士 — 士",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Thanh\", bộ 士 — học giả, tráng sĩ",
     "usageNoteVi": "Dùng gọi \"tiếng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我叫了他两声，他没听见。 (Mình gọi anh ấy hai tiếng mà anh ấy không nghe thấy.)."
   },
   {
@@ -2732,7 +2732,7 @@
     "hanViet": "Kiểm",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Kiểm\", bộ ⺼ — ⺼",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Kiểm\", bộ ⺼ — thịt, cơ thể",
     "usageNoteVi": "Từ gọi tên \"mặt\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 跑步以后，他的脸红红的。 (Sau khi chạy bộ, mặt anh ấy đỏ ửng lên.)."
   },
   {
@@ -2759,7 +2759,7 @@
     "hanViet": "Song",
     "falseFriendLevel": 0,
     "partOfSpeech": "Lượng từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Song\", bộ 又 — 又",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Song\", bộ 又 — bàn tay phải, lặp lại",
     "usageNoteVi": "Đặt giữa số từ hoặc 这/那 và danh từ khi đếm theo đơn vị \"đôi\". Vd: 妈妈给我买了一双新球鞋。 (Mẹ đã mua cho mình một đôi giày thể thao mới.)."
   },
   {
@@ -2811,7 +2811,7 @@
     "hanViet": "Đoạn",
     "falseFriendLevel": 0,
     "partOfSpeech": "Lượng từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Đoạn\", bộ 殳 — 殳",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Đoạn\", bộ 殳 — cầm gậy, tác động",
     "usageNoteVi": "Đặt giữa số từ hoặc 这/那 và danh từ khi đếm theo đơn vị \"đoạn\". Vd: 每人读一段。 (Mỗi người đọc một đoạn.)."
   },
   {
@@ -2892,7 +2892,7 @@
     "hanViet": "Tạp",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Tạp\", bộ 卜 — 卜",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Tạp\", bộ 卜 — xem bói",
     "usageNoteVi": "Danh từ chỉ \"thẻ\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 请问这里可以用卡付款吗？ (Xin hỏi ở đây có thể thanh toán bằng thẻ không?)."
   },
   {
@@ -3184,7 +3184,7 @@
     "hanViet": "Tửu",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Tửu\", bộ 酉 — 酉",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Tửu\", bộ 酉 — bình rượu",
     "usageNoteVi": "Từ gọi tên \"rượu\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 你想再来杯酒吗？ (Bạn có muốn uống thêm một ly rượu nữa không?)."
   },
   {
@@ -3692,7 +3692,7 @@
     "hanViet": "Tây",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Tây\", bộ 西 — 西",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Tây\", bộ 西 — phương tây",
     "usageNoteVi": "Danh từ chỉ \"phía tây\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 从学校往西走五分钟就到。 (Từ trường đi về phía tây năm phút là tới.)."
   },
   {
@@ -3718,7 +3718,7 @@
     "hanViet": "Sai",
     "falseFriendLevel": 0,
     "partOfSpeech": "Tính từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Sai\", bộ 工 — 工",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Sai\", bộ 工 — công cụ, thợ",
     "usageNoteVi": "Dùng miêu tả đặc điểm \"kém\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 我的英文很差。 (Tiếng Anh của tôi rất tệ.)."
   },
   {
@@ -3904,7 +3904,7 @@
     "hanViet": "Cước",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Cước\", bộ ⺼ — ⺼",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Cước\", bộ ⺼ — thịt, cơ thể",
     "usageNoteVi": "Từ gọi tên \"bàn chân\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 孩子们洗了他们的脚。 (Mấy đứa nhỏ đã rửa chân.)."
   },
   {
@@ -3930,7 +3930,7 @@
     "hanViet": "Điện",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Điện\", bộ 曰 — 曰",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Điện\", bộ 曰 — nói, lời nói",
     "usageNoteVi": "Từ gọi tên \"điện\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我的手机快要没有电了。 (Điện thoại của mình sắp hết pin rồi.)."
   },
   {
@@ -4385,7 +4385,7 @@
     "hanViet": "Quan",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Quan\", bộ 丷 — 丷",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Quan\", bộ 丷 — sừng, tách đôi",
     "usageNoteVi": "Dùng nói việc \"đóng\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 不关我的事。 (Không phải chuyện của tôi.)."
   },
   {
@@ -4707,7 +4707,7 @@
     "hanViet": "Thối",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Thối\", bộ ⺼ — ⺼",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Thối\", bộ ⺼ — thịt, cơ thể",
     "usageNoteVi": "Dùng gọi \"cẳng chân\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 昨天去爬山，今天腿有点儿疼。 (Hôm qua đi leo núi, hôm nay chân hơi đau một chút.)."
   },
   {
@@ -4733,7 +4733,7 @@
     "hanViet": "Nhai",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Nhai\", bộ 行 — 行",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Nhai\", bộ 行 — đi lại, đường phố",
     "usageNoteVi": "Dùng gọi \"phố\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 晚上的这条街非常热闹。 (Con phố này vào buổi tối vô cùng náo nhiệt.)."
   },
   {
@@ -4918,7 +4918,7 @@
     "hanViet": "Dưỡng",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Dưỡng\", bộ 丷 — 丷",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Dưỡng\", bộ 丷 — sừng, tách đôi",
     "usageNoteVi": "Động từ diễn tả hành động \"nuôi\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我要养一大家子。 (Tôi phải nuôi sống một gia đình đông người.)."
   },
   {
@@ -5858,7 +5858,7 @@
     "hanViet": "Bắc",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Bắc\", bộ 匕 — 匕",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Bắc\", bộ 匕 — cái thìa, dao găm",
     "usageNoteVi": "Dùng gọi \"phía bắc\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 从车站往北走就能看到商场。 (Từ nhà ga đi về phía bắc là có thể nhìn thấy trung tâm thương mại.)."
   },
   {
@@ -6233,7 +6233,7 @@
     "hanViet": "Ba",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Ba\", bộ 爪 — 爪",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Ba\", bộ 爪 — móng vuốt, bàn tay",
     "usageNoteVi": "Chỉ hành động \"leo\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 小猫很快爬到了椅子上。 (Chú mèo nhỏ nhanh chóng trèo lên trên ghế.)."
   },
   {

@@ -44,6 +44,12 @@ import {
   type ChineseGradeResult,
   type HanziCharDiffResult,
 } from './translationGrader';
+import {
+  buildTaughtLexicon,
+  buildTaughtViDistractors,
+  selectOrComposeCurriculumSentence,
+  validateSentenceAgainstTaught,
+} from './sentenceCurriculumGate';
 
 export { diffHanziByChar, type HanziCharDiffResult };
 import type { CurriculumMeta, GrammarSpotlight, LessonItem, PatternItem, WordItem } from '../types/curriculum';
@@ -121,6 +127,8 @@ export interface DuoQuestion {
   hidePinyinBeforeAnswer?: boolean;
   /** Cờ true nếu câu hỏi có bất kỳ đáp án nhiễu nào lấy ngoài taught_set (YL-001). */
   hasUntaughtDistractor?: boolean;
+  /** Tầng nguồn câu trong `selectOrComposeCurriculumSentence` (1 = ví dụ gốc của sourceWord, 2/3 = câu đã học của topic hoặc câu tự ghép). */
+  curriculumSentenceTier?: 1 | 2 | 3;
 }
 
 export interface TopicMicroLesson {
@@ -1089,12 +1097,34 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     effectiveAllowedPool.push(w);
   }
 
+  const unitTaughtWords = effectiveAllowedPool.filter((w) => w.topicId === topicId);
+  const grammarText = grammar
+    ? [grammar.title, grammar.formula, grammar.explainVi, grammar.vsVietnameseVi ?? ''].join(' ')
+    : '';
+  const zhLexicon = buildTaughtLexicon({
+    lang: 'zh',
+    allowedWords: effectiveAllowedPool,
+    grammarText,
+    unitOrTopicId: topicId,
+    stage,
+  });
+  const extraZhCandidates = patterns
+    .filter((p) => p.exampleHanzi && (p.exampleVi || p.meaningVi))
+    .map((p) => ({
+      target: p.exampleHanzi,
+      pinyin: p.examplePinyin,
+      vi: p.exampleVi || p.meaningVi,
+      audio: p.audio,
+    }));
+
   const qs: DuoQuestion[] = [];
   const pickMeaningOpts = (
     target: WordItem,
     salt: number,
   ): { options: DuoOption[]; hasUntaughtDistractor: boolean } => {
-    const others = pickSmartDistractors(target, focusWords, pool, 3, seed + salt, false, effectiveAllowedPool);
+    const others = pickSmartDistractors(target, focusWords, pool, 3, seed + salt, false, effectiveAllowedPool, {
+      allowUntaughtFallback: false,
+    });
     const hasUntaughtDistractor = others.some((d) => Boolean(d.relation.untaught));
     const options = shuffleWithSeed<DuoOption>(
       [
@@ -1125,7 +1155,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       seed + salt,
       isListening,
       effectiveAllowedPool,
-      { avoidHomophones: isListening },
+      { avoidHomophones: isListening, allowUntaughtFallback: false },
     );
     const hasUntaughtDistractor = others.some((d) => Boolean(d.relation.untaught));
     const options = shuffleWithSeed<DuoOption>(
@@ -1379,8 +1409,23 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         },
       ],
     };
-    const legos = legoMap[lessonIndex] ?? [];
+    const legos = (legoMap[lessonIndex] ?? []).filter((lg) => validateSentenceAgainstTaught('zh', lg.hanzi, zhLexicon).ok);
     legos.forEach((lg, idx) => {
+      const validTiles = lg.tiles.filter((t) => validateSentenceAgainstTaught('zh', t, zhLexicon).ok);
+      const seenTile = new Set(validTiles);
+      const minTileCount = Array.from(lg.hanzi.replace(/[^\u4e00-\u9fff]/g, '')).length + 1;
+      if (validTiles.length < minTileCount) {
+        for (const w of shuffleWithSeed(effectiveAllowedPool, seed + 23 + idx * 11)) {
+          for (const ch of Array.from(w.hanzi.replace(/[^\u4e00-\u9fff]/g, ''))) {
+            if (!seenTile.has(ch) && validateSentenceAgainstTaught('zh', ch, zhLexicon).ok) {
+              seenTile.add(ch);
+              validTiles.push(ch);
+              break;
+            }
+          }
+          if (validTiles.length >= minTileCount + 1) break;
+        }
+      }
       const matchedAudio = pool.find((w) => w.hanzi === lg.hanzi)?.audio;
       qs.push({
         id: `duo-lego-t1-l${lessonIndex}-${idx}`,
@@ -1391,8 +1436,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         sentencePinyin: lg.pinyin,
         sentenceVi: lg.vi,
         audio: matchedAudio,
-        bankTiles: shuffleWithSeed(lg.tiles, seed + 29 + idx * 17),
-        bankTilePhonetics: buildZhBankTilePhonetics(lg.tiles, lg.hanzi, lg.pinyin, pool),
+        bankTiles: shuffleWithSeed(validTiles, seed + 29 + idx * 17),
+        bankTilePhonetics: buildZhBankTilePhonetics(validTiles, lg.hanzi, lg.pinyin, [...effectiveAllowedPool, ...pool]),
         answer: lg.hanzi,
         explainVi: `${lg.hanzi} (${lg.pinyin}) — ${lg.vi}`,
         coachTipVi: lg.tipVi,
@@ -1469,139 +1514,135 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
 
   // BẬC 2 (Câu 6): Đã bỏ câu ghép bộ thủ đoán mò ở bài học thường (chỉ dùng chuỗi 6 bước có căn cứ trên chữ trọng tâm; bộ thủ trong suốt chỉ học theo cụm ví dụ ở Cấu tạo Hán tự).
 
-  // BẬC 2 (Câu 7): Dịch Trung → Việt — chỉ dùng câu ngắn đã quen mặt chữ ở cấp Sơ cấp (không ném câu đầy chữ lạ cho người mới!)
-  const coreLearnedChars = new Set<string>(
-    Array.from(
-      topicId === 1
-        ? '你我好吗很是不他您人请见们你好谢谢再见老师大家早上高兴请问请坐不客气对不起没关系'
-        : '我你他她们是不的吗呢好很了在有没请谢再见叫老师朋友学生人个一二三四五六七八九十两这那什么谁对起客气早上下午晚上兴开进坐问给帮听读说要吃喝茶水来去家',
-    ),
-  );
-  for (const w of [...lessonWords, ...recapWords]) {
-    for (const ch of Array.from(w.hanzi)) coreLearnedChars.add(ch);
-  }
-  const countUnknownChars = (hanzi: string): number => {
-    const chars = Array.from(hanzi.replace(/[^\u4e00-\u9fff]/g, ''));
-    return chars.filter((c) => !coreLearnedChars.has(c)).length;
-  };
-  const scoreBeginnerSentence = (hanzi: string): number => {
-    const chars = Array.from(hanzi.replace(/[^\u4e00-\u9fff]/g, ''));
-    if (chars.length === 0) return -100;
-    const unknown = countUnknownChars(hanzi);
-    // Ưu tiên tuyệt đối câu 100% nằm trong vốn từ đã học và ngắn gọn 3–7 chữ Hán
-    return -unknown * 50 - Math.abs(chars.length - 5) * 3;
-  };
-
-  const withExamples = sessionWords
-    .filter((w) => w.examples && w.examples.length > 0)
-    .sort((a, b) =>
-      stage === 1
-        ? scoreBeginnerSentence(b.examples[0].hanzi) - scoreBeginnerSentence(a.examples[0].hanzi)
-        : 0,
-    );
-
-  // BẬC 2 (Câu 7): Dịch Trung → Việt — bỏ qua ở 3 bài chữ đơn; ở Tầng 2 (2-3 chữ) chỉ lấy câu tối đa 1 chữ mới!
-  const zhViWord = isGentleBeginner
-    ? undefined
-    : withExamples.find((w) => {
-        const ex = w.examples[0];
-        if (isPhraseStepBeginner && countUnknownChars(ex.hanzi) > 1) return false;
-        const toks = splitViTokens(ex.vi);
-        return toks.length >= 2 && toks.length <= 9;
-      });
-  if (zhViWord) {
-    const ex = zhViWord.examples[0];
-    const viTokens = splitViTokens(ex.vi);
-    const viLower = new Set(viTokens.map((v) => v.toLowerCase()));
-    const extraVi = shuffleWithSeed(
-      ['tôi', 'bạn', 'rất', 'không', 'uống', 'ăn', 'đẹp', 'đi', 'mua', 'vui', 'khỏe', 'nhà'].filter(
-        (t) => !viLower.has(t),
-      ),
-      seed + 61,
-    ).slice(0, 3);
-    qs.push({
-      id: `duo-zhvi-${zhViWord.id}`,
-      kind: 'translate-zh-vi',
-      badge: 'Dịch Trung → Việt',
-      promptVi: 'Đọc hoặc nghe câu tiếng Trung và dịch sang tiếng Việt:',
-      sentenceHanzi: ex.hanzi,
-      sentencePinyin: ex.pinyin,
-      sentenceVi: ex.vi,
-      audio: ex.audio,
-      bankTiles: shuffleWithSeed([...viTokens, ...extraVi], seed + 63),
-      answer: normalizeViAnswer(ex.vi),
-      explainVi: `${ex.hanzi} (${ex.pinyin}) → "${ex.vi}"`,
-      coachTipVi: buildSmartMistakeCoach({ kind: 'translate-zh-vi', word: zhViWord, grammar }),
-      sourceWord: zhViWord,
-      hidePinyinBeforeAnswer: isLegendary || stage >= 3,
-    });
-  }
-
-  // BẬC 2-3 (Câu 8): NGHE CÂU -> XẾP THẺ HÁN TỰ — bỏ qua ở Tầng 1 & Tầng 2 người mới tinh để không quá tải
-  const listenTapWord =
-    isGentleBeginner || isPhraseStepBeginner || isSoftStarter
-      ? undefined
-      : withExamples.find((w) => {
-          if (w.id === zhViWord?.id && withExamples.length > 1) return false;
-          const toks = splitSentenceTokens(w.examples[0].hanzi, pool);
-          return toks.length >= 2 && toks.length <= 6 && (stage === 1 || Boolean(w.examples[0].audio));
-        });
-  if (listenTapWord) {
-    const ex = listenTapWord.examples[0];
-    const toks = splitSentenceTokens(ex.hanzi, pool);
+  // BẬC 2 (Câu 7): Dịch Trung → Việt — Cổng Giáo Trình 3 tầng (100% từ + chữ ĐÃ DẠY trong taught_set, không cheat list!)
+  const usedSentenceTargets = new Set<string>();
+  const buildStrictZhTileDistractors = (
+    targetWord: WordItem | undefined,
+    toks: string[],
+    seedOffset: number,
+    isListening = false,
+  ): string[] => {
     const tokSet = new Set(toks.map((t) => t.trim()));
-    const taughtPool = effectiveAllowedPool.filter((w) => !tokSet.has(w.hanzi.trim()));
+    const taughtPool = effectiveAllowedPool.filter(
+      (w) => !tokSet.has(w.hanzi.trim()) && validateSentenceAgainstTaught('zh', w.hanzi, zhLexicon).ok,
+    );
     const rawDist =
       taughtPool.length >= 2
-        ? shuffleWithSeed(taughtPool, seed + 71)
-        : pickSmartDistractors(listenTapWord, lessonWords, pool, 4, seed + 71, true, effectiveAllowedPool, {
-            avoidHomophones: true,
-          }).filter((d) => !tokSet.has(d.hanzi.trim()));
+        ? shuffleWithSeed(taughtPool, seed + seedOffset)
+        : targetWord
+          ? pickSmartDistractors(targetWord, lessonWords, pool, 4, seed + seedOffset, isListening, effectiveAllowedPool, {
+              avoidHomophones: isListening,
+              allowUntaughtFallback: false,
+            }).filter((d) => !tokSet.has(d.hanzi.trim()) && validateSentenceAgainstTaught('zh', d.hanzi, zhLexicon).ok)
+          : [];
     const distractors: string[] = [];
-    const seenLtapDist = new Set<string>(tokSet);
+    const seenDist = new Set<string>(tokSet);
     for (const d of rawDist) {
       const hk = d.hanzi.trim();
-      if (!hk || seenLtapDist.has(hk)) continue;
-      seenLtapDist.add(hk);
+      if (!hk || seenDist.has(hk)) continue;
+      seenDist.add(hk);
       distractors.push(d.hanzi);
       if (distractors.length >= 2) break;
     }
-    const ltapTiles = shuffleWithSeed([...toks, ...distractors], seed + 73);
-    qs.push({
-      id: `duo-ltap-${listenTapWord.id}`,
-      kind: 'listen-tap',
-      badge: 'Nghe câu · Xếp Hán tự',
-      promptVi: 'Nghe câu tiếng Trung rồi chạm thẻ ghép lại đúng câu vừa nghe:',
-      sentenceHanzi: ex.hanzi,
-      sentencePinyin: ex.pinyin,
-      sentenceVi: ex.vi,
-      audio: ex.audio,
-      bankTiles: ltapTiles,
-      bankTilePhonetics: buildZhBankTilePhonetics(ltapTiles, ex.hanzi, ex.pinyin, [...effectiveAllowedPool, ...pool]),
-      answer: toks.join(''),
-      explainVi: `${ex.hanzi} (${ex.pinyin}) — ${ex.vi}`,
-      coachTipVi: buildSmartMistakeCoach({ kind: 'listen-tap', targetHanzi: ex.hanzi, word: listenTapWord, grammar }),
-      sourceWord: listenTapWord,
-      hidePinyinBeforeAnswer: isLegendary || stage >= 3,
-    });
+    return distractors;
+  };
+
+  const zhViCand = isGentleBeginner
+    ? null
+    : selectOrComposeCurriculumSentence({
+        lang: 'zh',
+        focusWords,
+        unitTaughtWords,
+        allowedWords: effectiveAllowedPool,
+        lexicon: zhLexicon,
+        extraUnitCandidates: extraZhCandidates,
+        excludeTargets: usedSentenceTargets,
+        seed: seed + 59,
+      });
+  const zhViWord = (zhViCand?.sourceWord as WordItem | undefined) ?? focusWords[0] ?? sessionWords[0];
+  if (zhViCand && zhViWord) {
+    usedSentenceTargets.add(zhViCand.target.toLowerCase());
+    const viTokens = splitViTokens(zhViCand.vi);
+    if (viTokens.length >= 2) {
+      const viLower = new Set(viTokens.map((v) => v.toLowerCase()));
+      const extraVi = buildTaughtViDistractors(effectiveAllowedPool, viLower, seed + 61, 3);
+      const sentPy = zhViCand.pinyin ?? zhViCand.reading ?? '';
+      qs.push({
+        id: `duo-zhvi-${zhViWord.id}`,
+        kind: 'translate-zh-vi',
+        badge: 'Dịch Trung → Việt',
+        promptVi: 'Đọc hoặc nghe câu tiếng Trung và dịch sang tiếng Việt:',
+        sentenceHanzi: zhViCand.target,
+        sentencePinyin: sentPy,
+        sentenceVi: zhViCand.vi,
+        audio: zhViCand.audio,
+        bankTiles: shuffleWithSeed([...viTokens, ...extraVi], seed + 63),
+        answer: normalizeViAnswer(zhViCand.vi),
+        explainVi: `${zhViCand.target} (${sentPy}) → "${zhViCand.vi}"`,
+        coachTipVi: buildSmartMistakeCoach({ kind: 'translate-zh-vi', word: zhViWord, grammar }),
+        sourceWord: zhViWord,
+        hidePinyinBeforeAnswer: isLegendary || stage >= 3,
+        curriculumSentenceTier: zhViCand.tier,
+      });
+    }
   }
 
-  // BẬC 3 (Câu 9): Khung Mẫu Câu Ngữ Pháp — lọc sạch lựa chọn trùng, xác nhận đáp án nằm trong lựa chọn
-  // VÀ bắt buộc đáp án mẫu câu phải thuộc `effectiveAllowedPool` (taught_set) trước khi phát (nếu chưa dạy sẽ rơi xuống cloze-blank từ đã dạy)!
-  const taughtHanziSet = new Set(effectiveAllowedPool.map((w) => w.hanzi.trim()));
-  const taughtCharSet = new Set<string>();
-  for (const w of effectiveAllowedPool) {
-    for (const ch of Array.from(w.hanzi)) taughtCharSet.add(ch);
+  // BẬC 2-3 (Câu 8): NGHE CÂU -> XẾP THẺ HÁN TỰ — bỏ qua ở Tầng 1 & Tầng 2 người mới tinh để không quá tải
+  const listenTapCand =
+    isGentleBeginner || isPhraseStepBeginner || isSoftStarter
+      ? null
+      : selectOrComposeCurriculumSentence({
+          lang: 'zh',
+          focusWords,
+          unitTaughtWords,
+          allowedWords: effectiveAllowedPool,
+          lexicon: zhLexicon,
+          extraUnitCandidates: extraZhCandidates,
+          excludeTargets: usedSentenceTargets,
+          preferWithAudio: true,
+          seed: seed + 67,
+        });
+  const listenTapWord = (listenTapCand?.sourceWord as WordItem | undefined) ?? focusWords[0] ?? sessionWords[0];
+  if (listenTapCand && listenTapWord) {
+    usedSentenceTargets.add(listenTapCand.target.toLowerCase());
+    const toks = splitSentenceTokens(listenTapCand.target, [...effectiveAllowedPool, ...pool]).filter((t) =>
+      validateSentenceAgainstTaught('zh', t, zhLexicon).ok,
+    );
+    if (toks.length >= 2) {
+      const distractors = buildStrictZhTileDistractors(listenTapWord, toks, 71, true);
+      const ltapTiles = shuffleWithSeed([...toks, ...distractors], seed + 73);
+      const ltapPy = listenTapCand.pinyin ?? listenTapCand.reading ?? '';
+      qs.push({
+        id: `duo-ltap-${listenTapWord.id}`,
+        kind: 'listen-tap',
+        badge: 'Nghe câu · Xếp Hán tự',
+        promptVi: 'Nghe câu tiếng Trung rồi chạm thẻ ghép lại đúng câu vừa nghe:',
+        sentenceHanzi: listenTapCand.target,
+        sentencePinyin: ltapPy,
+        sentenceVi: listenTapCand.vi,
+        audio: listenTapCand.audio,
+        bankTiles: ltapTiles,
+        bankTilePhonetics: buildZhBankTilePhonetics(ltapTiles, listenTapCand.target, ltapPy, [...effectiveAllowedPool, ...pool]),
+        answer: toks.join(''),
+        explainVi: `${listenTapCand.target} (${ltapPy}) — ${listenTapCand.vi}`,
+        coachTipVi: buildSmartMistakeCoach({ kind: 'listen-tap', targetHanzi: listenTapCand.target, word: listenTapWord, grammar }),
+        sourceWord: listenTapWord,
+        hidePinyinBeforeAnswer: isLegendary || stage >= 3,
+        curriculumSentenceTier: listenTapCand.tier,
+      });
+    }
   }
+
+  // BẬC 3 (Câu 9): Khung Mẫu Câu Ngữ Pháp — lọc sạch lựa chọn trùng, xác nhận đáp án VÀ CẢ câu ví dụ lẫn lựa chọn thuộc `zhLexicon`!
   const validPatterns = patterns.filter((p) => {
     const cs = p.slots?.choices ?? [];
     const ans = p.slots?.answerHanzi?.trim() ?? '';
     if (cs.length < 2 || !ans) return false;
-    const uniq = new Set(cs.map((c) => c.hanzi.trim()));
-    if (uniq.size < 2 || !uniq.has(ans)) return false;
-    const ansChars = Array.from(ans.replace(/[^\u4e00-\u9fff]/g, ''));
-    const inTaught = taughtHanziSet.has(ans) || (ansChars.length > 0 && ansChars.every((c) => taughtCharSet.has(c)));
-    return inTaught;
+    if (!validateSentenceAgainstTaught('zh', ans, zhLexicon).ok) return false;
+    if (p.exampleHanzi && !validateSentenceAgainstTaught('zh', p.exampleHanzi, zhLexicon).ok) return false;
+    const taughtChoices = cs.filter((c) => validateSentenceAgainstTaught('zh', c.hanzi.trim(), zhLexicon).ok);
+    const uniq = new Set(taughtChoices.map((c) => c.hanzi.trim()));
+    return uniq.size >= 2 && uniq.has(ans);
   });
   const chosenPattern = !isGentleBeginner && validPatterns.length > 0 ? validPatterns[Math.abs(seed) % validPatterns.length] : undefined;
   if (!isGentleBeginner && chosenPattern && chosenPattern.slots?.choices?.length >= 2) {
@@ -1609,7 +1650,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     const seenPatVal = new Set<string>();
     for (const c of chosenPattern.slots.choices) {
       const k = c.hanzi.trim();
-      if (seenPatVal.has(k)) continue;
+      if (!k || seenPatVal.has(k) || !validateSentenceAgainstTaught('zh', k, zhLexicon).ok) continue;
       seenPatVal.add(k);
       dedupChoices.push(c);
     }
@@ -1665,119 +1706,181 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       hidePinyinBeforeAnswer: isLegendary || stage >= 3,
     });
   } else if (!isGentleBeginner) {
-    const clozeWord = withExamples.find(
-      (w) => w.examples[0]?.hanzi.includes(w.hanzi) && w.examples[0].hanzi.length > w.hanzi.length + 1,
+    let clozeWord = sessionWords.find((w) =>
+      w.examples?.some(
+        (ex) =>
+          ex.hanzi.includes(w.hanzi) &&
+          ex.hanzi.length > w.hanzi.length + 1 &&
+          validateSentenceAgainstTaught('zh', ex.hanzi, zhLexicon).ok,
+      ),
     );
-    if (clozeWord) {
-      const ex = clozeWord.examples[0];
+    let validEx: { hanzi: string; pinyin: string; vi: string; audio?: string } | undefined = clozeWord?.examples.find(
+      (ex) =>
+        ex.hanzi.includes(clozeWord!.hanzi) &&
+        ex.hanzi.length > clozeWord!.hanzi.length + 1 &&
+        validateSentenceAgainstTaught('zh', ex.hanzi, zhLexicon).ok,
+    );
+    if (!clozeWord || !validEx) {
+      const composedCloze = selectOrComposeCurriculumSentence({
+        lang: 'zh',
+        focusWords,
+        unitTaughtWords: [],
+        allowedWords: effectiveAllowedPool,
+        lexicon: zhLexicon,
+        seed: seed + 77,
+      });
+      if (composedCloze) {
+        const owner = focusWords.find(
+          (w) =>
+            w.hanzi &&
+            composedCloze.target.includes(w.hanzi) &&
+            composedCloze.target.length > w.hanzi.length + 1,
+        );
+        const py = composedCloze.pinyin ?? composedCloze.reading ?? '';
+        if (owner && py) {
+          clozeWord = owner;
+          validEx = {
+            hanzi: composedCloze.target,
+            pinyin: py,
+            vi: composedCloze.vi,
+            audio: composedCloze.audio,
+          };
+        }
+      }
+    }
+    if (clozeWord && validEx) {
+      const ex = validEx;
       const blanked = ex.hanzi.replace(clozeWord.hanzi, '＿＿');
-      const others = pickSmartDistractors(clozeWord, lessonWords, pool, 3, seed + 79, false, effectiveAllowedPool);
+      const others = pickSmartDistractors(clozeWord, lessonWords, pool, 3, seed + 79, false, effectiveAllowedPool, {
+        allowUntaughtFallback: false,
+      });
       const hasUntaught = others.some((d) => Boolean(d.relation.untaught));
-      const opts = shuffleWithSeed<DuoOption>(
-        [
-          { label: clozeWord.hanzi, sub: clozeWord.pinyin, value: clozeWord.hanzi },
-          ...others.map((d) => ({
-            label: d.hanzi,
-            sub: d.pinyin,
-            value: d.hanzi,
-            diagTag: d.relation.primary,
-            relationTags: d.relation.tags,
-            diagDetail: d.relation.detail,
-            untaught: d.relation.untaught,
-          })),
-        ],
-        seed + 83,
-      );
+      if (others.length >= 1) {
+        const opts = shuffleWithSeed<DuoOption>(
+          [
+            { label: clozeWord.hanzi, sub: clozeWord.pinyin, value: clozeWord.hanzi },
+            ...others.map((d) => ({
+              label: d.hanzi,
+              sub: d.pinyin,
+              value: d.hanzi,
+              diagTag: d.relation.primary,
+              relationTags: d.relation.tags,
+              diagDetail: d.relation.detail,
+              untaught: d.relation.untaught,
+            })),
+          ],
+          seed + 83,
+        );
+        qs.push({
+          id: `duo-cloze-${clozeWord.id}`,
+          kind: 'cloze-blank',
+          badge: 'Điền từ vào ngữ cảnh',
+          promptVi: 'Chọn từ thích hợp nhất điền vào chỗ trống:',
+          hanzi: blanked,
+          pinyin: blankTargetInPinyin(ex.pinyin, clozeWord.pinyin),
+          sentenceHanzi: ex.hanzi,
+          sentencePinyin: ex.pinyin,
+          sentenceVi: ex.vi,
+          audio: ex.audio,
+          options: opts,
+          answer: clozeWord.hanzi,
+          explainVi: `${ex.hanzi} (${ex.pinyin}) — ${ex.vi}`,
+          coachTipVi: buildSmartMistakeCoach({ kind: 'cloze-blank', word: clozeWord, grammar }),
+          sourceWord: clozeWord,
+          hidePinyinBeforeAnswer: isLegendary || stage >= 3,
+          hasUntaughtDistractor: hasUntaught || undefined,
+        });
+      }
+    }
+  }
+
+  // BẬC 3 (Câu 10): Dịch Việt → Trung — Cổng Giáo Trình 3 tầng (100% từ + chữ ĐÃ DẠY trong taught_set); Tầng 1 đã có Ghép Lego riêng!
+  const wbCand = isGentleBeginner
+    ? null
+    : selectOrComposeCurriculumSentence({
+        lang: 'zh',
+        focusWords,
+        unitTaughtWords,
+        allowedWords: effectiveAllowedPool,
+        lexicon: zhLexicon,
+        extraUnitCandidates: extraZhCandidates,
+        excludeTargets: usedSentenceTargets,
+        seed: seed + 85,
+      });
+  const wbWord = (wbCand?.sourceWord as WordItem | undefined) ?? focusWords[0] ?? sessionWords[0];
+  if (wbCand && wbWord) {
+    usedSentenceTargets.add(wbCand.target.toLowerCase());
+    const toks = splitSentenceTokens(wbCand.target, [...effectiveAllowedPool, ...pool]).filter((t) =>
+      validateSentenceAgainstTaught('zh', t, zhLexicon).ok,
+    );
+    if (toks.length >= 2) {
+      const distractors = buildStrictZhTileDistractors(wbWord, toks, 89, false);
+      const wbTiles = shuffleWithSeed([...toks, ...distractors], seed + 91);
+      const wbPy = wbCand.pinyin ?? wbCand.reading ?? '';
       qs.push({
-        id: `duo-cloze-${clozeWord.id}`,
-        kind: 'cloze-blank',
-        badge: 'Điền từ vào ngữ cảnh',
-        promptVi: 'Chọn từ thích hợp nhất điền vào chỗ trống:',
-        hanzi: blanked,
-        pinyin: blankTargetInPinyin(ex.pinyin, clozeWord.pinyin),
-        sentenceHanzi: ex.hanzi,
-        sentencePinyin: ex.pinyin,
-        sentenceVi: ex.vi,
-        audio: ex.audio,
-        options: opts,
-        answer: clozeWord.hanzi,
-        explainVi: `${ex.hanzi} (${ex.pinyin}) — ${ex.vi}`,
-        coachTipVi: buildSmartMistakeCoach({ kind: 'cloze-blank', word: clozeWord, grammar }),
-        sourceWord: clozeWord,
+        id: `duo-wb-${wbWord.id}`,
+        kind: 'word-bank',
+        badge: isLegendary ? 'Huyền Thoại · Dịch Việt → Trung' : 'Dịch Việt → Trung',
+        promptVi: 'Dịch câu tiếng Việt sang tiếng Trung (chạm thẻ từ hoặc chuyển sang gõ phím):',
+        sentenceHanzi: wbCand.target,
+        sentencePinyin: wbPy,
+        sentenceVi: wbCand.vi,
+        audio: wbCand.audio,
+        bankTiles: wbTiles,
+        bankTilePhonetics: buildZhBankTilePhonetics(wbTiles, wbCand.target, wbPy, [...effectiveAllowedPool, ...pool]),
+        answer: toks.join(''),
+        explainVi: `${wbCand.target} (${wbPy}) — ${wbCand.vi}`,
+        coachTipVi: buildSmartMistakeCoach({ kind: 'word-bank', targetHanzi: wbCand.target, word: wbWord, grammar }),
+        sourceWord: wbWord,
         hidePinyinBeforeAnswer: isLegendary || stage >= 3,
-        hasUntaughtDistractor: hasUntaught || undefined,
+        curriculumSentenceTier: wbCand.tier,
       });
     }
   }
 
-  // BẬC 3 (Câu 10): Dịch Việt → Trung — ở Tầng 2 chỉ lấy câu rất ngắn đã quen chữ (<= 1 chữ lạ); Tầng 1 đã có Ghép Lego riêng!
-  const wbWord = isGentleBeginner
-    ? undefined
-    : (withExamples.find((w) => {
-        if (w.id === listenTapWord?.id && withExamples.length > 2) return false;
-        if (isPhraseStepBeginner && countUnknownChars(w.examples[0].hanzi) > 1) return false;
-        const toks = splitSentenceTokens(w.examples[0].hanzi, pool);
-        return toks.length >= 2 && toks.length <= 6;
-      }) ?? (isPhraseStepBeginner ? undefined : withExamples[0]));
-  if (wbWord) {
-    const ex = wbWord.examples[0];
-    const toks = splitSentenceTokens(ex.hanzi, pool);
-    const tokSet = new Set(toks.map((t) => t.trim()));
-    const taughtPool = effectiveAllowedPool.filter((w) => !tokSet.has(w.hanzi.trim()));
-    const rawWbDist =
-      taughtPool.length >= 2
-        ? shuffleWithSeed(taughtPool, seed + 89)
-        : pickSmartDistractors(wbWord, lessonWords, pool, 4, seed + 89, false, effectiveAllowedPool).filter(
-            (d) => !tokSet.has(d.hanzi.trim()),
-          );
-    const distractors: string[] = [];
-    const seenWbDist = new Set<string>(tokSet);
-    for (const d of rawWbDist) {
-      const hk = d.hanzi.trim();
-      if (!hk || seenWbDist.has(hk)) continue;
-      seenWbDist.add(hk);
-      distractors.push(d.hanzi);
-      if (distractors.length >= 2) break;
-    }
-    const wbTiles = shuffleWithSeed([...toks, ...distractors], seed + 91);
-    qs.push({
-      id: `duo-wb-${wbWord.id}`,
-      kind: 'word-bank',
-      badge: isLegendary ? 'Huyền Thoại · Dịch Việt → Trung' : 'Dịch Việt → Trung',
-      promptVi: 'Dịch câu tiếng Việt sang tiếng Trung (chạm thẻ từ hoặc chuyển sang gõ phím):',
-      sentenceHanzi: ex.hanzi,
-      sentencePinyin: ex.pinyin,
-      sentenceVi: ex.vi,
-      audio: ex.audio,
-      bankTiles: wbTiles,
-      bankTilePhonetics: buildZhBankTilePhonetics(wbTiles, ex.hanzi, ex.pinyin, [...effectiveAllowedPool, ...pool]),
-      answer: toks.join(''),
-      explainVi: `${ex.hanzi} (${ex.pinyin}) — ${ex.vi}`,
-      coachTipVi: buildSmartMistakeCoach({ kind: 'word-bank', targetHanzi: ex.hanzi, word: wbWord, grammar }),
-      sourceWord: wbWord,
-      hidePinyinBeforeAnswer: isLegendary || stage >= 3,
-    });
-  }
-
-  // BẬC 3 (Câu 11): Đọc to có chấm điểm từng chữ — ưu tiên từ/câu thuần chữ Hán (không trộn tên Latin làm nhiễu ASR zh-CN)
+  // BẬC 3 (Câu 11): Đọc to có chấm điểm từng chữ — ưu tiên từ/câu thuần chữ Hán & bắt buộc câu thuộc taught_set!
   const speakWord =
     focusWords.find((w) => !/[A-Za-z]/.test(w.examples?.[0]?.hanzi ?? w.hanzi)) ?? focusWords[0] ?? sessionWords[0];
   if (speakWord) {
-    const rawEx = speakWord.examples?.[0];
-    const useWordOnly = isGentleBeginner || isPhraseStepBeginner || (rawEx && /[A-Za-z]/.test(rawEx.hanzi));
+    const rawEx = speakWord.examples?.find(
+      (ex) => !/[A-Za-z]/.test(ex.hanzi) && validateSentenceAgainstTaught('zh', ex.hanzi, zhLexicon).ok,
+    );
+    const speakCand =
+      rawEx || isGentleBeginner || isPhraseStepBeginner
+        ? null
+        : selectOrComposeCurriculumSentence({
+            lang: 'zh',
+            focusWords: [speakWord],
+            unitTaughtWords,
+            allowedWords: effectiveAllowedPool,
+            lexicon: zhLexicon,
+            extraUnitCandidates: extraZhCandidates,
+            seed: seed + 95,
+          });
+    const safeEx =
+      rawEx ??
+      (speakCand && !/[A-Za-z]/.test(speakCand.target) && validateSentenceAgainstTaught('zh', speakCand.target, zhLexicon).ok
+        ? {
+            hanzi: speakCand.target,
+            pinyin: speakCand.pinyin ?? speakCand.reading ?? '',
+            vi: speakCand.vi,
+            audio: speakCand.audio,
+          }
+        : undefined);
+    const useWordOnly = isGentleBeginner || isPhraseStepBeginner || !safeEx;
     qs.push({
       id: `duo-speak-${speakWord.id}`,
       kind: 'quick-speak',
       badge: 'Đọc to · Chấm điểm từng chữ',
       promptVi: 'Nghe mẫu rồi bấm micro đọc to để chấm điểm từng chữ Hán:',
-      hanzi: useWordOnly ? speakWord.hanzi : (rawEx?.hanzi ?? speakWord.hanzi),
-      pinyin: useWordOnly ? speakWord.pinyin : (rawEx?.pinyin ?? speakWord.pinyin),
-      meaningVi: useWordOnly ? speakWord.meaningVi : (rawEx?.vi ?? speakWord.meaningVi),
-      audio: useWordOnly ? speakWord.audio : rawEx?.audio,
+      hanzi: useWordOnly ? speakWord.hanzi : safeEx.hanzi,
+      pinyin: useWordOnly ? speakWord.pinyin : safeEx.pinyin,
+      meaningVi: useWordOnly ? speakWord.meaningVi : safeEx.vi,
+      audio: useWordOnly ? speakWord.audio : safeEx.audio,
       answer: 'SPOKEN',
       explainVi: useWordOnly
         ? `${speakWord.hanzi} (${speakWord.pinyin}) = ${speakWord.meaningVi}`
-        : `${rawEx?.hanzi ?? speakWord.hanzi} (${rawEx?.pinyin ?? speakWord.pinyin})`,
+        : `${safeEx.hanzi} (${safeEx.pinyin})`,
       sourceWord: speakWord,
     });
   }
@@ -1812,7 +1915,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
           id: `duo-stroke-recall-${firstHanzi}`,
           kind: 'stroke-mini',
           badge: 'Bước 5 · Viết từ trí nhớ (không mẫu)',
-          promptVi: `Nghe âm và viết lại từ trí nhớ chữ có nghĩa "${strokeOwner.meaningVi}", sai sẽ hiện nét mẫu:`,
+          promptVi: `Nghe âm và viết lại chữ "${strokeOwner.meaningVi}" (sai sẽ hiện mẫu):`,
           hanzi: firstHanzi,
           pinyin: charPy,
           meaningVi: strokeOwner.meaningVi,
@@ -2446,7 +2549,7 @@ export function buildComponentSession(params: {
       id: `comp-stroke-${char}-1`,
       kind: 'stroke-mini',
       badge: 'Bước 5 · Viết từ trí nhớ (không mẫu)',
-      promptVi: `Nghe âm và viết lại từ trí nhớ chữ vừa luyện (${word.meaningVi}), sai sẽ hiện gợi ý nét:`,
+      promptVi: `Nghe âm và viết lại chữ vừa luyện (${word.meaningVi}), sai sẽ hiện mẫu:`,
       hanzi: char,
       pinyin: charPy,
       meaningVi: word.meaningVi,
@@ -2460,32 +2563,49 @@ export function buildComponentSession(params: {
     });
   }
 
-  // Bước 6: Dùng từ trong câu thật (ghép câu đúng trật tự tiếng Trung)
-  const sentOwner = topicWords.find((w) => {
-    const ex = w.examples?.[0];
-    return ex && ex.hanzi && ex.vi && splitSentenceTokens(ex.hanzi, topicWords).length >= 3;
+  // Bước 6: Dùng từ trong câu thật (ghép câu đúng trật tự tiếng Trung, 100% từ/chữ đã học)
+  const compLexicon = buildTaughtLexicon({
+    lang: 'zh',
+    allowedWords: topicWords,
+    unitOrTopicId: topicWords[0]?.topicId ?? 1,
+    stage: topicWords[0]?.level ?? 1,
   });
-  if (sentOwner?.examples?.[0]) {
-    const ex = sentOwner.examples[0];
-    const tokens = splitSentenceTokens(ex.hanzi, topicWords);
-    const distractors = topicWords
-      .filter((w) => w.hanzi !== sentOwner.hanzi && !tokens.includes(w.hanzi))
-      .slice(0, 2)
-      .map((w) => w.hanzi);
-    qs.push({
-      id: `comp-wb-${sentOwner.id}`,
-      kind: 'word-bank',
-      badge: 'Bước 6 · Dùng chữ trong câu',
-      promptVi: 'Sắp xếp thẻ chữ Hán theo đúng trật tự câu:',
-      sentenceHanzi: ex.hanzi,
-      sentencePinyin: ex.pinyin,
-      sentenceVi: ex.vi,
-      audio: ex.audio ?? sentOwner.audio,
-      bankTiles: shuffleWithSeed([...tokens, ...distractors], seed + 97),
-      answer: ex.hanzi,
-      explainVi: `${ex.hanzi} (${ex.pinyin}) = ${ex.vi}`,
-      sourceWord: sentOwner,
-    });
+  const sentCand = selectOrComposeCurriculumSentence({
+    lang: 'zh',
+    focusWords: topicWords.slice(0, 4),
+    unitTaughtWords: topicWords,
+    allowedWords: topicWords,
+    lexicon: compLexicon,
+    seed: seed + 93,
+  });
+  if (sentCand) {
+    const sentOwner = (sentCand.sourceWord as WordItem | undefined) ?? topicWords[0];
+    const tokens = splitSentenceTokens(sentCand.target, topicWords).filter((t) =>
+      validateSentenceAgainstTaught('zh', t, compLexicon).ok,
+    );
+    if (tokens.length >= 2) {
+      const tokSet = new Set(tokens);
+      const distractors = topicWords
+        .filter((w) => w.hanzi !== sentOwner?.hanzi && !tokSet.has(w.hanzi) && validateSentenceAgainstTaught('zh', w.hanzi, compLexicon).ok)
+        .slice(0, 2)
+        .map((w) => w.hanzi);
+      const sentPy = sentCand.pinyin ?? sentCand.reading ?? '';
+      qs.push({
+        id: `comp-wb-${sentOwner?.id ?? 'topic'}`,
+        kind: 'word-bank',
+        badge: 'Bước 6 · Dùng chữ trong câu',
+        promptVi: 'Sắp xếp thẻ chữ Hán theo đúng trật tự câu:',
+        sentenceHanzi: sentCand.target,
+        sentencePinyin: sentPy,
+        sentenceVi: sentCand.vi,
+        audio: sentCand.audio ?? sentOwner?.audio,
+        bankTiles: shuffleWithSeed([...tokens, ...distractors], seed + 97),
+        answer: tokens.join(''),
+        explainVi: `${sentCand.target} (${sentPy}) = ${sentCand.vi}`,
+        sourceWord: sentOwner,
+        curriculumSentenceTier: sentCand.tier,
+      });
+    }
   }
 
   return qs;

@@ -231,25 +231,52 @@ export function renderJapaneseRubyHtml(text: string, reading?: string): string {
       continue;
     }
 
-    // Ưu tiên neo nguyên bản (giữ cả dấu 、。！？ để không gộp 制覇、万歳 thành せいはばんざい),
-    // rồi mới fallback về neo đã bỏ dấu câu nếu dấu câu trong text và reading khác nhau.
+    // Tìm tất cả vị trí khớp anchor kana tiếp theo và ưu tiên vị trí có phần đọc khớp đúng chữ Kanji
+    // (tránh lỗi như 音楽が: indexOf('が') đầu tiên bắt nhầm chữ が bên trong おんがく thay vì trợ từ が).
     let endRawPos = rawReading.length;
     const nextSeg = segments[i + 1];
     if (nextSeg && !nextSeg.isKanji) {
       const nextRaw = toHiragana(nextSeg.text);
-      const searchFrom = Math.min(rawReading.length, rPos + 1);
-      const exactNext = nextRaw ? rawReading.indexOf(nextRaw, searchFrom) : -1;
-      if (exactNext > rPos) {
-        endRawPos = exactNext;
-      } else {
+      const searchStart = Math.min(rawReading.length, rPos + 1);
+      const candPositions: number[] = [];
+      if (nextRaw) {
+        let fromIdx = searchStart;
+        while (fromIdx <= rawReading.length) {
+          const idx = rawReading.indexOf(nextRaw, fromIdx);
+          if (idx < 0) break;
+          if (idx > rPos) candPositions.push(idx);
+          fromIdx = idx + 1;
+        }
+      }
+      if (candPositions.length === 0) {
         const nextAnchor = nextRaw.replace(/[。、！？「」『』・（）(),.!?\s]/g, '');
         if (nextAnchor) {
-          const nStart = rawToNorm[Math.min(rPos, rawToNorm.length - 1)] ?? 0;
-          const found = normReading.indexOf(nextAnchor, Math.min(normReading.length, nStart + 1));
-          if (found > nStart && found < normToRawStart.length) {
-            endRawPos = normToRawStart[found];
+          let nStart = Math.min(normReading.length, (rawToNorm[Math.min(rPos, rawToNorm.length - 1)] ?? 0) + 1);
+          while (nStart <= normReading.length) {
+            const found = normReading.indexOf(nextAnchor, nStart);
+            if (found < 0) break;
+            if (found < normToRawStart.length) candPositions.push(normToRawStart[found]);
+            nStart = found + 1;
           }
         }
+      }
+      if (candPositions.length > 0) {
+        const kanjiChars = Array.from(seg.text);
+        const matchesKanjiReading = (candRt: string): boolean => {
+          const cleanRt = toHiragana(candRt.replace(/[。、！？「」『』・（）(),.!?\s]/g, '').trim());
+          if (!cleanRt) return false;
+          if (kanjiChars.length > 1) {
+            return splitKanjiRunPerChar(seg.text, cleanRt) !== null;
+          }
+          const singleList = JA_SINGLE_KANJI_READINGS[kanjiChars[0] ?? ''];
+          if (!singleList || singleList.length === 0) return cleanRt.length >= 1;
+          return expandKanjiCandidateReadings(singleList, false).includes(cleanRt);
+        };
+        const matchedPos = candPositions.find((pos) => {
+          const candRt = cleanReading.slice(rPos, pos);
+          return candRt.length <= 12 && matchesKanjiReading(candRt);
+        });
+        endRawPos = matchedPos ?? candPositions[0];
       }
     }
 

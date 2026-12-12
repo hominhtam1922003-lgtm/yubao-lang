@@ -231,5 +231,13 @@ describe('Đợt 22: Đóng gói Windows EXE (Tauri 2) + Android APK (Capacitor 
     expect(releaseYml).toContain('Yubao-Lang-Setup.exe');
     expect(releaseYml).toContain('Yubao-Lang.apk');
     expect(releaseYml).toContain('SHA256SUMS.txt');
+
+    const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const headersTxt = fs.readFileSync(path.join(ROOT, 'public/_headers'), 'utf8');
+    expect(indexHtml).toMatch(/media-src[^;]*https:\/\/yubao\.online/);
+    expect(indexHtml).toMatch(/connect-src[^;]*https:\/\/yubao\.online/);
+    expect(indexHtml).toMatch(/connect-src[^;]*https:\/\/api\.github\.com/);
+    expect(indexHtml).toMatch(/connect-src[^;]*https:\/\/huggingface\.co/);
+    expect(headersTxt).toContain('Access-Control-Allow-Origin: *');
   });
 });

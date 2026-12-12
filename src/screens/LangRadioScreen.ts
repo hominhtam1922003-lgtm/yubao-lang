@@ -12,6 +12,7 @@ import {
   type Radio5StepPhase,
 } from '../components/ListeningCycle4Step';
 import type { LangCode } from '../data/lang/langTypes';
+import { formatEnIpaForAccent } from '../data/lang/englishIpaData';
 import { parseHashRoute } from '../router';
 import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
 import { audioService } from '../services/audioPlayer';
@@ -21,7 +22,7 @@ import {
   renderExtensiveBadgeHtml,
   type ExtensiveListeningEval,
 } from '../services/extensiveListeningCoverage';
-import { loadLangCourse, loadLangProgress, markLangStepDone, recordLangMistake } from '../services/langCourseEngine';
+import { buildLangBankTilePhonetics, loadLangCourse, loadLangProgress, markLangStepDone, recordLangMistake, splitLangTargetTiles } from '../services/langCourseEngine';
 import { getLangHintsPreference } from '../services/hintPreferenceStore';
 import { extractEnPreTeachKeywords, extractJaPreTeachKeywords } from '../services/readingCoverage';
 import { getEnglishAccent, getJapaneseFuriganaEnabled, preloadLangAudioManifest, renderAudioSourceChipHtml, speakLangText, stopLangSpeech } from '../services/langSpeech';
@@ -641,19 +642,36 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
 
           ${
             showTranscript
-              ? `<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
+              ? (() => {
+                  const allCourseWords = course.units.flatMap((u) => u.words);
+                  const enAccent = getEnglishAccent();
+                  return `<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
                   ${ep.tracks
-                    .map(
-                      (tr, idx) => `
+                    .map((tr, idx) => {
+                      let enLineIpa = '';
+                      if (lang === 'en' && getLangHintsPreference(lang)) {
+                        const tiles = splitLangTargetTiles('en', tr.target);
+                        const phMap = buildLangBankTilePhonetics('en', tiles, allCourseWords);
+                        const parts = tiles
+                          .map((w) => {
+                            const rawIpa = phMap[w];
+                            return rawIpa ? formatEnIpaForAccent(rawIpa, enAccent, w).replace(/^\/|\/$/g, '') : '';
+                          })
+                          .filter(Boolean);
+                        if (parts.length > 0) enLineIpa = `/${parts.join(' ')}/`;
+                      }
+                      return `
                       <button type="button" class="yw-match-card ${playingIdx === idx ? 'is-selected' : ''}" data-lrd-one="${idx}" style="text-align:left;align-items:flex-start;padding:13px 16px;">
                         <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(tr.speaker)}</div>
                         <div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" ${lang === 'ja' && showFuri && tr.reading ? 'data-lrd-reading="ruby"' : ''} style="font-size:19px;font-weight:800;color:var(--ac-ink);line-height:1.9;">${lang === 'ja' && showFuri && tr.reading ? renderJapaneseRubyHtml(tr.target, tr.reading) : escapeHtml(tr.target)}</div>
+                        ${enLineIpa ? `<div class="ipa-text" data-lrd-en-ipa style="font-size:13px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(enLineIpa)}</div>` : ''}
                         ${showVi ? `<div data-lrd-vi-line style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(tr.vi)}</div>` : ''}
                       </button>
-                    `,
-                    )
+                    `;
+                    })
                     .join('')}
-                </div>`
+                </div>`;
+                })()
               : ''
           }
 

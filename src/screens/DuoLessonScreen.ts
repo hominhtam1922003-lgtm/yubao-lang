@@ -266,6 +266,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let questions: (DuoQuestion & { stageLevel?: number })[] = [];
   let lessonWords: WordItem[] = [];
   let stageWordIndex = new Map<string, WordItem>();
+  const stageWordById = new Map<string, WordItem>();
   let stageWordsPool: WordItem[] = [];
   let taughtZhPoolForDrill: WordItem[] = [];
   let topicGrammar: GrammarSpotlight | undefined;
@@ -285,6 +286,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     stageWordsPool = stageWords;
     for (const w of stageWords) {
       if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
+      if (!stageWordById.has(w.id)) stageWordById.set(w.id, w);
     }
     const wordById = new Map(stageWords.map((w) => [w.id, w]));
     const topicLessons = stageLessons.filter((l) => l.topicId === topicId);
@@ -416,7 +418,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       ),
       ageBand,
     );
-    for (const w of stageWordsPool) if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
+    for (const w of stageWordsPool) {
+      if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
+      if (!stageWordById.has(w.id)) stageWordById.set(w.id, w);
+    }
     const mistakeList = listMistakes().filter((m) => {
       if (ageBand === 'adult') return true;
       if (/^w-bc-/i.test(m.id)) return false;
@@ -449,7 +454,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       ),
       ageBand,
     );
-    for (const w of stageWordsPool) if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
+    for (const w of stageWordsPool) {
+      if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
+      if (!stageWordById.has(w.id)) stageWordById.set(w.id, w);
+    }
     const mistakeList = listMistakes().filter((m) => {
       if (ageBand === 'adult') return true;
       if (/^w-bc-/i.test(m.id)) return false;
@@ -481,7 +489,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     const safeW3 = filterZhWordsForAgeBand(w3.filter((w) => typeof w.topicId !== 'number' || isUnitAllowedForAgeBand('zh', 3, w.topicId, ageBand)), ageBand);
     const safeW4 = filterZhWordsForAgeBand(w4.filter((w) => typeof w.topicId !== 'number' || isUnitAllowedForAgeBand('zh', 4, w.topicId, ageBand)), ageBand);
     stageWordsPool = [...safeW1, ...safeW2, ...safeW3, ...safeW4];
-    for (const w of stageWordsPool) if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
+    for (const w of stageWordsPool) {
+      if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
+      if (!stageWordById.has(w.id)) stageWordById.set(w.id, w);
+    }
     questions = buildPlacementTestSession([safeW1, safeW2, safeW3, safeW4], curriculum).questions;
   }
 
@@ -1845,7 +1856,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                       </button>`
                     : `<button type="button" class="yw-match-card ${activeIntroWordIdx === idx ? 'is-selected' : ''}" data-intro-word="${idx}" aria-pressed="${activeIntroWordIdx === idx ? 'true' : 'false'}" ${activeIntroWordIdx === idx ? 'data-vocab-active="1"' : ''} style="min-height:86px;padding:11px 13px;text-align:left;align-items:flex-start;">
                         <div style="display:flex;align-items:center;gap:10px;width:100%;">
-                          ${renderConceptVisualBadgeHtml(w.meaningVi, w.hanzi, 40)}
+                          ${renderConceptVisualBadgeHtml(w.meaningVi, w.hanzi, 40, w.partOfSpeech ?? '')}
                           <div style="display:flex;flex-direction:column;min-width:0;flex:1;">
                             ${!userManuallyDisabledPinyin ? `<span class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(w.pinyin)}</span>` : ''}
                             <span class="hanzi" style="font-size:25px;">${escapeHtml(formatHanziForDisplay(w.hanzi))}</span>
@@ -2048,13 +2059,20 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             const showChildBadges =
               !isPreschool &&
               ageBand === '7-11' &&
-              areOptionVisualsDistinct(opts.map((o) => ({ meaningVi: o.label, target: o.sub ?? '' })));
+              areOptionVisualsDistinct(
+                opts.map((o) => {
+                  const wMatch = stageWordById.get(o.value);
+                  return { meaningVi: o.label, target: wMatch?.hanzi ?? o.sub ?? '' };
+                }),
+              );
             return opts
               .map((opt) => {
                 const isRight = feedback && opt.value === q.answer;
+                const wMatch = stageWordById.get(opt.value);
+                const optTarget = wMatch?.hanzi ?? opt.sub ?? '';
                 return `
                   <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${isRight ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
-                    ${isPreschool ? renderVisualCueTileHtml(opt.label, opt.sub ?? '', 60) : showChildBadges ? renderConceptVisualBadgeHtml(opt.label, opt.sub ?? '', 36) : ''}
+                    ${isPreschool ? renderVisualCueTileHtml(opt.label, optTarget, 60) : showChildBadges ? renderConceptVisualBadgeHtml(opt.label, optTarget, 36, wMatch?.partOfSpeech ?? '') : ''}
                     <span style="font-size:${isPreschool ? '14px' : '16px'};${isPreschool ? 'color:var(--ac-muted);font-weight:700;' : ''}">${escapeHtml(opt.label)}</span>
                   </button>
                 `;
@@ -2110,7 +2128,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                 const optPy = opt.sub || matchW?.pinyin || pinyinForHanzi(opt.label);
                 return `
                   <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${isRight ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
-                    ${isPreschool ? renderVisualCueTileHtml(matchW?.meaningVi ?? opt.label, opt.label, 54) : showChildBadges ? renderConceptVisualBadgeHtml(matchW?.meaningVi ?? opt.label, opt.label, 34) : ''}
+                    ${isPreschool ? renderVisualCueTileHtml(matchW?.meaningVi ?? opt.label, opt.label, 54) : showChildBadges ? renderConceptVisualBadgeHtml(matchW?.meaningVi ?? opt.label, opt.label, 34, matchW?.partOfSpeech ?? '') : ''}
                     <span class="hanzi" style="font-size:34px;">${escapeHtml(formatHanziForDisplay(opt.label))}</span>
                     ${effectiveShowPy && optPy ? `<span class="pinyin" data-tile-phonetic style="font-size:14.5px;">${colorizeTonePinyin(optPy)}</span>` : ''}
                   </button>
@@ -2714,7 +2732,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         : null;
       const deeperNote = adaptedCoach?.deeperVi ?? adaptedFeedbackMsg.deeperVi;
       const feedbackSpeech = feedback.ungraded
-        ? 'Con đã đọc to rồi. Giỏi lắm!'
+        ? q.kind === 'quick-speak'
+          ? 'Con đã đọc to rồi. Giỏi lắm!'
+          : 'Mình đọc chậm lại một chút rồi thử lại nhé!'
         : feedback.seenRetry
           ? 'Tốt lắm! Con vừa nhớ thêm từ mới!'
           : feedback.ok
@@ -2729,9 +2749,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               ${feedback.ok ? UI_SVG.checkCircle : UI_SVG.xCircle}
               <strong style="font-size:17px;">${
                 feedback.ungraded
-                  ? isChildProfile
-                    ? 'Con đã luyện đọc to!'
-                    : 'Chưa chấm được (thiếu nhận dạng giọng nói)'
+                  ? q.kind === 'quick-speak'
+                    ? isChildProfile
+                      ? 'Con đã luyện đọc to!'
+                      : 'Chưa chấm được (thiếu nhận dạng giọng nói)'
+                    : isChildProfile
+                      ? 'Chậm lại chút nhé!'
+                      : 'Nhịp bấm quá nhanh — chưa tính lượt này'
                   : feedback.seenRetry
                     ? isChildProfile
                       ? 'Con vừa ôn lại rồi!'

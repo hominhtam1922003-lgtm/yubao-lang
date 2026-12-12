@@ -55,8 +55,16 @@ export function syncThemeControlsInDom(next: ThemeMode, root: ParentNode = docum
 
 export function applyThemeEverywhere(next: ThemeMode, source = 'themeSync'): void {
   if (typeof document !== 'undefined') {
-    document.documentElement.dataset.theme = next;
+    const html = document.documentElement;
+    html.dataset.theme = next;
+    html.classList.toggle('theme-dark', next === 'dark');
+    html.style.colorScheme = next;
+    if (document.body) {
+      document.body.dataset.theme = next;
+    }
     syncThemeControlsInDom(next, document);
+    // Ép trình duyệt cập nhật đồng bộ CSS custom properties khi chuyển Sáng/Tối tại chỗ
+    void html.offsetHeight;
   }
   safeStorageSetItem(THEME_KEY, next, source);
   if (typeof window !== 'undefined') {

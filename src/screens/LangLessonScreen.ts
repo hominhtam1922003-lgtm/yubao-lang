@@ -102,6 +102,7 @@ import {
   adaptInstructionForAgeBand,
   renderLearnMoreDetailsHtml,
 } from '../services/childCopyAdapter';
+import { JA_STORY_RADIO_GLOSSARY } from '../services/readingCoverage';
 import {
   getLangHintsPreference,
   setLangHintsPreference,
@@ -230,8 +231,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     ageBand,
   );
   const wordIndex = new Map<string, LangVocabItem>();
+  const wordById = new Map<string, LangVocabItem>();
   for (const w of allWords) {
     wordIndex.set(w.text.toLowerCase(), w);
+    wordById.set(w.id, w);
     if (w.reading) wordIndex.set(w.reading, w);
   }
   const isLegendary = opts.mode === 'legendary';
@@ -1671,7 +1674,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         ? getVisualCueForMeaning(q.meaningVi ?? q.sourceWord?.meaningVi ?? '', q.targetText ?? '')
         : null;
       const meaningCueHtml = meaningCue && meaningCue.id !== 'word-card'
-        ? `<div class="yw-unit-visual" style="width:52px;height:52px;border-radius:14px;background:${meaningCue.bg};border:1.5px solid ${meaningCue.color}33;display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-hidden="true">${meaningCue.svg}</div>`
+        ? `<div class="yw-unit-visual" style="width:52px;height:52px;border-radius:14px;background:${meaningCue.bg};color:${meaningCue.color};border:1.5px solid ${meaningCue.color}33;display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-hidden="true">${meaningCue.svg}</div>`
         : '';
       const lmTargetHtml =
         lang === 'ja' && effHints && q.reading && q.reading !== q.targetText && /[\u4E00-\u9FFF]/.test(q.targetText ?? '')
@@ -1702,15 +1705,20 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             const showChildBadges =
               !isPreschool &&
               ageBand === '7-11' &&
-              areOptionVisualsDistinct(opts.map((o) => ({ meaningVi: o.label, target: o.sub ?? '' })));
+              areOptionVisualsDistinct(
+                opts.map((o) => ({ meaningVi: o.label, target: wordById.get(o.value)?.text ?? o.sub ?? '' })),
+              );
             return opts
               .map(
-                (o) => `
+                (o) => {
+                  const optTarget = wordById.get(o.value)?.text ?? o.sub ?? '';
+                  return `
                 <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
-                  ${isPreschool ? renderVisualCueTileHtml(o.label, '', 58) : showChildBadges ? renderConceptVisualBadgeHtml(o.label, o.sub ?? '', 36) : ''}
+                  ${isPreschool ? renderVisualCueTileHtml(o.label, optTarget, 58) : showChildBadges ? renderConceptVisualBadgeHtml(o.label, optTarget, 36) : ''}
                   <span style="font-size:${isPreschool ? '14px' : '16px'};${isPreschool ? 'color:var(--ac-muted);font-weight:700;' : ''}">${escapeHtml(o.label)}</span>
                 </button>
-              `,
+              `;
+                },
               )
               .join('');
           })()}
@@ -2102,7 +2110,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         : null;
       const deeperNote = adaptedCoach?.deeperVi ?? adaptedFeedbackMsg.deeperVi;
       const feedbackSpeech = feedback.ungraded
-        ? 'Con đã đọc to rồi. Giỏi lắm!'
+        ? q.kind === 'quick-speak'
+          ? 'Con đã đọc to rồi. Giỏi lắm!'
+          : 'Mình đọc chậm lại một chút rồi thử lại nhé!'
         : feedback.seenRetry
           ? 'Tốt lắm! Con vừa nhớ thêm từ mới!'
           : feedback.ok
@@ -2116,9 +2126,13 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
               <strong style="font-size:17px;">${
                 feedback.ungraded
-                  ? isChildProfile
-                    ? 'Con đã luyện đọc to!'
-                    : 'Chưa chấm được (thiếu nhận dạng giọng nói)'
+                  ? q.kind === 'quick-speak'
+                    ? isChildProfile
+                      ? 'Con đã luyện đọc to!'
+                      : 'Chưa chấm được (thiếu nhận dạng giọng nói)'
+                    : isChildProfile
+                      ? 'Chậm lại chút nhé!'
+                      : 'Nhịp bấm quá nhanh — chưa tính lượt này'
                   : feedback.seenRetry
                     ? isChildProfile
                       ? 'Con vừa ôn lại rồi!'
@@ -2220,10 +2234,15 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           return;
         }
         const found = wordIndex.get(tok.toLowerCase()) ?? wordIndex.get(tok);
+        const jaGloss = !found && lang === 'ja' ? JA_STORY_RADIO_GLOSSARY[tok] : undefined;
         peekWord = {
           text: tok,
-          sub: found ? (found.reading && found.reading !== found.text ? `${found.reading} · ${found.phonetic}` : found.phonetic) : '',
-          vi: found?.meaningVi ?? 'Từ trong câu mẫu',
+          sub: found
+            ? found.reading && found.reading !== found.text
+              ? `${found.reading} · ${found.phonetic}`
+              : found.phonetic
+            : jaGloss?.reading ?? '',
+          vi: found?.meaningVi ?? jaGloss?.vi ?? 'Từ trong câu mẫu',
         };
         speakLangText(lang, tok, 0.92);
         render();

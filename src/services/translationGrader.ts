@@ -412,6 +412,14 @@ export function canonicalVietnamese(s: string): string {
   return out.replace(/\s+/g, ' ').trim();
 }
 
+function normalizeNoAccentViSynonyms(noAccent: string): string {
+  return noAccent
+    .replace(/(^|\s)(thua thay|thay giao)(?=\s|$)/g, '$1thay')
+    .replace(/(^|\s)(thua co|co giao)(?=\s|$)/g, '$1co')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function expandSoftExpectedVariants(expectedRaw: string): string[] {
   const base = normalizeSoftText(expectedRaw);
   const out = new Set<string>([base]);
@@ -425,6 +433,15 @@ function expandSoftExpectedVariants(expectedRaw: string): string[] {
         const clean = part.trim();
         if (clean) out.add(clean);
       }
+    }
+  }
+  for (const v of Array.from(out)) {
+    if (/(?<!\p{L})giáo viên(?!\p{L})/iu.test(v)) {
+      out.add(v.replace(/(?<!\p{L})giáo viên(?!\p{L})/giu, 'thầy giáo'));
+      out.add(v.replace(/(?<!\p{L})giáo viên(?!\p{L})/giu, 'cô giáo'));
+    }
+    if (/(?<!\p{L})(thầy giáo|cô giáo)(?!\p{L})/iu.test(v)) {
+      out.add(v.replace(/(?<!\p{L})(thầy giáo|cô giáo)(?!\p{L})/giu, 'giáo viên'));
     }
   }
   return Array.from(out);
@@ -532,8 +549,8 @@ export function gradeVietnameseTranslation(
   const cu = normalizeViOptionalQuestionParticles(canonicalVietnamese(u));
   const cuWords = cu.split(' ').filter(Boolean);
   const cuStripped = stripOptionalViTokens(cu);
-  const cuNoAccent = stripVietnameseDiacritics(cu);
-  const cuStrippedNoAccent = stripVietnameseDiacritics(cuStripped);
+  const cuNoAccent = normalizeNoAccentViSynonyms(stripVietnameseDiacritics(cu));
+  const cuStrippedNoAccent = normalizeNoAccentViSynonyms(stripVietnameseDiacritics(cuStripped));
   const hasNegU = hasVietnameseNegation(cu);
 
   const expectedVariants = expandSoftExpectedVariants(expectedRaw);
@@ -546,8 +563,8 @@ export function gradeVietnameseTranslation(
     if (matchesAllowedVietnameseReorder(cu, ce)) return { ok: true };
 
     const ceStripped = stripOptionalViTokens(ce);
-    const ceNoAccent = stripVietnameseDiacritics(ce);
-    const ceStrippedNoAccent = stripVietnameseDiacritics(ceStripped);
+    const ceNoAccent = normalizeNoAccentViSynonyms(stripVietnameseDiacritics(ce));
+    const ceStrippedNoAccent = normalizeNoAccentViSynonyms(stripVietnameseDiacritics(ceStripped));
     const hasNegE = hasVietnameseNegation(ce);
 
     // Chấp nhận thêm/bớt hư từ đệm (vd "có", "ạ", "nhé", "của", "xin") miễn không đổi cực phủ định
@@ -573,7 +590,7 @@ export function gradeVietnameseTranslation(
   for (const variant of expectedVariants) {
     const ce = normalizeViOptionalQuestionParticles(canonicalVietnamese(variant));
     const ceWords = ce.split(' ').filter(Boolean);
-    const ceNoAccent = stripVietnameseDiacritics(ce);
+    const ceNoAccent = normalizeNoAccentViSynonyms(stripVietnameseDiacritics(ce));
     const hasNegE = hasVietnameseNegation(ce);
     if (hasNegU !== hasNegE) continue;
 
@@ -590,7 +607,7 @@ export function gradeVietnameseTranslation(
     }
 
     // Khớp theo ý cho câu >= 4 từ lõi (không dấu): toàn bộ từ lõi của đáp án phải xuất hiện ĐÚNG TRẬT TỰ (subsequence) và chỉ thừa tối đa 1 từ đệm — chặn tuyệt đối đảo chữ sai ngữ pháp!
-    const coreE = stripVietnameseDiacritics(stripOptionalViTokens(ce)).split(' ').filter(Boolean);
+    const coreE = normalizeNoAccentViSynonyms(stripVietnameseDiacritics(stripOptionalViTokens(ce))).split(' ').filter(Boolean);
     const coreU = cuStrippedNoAccent.split(' ').filter(Boolean);
     if (coreE.length >= 4 && Math.abs(coreU.length - coreE.length) <= 1) {
       const orderedMatch = isOrderedSubsequence(coreE, coreU) || isOrderedSubsequence(coreU, coreE);

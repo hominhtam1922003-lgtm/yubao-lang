@@ -312,7 +312,8 @@ describe('3-Language Core Loop Runtime Probe (ZH / EN / JA): Sinh bài → Chấ
                 }
               }
             }
-            const tiles = splitLangTargetTiles(lang, q.sentenceTarget ?? q.answer, allCourseWords);
+            const taughtForTiles = micros.slice(0, stepIndex).flatMap((m) => m.words);
+            const tiles = splitLangTargetTiles(lang, q.sentenceTarget ?? q.answer, taughtForTiles);
             const joined = tiles.join(lang === 'en' ? ' ' : '');
             const g = gradeLangTargetAnswer(lang, joined, q.sentenceTarget ?? q.answer, q.sentenceReading, q.phonetic);
             if (!g.ok) {

@@ -391,13 +391,13 @@ const CONCEPT_RULES: ConceptRule[] = [
     matchVi: viWordRe('mưa|mây|gió|tuyết|thời tiết|lạnh|nóng|mát|ấm|mùa xuân|mùa hạ|mùa thu|mùa đông'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 28h20a7 7 0 0 0 1-14 10 10 0 0 0-19-2 6.5 6.5 0 0 0-2 16Z"/><path d="M17 34l-2 5M24 34l-2 5M31 34l-2 5"/></svg>',
   },
-  // 32. Đồng hồ / Giờ giấc cụ thể (KHÔNG gom năm/tháng/tuần/thứ/ngày/tuổi vào đồng hồ!)
+  // 32. Đồng hồ vật lý (chỉ dành riêng cho đồ vật đồng hồ — giờ/phút/giây/hiện tại/sớm/muộn đã tách SVG riêng!)
   {
     id: 'time-clock',
-    labelVi: 'Giờ giấc',
+    labelVi: 'Đồng hồ',
     bg: '#F0FDFA',
     color: '#0F766E',
-    matchVi: viWordRe('đồng hồ|^giờ$|mấy giờ|phút|giây|bây giờ|đúng giờ|sớm|muộn'),
+    matchVi: viWordRe('đồng hồ|đúng giờ'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><path d="M24 14v10l7 4"/></svg>',
   },
   // 33a. Màu sắc cụ thể (chấm màu chuẩn từng màu — không dùng chung 1 icon!)
@@ -430,24 +430,25 @@ const CONCEPT_RULES: ConceptRule[] = [
     excludeVi: viWordRe('đèn bàn|bàn chải|bàn tay|bàn chân|bàn luận|bàn bạc|bàn giao|cơ bản'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 11v15h18"/><path d="M15 26v13M33 26v13M15 32h18"/></svg>',
   },
-  // 35. Đi vào / Mở cửa / Đi / Đến / Về
+  // 35. Đi vào / Mở cửa / Đi / Đến / Về (loại trừ trợ từ "nhé, đi", giới từ "hướng về / về phía", trợ động từ "đến lúc phải")
   {
     id: 'move-go',
-    labelVi: 'Đi / Vào / Di chuyển',
+    labelVi: 'Đi / Di chuyển',
     bg: '#ECFDF5',
     color: '#0D9488',
-    matchVi: viWordRe('vào|ra|đi|đến|về|chạy|đi bộ|đứng|nhảy|bơi|xuống|lên|mở|đóng|rời khỏi'),
+    matchVi: viWordRe('^đi$|đi đâu|bước đi|di chuyển|^nhảy$'),
+    excludeVi: viWordRe('nhé, đi|trợ từ|đến lúc|hướng về|về phía|đối với|đến từ|cho đến|tìm ra|nhận ra|thì ra|trở nên|lớn lên|tăng lên|giảm xuống|bỏ đi|mất đi|đóng lại|lên xe|xuống xe|quay về|về nước|cất công|chỉ ra'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="11" r="4"/><path d="M19 22l6-4 5 5 5 1M24 23l-5 15M25 27l7 11"/></svg>',
   },
-  // 36. Giao thông (xe, tàu, máy bay, sân bay, nhà ga — tránh "ít đường"!)
+  // 36. Con đường (`road`/`路`/`道` — giữ nguyên cue ID `transport` theo Test 14, KHÔNG gán nhầm cho xe cộ!)
   {
     id: 'transport',
-    labelVi: 'Phương tiện / Đường đi',
-    bg: '#EFF6FF',
-    color: '#1D4ED8',
-    matchVi: viWordRe('xe|ô tô|xe hơi|xe đạp|xe buýt|tàu|tàu hỏa|tàu điện|máy bay|bay|sân bay|nhà ga|bến xe|đường|con đường|thuyền|lái xe'),
+    labelVi: 'Đường đi / Con đường',
+    bg: '#F1F5F9',
+    color: '#475569',
+    matchVi: viWordRe('con đường|đường phố'),
     excludeVi: viWordRe('ít đường|nhiều đường|không đường|đường ăn'),
-    svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="10" width="26" height="24" rx="6"/><path d="M11 22h26"/><circle cx="17" cy="28" r="2"/><circle cx="31" cy="28" r="2"/><path d="M16 34l-3 5M32 34l3 5"/></svg>',
+    svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10 8 38h32l-8-28H16Z" fill="currentColor" fill-opacity="0.12"/><path d="M24 12v5M24 22v5M24 32v5"/></svg>',
   },
   // 37. Nhìn / Xem / Gặp / Thấy / Mắt
   {
@@ -558,7 +559,8 @@ const EXACT_TARGET_TO_CUE_ID: Readonly<Record<string, string>> = {
   he: 'he-boy', him: 'he-boy', '他': 'he-boy', '彼': 'he-boy',
   she: 'she-girl', her: 'she-girl', '她': 'she-girl', '彼女': 'she-girl',
   we: 'group', us: 'group', '我们': 'group', '私たち': 'group',
-  they: 'group', them: 'group', '他们': 'group', '她们': 'group', '你们': 'group', '彼ら': 'group',
+  they: 'group', them: 'group', '他们': 'group', '她们': 'group', '彼ら': 'group',
+  '你们': 'group-you-all',
   // Chào hỏi xuyên 3 ngôn ngữ (cùng nghĩa = cùng icon)
   hello: 'greet', hi: 'greet', '你好': 'greet', '您好': 'greet', 'こんにちは': 'greet',
   'good morning': 'greet-morning', '早上好': 'greet-morning', '早安': 'greet-morning', 'おはよう': 'greet-morning', 'おはようございます': 'greet-morning',
@@ -566,14 +568,18 @@ const EXACT_TARGET_TO_CUE_ID: Readonly<Record<string, string>> = {
   'good night': 'moon-night', '晚安': 'moon-night', 'おやすみ': 'moon-night', 'おやすみなさい': 'moon-night',
   goodbye: 'bye', bye: 'bye', '再见': 'bye', '拜拜': 'bye', 'さようなら': 'bye',
   'thank you': 'thanks', thanks: 'thanks', '谢谢': 'thanks', '感谢': 'thanks', 'ありがとう': 'thanks', 'ありがとうございます': 'thanks',
-  // Đồng âm tiếng Việt (đường ăn ≠ con đường; tên = bảng tên; điện thoại = phone; nghỉ ngơi = act-rest)
+  // Đồng âm tiếng Việt (đường ăn ≠ con đường; xe cộ = trans-car ≠ đường; nghỉ ngơi = act-rest)
   sugar: 'food-candy', '糖': 'food-candy', '砂糖': 'food-candy',
-  road: 'transport', street: 'transport', '路': 'transport', '道': 'transport',
+  road: 'transport', street: 'transport', '路': 'transport', '道': 'transport', '马路': 'trans-road',
   name: 'obj-nametag', '名字': 'obj-nametag', '名前': 'obj-nametag',
   phone: 'phone', telephone: 'phone', '电话': 'phone', '手机': 'phone', '電話': 'phone',
   rest: 'act-rest', '休息': 'act-rest', '休む': 'act-rest',
   home: 'home', house: 'home', '房子': 'home', 'うち': 'home',
   aunt: 'fam-aunt',
+  // Mầm non giữ biểu tượng cụ thể (khớp Test 16)
+  '几': 'question-how-many',
+  '会': 'edu-understand',
+  '能': 'polite-ok',
   // Lịch / Thời gian / Tuổi / Thứ tự (SVG lịch màu riêng — không dùng đồng hồ!)
   '年': 'cal-year', year: 'cal-year', years: 'cal-year',
   '今年': 'cal-this-year', 'this year': 'cal-this-year',
@@ -583,12 +589,14 @@ const EXACT_TARGET_TO_CUE_ID: Readonly<Record<string, string>> = {
   '全年': 'cal-whole-year',
   '月': 'cal-month', month: 'cal-month',
   '号': 'cal-day-num',
-  '星期': 'cal-week', week: 'cal-week', weekend: 'cal-week', '周末': 'cal-week',
-  '星期天': 'cal-sunday', '星期日': 'cal-sunday', sunday: 'cal-sunday',
+  '星期': 'cal-week', week: 'cal-week',
+  '周末': 'cal-weekend', weekend: 'cal-weekend', '週末': 'cal-weekend',
+  '星期天': 'cal-sunday', '星期日': 'cal-sun-formal', sunday: 'cal-sunday',
   '昨天': 'cal-yesterday', '昨日': 'cal-yesterday', yesterday: 'cal-yesterday',
   '今天': 'time-today', '今日': 'time-today', today: 'time-today',
   '明天': 'time-tomorrow', '明日': 'time-tomorrow', tomorrow: 'time-tomorrow',
-  '天': 'cal-sun-day', day: 'cal-sun-day', '每天': 'cal-sun-day', '毎日': 'cal-sun-day',
+  '天': 'cal-sun-day', day: 'cal-sun-day',
+  '每天': 'cal-everyday', everyday: 'cal-everyday', 'every day': 'cal-everyday', '毎日': 'cal-everyday',
   '岁': 'age-years', '歳': 'age-years', age: 'age-years',
   '第二': 'ord-second',
   // Phương hướng & Khái niệm S1-S2 cụ thể
@@ -605,7 +613,7 @@ const EXACT_TARGET_TO_CUE_ID: Readonly<Record<string, string>> = {
   '起床': 'act-wake', 'wake up': 'act-wake', '起きる': 'act-wake',
   '复习': 'act-review',
   '喂': 'act-call',
-  '睡觉': 'act-rest',
+  '睡觉': 'home-bed',
   '睡': 'act-rest',
   '请': 'speak-name',
   '找': 'see',
@@ -620,8 +628,9 @@ const EXACT_TARGET_TO_CUE_ID: Readonly<Record<string, string>> = {
   '本周': 'cal-this-week', '今週': 'cal-this-week',
   '上周': 'cal-last-week', '先週': 'cal-last-week',
   '下周': 'cal-next-week', '来週': 'cal-next-week',
-  '今月': 'cal-this-month',
-  '来月': 'cal-next-month',
+  '上个月': 'cal-last-month', 'last month': 'cal-last-month', '先月': 'cal-last-month',
+  '这个月': 'cal-this-month', 'this month': 'cal-this-month', '今月': 'cal-this-month',
+  '下个月': 'cal-next-month', 'next month': 'cal-next-month', '来月': 'cal-next-month',
   '唱': 'act-sing', '歌う': 'act-sing', sing: 'act-sing',
   '歌': 'obj-song', song: 'obj-song',
   '歌手': 'prof-singer', singer: 'prof-singer',
@@ -632,7 +641,114 @@ const EXACT_TARGET_TO_CUE_ID: Readonly<Record<string, string>> = {
   '定食': 'food-teishoku',
   '丼': 'food-donburi',
   '節約': 'act-save-budget',
-  'bottle': 'obj-bottle',
+  bottle: 'obj-bottle',
+  '不大': 'size-small',
+  '円': 'obj-coin',
+  '问题': 'obj-question-issue',
+  '想': 'state-want',
+  '想要': 'act-think-want',
+  want: 'state-want',
+  'ほしい': 'state-want',
+  '需要': 'act-need',
+  need: 'act-need',
+  '车': 'trans-car', '汽车': 'trans-car', '小车': 'trans-car', car: 'trans-car', '車': 'trans-car', '自動車': 'trans-car',
+  '车站': 'trans-station', station: 'trans-station', '駅': 'trans-station', '火车站': 'trans-station',
+  '点': 'time-hour-clock', "o'clock": 'time-hour-clock',
+  '小时': 'time-duration-hour', hour: 'time-duration-hour', hours: 'time-duration-hour', '時間': 'time-duration-hour',
+  '分钟': 'time-minute', '分': 'time-minute', minute: 'time-minute', minutes: 'time-minute',
+  '秒': 'time-second', second: 'time-second', seconds: 'time-second',
+  '现在': 'time-now', now: 'time-now', '今': 'time-now', 'これから': 'time-now',
+  '早': 'time-early', early: 'time-early', '早い': 'time-early', '早起き': 'time-early', '提前': 'time-early',
+  '晚': 'time-late', late: 'time-late', '遅い': 'time-late', '迟到': 'time-late', '推迟': 'time-late',
+  '下午': 'time-afternoon', afternoon: 'time-afternoon', '午後': 'time-afternoon',
+  tonight: 'time-tonight', '今夜': 'time-tonight',
+  midnight: 'time-midnight',
+  '夕方': 'time-dusk', dusk: 'time-dusk',
+  '时钟': 'time-clock', clock: 'time-clock', '時計': 'time-clock',
+  '问': 'question', '请问': 'social-excuse-ask', ask: 'act-ask',
+  '帮': 'act-help', '帮助': 'act-help', help: 'act-help',
+  '给': 'act-give',
+  '书': 'book', '字': 'obj-word', word: 'obj-word', sentence: 'obj-sentence',
+  '语文': 'lang-general', '越南语': 'lang-general', language: 'lang-general',
+  '英语': 'lang-en', english: 'lang-en', '英語': 'lang-en',
+  '汉语': 'lang-zh', '中文': 'lang-zh', '中国語': 'lang-zh',
+  '日本語': 'lang-ja',
+  '越南': 'place-globe', '中国': 'place-country', '日本': 'place-country', '外国': 'place-country',
+  '写': 'edu-write', '听写': 'edu-write', write: 'edu-write',
+  '学': 'edu-study', '学习': 'edu-study', study: 'edu-study', '勉強する': 'edu-study',
+  '读': 'edu-read', '读书': 'edu-read', read: 'edu-read', '読む': 'edu-read',
+  '学生': 'edu-student', '小学生': 'edu-primary-school', '中学生': 'edu-student',
+  '大学生': 'edu-university', '大学': 'edu-university',
+  '小学': 'edu-primary-school', '中学': 'edu-middle-school', '高中': 'edu-middle-school', '高校': 'edu-middle-school',
+  '下课': 'act-exit', '课': 'edu-classroom', '上课': 'edu-classroom', '上学': 'edu-school',
+  '懂': 'edu-understand', understand: 'edu-understand', '教': 'edu-teach',
+  '好': 'thumbs-up', fine: 'thumbs-up',
+  nice: 'emo-kind', kind: 'emo-kind', friendly: 'emo-friendly',
+  wonderful: 'emo-wonderful', great: 'emo-great',
+  '坐': 'sit-invite', '请坐': 'act-invite-sit',
+  '去': 'move-go', '走': 'act-walk', '散步': 'act-walk', '走路': 'act-walk', '走过': 'act-walk', '歩く': 'act-walk',
+  '跑步': 'act-run', run: 'act-run', '走る': 'act-run', jog: 'act-run',
+  swim: 'act-swim', '游泳': 'act-swim', '水泳': 'act-swim', '泳げる': 'act-swim',
+  '跳舞': 'act-dance',
+  '出': 'act-exit', '出来': 'act-exit', '出去': 'act-go-out', '出口': 'act-exit', '出る': 'act-exit',
+  '进': 'act-enter', '进去': 'act-enter', '进来': 'act-enter-here', '入口': 'act-enter', '入る': 'act-enter',
+  '上车': 'act-board-up', '下车': 'act-alight-down', '开': 'trans-drive', '开车': 'trans-drive', '打开': 'act-board-up', '关上': 'act-switch-off',
+  '来': 'act-come', '来到': 'act-come', '来る': 'act-come',
+  '回': 'act-return', '回去': 'act-return', '回国': 'act-go-abroad', '出国': 'act-go-abroad',
+  '买': 'shop-buy', buy: 'shop-buy', '買う': 'shop-buy',
+  '便宜': 'shop-cheap', cheap: 'shop-cheap', '安い': 'shop-cheap',
+  price: 'shop-price', '値段': 'shop-price', '運賃': 'shop-price',
+  '超市': 'place-supermarket', supermarket: 'place-supermarket', 'スーパー': 'place-supermarket',
+  '书店': 'place-bookstore', '本屋': 'place-bookstore',
+  mall: 'place-mall', 'デパート': 'place-mall', '食堂': 'place-canteen',
+  '累': 'emo-tired', '疲れる': 'emo-tired',
+  '头疼': 'emo-headache', headache: 'emo-headache', '頭が痛い': 'emo-headache',
+  '发烧': 'emo-fever', fever: 'emo-fever', '熱': 'emo-fever',
+  '怕': 'emo-fear', '害怕': 'emo-fear', '急': 'emo-hurry', '着急': 'emo-hurry', '生气': 'emo-angry',
+  classmate: 'person-classmate', partner: 'person-partner',
+  parents: 'person-parents', '夫妻': 'person-parents', '夫婦': 'person-parents', '親子': 'person-parent-child',
+  husband: 'fam-husband', uncle: 'fam-uncle', cousin: 'person-cousin', '叔叔': 'person-cousin',
+  '子ども': 'person-child', '小朋友': 'person', '大人': 'person-adult', '外国人': 'person-foreigner',
+  '看護師': 'prof-nurse', journalist: 'prof-journalist', designer: 'prof-artist',
+  '长': 'size-long', '大声': 'size-long', '高': 'size-big',
+  '新': 'state-new', '新しい': 'state-new', '古い': 'state-old',
+  '北': 'dir-north', north: 'dir-north', '北边': 'dir-north',
+  '南': 'dir-south', south: 'dir-south', '南边': 'dir-south',
+  '东': 'dir-east', east: 'dir-east', '东边': 'dir-east',
+  '西': 'dir-west', west: 'dir-west', '西边': 'dir-west',
+  '西南': 'compass-dir', '东北': 'dir-northeast', '前边': 'dir-front', '后边': 'dir-back',
+  '房间': 'home-room', '部屋': 'home-room', '在家': 'home-at', '大门': 'home-gate', '地上': 'nat-ground',
+  '药店': 'place-pharmacy', '药水': 'med-syrup', '药片': 'med-tablet', tablet: 'med-tablet',
+  '加油': 'emo-cheer', '拍照': 'act-take-photo', '词典': 'obj-lexicon',
+  '零售': 'shop-retail', '批发': 'shop-wholesale', '单价': 'shop-unit-price', '总价': 'shop-total', '定金': 'shop-deposit', '尾款': 'shop-balance',
+  '退票': 'trans-ticket-refund', '改签': 'trans-ticket-change', '症状': 'med-symptom', '诊断': 'med-diagnostic', diagnostic: 'med-diagnostic',
+  '兼职': 'act-part-time', '生意': 'act-business', '赚钱': 'obj-money',
+  cough: 'emo-cough', prescription: 'med-prescription', sore: 'emo-pain',
+  drizzle: 'nat-drizzle', downpour: 'nat-downpour', '小雨': 'nat-drizzle', '大雨': 'nat-downpour',
+  comedy: 'media-comedy', documentary: 'media-documentary', subtitle: 'media-subtitle', pagoda: 'place-pagoda',
+  'check in': 'travel-checkin', 'check out': 'travel-checkout', itinerary: 'travel-itinerary', cruise: 'travel-cruise', unpack: 'travel-unpack',
+  international: 'place-globe', schedule: 'act-plan', project: 'obj-blueprint', startup: 'place-startup', blueprint: 'obj-blueprint', pedagogy: 'act-teach',
+  '宿題': 'obj-homework', '温かい': 'nat-warm', '熱い': 'nat-hot',
+  '通販': 'shop-online', '売り切れ': 'shop-sold-out', '嫌い': 'emo-dislike', '下手': 'emo-awkward',
+  '演奏': 'act-perform-music', 'スーツケース': 'travel-suitcase', '自由席': 'act-seat-free', '指定席': 'act-invite-sit',
+  '見つける': 'act-found', 'すごい': 'emo-great',
+  '持って行く': 'act-take-carry', '持って来る': 'act-bring-carry', '納得': 'emo-agree-nod', 'ツアー': 'travel-tour',
+  '体': 'body-health', body: 'body-health', '身体': 'body-health', '健康': 'act-health-fit',
+  '指': 'body-finger',
+  '話せる': 'speak-name', '読める': 'edu-read', '書ける': 'edu-write', '買える': 'shop-buy', '行ける': 'move-go', '食べられる': 'food',
+  '暗記': 'edu-memory', '在宅勤務': 'act-work-home', '報告': 'act-work', '進捗': 'obj-blueprint', '企画': 'act-plan',
+  '弊社': 'person-partner', '貴社': 'biz-company-written', '御社': 'biz-company-spoken', '振り返る': 'act-repeat', '視野': 'see', '夢中': 'love', '自己分析': 'self',
+  // Tách nốt 100% cặp va chạm thực tế xuyên ZH / EN / JA
+  '漂亮': 'emo-beautiful', '好看': 'emo-good-looking',
+  '瘦': 'body-slim', '难过': 'sad-sick',
+  nationality: 'id-nationality', country: 'place-globe',
+  glad: 'happy', pleasure: 'social-pleasure',
+  fare: 'shop-fare', pass: 'trans-ticket',
+  weather: 'weather', forecast: 'nat-forecast',
+  literacy: 'edu-literacy', policy: 'gov-policy',
+  '朝': 'sun-morning', '午前': 'time-am',
+  '特急': 'trans-express-limited', '快速': 'trans-rapid-train',
+  '高速道路': 'trans-highway', '横断歩道': 'trans-crosswalk',
 };
 
 const SPECIFIC_VISUAL_RULES: ConceptRule[] = [...EXACT_PRIORITY_RULES, ...BESPOKE_CONCEPT_RULES];
@@ -657,14 +773,32 @@ function matchRuleList(rules: ConceptRule[], probe: string): VisualCue | null {
 }
 
 /**
- * Hư từ / lượng từ / liên từ thuần ngữ pháp (个, 些, 第, 一共, 一半, 有点儿, 一下儿, 时间, 时候...)
- * giữ `'word-card'` trong `getVisualCueForMeaning` để không gán emoji sai,
- * còn UI thẻ từ hiển thị badge phân loại từ ngữ pháp (POS) rõ nét, KHÔNG bao giờ để trống khung icon.
+ * Hư từ / lượng từ / trợ từ / giới từ / liên từ / phó từ / đại từ thuần ngữ pháp
+ * luôn giữ `'word-card'` trong `getVisualCueForMeaning` để UI render badge phân loại từ (POS) SVG sắc nét,
+ * KHÔNG BAO GIỜ gán nhầm hình người đi bộ / mặt trời / đồ vật lên hư từ (như 吧 / 该 / 向).
  */
 const ABSTRACT_NO_EMOJI_TARGETS = new Set([
   '时候', '时间', '時間',
   '第', '个', '些', '一些', '有些', '有一些', '一共', '一半', '有点儿', '一下儿', '一点儿',
   'time',
+  // Hư từ / trợ từ / trợ động từ / giới từ / liên từ ZH bị gán nhầm trên live (chỉ dùng cho 7-11 trở lên, không ảnh hưởng bộ 4-6)
+  '吧', '呢', '啊', '的', '了', '着', '过', '得', '地', '把', '被', '该', '应该', '向',
+  '从', '跟', '比', '为', '往', '离', '让', '对', '对于', '关于', '通过', '根据', '看来',
+  '和', '与', '但', '但是', '可是', '不过', '虽然', '因为', '所以', '如果', '或者', '而且', '不但', '不仅', '的话', '一边',
+  '也', '都', '还', '还是', '就', '才', '只', '又', '再', '已经', '正在', '经常', '常常', '一直', '最', '更', '一定', '必须', '可能', '可以',
+  '怎么', '怎么样', '什么样', '为什么', '谁', '哪里', '哪儿', '这里', '这儿', '那里', '那儿', '这边', '那边', '这个', '那个', '那些', '这些', '这', '那',
+  '自己', '别人', '别的', '每', '等', '一样', '以下', '以上', '直到', '事实上', '没什么', '没事儿', '从小', '长大', '半天', '晚点',
+  // Hư từ / từ trừu tượng EN & JA
+  'and', 'but', 'or', 'because', 'although', 'if', 'whether', 'while', 'so', 'yet',
+  'to', 'from', 'with', 'for', 'about', 'toward', 'into', 'onto', 'upon', 'around',
+  'should', 'must', 'can', 'could', 'would', 'may', 'might', 'shall',
+  'someone', 'anyone', 'nobody', 'everyone', 'nothing', 'everything',
+  'however', 'moreover', 'therefore', 'otherwise', 'instead',
+  'decarbonize', 'focus', 'multitask', 'overwhelmed', 'excursion', 'transit', 'delay', 'multilateral', 'dignitary',
+  'figure out', 'turn out', 'come up with', 'end up', 'look up to', 'pick up', 'aspiration', 'endeavour', 'embark', 'broaden', 'soar',
+  'は', 'が', 'を', 'に', 'で', 'へ', 'と', 'の', 'も', 'か', 'ね', 'よ', 'から', 'まで', 'より',
+  'だれ', '何', 'どこ', 'いつ', 'どう', 'なぜ', 'あまり', '全然', 'そして', 'しかし', 'でも', 'だから', 'もし',
+  '恐れ入ります', 'さきほど', 'ご指摘', 'ご足労', '要約', '読解力', '語感',
 ]);
 
 export function getVisualCueForMeaning(meaningVi: string, targetText = ''): VisualCue {
@@ -727,39 +861,135 @@ export function renderVisualCueTileHtml(meaningVi: string, targetText = '', size
   return `<span class="kids-visual-icon${cls}" data-visual-cue="${escapeHtml(cue.id)}"${packAttr} data-fluent-loaded="${loadedAttr}" aria-hidden="true" style="width:${sizePx}px;height:${sizePx}px;padding:${padPx}px;box-sizing:border-box;border-radius:16px;background:${cue.bg};color:${cue.color};border:2px solid ${cue.color}44;display:inline-flex;align-items:center;justify-content:center;flex:none;">${innerSvg}</span>`;
 }
 
-function resolveGrammarPosMeta(meaningVi: string, targetText: string): { id: string; short: string; label: string } {
-  const m = String(meaningVi ?? '').toLowerCase();
-  const t = String(targetText ?? '').trim().toLowerCase();
-  if (/lượng từ|cuốn|quyển|chiếc|kiện|tấm|tờ|lượt|vị/.test(m) || /^(个|件|本|张|位|条|辆|次|遍|块|元)$/.test(t)) {
-    return { id: 'pos-measure', short: 'LƯỢNG', label: 'Lượng từ' };
-  }
-  if (/thứ tự|thứ \(chỉ số/.test(m) || /^第/.test(t)) {
-    return { id: 'pos-ordinal', short: '#THỨ', label: 'Số thứ tự' };
-  }
-  if (/liên từ|nhưng|mặc dù|tuy nhiên|bởi vì|cho nên|vì vậy|nếu|hoặc|hơn nữa|và/.test(m) || /^(和|但是|因为|所以|虽然|如果|或者|而且|可是|但|的话|but|and|or|because|if|although)$/.test(t)) {
-    return { id: 'pos-conj', short: 'LIÊN', label: 'Liên từ' };
-  }
-  if (/trợ từ|của|rồi/.test(m) || /^(的|了|着|过|得|吗|呢|吧|啊|吗\?)$/.test(t)) {
-    return { id: 'pos-part', short: 'TRỢ', label: 'Trợ từ' };
-  }
-  if (/giới từ|từ,|theo|cùng,|so với|ở,|tại/.test(m) || /^(在|从|跟|比|为|离|to|from|with|at|in|on)$/.test(t)) {
-    return { id: 'pos-prep', short: 'GIỚI', label: 'Giới từ' };
-  }
-  if (/đây|đó|kia|này|nó|chúng|cái này|những/.test(m) || /^(这|那|这里|那里|这些|那些|这边|那边|这个|它|它们|this|that|these|those|it|they)$/.test(t)) {
-    return { id: 'pos-pron', short: 'CHỈ', label: 'Chỉ định / Đại từ' };
-  }
-  if (/thời gian|lúc|khi|tuần|giờ|bây giờ|sau này|trước đây|vừa nãy|hình như|tổng cộng|một nửa|một chút|một lát|hơi|cũng|còn|vẫn|đều|luôn|đã|thường|ngay|chỉ|almost|always|often|usually|already|still/.test(m)) {
-    return { id: 'pos-adv', short: 'PHÓ', label: 'Phó từ / Thời gian' };
-  }
-  return { id: 'pos-concept', short: 'TỪ', label: 'Khái niệm' };
+interface PosBadgeMeta {
+  id: string;
+  line1: string;
+  line2?: string;
+  label: string;
+  bg: string;
+  color: string;
 }
 
-/** Hiển thị minh họa khái niệm cho thẻ từ mới 7–11/12+/người lớn (hình màu / SVG lịch / hoặc badge phân loại từ sáng-tối rõ, không bao giờ trả rỗng ''!). */
-export function renderConceptVisualBadgeHtml(meaningVi: string, targetText = '', sizePx = 40): string {
+const POS_THEME_BY_CAT = {
+  measure: { bg: '#ECFDF5', color: '#047857' },
+  ordinal: { bg: '#F0FDF4', color: '#15803D' },
+  conj: { bg: '#EEF2FF', color: '#4338CA' },
+  part: { bg: '#F0FDFA', color: '#0F766E' },
+  modal: { bg: '#FDF2F8', color: '#BE185D' },
+  prep: { bg: '#EFF6FF', color: '#1D4ED8' },
+  pron: { bg: '#F5F3FF', color: '#6D28D9' },
+  adv: { bg: '#FFFBEB', color: '#B45309' },
+  adj: { bg: '#FFF7ED', color: '#C2410C' },
+  verb: { bg: '#ECFEFF', color: '#0369A1' },
+  noun: { bg: '#F1F5F9', color: '#334155' },
+  interj: { bg: '#FEF2F2', color: '#B91C1C' },
+} as const;
+
+function resolveGrammarPosMeta(meaningVi: string, targetText: string, partOfSpeech = ''): PosBadgeMeta {
+  const m = String(meaningVi ?? '').toLowerCase();
+  const t = String(targetText ?? '').trim().toLowerCase().replace(/[.!?。！？]+$/g, '');
+  const pos = String(partOfSpeech ?? '').trim().toLowerCase();
+
+  // 1. Neo cứng đích xác cho hư từ / trợ động từ / danh từ thời gian dễ bị gán nhầm
+  if (/^(时间|时候|時間|time|sự việc|chuyện|sự)$/.test(t) || /^(thời gian|lúc, thời gian, khi|việc, sự việc, chuyện)$/.test(m.trim())) {
+    return { id: 'pos-noun', line1: 'DANH', line2: 'TỪ', label: 'Danh từ', ...POS_THEME_BY_CAT.noun };
+  }
+  if (/^(个|件|本|张|位|条|辆|次|遍|块|元|只|张|门|家|间|棵|朵|支|把|双)$/.test(t) || /lượng từ|cuốn|quyển|chiếc|kiện|tấm|tờ|lượt|vị \(lượng từ\)/.test(m)) {
+    return { id: 'pos-measure', line1: 'L.TỪ', label: 'Lượng từ', ...POS_THEME_BY_CAT.measure };
+  }
+  if (/^第/.test(t) || /thứ tự|thứ \(chỉ số/.test(m)) {
+    return { id: 'pos-ordinal', line1: 'SỐ', line2: 'THỨ', label: 'Số thứ tự', ...POS_THEME_BY_CAT.ordinal };
+  }
+  if (/^(该|应该|能|会|可以|可能|必须|should|must|can|could|would|may|might|shall)$/.test(t) || /trợ động từ|đến lúc phải|đáng lẽ nên|bắt buộc, phải/.test(m)) {
+    return { id: 'pos-modal', line1: 'TRỢ', line2: 'Đ.TỪ', label: 'Trợ động từ', ...POS_THEME_BY_CAT.modal };
+  }
+  if (/^(的|了|着|过|得|地|吗|呢|吧|啊|呀|嘛|的话|は|が|を|も|か|ね|よ)$/.test(t) || /trợ từ/.test(m)) {
+    return { id: 'pos-part', line1: 'TRỢ', line2: 'TỪ', label: 'Trợ từ', ...POS_THEME_BY_CAT.part };
+  }
+  if (
+    /^(在|从|跟|比|为|离|向|往|把|被|对|对于|关于|通过|根据|to|from|with|at|in|on|for|about|toward|into|onto|upon|around|until|から|まで|より|に|で|へ|と)$/.test(t) ||
+    /giới từ|hướng về|về phía|đối với|căn cứ vào|thông qua|so với/.test(m)
+  ) {
+    return { id: 'pos-prep', line1: 'GIỚI', line2: 'TỪ', label: 'Giới từ', ...POS_THEME_BY_CAT.prep };
+  }
+  if (
+    /^(和|与|但是|因为|所以|虽然|如果|或者|而且|可是|但|不过|不但|不仅|and|but|or|because|if|although|however|moreover|therefore|otherwise|while|whether|so|yet|そして|しかし|でも|だから|もし)$/.test(t) ||
+    /liên từ|mặc dù|tuy nhiên|bởi vì|cho nên|vì vậy|hơn nữa|không chỉ|không những|hay là/.test(m)
+  ) {
+    return { id: 'pos-conj', line1: 'LIÊN', line2: 'TỪ', label: 'Liên từ', ...POS_THEME_BY_CAT.conj };
+  }
+  if (
+    /^(这|那|这里|这儿|那里|那儿|这边|那边|这个|那个|这些|那些|它|它们|几|谁|哪|哪里|哪儿|怎么|怎么样|什么样|为什么|自己|别人|别的|每|this|that|these|those|it|they|someone|anyone|nobody|everyone|nothing|everything|だれ|何|どこ|いつ|どう|なぜ)$/.test(t) ||
+    /đại từ|những cái này|những cái đó|ai đó|không ai|bất kỳ ai|tự mình|người khác/.test(m)
+  ) {
+    return { id: 'pos-pron', line1: 'ĐẠI', line2: 'TỪ', label: 'Đại từ', ...POS_THEME_BY_CAT.pron };
+  }
+
+  // 2. Nếu có trường partOfSpeech chuẩn trong dữ liệu từ vựng (ZH)
+  if (pos) {
+    if (pos.includes('lượng từ')) return { id: 'pos-measure', line1: 'L.TỪ', label: 'Lượng từ', ...POS_THEME_BY_CAT.measure };
+    if (pos.includes('trợ động')) return { id: 'pos-modal', line1: 'TRỢ', line2: 'Đ.TỪ', label: 'Trợ động từ', ...POS_THEME_BY_CAT.modal };
+    if (pos.includes('trợ từ')) return { id: 'pos-part', line1: 'TRỢ', line2: 'TỪ', label: 'Trợ từ', ...POS_THEME_BY_CAT.part };
+    if (pos.includes('giới từ')) return { id: 'pos-prep', line1: 'GIỚI', line2: 'TỪ', label: 'Giới từ', ...POS_THEME_BY_CAT.prep };
+    if (pos.includes('liên từ')) return { id: 'pos-conj', line1: 'LIÊN', line2: 'TỪ', label: 'Liên từ', ...POS_THEME_BY_CAT.conj };
+    if (pos.includes('đại từ')) return { id: 'pos-pron', line1: 'ĐẠI', line2: 'TỪ', label: 'Đại từ', ...POS_THEME_BY_CAT.pron };
+    if (pos.includes('phó từ')) return { id: 'pos-adv', line1: 'PHÓ', line2: 'TỪ', label: 'Phó từ', ...POS_THEME_BY_CAT.adv };
+    if (pos.includes('tính từ')) return { id: 'pos-adj', line1: 'TÍNH', line2: 'TỪ', label: 'Tính từ', ...POS_THEME_BY_CAT.adj };
+    if (pos.includes('động từ')) return { id: 'pos-verb', line1: 'ĐỘNG', line2: 'TỪ', label: 'Động từ', ...POS_THEME_BY_CAT.verb };
+    if (pos.includes('danh từ')) return { id: 'pos-noun', line1: 'DANH', line2: 'TỪ', label: 'Danh từ', ...POS_THEME_BY_CAT.noun };
+    if (pos.includes('số từ')) return { id: 'pos-ordinal', line1: 'SỐ', line2: 'TỪ', label: 'Số từ', ...POS_THEME_BY_CAT.ordinal };
+    if (pos.includes('thán từ')) return { id: 'pos-interj', line1: 'THÁN', line2: 'TỪ', label: 'Thán từ', ...POS_THEME_BY_CAT.interj };
+    if (pos.includes('cụm từ')) return { id: 'pos-phrase', line1: 'CỤM', line2: 'TỪ', label: 'Cụm từ', ...POS_THEME_BY_CAT.noun };
+  }
+
+  // 3. Phân loại theo từ vựng tiếng Anh/Nhật và nghĩa tiếng Việt (tránh tuyệt đối nhầm "thời gian" thành Phó từ!)
+  if (
+    /^(already|always|often|usually|sometimes|never|ever|soon|still|also|too|very|really|almost|quite|instead|already|正在|已经|经常|常常|一直|最|更|又|再|还|也|都|就|才|只|一边|一定|一共|有点儿|一下儿|一点儿|あまり|全然)$/.test(t) ||
+    /thỉnh thoảng|thường xuyên|vừa nãy|hình như|tổng cộng|một nửa|một chút|một lát|hơi|cũng|vẫn|đều|luôn|ngay|luôn luôn|nữa|thêm|vốn dĩ|thực ra/.test(m)
+  ) {
+    return { id: 'pos-adv', line1: 'PHÓ', line2: 'TỪ', label: 'Phó từ', ...POS_THEME_BY_CAT.adv };
+  }
+  if (
+    /^(cherish|gather|appreciate|celebrate|organize|prepare|improve|practice|discuss|remember|forget|decide|explain|pronounce|encourage|persuade|overcome|succeed|contribute|broaden|soar|endeavour|embark|figure out|turn out|come up with|end up|look up to|pick up|focus|multitask|delay|认识|打算|决定|希望|觉得|以为|知道|明白|相信|变成|成为|发生|变化|表示|介绍|鼓励|影响|解决|提高|坚持|总结)$/.test(t) ||
+    /(?:^|[\s,])(?:trân trọng|tụ họp|quây quần|tổ chức|chuẩn bị|thảo luận|cải thiện|quyết định|giải thích|phát âm|nhận ra|quen biết|hy vọng|dự định|tìm ra|hóa ra|nghĩ ra|ngưỡng mộ|tổng kết|nướng|cắt|thái|chế biến|nêm|luộc|chiên|xào)(?=$|[\s,/])/.test(m)
+  ) {
+    return { id: 'pos-verb', line1: 'ĐỘNG', line2: 'TỪ', label: 'Động từ', ...POS_THEME_BY_CAT.verb };
+  }
+  if (
+    /^(native|bilingual|overwhelmed|multilateral|scholarly|memorable|fluent|polite|quiet|same|different|similar|special|important|common|clear|easy|difficult|hard|simple|possible|impossible|safe|dangerous|strange|familiar|一样|相同|不同|特别|普通|简单|清楚|认真|重要|容易|困难|亲しい|丁寧|自然)$/.test(t) ||
+    /(?:^|[\s,])(?:bản xứ|song ngữ|quá tải|đa phương|giống nhau|khác nhau|đặc biệt|quan trọng|đơn giản|rõ ràng|thân thiết|lịch sự|đói bụng|no bụng)(?=$|[\s,/])/.test(m)
+  ) {
+    return { id: 'pos-adj', line1: 'TÍNH', line2: 'TỪ', label: 'Tính từ', ...POS_THEME_BY_CAT.adj };
+  }
+  if (
+    /^(furniture|leisure|tradition|hobby|culture|festival|custom|memory|effort|habit|meaning|accent|hometown|capital|village|neighbor|guest|nickname|excursion|transit|dignitary|aspiration|language|way|reason|result|effect|experience|chance|opportunity|purpose|rule|habit|skill|method|opinion|advice|situation|problem|matter|affair|香|香り|言葉|意味|連絡先|表情|語感|要約|読解力|見た目)$/.test(t) ||
+    /(?:^|[\s,])(?:đồ nội thất|nội thất|thời gian rảnh|giải trí|truyền thống|phong tục|văn hóa|kỷ niệm|thói quen|ý nghĩa|giọng điệu|quê hương|thủ đô|ngôi làng|hàng xóm|khách mời|biệt danh|mùi hương|cách gọi|thông tin liên hệ|nét mặt|lần sau|lần trước)(?=$|[\s,/])/.test(m)
+  ) {
+    return { id: 'pos-noun', line1: 'DANH', line2: 'TỪ', label: 'Danh từ', ...POS_THEME_BY_CAT.noun };
+  }
+  return { id: 'pos-concept', line1: 'TỪ', line2: 'VỰNG', label: 'Từ vựng', ...POS_THEME_BY_CAT.noun };
+}
+
+function renderPosBadgeSvg(pos: PosBadgeMeta): string {
+  const fz1 = pos.line1.length >= 5 ? 9.2 : pos.line1.length === 4 ? 10 : 11;
+  if (!pos.line2) {
+    return `<svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true" focusable="false"><rect x="3" y="3" width="42" height="42" rx="11" fill="${pos.bg}" stroke="${pos.color}" stroke-opacity="0.32" stroke-width="2"/><text x="24" y="28" text-anchor="middle" font-size="${fz1}" font-weight="900" fill="${pos.color}" font-family="system-ui,-apple-system,sans-serif" letter-spacing="0.02em">${escapeHtml(pos.line1)}</text></svg>`;
+  }
+  const fz2 = pos.line2.length >= 4 ? 8.8 : 9.8;
+  return `<svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true" focusable="false"><rect x="3" y="3" width="42" height="42" rx="11" fill="${pos.bg}" stroke="${pos.color}" stroke-opacity="0.32" stroke-width="2"/><text x="24" y="21.5" text-anchor="middle" font-size="${fz1}" font-weight="900" fill="${pos.color}" font-family="system-ui,-apple-system,sans-serif" letter-spacing="0.02em">${escapeHtml(pos.line1)}</text><text x="24" y="34" text-anchor="middle" font-size="${fz2}" font-weight="900" fill="${pos.color}" font-family="system-ui,-apple-system,sans-serif" letter-spacing="0.02em">${escapeHtml(pos.line2)}</text></svg>`;
+}
+
+/** Hiển thị minh họa khái niệm cho thẻ từ mới 7–11/12+/người lớn (hình màu / SVG lịch / hoặc badge phân loại từ SVG co giãn không cắt chữ!). */
+export function renderConceptVisualBadgeHtml(
+  meaningVi: string,
+  targetText = '',
+  sizePx = 40,
+  partOfSpeech = '',
+): string {
   const cue = getVisualCueForMeaning(meaningVi, targetText);
   if (cue.id === 'word-card') {
-    const pos = resolveGrammarPosMeta(meaningVi, targetText);
-    return `<span class="kids-visual-icon is-pos-badge" data-visual-cue="${escapeHtml(pos.id)}" aria-hidden="true" style="width:${sizePx}px;height:${sizePx}px;padding:3px;box-sizing:border-box;border-radius:12px;background:var(--ac-bg-soft);color:var(--ac-ink);border:1.5px solid var(--ac-border-strong);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:none;line-height:1;"><span style="font-size:8.5px;font-weight:900;letter-spacing:0.03em;color:var(--ac-brand-text);">${escapeHtml(pos.short)}</span><span style="font-size:8.5px;font-weight:700;color:var(--ac-muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(pos.label.split('/')[0].trim())}</span></span>`;
+    const pos = resolveGrammarPosMeta(meaningVi, targetText, partOfSpeech);
+    return `<span class="kids-visual-icon is-pos-badge" data-visual-cue="${escapeHtml(pos.id)}" title="${escapeHtml(pos.label)}" aria-hidden="true" style="width:${sizePx}px;height:${sizePx}px;padding:1px;box-sizing:border-box;border-radius:12px;background:${pos.bg};color:${pos.color};display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:visible;">${renderPosBadgeSvg(pos)}</span>`;
   }
   const { innerSvg, packAttr, loadedAttr, cls } = renderVisualSvgPayload(cue);
   const padPx = Math.max(3, Math.round(sizePx * 0.1));

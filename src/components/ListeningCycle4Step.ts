@@ -265,7 +265,7 @@ export function renderListeningDiffHtml(diff: ListeningDiffSummary): string {
           }
           return `<span data-diff-status="missing" style="padding:3px 8px;border-radius:8px;background:#FEF3C7;color:#92400E;font-weight:800;font-size:15px;">[${escapeHtml(t.expected ?? t.text)}]</span>`;
         })
-        .join('')}
+        .join(' ')}
     </div>
   `;
 }

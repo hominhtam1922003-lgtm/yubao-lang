@@ -5,6 +5,7 @@ import {
   openSentenceToneBreakdownModal,
 } from '../components/SentenceToneBreakdown';
 import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import { getStageUnlockStatus } from '../services/stageUnlockPolicy';
 import { evaluateTextAgeGate, filterZhWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import { audioService } from '../services/audioPlayer';
 import {
@@ -162,6 +163,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
       }
     }
 
+    const stageUnlock = getStageUnlockStatus('zh', settings, progress);
     const renderLib = () => {
       const rawList = filteredByStage[activeStage - 1] ?? [];
       const evalMap = new Map<string, ExtensiveListeningEval>();
@@ -218,13 +220,14 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
                 : r.topicId >= 100
                   ? `Truyện ${idx + 1}`
                   : `Chủ đề ${r.topicId}`;
+              const cardStageUnlocked = r.topicId >= 100 || stageUnlock.isStageUnlocked(activeStage as 1 | 2 | 3 | 4);
               return `
-                <article class="clay-card" style="padding:16px;display:flex;flex-direction:column;gap:8px;">
+                <article class="clay-card" style="padding:16px;display:flex;flex-direction:column;gap:8px;${cardStageUnlocked ? '' : 'opacity:0.86;'}">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                     <span class="chip" style="font-size:11.5px;">
                       ${storyChipLabel}
                     </span>
-                    ${isDone ? `<span style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Đã đọc</span>` : ''}
+                    ${!cardStageUnlocked ? `<span class="chip" data-st-stage-locked="${activeStage}" style="font-size:11px;background:var(--ac-bg-soft);color:var(--ac-muted);">🔒 Chặng ${activeStage} đang khoá</span>` : isDone ? `<span style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Đã đọc</span>` : ''}
                   </div>
                   <h3 style="margin:0;font-size:16.5px;color:var(--ac-ink);">${escapeHtml(formatHanziForDisplay(primaryTitle))}</h3>
                   ${subCjk ? `<div class="hanzi" style="font-size:14px;color:var(--ac-brand-deep);font-weight:600;margin-top:-4px;">${escapeHtml(formatHanziForDisplay(subCjk))}</div>` : ''}
@@ -232,7 +235,11 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
                   <div style="font-size:13px;color:var(--ac-muted);">
                     ${r.paragraphs.length} đoạn thoại · ${r.questions.length} câu hỏi xen giữa · ${evalMap.get(r.id)!.knownCoveragePct}% từ đã học
                   </div>
-                  <a href="#/stories/${r.topicId}" class="btn btn-sm btn-comm" style="margin-top:auto;">Mở truyện →</a>
+                  ${
+                    cardStageUnlocked
+                      ? `<a href="#/stories/${r.topicId}" class="btn btn-sm btn-comm" style="margin-top:auto;">Mở truyện →</a>`
+                      : `<a href="#/stories/${r.topicId}" class="btn btn-sm btn-soft" data-st-open-locked="${activeStage}" style="margin-top:auto;">🔒 Chặng ${activeStage} đang khoá</a>`
+                  }
                 </article>
               `;
             })

@@ -651,6 +651,39 @@ export function checkZhSourceAlignment(params: {
       });
     }
   } else if (q.kind === 'translate-zh-vi' || q.kind === 'word-bank' || q.kind === 'listen-tap') {
+    if (q.curriculumSentenceTier === 2 || q.curriculumSentenceTier === 3) {
+      if (!q.sentenceHanzi || !q.sentenceVi) {
+        out.push({
+          lang: 'zh',
+          layer: 'dynamic',
+          code: 'answer_context_frame_mismatch',
+          ref,
+          kind: q.kind,
+          detail: `Câu ngữ cảnh tầng ${q.curriculumSentenceTier} thiếu sentenceHanzi hoặc sentenceVi (${sw.id})`,
+        });
+      } else if (q.kind === 'translate-zh-vi') {
+        if (normalizeMechanicalKey(q.answer) !== normalizeMechanicalKey(normalizeViAnswer(q.sentenceVi))) {
+          out.push({
+            lang: 'zh',
+            layer: 'dynamic',
+            code: 'answer_source_meaning_mismatch',
+            ref,
+            kind: q.kind,
+            detail: `Đáp án dịch "${q.answer}" lệch bản dịch chuẩn của "${q.sentenceHanzi}" ("${q.sentenceVi}")`,
+          });
+        }
+      } else if (normalizeSentenceLoose(q.answer) !== normalizeSentenceLoose(q.sentenceHanzi)) {
+        out.push({
+          lang: 'zh',
+          layer: 'dynamic',
+          code: 'answer_context_frame_mismatch',
+          ref,
+          kind: q.kind,
+          detail: `Đáp án xếp câu "${q.answer}" lệch câu ngữ cảnh "${q.sentenceHanzi}"`,
+        });
+      }
+      return;
+    }
     const exMatch = (sw.examples ?? []).find(
       (ex) => normalizeSentenceLoose(ex.hanzi) === normalizeSentenceLoose(q.sentenceHanzi),
     );
@@ -831,6 +864,39 @@ export function checkLangSourceAlignment(params: {
       });
     }
   } else if (q.kind === 'listen-tap' || q.kind === 'translate-to-vi' || q.kind === 'translate-to-target') {
+    if (q.curriculumSentenceTier === 2 || q.curriculumSentenceTier === 3) {
+      if (!q.sentenceTarget || !q.sentenceVi) {
+        out.push({
+          lang,
+          layer: 'dynamic',
+          code: 'answer_context_frame_mismatch',
+          ref,
+          kind: q.kind,
+          detail: `Câu ngữ cảnh tầng ${q.curriculumSentenceTier} thiếu sentenceTarget hoặc sentenceVi (${sw.id})`,
+        });
+      } else if (q.kind === 'translate-to-vi') {
+        if (normalizeMechanicalKey(q.answer) !== normalizeMechanicalKey(q.sentenceVi)) {
+          out.push({
+            lang,
+            layer: 'dynamic',
+            code: 'answer_source_meaning_mismatch',
+            ref,
+            kind: q.kind,
+            detail: `Đáp án dịch "${q.answer}" lệch nghĩa gốc "${q.sentenceVi}"`,
+          });
+        }
+      } else if (normalizeSentenceLoose(q.answer) !== normalizeSentenceLoose(q.sentenceTarget)) {
+        out.push({
+          lang,
+          layer: 'dynamic',
+          code: 'answer_context_frame_mismatch',
+          ref,
+          kind: q.kind,
+          detail: `Đáp án câu "${q.answer}" lệch câu ngữ cảnh "${q.sentenceTarget}"`,
+        });
+      }
+      return;
+    }
     const allEx = [sw.example, ...(sw.examples ?? [])].filter((e): e is NonNullable<typeof e> => Boolean(e?.target));
     const exMatch = allEx.find((ex) => normalizeSentenceLoose(ex.target) === normalizeSentenceLoose(q.sentenceTarget));
     if (!exMatch) {

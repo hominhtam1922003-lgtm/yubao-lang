@@ -157,6 +157,7 @@ export const EN_STORY_RADIO_GLOSSARY: Readonly<Record<string, { ipaUs: string; v
   new: { ipaUs: '/nuː/', vi: 'mới' },
   see: { ipaUs: '/siː/', vi: 'gặp, nhìn thấy' },
   tomorrow: { ipaUs: '/təˈmɑːroʊ/', vi: 'ngày mai' },
+  free: { ipaUs: '/friː/', vi: 'trống, rảnh, miễn phí' },
   coffee: { ipaUs: '/ˈkɔːfi/', vi: 'cà phê' },
   little: { ipaUs: '/ˈlɪtl/', vi: 'nhỏ, em út' },
   ready: { ipaUs: '/ˈredi/', vi: 'sẵn sàng' },
@@ -244,6 +245,7 @@ export const JA_STORY_RADIO_GLOSSARY: Readonly<Record<string, { reading: string;
   '了': { reading: 'りょう', vi: 'hoàn tất (完了)' },
   'コース': { reading: 'こーす', vi: 'khóa học / chặng học' },
   'ミルク': { reading: 'みるく', vi: 'sữa' },
+  '高校生': { reading: 'こうこうせい', vi: 'học sinh cấp 3 (THPT)' },
 };
 
 export function extractJaPreTeachKeywords(

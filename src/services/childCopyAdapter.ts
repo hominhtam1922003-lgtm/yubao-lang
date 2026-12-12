@@ -367,7 +367,7 @@ export const CHILD_UI_COPY_REWRITES: readonly ChildUiCopyRewrite[] = [
     location: 'LangLessonScreen · Mẹo IPA người mới (EN)',
     before: 'Chạm từng thẻ để nghe phát âm mẫu; phần trong dấu /.../ là ký hiệu IPA giúp đọc chuẩn từng âm.',
     after46: 'Chạm từng thẻ để nghe đọc mẫu nhé!',
-    after711: 'Chạm từng thẻ để nghe đọc mẫu. Dòng phiên âm bên dưới giúp đọc dễ hơn!',
+    after711: 'Chạm từng thẻ để nghe đọc mẫu và xem nghĩa nhé!',
   },
   {
     id: 'UI-28',
@@ -1094,13 +1094,15 @@ function shortenInstructionForBand(text: string, band: '4-6' | '7-11'): string {
 
   if (maxSentenceWordsVi(out) <= maxWords) return out;
 
-  // Nếu vẫn còn câu vượt chuẩn, tách nhẹ tại các từ nối tự nhiên
+  // Nếu vẫn còn câu vượt chuẩn, tách nhẹ tại dấu phẩy hoặc từ nối tự nhiên
+  out = out.replace(/,\s+/g, '. ');
   out = out.replace(/\s+(rồi|nhưng|nên|hoặc|để)\s+/gi, '. $1 ');
   // Viết hoa đầu mỗi câu sau dấu chấm
   out = out.replace(/\.\s+([\p{L}])/gu, (_, ch: string) => `. ${ch.toUpperCase()}`);
 
-  // Nếu band 4-6 vẫn còn câu vượt quá 10 từ, giữ lại câu cốt lõi đầu tiên ngắn gọn
+  // Nếu band trẻ vẫn còn câu vượt quá ngưỡng từ, rút gọn theo cụm và tránh cụt vào hư từ ("sai sẽ", "mỗi")
   if (maxSentenceWordsVi(out) > maxWords) {
+    const danglingEnd = new Set(['sẽ', 'mỗi', 'của', 'và', 'để', 'là', 'có', 'khi', 'nếu', 'cho', 'với', 'từ', 'bị', 'được', 'rất', 'hơi']);
     const clauses = out
       .split(/[.!?]+/)
       .map((s) => s.trim())
@@ -1108,9 +1110,13 @@ function shortenInstructionForBand(text: string, band: '4-6' | '7-11'): string {
       .map((clause) => {
         const words = clause.split(/\s+/);
         if (words.length <= maxWords) return clause;
-        return words.slice(0, maxWords).join(' ');
+        const sliced = words.slice(0, maxWords);
+        while (sliced.length > 3 && danglingEnd.has(sliced[sliced.length - 1].toLowerCase().replace(/[,:]+$/, ''))) {
+          sliced.pop();
+        }
+        return sliced.join(' ');
       });
-    out = clauses.join('. ') + (/[!?]$/.test(text.trim()) ? text.trim().slice(-1) : '!');
+    out = clauses.join('. ') + (/[!?:]$/.test(text.trim()) ? text.trim().slice(-1) : '!');
   }
   return out.replace(/\s{2,}/g, ' ').trim();
 }
