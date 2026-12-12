@@ -433,7 +433,7 @@ describe('E2E Luồng người mới lần đầu -> hoàn thành Bài học 1 -
       const first = cardsAfterLesson[0];
       await db.put('cards', {
         ...first,
-        card: { ...first.card, due: new Date(Date.now() - 60_000) },
+        card: { ...first.card, due: new Date(Date.now() - 60_000).toISOString() },
       });
     }
 
