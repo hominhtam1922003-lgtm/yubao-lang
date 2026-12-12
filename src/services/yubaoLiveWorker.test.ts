@@ -8,6 +8,7 @@ import workerProxy, {
   resetWorkerStateForTests,
   setFirebaseVerifierForTests,
   setLiveAnomalyLoggerForTests,
+  type KvNamespaceLike,
   type LiveAnomalyEvent,
   type WorkerEnv,
 } from '../../workers/gemini-proxy';
@@ -34,6 +35,8 @@ function makeEnv(overrides: Partial<WorkerEnv> = {}): WorkerEnv {
     LIVE_MAX_CALLS_PER_IP_DAY: '10',
     LIVE_DAILY_BUDGET_USD: '2.0',
     LIVE_ESTIMATED_USD_PER_MIN: '0.03',
+    VIP_UIDS: '',
+    VIP_EMAILS: '',
     ...overrides,
   };
 }
@@ -60,7 +63,7 @@ function makeLiveReq(
   });
 }
 
-describe('1. Worker Gateway /live/token & Bảo mật Gemini Live', () => {
+describe('1. Worker Gateway /live/token & Bảo mật VIP Gemini Live', () => {
   beforeEach(() => {
     resetWorkerStateForTests();
     vi.restoreAllMocks();
@@ -71,12 +74,107 @@ describe('1. Worker Gateway /live/token & Bảo mật Gemini Live', () => {
     vi.restoreAllMocks();
   });
 
+  it('Chặn tài khoản thường không phải VIP (kể cả client giả isVip=true), kiểm 3 nguồn VIP (claim / KV / allowlist) & /live/entitlement', async () => {
+    const anomalies: LiveAnomalyEvent[] = [];
+    setLiveAnomalyLoggerForTests((ev) => anomalies.push(ev));
+
+    const kvStore = new Map<string, string>();
+    const kv: KvNamespaceLike = {
+      get: async (k) => kvStore.get(k) ?? null,
+      put: async (k, v) => {
+        kvStore.set(k, v);
+      },
+    };
+
+    setFirebaseVerifierForTests(async (tok) => {
+      if (tok === 'standard-user-token') {
+        return { ok: true, user: { uid: 'uid-regular', email: 'regular@yubao.online', emailVerified: true, vip: false } };
+      }
+      if (tok === 'vip-claim-token') {
+        return { ok: true, user: { uid: 'uid-vip-claim', email: 'vip@yubao.online', emailVerified: true, vip: true } };
+      }
+      if (tok === 'kv-user-token') {
+        return { ok: true, user: { uid: 'uid-kv-1', email: 'kv@yubao.online', emailVerified: true } };
+      }
+      return { ok: false, reason: 'bad-token' };
+    });
+
+    const fetchSpy = vi.fn(async () =>
+      new Response(JSON.stringify({ name: 'auth_tokens/vip-tok-1' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const env = makeEnv({ LIVE_QUOTA_KV: kv, VIP_EMAILS: 'allow@yubao.online' });
+    const reqBody = {
+      lang: 'zh',
+      ageBand: 'adult',
+      topicId: 'pronunciation-tones',
+      isVip: true, // client tự bịa cờ -> server BẮT BUỘC bỏ qua
+      learnedWords: ['好 (hǎo): tốt'],
+      weakWords: [],
+      focusTarget: '好 (hǎo)',
+      parentalGatePassed: true,
+      voiceCloudAllowed: true,
+    };
+
+    // 1. Tài khoản thường -> GET /live/entitlement báo false, POST /live/token chặn 403 vip-required & 0 gọi Gemini
+    const entReg = await workerProxy.fetch(
+      makeLiveReq('/live/entitlement', undefined, { method: 'GET', token: 'standard-user-token' }),
+      env,
+    );
+    expect(entReg.status).toBe(200);
+    expect(await entReg.json()).toMatchObject({ ok: true, isVip: false, source: 'none' });
+
+    const blockedReg = await workerProxy.fetch(
+      makeLiveReq('/live/token', reqBody, { token: 'standard-user-token' }),
+      env,
+    );
+    expect(blockedReg.status).toBe(403);
+    expect(((await blockedReg.json()) as { code: string }).code).toBe('vip-required');
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(anomalies.some((a) => a.reason === 'non-vip-live-attempt' && a.uid === 'uid-regular')).toBe(true);
+
+    // 2. KV hết hạn -> 403 vip-required
+    kvStore.set('live:vip:uid:uid-kv-1', JSON.stringify({ active: true, expiresAt: '2020-01-01T00:00:00Z' }));
+    const expiredKv = await workerProxy.fetch(
+      makeLiveReq('/live/token', reqBody, { token: 'kv-user-token' }),
+      env,
+    );
+    expect(expiredKv.status).toBe(403);
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    // 3. KV còn hạn -> 200 + cấp token
+    kvStore.set('live:vip:uid:uid-kv-1', JSON.stringify({ active: true, expiresAt: '2099-01-01T00:00:00Z' }));
+    const entKv = await workerProxy.fetch(
+      makeLiveReq('/live/entitlement', undefined, { method: 'GET', token: 'kv-user-token' }),
+      env,
+    );
+    expect(await entKv.json()).toMatchObject({ ok: true, isVip: true, source: 'kv' });
+
+    const okKv = await workerProxy.fetch(
+      makeLiveReq('/live/token', reqBody, { token: 'kv-user-token' }),
+      env,
+    );
+    expect(okKv.status).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    // 4. Firebase Custom Claim `vip: true` -> 200
+    const entClaim = await workerProxy.fetch(
+      makeLiveReq('/live/entitlement', undefined, { method: 'GET', token: 'vip-claim-token' }),
+      env,
+    );
+    expect(await entClaim.json()).toMatchObject({ ok: true, isVip: true, source: 'claim' });
+  });
+
   it('Chặn Origin lạ, Bot UA, chưa đăng nhập (401), trẻ 4-6 (403), trẻ 7-11 thiếu Cổng phụ huynh (403) và injection', async () => {
     const anomalies: LiveAnomalyEvent[] = [];
     setLiveAnomalyLoggerForTests((ev) => anomalies.push(ev));
     setFirebaseVerifierForTests(async (tok) =>
       tok === 'valid-firebase-id-token'
-        ? { ok: true, user: { uid: 'user-uid-1', email: 'u1@yubao.online' } }
+        ? { ok: true, user: { uid: 'user-uid-1', email: 'u1@yubao.online', emailVerified: true, vip: true } }
         : { ok: false, reason: 'bad-signature' },
     );
     const fetchSpy = vi.fn();
@@ -122,8 +220,8 @@ describe('1. Worker Gateway /live/token & Bảo mật Gemini Live', () => {
     expect(JSON.stringify(anomalies)).not.toContain('AIzaSy');
   });
 
-  it('Cấp ephemeral token 1 lần khóa cứng model + prompt Yubao + không tool, hỗ trợ cờ tắt khẩn, giới hạn quota/trần chi & /live/usage', async () => {
-    setFirebaseVerifierForTests(async () => ({ ok: true, user: { uid: 'uid-alice' } }));
+  it('Cấp ephemeral token 1 lần khóa cứng model + prompt Yubao + khóa ngôn ngữ + giáo trình, hỗ trợ cờ tắt khẩn, quota/trần chi & /live/usage', async () => {
+    setFirebaseVerifierForTests(async () => ({ ok: true, user: { uid: 'uid-alice', vip: true } }));
 
     const capturedPayloads: Array<Record<string, unknown>> = [];
     vi.stubGlobal(
@@ -153,6 +251,7 @@ describe('1. Worker Gateway /live/token & Bảo mật Gemini Live', () => {
         lang: 'zh',
         ageBand: 'adult',
         topicId: 'pronunciation-tones',
+        curriculumContext: 'Tiếng Trung · 4 chặng đã xong · 12 từ đang ôn',
         learnedWords: ['好 (hǎo): tốt', '你 (nǐ): bạn'],
         weakWords: ['好 (hǎo): thanh 3'],
         focusTarget: '好 (hǎo)',
@@ -190,6 +289,8 @@ describe('1. Worker Gateway /live/token & Bảo mật Gemini Live', () => {
     expect(setup.generationConfig.responseModalities).toEqual(['AUDIO']);
     const sysText = setup.systemInstruction.parts[0].text;
     expect(sysText).toContain('YUBAO');
+    expect(sysText).toContain('KHOÁ CỨNG');
+    expect(sysText).toContain('Tiếng Trung · 4 chặng đã xong · 12 từ đang ôn');
     expect(sysText).toContain('thanh 3');
     expect(sysText).toContain('khẩu hình');
     expect(sysText).toContain('từ chối');
@@ -227,7 +328,7 @@ describe('1. Worker Gateway /live/token & Bảo mật Gemini Live', () => {
     expect(tokenOff.status).toBe(503);
 
     const zeroBudgetEnv = makeEnv({ LIVE_DAILY_BUDGET_USD: '0.01', LIVE_ESTIMATED_USD_PER_MIN: '0.10' });
-    setFirebaseVerifierForTests(async () => ({ ok: true, user: { uid: 'uid-bob' } }));
+    setFirebaseVerifierForTests(async () => ({ ok: true, user: { uid: 'uid-bob', vip: true } }));
     const capRes = await workerProxy.fetch(
       makeLiveReq('/live/token', { lang: 'en', ageBand: 'adult', topicId: 'pronunciation-ipa' }, { ip: '198.51.100.99' }),
       zeroBudgetEnv,

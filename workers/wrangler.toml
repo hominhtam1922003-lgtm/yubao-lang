@@ -26,6 +26,13 @@ LIVE_ESTIMATED_USD_PER_MIN = "0.03"
 # Bắt buộc điền đúng Firebase Project ID (không phải secret) để Worker xác thực chữ ký RS256 Firebase ID Token:
 FIREBASE_PROJECT_ID = "baobao-b23ad"
 
+# Quyền VIP cho Gọi trực tiếp Yubao AI được Worker kiểm định phía server qua 3 nguồn (fail-closed):
+# 1) Firebase Custom Claims đã ký RS256 (vip: true / tier: "vip" / plan: "vip" / vipUntil)
+# 2) Cloudflare KV LIVE_QUOTA_KV khóa `live:vip:uid:<uid>` hoặc `live:vip:email:<email>`
+# 3) Secret / Var allowlist: `wrangler secret put VIP_UIDS` hoặc `VIP_EMAILS` (cách nhau bởi dấu phẩy/xuống dòng)
+VIP_UIDS = ""
+VIP_EMAILS = ""
+
 # Khuyến nghị bind Cloudflare KV để lưu quota/trần chi/cờ tắt khẩn dùng chung giữa các isolate:
 # [[kv_namespaces]]
 # binding = "LIVE_QUOTA_KV"

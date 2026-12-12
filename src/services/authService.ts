@@ -410,11 +410,16 @@ export function getAuthState(): AuthState {
 }
 
 let testFirebaseIdTokenProvider: ((forceRefresh?: boolean) => Promise<string | null>) | null = null;
+let testVipStatusOverride: boolean | null = null;
 
 export function setFirebaseIdTokenProviderForTests(
   provider: ((forceRefresh?: boolean) => Promise<string | null>) | null,
 ): void {
   testFirebaseIdTokenProvider = provider;
+}
+
+export function setVipStatusForTests(val: boolean | null): void {
+  testVipStatusOverride = val;
 }
 
 export async function getCurrentFirebaseIdToken(forceRefresh = false): Promise<string | null> {
@@ -430,6 +435,29 @@ export async function getCurrentFirebaseIdToken(forceRefresh = false): Promise<s
     return typeof tok === 'string' && tok.trim() ? tok.trim() : null;
   } catch {
     return null;
+  }
+}
+
+export async function getCurrentUserVipFromClaims(forceRefresh = false): Promise<boolean> {
+  if (testVipStatusOverride !== null) {
+    return testVipStatusOverride;
+  }
+  if (state.kind !== 'signed-in') return false;
+  try {
+    const rt = fbRuntime ?? (await ensureFirebase());
+    const user = rt.auth.currentUser;
+    if (!user) return false;
+    const res = await user.getIdTokenResult(forceRefresh);
+    const claims = res?.claims ?? {};
+    const vipUntil = typeof claims.vipUntil === 'number' ? claims.vipUntil : typeof claims.vip_until === 'number' ? claims.vip_until : 0;
+    return (
+      claims.vip === true ||
+      claims.tier === 'vip' ||
+      claims.plan === 'vip' ||
+      (vipUntil > 0 && vipUntil * 1000 > Date.now())
+    );
+  } catch {
+    return false;
   }
 }
 

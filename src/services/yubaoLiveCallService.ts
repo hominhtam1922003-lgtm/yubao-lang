@@ -6,7 +6,7 @@
  * - Hỗ trợ đẩy lỗi đã sửa vào Ngân hàng lỗi (`mistakeBank` / `langProgressStore`) và từ mới vào FSRS (`addCardToSrs`).
  */
 import type { AgeBand } from './ageBandPolicy';
-import { getCurrentFirebaseIdToken } from './authService';
+import { getAuthState, getCurrentFirebaseIdToken, getCurrentUserVipFromClaims } from './authService';
 import type { ActiveLanguage, SrsCardRecord } from './db';
 import { loadLangProgress, recordLangMistake } from './langProgressStore';
 import { listMistakes, recordMistake } from './mistakeBank';
@@ -517,10 +517,63 @@ export interface YubaoLiveControllerDeps {
   proxyBaseUrl?: string;
 }
 
+export interface LiveVipEntitlementStatus {
+  isVip: boolean;
+  source: 'claim' | 'kv' | 'allowlist' | 'none' | 'guest';
+  checkedServer: boolean;
+}
+
+export async function checkLiveVipEntitlement(
+  deps?: Pick<YubaoLiveControllerDeps, 'fetchImpl' | 'getIdToken' | 'proxyBaseUrl'>,
+): Promise<LiveVipEntitlementStatus> {
+  const authState = getAuthState();
+  if (authState.kind !== 'signed-in' && !deps?.getIdToken) {
+    return { isVip: false, source: 'guest', checkedServer: false };
+  }
+
+  const claimVip = await getCurrentUserVipFromClaims().catch(() => false);
+  const baseUrl = deps?.proxyBaseUrl ?? getLiveVoiceTokenEndpoint();
+  if (!baseUrl) {
+    return { isVip: claimVip, source: claimVip ? 'claim' : 'none', checkedServer: false };
+  }
+
+  const idToken = await (deps?.getIdToken ? deps.getIdToken() : getCurrentFirebaseIdToken());
+  if (!idToken) {
+    return { isVip: false, source: 'guest', checkedServer: false };
+  }
+
+  try {
+    const fetchFn = deps?.fetchImpl ?? fetch;
+    const res = await fetchFn(`${baseUrl}/live/entitlement`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${idToken}`,
+      },
+    });
+    if (res.ok) {
+      const data = (await res.json()) as {
+        ok?: boolean;
+        isVip?: boolean;
+        source?: 'claim' | 'kv' | 'allowlist' | 'none';
+      };
+      return {
+        isVip: Boolean(data.isVip),
+        source: data.source ?? (data.isVip ? 'allowlist' : 'none'),
+        checkedServer: true,
+      };
+    }
+  } catch {
+    // Offline fallback to signed Firebase ID token claims
+  }
+
+  return { isVip: claimVip, source: claimVip ? 'claim' : 'none', checkedServer: false };
+}
+
 export interface StartLiveCallOptions {
   lang: ActiveLanguage;
   ageBand: AgeBand;
   topicId: string;
+  curriculumContext?: string;
   focusTarget?: string;
   parentalGatePassed: boolean;
   voiceCloudAllowed: boolean;
@@ -790,6 +843,7 @@ export class YubaoLiveCallController {
           lang: opts.lang,
           ageBand: opts.ageBand,
           topicId: opts.topicId,
+          curriculumContext: sanitizePromptToken(opts.curriculumContext ?? '', 120),
           learnedWords,
           weakWords,
           focusTarget: sanitizePromptToken(opts.focusTarget ?? '', 60),

@@ -19,6 +19,7 @@ import type { ActiveLanguage } from '../services/db';
 import { loadLangProgress } from '../services/langProgressStore';
 import { getEnglishAccent, stopLangSpeech } from '../services/langSpeech';
 import { getDuoCompletedNodeKeys } from '../services/mistakeBank';
+import { PRIVACY_CONTACT_EMAIL } from '../services/privacyConsent';
 import { queryMicrophonePermissionState, renderMicPermissionRecoveryHtml } from '../services/recorder';
 import {
   getSpeechRecognitionCtor,
@@ -29,6 +30,7 @@ import {
 import { ensureProgress, ensureSettings, getAllCards } from '../services/srsEngine';
 import { getAdaptiveSessionPlan } from '../services/yubaoBrain';
 import {
+  checkLiveVipEntitlement,
   getLiveVoiceTokenEndpoint,
   getPresetLiveTopics,
   loadLastLiveCallSummary,
@@ -39,6 +41,9 @@ import {
   type YubaoLiveControllerDeps,
 } from '../services/yubaoLiveCallService';
 import { escapeHtml } from '../utils/html';
+
+const LOCK_SVG =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;flex:none;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
 
 function formatTimerMMSS(sec: number): string {
   const s = Math.max(0, Math.floor(sec));
@@ -147,12 +152,17 @@ export async function renderAiTutorScreen(
   ).length;
   const brain = getAdaptiveSessionPlan(lang);
   const skillLabel: Record<string, string> = { listen: 'Nghe', read: 'Đọc', write: 'Viết', speak: 'Nói' };
+  const curriculumContext = `${langLabel} · ${completedSteps} chặng/bài đã xong · ${langCardCount} từ đang ôn · cần bù kỹ năng ${skillLabel[brain.weakestSkill] ?? 'Nghe'}`;
 
   const effectiveAgeBand = resolveEffectiveAgeBand(settings);
   const safeBand = effectiveAgeBand === '4-6' ? '7-11' : effectiveAgeBand;
   const presetTopics = getPresetLiveTopics(lang, safeBand, allCards);
   let selectedTopicId = presetTopics[0]?.id ?? 'learned-vocab-review';
   let focusTarget = presetTopics[0]?.defaultFocusTarget ?? '';
+
+  // Kiểm quyền VIP ngay từ claims + server /live/entitlement
+  let vipEntitlement = await checkLiveVipEntitlement(controllerDeps);
+  let upgradePanelOpen = false;
 
   // Trạng thái gọi trực tiếp Yubao AI
   const liveEnabled = isFeatureEnabled('aiTutor') && isFeatureEnabled('liveVoiceCall');
@@ -228,6 +238,7 @@ export async function renderAiTutorScreen(
       lang,
       ageBand: safeBand,
       topicId: selectedTopicId,
+      curriculumContext,
       focusTarget,
       parentalGatePassed: isChildAgeBand(effectiveAgeBand) ? isVoiceCloudAllowedForSettings(settings) : true,
       voiceCloudAllowed: isVoiceCloudAllowedForSettings(settings),
@@ -264,6 +275,10 @@ export async function renderAiTutorScreen(
       onError: (code, msgVi) => {
         liveErrorText = msgVi;
         if (code === 'auth-required') liveRequiresSignIn = true;
+        if (code === 'vip-required') {
+          vipEntitlement = { isVip: false, source: 'none', checkedServer: true };
+          liveState = 'idle';
+        }
         render();
       },
       onEnded: (summary) => {
@@ -281,16 +296,23 @@ export async function renderAiTutorScreen(
   const render = () => {
     const activeTopic = presetTopics.find((t) => t.id === selectedTopicId) ?? presetTopics[0];
     const callActive = isCallActive();
+    const isSignedIn = getAuthState().kind === 'signed-in' || Boolean(controllerDeps?.getIdToken);
+    const isVip = vipEntitlement.isVip;
 
     body.innerHTML = `
       <section class="clay-card" style="padding:26px;max-width:720px;margin:0 auto;">
         <div style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <span class="yw-room-pill">Gọi trực tiếp Yubao AI · ${escapeHtml(langLabel)}</span>
-          <span style="font-size:12px;font-weight:700;color:var(--ac-muted);">Học theo từ đã học · Sửa phát âm tức thì</span>
+          ${
+            isVip
+              ? `<span class="yw-room-pill" data-live-vip-badge style="background:var(--ac-gold-soft);color:var(--ac-gold-deep);border:1px solid rgba(217,119,6,0.35);">VIP Đã Mở Khoá</span>`
+              : `<span class="yw-room-pill" data-live-vip-badge style="background:var(--ac-bg-soft);color:var(--ac-muted);border:1px solid var(--ac-border);">${LOCK_SVG} Chỉ dành cho VIP</span>`
+          }
+          <span style="font-size:12px;font-weight:700;color:var(--ac-muted);">Khoá cứng ${escapeHtml(langLabel)} · Nạp bài đã học</span>
         </div>
         <h1 style="margin:0 0 8px;font-size:23px;font-weight:800;color:var(--ac-ink);">Gọi Thoại Thực Chiến · ${escapeHtml(langLabel)}</h1>
         <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">
-          Nói chuyện 2 chiều trực tiếp cùng gia sư <strong>Yubao</strong>. Chủ đề được cài sẵn theo ngôn ngữ, độ tuổi và vốn từ trong <strong>Yubao Brain</strong>; Yubao đọc mẫu chậm + chuẩn, chỉ rõ thanh điệu &amp; khẩu hình, sửa ngay khi bạn đọc lại và tự lưu lỗi vào Ôn tập.
+          Nói chuyện 2 chiều trực tiếp cùng gia sư <strong>Yubao</strong>. Chủ đề được cài sẵn theo ngôn ngữ <strong>${escapeHtml(langLabel)}</strong>, độ tuổi và vốn từ trong <strong>Yubao Brain</strong>; Yubao đọc mẫu chậm + chuẩn, chỉ rõ thanh điệu &amp; khẩu hình, sửa ngay khi bạn đọc lại và tự lưu lỗi vào Ôn tập.
         </p>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:18px;">
@@ -313,8 +335,55 @@ export async function renderAiTutorScreen(
             ? `<div data-live-disabled-banner style="padding:12px 14px;border-radius:12px;background:var(--ac-warn-soft);border:1.5px solid rgba(217,119,6,0.4);color:var(--ac-ink);font-size:13px;font-weight:700;margin-bottom:14px;">
                  Tính năng gọi trực tiếp Yubao AI đang tạm ngưng bảo trì để bảo vệ hệ thống. Các bài học chính và kiểm tra micro vẫn hoạt động bình thường.
                </div>`
-            : `
+            : !isVip
+              ? `
+          <div data-live-vip-locked style="padding:18px;border-radius:16px;background:var(--ac-surface-soft);border:1.5px solid var(--ac-border);margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">
+              <span style="width:28px;height:28px;border-radius:9px;background:var(--ac-gold-soft);color:var(--ac-gold-deep);display:inline-flex;align-items:center;justify-content:center;">${LOCK_SVG}</span>
+              <span>Khoá · Tính năng Gọi trực tiếp Yubao AI chỉ dành cho tài khoản VIP</span>
+            </div>
+            <p style="margin:0 0 12px;font-size:13.5px;color:var(--ac-muted);line-height:1.55;">
+              ${
+                isSignedIn
+                  ? 'Tài khoản hiện tại của bạn đang ở gói thường (học trọn lộ trình, ôn FSRS & Radio miễn phí). Để gọi thoại 2 chiều thời gian thực với gia sư Yubao AI, vui lòng nâng cấp lên tài khoản VIP — quyền VIP được kiểm định trực tiếp phía máy chủ mỗi lần mở phiên.'
+                  : 'Hãy đăng nhập bằng tài khoản VIP (hoặc nâng cấp VIP) để mở phòng gọi thoại 2 chiều thời gian thực với gia sư Yubao AI. Toàn bộ lộ trình học, nghe mẫu và ôn tập FSRS vẫn miễn phí bình thường.'
+              }
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn btn-comm" data-live-upgrade-vip>
+                Nâng cấp VIP để mở khoá
+              </button>
+              ${
+                !isSignedIn
+                  ? `<button type="button" class="btn btn-soft" data-live-open-signin>Đăng nhập tài khoản VIP →</button>`
+                  : ''
+              }
+            </div>
+            <div
+              data-live-vip-upgrade-panel
+              style="display:${upgradePanelOpen ? 'block' : 'none'};margin-top:12px;padding:13px 14px;border-radius:12px;background:var(--ac-surface);border:1.5px solid rgba(217,119,6,0.45);font-size:13px;color:var(--ac-ink-2);line-height:1.55;"
+            >
+              <div style="font-weight:800;color:var(--ac-ink);margin-bottom:4px;">Quyền lợi Gọi trực tiếp Yubao AI (VIP)</div>
+              <ul style="margin:0 0 8px;padding-left:18px;">
+                <li>Đối thoại giọng nói 2 chiều thời gian thực bằng đúng ngôn ngữ <strong>${escapeHtml(langLabel)}</strong> và từ đã học của bạn.</li>
+                <li>Đọc mẫu chậm + chuẩn, phân tích thanh điệu &amp; khẩu hình, sửa ngay và tự đưa lỗi + từ mới vào Ôn tập.</li>
+              </ul>
+              <div>
+                Để kích hoạt VIP cho tài khoản (tối đa theo hạn mức ngày &amp; kiểm tra phụ huynh đối với trẻ em), vui lòng liên hệ quản trị qua <a href="mailto:${escapeHtml(PRIVACY_CONTACT_EMAIL)}" style="font-weight:800;color:var(--ac-brand-text);text-decoration:underline;">${escapeHtml(PRIVACY_CONTACT_EMAIL)}</a> kèm email tài khoản đã đăng nhập.
+              </div>
+            </div>
+            ${
+              liveErrorText
+                ? `<div data-live-call-error style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--ac-err-soft);border:1px solid rgba(220,38,38,0.3);color:var(--ac-err-deep);font-size:13px;font-weight:700;">${escapeHtml(liveErrorText)}</div>`
+                : ''
+            }
+          </div>
+        `
+              : `
           <div data-live-call-panel style="padding:16px;border-radius:16px;background:var(--ac-surface-soft);border:1.5px solid var(--ac-border);margin-bottom:16px;">
+            <div style="font-size:12px;font-weight:700;color:var(--ac-brand-text);margin-bottom:8px;" data-live-curriculum-badge>
+              Ngữ cảnh nạp cho Yubao: ${escapeHtml(curriculumContext)}
+            </div>
             <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:8px;">1. Chọn chủ đề luyện nói cùng Yubao</div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:12px;">
               ${presetTopics
@@ -433,6 +502,12 @@ export async function renderAiTutorScreen(
         ${micPermissionDenied ? renderMicPermissionRecoveryHtml() : ''}
       </section>
     `;
+
+    body.querySelector('[data-live-upgrade-vip]')?.addEventListener('click', () => {
+      upgradePanelOpen = !upgradePanelOpen;
+      const panel = body.querySelector<HTMLElement>('[data-live-vip-upgrade-panel]');
+      if (panel) panel.style.display = upgradePanelOpen ? 'block' : 'none';
+    });
 
     body.querySelectorAll<HTMLButtonElement>('[data-live-topic-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -585,11 +660,22 @@ export async function renderAiTutorScreen(
     });
   };
 
+  let initialAuthEmit = true;
   const unsubAuth = onAuthState((st) => {
-    if (st.kind === 'signed-in' && liveRequiresSignIn) {
+    if (initialAuthEmit) {
+      initialAuthEmit = false;
+      return;
+    }
+    if (st.kind === 'signed-in') {
       liveRequiresSignIn = false;
       liveErrorText = '';
       if (liveState === 'error') liveState = 'idle';
+      void checkLiveVipEntitlement(controllerDeps).then((ent) => {
+        vipEntitlement = ent;
+        render();
+      });
+    } else if (st.kind === 'guest') {
+      vipEntitlement = { isVip: false, source: 'guest', checkedServer: false };
       render();
     }
   });
