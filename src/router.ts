@@ -15,7 +15,13 @@ import { stopLangSpeech } from './services/langSpeech';
 import { loadFamilyRoster } from './services/parentProfileStore';
 import { ensureProgress, ensureSettings, saveSettings } from './services/srsEngine';
 import { getStageUnlockStatus } from './services/stageUnlockPolicy';
-import { safeStorageGetItem, safeStorageSetItem } from './services/storageGuard';
+import {
+  safeSessionGetItem,
+  safeSessionRemoveItem,
+  safeSessionSetItem,
+  safeStorageGetItem,
+  safeStorageSetItem,
+} from './services/storageGuard';
 import { escapeHtml } from './utils/html';
 
 const prefetchedRoutes = new Set<string>();
@@ -299,8 +305,8 @@ async function safeDynamicImport<T>(loader: () => Promise<T>): Promise<T> {
     if (/Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk/i.test(msg)) {
       try {
         const key = 'yubao-chunk-reload-v1';
-        if (sessionStorage.getItem(key) !== '1') {
-          sessionStorage.setItem(key, '1');
+        if (safeSessionGetItem(key) !== '1') {
+          safeSessionSetItem(key, '1');
           window.location.reload();
         }
       } catch {
@@ -392,9 +398,10 @@ export async function startRouter(root: HTMLElement): Promise<void> {
 
         const effectiveAgeBand = resolveEffectiveAgeBand(curSettings);
         const isPreschoolProfile = effectiveAgeBand === '4-6';
-        const hasChildInRoster = loadFamilyRoster().profiles.some((p) => isChildAgeBand(p.ageBand));
-        const needsOnboarding =
-          !curSettings.onboardingDone || (curSettings.onboardingVersion ?? 0) < CURRENT_ONBOARDING_VERSION;
+        const rosterSnap = loadFamilyRoster();
+        const hasExistingProfile = Boolean(curSettings.ageBand);
+        const hasChildInRoster = rosterSnap.profiles.some((p) => isChildAgeBand(p.ageBand));
+        const needsOnboarding = !curSettings.onboardingDone && !hasExistingProfile;
 
         if (parts.length === 0) {
           if (needsOnboarding) {
@@ -410,14 +417,9 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           }
         } else if (parts[0] === 'welcome' || parts[0] === 'onboarding') {
           // GỐC 1 & 2: Chặn trẻ em (4–6 / 7–11) tự mở #/welcome hoặc bấm Back để nhảy sang nhóm tuổi 12+/Người lớn không qua Cổng phụ huynh!
-          const bypassFromGate =
-            typeof sessionStorage !== 'undefined' && sessionStorage.getItem('yubao-re-onboard-verified') === '1';
+          const bypassFromGate = safeSessionGetItem('yubao-re-onboard-verified') === '1';
           if (bypassFromGate) {
-            try {
-              sessionStorage.removeItem('yubao-re-onboard-verified');
-            } catch {
-              // ignore
-            }
+            safeSessionRemoveItem('yubao-re-onboard-verified');
           }
           if (!needsOnboarding && (isChildAgeBand(effectiveAgeBand) || hasChildInRoster) && !bypassFromGate) {
             const backHref =
@@ -656,13 +658,25 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             cleanup = await renderLangPathScreen(root, lang);
           }
         } else if (parts[0] === 'path') {
-          // Chặn trình duyệt tự điền #/path từ lịch sử cũ bỏ qua màn hình chào & phễu 2 bước
-          if (needsOnboarding) {
+          const explicitSchoolSwitch = safeSessionGetItem('yubao-explicit-school-switch') === '1';
+          if (explicitSchoolSwitch) {
+            safeSessionRemoveItem('yubao-explicit-school-switch');
+          }
+          // Chặn người dùng mới tinh tự điền #/path từ lịch sử cũ bỏ qua Onboarding; nhưng nếu đã có hồ sơ/độ tuổi hoặc bấm chuyển ngôn ngữ (vd "Hoa") thì vào thẳng lộ trình giữ nguyên tuổi & hồ sơ.
+          if (needsOnboarding && !explicitSchoolSwitch && !lastReturnableRouteHash) {
             const { renderOnboardingScreen } = await safeDynamicImport(() => import('./screens/OnboardingScreen'));
             if (seq !== navSeq) return;
             cleanup = await renderOnboardingScreen(root);
           } else {
-            if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
+            const patch: Partial<typeof curSettings> = {};
+            if (curSettings.activeLang !== 'zh') patch.activeLang = 'zh';
+            if (!curSettings.onboardingDone || (curSettings.onboardingVersion ?? 0) < CURRENT_ONBOARDING_VERSION) {
+              patch.onboardingDone = true;
+              patch.onboardingVersion = CURRENT_ONBOARDING_VERSION;
+            }
+            if (Object.keys(patch).length > 0) {
+              await saveSettings(patch, { isNavigation: true }).catch(() => {});
+            }
             if (seq !== navSeq) return;
             const { renderLearningPathScreen } = await safeDynamicImport(() => import('./screens/LearningPathScreen'));
             if (seq !== navSeq) return;

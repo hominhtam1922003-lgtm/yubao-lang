@@ -43,9 +43,9 @@ export function isStaleChunkError(err: unknown): boolean {
 }
 
 function readLastChunkReloadAt(storage?: Pick<Storage, 'getItem'> | null): number {
-  const target = storage ?? (typeof sessionStorage !== 'undefined' ? sessionStorage : null);
-  if (!target) return 0;
   try {
+    const target = storage ?? (typeof sessionStorage !== 'undefined' ? sessionStorage : null);
+    if (!target) return 0;
     const raw = target.getItem(CHUNK_RELOAD_TS_KEY);
     const parsed = Number(raw ?? 0);
     return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
@@ -55,9 +55,9 @@ function readLastChunkReloadAt(storage?: Pick<Storage, 'getItem'> | null): numbe
 }
 
 function writeLastChunkReloadAt(nowMs: number, storage?: Pick<Storage, 'setItem'> | null): void {
-  const target = storage ?? (typeof sessionStorage !== 'undefined' ? sessionStorage : null);
-  if (!target) return;
   try {
+    const target = storage ?? (typeof sessionStorage !== 'undefined' ? sessionStorage : null);
+    if (!target) return;
     target.setItem(CHUNK_RELOAD_TS_KEY, String(nowMs));
   } catch {
     // ignore private mode
@@ -65,9 +65,9 @@ function writeLastChunkReloadAt(nowMs: number, storage?: Pick<Storage, 'setItem'
 }
 
 export function clearChunkReloadCooldown(storage?: Pick<Storage, 'removeItem'> | null): void {
-  const target = storage ?? (typeof sessionStorage !== 'undefined' ? sessionStorage : null);
-  if (!target) return;
   try {
+    const target = storage ?? (typeof sessionStorage !== 'undefined' ? sessionStorage : null);
+    if (!target) return;
     target.removeItem(CHUNK_RELOAD_TS_KEY);
   } catch {
     // ignore

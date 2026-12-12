@@ -1,5 +1,5 @@
-const CACHE_NAME = 'yubao-lang-v15';
-const STROKES_CACHE = 'yubao-lang-strokes-v15';
+const CACHE_NAME = 'yubao-lang-v16';
+const STROKES_CACHE = 'yubao-lang-strokes-v16';
 const AUDIO_CACHE = 'yubao-lang-audio-v4';
 const ACTIVE_CACHES = new Set([CACHE_NAME, STROKES_CACHE, AUDIO_CACHE]);
 
@@ -128,6 +128,15 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  // Khi dùng authDomain cùng miền yubao.online (/__/auth/* & /__/firebase/*), bypass hoàn toàn SW để 302 OAuth / iframe đi thẳng mạng
+  if (
+    url.pathname === '/__/auth' ||
+    url.pathname.startsWith('/__/auth/') ||
+    url.pathname.startsWith('/__/firebase/')
+  ) {
+    return;
+  }
 
   // YL-040 + Cờ tính năng từ xa: Metadata phát hành, flags.json & sw.js luôn đi thẳng mạng (no-store), không bao giờ lưu vào CACHE_NAME
   if (

@@ -30,6 +30,7 @@ import { isTopicAllowedForPreschool, resolveEffectiveAgeBand } from '../services
 import { filterLangWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import { getXpBoostMultiplier } from '../services/mistakeBank';
 import { addCardToSrs, ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
+import { safeSessionGetItem, safeSessionSetItem } from '../services/storageGuard';
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { escapeHtml } from '../utils/html';
 import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
@@ -51,7 +52,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
           (ageBand !== '4-6' || isTopicAllowedForPreschool(lang, u.id, 'radio')),
       ),
     );
-    const savedRdStage = Number(typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(`yubao-lib-stage-${lang}-radio`) : 0) || 0;
+    const savedRdStage = Number(safeSessionGetItem(`yubao-lib-stage-${lang}-radio`) ?? 0) || 0;
     let activeStage: 1 | 2 | 3 | 4 =
       ageBand === '4-6'
         ? 1
@@ -151,11 +152,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
       body.querySelectorAll<HTMLElement>('[data-lrd-stage]').forEach((b) => {
         b.addEventListener('click', () => {
           activeStage = (Number(b.dataset.lrdStage) || 1) as 1 | 2 | 3 | 4;
-          try {
-            if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(`yubao-lib-stage-${lang}-radio`, String(activeStage));
-          } catch {
-            // ignore
-          }
+          safeSessionSetItem(`yubao-lib-stage-${lang}-radio`, String(activeStage));
           renderLib();
         });
       });
@@ -169,12 +166,8 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
 
   const unit = course.units.find((u) => u.id === unitId) ?? course.units[0];
   // Wave 19: Ghi nhớ đúng Chặng của tập Radio đang mở để thoát về danh sách luôn đúng Chặng đó
-  try {
-    if (typeof sessionStorage !== 'undefined' && unit.stage >= 1 && unit.stage <= 4) {
-      sessionStorage.setItem(`yubao-lib-stage-${lang}-radio`, String(unit.stage));
-    }
-  } catch {
-    // ignore
+  if (unit.stage >= 1 && unit.stage <= 4) {
+    safeSessionSetItem(`yubao-lib-stage-${lang}-radio`, String(unit.stage));
   }
   if (!isUnitAllowedForAgeBand(lang, unit.stage, unit.id, ageBand)) {
     const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: course.accentColor, backHref: `#/${lang}/radio`, preferExplicitBackHref: true });

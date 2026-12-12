@@ -30,7 +30,7 @@ export interface AuthProxyEnv {
 }
 
 export const DEFAULT_FIREBASE_AUTH_UPSTREAM = 'https://baobao-b23ad.firebaseapp.com';
-export const DEFAULT_ALLOWED_PROXY_HOSTS = 'yubao.online,www.yubao.online';
+export const DEFAULT_ALLOWED_PROXY_HOSTS = 'yubao.online,www.yubao.online,auth.yubao.online';
 
 const ALLOWED_METHODS = new Set(['GET', 'HEAD', 'POST', 'OPTIONS']);
 const ALLOWED_UPSTREAM_RE = /^https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.firebaseapp\.com$/i;

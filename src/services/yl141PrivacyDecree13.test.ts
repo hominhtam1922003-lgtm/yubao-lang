@@ -28,7 +28,13 @@ const authMocks = vi.hoisted(() => ({
   onAccountScopeChange: vi.fn(() => () => {}),
 }));
 
-vi.mock('./authService', () => authMocks);
+vi.mock('./authService', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./authService')>();
+  return {
+    ...actual,
+    ...authMocks,
+  };
+});
 
 import { closeAuthModal, openAuthModal } from '../components/AuthModal';
 import { startRouter, stopRouter, waitForRouterIdle } from '../router';

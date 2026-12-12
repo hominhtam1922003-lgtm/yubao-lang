@@ -38,6 +38,7 @@ import {
   getGems,
   recordStudyActivity,
 } from '../services/srsEngine';
+import { safeSessionGetItem, safeSessionSetItem } from '../services/storageGuard';
 import type { ReadingItem, ReadingQuestion, WordItem } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
@@ -139,7 +140,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
     const filteredByStage = byStage.map((arr, idx) => arr.filter((r) => isReadingAllowedForBand(r, idx + 1)));
     const allowedStages = curriculum.stages.filter((st) => (filteredByStage[st.id - 1]?.length ?? 0) > 0);
     const lv = settings.startingLevel ?? 1;
-    const savedLibStage = Number(typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('yubao-lib-stage-zh-stories') : 0) || 0;
+    const savedLibStage = Number(safeSessionGetItem('yubao-lib-stage-zh-stories') ?? 0) || 0;
     let activeStage =
       ageBand === '4-6'
         ? 1
@@ -249,11 +250,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
       body.querySelectorAll<HTMLElement>('[data-st-stage]').forEach((b) => {
         b.addEventListener('click', () => {
           activeStage = Number(b.dataset.stStage) || 1;
-          try {
-            if (typeof sessionStorage !== 'undefined') sessionStorage.setItem('yubao-lib-stage-zh-stories', String(activeStage));
-          } catch {
-            // ignore
-          }
+          safeSessionSetItem('yubao-lib-stage-zh-stories', String(activeStage));
           renderLib();
         });
       });
@@ -269,12 +266,8 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
   // TRÌNH PHÁT TRUYỆN TƯƠNG TÁC TỪNG DÒNG (DUOLINGO STORIES)
   const stage = resolveStageForTopic(topicId);
   // Wave 19: Ghi nhớ đúng Cấp của truyện vừa mở để thoát về thư viện luôn đúng Cấp (vd Chủ đề 3 -> Cấp 1)
-  try {
-    if (typeof sessionStorage !== 'undefined' && stage >= 1 && stage <= 4) {
-      sessionStorage.setItem('yubao-lib-stage-zh-stories', String(stage));
-    }
-  } catch {
-    // ignore
+  if (stage >= 1 && stage <= 4) {
+    safeSessionSetItem('yubao-lib-stage-zh-stories', String(stage));
   }
   if (topicId < 100 && !isUnitAllowedForAgeBand('zh', stage, topicId, ageBand)) {
     const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: '#DB2777', backHref: '#/stories', preferExplicitBackHref: true });

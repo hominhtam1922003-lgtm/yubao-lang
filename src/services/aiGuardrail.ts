@@ -154,10 +154,18 @@ function loadRateState(): RateState {
   };
 
   let best = memoryRateFallback && memoryRateFallback.dayKey === today ? memoryRateFallback : null;
-  for (const storage of [
-    typeof localStorage !== 'undefined' ? localStorage : null,
-    typeof sessionStorage !== 'undefined' ? sessionStorage : null,
-  ]) {
+  const storages: Array<Storage | null> = [];
+  try {
+    if (typeof localStorage !== 'undefined') storages.push(localStorage);
+  } catch {
+    // ignore
+  }
+  try {
+    if (typeof sessionStorage !== 'undefined') storages.push(sessionStorage);
+  } catch {
+    // ignore
+  }
+  for (const storage of storages) {
     try {
       const st = storage ? parseRaw(storage.getItem(RATE_STORAGE_KEY)) : null;
       if (st && (!best || st.strikes > best.strikes || st.dayCount > best.dayCount || st.lockedUntil > best.lockedUntil)) {

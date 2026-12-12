@@ -15,13 +15,15 @@ workers_dev = false
 # BẬT: đổi sang "true" khi triển khai chính thức; TẮT KHẨN: đổi lại "false" rồi deploy lại.
 PROXY_ENABLED = "false"
 FIREBASE_AUTH_UPSTREAM = "https://baobao-b23ad.firebaseapp.com"
-ALLOWED_PROXY_HOSTS = "yubao.online,www.yubao.online"
+ALLOWED_PROXY_HOSTS = "yubao.online,www.yubao.online,auth.yubao.online"
 
 # KHI GAIA DUYỆT BẬT PHƯƠNG ÁN B (chỉ sau khi DNS yubao.online bật Cloudflare Proxy mây cam):
-# Mở comment 2 dòng routes bên dưới rồi chạy:
+# Mở comment 2 dòng routes bên dưới (hoặc thêm auth.yubao.online/__/auth/* nếu dùng subdomain riêng) rồi chạy:
 #   npx wrangler deploy -c workers/wrangler.firebase-auth-proxy.toml
 #
 # routes = [
 #   { pattern = "yubao.online/__/auth/*", zone_name = "yubao.online" },
 #   { pattern = "yubao.online/__/firebase/init.json", zone_name = "yubao.online" },
+#   { pattern = "auth.yubao.online/__/auth/*", zone_name = "yubao.online" },
+#   { pattern = "auth.yubao.online/__/firebase/init.json", zone_name = "yubao.online" },
 # ]

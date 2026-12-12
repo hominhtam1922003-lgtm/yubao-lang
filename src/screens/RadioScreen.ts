@@ -39,6 +39,7 @@ import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds, getXpBoostMultiplier, markDuoNodeCompleted, recordMistake } from '../services/mistakeBank';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import { addCardToSrs, ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
+import { safeSessionGetItem, safeSessionSetItem } from '../services/storageGuard';
 import type { ExerciseItem, LessonItem, WordItem } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
@@ -146,7 +147,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       st.topics.some((t) => isUnitAllowedForAgeBand('zh', st.id, t.id, ageBand)),
     );
     const lv = settings.startingLevel ?? 1;
-    const savedRdStage = Number(typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('yubao-lib-stage-zh-radio') : 0) || 0;
+    const savedRdStage = Number(safeSessionGetItem('yubao-lib-stage-zh-radio') ?? 0) || 0;
     let activeStage =
       ageBand === '4-6'
         ? 1
@@ -243,11 +244,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       body.querySelectorAll<HTMLElement>('[data-rd-stage]').forEach((b) => {
         b.addEventListener('click', () => {
           activeStage = Number(b.dataset.rdStage) || 1;
-          try {
-            if (typeof sessionStorage !== 'undefined') sessionStorage.setItem('yubao-lib-stage-zh-radio', String(activeStage));
-          } catch {
-            // ignore
-          }
+          safeSessionSetItem('yubao-lib-stage-zh-radio', String(activeStage));
           renderLib();
         });
       });
@@ -260,12 +257,8 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   // PHIÊN NGHE RADIO + NHẬP VAI CHO CHỦ ĐỀ `topicId`
   const stage = resolveStageForTopic(topicId);
   // Wave 19: Ghi nhớ đúng Cấp của tập Radio vừa mở để thoát về thư viện luôn đúng Cấp (vd Chủ đề 3 -> Cấp 1)
-  try {
-    if (typeof sessionStorage !== 'undefined' && stage >= 1 && stage <= 4) {
-      sessionStorage.setItem('yubao-lib-stage-zh-radio', String(stage));
-    }
-  } catch {
-    // ignore
+  if (stage >= 1 && stage <= 4) {
+    safeSessionSetItem('yubao-lib-stage-zh-radio', String(stage));
   }
   const ageBand = resolveEffectiveAgeBand(settings);
   if (!isUnitAllowedForAgeBand('zh', stage, topicId, ageBand)) {

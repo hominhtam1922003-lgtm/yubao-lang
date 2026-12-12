@@ -36,12 +36,105 @@ export interface StorageDiagnostics {
 
 const ramBuffer = new Map<string, string>();
 const dirtyRamKeys = new Set<string>();
+const sessionRamBuffer = new Map<string, string>();
 let writeFailureCount = 0;
 let idbWriteFailureCount = 0;
 let suspectedPrivateMode = false;
 let quotaPressureHigh = false;
 let lastFailure: StorageWriteFailure | null = null;
 const diagListeners = new Set<(diag: StorageDiagnostics) => void>();
+
+/**
+ * Đọc `window.localStorage` / `globalThis.localStorage` an toàn:
+ * trên Safari/WebKit khi storage bị chặn, ngay cả phép truy cập getter `window.localStorage`
+ * có thể ném `SecurityError` trước khi gọi `.getItem()`.
+ */
+function getSafeLocalStorage(): Storage | null {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      return window.localStorage;
+    }
+  } catch {
+    // Safari SecurityError on storage getter
+  }
+  try {
+    if (typeof localStorage !== 'undefined') {
+      return localStorage;
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+/**
+ * Đọc `window.sessionStorage` / `globalThis.sessionStorage` an toàn,
+ * tránh crash trắng trang nếu trình duyệt ném `SecurityError` khi chạm `sessionStorage`.
+ */
+function getSafeSessionStorage(): Storage | null {
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      return window.sessionStorage;
+    }
+  } catch {
+    // Safari SecurityError on sessionStorage getter
+  }
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      return sessionStorage;
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+export function clearSessionRamFallbackForTests(): void {
+  sessionRamBuffer.clear();
+}
+
+export function safeSessionGetItem(key: string): string | null {
+  const ss = getSafeSessionStorage();
+  if (ss) {
+    try {
+      const val = ss.getItem(key);
+      if (val !== null) {
+        sessionRamBuffer.set(key, val);
+        return val;
+      }
+      sessionRamBuffer.delete(key);
+      return null;
+    } catch {
+      // fall through to RAM fallback
+    }
+  }
+  return sessionRamBuffer.has(key) ? (sessionRamBuffer.get(key) ?? null) : null;
+}
+
+export function safeSessionSetItem(key: string, value: string): boolean {
+  const str = String(value);
+  sessionRamBuffer.set(key, str);
+  const ss = getSafeSessionStorage();
+  if (!ss) return false;
+  try {
+    ss.setItem(key, str);
+    return ss.getItem(key) === str;
+  } catch {
+    return false;
+  }
+}
+
+export function safeSessionRemoveItem(key: string): boolean {
+  sessionRamBuffer.delete(key);
+  const ss = getSafeSessionStorage();
+  if (!ss) return true;
+  try {
+    ss.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function emitDiagnostics(): void {
   if (diagListeners.size === 0) return;
@@ -76,6 +169,7 @@ export function onStorageDiagnostics(fn: (diag: StorageDiagnostics) => void): ()
 export function resetStorageDiagnosticsForTests(): void {
   ramBuffer.clear();
   dirtyRamKeys.clear();
+  sessionRamBuffer.clear();
   writeFailureCount = 0;
   idbWriteFailureCount = 0;
   suspectedPrivateMode = false;
@@ -121,7 +215,8 @@ export function recordIdbWriteFailure(store: string, context: string, err: unkno
  * Thử xả lại các khóa đang nằm trong đệm RAM xuống `localStorage` khi bộ nhớ trình duyệt hoạt động lại.
  */
 export function flushRamBufferToStorage(): number {
-  if (dirtyRamKeys.size === 0 || typeof localStorage === 'undefined') return 0;
+  const ls = getSafeLocalStorage();
+  if (dirtyRamKeys.size === 0 || !ls) return 0;
   let flushed = 0;
   for (const key of Array.from(dirtyRamKeys)) {
     const val = ramBuffer.get(key);
@@ -131,8 +226,8 @@ export function flushRamBufferToStorage(): number {
     }
     try {
       const payload = isSensitiveStorageKey(key) ? sealLocalStorageValue(key, val) : val;
-      localStorage.setItem(key, payload);
-      if (localStorage.getItem(key) === payload) {
+      ls.setItem(key, payload);
+      if (ls.getItem(key) === payload) {
         dirtyRamKeys.delete(key);
         flushed += 1;
       }
@@ -152,11 +247,12 @@ export function safeStorageGetItem(key: string): string | null {
   if (dirtyRamKeys.has(key) && ramBuffer.has(key)) {
     return ramBuffer.get(key) ?? null;
   }
-  if (typeof localStorage === 'undefined') {
+  const ls = getSafeLocalStorage();
+  if (!ls) {
     return ramBuffer.has(key) ? (ramBuffer.get(key) ?? null) : null;
   }
   try {
-    const raw = localStorage.getItem(key);
+    const raw = ls.getItem(key);
     if (raw !== null) {
       if (isSensitiveStorageKey(key)) {
         const opened = unsealLocalStorageValue(key, raw);
@@ -167,7 +263,7 @@ export function safeStorageGetItem(key: string): string | null {
         // YL-133: Tự động migration plaintext cũ sang phong bì bảo vệ mà không làm mất dữ liệu
         if (opened.legacyPlaintext) {
           try {
-            localStorage.setItem(key, sealLocalStorageValue(key, opened.value));
+            ls.setItem(key, sealLocalStorageValue(key, opened.value));
           } catch {
             // Không chặn luồng đọc nếu storage tạm chỉ-đọc
           }
@@ -193,15 +289,16 @@ export function safeStorageGetItem(key: string): string | null {
 export function safeStorageSetItem(key: string, value: string, context: string): boolean {
   ramBuffer.set(key, value);
   try {
-    if (typeof localStorage === 'undefined') {
+    const ls = getSafeLocalStorage();
+    if (!ls) {
       dirtyRamKeys.add(key);
       recordFailure(key, context, 'localStorage không khả dụng trong môi trường này.');
       return false;
     }
     const storedPayload = isSensitiveStorageKey(key) ? sealLocalStorageValue(key, value) : value;
-    localStorage.setItem(key, storedPayload);
+    ls.setItem(key, storedPayload);
     // Kiểm tra đọc-lại để phát hiện trường hợp trình duyệt nuốt lệnh ghi (Block All Cookies / quota im lặng)
-    const verify = localStorage.getItem(key);
+    const verify = ls.getItem(key);
     if (verify !== storedPayload) {
       dirtyRamKeys.add(key);
       recordFailure(key, context, 'Kiểm tra đọc-lại sau khi ghi localStorage không khớp.');
@@ -224,8 +321,9 @@ export function safeStorageRemoveItem(key: string, context: string): boolean {
   ramBuffer.delete(key);
   dirtyRamKeys.delete(key);
   try {
-    if (typeof localStorage === 'undefined') return true;
-    localStorage.removeItem(key);
+    const ls = getSafeLocalStorage();
+    if (!ls) return true;
+    ls.removeItem(key);
     return true;
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err || 'localStorage.removeItem failed');
@@ -301,8 +399,9 @@ export function getOrCreateDeviceId(): string {
   const created = `dev-${rand}`;
   cachedDeviceId = created;
   try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(DEVICE_ID_STORAGE_KEY, created);
+    const ls = getSafeLocalStorage();
+    if (ls) {
+      ls.setItem(DEVICE_ID_STORAGE_KEY, created);
     }
   } catch {
     ramBuffer.set(DEVICE_ID_STORAGE_KEY, created);
@@ -315,7 +414,8 @@ export function setDeviceIdForTests(id: string | null): void {
   if (id) {
     ramBuffer.set(DEVICE_ID_STORAGE_KEY, id);
     try {
-      if (typeof localStorage !== 'undefined') localStorage.setItem(DEVICE_ID_STORAGE_KEY, id);
+      const ls = getSafeLocalStorage();
+      if (ls) ls.setItem(DEVICE_ID_STORAGE_KEY, id);
     } catch {
       // ignore
     }
@@ -392,10 +492,11 @@ export function purgeAllScopedKeysForUid(uid: string): string[] {
   for (const k of Array.from(ramBuffer.keys())) {
     if (k.endsWith(suffix)) matchedKeys.add(k);
   }
-  if (typeof localStorage !== 'undefined') {
+  const ls = getSafeLocalStorage();
+  if (ls) {
     try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
+      for (let i = 0; i < ls.length; i++) {
+        const k = ls.key(i);
         if (k && k.endsWith(suffix)) {
           matchedKeys.add(k);
         }

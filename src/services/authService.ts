@@ -7,7 +7,7 @@
  */
 
 import { onUserSignedInStoragePersist } from './cacheBudgetManager';
-import { FIREBASE_CONFIG, isFirebaseConfigured } from './firebaseConfig';
+import { FIREBASE_CONFIG, isFirebaseConfigured, isSameSiteAuthDomain } from './firebaseConfig';
 import {
   clearAllDbStores,
   getDb,
@@ -116,6 +116,8 @@ export type AuthDiagnosticFlow =
   | 'google-redirect-result'
   | 'email-signin'
   | 'email-signup'
+  | 'email-otp-send'
+  | 'email-otp-verify'
   | 'password-reset'
   | 'cloud-sync'
   | 'cloud-reset'
@@ -166,6 +168,16 @@ export function isCrossOriginAuthDomain(
   const domain = String(authDomain ?? '').trim().toLowerCase();
   if (!host || !domain || host === 'localhost' || host === '127.0.0.1') return false;
   return host !== domain;
+}
+
+export function isCrossSiteAuthDomain(
+  hostname = getSafeRuntimeHostname(),
+  authDomain = FIREBASE_CONFIG.authDomain,
+): boolean {
+  const host = hostname.trim().toLowerCase();
+  const domain = String(authDomain ?? '').trim().toLowerCase();
+  if (!host || !domain || host === 'localhost' || host === '127.0.0.1') return false;
+  return !isSameSiteAuthDomain(host, domain);
 }
 
 /**
@@ -274,6 +286,8 @@ try {
         projectId: FIREBASE_CONFIG.projectId,
         origin: getSafeRuntimeOrigin(),
         crossOriginAuthDomain: isCrossOriginAuthDomain(),
+        crossSiteAuthDomain: isCrossSiteAuthDomain(),
+        sameSiteAuthDomain: isSameSiteAuthDomain(getSafeRuntimeHostname(), FIREBASE_CONFIG.authDomain),
       }),
     };
   }
@@ -397,6 +411,11 @@ let fbRuntime: {
   auth: import('firebase/auth').Auth;
   db: import('firebase/firestore').Firestore;
 } | null = null;
+let fbAuthMod: typeof import('firebase/auth') | null = null;
+let fbInitPromise: Promise<{
+  auth: import('firebase/auth').Auth;
+  db: import('firebase/firestore').Firestore;
+}> | null = null;
 let authStateUnsubscribe: (() => void) | null = null;
 let googleAuthInFlight = false;
 
@@ -504,27 +523,29 @@ export function mapFirebaseError(err: unknown): string {
     case 'auth/app-not-authorized':
       return 'Địa chỉ web hiện tại chưa hỗ trợ đăng nhập trực tiếp. Bạn mở lại ứng dụng tại yubao.online rồi thử lại nhé.';
     case 'auth/redirect-storage-partitioned':
-      return 'Trình duyệt đang chặn giữ phiên khi quay lại từ trang đăng nhập Google. Bạn thử mở trực tiếp trên trình duyệt thường hoặc đăng nhập bằng Email nhé.';
+      return 'Trình duyệt không giữ được phiên quay lại từ Google lúc này. Bạn bấm Thử lại để mở cửa sổ Google mới hoặc chọn Email OTP (không cần mật khẩu) mà không cần thay đổi cài đặt bảo vệ của trình duyệt nhé.';
     case 'auth/network-request-failed':
       return 'Chưa kết nối được mạng. Tiến độ học trên máy vẫn an toàn — bạn kiểm tra Internet rồi thử lại nhé.';
     case 'auth/internal-error':
       return 'Hệ thống xác thực đang gặp trục trặc nhỏ. Bạn thử lại sau ít phút hoặc chọn phương thức đăng nhập khác nhé.';
     case 'auth/popup-closed-by-user':
-      return 'Bạn đã đóng cửa sổ đăng nhập Google trước khi hoàn tất.';
+      return 'Bạn đã đóng cửa sổ đăng nhập Google trước khi hoàn tất. Bạn có thể bấm Thử lại hoặc dùng Email OTP nhé.';
     case 'auth/popup-blocked':
-      return 'Trình duyệt đã chặn cửa sổ bật lên đăng nhập Google. Hãy cho phép cửa sổ bật lên hoặc thử lại.';
+      return 'Trình duyệt tạm chặn cửa sổ bật lên đăng nhập Google. Bạn bấm Thử lại một chạm hoặc chuyển sang Email OTP (không cần mật khẩu) nhé.';
     case 'auth/cancelled-popup-request':
     case 'auth/redirect-cancelled-by-user':
-      return 'Phiên đăng nhập Google đã bị huỷ trước khi hoàn tất. Bạn có thể bấm thử lại hoặc đăng nhập bằng Email.';
+      return 'Phiên đăng nhập Google đã bị huỷ trước khi hoàn tất. Bạn có thể bấm Thử lại hoặc đăng nhập bằng Email OTP.';
     case 'auth/redirect-operation-pending':
       return 'Đăng nhập Google đang được xử lý dở. Bạn chờ vài giây rồi thử lại nhé.';
+    case 'auth/expired-action-code':
     case 'auth/invalid-action-code':
+      return 'Liên kết đăng nhập đã hết hạn hoặc đã được dùng trước đó. Bạn bấm gửi lại liên kết mới qua Email OTP nhé.';
     case 'auth/invalid-continue-uri':
     case 'auth/unauthorized-continue-uri':
-      return 'Đường dẫn quay lại sau khi đăng nhập Google đã cũ hoặc bị gián đoạn. Bạn mở trực tiếp yubao.online bằng Safari hoặc Chrome rồi thử lại nhé.';
+      return 'Đường dẫn quay lại sau khi đăng nhập đã cũ hoặc bị gián đoạn. Bạn mở trực tiếp yubao.online rồi thử lại nhé.';
     case 'auth/web-storage-unsupported':
     case 'auth/missing-initial-state':
-      return 'Trình duyệt đang chặn bộ nhớ phiên (hoặc ở chế độ Duyệt riêng tư) nên không thể hoàn tất quay lại từ Google. Hãy tắt Duyệt riêng tư, bật Cookie hoặc đăng nhập bằng Email.';
+      return 'Bộ nhớ phiên tạm của trình duyệt vừa bị tách riêng nên chưa hoàn tất quay lại từ Google. Bạn bấm Thử lại hoặc chọn Email OTP (không cần mật khẩu) ngay bên dưới — không cần tắt bất kỳ chế độ bảo vệ nào của Safari.';
     case 'auth/email-already-in-use':
       return 'Email này đã có tài khoản. Hãy chuyển sang tab Đăng nhập.';
     case 'auth/invalid-email':
@@ -565,14 +586,46 @@ export async function ensureFirebase() {
     throw new Error('Tính năng tài khoản đám mây chưa sẵn sàng trên bản này. Tiến độ học vẫn đang được lưu an toàn trên máy của bạn.');
   }
   if (fbRuntime) return fbRuntime;
-  const [{ initializeApp, getApps }, { getAuth }, { getFirestore }] = await Promise.all([
-    import('firebase/app'),
-    import('firebase/auth'),
-    import('firebase/firestore'),
-  ]);
-  const app = getApps()[0] ?? initializeApp(FIREBASE_CONFIG);
-  fbRuntime = { auth: getAuth(app), db: getFirestore(app) };
-  return fbRuntime;
+  if (fbInitPromise) return fbInitPromise;
+  fbInitPromise = (async () => {
+    const [{ initializeApp, getApps }, authMod, { getFirestore }] = await Promise.all([
+      import('firebase/app'),
+      import('firebase/auth'),
+      import('firebase/firestore'),
+    ]);
+    fbAuthMod = authMod;
+    const app = getApps()[0] ?? initializeApp(FIREBASE_CONFIG);
+    let auth: import('firebase/auth').Auth;
+    try {
+      auth = authMod.initializeAuth(app, {
+        persistence: [
+          authMod.indexedDBLocalPersistence,
+          authMod.browserLocalPersistence,
+          authMod.browserSessionPersistence,
+          authMod.inMemoryPersistence,
+        ],
+        popupRedirectResolver: authMod.browserPopupRedirectResolver,
+      });
+    } catch {
+      auth = authMod.getAuth(app);
+    }
+    fbRuntime = { auth, db: getFirestore(app) };
+    return fbRuntime;
+  })();
+  try {
+    return await fbInitPromise;
+  } finally {
+    fbInitPromise = null;
+  }
+}
+
+export async function preloadAuthSdk(): Promise<void> {
+  if (!isFirebaseConfigured()) return;
+  try {
+    await ensureFirebase();
+  } catch {
+    // ignore preload errors; real sign-in call will surface if needed
+  }
 }
 
 /**
@@ -1634,9 +1687,12 @@ function clearPendingGoogleRedirect(): void {
 }
 
 /**
- * Quyết định dùng `signInWithRedirect` (trình duyệt di động / PWA standalone) thay cho `signInWithPopup` (desktop):
- * Trên điện thoại, `signInWithPopup` thường mất `window.opener` ở `firebaseapp.com/__/auth/handler`
- * và văng sang màn lỗi `"The requested action is invalid."`.
+ * Quyết định dùng `signInWithRedirect` (trình duyệt di động / PWA standalone) thay cho `signInWithPopup` (desktop / cross-site):
+ * - Trên desktop (Windows/macOS/Linux/ChromeOS), luôn dùng `signInWithPopup`.
+ * - Nếu `authDomain` đang khác site với trang hiện tại (`isCrossSiteAuthDomain`, vd `yubao.online` vs `baobao-b23ad.firebaseapp.com`),
+ *   Safari 16.1+ / Chrome 115+ mặc định phân vùng bộ nhớ chéo miền (Storage Partitioning), khiến `signInWithRedirect` mất phiên và
+ *   gãy `auth/redirect-storage-partitioned`. Khi đó ưu tiên `signInWithPopup` đồng bộ ngay cả trên iPadOS / iOS / Android!
+ * - Khi đã cấu hình `authDomain` cùng site (`yubao.online` hoặc `auth.yubao.online`), di động / PWA standalone dùng redirect an toàn.
  */
 export function shouldUseGoogleRedirect(opts?: {
   userAgent?: string;
@@ -1645,6 +1701,8 @@ export function shouldUseGoogleRedirect(opts?: {
   viewportWidth?: number;
   coarsePointer?: boolean;
   standalone?: boolean;
+  hostname?: string;
+  authDomain?: string;
 }): boolean {
   let ua = '';
   let platform = '';
@@ -1687,6 +1745,10 @@ export function shouldUseGoogleRedirect(opts?: {
     // fallback an toàn
   }
 
+  if (isCrossSiteAuthDomain(opts?.hostname ?? getSafeRuntimeHostname(), opts?.authDomain ?? FIREBASE_CONFIG.authDomain)) {
+    return false;
+  }
+
   const env = detectPlatformEnv({
     userAgent: ua,
     platform,
@@ -1695,10 +1757,6 @@ export function shouldUseGoogleRedirect(opts?: {
     displayModeStandalone: opts?.standalone,
   });
   const isMobileUa = /Android|Mobile|Mobi|Tablet|Windows Phone|Silk\//i.test(ua);
-  // Chỉ dùng redirect trên thiết bị di động/máy tính bảng thật (iOS / Android / Mobile UA).
-  // Trên Chrome/Edge/Firefox máy tính (kể cả cài PWA desktop hoặc laptop màn cảm ứng thu nhỏ cửa sổ <=768px),
-  // LUÔN ưu tiên signInWithPopup để tránh Chrome 115+ Third-Party Storage Partitioning làm mất phiên redirect
-  // khi authDomain khác origin (yubao.online vs baobao-b23ad.firebaseapp.com)!
   if (env.isIos || isMobileUa) return true;
   const isDesktopOs = /Windows NT|Macintosh|X11|CrOS/i.test(ua) && !env.isIos;
   if (isDesktopOs) return false;
@@ -1787,24 +1845,24 @@ export async function consumeGoogleRedirectResult(): Promise<GoogleRedirectOutco
 
     if (pending && state.kind !== 'signed-in') {
       clearPendingGoogleRedirect();
-      const crossOrigin = !testGoogleAuthDriver && isCrossOriginAuthDomain();
-      const diagCode = crossOrigin ? 'auth/redirect-storage-partitioned' : 'auth/redirect-empty-result';
+      const crossSite = !testGoogleAuthDriver && isCrossSiteAuthDomain();
+      const diagCode = crossSite ? 'auth/redirect-storage-partitioned' : 'auth/redirect-empty-result';
       recordAuthDiagnostic({
         flow: 'google-redirect-result',
         outcome: 'cancelled',
         code: diagCode,
         mode: 'redirect',
-        rawMessage: crossOrigin
-          ? `getRedirectResult returned null across cross-origin authDomain (${FIREBASE_CONFIG.authDomain})`
+        rawMessage: crossSite
+          ? `getRedirectResult returned null across cross-site authDomain (${FIREBASE_CONFIG.authDomain})`
           : 'getRedirectResult returned null while redirect pending flag was set',
       });
       const outcome: GoogleRedirectOutcome = {
         status: 'cancelled',
         code: diagCode,
         returnHash: pending.returnHash,
-        error: crossOrigin
+        error: crossSite
           ? mapFirebaseError({ code: 'auth/redirect-storage-partitioned' })
-          : 'Bạn đã huỷ đăng nhập Google trước khi hoàn tất, hoặc trình duyệt chưa giữ được phiên quay lại. Bạn có thể bấm thử lại hoặc đăng nhập bằng Email.',
+          : 'Bạn đã huỷ đăng nhập Google trước khi hoàn tất, hoặc trình duyệt chưa giữ được phiên quay lại. Bạn có thể bấm Thử lại hoặc dùng Email OTP.',
       };
       emitGoogleRedirectOutcome(outcome);
       return outcome;
@@ -1839,15 +1897,18 @@ export async function initAuthService(): Promise<void> {
   installOnlineSyncListener(1500);
   hydrateFlaggedContentItemIds();
   void maybeRunDailyAttemptLogCompaction();
-  if (!testGoogleAuthDriver && !isFirebaseConfigured()) {
+  if (!testGoogleAuthDriver && !testEmailOtpAuthDriver && !isFirebaseConfigured()) {
     notify({ kind: 'guest' });
     return;
   }
   try {
     await consumeGoogleRedirectResult();
-    if (testGoogleAuthDriver) return;
+    await consumeEmailOtpLinkOnBoot();
+    if (testGoogleAuthDriver || testEmailOtpAuthDriver) return;
     const { auth } = await ensureFirebase();
-    const { onAuthStateChanged } = await import('firebase/auth');
+    const authMod = fbAuthMod ?? (await import('firebase/auth'));
+    fbAuthMod = authMod;
+    const { onAuthStateChanged } = authMod;
     if (authStateUnsubscribe) {
       authStateUnsubscribe();
       authStateUnsubscribe = null;
@@ -1894,10 +1955,73 @@ async function signInWithNativeGoogleTokens(tokens: {
   return toUserView(cred.user);
 }
 
+const EMAIL_OTP_SUGGEST_CODES = new Set([
+  'auth/redirect-storage-partitioned',
+  'auth/missing-initial-state',
+  'auth/web-storage-unsupported',
+  'auth/popup-blocked',
+  'auth/operation-not-supported-in-this-environment',
+  'auth/redirect-empty-result',
+]);
+
+async function startGoogleRedirectFlow(opts?: {
+  parentalConsentAccepted?: boolean;
+}): Promise<{ ok: boolean; redirecting?: boolean; error?: string; code?: string; suggestEmailOtp?: boolean }> {
+  try {
+    const returnHash = typeof window !== 'undefined' && window.location.hash ? window.location.hash : '#/path';
+    writePendingGoogleRedirect({
+      startedAt: Date.now(),
+      returnHash,
+      parentalConsentAccepted: Boolean(opts?.parentalConsentAccepted),
+    });
+    recordAuthDiagnostic({
+      flow: 'google-redirect-start',
+      outcome: 'ok',
+      code: 'redirect-started',
+      mode: 'redirect',
+    });
+    if (testGoogleAuthDriver) {
+      await testGoogleAuthDriver.signInWithRedirect();
+    } else {
+      const { auth } = await ensureFirebase();
+      const authMod = fbAuthMod ?? (await import('firebase/auth'));
+      fbAuthMod = authMod;
+      const provider = new authMod.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      await authMod.signInWithRedirect(auth, provider);
+    }
+    return { ok: true, redirecting: true };
+  } catch (err) {
+    clearPendingGoogleRedirect();
+    const rawCode = extractRawFirebaseErrorCode(err);
+    recordAuthDiagnostic({
+      flow: 'google-redirect-start',
+      outcome: 'error',
+      code: rawCode,
+      rawMessage: extractRawErrorMessage(err),
+      mode: 'redirect',
+    });
+    return {
+      ok: false,
+      code: rawCode,
+      error: mapFirebaseError(err),
+      suggestEmailOtp: EMAIL_OTP_SUGGEST_CODES.has(rawCode),
+    };
+  }
+}
+
 export async function signInWithGoogle(opts?: {
   parentalConsentAccepted?: boolean;
   forceMode?: 'popup' | 'redirect';
-}): Promise<{ ok: boolean; redirecting?: boolean; error?: string; code?: string; syncOk?: boolean; syncError?: string }> {
+}): Promise<{
+  ok: boolean;
+  redirecting?: boolean;
+  error?: string;
+  code?: string;
+  syncOk?: boolean;
+  syncError?: string;
+  suggestEmailOtp?: boolean;
+}> {
   // 1) Bản Windows Desktop Tauri 2: mở trình duyệt hệ thống thật + hứng deep-link `yubao://auth/callback`
   if (isTauriRuntime() && opts?.forceMode !== 'popup' && opts?.forceMode !== 'redirect') {
     googleAuthInFlight = true;
@@ -1967,48 +2091,15 @@ export async function signInWithGoogle(opts?: {
     return {
       ok: false,
       code: 'auth/in-app-browser-blocked',
-      error: `Google không cho phép đăng nhập trong trình duyệt nhúng ${inApp.appName ?? 'ứng dụng'}. Hãy bấm ⋯ hoặc ⋮ chọn "Mở bằng Safari / Chrome", hoặc dùng tab Email ngay bên cạnh.`,
+      suggestEmailOtp: true,
+      error: `Google không cho phép đăng nhập trong trình duyệt nhúng ${inApp.appName ?? 'ứng dụng'}. Hãy bấm ⋯ hoặc ⋮ chọn "Mở bằng Safari / Chrome", hoặc dùng Email OTP ngay bên dưới.`,
     };
   }
 
   const useRedirect = opts?.forceMode === 'redirect' || (opts?.forceMode !== 'popup' && shouldUseGoogleRedirect());
 
   if (useRedirect) {
-    try {
-      const returnHash = typeof window !== 'undefined' && window.location.hash ? window.location.hash : '#/path';
-      writePendingGoogleRedirect({
-        startedAt: Date.now(),
-        returnHash,
-        parentalConsentAccepted: Boolean(opts?.parentalConsentAccepted),
-      });
-      recordAuthDiagnostic({
-        flow: 'google-redirect-start',
-        outcome: 'ok',
-        code: 'redirect-started',
-        mode: 'redirect',
-      });
-      if (testGoogleAuthDriver) {
-        await testGoogleAuthDriver.signInWithRedirect();
-      } else {
-        const { auth } = await ensureFirebase();
-        const { GoogleAuthProvider, signInWithRedirect } = await import('firebase/auth');
-        const provider = new GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-        await signInWithRedirect(auth, provider);
-      }
-      return { ok: true, redirecting: true };
-    } catch (err) {
-      clearPendingGoogleRedirect();
-      const rawCode = extractRawFirebaseErrorCode(err);
-      recordAuthDiagnostic({
-        flow: 'google-redirect-start',
-        outcome: 'error',
-        code: rawCode,
-        rawMessage: extractRawErrorMessage(err),
-        mode: 'redirect',
-      });
-      return { ok: false, code: rawCode, error: mapFirebaseError(err) };
-    }
+    return await startGoogleRedirectFlow(opts);
   }
 
   googleAuthInFlight = true;
@@ -2017,12 +2108,21 @@ export async function signInWithGoogle(opts?: {
     if (testGoogleAuthDriver) {
       const cred = await testGoogleAuthDriver.signInWithPopup();
       userView = cred.user;
-    } else {
-      const { auth } = await ensureFirebase();
-      const { GoogleAuthProvider, signInWithPopup } = await import('firebase/auth');
-      const provider = new GoogleAuthProvider();
+    } else if (fbRuntime && fbAuthMod) {
+      // Gọi signInWithPopup ĐỒNG BỘ ngay trong user click gesture (không await trước window.open trên iOS/iPadOS Safari!)
+      const provider = new fbAuthMod.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
-      const cred = await signInWithPopup(auth, provider);
+      const cred = await fbAuthMod.signInWithPopup(fbRuntime.auth, provider);
+      userView = toUserView(cred.user);
+    } else {
+      const [{ auth }, authMod] = await Promise.all([
+        ensureFirebase(),
+        fbAuthMod ? Promise.resolve(fbAuthMod) : import('firebase/auth'),
+      ]);
+      fbAuthMod = authMod;
+      const provider = new authMod.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const cred = await authMod.signInWithPopup(auth, provider);
       userView = toUserView(cred.user);
     }
     notifySignedIn(userView);
@@ -2044,7 +2144,20 @@ export async function signInWithGoogle(opts?: {
       rawMessage: extractRawErrorMessage(err),
       mode: 'popup',
     });
-    return { ok: false, code: rawCode, error: mapFirebaseError(err) };
+    const canFallbackToRedirect =
+      (rawCode === 'auth/popup-blocked' || rawCode === 'auth/operation-not-supported-in-this-environment') &&
+      opts?.forceMode !== 'popup' &&
+      !isCrossSiteAuthDomain();
+    if (canFallbackToRedirect) {
+      googleAuthInFlight = false;
+      return await startGoogleRedirectFlow(opts);
+    }
+    return {
+      ok: false,
+      code: rawCode,
+      error: mapFirebaseError(err),
+      suggestEmailOtp: EMAIL_OTP_SUGGEST_CODES.has(rawCode),
+    };
   } finally {
     googleAuthInFlight = false;
   }
@@ -2125,6 +2238,352 @@ export async function sendPasswordReset(email: string): Promise<{ ok: boolean; e
     });
     return { ok: false, code: rawCode, error: mapFirebaseError(err) };
   }
+}
+
+export const PENDING_EMAIL_OTP_KEY = 'yubao-email-otp-pending-v1';
+export const EMAIL_OTP_RESEND_COOLDOWN_SEC = 60;
+const PENDING_EMAIL_OTP_TTL_MS = 10 * 60 * 1000;
+const EMAIL_OTP_FORMAT_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+interface PendingEmailOtpState {
+  email: string;
+  startedAt: number;
+  returnHash: string;
+  parentalConsentAccepted: boolean;
+}
+
+export interface EmailOtpAuthDriver {
+  sendSignInLink: (email: string, continueUrl: string) => Promise<void>;
+  isSignInLink: (url: string) => boolean;
+  signInWithEmailLink: (email: string, url: string) => Promise<{ user: AuthUserView }>;
+}
+
+export type EmailOtpBootOutcome =
+  | { status: 'none' }
+  | { status: 'success'; user: AuthUserView; syncOk: boolean; syncError?: string; returnHash?: string }
+  | { status: 'needs-email'; url: string; returnHash?: string; error: string; code: string }
+  | { status: 'error'; url: string; returnHash?: string; error: string; code?: string };
+
+let testEmailOtpAuthDriver: EmailOtpAuthDriver | null = null;
+let lastEmailOtpBootOutcome: EmailOtpBootOutcome = { status: 'none' };
+const emailOtpBootListeners = new Set<(outcome: EmailOtpBootOutcome) => void>();
+
+export function setEmailOtpAuthDriverForTests(driver: EmailOtpAuthDriver | null): void {
+  testEmailOtpAuthDriver = driver;
+}
+
+export function getLastEmailOtpBootOutcome(): EmailOtpBootOutcome {
+  return lastEmailOtpBootOutcome;
+}
+
+export function clearLastEmailOtpBootOutcome(): void {
+  lastEmailOtpBootOutcome = { status: 'none' };
+}
+
+export function onEmailOtpBootOutcome(fn: (outcome: EmailOtpBootOutcome) => void): () => void {
+  emailOtpBootListeners.add(fn);
+  if (lastEmailOtpBootOutcome.status !== 'none') {
+    fn(lastEmailOtpBootOutcome);
+  }
+  return () => {
+    emailOtpBootListeners.delete(fn);
+  };
+}
+
+function emitEmailOtpBootOutcome(outcome: EmailOtpBootOutcome): void {
+  lastEmailOtpBootOutcome = outcome;
+  emailOtpBootListeners.forEach((fn) => {
+    try {
+      fn(outcome);
+    } catch {
+      // ignore listener errors
+    }
+  });
+}
+
+function readPendingEmailOtp(nowMs = Date.now()): PendingEmailOtpState | null {
+  try {
+    const raw = safeStorageGetItem(PENDING_EMAIL_OTP_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PendingEmailOtpState>;
+    if (
+      typeof parsed.email !== 'string' ||
+      !parsed.email.trim() ||
+      typeof parsed.startedAt !== 'number' ||
+      nowMs - parsed.startedAt > PENDING_EMAIL_OTP_TTL_MS
+    ) {
+      safeStorageRemoveItem(PENDING_EMAIL_OTP_KEY, 'authService:expireEmailOtpPending');
+      return null;
+    }
+    return {
+      email: parsed.email.trim(),
+      startedAt: parsed.startedAt,
+      returnHash: typeof parsed.returnHash === 'string' && parsed.returnHash.startsWith('#/') ? parsed.returnHash : '#/profile',
+      parentalConsentAccepted: Boolean(parsed.parentalConsentAccepted),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function getPendingEmailOtpInfo(nowMs = Date.now()): { email: string; returnHash: string } | null {
+  const pending = readPendingEmailOtp(nowMs);
+  return pending ? { email: pending.email, returnHash: pending.returnHash } : null;
+}
+
+function writePendingEmailOtp(pending: PendingEmailOtpState): void {
+  safeStorageSetItem(PENDING_EMAIL_OTP_KEY, JSON.stringify(pending), 'authService:writeEmailOtpPending');
+}
+
+function clearPendingEmailOtp(): void {
+  safeStorageRemoveItem(PENDING_EMAIL_OTP_KEY, 'authService:clearEmailOtpPending');
+}
+
+function getSafeCurrentHref(): string {
+  try {
+    if (typeof window !== 'undefined' && typeof window.location?.href === 'string') {
+      return window.location.href;
+    }
+  } catch {
+    // ignore
+  }
+  return '';
+}
+
+export function isIncomingEmailOtpLink(url = getSafeCurrentHref()): boolean {
+  const target = String(url ?? '').trim();
+  if (!target) return false;
+  if (testEmailOtpAuthDriver) {
+    try {
+      return testEmailOtpAuthDriver.isSignInLink(target);
+    } catch {
+      return false;
+    }
+  }
+  try {
+    const parsed = new URL(target, 'https://yubao.online');
+    const mode = parsed.searchParams.get('mode');
+    const oob = parsed.searchParams.get('oobCode');
+    if (mode === 'signIn' && Boolean(oob)) return true;
+    const hashQueryIdx = parsed.hash.indexOf('?');
+    if (hashQueryIdx >= 0) {
+      const hashParams = new URLSearchParams(parsed.hash.slice(hashQueryIdx + 1));
+      if (hashParams.get('mode') === 'signIn' && Boolean(hashParams.get('oobCode'))) return true;
+    }
+  } catch {
+    // ignore malformed URL
+  }
+  return false;
+}
+
+function stripEmailOtpQueryFromLocation(targetHash?: string): void {
+  try {
+    if (typeof window === 'undefined' || !window.location || !window.history?.replaceState) return;
+    const url = new URL(window.location.href);
+    const keysToStrip = ['oobCode', 'mode', 'apiKey', 'lang', 'continueUrl'];
+    let changed = false;
+    for (const k of keysToStrip) {
+      if (url.searchParams.has(k)) {
+        url.searchParams.delete(k);
+        changed = true;
+      }
+    }
+    const nextHash = targetHash || (url.hash && url.hash.startsWith('#/') ? url.hash : '#/profile');
+    if (changed || url.hash !== nextHash) {
+      const qs = url.searchParams.toString();
+      const nextRelative = `${url.pathname}${qs ? `?${qs}` : ''}${nextHash}`;
+      window.history.replaceState(null, '', nextRelative);
+    }
+  } catch {
+    // ignore history API errors in restricted environments
+  }
+}
+
+export async function sendEmailOtpSignInLink(
+  email: string,
+  opts?: { parentalConsentAccepted?: boolean; continueUrl?: string },
+): Promise<{ ok: boolean; email?: string; error?: string; code?: string }> {
+  const cleanEmail = String(email ?? '').trim();
+  if (!EMAIL_OTP_FORMAT_RE.test(cleanEmail)) {
+    return {
+      ok: false,
+      code: 'auth/invalid-email',
+      error: 'Địa chỉ email chưa đúng định dạng (ví dụ: ten@gmail.com).',
+    };
+  }
+  const origin = getSafeRuntimeOrigin() || 'https://yubao.online';
+  const continueUrl = (opts?.continueUrl ?? `${origin}/`).trim();
+  const returnHash =
+    typeof window !== 'undefined' && window.location?.hash && window.location.hash.startsWith('#/')
+      ? window.location.hash
+      : '#/profile';
+
+  try {
+    if (testEmailOtpAuthDriver) {
+      await testEmailOtpAuthDriver.sendSignInLink(cleanEmail, continueUrl);
+    } else {
+      const { auth } = await ensureFirebase();
+      const authMod = fbAuthMod ?? (await import('firebase/auth'));
+      fbAuthMod = authMod;
+      await authMod.sendSignInLinkToEmail(auth, cleanEmail, {
+        url: continueUrl,
+        handleCodeInApp: true,
+      });
+    }
+    writePendingEmailOtp({
+      email: cleanEmail,
+      startedAt: Date.now(),
+      returnHash,
+      parentalConsentAccepted: Boolean(opts?.parentalConsentAccepted),
+    });
+    recordAuthDiagnostic({ flow: 'email-otp-send', outcome: 'ok', code: 'ok' });
+    return { ok: true, email: cleanEmail };
+  } catch (err) {
+    const rawCode = extractRawFirebaseErrorCode(err);
+    recordAuthDiagnostic({
+      flow: 'email-otp-send',
+      outcome: 'error',
+      code: rawCode,
+      rawMessage: extractRawErrorMessage(err),
+    });
+    return { ok: false, code: rawCode, error: mapFirebaseError(err) };
+  }
+}
+
+export async function completeEmailOtpSignInLink(
+  emailInput?: string,
+  urlInput?: string,
+): Promise<{
+  ok: boolean;
+  needsEmail?: boolean;
+  error?: string;
+  code?: string;
+  syncOk?: boolean;
+  syncError?: string;
+  returnHash?: string;
+}> {
+  const targetUrl = String(urlInput ?? getSafeCurrentHref()).trim();
+  const pending = readPendingEmailOtp();
+  const resolvedEmail = String(emailInput ?? pending?.email ?? '').trim();
+
+  if (!targetUrl) {
+    return {
+      ok: false,
+      code: 'auth/invalid-action-code',
+      error: 'Bạn hãy dán đầy đủ liên kết đăng nhập trong hộp thư hoặc bấm trực tiếp vào liên kết trong email nhé.',
+    };
+  }
+
+  try {
+    let validLink = false;
+    if (testEmailOtpAuthDriver) {
+      validLink = testEmailOtpAuthDriver.isSignInLink(targetUrl);
+    } else {
+      const { auth } = await ensureFirebase();
+      const authMod = fbAuthMod ?? (await import('firebase/auth'));
+      fbAuthMod = authMod;
+      validLink = authMod.isSignInWithEmailLink(auth, targetUrl);
+    }
+    if (!validLink) {
+      return {
+        ok: false,
+        code: 'auth/invalid-action-code',
+        error: 'Liên kết này chưa đúng định dạng đăng nhập Email OTP hoặc đã cũ. Bạn bấm gửi lại liên kết mới nhé.',
+      };
+    }
+
+    if (!EMAIL_OTP_FORMAT_RE.test(resolvedEmail)) {
+      return {
+        ok: false,
+        needsEmail: true,
+        code: 'auth/email-otp-needs-email',
+        returnHash: pending?.returnHash ?? '#/profile',
+        error: 'Bạn hãy nhập lại đúng địa chỉ email đã dùng để nhận liên kết đăng nhập nhé.',
+      };
+    }
+
+    let userView: AuthUserView;
+    if (testEmailOtpAuthDriver) {
+      const res = await testEmailOtpAuthDriver.signInWithEmailLink(resolvedEmail, targetUrl);
+      userView = res.user;
+    } else {
+      const { auth } = await ensureFirebase();
+      const authMod = fbAuthMod ?? (await import('firebase/auth'));
+      fbAuthMod = authMod;
+      const cred = await authMod.signInWithEmailLink(auth, resolvedEmail, targetUrl);
+      userView = toUserView(cred.user);
+    }
+
+    const returnHash = pending?.returnHash ?? '#/profile';
+    const parentalConsentAccepted = Boolean(pending?.parentalConsentAccepted);
+    clearPendingEmailOtp();
+    stripEmailOtpQueryFromLocation(returnHash);
+    notifySignedIn(userView);
+    void onUserSignedInStoragePersist();
+    await recordPrivacyConsent('email', { parentalConsentAccepted }).catch(() => {});
+    const syncRes = await syncCloudProgress();
+    recordAuthDiagnostic({ flow: 'email-otp-verify', outcome: 'ok', code: 'ok' });
+    return {
+      ok: true,
+      syncOk: syncRes.ok,
+      syncError: syncRes.ok ? undefined : syncRes.error,
+      returnHash,
+    };
+  } catch (err) {
+    const rawCode = extractRawFirebaseErrorCode(err);
+    recordAuthDiagnostic({
+      flow: 'email-otp-verify',
+      outcome: 'error',
+      code: rawCode,
+      rawMessage: extractRawErrorMessage(err),
+    });
+    return {
+      ok: false,
+      code: rawCode,
+      returnHash: pending?.returnHash,
+      error: mapFirebaseError(err),
+    };
+  }
+}
+
+export async function consumeEmailOtpLinkOnBoot(url = getSafeCurrentHref()): Promise<EmailOtpBootOutcome> {
+  if (!isIncomingEmailOtpLink(url)) {
+    return { status: 'none' };
+  }
+  const res = await completeEmailOtpSignInLink(undefined, url);
+  if (res.ok && state.kind === 'signed-in') {
+    const outcome: EmailOtpBootOutcome = {
+      status: 'success',
+      user: state.user,
+      syncOk: Boolean(res.syncOk),
+      syncError: res.syncError,
+      returnHash: res.returnHash,
+    };
+    emitEmailOtpBootOutcome(outcome);
+    return outcome;
+  }
+  if (res.needsEmail) {
+    const outcome: EmailOtpBootOutcome = {
+      status: 'needs-email',
+      url,
+      returnHash: res.returnHash,
+      code: res.code ?? 'auth/email-otp-needs-email',
+      error: res.error ?? 'Bạn hãy nhập lại địa chỉ email đã nhận liên kết để hoàn tất đăng nhập nhé.',
+    };
+    emitEmailOtpBootOutcome(outcome);
+    return outcome;
+  }
+  clearPendingEmailOtp();
+  stripEmailOtpQueryFromLocation(res.returnHash);
+  const outcome: EmailOtpBootOutcome = {
+    status: 'error',
+    url,
+    returnHash: res.returnHash,
+    code: res.code,
+    error: res.error ?? 'Liên kết đăng nhập qua Email đã hết hạn hoặc không thể xác minh.',
+  };
+  emitEmailOtpBootOutcome(outcome);
+  return outcome;
 }
 
 export type DeleteAccountResult =

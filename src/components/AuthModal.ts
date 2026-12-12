@@ -7,8 +7,15 @@
  */
 
 import {
+  clearLastEmailOtpBootOutcome,
   clearLastGoogleRedirectOutcome,
+  completeEmailOtpSignInLink,
+  EMAIL_OTP_RESEND_COOLDOWN_SEC,
+  getPendingEmailOtpInfo,
+  onEmailOtpBootOutcome,
   onGoogleRedirectOutcome,
+  preloadAuthSdk,
+  sendEmailOtpSignInLink,
   sendPasswordReset,
   signInWithEmail,
   signInWithGoogle,
@@ -16,6 +23,7 @@ import {
 } from '../services/authService';
 import { recordPrivacyConsent } from '../services/privacyConsent';
 import { escapeHtml } from '../utils/html';
+import { UI_STROKE_ICONS } from './uiFlags';
 
 let activeModal: HTMLElement | null = null;
 
@@ -65,7 +73,8 @@ export function closeAuthModal(): void {
 
 export interface AuthModalOptions {
   initialTab?: 'google' | 'email';
-  initialEmailMode?: 'login' | 'signup';
+  initialEmailMode?: 'login' | 'signup' | 'otp';
+  initialEmailOtpUrl?: string;
   titleVi?: string;
   subtitleVi?: string;
   /** YL-140 (COPPA): bật chú thích tài khoản do phụ huynh tạo & quản lý cho hồ sơ trẻ em. */
@@ -100,7 +109,7 @@ export function resolveAuthModalError(
     'auth/app-not-authorized':
       'Ứng dụng hiện tại chưa được cấp phép xác thực với hệ thống tài khoản (sai khóa cấu hình hoặc tên miền).',
     'auth/operation-not-allowed':
-      'Phương thức đăng nhập này hiện đang tắt trên hệ thống tài khoản. Bạn hãy thử phương thức khác (Google / Email) hoặc kiểm tra cấu hình bật phương thức này nhé.',
+      'Phương thức đăng nhập này hiện đang tắt trên hệ thống tài khoản. Bạn hãy thử phương thức khác (Google / Email / Email OTP) hoặc kiểm tra cấu hình bật phương thức này nhé.',
     'auth/invalid-api-key':
       'Khóa cấu hình dịch vụ tài khoản của bản dựng này chưa đúng. Dữ liệu học trên máy vẫn được giữ an toàn.',
     'auth/api-key-not-valid':
@@ -108,27 +117,35 @@ export function resolveAuthModalError(
     'auth/configuration-not-found':
       'Cấu hình dịch vụ đăng nhập chưa được khởi tạo cho ứng dụng này.',
     'auth/invalid-oauth-provider':
-      'Cấu hình đăng nhập Google (OAuth) chưa khớp. Bạn hãy thử đăng nhập bằng Email nhé.',
+      'Cấu hình đăng nhập Google (OAuth) chưa khớp. Bạn hãy thử đăng nhập bằng Email hoặc Email OTP nhé.',
     'auth/invalid-oauth-client-id':
-      'Cấu hình đăng nhập Google (OAuth) chưa khớp. Bạn hãy thử đăng nhập bằng Email nhé.',
+      'Cấu hình đăng nhập Google (OAuth) chưa khớp. Bạn hãy thử đăng nhập bằng Email hoặc Email OTP nhé.',
     'auth/admin-restricted-operation':
       'Thao tác tạo tài khoản mới hiện đang bị giới hạn bởi cấu hình quản trị.',
     'auth/operation-not-supported-in-this-environment':
-      'Trình duyệt hiện tại không hỗ trợ phương thức đăng nhập này (cần HTTPS và bật lưu trữ phiên). Bạn thử mở bằng Safari hoặc Chrome thường nhé.',
+      'Trình duyệt hiện tại chưa hỗ trợ mở cửa sổ đăng nhập Google theo cách này. Bạn bấm Thử lại hoặc chọn Email OTP (không cần mật khẩu) ngay bên dưới nhé.',
     'auth/argument-error':
       'Thông tin gửi tới hệ thống xác thực bị thiếu hoặc sai cấu trúc. Bạn tải lại trang rồi thử lại nhé.',
     'auth/internal-error':
       'Hệ thống xác thực gặp lỗi nội bộ khi xử lý đăng nhập (không phải lỗi mất mạng). Bạn thử tải lại trang hoặc chọn phương thức đăng nhập khác nhé.',
     'auth/timeout':
       'Yêu cầu xác thực phản hồi quá lâu nên tạm dừng. Bạn thử lại sau giây lát nhé.',
+    'auth/popup-blocked':
+      'Trình duyệt tạm chặn cửa sổ bật lên đăng nhập Google. Bạn bấm Thử lại một chạm hoặc chuyển sang Email OTP (không cần mật khẩu) nhé.',
     'auth/redirect-storage-partitioned':
-      'Trình duyệt đang chặn giữ phiên khi quay lại từ Google (do Duyệt riêng tư hoặc chặn Cookie/Storage bên thứ ba). Bạn hãy mở bằng trình duyệt thường hoặc đăng nhập bằng Email nhé.',
+      'Trình duyệt không giữ được phiên quay lại từ Google lúc này. Bạn bấm Thử lại để mở cửa sổ Google mới hoặc chọn Email OTP (không cần mật khẩu) mà không cần thay đổi cài đặt bảo vệ của trình duyệt nhé.',
     'auth/web-storage-unsupported':
-      'Trình duyệt đang chặn bộ nhớ phiên (Duyệt riêng tư / tắt Cookie) nên không thể hoàn tất quay lại từ Google. Bạn tắt Duyệt riêng tư, bật Cookie hoặc đăng nhập bằng Email nhé.',
+      'Bộ nhớ phiên tạm của trình duyệt vừa bị tách riêng nên chưa hoàn tất quay lại từ Google. Bạn bấm Thử lại hoặc chọn Email OTP (không cần mật khẩu) ngay bên dưới — không cần tắt bất kỳ chế độ bảo vệ nào của Safari.',
     'auth/missing-initial-state':
-      'Trình duyệt không giữ được trạng thái phiên khi quay lại từ Google (thường do Duyệt riêng tư hoặc chặn Cookie bên thứ ba). Bạn thử lại bằng trình duyệt thường hoặc dùng Email nhé.',
+      'Bộ nhớ phiên tạm của trình duyệt vừa bị tách riêng nên chưa hoàn tất quay lại từ Google. Bạn bấm Thử lại hoặc chọn Email OTP (không cần mật khẩu) ngay bên dưới — không cần tắt bất kỳ chế độ bảo vệ nào của Safari.',
     'auth/redirect-empty-result':
-      'Bạn đã huỷ đăng nhập Google trước khi hoàn tất, hoặc trình duyệt chưa giữ được phiên quay lại. Bạn có thể bấm thử lại hoặc đăng nhập bằng Email.',
+      'Bạn đã huỷ đăng nhập Google trước khi hoàn tất, hoặc trình duyệt chưa giữ được phiên quay lại. Bạn có thể bấm Thử lại hoặc dùng Email OTP.',
+    'auth/expired-action-code':
+      'Liên kết đăng nhập qua Email đã hết hạn. Bạn bấm gửi lại liên kết mới qua Email OTP nhé.',
+    'auth/invalid-action-code':
+      'Liên kết đăng nhập qua Email đã cũ hoặc đã được dùng trước đó. Bạn bấm gửi lại liên kết mới qua Email OTP nhé.',
+    'auth/email-otp-needs-email':
+      'Bạn hãy nhập lại đúng địa chỉ email đã dùng để nhận liên kết đăng nhập nhằm hoàn tất xác minh nhé.',
   };
   if (code && exactMap[code]) {
     return { messageVi: exactMap[code], code };
@@ -153,12 +170,18 @@ export function resolveAuthModalError(
 
 export function openAuthModal(opts?: AuthModalOptions): void {
   closeAuthModal();
+  void preloadAuthSdk();
   let tab: 'google' | 'email' = opts?.initialTab === 'email' ? 'email' : 'google';
-  let emailMode: 'login' | 'signup' = opts?.initialEmailMode ?? 'signup';
+  let emailMode: 'login' | 'signup' | 'otp' = opts?.initialEmailMode ?? 'signup';
   let showPass = false;
-  let emailDraft = '';
+  const pendingOtp = getPendingEmailOtpInfo();
+  let emailDraft = pendingOtp?.email ?? '';
   let nameDraft = '';
   let passDraft = '';
+  let otpLinkDraft = opts?.initialEmailOtpUrl ?? '';
+  let otpSentEmail = '';
+  let otpCooldownSec = 0;
+  let otpCooldownTimer: ReturnType<typeof setInterval> | null = null;
   const initResolved =
     opts?.initialErrorVi || opts?.initialErrorCode
       ? resolveAuthModalError(opts?.initialErrorCode, opts?.initialErrorVi, 'Đăng nhập Google chưa hoàn tất.')
@@ -169,9 +192,41 @@ export function openAuthModal(opts?: AuthModalOptions): void {
   let busy = false;
   let modalClosed = false;
   const isModalOpen = () => !modalClosed && activeModal === backdrop && backdrop.isConnected;
+  const stopOtpCooldown = () => {
+    if (otpCooldownTimer !== null) {
+      clearInterval(otpCooldownTimer);
+      otpCooldownTimer = null;
+    }
+  };
   const closeThisModal = () => {
     modalClosed = true;
+    stopOtpCooldown();
     closeAuthModal();
+  };
+  const startOtpCooldown = (seconds = EMAIL_OTP_RESEND_COOLDOWN_SEC) => {
+    stopOtpCooldown();
+    otpCooldownSec = Math.max(0, Math.round(seconds));
+    if (otpCooldownSec <= 0) return;
+    otpCooldownTimer = setInterval(() => {
+      if (!isModalOpen()) {
+        stopOtpCooldown();
+        return;
+      }
+      otpCooldownSec = Math.max(0, otpCooldownSec - 1);
+      const sendBtn = backdrop.querySelector<HTMLButtonElement>('[data-em-otp-send]');
+      if (sendBtn) {
+        sendBtn.disabled = busy || !isAllConsentsSatisfied() || otpCooldownSec > 0;
+        sendBtn.textContent =
+          otpCooldownSec > 0
+            ? `Gửi lại liên kết sau ${otpCooldownSec}s`
+            : otpSentEmail
+              ? 'Gửi lại liên kết Email OTP'
+              : 'Gửi liên kết đăng nhập qua Email';
+      }
+      if (otpCooldownSec <= 0) {
+        stopOtpCooldown();
+      }
+    }, 1000);
   };
   const EMAIL_FORMAT_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   // Điều 11 NĐ 13/2023/NĐ-CP & COPPA YL-140: bất biến chống tick sẵn — LUÔN khởi tạo false mỗi lần mở modal.
@@ -200,6 +255,7 @@ export function openAuthModal(opts?: AuthModalOptions): void {
   backdrop.appendChild(cardHost);
 
   const render = () => {
+    const showOtpLinkPaste = Boolean(otpSentEmail || otpLinkDraft.trim() || opts?.initialEmailOtpUrl);
     cardHost.innerHTML = `
       <div class="yw-guidebook-card" style="max-width:460px;padding:26px;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;">
@@ -207,7 +263,7 @@ export function openAuthModal(opts?: AuthModalOptions): void {
             <h2 style="margin:0 0 4px;font-size:21px;font-weight:800;color:var(--ac-ink);">${escapeHtml(opts?.titleVi ?? 'Lưu tiến độ & Đồng bộ đám mây')}</h2>
             <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(opts?.subtitleVi ?? 'Toàn bộ XP, Chuỗi ngày & bài đã học ở chế độ Khách sẽ tự động gộp vào tài khoản.')}</div>
           </div>
-          <button type="button" class="ac-exit-btn" data-auth-close aria-label="Đóng">✕</button>
+          <button type="button" class="ac-exit-btn" data-auth-close aria-label="Đóng">${UI_STROKE_ICONS.close}</button>
         </div>
 
         <div class="ac-segment" style="width:100%;display:grid;grid-template-columns:repeat(2,1fr);margin-bottom:14px;">
@@ -239,45 +295,85 @@ export function openAuthModal(opts?: AuthModalOptions): void {
 
         ${
           tab === 'google'
-            ? `<div style="display:flex;flex-direction:column;gap:12px;">
+            ? `<div style="display:flex;flex-direction:column;gap:10px;">
                 <p style="margin:0;font-size:14px;color:var(--ac-ink-2);line-height:1.5;">
                   Đăng nhập nhanh trong 1 chạm bằng tài khoản Google để đồng bộ tiến độ Tiếng Trung · Tiếng Anh · Tiếng Nhật trên mọi thiết bị.
                 </p>
                 <button type="button" class="btn btn-comm" data-auth-google ${busy || !isAllConsentsSatisfied() ? 'disabled' : ''} style="width:100%;padding:12px 16px;">
                   ${busy ? 'Đang kết nối Google…' : 'Tiếp tục với Google'}
                 </button>
+                <button type="button" class="btn btn-sm btn-soft" data-auth-switch-email-otp style="width:100%;font-size:12.5px;">
+                  Hoặc đăng nhập nhanh bằng Email OTP (không cần mật khẩu)
+                </button>
               </div>`
             : `<div style="display:flex;flex-direction:column;gap:11px;">
-                  <div style="display:flex;gap:6px;">
-                    <button type="button" class="btn btn-sm ${emailMode === 'signup' ? 'btn-comm' : 'btn-soft'}" data-em-mode="signup" style="flex:1;">Tạo tài khoản mới</button>
-                    <button type="button" class="btn btn-sm ${emailMode === 'login' ? 'btn-comm' : 'btn-soft'}" data-em-mode="login" style="flex:1;">Đã có tài khoản</button>
+                  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
+                    <button type="button" class="btn btn-sm ${emailMode === 'signup' ? 'btn-comm' : 'btn-soft'}" data-em-mode="signup" style="padding:8px 6px;font-size:12.5px;">Tạo tài khoản</button>
+                    <button type="button" class="btn btn-sm ${emailMode === 'login' ? 'btn-comm' : 'btn-soft'}" data-em-mode="login" style="padding:8px 6px;font-size:12.5px;">Đã có tài khoản</button>
+                    <button type="button" class="btn btn-sm ${emailMode === 'otp' ? 'btn-comm' : 'btn-soft'}" data-em-mode="otp" style="padding:8px 6px;font-size:12.5px;">Email OTP</button>
                   </div>
                   ${
-                    emailMode === 'signup'
-                      ? `<input type="text" data-em-name value="${escapeHtml(nameDraft)}" placeholder="Tên hiển thị của bạn" style="width:100%;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:600;" />`
-                      : ''
-                  }
-                  <input type="email" data-em-email value="${escapeHtml(emailDraft)}" placeholder="Địa chỉ email" style="width:100%;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:600;" />
-                  <div data-em-email-hint role="alert" style="display:${emailDraft.trim() && !EMAIL_FORMAT_RE.test(emailDraft.trim()) ? 'block' : 'none'};font-size:12px;font-weight:700;color:var(--ac-err-deep);margin-top:-6px;">Địa chỉ email chưa đúng định dạng (ví dụ: ten@gmail.com).</div>
-                  <div style="display:flex;gap:6px;">
-                    <input type="${showPass ? 'text' : 'password'}" data-em-pass value="${escapeHtml(passDraft)}" placeholder="${emailMode === 'signup' ? 'Mật khẩu (≥ 8 ký tự, gồm chữ & số)' : 'Mật khẩu của bạn'}" style="flex:1;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:600;" />
-                    <button type="button" class="btn btn-sm btn-soft" data-em-toggle-pass style="padding:8px 12px;">${showPass ? 'Ẩn' : 'Hiện'}</button>
-                  </div>
-                  <div data-em-pass-hint role="alert" style="display:${passDraft && ((emailMode === 'signup' && !validateSignupPassword(passDraft).ok) || (emailMode === 'login' && passDraft.length < 6)) ? 'block' : 'none'};font-size:12px;font-weight:700;color:var(--ac-err-deep);margin-top:-6px;">${
-                    emailMode === 'signup'
-                      ? escapeHtml(validateSignupPassword(passDraft).errorVi ?? 'Mật khẩu cần tối thiểu 8 ký tự, gồm chữ và số.')
-                      : 'Mật khẩu cần tối thiểu 6 ký tự.'
-                  }</div>
-                  <div data-auth-email-info style="padding:9px 11px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12px;color:var(--ac-ink-2);line-height:1.5;">
-                    <strong>Đăng nhập Email &amp; Bảo mật dữ liệu:</strong> Bạn có thể dùng mật khẩu hoặc nhận <strong>mã/liên kết khôi phục qua email không cần nhớ mật khẩu</strong> (mã/liên kết hết hạn sau <strong>10 phút</strong>). Yubao chỉ dùng email để sao lưu tiến độ học, không bán dữ liệu và cho phép xoá tài khoản vĩnh viễn bất kỳ lúc nào trong Hồ sơ.
-                  </div>
-                  <button type="button" class="btn btn-comm" data-em-submit ${busy || !isAllConsentsSatisfied() ? 'disabled' : ''} style="width:100%;">
-                    ${busy ? 'Đang xử lý…' : emailMode === 'signup' ? 'Tạo tài khoản miễn phí' : 'Đăng nhập'}
-                  </button>
-                  ${
-                    emailMode === 'login'
-                      ? `<button type="button" class="btn btn-sm btn-soft" data-em-reset ${busy ? 'disabled' : ''} style="width:100%;font-size:12.5px;">Quên mật khẩu? Gửi email khôi phục</button>`
-                      : ''
+                    emailMode === 'otp'
+                      ? `<input type="email" data-em-email value="${escapeHtml(emailDraft)}" placeholder="Địa chỉ email nhận liên kết" style="width:100%;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:600;" />
+                         <div data-em-email-hint role="alert" style="display:${emailDraft.trim() && !EMAIL_FORMAT_RE.test(emailDraft.trim()) ? 'block' : 'none'};font-size:12px;font-weight:700;color:var(--ac-err-deep);margin-top:-6px;">Địa chỉ email chưa đúng định dạng (ví dụ: ten@gmail.com).</div>
+                         <div data-auth-email-otp-info style="padding:9px 11px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12px;color:var(--ac-ink-2);line-height:1.5;">
+                           <strong>Đăng nhập không cần mật khẩu (Email OTP):</strong> Yubao gửi 1 liên kết xác minh an toàn vào hộp thư của bạn (hết hạn sau <strong>10 phút</strong>). Hoạt động ổn định trên Safari iPad/iPhone mà không cần thay đổi cài đặt bảo vệ của trình duyệt.
+                         </div>
+                         <button type="button" class="btn btn-comm" data-em-otp-send ${busy || !isAllConsentsSatisfied() || otpCooldownSec > 0 ? 'disabled' : ''} style="width:100%;">
+                           ${
+                             busy
+                               ? 'Đang gửi liên kết…'
+                               : otpCooldownSec > 0
+                                 ? `Gửi lại liên kết sau ${otpCooldownSec}s`
+                                 : otpSentEmail
+                                   ? 'Gửi lại liên kết Email OTP'
+                                   : 'Gửi liên kết đăng nhập qua Email'
+                           }
+                         </button>
+                         ${
+                           showOtpLinkPaste
+                             ? `<div data-em-otp-paste-box style="display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
+                                  <div style="font-size:12px;color:var(--ac-ink-2);line-height:1.45;">
+                                    ${
+                                      otpSentEmail
+                                        ? `Đã gửi tới <strong>${escapeHtml(otpSentEmail)}</strong>. Bạn có thể bấm thẳng liên kết trong hộp thư, hoặc dán liên kết vào đây nếu mở ở ứng dụng thư khác:`
+                                        : 'Nhập email ở trên rồi bấm nút bên dưới để hoàn tất liên kết đăng nhập:'
+                                    }
+                                  </div>
+                                  <input type="url" data-em-otp-link-input value="${escapeHtml(otpLinkDraft)}" placeholder="Dán liên kết đăng nhập từ email (nếu mở ở trình duyệt khác)" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1.5px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:13px;" />
+                                  <button type="button" class="btn btn-sm btn-comm" data-em-otp-complete ${busy || !isAllConsentsSatisfied() ? 'disabled' : ''} style="width:100%;">
+                                    ${busy ? 'Đang xác minh…' : 'Xác nhận đăng nhập bằng liên kết'}
+                                  </button>
+                                </div>`
+                             : ''
+                         }`
+                      : `${
+                          emailMode === 'signup'
+                            ? `<input type="text" data-em-name value="${escapeHtml(nameDraft)}" placeholder="Tên hiển thị của bạn" style="width:100%;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:600;" />`
+                            : ''
+                        }
+                        <input type="email" data-em-email value="${escapeHtml(emailDraft)}" placeholder="Địa chỉ email" style="width:100%;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:600;" />
+                        <div data-em-email-hint role="alert" style="display:${emailDraft.trim() && !EMAIL_FORMAT_RE.test(emailDraft.trim()) ? 'block' : 'none'};font-size:12px;font-weight:700;color:var(--ac-err-deep);margin-top:-6px;">Địa chỉ email chưa đúng định dạng (ví dụ: ten@gmail.com).</div>
+                        <div style="display:flex;gap:6px;">
+                          <input type="${showPass ? 'text' : 'password'}" data-em-pass value="${escapeHtml(passDraft)}" placeholder="${emailMode === 'signup' ? 'Mật khẩu (≥ 8 ký tự, gồm chữ & số)' : 'Mật khẩu của bạn'}" style="flex:1;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:600;" />
+                          <button type="button" class="btn btn-sm btn-soft" data-em-toggle-pass style="padding:8px 12px;">${showPass ? 'Ẩn' : 'Hiện'}</button>
+                        </div>
+                        <div data-em-pass-hint role="alert" style="display:${passDraft && ((emailMode === 'signup' && !validateSignupPassword(passDraft).ok) || (emailMode === 'login' && passDraft.length < 6)) ? 'block' : 'none'};font-size:12px;font-weight:700;color:var(--ac-err-deep);margin-top:-6px;">${
+                          emailMode === 'signup'
+                            ? escapeHtml(validateSignupPassword(passDraft).errorVi ?? 'Mật khẩu cần tối thiểu 8 ký tự, gồm chữ và số.')
+                            : 'Mật khẩu cần tối thiểu 6 ký tự.'
+                        }</div>
+                        <div data-auth-email-info style="padding:9px 11px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12px;color:var(--ac-ink-2);line-height:1.5;">
+                          <strong>Đăng nhập Email &amp; Bảo mật dữ liệu:</strong> Bạn có thể dùng mật khẩu hoặc chuyển sang <strong>Email OTP không cần nhớ mật khẩu</strong> (liên kết hết hạn sau <strong>10 phút</strong>). Yubao chỉ dùng email để sao lưu tiến độ học, không bán dữ liệu và cho phép xoá tài khoản vĩnh viễn bất kỳ lúc nào trong Hồ sơ.
+                        </div>
+                        <button type="button" class="btn btn-comm" data-em-submit ${busy || !isAllConsentsSatisfied() ? 'disabled' : ''} style="width:100%;">
+                          ${busy ? 'Đang xử lý…' : emailMode === 'signup' ? 'Tạo tài khoản miễn phí' : 'Đăng nhập'}
+                        </button>
+                        ${
+                          emailMode === 'login'
+                            ? `<button type="button" class="btn btn-sm btn-soft" data-em-reset ${busy ? 'disabled' : ''} style="width:100%;font-size:12.5px;">Quên mật khẩu? Gửi email khôi phục</button>`
+                            : ''
+                        }`
                   }
                 </div>`
         }
@@ -291,12 +387,26 @@ export function openAuthModal(opts?: AuthModalOptions): void {
                     ? `<div data-auth-error-code style="margin-top:6px;font-size:11.5px;font-weight:700;opacity:0.88;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">Mã lỗi Firebase: ${escapeHtml(statusCode)}</div>`
                     : ''
                 }
+                ${
+                  statusErr && !busy
+                    ? `<div data-auth-error-actions style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;">
+                        <button type="button" class="btn btn-sm btn-comm" data-auth-retry style="padding:6px 12px;font-size:12px;">Thử lại</button>
+                        ${
+                          tab === 'google'
+                            ? `<button type="button" class="btn btn-sm btn-soft" data-auth-fallback-email-otp style="padding:6px 12px;font-size:12px;">Dùng Email OTP dự phòng</button>`
+                            : emailMode === 'otp' && statusCode === 'auth/operation-not-allowed'
+                              ? `<button type="button" class="btn btn-sm btn-soft" data-em-otp-switch-login style="padding:6px 12px;font-size:12px;">Dùng Email + Mật khẩu</button>`
+                              : ''
+                        }
+                      </div>`
+                    : ''
+                }
               </div>`
             : ''
         }
 
         <div data-auth-shared-device-note style="margin-top:12px;padding:8px 11px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:11.5px;color:var(--ac-muted);line-height:1.45;">
-          🔒 Khuyến nghị dùng <strong>Google</strong> hoặc <strong>Email</strong> có mật khẩu mạnh để bảo mật tốt hơn. Nếu học trên máy tính/điện thoại dùng chung, nhớ bấm <strong>Đăng xuất</strong> sau khi học xong.
+          🔒 Khuyến nghị dùng <strong>Google</strong>, <strong>Email OTP</strong> hoặc <strong>Email</strong> có mật khẩu mạnh để bảo mật tốt hơn. Nếu học trên máy tính/điện thoại dùng chung, nhớ bấm <strong>Đăng xuất</strong> sau khi học xong.
         </div>
 
         <div style="margin-top:14px;padding-top:14px;border-top:1.5px solid var(--ac-border);text-align:center;">
@@ -317,14 +427,40 @@ export function openAuthModal(opts?: AuthModalOptions): void {
         tab = b.dataset.authTab as typeof tab;
         statusMsg = '';
         statusCode = '';
+        statusErr = false;
         render();
       });
+    });
+    backdrop.querySelector('[data-auth-switch-email-otp]')?.addEventListener('click', () => {
+      tab = 'email';
+      emailMode = 'otp';
+      statusMsg = '';
+      statusCode = '';
+      statusErr = false;
+      render();
+    });
+    backdrop.querySelector('[data-auth-fallback-email-otp]')?.addEventListener('click', () => {
+      tab = 'email';
+      emailMode = 'otp';
+      statusMsg = '';
+      statusCode = '';
+      statusErr = false;
+      render();
+    });
+    backdrop.querySelector('[data-em-otp-switch-login]')?.addEventListener('click', () => {
+      tab = 'email';
+      emailMode = 'login';
+      statusMsg = '';
+      statusCode = '';
+      statusErr = false;
+      render();
     });
     backdrop.querySelectorAll<HTMLElement>('[data-em-mode]').forEach((b) => {
       b.addEventListener('click', () => {
         emailMode = b.dataset.emMode as typeof emailMode;
         statusMsg = '';
         statusCode = '';
+        statusErr = false;
         render();
       });
     });
@@ -337,6 +473,9 @@ export function openAuthModal(opts?: AuthModalOptions): void {
     });
     backdrop.querySelector<HTMLInputElement>('[data-em-pass]')?.addEventListener('input', (e) => {
       passDraft = (e.target as HTMLInputElement).value;
+    });
+    backdrop.querySelector<HTMLInputElement>('[data-em-otp-link-input]')?.addEventListener('input', (e) => {
+      otpLinkDraft = (e.target as HTMLInputElement).value;
     });
     backdrop.querySelector('[data-em-toggle-pass]')?.addEventListener('click', () => {
       showPass = !showPass;
@@ -379,7 +518,7 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       render();
     });
 
-    backdrop.querySelector('[data-auth-google]')?.addEventListener('click', async () => {
+    const handleGoogleSignIn = async () => {
       if (!assertConsentsOrError()) return;
       busy = true;
       statusMsg = '';
@@ -411,6 +550,10 @@ export function openAuthModal(opts?: AuthModalOptions): void {
         statusCode = resolved.code;
         render();
       }
+    };
+
+    backdrop.querySelector('[data-auth-google]')?.addEventListener('click', () => {
+      void handleGoogleSignIn();
     });
 
     // Cụm N (84): Kiểm tra định dạng email & độ dài mật khẩu trực tiếp ngay khi nhập trên giao diện
@@ -441,7 +584,7 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       }
     });
 
-    backdrop.querySelector('[data-em-submit]')?.addEventListener('click', async () => {
+    const handleEmailPasswordSubmit = async () => {
       if (!assertConsentsOrError()) return;
       const email = (backdrop.querySelector<HTMLInputElement>('[data-em-email]')?.value ?? emailDraft).trim();
       const pass = backdrop.querySelector<HTMLInputElement>('[data-em-pass]')?.value ?? passDraft;
@@ -495,6 +638,112 @@ export function openAuthModal(opts?: AuthModalOptions): void {
         statusCode = resolved.code;
         render();
       }
+    };
+
+    backdrop.querySelector('[data-em-submit]')?.addEventListener('click', () => {
+      void handleEmailPasswordSubmit();
+    });
+
+    const handleOtpSend = async () => {
+      if (!assertConsentsOrError()) return;
+      const email = (backdrop.querySelector<HTMLInputElement>('[data-em-email]')?.value ?? emailDraft).trim();
+      emailDraft = email;
+      if (!EMAIL_FORMAT_RE.test(email)) {
+        statusErr = true;
+        statusMsg = 'Địa chỉ email chưa đúng định dạng (ví dụ: ten@gmail.com).';
+        statusCode = '';
+        render();
+        return;
+      }
+      busy = true;
+      statusMsg = '';
+      statusCode = '';
+      statusErr = false;
+      render();
+      const res = await sendEmailOtpSignInLink(email, {
+        parentalConsentAccepted: requiresParentalConsent,
+      });
+      if (!isModalOpen()) return;
+      busy = false;
+      if (res.ok) {
+        otpSentEmail = email;
+        statusErr = false;
+        statusCode = '';
+        statusMsg = `Đã gửi liên kết đăng nhập Email OTP tới ${email}. Mở hộp thư (hoặc thư rác) rồi bấm liên kết trong vòng 10 phút nhé.`;
+        startOtpCooldown(EMAIL_OTP_RESEND_COOLDOWN_SEC);
+      } else {
+        const resolved = resolveAuthModalError(res.code, res.error, 'Chưa gửi được liên kết Email OTP.');
+        statusErr = true;
+        statusMsg = resolved.messageVi;
+        statusCode = resolved.code;
+      }
+      render();
+    };
+
+    const handleOtpComplete = async () => {
+      if (!assertConsentsOrError()) return;
+      const email = (backdrop.querySelector<HTMLInputElement>('[data-em-email]')?.value ?? emailDraft).trim();
+      const pastedLink = (backdrop.querySelector<HTMLInputElement>('[data-em-otp-link-input]')?.value ?? otpLinkDraft).trim();
+      emailDraft = email;
+      otpLinkDraft = pastedLink;
+      if (!EMAIL_FORMAT_RE.test(email)) {
+        statusErr = true;
+        statusMsg = 'Địa chỉ email chưa đúng định dạng (ví dụ: ten@gmail.com).';
+        statusCode = '';
+        render();
+        return;
+      }
+      if (!pastedLink) {
+        statusErr = true;
+        statusMsg = 'Bạn hãy dán liên kết đăng nhập nhận được trong email vào ô bên trên, hoặc bấm trực tiếp liên kết trong hộp thư nhé.';
+        statusCode = '';
+        render();
+        return;
+      }
+      busy = true;
+      statusMsg = '';
+      statusCode = '';
+      statusErr = false;
+      render();
+      const res = await completeEmailOtpSignInLink(email, pastedLink);
+      if (!isModalOpen()) return;
+      busy = false;
+      if (res.ok) {
+        await recordPrivacyConsent('email', { parentalConsentAccepted: requiresParentalConsent });
+        closeThisModal();
+        if (opts?.onSuccess) {
+          opts.onSuccess();
+        } else {
+          window.dispatchEvent(new HashChangeEvent('hashchange'));
+        }
+      } else {
+        const resolved = resolveAuthModalError(res.code, res.error, 'Không thể xác minh liên kết Email OTP.');
+        statusErr = true;
+        statusMsg = resolved.messageVi;
+        statusCode = resolved.code;
+        render();
+      }
+    };
+
+    backdrop.querySelector('[data-em-otp-send]')?.addEventListener('click', () => {
+      void handleOtpSend();
+    });
+    backdrop.querySelector('[data-em-otp-complete]')?.addEventListener('click', () => {
+      void handleOtpComplete();
+    });
+
+    backdrop.querySelector('[data-auth-retry]')?.addEventListener('click', () => {
+      if (tab === 'google') {
+        void handleGoogleSignIn();
+      } else if (emailMode === 'otp') {
+        if (otpLinkDraft.trim() || opts?.initialEmailOtpUrl) {
+          void handleOtpComplete();
+        } else {
+          void handleOtpSend();
+        }
+      } else {
+        void handleEmailPasswordSubmit();
+      }
     });
 
     backdrop.querySelector('[data-em-reset]')?.addEventListener('click', async () => {
@@ -540,13 +789,14 @@ export function openAuthModal(opts?: AuthModalOptions): void {
 let redirectBridgeCleanup: (() => void) | null = null;
 
 /**
- * Móc lắng nghe kết quả quay lại từ `signInWithRedirect` (di động):
- * - Nếu thất bại hoặc huỷ giữa chừng: mở lại `AuthModal` ở tab Google và hiển thị lỗi tiếng Việt dễ hiểu.
+ * Móc lắng nghe kết quả quay lại từ `signInWithRedirect` (di động) và liên kết đăng nhập Email OTP:
+ * - Nếu thất bại hoặc huỷ giữa chừng: mở lại `AuthModal` và hiển thị lỗi tiếng Việt dễ hiểu + nút Thử lại / Email OTP.
+ * - Nếu Email OTP cần xác nhận email (mở ở trình duyệt/tab khác): mở tab Email OTP kèm URL đang xác minh.
  * - Nếu thành công: đóng modal (nếu đang mở) và điều hướng về `returnHash` / làm mới màn hình hiện tại.
  */
 export function installAuthModalRedirectBridge(): () => void {
   if (redirectBridgeCleanup) return redirectBridgeCleanup;
-  const unsub = onGoogleRedirectOutcome((outcome) => {
+  const unsubGoogle = onGoogleRedirectOutcome((outcome) => {
     if (outcome.status === 'error' || outcome.status === 'cancelled') {
       clearLastGoogleRedirectOutcome();
       openAuthModal({
@@ -568,8 +818,42 @@ export function installAuthModalRedirectBridge(): () => void {
       }
     }
   });
+  const unsubEmailOtp = onEmailOtpBootOutcome((outcome) => {
+    if (outcome.status === 'needs-email') {
+      clearLastEmailOtpBootOutcome();
+      openAuthModal({
+        initialTab: 'email',
+        initialEmailMode: 'otp',
+        initialEmailOtpUrl: outcome.url,
+        initialErrorVi: outcome.error,
+        initialErrorCode: outcome.code,
+        isRedirectError: true,
+      });
+    } else if (outcome.status === 'error') {
+      clearLastEmailOtpBootOutcome();
+      openAuthModal({
+        initialTab: 'email',
+        initialEmailMode: 'otp',
+        initialErrorVi: outcome.error,
+        initialErrorCode: outcome.code,
+        isRedirectError: true,
+      });
+    } else if (outcome.status === 'success') {
+      clearLastEmailOtpBootOutcome();
+      closeAuthModal();
+      if (typeof window !== 'undefined') {
+        const targetHash = outcome.returnHash || '#/profile';
+        if (window.location.hash !== targetHash) {
+          window.location.hash = targetHash;
+        } else {
+          window.dispatchEvent(new HashChangeEvent('hashchange'));
+        }
+      }
+    }
+  });
   redirectBridgeCleanup = () => {
-    unsub();
+    unsubGoogle();
+    unsubEmailOtp();
     redirectBridgeCleanup = null;
   };
   return redirectBridgeCleanup;

@@ -17,6 +17,7 @@ import { loadLangCourse, loadLangProgress, markLangStepDone, recordLangMistake }
 import { getJapaneseFuriganaEnabled, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { getXpBoostMultiplier } from '../services/mistakeBank';
 import { addCardToSrs, ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
+import { safeSessionGetItem, safeSessionSetItem } from '../services/storageGuard';
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { escapeHtml } from '../utils/html';
 import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
@@ -39,7 +40,7 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
           (ageBand !== '4-6' || isTopicAllowedForPreschool(lang, u.id, 'story')),
       ),
     );
-    const savedLibStage = Number(typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(`yubao-lib-stage-${lang}-stories`) : 0) || 0;
+    const savedLibStage = Number(safeSessionGetItem(`yubao-lib-stage-${lang}-stories`) ?? 0) || 0;
     let activeStage: 1 | 2 | 3 | 4 =
       ageBand === '4-6'
         ? 1
@@ -126,11 +127,7 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
       body.querySelectorAll<HTMLElement>('[data-lst-stage]').forEach((b) => {
         b.addEventListener('click', () => {
           activeStage = (Number(b.dataset.lstStage) || 1) as 1 | 2 | 3 | 4;
-          try {
-            if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(`yubao-lib-stage-${lang}-stories`, String(activeStage));
-          } catch {
-            // ignore
-          }
+          safeSessionSetItem(`yubao-lib-stage-${lang}-stories`, String(activeStage));
           renderLib();
         });
       });
@@ -144,12 +141,8 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
 
   const unit = course.units.find((u) => u.id === unitId) ?? course.units[0];
   // Wave 19: Ghi nhớ đúng Chặng của truyện đang mở để bấm Quay lại / X luôn về đúng Chặng đó
-  try {
-    if (typeof sessionStorage !== 'undefined' && unit.stage >= 1 && unit.stage <= 4) {
-      sessionStorage.setItem(`yubao-lib-stage-${lang}-stories`, String(unit.stage));
-    }
-  } catch {
-    // ignore
+  if (unit.stage >= 1 && unit.stage <= 4) {
+    safeSessionSetItem(`yubao-lib-stage-${lang}-stories`, String(unit.stage));
   }
   if (!isUnitAllowedForAgeBand(lang, unit.stage, unit.id, ageBand)) {
     const blockedShell = renderFocusShell({ root, progressPct: 0, accentVar: course.accentColor, backHref: `#/${lang}/stories`, preferExplicitBackHref: true });

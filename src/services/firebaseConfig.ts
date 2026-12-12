@@ -27,6 +27,27 @@ function readViteEnv(): Record<string, string | undefined> {
   return {};
 }
 
+export function getRegistrableSite(hostname: string): string {
+  const clean = String(hostname ?? '').trim().toLowerCase().replace(/\.+$/, '');
+  if (!clean || clean === 'localhost' || clean === '127.0.0.1' || /^\d+\.\d+\.\d+\.\d+$/.test(clean) || clean.includes(':')) {
+    return clean;
+  }
+  const parts = clean.split('.').filter(Boolean);
+  if (parts.length <= 2) return clean;
+  return parts.slice(-2).join('.');
+}
+
+export function isSameSiteAuthDomain(
+  hostname: string | undefined,
+  authDomain: string | undefined,
+): boolean {
+  const host = String(hostname ?? '').trim().toLowerCase();
+  const domain = String(authDomain ?? '').trim().toLowerCase();
+  if (!host || !domain || host === 'localhost' || host === '127.0.0.1') return true;
+  if (host === domain) return true;
+  return getRegistrableSite(host) === getRegistrableSite(domain);
+}
+
 export function normalizeFirebaseAuthDomain(
   rawAuthDomain: string | undefined,
   projectId: string | undefined,
