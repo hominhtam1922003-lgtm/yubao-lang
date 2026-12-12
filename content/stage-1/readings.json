@@ -1928,7 +1928,7 @@
     "topicId": 7,
     "title": "买衣服",
     "mode": "fluent",
-    "knownPercent": 91,
+    "knownPercent": 93,
     "newWords": [
       "便宜",
       "多少"
@@ -2047,12 +2047,12 @@
         "audioSlow": "audio/slow-73523549c072.mp3"
       },
       {
-        "hanzi": "那个东西很便宜。三块钱，我买了。",
-        "vi": "Món đồ kia rất rẻ. Ba tệ, mình mua rồi.",
+        "hanzi": "这个东西很便宜。三块钱，我买了。",
+        "vi": "Món đồ này rất rẻ. Ba tệ, mình mua rồi.",
         "tokens": [
           {
-            "w": "那个",
-            "pinyin": "nà ge"
+            "w": "这个",
+            "pinyin": "zhè ge"
           },
           {
             "w": "东西",
@@ -2104,8 +2104,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-00a4e291424a.mp3",
-        "audioSlow": "audio/slow-eb4068d71cf1.mp3"
+        "audio": "audio/story-3d9c20d7a4bc.mp3",
+        "audioSlow": "audio/slow-12f928f8ddd3.mp3"
       },
       {
         "hanzi": "我买了两个东西。一个贵，一个便宜。我很高兴。",
@@ -2228,11 +2228,11 @@
         "explainVi": "Bài đọc viết: '我买了两个东西。' (Tôi mua hai món đồ.)"
       }
     ],
-    "audioFull": "audio/story-a92b326fe241.mp3",
+    "audioFull": "audio/story-1f628422e6b5.mp3",
     "audioSentences": [
       "audio/story-fcc0f639d4ed.mp3",
       "audio/story-dc46cc7a3d8b.mp3",
-      "audio/story-00a4e291424a.mp3",
+      "audio/story-3d9c20d7a4bc.mp3",
       "audio/story-4bb0e5c82523.mp3"
     ]
   },

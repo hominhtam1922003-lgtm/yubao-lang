@@ -39,7 +39,7 @@ DT2_013_ITEMS = [
 ]
 
 DT2_039_ZH_ITEMS = [
-    {"idx": 16, "group": "DT2-039-ZH", "id": "r-t7-p2", "rel": "audio/story-00a4e291424a.mp3", "expected": "那个东西很便宜。三块钱，我买了。"},
+    {"idx": 16, "group": "DT2-039-ZH", "id": "r-t7-p2", "rel": "audio/story-3d9c20d7a4bc.mp3", "expected": "那个东西很便宜。三块钱，我买了。"},
     {"idx": 17, "group": "DT2-039-ZH", "id": "p-t2-2", "rel": "audio/teacher-60fc4992c069.mp3", "expected": "你是中国人吗？"},
     {"idx": 18, "group": "DT2-039-ZH", "id": "p-t8-2", "rel": "audio/teacher-c3f2c59a040b.mp3", "expected": "地铁在左边。"},
     {"idx": 19, "group": "DT2-039-ZH", "id": "p-nc-t9-2", "rel": "audio/teacher-e9c643347b1a.mp3", "expected": "手续费是二十块钱。"},

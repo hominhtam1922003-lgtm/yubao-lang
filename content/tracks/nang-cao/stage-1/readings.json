@@ -8,7 +8,10 @@
     "knownPercent": 84,
     "newWords": [
       "家乡",
-      "专业"
+      "专业",
+      "久",
+      "努力",
+      "生活"
     ],
     "paragraphs": [
       {
@@ -17,7 +20,7 @@
         "tokens": [
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "又",
@@ -29,7 +32,7 @@
           },
           {
             "w": "中国",
-            "pinyin": "zhōng guó"
+            "pinyin": "Zhōng guó"
           },
           {
             "w": "学习",
@@ -69,7 +72,8 @@
           },
           {
             "w": "久",
-            "pinyin": "jiǔ"
+            "pinyin": "jiǔ",
+            "isNew": true
           },
           {
             "w": "一点儿",
@@ -104,12 +108,12 @@
         "audioSlow": "audio/slow-db8673dee68f.mp3"
       },
       {
-        "hanzi": "玉宝来自越南，他的家乡在南方。他大学的专业是中文，今年毕业。",
-        "vi": "Yubao đến từ Việt Nam, quê của bạn ấy ở miền Nam. Chuyên ngành đại học của bạn ấy là tiếng Trung, năm nay tốt nghiệp.",
+        "hanzi": "玉宝来自越南，他的家乡是河内。他大学的专业是中文，今年毕业。",
+        "vi": "Yubao đến từ Việt Nam, quê của bạn ấy là Hà Nội. Chuyên ngành đại học của bạn ấy là tiếng Trung, năm nay tốt nghiệp.",
         "tokens": [
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "来自",
@@ -117,7 +121,7 @@
           },
           {
             "w": "越南",
-            "pinyin": "yuè nán"
+            "pinyin": "Yuè nán"
           },
           {
             "w": "，",
@@ -137,12 +141,12 @@
             "isNew": true
           },
           {
-            "w": "在",
-            "pinyin": "zài"
+            "w": "是",
+            "pinyin": "shì"
           },
           {
-            "w": "南方",
-            "pinyin": "nán fāng"
+            "w": "河内",
+            "pinyin": "Hé nèi"
           },
           {
             "w": "。",
@@ -171,7 +175,7 @@
           },
           {
             "w": "中文",
-            "pinyin": "zhōng wén"
+            "pinyin": "Zhōng wén"
           },
           {
             "w": "，",
@@ -190,8 +194,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-f055c95acc89.mp3",
-        "audioSlow": "audio/slow-9d4a88c863ab.mp3"
+        "audio": "audio/story-dcddaf3ef000.mp3",
+        "audioSlow": "audio/slow-76a27ee8620c.mp3"
       },
       {
         "hanzi": "老师说：你的经验不多，但是你很努力。玉宝很高兴，他想在这里工作和生活。",
@@ -247,7 +251,8 @@
           },
           {
             "w": "努力",
-            "pinyin": "nǔ lì"
+            "pinyin": "nǔ lì",
+            "isNew": true
           },
           {
             "w": "。",
@@ -255,7 +260,7 @@
           },
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "很",
@@ -295,7 +300,8 @@
           },
           {
             "w": "生活",
-            "pinyin": "shēng huó"
+            "pinyin": "shēng huó",
+            "isNew": true
           },
           {
             "w": "。",
@@ -343,10 +349,10 @@
         "explainVi": "Đoạn hai: chuyên ngành của Yubao là tiếng Trung."
       }
     ],
-    "audioFull": "audio/story-a1d6fb915714.mp3",
+    "audioFull": "audio/story-15fa14445c6a.mp3",
     "audioSentences": [
       "audio/story-e74c545a26a0.mp3",
-      "audio/story-f055c95acc89.mp3",
+      "audio/story-dcddaf3ef000.mp3",
       "audio/story-ce4d2a95d14e.mp3"
     ]
   },
@@ -356,19 +362,22 @@
     "topicId": 2,
     "title": "Yubao đặt mục tiêu điểm số",
     "mode": "fluent",
-    "knownPercent": 63,
+    "knownPercent": 76,
     "newWords": [
       "水平",
-      "分数"
+      "分数",
+      "复习",
+      "考试",
+      "紧张"
     ],
     "paragraphs": [
       {
-        "hanzi": "玉宝想知道自己的中文水平怎么样。他每天预习生词，也复习课文。",
+        "hanzi": "玉宝想知道自己的中文水平怎么样。他每天预习新字，也复习课文。",
         "vi": "Yubao muốn biết trình độ tiếng Trung của mình thế nào. Ngày nào bạn ấy cũng chuẩn bị từ mới trước, và ôn lại bài học.",
         "tokens": [
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "想",
@@ -388,7 +397,7 @@
           },
           {
             "w": "中文",
-            "pinyin": "zhōng wén"
+            "pinyin": "Zhōng wén"
           },
           {
             "w": "水平",
@@ -416,8 +425,8 @@
             "pinyin": "yù xí"
           },
           {
-            "w": "生词",
-            "pinyin": "shēng cí"
+            "w": "新字",
+            "pinyin": "xīn zì"
           },
           {
             "w": "，",
@@ -429,7 +438,8 @@
           },
           {
             "w": "复习",
-            "pinyin": "fù xí"
+            "pinyin": "fù xí",
+            "isNew": true
           },
           {
             "w": "课文",
@@ -440,12 +450,12 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-5b0f2f79a51b.mp3",
-        "audioSlow": "audio/slow-5ba303fac6a9.mp3"
+        "audio": "audio/story-b4a724b9262c.mp3",
+        "audioSlow": "audio/slow-18403a4ef6b8.mp3"
       },
       {
-        "hanzi": "他报名参加考试。考试以前，他有一点儿紧张。",
-        "vi": "Bạn ấy đăng ký tham gia kỳ thi. Trước kỳ thi, bạn ấy hơi hồi hộp.",
+        "hanzi": "他报名去考试。考试以前，他有一点儿紧张。",
+        "vi": "Bạn ấy đăng ký đi thi. Trước kỳ thi, bạn ấy hơi hồi hộp.",
         "tokens": [
           {
             "w": "他",
@@ -456,12 +466,13 @@
             "pinyin": "bào míng"
           },
           {
-            "w": "参加",
-            "pinyin": "cān jiā"
+            "w": "去",
+            "pinyin": "qù"
           },
           {
             "w": "考试",
-            "pinyin": "kǎo shì"
+            "pinyin": "kǎo shì",
+            "isNew": true
           },
           {
             "w": "。",
@@ -469,7 +480,8 @@
           },
           {
             "w": "考试",
-            "pinyin": "kǎo shì"
+            "pinyin": "kǎo shì",
+            "isNew": true
           },
           {
             "w": "以前",
@@ -484,24 +496,29 @@
             "pinyin": "tā"
           },
           {
-            "w": "有一点儿",
-            "pinyin": "yǒu yī diǎnr"
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "一点儿",
+            "pinyin": "yī diǎnr"
           },
           {
             "w": "紧张",
-            "pinyin": "jǐn zhāng"
+            "pinyin": "jǐn zhāng",
+            "isNew": true
           },
           {
             "w": "。",
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-8a50115f5fc6.mp3",
-        "audioSlow": "audio/slow-06ceffd02f87.mp3"
+        "audio": "audio/story-0d2f1fb412c1.mp3",
+        "audioSlow": "audio/slow-512b2c87acc8.mp3"
       },
       {
-        "hanzi": "结果，他的分数不错。老师表示，他的进步很大。玉宝决定努力学习。",
-        "vi": "Kết quả, điểm số của bạn ấy khá tốt. Cô giáo cho biết sự tiến bộ của bạn ấy rất lớn. Yubao quyết định tiếp tục cố gắng.",
+        "hanzi": "结果，他的分数很好。老师表示，他的进步很大。玉宝很认真学习。",
+        "vi": "Kết quả, điểm số của bạn ấy rất tốt. Cô giáo cho biết sự tiến bộ của bạn ấy rất lớn. Yubao học tập rất chăm chỉ.",
         "tokens": [
           {
             "w": "结果",
@@ -525,8 +542,12 @@
             "isNew": true
           },
           {
-            "w": "不错",
-            "pinyin": "bù cuò"
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
           },
           {
             "w": "。",
@@ -570,15 +591,15 @@
           },
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
-            "w": "决定",
-            "pinyin": "jué dìng"
+            "w": "很",
+            "pinyin": "hěn"
           },
           {
-            "w": "努力",
-            "pinyin": "nǔ lì"
+            "w": "认真",
+            "pinyin": "rèn zhēn"
           },
           {
             "w": "学习",
@@ -589,8 +610,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-2fabc22383bb.mp3",
-        "audioSlow": "audio/slow-aa28b170fa49.mp3"
+        "audio": "audio/story-0584f2e81a8b.mp3",
+        "audioSlow": "audio/slow-366a9491073f.mp3"
       }
     ],
     "questions": [
@@ -630,11 +651,11 @@
         "explainVi": "Đoạn cuối: điểm số của Yubao khá tốt."
       }
     ],
-    "audioFull": "audio/story-ad021e01a916.mp3",
+    "audioFull": "audio/story-08a7e4f7cab2.mp3",
     "audioSentences": [
-      "audio/story-5b0f2f79a51b.mp3",
-      "audio/story-8a50115f5fc6.mp3",
-      "audio/story-2fabc22383bb.mp3"
+      "audio/story-b4a724b9262c.mp3",
+      "audio/story-0d2f1fb412c1.mp3",
+      "audio/story-0584f2e81a8b.mp3"
     ]
   },
   {
@@ -663,7 +684,7 @@
           },
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
@@ -671,7 +692,7 @@
           },
           {
             "w": "小玲",
-            "pinyin": "xiǎo líng"
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "去",
@@ -695,7 +716,7 @@
           },
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "先",
@@ -740,7 +761,7 @@
         "tokens": [
           {
             "w": "小玲",
-            "pinyin": "xiǎo líng"
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "的",
@@ -800,7 +821,7 @@
         "tokens": [
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -946,10 +967,11 @@
     "topicId": 4,
     "title": "Chiếc điện thoại mới của Yubao",
     "mode": "fluent",
-    "knownPercent": 89,
+    "knownPercent": 91,
     "newWords": [
       "质量",
-      "售后"
+      "售后",
+      "放心"
     ],
     "paragraphs": [
       {
@@ -958,7 +980,7 @@
         "tokens": [
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "想",
@@ -1131,7 +1153,7 @@
         "tokens": [
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "问",
@@ -1142,13 +1164,8 @@
             "pinyin": ""
           },
           {
-            "w": "售后",
-            "pinyin": "shòu hòu",
-            "isNew": true
-          },
-          {
-            "w": "服务",
-            "pinyin": "fú wù"
+            "w": "售后服务",
+            "pinyin": "shòu hòu fú wù"
           },
           {
             "w": "怎么样",
@@ -1185,11 +1202,12 @@
           },
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "放心",
-            "pinyin": "fàng xīn"
+            "pinyin": "fàng xīn",
+            "isNew": true
           },
           {
             "w": "了",
@@ -1273,7 +1291,8 @@
     "knownPercent": 88,
     "newWords": [
       "改签",
-      "直达"
+      "直达",
+      "机场"
     ],
     "paragraphs": [
       {
@@ -1290,7 +1309,7 @@
           },
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
@@ -1298,7 +1317,7 @@
           },
           {
             "w": "小玲",
-            "pinyin": "xiǎo líng"
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "去",
@@ -1306,7 +1325,8 @@
           },
           {
             "w": "机场",
-            "pinyin": "jī chǎng"
+            "pinyin": "jī chǎng",
+            "isNew": true
           },
           {
             "w": "。",
@@ -1346,7 +1366,7 @@
         "tokens": [
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -1387,7 +1407,7 @@
           },
           {
             "w": "小玲",
-            "pinyin": "xiǎo líng"
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "说",
@@ -1484,7 +1504,8 @@
           },
           {
             "w": "机场",
-            "pinyin": "jī chǎng"
+            "pinyin": "jī chǎng",
+            "isNew": true
           },
           {
             "w": "。",
@@ -1548,7 +1569,10 @@
     "knownPercent": 83,
     "newWords": [
       "症状",
-      "诊断"
+      "诊断",
+      "头疼",
+      "发烧",
+      "不用"
     ],
     "paragraphs": [
       {
@@ -1569,7 +1593,7 @@
           },
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "生病",
@@ -1589,7 +1613,8 @@
           },
           {
             "w": "头疼",
-            "pinyin": "tóu téng"
+            "pinyin": "tóu téng",
+            "isNew": true
           },
           {
             "w": "，",
@@ -1601,7 +1626,8 @@
           },
           {
             "w": "发烧",
-            "pinyin": "fā shāo"
+            "pinyin": "fā shāo",
+            "isNew": true
           },
           {
             "w": "。",
@@ -1617,7 +1643,7 @@
         "tokens": [
           {
             "w": "小玲",
-            "pinyin": "xiǎo líng"
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "和",
@@ -1625,7 +1651,7 @@
           },
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "去",
@@ -1715,7 +1741,8 @@
           },
           {
             "w": "不用",
-            "pinyin": "bù yòng"
+            "pinyin": "bù yòng",
+            "isNew": true
           },
           {
             "w": "住院",
@@ -1803,7 +1830,8 @@
     "knownPercent": 84,
     "newWords": [
       "押金",
-      "签约"
+      "签约",
+      "长"
     ],
     "paragraphs": [
       {
@@ -1812,7 +1840,7 @@
         "tokens": [
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
@@ -1820,7 +1848,7 @@
           },
           {
             "w": "小玲",
-            "pinyin": "xiǎo líng"
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "去",
@@ -1876,7 +1904,7 @@
         "tokens": [
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "问",
@@ -1921,7 +1949,8 @@
           },
           {
             "w": "长",
-            "pinyin": "cháng"
+            "pinyin": "cháng",
+            "isNew": true
           },
           {
             "w": "？",
@@ -2058,7 +2087,9 @@
     "knownPercent": 86,
     "newWords": [
       "兼职",
-      "简历"
+      "简历",
+      "经理",
+      "用"
     ],
     "paragraphs": [
       {
@@ -2067,7 +2098,7 @@
         "tokens": [
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "想",
@@ -2137,7 +2168,7 @@
           },
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "去",
@@ -2153,7 +2184,8 @@
           },
           {
             "w": "经理",
-            "pinyin": "jīng lǐ"
+            "pinyin": "jīng lǐ",
+            "isNew": true
           },
           {
             "w": "问",
@@ -2193,7 +2225,7 @@
         "tokens": [
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -2217,7 +2249,7 @@
           },
           {
             "w": "中文",
-            "pinyin": "zhōng wén"
+            "pinyin": "Zhōng wén"
           },
           {
             "w": "，",
@@ -2229,7 +2261,8 @@
           },
           {
             "w": "用",
-            "pinyin": "yòng"
+            "pinyin": "yòng",
+            "isNew": true
           },
           {
             "w": "电脑",
@@ -2253,7 +2286,8 @@
           },
           {
             "w": "经理",
-            "pinyin": "jīng lǐ"
+            "pinyin": "jīng lǐ",
+            "isNew": true
           },
           {
             "w": "说",
@@ -2346,11 +2380,14 @@
     "topicId": 100,
     "title": "Chương 1: Sống sâu ở miền Nam",
     "mode": "fluent",
-    "knownPercent": 90,
+    "knownPercent": 92,
     "isStoryChapter": true,
     "chapterNumber": 1,
     "cliffhangerVi": "Ngày mai là ngày đầu tiên Yubao đi làm thêm — nhưng tối nay, Linh nhận được một tin nhắn lạ: ở chặng tiếp theo về miền Trung, một việc gấp ở ngân hàng đang chờ hai bạn xử lý ngay trong ngày đầu tiên…",
-    "newWords": [],
+    "newWords": [
+      "生活",
+      "经理"
+    ],
     "paragraphs": [
       {
         "hanzi": "玉宝和小玲又来到中国。玉宝的中文水平越来越好，他想在这里学习和生活。",
@@ -2358,7 +2395,7 @@
         "tokens": [
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
@@ -2366,7 +2403,7 @@
           },
           {
             "w": "小玲",
-            "pinyin": "xiǎo líng"
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "又",
@@ -2378,7 +2415,7 @@
           },
           {
             "w": "中国",
-            "pinyin": "zhōng guó"
+            "pinyin": "Zhōng guó"
           },
           {
             "w": "。",
@@ -2386,7 +2423,7 @@
           },
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "的",
@@ -2394,7 +2431,7 @@
           },
           {
             "w": "中文",
-            "pinyin": "zhōng wén"
+            "pinyin": "Zhōng wén"
           },
           {
             "w": "水平",
@@ -2438,7 +2475,8 @@
           },
           {
             "w": "生活",
-            "pinyin": "shēng huó"
+            "pinyin": "shēng huó",
+            "isNew": true
           },
           {
             "w": "。",
@@ -2449,16 +2487,16 @@
         "audioSlow": "audio/slow-53cd58272ce9.mp3"
       },
       {
-        "hanzi": "在南方，玉宝改签过航班，去医院看过病。",
-        "vi": "Ở miền Nam, Yubao từng đổi vé máy bay, từng đi bệnh viện khám bệnh.",
+        "hanzi": "在越南，玉宝改签过航班，去医院看过病。",
+        "vi": "Ở Việt Nam, Yubao từng đổi chuyến bay, từng đi bệnh viện khám bệnh.",
         "tokens": [
           {
             "w": "在",
             "pinyin": "zài"
           },
           {
-            "w": "南方",
-            "pinyin": "nán fāng"
+            "w": "越南",
+            "pinyin": "Yuè nán"
           },
           {
             "w": "，",
@@ -2466,7 +2504,7 @@
           },
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "改签",
@@ -2509,8 +2547,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-63b511c68a2a.mp3",
-        "audioSlow": "audio/slow-adf0d96d6e34.mp3"
+        "audio": "audio/story-925aeaf125ec.mp3",
+        "audioSlow": "audio/slow-4301a4f4306d.mp3"
       },
       {
         "hanzi": "他们在西南看房子，签约了。房子很安静，物业很好。玉宝和小玲都很喜欢。",
@@ -2586,7 +2624,7 @@
           },
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
@@ -2594,7 +2632,7 @@
           },
           {
             "w": "小玲",
-            "pinyin": "xiǎo líng"
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "都",
@@ -2622,7 +2660,7 @@
         "tokens": [
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "找到",
@@ -2650,7 +2688,8 @@
           },
           {
             "w": "经理",
-            "pinyin": "jīng lǐ"
+            "pinyin": "jīng lǐ",
+            "isNew": true
           },
           {
             "w": "说",
@@ -2670,7 +2709,7 @@
           },
           {
             "w": "中文",
-            "pinyin": "zhōng wén"
+            "pinyin": "Zhōng wén"
           },
           {
             "w": "能力",
@@ -2698,7 +2737,7 @@
           },
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "要",
@@ -2774,10 +2813,10 @@
         "explainVi": "Đoạn 4 nói ngày mai Yubao đi làm."
       }
     ],
-    "audioFull": "audio/story-98cbcd381551.mp3",
+    "audioFull": "audio/story-b35169647979.mp3",
     "audioSentences": [
       "audio/story-509e105ae1bb.mp3",
-      "audio/story-63b511c68a2a.mp3",
+      "audio/story-925aeaf125ec.mp3",
       "audio/story-be97e201507d.mp3",
       "audio/story-e03946dda422.mp3"
     ]

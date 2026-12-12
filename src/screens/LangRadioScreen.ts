@@ -3,10 +3,16 @@ import { renderFocusShell } from '../components/AppShell';
 import { renderLangAppShell } from '../components/LangShell';
 import {
   canRevealListeningTranscript,
+  getDefaultRadioSpeedForStage,
+  mountListeningCycle4Step,
   renderListeningCycleStepperHtml,
+  renderRadio5StepStepperHtml,
+  renderRadioModeSwitcherHtml,
   type ListeningCycleState,
+  type Radio5StepPhase,
 } from '../components/ListeningCycle4Step';
 import type { LangCode } from '../data/lang/langTypes';
+import { parseHashRoute } from '../router';
 import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
 import { audioService } from '../services/audioPlayer';
 import {
@@ -17,7 +23,7 @@ import {
 } from '../services/extensiveListeningCoverage';
 import { loadLangCourse, loadLangProgress, markLangStepDone, recordLangMistake } from '../services/langCourseEngine';
 import { getLangHintsPreference } from '../services/hintPreferenceStore';
-import { extractEnPreTeachKeywords } from '../services/readingCoverage';
+import { extractEnPreTeachKeywords, extractJaPreTeachKeywords } from '../services/readingCoverage';
 import { getEnglishAccent, getJapaneseFuriganaEnabled, preloadLangAudioManifest, renderAudioSourceChipHtml, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { isTopicAllowedForPreschool, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { filterLangWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
@@ -204,16 +210,26 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
     stageEl.style.setProperty('--ac-brand-text', course.accentText);
   }
 
-  let mode: 'radio' | 'roleplay' | 'done' = 'radio';
+  const initialQueryMode = parseHashRoute(typeof window !== 'undefined' ? window.location.hash : '').query.get('mode');
+  const stageDefaultSpeed = getDefaultRadioSpeedForStage(unit.stage);
+
+  let mode: 'radio' | 'dictation' | 'roleplay' | 'done' =
+    initialQueryMode === 'dictation' && ep.tracks.length > 0 ? 'dictation' : 'radio';
+  let dictationIdx = 0;
+  let dictationCorrect = 0;
+  let disposeDictation: (() => void) | null = null;
   let playingIdx = -1;
   let pausedAtIdx = -1;
   let autoplayBlockedNotice = false;
   let blindListenCount = 0;
+  let detailListenedCount = 0;
   let step2RecallDone = false;
   let step2RecallPicked = '';
   let step2RecallOk = false;
   let replayCompleted = false;
-  let speed: 1 | 0.72 = 1;
+  let blindReplayPending = false;
+  let speed: number = stageDefaultSpeed;
+  let isSlowSpeed = false;
   let showTranscript = false;
   let deafAutoOpenedTranscript = false;
   let showVi = true;
@@ -250,9 +266,10 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
     if (idx < 0 || idx >= ep.tracks.length) {
       if (idx >= ep.tracks.length && ep.tracks.length > 0) {
         blindListenCount += 1;
-        if (showTranscript && speed === 1) {
+        if (blindReplayPending || (showTranscript && !isSlowSpeed)) {
           replayCompleted = true;
         }
+        blindReplayPending = false;
         // Wave 15 (#15): Nghe hết tập Radio là đánh dấu "Đã nghe" ngay trên thư viện & ghi nhận vào Hồ sơ
         if (!recorded) {
           markLangStepDone(lang, `u${unit.id}:radio`);
@@ -364,9 +381,73 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
       return;
     }
 
+    if (mode === 'dictation') {
+      disposeDictation?.();
+      disposeDictation = null;
+      const tr = ep.tracks[dictationIdx];
+      if (!tr) {
+        mode = 'roleplay';
+        render();
+        return;
+      }
+      shell.setProgress(35 + Math.round(((dictationIdx + 1) / Math.max(1, ep.tracks.length)) * 30));
+      shell.body.innerHTML = `
+        <section class="ac-question-stage" data-lrd-dictation-stage="${dictationIdx}">
+          ${renderRadioModeSwitcherHtml('dictation', { dictCount: ep.tracks.length })}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <span class="yw-room-pill is-sky">Chép chính tả 4 bước · Câu ${dictationIdx + 1}/${ep.tracks.length} (${escapeHtml(tr.speaker)})</span>
+            <button type="button" class="btn btn-sm btn-soft" data-lrd-back-radio>← Về Nghe hiểu 5 bước</button>
+          </div>
+          <h2 style="margin:0 0 8px;font-size:21px;color:var(--ac-ink);">${escapeHtml(ep.title)}</h2>
+          <div data-lrd-dictation-host></div>
+        </section>
+      `;
+      shell.body.querySelector('[data-radio-mode-tab="comprehension"]')?.addEventListener('click', () => {
+        disposeDictation?.();
+        disposeDictation = null;
+        mode = 'radio';
+        render();
+      });
+      shell.body.querySelector('[data-lrd-back-radio]')?.addEventListener('click', () => {
+        disposeDictation?.();
+        disposeDictation = null;
+        mode = 'radio';
+        render();
+      });
+      const host = shell.body.querySelector<HTMLElement>('[data-lrd-dictation-host]');
+      if (host) {
+        disposeDictation = mountListeningCycle4Step(host, {
+          lang,
+          expectedTarget: tr.target,
+          readingOrPinyin: tr.reading,
+          meaningVi: tr.vi,
+          ageBand,
+          deafAssistMode: getAccessibilityPrefs().deafFriendlyMode,
+          onPlayAudio: (rate) => {
+            speakLangText(lang, tr.target, rate === 0.75 ? 0.7 : stageDefaultSpeed, undefined, tr.speaker);
+            return true;
+          },
+          onComplete: (summary) => {
+            if (summary.ok) dictationCorrect += 1;
+            blindListenCount = Math.max(1, blindListenCount);
+            if (dictationIdx + 1 < ep.tracks.length) {
+              dictationIdx += 1;
+              render();
+            } else {
+              mode = 'roleplay';
+              render();
+            }
+          },
+        });
+      }
+      return;
+    }
+
     if (mode === 'radio') {
+      disposeDictation?.();
+      disposeDictation = null;
       const deafAssistMode = getAccessibilityPrefs().deafFriendlyMode;
-      const recallDoneOrExempt = step2RecallDone || deafAssistMode || ep.tracks.length === 0;
+      const recallDoneOrExempt = (step2RecallDone && step2RecallOk) || deafAssistMode || ep.tracks.length === 0;
       const listenState: ListeningCycleState = {
         step: showTranscript
           ? replayCompleted
@@ -382,6 +463,15 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
         deafAssistMode,
         dictationPassed: step2RecallDone ? step2RecallOk : undefined,
       };
+      const phase5: Radio5StepPhase = replayCompleted
+        ? 'replay'
+        : showTranscript
+          ? 'diff'
+          : detailListenedCount > 0
+            ? 'detail'
+            : blindListenCount > 0
+              ? 'blind'
+              : 'scene';
       const transcriptUnlocked = canRevealListeningTranscript(listenState);
       if (!transcriptUnlocked) {
         showTranscript = false;
@@ -416,14 +506,24 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
       const lrdPct =
         playingIdx >= 0
           ? Math.min(48, Math.round(((playingIdx + 1) / Math.max(1, ep.tracks.length)) * 48))
-          : blindListenCount > 0
-            ? 50
-            : 0;
+          : replayCompleted
+            ? 75
+            : blindListenCount > 0
+              ? 50
+              : 0;
+      const stageSpeedLabel = `${stageDefaultSpeed.toFixed(2).replace(/\.?0+$/, '').replace('.', ',')}×`;
       shell.setProgress(lrdPct);
       shell.body.innerHTML = `
         <section class="ac-question-stage">
+          ${renderRadioModeSwitcherHtml('comprehension', { dictCount: ep.tracks.length })}
           <div style="margin-bottom:10px;"><span class="yw-room-pill">${escapeHtml(unit.levelBadge)} · Đài Radio Tập ${displayEpNum}</span></div>
-          ${renderListeningCycleStepperHtml(listenState)}
+          ${renderRadio5StepStepperHtml({
+            phase: phase5,
+            step2Done: step2RecallDone,
+            step2Ok: step2RecallOk,
+            replayCompleted,
+          })}
+          <div style="display:none;">${renderListeningCycleStepperHtml(listenState)}</div>
           <h2 style="margin:0 0 6px;font-size:23px;color:var(--ac-ink);">${escapeHtml(displayEpTitle)}</h2>
           <p style="margin:0 0 14px;font-size:14px;color:var(--ac-muted);">${escapeHtml(ep.subtitleVi)}</p>
           ${(() => {
@@ -434,15 +534,20 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
                     getEnglishAccent(),
                     5,
                   )
-                : [];
+                : lang === 'ja'
+                  ? extractJaPreTeachKeywords(
+                      ep.tracks.map((t) => t.target),
+                      5,
+                    )
+                  : [];
             if (preTeach.length === 0) return '';
             return `<div class="clay-card" data-lrd-preteach style="margin-bottom:14px;padding:12px 14px;background:var(--ac-bg-soft);text-align:left;">
-              <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);margin-bottom:6px;text-transform:uppercase;">Từ khoá trước khi nghe (chạm để nghe phát âm)</div>
+              <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);margin-bottom:6px;text-transform:uppercase;">Bước 1 · Bối cảnh &amp; Từ khoá trước khi nghe (chạm để nghe)</div>
               <div style="display:flex;flex-wrap:wrap;gap:6px;">
                 ${preTeach
                   .map(
                     (kw) =>
-                      `<button type="button" class="chip" data-lrd-preteach-play="${escapeHtml(kw.term)}" style="cursor:pointer;font-size:12.5px;border:1px solid var(--ac-border);background:var(--ac-surface);"><strong>${escapeHtml(kw.term)}</strong> <span class="ipa-text" style="font-size:11.5px;color:var(--ac-muted);">${escapeHtml(kw.phonetic)}</span> · ${escapeHtml(kw.vi)}</button>`,
+                      `<button type="button" class="chip" data-lrd-preteach-play="${escapeHtml(kw.term)}" style="cursor:pointer;font-size:12.5px;border:1px solid var(--ac-border);background:var(--ac-surface);"><strong class="${lang === 'ja' ? 'ja-text' : ''}">${escapeHtml(kw.term)}</strong> <span class="${lang === 'en' ? 'ipa-text' : ''}" style="font-size:11.5px;color:var(--ac-muted);">${escapeHtml(kw.phonetic)}</span> · ${escapeHtml(kw.vi)}</button>`,
                   )
                   .join('')}
               </div>
@@ -454,7 +559,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
               ${playingIdx >= 0 ? `Đang phát lượt ${playingIdx + 1}/${ep.tracks.length} · ${escapeHtml(ep.tracks[playingIdx]?.speaker ?? '')}` : `Bấm Phát để nghe liền mạch ${ep.tracks.length} lượt thoại mẫu`}
             </div>
             <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ac-muted);margin-bottom:16px;">
-              <span>Tốc độ: ${speed === 1 ? 'Tốc độ thường (1,0×)' : 'Nghe chậm rõ ràng (0,72×)'}</span>
+              <span>Tốc độ: ${isSlowSpeed ? 'Nghe chậm rõ ràng (0,7×)' : `Chuẩn Chặng ${unit.stage} (${stageSpeedLabel})`}</span>
               ${renderAudioSourceChipHtml(lang, ep.tracks[Math.max(0, playingIdx)]?.target ?? '')}
             </div>
             ${
@@ -470,8 +575,13 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
               }
               <button type="button" class="btn ${pausedAtIdx >= 0 && playingIdx < 0 ? 'btn-soft' : 'btn-comm'}" data-lrd-play>${playingIdx >= 0 ? 'Tạm dừng' : 'Phát toàn bộ Radio'}</button>
               ${playingIdx >= 0 ? `<button type="button" class="btn btn-soft" data-lrd-stop>Dừng hẳn</button>` : ''}
-              <button type="button" class="btn btn-soft" data-lrd-spd>${speed === 1 ? 'Chuyển sang chậm' : 'Chuyển tốc độ chuẩn'}</button>
-              <button type="button" class="btn btn-soft" data-lrd-tr ${transcriptUnlocked ? '' : 'disabled'}>${showTranscript ? 'Ẩn bản chép lời' : transcriptUnlocked ? 'Hiện bản chép lời' : 'Bản chép lời (nghe xong 1 lượt để mở)'}</button>
+              <button type="button" class="btn btn-soft" data-lrd-spd>${isSlowSpeed ? `Về chuẩn (${stageSpeedLabel})` : 'Nghe chậm (0,7×)'}</button>
+              <button type="button" class="btn btn-soft" data-lrd-tr ${transcriptUnlocked ? '' : 'disabled'}>${showTranscript ? 'Ẩn bản chép lời' : transcriptUnlocked ? 'Bước 4: Hiện bản chép lời' : 'Bản chép lời (nghe xong 1 lượt để mở)'}</button>
+              ${
+                transcriptUnlocked
+                  ? `<button type="button" class="btn btn-listen" data-lrd-blind-replay>${replayCompleted ? 'Đã nghe lại mù ✓' : `Bước 5: Nghe lại mù (${stageSpeedLabel})`}</button>`
+                  : ''
+              }
               ${
                 showTranscript
                   ? `${lang === 'ja' ? `<button type="button" class="btn btn-sm ${showFuri ? 'btn-comm' : 'btn-soft'}" data-lrd-furi>Furigana: ${showFuri ? 'Bật' : 'Tắt'}</button>` : ''}
@@ -484,13 +594,13 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
           ${
             blindListenCount > 0 && !deafAssistMode && recallOptions.length >= 2 && keyTrack
               ? `<div class="clay-card" data-lrd-step2-recall style="padding:16px 18px;margin-bottom:16px;text-align:left;">
-                   <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;margin-bottom:4px;">Bước 2 · Phản hồi nhanh sau lượt nghe mù</div>
+                   <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;margin-bottom:4px;">Bước 2 · Nghe mù nắm ý chính</div>
                    <div style="font-size:14px;font-weight:700;color:var(--ac-ink);margin-bottom:10px;">Câu mở đầu của <strong>${escapeHtml(keyTrack.speaker)}</strong> trong đoạn hội thoại mang ý nào sau đây?</div>
                    <div style="display:grid;gap:8px;">
                      ${recallOptions
                        .map((opt) => {
                          const picked = step2RecallPicked === opt;
-                         const isRight = step2RecallDone && opt === keyTrack.vi;
+                         const isRight = step2RecallDone && step2RecallOk && opt === keyTrack.vi;
                          return `<button type="button" class="yw-match-card ${isRight ? 'is-correct' : picked && !step2RecallOk ? 'is-wrong' : ''}" data-lrd-recall-pick="${escapeHtml(opt)}" ${step2RecallDone ? 'disabled' : ''} style="min-height:48px;padding:9px 12px;text-align:left;align-items:flex-start;">
                            <span style="font-size:13.5px;font-weight:700;">${escapeHtml(opt)}</span>
                          </button>`;
@@ -499,9 +609,32 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
                    </div>
                    ${
                      step2RecallDone
-                       ? `<div data-lrd-recall-result style="margin-top:8px;font-size:13px;font-weight:700;color:${step2RecallOk ? 'var(--ac-brand-text)' : 'var(--ac-err-deep)'};">${step2RecallOk ? '✓ Chính xác! Bạn đã sẵn sàng đối chiếu bản chép lời & Nhập vai.' : `Chưa khớp — ý đúng là: "${escapeHtml(keyTrack.vi)}". Bạn hãy mở bản chép lời bên dưới để đối chiếu nhé!`}</div>`
+                       ? `<div data-lrd-recall-result style="margin-top:8px;font-size:13px;font-weight:700;color:${step2RecallOk ? 'var(--ac-brand-text)' : 'var(--ac-err-deep)'};display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                           <span>${step2RecallOk ? '✓ Chính xác! Hãy nghe từng câu bên dưới hoặc mở bản chép lời đối chiếu.' : 'Chưa khớp — bạn hãy bấm nghe lại rồi chọn đáp án khác nhé!'}</span>
+                           ${!step2RecallOk ? `<button type="button" class="btn btn-sm btn-listen" data-lrd-recall-retry>Thử lại</button>` : ''}
+                         </div>`
                        : ''
                    }
+                 </div>`
+              : ''
+          }
+
+          ${
+            transcriptUnlocked && !showTranscript && ep.tracks.length > 0
+              ? `<div class="clay-card" data-lrd-sentence-list style="padding:14px 16px;margin-bottom:16px;text-align:left;">
+                   <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;margin-bottom:8px;">Bước 3 · Nghe chi tiết từng câu (chưa mở chữ — rèn tai nghe từng câu)</div>
+                   <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                     ${ep.tracks
+                       .map(
+                         (tr, idx) => `
+                         <div style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+                           <button type="button" class="btn btn-sm ${playingIdx === idx ? 'btn-comm' : 'btn-listen'}" data-lrd-detail-one="${idx}">Câu ${idx + 1} (${escapeHtml(tr.speaker)})</button>
+                           <button type="button" class="btn btn-sm btn-soft" data-lrd-detail-slow="${idx}" title="Nghe câu ${idx + 1} chậm 0,7×">0,7×</button>
+                         </div>
+                       `,
+                       )
+                       .join('')}
+                   </div>
                  </div>`
               : ''
           }
@@ -530,11 +663,18 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
         </section>
       `;
 
+      shell.body.querySelector('[data-radio-mode-tab="dictation"]')?.addEventListener('click', () => {
+        cancelLangRadioQueue();
+        playingIdx = -1;
+        dictationIdx = 0;
+        mode = 'dictation';
+        render();
+      });
       shell.body.querySelectorAll<HTMLElement>('[data-lrd-preteach-play]').forEach((b) => {
         b.addEventListener('click', () => {
           const term = b.dataset.lrdPreteachPlay ?? '';
           stopLangSpeech();
-          if (term) speakLangText(lang, term, 0.92);
+          if (term) speakLangText(lang, term, 0.9);
         });
       });
       shell.body.querySelector('[data-radio-resume-interrupted]')?.addEventListener('click', () => {
@@ -561,6 +701,44 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
           render();
         });
       });
+      shell.body.querySelector('[data-lrd-recall-retry]')?.addEventListener('click', () => {
+        step2RecallDone = false;
+        step2RecallPicked = '';
+        step2RecallOk = false;
+        render();
+      });
+      shell.body.querySelectorAll<HTMLElement>('[data-lrd-detail-one]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.lrdDetailOne);
+          const tr = ep.tracks[i];
+          if (!tr) return;
+          cancelLangRadioQueue();
+          playingIdx = i;
+          detailListenedCount += 1;
+          speakLangText(lang, tr.target, speed, undefined, tr.speaker);
+          render();
+        });
+      });
+      shell.body.querySelectorAll<HTMLElement>('[data-lrd-detail-slow]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.lrdDetailSlow);
+          const tr = ep.tracks[i];
+          if (!tr) return;
+          cancelLangRadioQueue();
+          playingIdx = i;
+          detailListenedCount += 1;
+          speakLangText(lang, tr.target, 0.7, undefined, tr.speaker);
+          render();
+        });
+      });
+      shell.body.querySelector('[data-lrd-blind-replay]')?.addEventListener('click', () => {
+        if (!transcriptUnlocked) return;
+        isSlowSpeed = false;
+        speed = stageDefaultSpeed;
+        showTranscript = false;
+        blindReplayPending = true;
+        playSeq(0);
+      });
       shell.body.querySelector('[data-lrd-stop]')?.addEventListener('click', () => {
         cancelLangRadioQueue();
         playingIdx = -1;
@@ -568,7 +746,8 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
         render();
       });
       shell.body.querySelector('[data-lrd-spd]')?.addEventListener('click', () => {
-        speed = speed === 1 ? 0.72 : 1;
+        isSlowSpeed = !isSlowSpeed;
+        speed = isSlowSpeed ? 0.7 : stageDefaultSpeed;
         if (playingIdx >= 0) {
           playSeq(playingIdx);
           return;
@@ -712,6 +891,8 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
 
   const onHashLeave = () => {
     disposed = true;
+    disposeDictation?.();
+    disposeDictation = null;
     playingIdx = -1;
     cancelLangRadioQueue();
   };
@@ -722,6 +903,8 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
   render();
   return () => {
     disposed = true;
+    disposeDictation?.();
+    disposeDictation = null;
     if (typeof window !== 'undefined') {
       window.removeEventListener('hashchange', onHashLeave);
     }

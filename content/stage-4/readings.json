@@ -5,14 +5,13 @@
     "topicId": 25,
     "title": "Buổi thảo luận cho Hội chợ Mùa Thu",
     "mode": "study",
-    "knownPercent": 78,
+    "knownPercent": 86,
     "newWords": [
       "观点",
       "意见",
       "同意",
       "理由",
-      "道理",
-      "讨论"
+      "道理"
     ],
     "paragraphs": [
       {
@@ -41,24 +40,16 @@
             "pinyin": ""
           },
           {
-            "w": "小",
-            "pinyin": "xiǎo"
-          },
-          {
-            "w": "玲",
-            "pinyin": "líng"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "小",
-            "pinyin": "xiǎo"
-          },
-          {
-            "w": "明",
-            "pinyin": "míng"
+            "w": "小明",
+            "pinyin": "Xiǎo míng"
           },
           {
             "w": "一起",
@@ -74,8 +65,7 @@
           },
           {
             "w": "讨论",
-            "pinyin": "tǎo lùn",
-            "isNew": true
+            "pinyin": "tǎo lùn"
           },
           {
             "w": "秋",
@@ -98,8 +88,12 @@
             "pinyin": "de"
           },
           {
-            "w": "活动",
-            "pinyin": "huó dòng"
+            "w": "活",
+            "pinyin": "huó"
+          },
+          {
+            "w": "动",
+            "pinyin": "dòng"
           },
           {
             "w": "计划",
@@ -113,21 +107,25 @@
         "audioSlow": "audio/slow-09802b39f823.mp3"
       },
       {
-        "hanzi": "玉宝先说出了自己的观点：他认为可以办一个中越茶文化体验站，理由是大家都很喜欢喝茶。",
-        "vi": "Yubao nêu quan điểm của mình trước: cậu cho rằng có thể mở một trạm trải nghiệm văn hóa trà Việt-Trung, lý do là mọi người đều thích uống trà.",
-        "audio": "audio/story-53703743edb6.mp3",
+        "hanzi": "玉宝先说出了自己的观点：他认为可以办一个中越文化茶会，理由是大家都很喜欢喝茶。",
+        "vi": "Yubao nêu quan điểm của mình trước: cậu cho rằng có thể tổ chức một buổi trà văn hóa Việt-Trung, lý do là mọi người đều thích uống trà.",
+        "audio": "audio/story-e09876fe5563.mp3",
         "tokens": [
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "先",
             "pinyin": "xiān"
           },
           {
-            "w": "说出",
-            "pinyin": "shuō chū"
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "出",
+            "pinyin": "chū"
           },
           {
             "w": "了",
@@ -167,32 +165,32 @@
             "pinyin": "bàn"
           },
           {
-            "w": "一个",
-            "pinyin": "yī ge"
+            "w": "一",
+            "pinyin": "yī"
           },
           {
-            "w": "中越",
-            "pinyin": "zhōng yuè"
+            "w": "个",
+            "pinyin": "gè"
           },
           {
-            "w": "茶",
-            "pinyin": "chá"
+            "w": "中",
+            "pinyin": "zhōng"
+          },
+          {
+            "w": "越",
+            "pinyin": "yuè"
           },
           {
             "w": "文化",
             "pinyin": "wén huà"
           },
           {
-            "w": "体",
-            "pinyin": "tǐ"
+            "w": "茶",
+            "pinyin": "chá"
           },
           {
-            "w": "验",
-            "pinyin": "yàn"
-          },
-          {
-            "w": "站",
-            "pinyin": "zhàn"
+            "w": "会",
+            "pinyin": "huì"
           },
           {
             "w": "，",
@@ -224,28 +222,28 @@
             "pinyin": "xǐ huan"
           },
           {
-            "w": "喝茶",
-            "pinyin": "hē chá"
+            "w": "喝",
+            "pinyin": "hē"
+          },
+          {
+            "w": "茶",
+            "pinyin": "chá"
           },
           {
             "w": "。",
             "pinyin": ""
           }
         ],
-        "audioSlow": "audio/slow-ca1a25a0866e.mp3"
+        "audioSlow": "audio/slow-dbcd7f017eb7.mp3"
       },
       {
-        "hanzi": "小明觉得这个想法很有道理，不过他提出了一个意见：现场人多，要提前准备好茶叶和杯子。",
-        "vi": "Tiểu Minh thấy ý tưởng này rất có lý, tuy nhiên cậu góp thêm một ý kiến: hiện trường đông người nên cần chuẩn bị trước lá trà và cốc.",
-        "audio": "audio/story-1635743f02c4.mp3",
+        "hanzi": "小明觉得这个想法很有道理，不过他提出了一个意见：现场人多，要提前准备好茶和杯子。",
+        "vi": "Tiểu Minh thấy ý tưởng này rất có lý, tuy nhiên cậu góp thêm một ý kiến: hiện trường đông người nên cần chuẩn bị trước trà và cốc.",
+        "audio": "audio/story-7dc91e7c3c34.mp3",
         "tokens": [
           {
-            "w": "小",
-            "pinyin": "xiǎo"
-          },
-          {
-            "w": "明",
-            "pinyin": "míng"
+            "w": "小明",
+            "pinyin": "Xiǎo míng"
           },
           {
             "w": "觉得",
@@ -342,12 +340,8 @@
             "pinyin": "yào"
           },
           {
-            "w": "提",
-            "pinyin": "tí"
-          },
-          {
-            "w": "前",
-            "pinyin": "qián"
+            "w": "提前",
+            "pinyin": "tí qián"
           },
           {
             "w": "准备",
@@ -362,10 +356,6 @@
             "pinyin": "chá"
           },
           {
-            "w": "叶",
-            "pinyin": "yè"
-          },
-          {
             "w": "和",
             "pinyin": "hé"
           },
@@ -378,7 +368,7 @@
             "pinyin": ""
           }
         ],
-        "audioSlow": "audio/slow-f1d601afbfed.mp3"
+        "audioSlow": "audio/slow-9a3a14300d32.mp3"
       },
       {
         "hanzi": "小玲笑着说：「我完全同意！只要我们分工合作，活动一定会非常精彩！」",
@@ -386,12 +376,8 @@
         "audio": "audio/story-92fb17d28f81.mp3",
         "tokens": [
           {
-            "w": "小",
-            "pinyin": "xiǎo"
-          },
-          {
-            "w": "玲",
-            "pinyin": "líng"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "笑",
@@ -406,7 +392,11 @@
             "pinyin": "shuō"
           },
           {
-            "w": "：「",
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "「",
             "pinyin": ""
           },
           {
@@ -451,8 +441,12 @@
             "pinyin": ""
           },
           {
-            "w": "活动",
-            "pinyin": "huó dòng"
+            "w": "活",
+            "pinyin": "huó"
+          },
+          {
+            "w": "动",
+            "pinyin": "dòng"
           },
           {
             "w": "一定",
@@ -471,7 +465,11 @@
             "pinyin": "jīng cǎi"
           },
           {
-            "w": "！」",
+            "w": "！",
+            "pinyin": ""
+          },
+          {
+            "w": "」",
             "pinyin": ""
           }
         ],
@@ -482,28 +480,28 @@
       {
         "id": "q-r25-1",
         "type": "mcq",
-        "q": "Yubao đề xuất mở hoạt động gì tại Lễ hội văn hóa mùa thu?",
+        "q": "Yubao đề xuất tổ chức hoạt động gì tại Lễ hội văn hóa mùa thu?",
         "options": [
-          "Trạm trải nghiệm văn hóa trà Việt-Trung",
+          "Buổi trà văn hóa Việt-Trung",
           "Giải chạy bộ công viên",
           "Rạp chiếu phim ngoài trời",
           "Quầy bán sách cũ"
         ],
         "answer": 0,
-        "explainVi": "Yubao nêu quan điểm: '他认为可以办一个中越茶文化体验站'."
+        "explainVi": "Yubao nêu quan điểm: '他认为可以办一个中越文化茶会'."
       },
       {
         "id": "q-r25-2",
         "type": "mcq",
         "q": "Tiểu Minh đồng ý nhưng góp thêm ý kiến gì?",
         "options": [
-          "Cần chuẩn bị trước lá trà và cốc vì hiện trường đông người",
+          "Cần chuẩn bị trước trà và cốc vì hiện trường đông người",
           "Nên hủy hoạt động vì trời mưa",
           "Chỉ nên bán cà phê đá",
           "Đổi sang tổ chức vào mùa đông"
         ],
         "answer": 0,
-        "explainVi": "Tiểu Minh nói: '现场人多，要提前准备好茶叶和杯子'."
+        "explainVi": "Tiểu Minh nói: '现场人多，要提前准备好茶和杯子'."
       },
       {
         "id": "q-r25-3",
@@ -517,11 +515,11 @@
         "explainVi": "Tiểu Linh nói '我完全同意！' (Mình hoàn toàn đồng ý!)."
       }
     ],
-    "audioFull": "audio/story-f5cda08e9b92.mp3",
+    "audioFull": "audio/story-02cb3029fa8d.mp3",
     "audioSentences": [
       "audio/story-5dd05ee61cf0.mp3",
-      "audio/story-53703743edb6.mp3",
-      "audio/story-1635743f02c4.mp3",
+      "audio/story-e09876fe5563.mp3",
+      "audio/story-7dc91e7c3c34.mp3",
       "audio/story-92fb17d28f81.mp3"
     ]
   },
@@ -531,14 +529,13 @@
     "topicId": 26,
     "title": "Ước mơ và mục tiêu tương lai",
     "mode": "study",
-    "knownPercent": 78,
+    "knownPercent": 86,
     "newWords": [
       "梦想",
       "未来",
       "目标",
       "理想",
-      "坚持",
-      "实现"
+      "软件"
     ],
     "paragraphs": [
       {
@@ -564,7 +561,7 @@
           },
           {
             "w": "玉宝",
-            "pinyin": "yù bǎo"
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
@@ -572,7 +569,7 @@
           },
           {
             "w": "小玲",
-            "pinyin": "xiǎo líng"
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "在",
@@ -636,9 +633,9 @@
         "audioSlow": "audio/slow-efc9c3c03bf9.mp3"
       },
       {
-        "hanzi": "玉宝说，刚来中国时他连点奶茶都紧张，但现在他的目标是成为中越文化交流的桥梁。",
-        "vi": "Yubao nói lúc mới sang Trung Quốc ngay cả gọi trà sữa cậu cũng hồi hộp, nhưng giờ mục tiêu của cậu là trở thành cầu nối giao lưu văn hóa Việt-Trung.",
-        "audio": "audio/story-cb901421c04b.mp3",
+        "hanzi": "玉宝说，刚来中国时他连点奶茶都紧张，但现在他的目标是成为中越文化好朋友。",
+        "vi": "Yubao nói lúc mới sang Trung Quốc ngay cả gọi trà sữa cậu cũng hồi hộp, nhưng giờ mục tiêu của cậu là trở thành cầu nối bạn bè văn hóa Việt-Trung.",
+        "audio": "audio/story-5ac64fa62a8c.mp3",
         "tokens": [
           {
             "w": "玉宝",
@@ -742,48 +739,40 @@
             "pinyin": "wén huà"
           },
           {
-            "w": "交流",
-            "pinyin": "jiāo liú"
+            "w": "好",
+            "pinyin": "hǎo"
           },
           {
-            "w": "的",
-            "pinyin": "de"
-          },
-          {
-            "w": "桥梁",
-            "pinyin": "qiáo liáng"
+            "w": "朋友",
+            "pinyin": "péng you"
           },
           {
             "w": "。",
             "pinyin": ""
           }
         ],
-        "audioSlow": "audio/slow-38388ba702f5.mp3"
+        "audioSlow": "audio/slow-bd554ba1df7b.mp3"
       },
       {
-        "hanzi": "小玲也分享了自己的理想：她想开发一款好玩又实用的外语学习软件。",
-        "vi": "Tiểu Linh cũng chia sẻ lý tưởng của mình: cậu muốn phát triển một phần mềm học ngoại ngữ vừa vui vừa thiết thực.",
-        "audio": "audio/story-6d25641ff041.mp3",
+        "hanzi": "小玲也说出了自己的理想：她想做出一款好玩又实用的外语学习软件。",
+        "vi": "Tiểu Linh cũng chia sẻ lý tưởng của mình: cậu muốn làm ra một phần mềm học ngoại ngữ vừa vui vừa thiết thực.",
+        "audio": "audio/story-8ff78914a820.mp3",
         "tokens": [
           {
-            "w": "小",
-            "pinyin": "xiǎo"
-          },
-          {
-            "w": "玲",
-            "pinyin": "líng"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "也",
             "pinyin": "yě"
           },
           {
-            "w": "分",
-            "pinyin": "fēn"
+            "w": "说",
+            "pinyin": "shuō"
           },
           {
-            "w": "享",
-            "pinyin": "xiǎng"
+            "w": "出",
+            "pinyin": "chū"
           },
           {
             "w": "了",
@@ -815,12 +804,12 @@
             "pinyin": "xiǎng"
           },
           {
-            "w": "开",
-            "pinyin": "kāi"
+            "w": "做",
+            "pinyin": "zuò"
           },
           {
-            "w": "发",
-            "pinyin": "fā"
+            "w": "出",
+            "pinyin": "chū"
           },
           {
             "w": "一",
@@ -864,19 +853,20 @@
           },
           {
             "w": "软件",
-            "pinyin": "ruǎn jiàn"
+            "pinyin": "ruǎn jiàn",
+            "isNew": true
           },
           {
             "w": "。",
             "pinyin": ""
           }
         ],
-        "audioSlow": "audio/slow-5baf0b87eded.mp3"
+        "audioSlow": "audio/slow-40c09f3d3b19.mp3"
       },
       {
-        "hanzi": "两个人互相鼓励：「为了实现梦想，只要每天坚持努力，未来一定会越来越好！」",
-        "vi": "Cả hai động viên nhau: 'Để thực hiện ước mơ, chỉ cần mỗi ngày kiên trì nỗ lực, tương lai nhất định sẽ ngày càng tốt đẹp!'",
-        "audio": "audio/story-f42caa2163ea.mp3",
+        "hanzi": "两个人一起加油：「为了实现梦想，只要每天坚持努力，未来一定会越来越好！」",
+        "vi": "Cả hai cùng cổ vũ: 'Để thực hiện ước mơ, chỉ cần mỗi ngày kiên trì nỗ lực, tương lai nhất định sẽ ngày càng tốt đẹp!'",
+        "audio": "audio/story-0b604a7a9651.mp3",
         "tokens": [
           {
             "w": "两",
@@ -891,19 +881,19 @@
             "pinyin": "rén"
           },
           {
-            "w": "互相",
-            "pinyin": "hù xiāng"
+            "w": "一起",
+            "pinyin": "yī qǐ"
           },
           {
-            "w": "鼓",
-            "pinyin": "gǔ"
+            "w": "加油",
+            "pinyin": "jiā yóu"
           },
           {
-            "w": "励",
-            "pinyin": "lì"
+            "w": "：",
+            "pinyin": ""
           },
           {
-            "w": "：「",
+            "w": "「",
             "pinyin": ""
           },
           {
@@ -912,8 +902,7 @@
           },
           {
             "w": "实现",
-            "pinyin": "shí xiàn",
-            "isNew": true
+            "pinyin": "shí xiàn"
           },
           {
             "w": "梦想",
@@ -967,11 +956,15 @@
             "pinyin": "hǎo"
           },
           {
-            "w": "！」",
+            "w": "！",
+            "pinyin": ""
+          },
+          {
+            "w": "」",
             "pinyin": ""
           }
         ],
-        "audioSlow": "audio/slow-10e94000373b.mp3"
+        "audioSlow": "audio/slow-b2783b1709cc.mp3"
       }
     ],
     "questions": [
@@ -980,13 +973,13 @@
         "type": "mcq",
         "q": "Mục tiêu của Yubao hiện tại là gì?",
         "options": [
-          "Trở thành cầu nối giao lưu văn hóa Việt-Trung",
+          "Trở thành cầu nối bạn bè văn hóa Việt-Trung",
           "Mở một tiệm bán giày",
-          "Làm tài xế tàu cao tốc",
-          "Chuyển sang sống ở nông thôn"
+          "Chuyển sang học vẽ tranh",
+          "Đi du lịch vòng quanh thế giới một mình"
         ],
         "answer": 0,
-        "explainVi": "Đoạn 2 nêu rõ: '他的目标是成为中越文化交流的桥梁'."
+        "explainVi": "Đoạn 2: '现在他的目标是成为中越文化好朋友'."
       },
       {
         "id": "q-r26-2",
@@ -999,26 +992,26 @@
           "Mở quán trà sữa"
         ],
         "answer": 0,
-        "explainVi": "Đoạn 3: '她想开发一款好玩又实用的外语学习软件'."
+        "explainVi": "Đoạn 3: '她想做出一款好玩又实用的外语学习软件'."
       },
       {
         "id": "q-r26-3",
         "type": "tf",
-        "q": "Hai bạn tin rằng chỉ cần mỗi ngày kiên trì nỗ lực sẽ thực hiện được ước mơ.",
+        "q": "Đoạn cuối nhắc chỉ cần mỗi ngày kiên trì nỗ lực, tương lai sẽ ngày càng tốt đẹp.",
         "options": [
           "Đúng",
           "Sai"
         ],
         "answer": 0,
-        "explainVi": "Đoạn 4: '只要每天坚持努力，未来一定会越来越好！'."
+        "explainVi": "Đoạn 4 viết: '为了实现梦想，只要每天坚持努力，未来一定会越来越好！'."
       }
     ],
-    "audioFull": "audio/story-d718c1a8d896.mp3",
+    "audioFull": "audio/story-67ff828730e2.mp3",
     "audioSentences": [
       "audio/story-c41f7b8ec192.mp3",
-      "audio/story-cb901421c04b.mp3",
-      "audio/story-6d25641ff041.mp3",
-      "audio/story-f42caa2163ea.mp3"
+      "audio/story-5ac64fa62a8c.mp3",
+      "audio/story-8ff78914a820.mp3",
+      "audio/story-0b604a7a9651.mp3"
     ]
   },
   {
@@ -1027,12 +1020,11 @@
     "topicId": 27,
     "title": "Công nghệ thông minh giúp học tiếng Trung",
     "mode": "study",
-    "knownPercent": 79,
+    "knownPercent": 90,
     "newWords": [
       "科技",
       "人工智能",
       "软件",
-      "智能",
       "效率",
       "数据"
     ],
@@ -1132,9 +1124,9 @@
         "audioSlow": "audio/slow-c4835e93f434.mp3"
       },
       {
-        "hanzi": "玉宝每天都会在智能手机上打开学习软件，按科学间隔复习生词和例句。",
-        "vi": "Mỗi ngày Yubao đều mở ứng dụng học tập trên điện thoại thông minh, ôn từ mới và câu ví dụ theo chu kỳ khoa học.",
-        "audio": "audio/story-3da4eef96a65.mp3",
+        "hanzi": "玉宝每天都会在手机上打开学习软件，用新方法复习生词和句子。",
+        "vi": "Mỗi ngày Yubao đều mở ứng dụng học tập trên điện thoại, ôn từ mới và câu mẫu bằng phương pháp mới.",
+        "audio": "audio/story-c99a122e0d05.mp3",
         "tokens": [
           {
             "w": "玉宝",
@@ -1155,11 +1147,6 @@
           {
             "w": "在",
             "pinyin": "zài"
-          },
-          {
-            "w": "智能",
-            "pinyin": "zhì néng",
-            "isNew": true
           },
           {
             "w": "手机",
@@ -1187,24 +1174,16 @@
             "pinyin": ""
           },
           {
-            "w": "按",
-            "pinyin": "àn"
+            "w": "用",
+            "pinyin": "yòng"
           },
           {
-            "w": "科",
-            "pinyin": "kē"
+            "w": "新",
+            "pinyin": "xīn"
           },
           {
-            "w": "学",
-            "pinyin": "xué"
-          },
-          {
-            "w": "间",
-            "pinyin": "jiān"
-          },
-          {
-            "w": "隔",
-            "pinyin": "gé"
+            "w": "方法",
+            "pinyin": "fāng fǎ"
           },
           {
             "w": "复习",
@@ -1219,24 +1198,20 @@
             "pinyin": "hé"
           },
           {
-            "w": "例",
-            "pinyin": "lì"
-          },
-          {
-            "w": "句",
-            "pinyin": "jù"
+            "w": "句子",
+            "pinyin": "jù zi"
           },
           {
             "w": "。",
             "pinyin": ""
           }
         ],
-        "audioSlow": "audio/slow-77e1279d760d.mp3"
+        "audioSlow": "audio/slow-89d598a98076.mp3"
       },
       {
-        "hanzi": "这款软件能根据学习数据提醒他复习容易忘记的汉字，大大提高了学习效率。",
-        "vi": "Phần mềm này có thể dựa trên dữ liệu học tập để nhắc cậu ôn những chữ Hán dễ quên, giúp nâng cao hiệu suất học lên rất nhiều.",
-        "audio": "audio/story-65e974056551.mp3",
+        "hanzi": "这款软件能根据学习数据帮他复习容易忘记的汉字，大大提高了学习效率。",
+        "vi": "Phần mềm này có thể dựa trên dữ liệu học tập để giúp cậu ôn những chữ Hán dễ quên, giúp nâng cao hiệu suất học lên rất nhiều.",
+        "audio": "audio/story-13060d551ce9.mp3",
         "tokens": [
           {
             "w": "这",
@@ -1269,12 +1244,8 @@
             "isNew": true
           },
           {
-            "w": "提",
-            "pinyin": "tí"
-          },
-          {
-            "w": "醒",
-            "pinyin": "xǐng"
+            "w": "帮",
+            "pinyin": "bāng"
           },
           {
             "w": "他",
@@ -1334,12 +1305,12 @@
             "pinyin": ""
           }
         ],
-        "audioSlow": "audio/slow-873625e31b81.mp3"
+        "audioSlow": "audio/slow-002e2fc473dc.mp3"
       },
       {
-        "hanzi": "不过玉宝认为，科技只是好帮手，真正把语言学好还是要靠自己的坚持和交流！",
-        "vi": "Tuy nhiên Yubao cho rằng công nghệ chỉ là trợ thủ đắc lực, để thực sự giỏi ngoại ngữ vẫn cần dựa vào sự kiên trì và giao tiếp của chính mình!",
-        "audio": "audio/story-e4234e9bbc9d.mp3",
+        "hanzi": "不过玉宝认为，科技只是好帮手，真正把语言学好还要看自己的坚持和努力！",
+        "vi": "Tuy nhiên Yubao cho rằng công nghệ chỉ là trợ thủ đắc lực, để thực sự giỏi ngoại ngữ vẫn cần dựa vào sự kiên trì và nỗ lực của chính mình!",
+        "audio": "audio/story-7fd743ed1349.mp3",
         "tokens": [
           {
             "w": "不过",
@@ -1407,16 +1378,16 @@
             "pinyin": "hǎo"
           },
           {
-            "w": "还是",
-            "pinyin": "hái shi"
+            "w": "还",
+            "pinyin": "hái"
           },
           {
             "w": "要",
             "pinyin": "yào"
           },
           {
-            "w": "靠",
-            "pinyin": "kào"
+            "w": "看",
+            "pinyin": "kàn"
           },
           {
             "w": "自己",
@@ -1435,15 +1406,15 @@
             "pinyin": "hé"
           },
           {
-            "w": "交流",
-            "pinyin": "jiāo liú"
+            "w": "努力",
+            "pinyin": "nǔ lì"
           },
           {
             "w": "！",
             "pinyin": ""
           }
         ],
-        "audioSlow": "audio/slow-d873e5f52a54.mp3"
+        "audioSlow": "audio/slow-14f6acb42a30.mp3"
       }
     ],
     "questions": [
@@ -1458,20 +1429,20 @@
           "Chỉ phát nhạc giải trí"
         ],
         "answer": 0,
-        "explainVi": "Đoạn 3: '根据学习数据提醒他复习容易忘记的汉字，大大提高了学习效率'."
+        "explainVi": "Đoạn 3: '根据学习数据帮他复习容易忘记的汉字，大大提高了学习效率'."
       },
       {
         "id": "q-r27-2",
         "type": "mcq",
         "q": "Yubao cho rằng yếu tố cốt lõi để thực sự giỏi ngoại ngữ là gì?",
         "options": [
-          "Sự kiên trì và giao tiếp của chính mình",
+          "Sự kiên trì và nỗ lực của chính mình",
           "Mua điện thoại thật đắt tiền",
           "Chỉ cần dịch bằng máy mà không cần học",
           "Học thật nhiều trong 1 ngày rồi nghỉ cả tháng"
         ],
         "answer": 0,
-        "explainVi": "Đoạn 4: '真正把语言学好还是要靠自己的坚持和交流！'."
+        "explainVi": "Đoạn 4: '真正把语言学好还要看自己的坚持和努力！'."
       },
       {
         "id": "q-r27-3",
@@ -1485,12 +1456,12 @@
         "explainVi": "Đoạn 1 nói rõ chúng mang lại ảnh hưởng rất lớn ('带来了很大影响')."
       }
     ],
-    "audioFull": "audio/story-bea00f468626.mp3",
+    "audioFull": "audio/story-9d5b5e818257.mp3",
     "audioSentences": [
       "audio/story-a6a53433ed18.mp3",
-      "audio/story-3da4eef96a65.mp3",
-      "audio/story-65e974056551.mp3",
-      "audio/story-e4234e9bbc9d.mp3"
+      "audio/story-c99a122e0d05.mp3",
+      "audio/story-13060d551ce9.mp3",
+      "audio/story-7fd743ed1349.mp3"
     ]
   },
   {
@@ -1499,16 +1470,13 @@
     "topicId": 28,
     "title": "Xử lý sự cố tại Hội chợ Mùa Thu",
     "mode": "study",
-    "knownPercent": 83,
+    "knownPercent": 92,
     "newWords": [
       "帮忙",
       "麻烦",
       "紧急",
       "情况",
-      "原谅",
-      "感谢",
-      "冷静",
-      "办法"
+      "感谢"
     ],
     "paragraphs": [
       {
@@ -1557,12 +1525,8 @@
             "pinyin": "hé"
           },
           {
-            "w": "小",
-            "pinyin": "xiǎo"
-          },
-          {
-            "w": "玲",
-            "pinyin": "líng"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "的",
@@ -1577,12 +1541,8 @@
             "pinyin": "wén huà"
           },
           {
-            "w": "展",
-            "pinyin": "zhǎn"
-          },
-          {
-            "w": "位",
-            "pinyin": "wèi"
+            "w": "展位",
+            "pinyin": "zhǎn wèi"
           },
           {
             "w": "前",
@@ -1624,9 +1584,9 @@
         "audioSlow": "audio/slow-00e03cb2cae4.mp3"
       },
       {
-        "hanzi": "突然，一位女士焦急地跑过来：「不好意思，麻烦你们帮我一个忙，我的手机不见了！」",
+        "hanzi": "突然，一位女士很着急地跑过来：「不好意思，麻烦你们帮我一个忙，我的手机不见了！」",
         "vi": "Đột nhiên, một vị khách nữ lo lắng chạy tới: 'Ngại quá, phiền các em giúp chị một việc, điện thoại của chị không thấy đâu rồi!'",
-        "audio": "audio/story-e2730c68d61c.mp3",
+        "audio": "audio/story-ea45c72973a8.mp3",
         "tokens": [
           {
             "w": "突然",
@@ -1649,12 +1609,12 @@
             "pinyin": "nǚ shì"
           },
           {
-            "w": "焦",
-            "pinyin": "jiāo"
+            "w": "很",
+            "pinyin": "hěn"
           },
           {
-            "w": "急",
-            "pinyin": "jí"
+            "w": "着急",
+            "pinyin": "zháo jí"
           },
           {
             "w": "地",
@@ -1669,7 +1629,11 @@
             "pinyin": "guò lái"
           },
           {
-            "w": "：「",
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "「",
             "pinyin": ""
           },
           {
@@ -1734,33 +1698,32 @@
             "pinyin": "le"
           },
           {
-            "w": "！」",
+            "w": "！",
+            "pinyin": ""
+          },
+          {
+            "w": "」",
             "pinyin": ""
           }
         ],
-        "audioSlow": "audio/slow-61adffe1f750.mp3"
+        "audioSlow": "audio/slow-dac124be6759.mp3"
       },
       {
-        "hanzi": "玉宝保持冷静，先问清楚情况，然后马上联系会场工作人员一起想办法寻找。",
-        "vi": "Yubao giữ bình tĩnh, hỏi rõ tình hình trước rồi lập tức liên hệ nhân viên hội trường cùng tìm cách hỗ trợ.",
-        "audio": "audio/story-cb8e94c1a960.mp3",
+        "hanzi": "玉宝很冷静，先问清楚情况，然后马上找大家一起想办法。",
+        "vi": "Yubao rất bình tĩnh, hỏi rõ tình hình trước rồi lập tức nhờ mọi người cùng tìm cách hỗ trợ.",
+        "audio": "audio/story-a43b43e6f526.mp3",
         "tokens": [
           {
             "w": "玉宝",
             "pinyin": "Yù bǎo"
           },
           {
-            "w": "保",
-            "pinyin": "bǎo"
-          },
-          {
-            "w": "持",
-            "pinyin": "chí"
+            "w": "很",
+            "pinyin": "hěn"
           },
           {
             "w": "冷静",
-            "pinyin": "lěng jìng",
-            "isNew": true
+            "pinyin": "lěng jìng"
           },
           {
             "w": "，",
@@ -1796,28 +1759,12 @@
             "pinyin": "mǎ shàng"
           },
           {
-            "w": "联系",
-            "pinyin": "lián xì"
+            "w": "找",
+            "pinyin": "zhǎo"
           },
           {
-            "w": "会",
-            "pinyin": "huì"
-          },
-          {
-            "w": "场",
-            "pinyin": "chǎng"
-          },
-          {
-            "w": "工作",
-            "pinyin": "gōng zuò"
-          },
-          {
-            "w": "人",
-            "pinyin": "rén"
-          },
-          {
-            "w": "员",
-            "pinyin": "yuán"
+            "w": "大家",
+            "pinyin": "dà jiā"
           },
           {
             "w": "一起",
@@ -1829,28 +1776,19 @@
           },
           {
             "w": "办法",
-            "pinyin": "bàn fǎ",
-            "isNew": true
-          },
-          {
-            "w": "寻",
-            "pinyin": "xún"
-          },
-          {
-            "w": "找",
-            "pinyin": "zhǎo"
+            "pinyin": "bàn fǎ"
           },
           {
             "w": "。",
             "pinyin": ""
           }
         ],
-        "audioSlow": "audio/slow-c7ffe1bb4865.mp3"
+        "audioSlow": "audio/slow-042c74a12a53.mp3"
       },
       {
-        "hanzi": "十分钟后，工作人员在茶桌旁边找到了手机！女士非常感谢玉宝的热心帮忙，玉宝笑着说：「不麻烦，能帮到您我很开心！」",
-        "vi": "Mười phút sau, nhân viên tìm thấy điện thoại ngay cạnh bàn trà! Vị khách vô cùng cảm ơn sự giúp đỡ nhiệt tình của Yubao, Yubao cười đáp: 'Không phiền đâu ạ, giúp được chị em rất vui!'",
-        "audio": "audio/story-0011604aa446.mp3",
+        "hanzi": "十分钟后，大家在茶桌旁边找到了手机！女士非常感谢玉宝的帮忙，玉宝笑着说：「不麻烦，能帮到您我很开心！」",
+        "vi": "Mười phút sau, mọi người tìm thấy điện thoại ngay cạnh bàn trà! Vị khách vô cùng cảm ơn sự giúp đỡ của Yubao, Yubao cười đáp: 'Không phiền đâu ạ, giúp được chị em rất vui!'",
+        "audio": "audio/story-45a1db44d112.mp3",
         "tokens": [
           {
             "w": "十",
@@ -1869,16 +1807,8 @@
             "pinyin": ""
           },
           {
-            "w": "工作",
-            "pinyin": "gōng zuò"
-          },
-          {
-            "w": "人",
-            "pinyin": "rén"
-          },
-          {
-            "w": "员",
-            "pinyin": "yuán"
+            "w": "大家",
+            "pinyin": "dà jiā"
           },
           {
             "w": "在",
@@ -1934,14 +1864,6 @@
             "pinyin": "de"
           },
           {
-            "w": "热",
-            "pinyin": "rè"
-          },
-          {
-            "w": "心",
-            "pinyin": "xīn"
-          },
-          {
             "w": "帮忙",
             "pinyin": "bāng máng",
             "isNew": true
@@ -1967,7 +1889,11 @@
             "pinyin": "shuō"
           },
           {
-            "w": "：「",
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "「",
             "pinyin": ""
           },
           {
@@ -2012,11 +1938,15 @@
             "pinyin": "kāi xīn"
           },
           {
-            "w": "！」",
+            "w": "！",
+            "pinyin": ""
+          },
+          {
+            "w": "」",
             "pinyin": ""
           }
         ],
-        "audioSlow": "audio/slow-dc7ab0ba5a9d.mp3"
+        "audioSlow": "audio/slow-a71658aea928.mp3"
       }
     ],
     "questions": [
@@ -2038,13 +1968,13 @@
         "type": "mcq",
         "q": "Yubao đã phản ứng thế nào khi gặp sự cố đó?",
         "options": [
-          "Giữ bình tĩnh, hỏi rõ tình hình và liên hệ nhân viên cùng tìm cách",
+          "Rất bình tĩnh, hỏi rõ tình hình và nhờ mọi người cùng tìm cách",
           "Hoảng hốt bỏ chạy",
           "Nói mình không có thời gian giúp",
           "Đợi đến tối mới tìm"
         ],
         "answer": 0,
-        "explainVi": "Đoạn 3: '玉宝保持冷静，先问清楚情况，然后马上联系会场工作人员一起想办法寻找'."
+        "explainVi": "Đoạn 3: '玉宝很冷静，先问清楚情况，然后马上找大家一起想办法'."
       },
       {
         "id": "q-r28-3",
@@ -2055,15 +1985,15 @@
           "Sai"
         ],
         "answer": 0,
-        "explainVi": "Đoạn 4: '十分钟后，工作人员在茶桌旁边找到了手机！'."
+        "explainVi": "Đoạn 4: '十分钟后，大家在茶桌旁边找到了手机！'."
       }
     ],
-    "audioFull": "audio/story-4d51a6c1fb00.mp3",
+    "audioFull": "audio/story-e763ac5efc2c.mp3",
     "audioSentences": [
       "audio/story-bc065f0746ec.mp3",
-      "audio/story-e2730c68d61c.mp3",
-      "audio/story-cb8e94c1a960.mp3",
-      "audio/story-0011604aa446.mp3"
+      "audio/story-ea45c72973a8.mp3",
+      "audio/story-a43b43e6f526.mp3",
+      "audio/story-45a1db44d112.mp3"
     ]
   },
   {
@@ -2480,7 +2410,7 @@
           },
           {
             "w": "小明",
-            "pinyin": "xiǎo míng"
+            "pinyin": "Xiǎo míng"
           },
           {
             "w": "和",

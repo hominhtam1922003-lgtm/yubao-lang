@@ -8,7 +8,8 @@
     "knownPercent": 86,
     "newWords": [
       "转账",
-      "手续费"
+      "手续费",
+      "护照"
     ],
     "paragraphs": [
       {
@@ -383,7 +384,8 @@
     "knownPercent": 85,
     "newWords": [
       "屏幕",
-      "维修"
+      "维修",
+      "着急"
     ],
     "paragraphs": [
       {
@@ -774,10 +776,11 @@
     "topicId": 11,
     "title": "Đội chạy của Yubao",
     "mode": "fluent",
-    "knownPercent": 81,
+    "knownPercent": 88,
     "newWords": [
       "训练",
-      "冠军"
+      "冠军",
+      "比赛"
     ],
     "paragraphs": [
       {
@@ -805,8 +808,12 @@
             "pinyin": "wǒ"
           },
           {
-            "w": "每周",
-            "pinyin": "měi zhōu"
+            "w": "每",
+            "pinyin": "měi"
+          },
+          {
+            "w": "周",
+            "pinyin": "zhōu"
           },
           {
             "w": "训练",
@@ -908,15 +915,20 @@
           },
           {
             "w": "比赛",
-            "pinyin": "bǐ sài"
+            "pinyin": "bǐ sài",
+            "isNew": true
           },
           {
             "w": "，",
             "pinyin": ""
           },
           {
-            "w": "一个",
-            "pinyin": "yī ge"
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
           },
           {
             "w": "队员",
@@ -947,8 +959,12 @@
             "pinyin": "le"
           },
           {
-            "w": "一个",
-            "pinyin": "yī ge"
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
           },
           {
             "w": "星期",
@@ -963,12 +979,8 @@
             "pinyin": "xiàn zài"
           },
           {
-            "w": "好",
-            "pinyin": "hǎo"
-          },
-          {
-            "w": "多",
-            "pinyin": "duō"
+            "w": "好多",
+            "pinyin": "hǎo duō"
           },
           {
             "w": "了",
@@ -1011,12 +1023,17 @@
         "vi": "Giải lần này, chúng tôi phối hợp rất tốt. Kết quả, chúng tôi là nhà vô địch! Mọi người đều nói phối hợp quan trọng hơn một người chạy nhanh.",
         "tokens": [
           {
-            "w": "这次",
-            "pinyin": "zhè cì"
+            "w": "这",
+            "pinyin": "zhè"
+          },
+          {
+            "w": "次",
+            "pinyin": "cì"
           },
           {
             "w": "比赛",
-            "pinyin": "bǐ sài"
+            "pinyin": "bǐ sài",
+            "isNew": true
           },
           {
             "w": "，",
@@ -1096,8 +1113,12 @@
             "pinyin": "bǐ"
           },
           {
-            "w": "一个",
-            "pinyin": "yī ge"
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
           },
           {
             "w": "人",
@@ -1179,7 +1200,8 @@
     "knownPercent": 85,
     "newWords": [
       "集合",
-      "纪念品"
+      "纪念品",
+      "迟到"
     ],
     "paragraphs": [
       {
@@ -1529,7 +1551,8 @@
     "knownPercent": 84,
     "newWords": [
       "台风",
-      "暴雨"
+      "暴雨",
+      "注意"
     ],
     "paragraphs": [
       {
@@ -1641,7 +1664,8 @@
           },
           {
             "w": "注意",
-            "pinyin": "zhù yì"
+            "pinyin": "zhù yì",
+            "isNew": true
           },
           {
             "w": "安全",
@@ -2669,7 +2693,7 @@
           },
           {
             "w": "坐",
-            "pinyin": "Zuò"
+            "pinyin": "zuò"
           },
           {
             "w": "电梯",
@@ -2842,7 +2866,7 @@
     "topicId": 16,
     "title": "Khép lại miền Đông, hướng về biển",
     "mode": "fluent",
-    "knownPercent": 92,
+    "knownPercent": 91,
     "isStoryChapter": true,
     "chapterNumber": 2,
     "newWords": [

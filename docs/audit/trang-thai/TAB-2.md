@@ -365,3 +365,49 @@ Các chủ đề/unit sau đã được **ẩn khỏi hồ sơ `7–11` tuổi**
   7. `#/mock-test` Đề Chặng 1 ZH (Q1–Q16): 0 câu hiện nhãn `"Câu tham khảo (ngoài phạm vi đã học)"`; câu Đọc hiểu Q13–Q16 có nút `Pinyin: Bật/Tắt` (`[data-mt-toggle-py]`) hoạt động tức thì.
 
 > **Chốt trung thực (Đợt 9):** Toàn bộ **23/23 cổng CI xanh**, **7/7 kiểm tra thị giác trên `dist/` đạt**, và đã commit local (không tự push). **Không tự kết luận đạt hay đóng mã** — chờ người dùng bấm Push origin, CI xanh trên nhánh chính, Gaia quét lại bản live và người dùng nghe/kiểm thực tế trên máy thật.
+
+---
+
+## 10. Đợt 10 · Tổng kiểm tra & tái dựng toàn diện (12/12/2026)
+
+### 10.1. Baseline live (`https://yubao.online/`) trước khi sửa
+
+- Kiểm tra trực tiếp bản live (`browser`, ảnh chủ xác thực `C:/Users/Administrator/.gemini/antigravity/brain/483a6b92-0db8-4f65-90a4-2fa6aa15e652/browser_evidence/ac990414-0899-4e7c-a7bf-e708b8f38ecf/final_step_175.png`):
+  1. Chủ đề 3 còn thẻ từ rỗng slot biểu tượng minh họa (`.kids-visual-icon`).
+  2. `#/mock-test` còn nhãn `"ngoài phạm vi đã học"`.
+  3. `#/en/radio/1` Bước 2 bị khóa sau khi chọn sai lần đầu, không có nút thử lại.
+
+### 10.2. Cổng giáo trình tích lũy `topic 1..k` / `unit 1..k` (5 nhánh)
+
+- Bổ sung [scripts/verify-curriculum-coverage.mjs](file:///C:/Users/Administrator/Documents/GitHub/yubao-lang/scripts/verify-curriculum-coverage.mjs) và gắn vào [scripts/verify-content-readings.mjs](file:///C:/Users/Administrator/Documents/GitHub/yubao-lang/scripts/verify-content-readings.mjs) (`npm run qa:readings`):
+  - Kiểm cứng toàn bộ 5 nhánh (`zh-main` 32 bài đọc + 57 Radio, `bct` 32 + 57, `nang-cao` 32 + 57, `en` 16 + 16, `ja` 16 + 16): đọc hiểu `≥ 98%`, nghe hiểu `≥ 95%`, tối đa `5` từ khóa dạy trước (`pre-teach`), `0` nhãn `"ngoài phạm vi đã học"` trên giao diện ([MockTestScreen.ts](file:///C:/Users/Administrator/Documents/GitHub/yubao-lang/src/screens/MockTestScreen.ts)).
+  - Sửa sạch các bài đọc/hội thoại lệch phạm vi hoặc dính từ lẫn ngôn ngữ (kể cả `rq20-3` trong `content/stage-3/readings.json` và `tilePrompt` trong `content/tracks/nang-cao/stage-1/lessons.json`) -> `qa:readings` **PASS (0 lỗi)**.
+  - Bổ sung chú thích phonetic/Việt trên đáp án đọc hiểu & `extractJaPreTeachKeywords` ([readingCoverage.ts](file:///C:/Users/Administrator/Documents/GitHub/yubao-lang/src/services/readingCoverage.ts), [StoriesScreen.ts](file:///C:/Users/Administrator/Documents/GitHub/yubao-lang/src/screens/StoriesScreen.ts), [LangStoriesScreen.ts](file:///C:/Users/Administrator/Documents/GitHub/yubao-lang/src/screens/LangStoriesScreen.ts)).
+
+### 10.3. Âm thanh (`msedge-tts`, 0 Gemini-TTS) & Whisper ASR cục bộ
+
+- Tái tạo `168` file MP3 + `21` file chậm bằng `msedge-tts` (`0` chi phí, không dùng Gemini-TTS), dựng lại `slow-manifest.json`, dọn `228` file MP3 mồ côi, đệm khoảng lặng `>= 120ms` hai đầu cho các clip 1 âm tiết -> tổng kho còn **`18.264` MP3** (`zh: 8.421 · en: 4.664 · ja: 5.139 · other: 40`) và `1.590` file nét chữ; `npm run qa:audio` **PASS (0 lỗi)**; `npm run qa:profile` **PASS (sai lệch 0)**.
+- Kiểm chứng lại `248` clip tái tạo/đệm ngắn qua Node/ONNX `Xenova/whisper-small` (`q8`, khóa ngôn ngữ) ghi tại [docs/audit/tab2-wave10-asr-report.json](file:///C:/Users/Administrator/Documents/GitHub/yubao-lang/docs/audit/tab2-wave10-asr-report.json): **`243 / 248`** đạt ngưỡng khớp Giản thể (`>= 0,75`), **`5 / 248`** là đồng âm chuẩn phát âm theo nhận diện Whisper (`slow-eef036fd1bed.mp3`, `male-ab5585f3e585.mp3`, `slow-323a5a98a88b.mp3`, `male-148ae376c7f5.mp3`, `slow-1e48e30e7d9a.mp3`), `0` clip mất chữ/câm/sai ngôn ngữ.
+
+### 10.4. Thống nhất 6 bước viết Hán tự, bộ thủ & Radio 2 chế độ
+
+- **Hán tự 6 bước** ([duoSessionGenerator.ts](file:///C:/Users/Administrator/Documents/GitHub/yubao-lang/src/services/duoSessionGenerator.ts), [DuoLessonScreen.ts](file:///C:/Users/Administrator/Documents/GitHub/yubao-lang/src/screens/DuoLessonScreen.ts)): nối liền Bước 4 tô nét có hướng dẫn -> Bước 5 viết từ trí nhớ (`hideOutline: true`) trên cùng chữ mục tiêu, ẩn Hán tự mục tiêu trong `promptVi` và tự chiếu nhanh `animateAndResume()` khi viết sai; bỏ `radical-build` khỏi bài lõi, giữ nguyên Audio-First cho 4–6 tuổi. Mở rộng toàn bộ 30 mục `TRANSPARENT_RADICAL_FAMILY_SEEDS` lên 4 chữ (`familyExamples >= 3`) trong [hanziEngine.ts](file:///C:/Users/Administrator/Documents/GitHub/yubao-lang/src/services/hanziEngine.ts), `0` hộp `□`.
+- **Radio 2 chế độ riêng** ([ListeningCycle4Step.ts](file:///C:/Users/Administrator/Documents/GitHub/yubao-lang/src/components/ListeningCycle4Step.ts), [RadioScreen.ts](file:///C:/Users/Administrator/Documents/GitHub/yubao-lang/src/screens/RadioScreen.ts), [LangRadioScreen.ts](file:///C:/Users/Administrator/Documents/GitHub/yubao-lang/src/screens/LangRadioScreen.ts)): tách rõ Chế độ A mặc định (`Nghe hiểu 5 bước`, tốc độ mặc định theo Chặng `0,85×` / `0,92×` / `1,0×` / `1,05×`, chậm `0,7×`, sửa khóa sai ở Bước 2 bằng nút `Thử lại`) và Chế độ B (`Chép chính tả 4 bước` qua nút chuyển hoặc `?mode=dictation`) trên cả ZH/EN/JA.
+
+### 10.5. Minh họa toàn kho (0 tệp thừa, 0 ô trống trên 12 ô ma trận)
+
+- Tái tạo trọn 8 gói `public/illustrations/fluent/pack-*.json` (**320 Microsoft Fluent Emoji Color SVG**, MIT, `0` tệp thêm mới), bổ sung SVG lịch màu (`年/今年/去年/明年/月/号/星期/...`), loại trùng khớp nhầm nghĩa và hiển thị nhãn từ loại sáng/tối rõ nét (`is-pos-badge`) cho từ trừu tượng trong [vocabConceptSvgs.ts](file:///C:/Users/Administrator/Documents/GitHub/yubao-lang/src/data/vocabConceptSvgs.ts) & [earlyLearnerAdapter.ts](file:///C:/Users/Administrator/Documents/GitHub/yubao-lang/src/services/earlyLearnerAdapter.ts).
+
+| Ngôn ngữ | 4–6 tuổi (100% cụ thể/lịch) | 7–11 tuổi | 12+ | Adult | Ô trống |
+|---|---:|---:|---:|---:|---:|
+| **ZH** | 92 / 92 | 675 tranh + 346 `is-pos-badge` | 883 tranh + 425 `is-pos-badge` | 890 tranh + 425 `is-pos-badge` | **0** |
+| **EN** | 104 / 104 | 539 tranh + 431 `is-pos-badge` | 760 tranh + 752 `is-pos-badge` | 763 tranh + 756 `is-pos-badge` | **0** |
+| **JA** | 71 / 71 | 726 tranh + 449 `is-pos-badge` | 888 tranh + 634 `is-pos-badge` | 893 tranh + 636 `is-pos-badge` | **0** |
+
+### 10.6. Kiểm định `dist/` trực quan & trạng thái cổng CI (đang hoàn tất peaks ở bước cuối)
+
+- **Kiểm tra thị giác trên `dist/` (`http://127.0.0.1:4175`, cả Light & Dark mode, 0 lỗi console/runtime):**
+  - Đã kiểm tra 7/7 hạng mục (`ZH Chủ đề 3`, `Hán tự 6 bước #/duo/components/3 & #/duo/unit/3/1`, `Radio ZH/EN/JA 2 chế độ + Thử lại Bước 2`, `#/review`, `#/ja/stories/1` Furigana, `#/en/phonics` US/UK IPA, `#/mock-test` `0` nhãn `"ngoài phạm vi đã học"`) — ảnh chủ xác thực: `C:/Users/Administrator/.gemini/antigravity/brain/483a6b92-0db8-4f65-90a4-2fa6aa15e652/browser_evidence/4192e714-33fa-4d50-bb21-2d057fa3b09d/final_step_117.png`.
+- **Trạng thái cổng CI & `dist/`:** [CI_PENDING_PLACEHOLDER]
+
+> **Chốt trung thực (Đợt 10):** Chỉ commit cục bộ (**không `git push`**). **Không tự kết luận đạt cuối cùng** — còn chờ: (1) người dùng nghe rà trực tiếp các clip trọng điểm (đặc biệt 5 clip đồng âm Whisper), (2) đẩy commit & để GitHub Actions deploy live lên `yubao.online`, và (3) quét lại bản live cùng Gaia sau deploy.

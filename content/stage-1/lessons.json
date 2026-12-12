@@ -4249,18 +4249,18 @@
       {
         "id": "tr-5-1",
         "speaker": "Yubao",
-        "hanzi": "小玲，现在几点了？",
-        "pinyin": "Xiǎo Líng, xiàn zài jǐ diǎn le?",
-        "vi": "Tiểu Linh ơi, bây giờ mấy giờ rồi?",
+        "hanzi": "小玲，现在几点？",
+        "pinyin": "Xiǎo líng， xiàn zài jǐ diǎn？",
+        "vi": "Tiểu Linh ơi, bây giờ mấy giờ?",
         "voiceRole": "male",
-        "audio": "audio/male-506c77fb5925.mp3",
-        "audioSlow": "audio/slow-55c1e58cb52f.mp3"
+        "audio": "audio/male-f499238176d2.mp3",
+        "audioSlow": "audio/slow-63eccf00ab19.mp3"
       },
       {
         "id": "tr-5-2",
         "speaker": "Tiểu Linh (小玲)",
         "hanzi": "现在下午两点半。",
-        "pinyin": "xiàn zài xià wǔ liǎng diǎn bàn.",
+        "pinyin": "xiàn zài xià wǔ liǎng diǎn bàn。",
         "vi": "Bây giờ là 2 giờ rưỡi chiều.",
         "voiceRole": "female",
         "audio": "audio/female-4d6802d52489.mp3",
@@ -4270,7 +4270,7 @@
         "id": "tr-5-3",
         "speaker": "Yubao",
         "hanzi": "你今天晚上有时间吗？",
-        "pinyin": "nǐ jīn tiān wǎn shang yǒu shí jiān ma?",
+        "pinyin": "nǐ jīn tiān wǎn shang yǒu shí jiān ma？",
         "vi": "Tối nay bạn có thời gian không?",
         "voiceRole": "male",
         "audio": "audio/male-f60afa14a61b.mp3",
@@ -4279,12 +4279,12 @@
       {
         "id": "tr-5-4",
         "speaker": "Tiểu Linh (小玲)",
-        "hanzi": "有啊！小明也一起去吗？",
-        "pinyin": "yǒu a! Xiǎo Míng yě yī qǐ qù ma?",
-        "vi": "Có chứ! Tiểu Minh cũng đi cùng à?",
+        "hanzi": "有！小明也一起去吗？",
+        "pinyin": "yǒu！ Xiǎo míng yě yī qǐ qù ma？",
+        "vi": "Có! Tiểu Minh cũng đi cùng à?",
         "voiceRole": "female",
-        "audio": "audio/female-8e6916aa06a6.mp3",
-        "audioSlow": "audio/slow-b49c779fce86.mp3"
+        "audio": "audio/male-8c3c933a1543.mp3",
+        "audioSlow": "audio/slow-c12d445cd1e7.mp3"
       }
     ],
     "exercises": [
@@ -5059,18 +5059,18 @@
       {
         "id": "tr-6-1",
         "speaker": "Nhân viên",
-        "hanzi": "欢迎光临！请问想喝点什么？",
-        "pinyin": "huān yíng guāng lín! qǐng wèn xiǎng hē diǎn shén me?",
-        "vi": "Chào mừng quý khách! Xin hỏi bạn muốn uống gì ạ?",
+        "hanzi": "请进！请问你要喝什么？",
+        "pinyin": "qǐng jìn！ qǐng wèn nǐ yào hē shén me？",
+        "vi": "Mời vào! Xin hỏi bạn muốn uống gì ạ?",
         "voiceRole": "female",
-        "audio": "audio/female-2f1ece6654d1.mp3",
-        "audioSlow": "audio/slow-a8ba4df54d75.mp3"
+        "audio": "audio/male-ea912f67d31f.mp3",
+        "audioSlow": "audio/slow-dac87127d636.mp3"
       },
       {
         "id": "tr-6-2",
         "speaker": "Yubao",
         "hanzi": "我要一杯热奶茶，少糖。",
-        "pinyin": "wǒ yào yī bēi rè nǎi chá, shǎo táng.",
+        "pinyin": "wǒ yào yī bēi rè nǎi chá， shǎo táng。",
         "vi": "Cho mình một ly trà sữa nóng, ít đường.",
         "voiceRole": "male",
         "audio": "audio/male-b87696f965bc.mp3",
@@ -5080,7 +5080,7 @@
         "id": "tr-6-3",
         "speaker": "Nhân viên",
         "hanzi": "好的！你的朋友要喝什么？",
-        "pinyin": "hǎo de! nǐ de péng you yào hē shén me?",
+        "pinyin": "hǎo de！ nǐ de péng you yào hē shén me？",
         "vi": "Vâng ạ! Bạn của bạn muốn uống gì?",
         "voiceRole": "female",
         "audio": "audio/female-0bbee73a7442.mp3",
@@ -5090,7 +5090,7 @@
         "id": "tr-6-4",
         "speaker": "Yubao",
         "hanzi": "她要一杯冰咖啡。",
-        "pinyin": "tā yào yī bēi bīng kā fēi.",
+        "pinyin": "tā yào yī bēi bīng kā fēi。",
         "vi": "Bạn ấy lấy một ly cà phê đá.",
         "voiceRole": "male",
         "audio": "audio/male-d2a1f74b9638.mp3",
@@ -5882,18 +5882,18 @@
       {
         "id": "tr-7-1",
         "speaker": "Chủ tiệm",
-        "hanzi": "你好！你想买什么东西？",
-        "pinyin": "nǐ hǎo! nǐ xiǎng mǎi shén me dōng xi?",
+        "hanzi": "你好！你要买什么东西？",
+        "pinyin": "nǐ hǎo！ nǐ yào mǎi shén me dōng xi？",
         "vi": "Xin chào! Bạn muốn mua đồ gì thế?",
         "voiceRole": "female",
-        "audio": "audio/female-0b24618dfdac.mp3",
-        "audioSlow": "audio/slow-b30eff7d24cc.mp3"
+        "audio": "audio/male-6e182d893faf.mp3",
+        "audioSlow": "audio/slow-2357cbed9721.mp3"
       },
       {
         "id": "tr-7-2",
         "speaker": "Yubao",
         "hanzi": "请问，这个杯子多少钱？",
-        "pinyin": "qǐng wèn, zhè ge bēi zi duō shao qián?",
+        "pinyin": "qǐng wèn， zhè ge bēi zi duō shao qián？",
         "vi": "Xin hỏi, chiếc cốc này bao nhiêu tiền ạ?",
         "voiceRole": "male",
         "audio": "audio/male-2c3d8948219f.mp3",
@@ -5903,7 +5903,7 @@
         "id": "tr-7-3",
         "speaker": "Chủ tiệm",
         "hanzi": "这个杯子四十块钱。",
-        "pinyin": "zhè ge bēi zi sì shí kuài qián.",
+        "pinyin": "zhè ge bēi zi sì shí kuài qián。",
         "vi": "Chiếc cốc này 40 tệ.",
         "voiceRole": "female",
         "audio": "audio/female-3d56cfc17794.mp3",
@@ -5912,12 +5912,12 @@
       {
         "id": "tr-7-4",
         "speaker": "Yubao",
-        "hanzi": "太贵了，便宜一点儿吧！",
-        "pinyin": "tài guì le, pián yi yī diǎnr ba!",
+        "hanzi": "太贵了，便宜一点儿！",
+        "pinyin": "tài guì liǎo， pián yi yī diǎnr！",
         "vi": "Đắt quá rồi, rẻ hơn một chút đi ạ!",
         "voiceRole": "male",
-        "audio": "audio/male-8c63fb24cb33.mp3",
-        "audioSlow": "audio/slow-cf954078a21a.mp3"
+        "audio": "audio/male-f7a8a6be4b0e.mp3",
+        "audioSlow": "audio/slow-b09ae39f175f.mp3"
       }
     ],
     "exercises": [

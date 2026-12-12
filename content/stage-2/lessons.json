@@ -4647,18 +4647,18 @@
       {
         "id": "tr-14-1",
         "speaker": "Chủ nhà",
-        "hanzi": "你好！欢迎来看房子，请进里面看看！",
-        "pinyin": "nǐ hǎo! huān yíng lái kàn fáng zi, qǐng jìn lǐ miàn kàn kan!",
-        "vi": "Xin chào! Chào mừng đến xem nhà, mời vào trong xem thử!",
+        "hanzi": "你好！请进里面看看房子！",
+        "pinyin": "nǐ hǎo！ qǐng jìn lǐ miàn kàn kàn fáng zi！",
+        "vi": "Xin chào! Mời vào trong xem thử nhà!",
         "voiceRole": "female",
-        "audio": "audio/female-990d9fbec360.mp3",
-        "audioSlow": "audio/slow-7b93e33cd4e5.mp3"
+        "audio": "audio/male-15e55e5bd937.mp3",
+        "audioSlow": "audio/slow-49a56d02efac.mp3"
       },
       {
         "id": "tr-14-2",
         "speaker": "Yubao",
         "hanzi": "这个房间很大！里面有空调和床吗？",
-        "pinyin": "zhè ge fáng jiān hěn dà! lǐ miàn yǒu kōng tiáo hé chuáng ma?",
+        "pinyin": "zhè ge fáng jiān hěn dà！ lǐ miàn yǒu kōng tiáo hé chuáng ma？",
         "vi": "Căn phòng này rộng quá! Bên trong có điều hòa và giường không ạ?",
         "voiceRole": "male",
         "audio": "audio/male-ec9e470a77d5.mp3",
@@ -4667,22 +4667,22 @@
       {
         "id": "tr-14-3",
         "speaker": "Chủ nhà",
-        "hanzi": "都有！而且这栋楼离地铁站很近。",
-        "pinyin": "dōu yǒu! ér qiě zhè dòng lóu lí dì tiě zhàn hěn jìn.",
+        "hanzi": "都有！而且这个楼离地铁很近。",
+        "pinyin": "dōu yǒu！ ér qiě zhè ge lóu lí dì tiě hěn jìn。",
         "vi": "Có đủ cả! Mà tòa nhà này gần ga tàu điện ngầm lắm.",
         "voiceRole": "female",
-        "audio": "audio/female-3fded37e0bfd.mp3",
-        "audioSlow": "audio/slow-d6816479449c.mp3"
+        "audio": "audio/male-1a01600030ae.mp3",
+        "audioSlow": "audio/slow-74018ab6b70b.mp3"
       },
       {
         "id": "tr-14-4",
         "speaker": "Yubao",
-        "hanzi": "楼外面安静吗？",
-        "pinyin": "lóu wài miàn ān jìng ma?",
-        "vi": "Bên ngoài tòa nhà có yên tĩnh không ạ?",
+        "hanzi": "楼外面好吗？",
+        "pinyin": "lóu wài miàn hǎo ma？",
+        "vi": "Bên ngoài tòa nhà có ổn không ạ?",
         "voiceRole": "male",
-        "audio": "audio/male-c863a090f0c2.mp3",
-        "audioSlow": "audio/slow-5d702f0103f4.mp3"
+        "audio": "audio/male-ebc215bc58ca.mp3",
+        "audioSlow": "audio/slow-269b7d7e36ef.mp3"
       }
     ],
     "exercises": [
@@ -5481,38 +5481,38 @@
       {
         "id": "tr-15-1",
         "speaker": "Linh",
-        "hanzi": "玉宝，你搬进新房间了吗？",
-        "pinyin": "Yù bǎo, nǐ bān jìn xīn fáng jiān le ma?",
-        "vi": "Yubao ơi, bạn chuyển vào phòng mới chưa?",
+        "hanzi": "玉宝，你来新房间了吗？",
+        "pinyin": "Yù bǎo， nǐ lái xīn fáng jiān liǎo ma？",
+        "vi": "Yubao ơi, bạn tới phòng mới chưa?",
         "voiceRole": "female",
-        "audio": "audio/female-6b89c62c4937.mp3",
-        "audioSlow": "audio/slow-237fd64de1da.mp3"
+        "audio": "audio/male-0813f38809cf.mp3",
+        "audioSlow": "audio/slow-60defa89ffde.mp3"
       },
       {
         "id": "tr-15-2",
         "speaker": "Yubao",
-        "hanzi": "搬进来了！我用手机给你发照片！",
-        "pinyin": "bān jìn lái le! wǒ yòng shǒu jī gěi nǐ fā zhào piàn!",
-        "vi": "Chuyển vào rồi! Mình dùng điện thoại gửi ảnh cho bạn xem nhé!",
+        "hanzi": "来了！我用手机给你发照片！",
+        "pinyin": "lái liǎo！ wǒ yòng shǒu jī gěi nǐ fā zhào piàn！",
+        "vi": "Tới rồi! Mình dùng điện thoại gửi ảnh cho bạn xem nhé!",
         "voiceRole": "male",
-        "audio": "audio/male-8d62dc14690c.mp3",
-        "audioSlow": "audio/slow-08f89270c985.mp3"
+        "audio": "audio/male-b13f5d23befb.mp3",
+        "audioSlow": "audio/slow-280faafd4d02.mp3"
       },
       {
         "id": "tr-15-3",
         "speaker": "Linh",
-        "hanzi": "哇，房间真干净！那里的网络快吗？",
-        "pinyin": "wa, fáng jiān zhēn gān jìng! nà lǐ de wǎng luò kuài ma?",
-        "vi": "Oa, phòng sạch đẹp quá! Mạng ở đó có nhanh không?",
+        "hanzi": "房间真好！这里上网快吗？",
+        "pinyin": "fáng jiān zhēn hǎo！ zhè lǐ shàng wǎng kuài ma？",
+        "vi": "Phòng thật tốt! Ở đây lên mạng nhanh không?",
         "voiceRole": "female",
-        "audio": "audio/female-77739f22d38f.mp3",
-        "audioSlow": "audio/slow-38b457cf337e.mp3"
+        "audio": "audio/male-f7841a43654c.mp3",
+        "audioSlow": "audio/slow-e9bffc725fd4.mp3"
       },
       {
         "id": "tr-15-4",
         "speaker": "Yubao",
         "hanzi": "上网很快！",
-        "pinyin": "shàng wǎng hěn kuài!",
+        "pinyin": "shàng wǎng hěn kuài！",
         "vi": "Lên mạng nhanh lắm!",
         "voiceRole": "male",
         "audio": "audio/male-5a8aa5660c74.mp3",

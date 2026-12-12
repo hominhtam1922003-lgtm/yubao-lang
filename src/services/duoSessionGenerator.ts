@@ -1043,7 +1043,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     stagePool,
     grammar,
     patterns = [],
-    radicalsBundle,
+    radicalsBundle: _radicalsBundle,
     isLegendary = false,
     startingLevel = 3,
     lessonIndex = 1,
@@ -1467,45 +1467,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     }
   }
 
-  // BẬC 2 (Câu 6): Chiết tự Bộ thủ — chỉ bật ở Cấp 2+ hoặc người đã có nền tảng (người mới Cấp 1 có bài Cấu tạo Hán tự riêng)
-  if (radicalsBundle && !isGentleBeginner && !isSoftStarter && !isStage1Beginner) {
-    const radChallenge = buildRadicalAssemblyChallenge(focusWords, radicalsBundle, seed + 47);
-    if (radChallenge) {
-      const seenRad = new Set<string>([radChallenge.radical]);
-      const uniqRadDist = radChallenge.distractorRadicals.filter((d) => {
-        if (!d.sym || seenRad.has(d.sym)) return false;
-        seenRad.add(d.sym);
-        return true;
-      });
-      const radOpts: DuoOption[] = shuffleWithSeed<DuoOption>(
-        [
-          { label: radChallenge.radical, sub: radChallenge.radicalMeaningVi, value: radChallenge.radical },
-          ...uniqRadDist.map((d) => ({
-            label: d.sym,
-            sub: d.meaningVi,
-            value: d.sym,
-            diagTag: 'same-radical' as const,
-            relationTags: ['same-radical', 'lookalike-char'] as DistractorRelationTag[],
-          })),
-        ],
-        seed + 53,
-      );
-      qs.push({
-        id: `duo-rad-${radChallenge.char}`,
-        kind: 'radical-build',
-        badge: 'Cấu tạo chữ · Bộ thủ',
-        promptVi: `Chọn bộ thủ chỉ nghĩa ghép với "${radChallenge.otherPart}" để tạo chữ có nghĩa "${radChallenge.meaningVi}":`,
-        hanzi: radChallenge.char,
-        pinyin: radChallenge.pinyin,
-        meaningVi: radChallenge.meaningVi,
-        radicalChallenge: radChallenge,
-        options: radOpts,
-        answer: radChallenge.radical,
-        explainVi: `${radChallenge.char} (${radChallenge.pinyin}) = bộ ${radChallenge.radical} (${radChallenge.radicalMeaningVi}) + ${radChallenge.otherPart}.`,
-        coachTipVi: `💡 ${radChallenge.explainVi}`,
-      });
-    }
-  }
+  // BẬC 2 (Câu 6): Đã bỏ câu ghép bộ thủ đoán mò ở bài học thường (chỉ dùng chuỗi 6 bước có căn cứ trên chữ trọng tâm; bộ thủ trong suốt chỉ học theo cụm ví dụ ở Cấu tạo Hán tự).
 
   // BẬC 2 (Câu 7): Dịch Trung → Việt — chỉ dùng câu ngắn đã quen mặt chữ ở cấp Sơ cấp (không ném câu đầy chữ lạ cho người mới!)
   const coreLearnedChars = new Set<string>(
@@ -1820,25 +1782,49 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     });
   }
 
-  // BẬC 3 (Câu 12 — nhẹ nhàng 1 chữ): Viết nhanh 1 chữ Hán trọng tâm bằng HanziWriter (trừ Legendary để giữ nhịp nhanh)
+  // BẬC 3 (Bước 4 & Bước 5 chuỗi 6 bước Hán tự trên CẢ bài học chính):
+  // Bước 4: Tô nét có hướng dẫn trên chữ trọng tâm `focusChar` → Bước 5: Viết lại CHÍNH `focusChar` từ trí nhớ không mẫu (ẩn mặt chữ trên dòng đề, sai tự bật nét mẫu).
   if (!isLegendary && focusWords[0]) {
-    const firstHanzi = Array.from(focusWords[0].hanzi).find((c) => /[\u4e00-\u9fff]/.test(c));
+    const strokeOwner =
+      focusWords.find((w) => Array.from(w.hanzi).some((c) => /[\u4e00-\u9fff]/.test(c))) ?? focusWords[0];
+    const firstHanzi = Array.from(strokeOwner.hanzi).find((c) => /[\u4e00-\u9fff]/.test(c));
     if (firstHanzi) {
+      const charPy = pinyinForHanzi(firstHanzi) || strokeOwner.pinyin;
+      // Bước 4: Tô nét có hướng dẫn
       qs.push({
         id: `duo-stroke-${firstHanzi}`,
         kind: 'stroke-mini',
-        badge: 'Viết nét Hán tự',
-        promptVi: `Tô đúng thứ tự nét chữ "${firstHanzi}" trên ô Mễ Tự Cách:`,
+        badge: 'Bước 4 · Tô nét có hướng dẫn',
+        promptVi: `Tô chuẩn thứ tự nét chữ "${firstHanzi}" (trong "${strokeOwner.hanzi}" — ${strokeOwner.meaningVi}):`,
         hanzi: firstHanzi,
-        pinyin: pinyinForHanzi(firstHanzi) || focusWords[0].pinyin,
-        meaningVi: focusWords[0].meaningVi,
-        audio: focusWords[0].audio,
+        pinyin: charPy,
+        meaningVi: strokeOwner.meaningVi,
+        audio: strokeOwner.audio,
         strokeChar: firstHanzi,
         answer: 'WRITTEN',
-        explainVi: `Đã hoàn thành viết chuẩn thứ tự nét chữ "${firstHanzi}"!`,
-        coachTipVi: focusWords[0].mnemonic ? `💡 ${focusWords[0].mnemonic}` : undefined,
-        sourceWord: focusWords[0],
+        explainVi: `Đã hoàn thành thứ tự nét chuẩn chữ "${firstHanzi}"!`,
+        coachTipVi: strokeOwner.mnemonic ? `💡 ${strokeOwner.mnemonic}` : undefined,
+        sourceWord: strokeOwner,
       });
+      // Bước 5: Viết lại CHÍNH chữ đó từ trí nhớ không mẫu — ẩn mặt chữ ở đề để không lộ hình!
+      if (!isGentleBeginner) {
+        qs.push({
+          id: `duo-stroke-recall-${firstHanzi}`,
+          kind: 'stroke-mini',
+          badge: 'Bước 5 · Viết từ trí nhớ (không mẫu)',
+          promptVi: `Nghe âm và viết lại từ trí nhớ chữ có nghĩa "${strokeOwner.meaningVi}", sai sẽ hiện nét mẫu:`,
+          hanzi: firstHanzi,
+          pinyin: charPy,
+          meaningVi: strokeOwner.meaningVi,
+          audio: strokeOwner.audio,
+          strokeChar: firstHanzi,
+          hideOutline: true,
+          answer: 'WRITTEN',
+          explainVi: `Xuất sắc! Bạn đã tự viết lại chuẩn chữ "${firstHanzi}" từ trí nhớ!`,
+          coachTipVi: strokeOwner.mnemonic ? `💡 ${strokeOwner.mnemonic}` : undefined,
+          sourceWord: strokeOwner,
+        });
+      }
     }
   }
 
@@ -2424,42 +2410,55 @@ export function buildComponentSession(params: {
     });
   });
 
-  // Bước 4 (tô nét có hướng dẫn) + Bước 5 (viết lại từ trí nhớ không nét mờ)
+  // Bước 4 (tô nét có hướng dẫn) + Bước 5 (viết lại CHÍNH chữ đó từ trí nhớ không mẫu, ẩn mặt chữ trên đề)
   const strokeWords = shuffleWithSeed(topicWords, seed + 79);
-  const strokeChars: { char: string; word: WordItem }[] = [];
+  let focusStrokeItem: { char: string; word: WordItem } | null = null;
   for (const w of strokeWords) {
-    for (const ch of Array.from(w.hanzi)) {
-      if (!/[\u4e00-\u9fff]/.test(ch)) continue;
-      if (strokeChars.some((s) => s.char === ch)) continue;
-      strokeChars.push({ char: ch, word: w });
+    const ch = Array.from(w.hanzi).find((c) => /[\u4e00-\u9fff]/.test(c));
+    if (ch) {
+      focusStrokeItem = { char: ch, word: w };
       break;
     }
-    if (strokeChars.length >= 2) break;
   }
-
-  strokeChars.forEach(({ char, word }, idx) => {
-    const isRecall = idx === 1;
+  if (!focusStrokeItem && step1Word) {
+    const ch = Array.from(step1Word.hanzi).find((c) => /[\u4e00-\u9fff]/.test(c));
+    if (ch) focusStrokeItem = { char: ch, word: step1Word };
+  }
+  if (focusStrokeItem) {
+    const { char, word } = focusStrokeItem;
+    const charPy = pinyinForHanzi(char) || word.pinyin;
     qs.push({
-      id: `comp-stroke-${char}-${idx}`,
+      id: `comp-stroke-${char}-0`,
       kind: 'stroke-mini',
-      badge: isRecall ? 'Bước 5 · Viết từ trí nhớ (không mẫu)' : 'Bước 4 · Tô nét có hướng dẫn',
-      promptVi: isRecall
-        ? `Viết lại từ trí nhớ chữ "${char}" (trong "${word.hanzi}" — ${word.meaningVi}), sai sẽ hiện gợi ý nét:`
-        : `Tô chuẩn thứ tự nét chữ "${char}" (trong từ "${word.hanzi}" — ${word.meaningVi}):`,
+      badge: 'Bước 4 · Tô nét có hướng dẫn',
+      promptVi: `Tô chuẩn thứ tự nét chữ "${char}" (trong từ "${word.hanzi}" — ${word.meaningVi}):`,
       hanzi: char,
-      pinyin: pinyinForHanzi(char) || word.pinyin,
+      pinyin: charPy,
       meaningVi: word.meaningVi,
       audio: word.audio,
       strokeChar: char,
-      hideOutline: isRecall || undefined,
       answer: 'WRITTEN',
-      explainVi: isRecall
-        ? `Xuất sắc! Bạn đã tự viết lại chuẩn chữ "${char}" từ trí nhớ!`
-        : `Đã hoàn thành thứ tự nét chuẩn chữ "${char}"!`,
+      explainVi: `Đã hoàn thành thứ tự nét chuẩn chữ "${char}"!`,
       coachTipVi: word.mnemonic || undefined,
       sourceWord: word,
     });
-  });
+    qs.push({
+      id: `comp-stroke-${char}-1`,
+      kind: 'stroke-mini',
+      badge: 'Bước 5 · Viết từ trí nhớ (không mẫu)',
+      promptVi: `Nghe âm và viết lại từ trí nhớ chữ vừa luyện (${word.meaningVi}), sai sẽ hiện gợi ý nét:`,
+      hanzi: char,
+      pinyin: charPy,
+      meaningVi: word.meaningVi,
+      audio: word.audio,
+      strokeChar: char,
+      hideOutline: true,
+      answer: 'WRITTEN',
+      explainVi: `Xuất sắc! Bạn đã tự viết lại chuẩn chữ "${char}" từ trí nhớ!`,
+      coachTipVi: word.mnemonic || undefined,
+      sourceWord: word,
+    });
+  }
 
   // Bước 6: Dùng từ trong câu thật (ghép câu đúng trật tự tiếng Trung)
   const sentOwner = topicWords.find((w) => {

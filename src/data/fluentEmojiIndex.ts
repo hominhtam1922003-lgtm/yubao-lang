@@ -1,10 +1,10 @@
 /**
  * Chỉ mục các gói minh hoạ màu cục bộ nạp lười theo nhóm (`public/illustrations/fluent/pack-<group>.json`).
- * Tự sinh bởi `scripts/build-fluent-emoji-packs.mjs`. Tổng: 306 hình màu / 8 gói.
+ * Tự sinh bởi `scripts/build-fluent-emoji-packs.mjs`. Tổng: 320 hình màu / 8 gói.
  */
 export type FluentIllustrationPack = 'food' | 'animals' | 'people' | 'home' | 'transport' | 'nature' | 'places' | 'objects';
 
-export const FLUENT_ILLUSTRATION_COUNT = 306;
+export const FLUENT_ILLUSTRATION_COUNT = 320;
 
 export const FLUENT_PACK_BY_CUE_ID: Readonly<Record<string, FluentIllustrationPack>> = {
   "fruit-apple": "food",
@@ -74,6 +74,10 @@ export const FLUENT_PACK_BY_CUE_ID: Readonly<Record<string, FluentIllustrationPa
   "food-tofu": "food",
   "food-beer": "food",
   "food-wine": "food",
+  "food-menu": "food",
+  "taste-sour": "food",
+  "taste-spicy": "food",
+  "taste-salty": "food",
   "animal-cat": "animals",
   "animal-dog": "animals",
   "animal-fish": "animals",
@@ -257,6 +261,7 @@ export const FLUENT_PACK_BY_CUE_ID: Readonly<Record<string, FluentIllustrationPa
   "place-harbor": "places",
   "place-camping": "places",
   "place-intersection": "places",
+  "place-company": "places",
   "obj-watch": "objects",
   "obj-clock": "objects",
   "obj-birthday": "objects",
@@ -299,6 +304,8 @@ export const FLUENT_PACK_BY_CUE_ID: Readonly<Record<string, FluentIllustrationPa
   "prof-lawyer": "objects",
   "dir-turn-left": "objects",
   "dir-turn-right": "objects",
+  "dir-up": "objects",
+  "dir-down": "objects",
   "act-listen": "objects",
   "act-teach": "objects",
   "act-practice": "objects",
@@ -306,6 +313,13 @@ export const FLUENT_PACK_BY_CUE_ID: Readonly<Record<string, FluentIllustrationPa
   "act-travel": "objects",
   "act-work": "objects",
   "act-plan": "objects",
+  "act-wake": "objects",
+  "act-call": "objects",
+  "act-busy": "objects",
+  "act-review": "objects",
+  "obj-receipt": "objects",
+  "obj-newspaper": "objects",
+  "obj-bottle": "objects",
   "see": "objects",
   "speak-name": "objects",
   "give-shop": "objects",

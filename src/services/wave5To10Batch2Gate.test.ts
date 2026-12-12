@@ -128,7 +128,8 @@ describe('Wave 5–10 Batch 2 Gate (lỗi 131, 134, 135, 136, 137, 141, 142, 143
     const mtSrc = readFileSync(resolve(process.cwd(), 'src/screens/MockTestScreen.ts'), 'utf8');
     expect(mtSrc).toContain('answers.size < questions.length && !pendingSubmitConfirm');
     expect(mtSrc).toContain('chưa đạt mốc 70%');
-    expect(mtSrc).toContain('ngoài phạm vi (${st.gradedTotal + st.untaughtExcluded}/4)');
+    expect(mtSrc).toContain('câu chưa mở (${st.gradedTotal + st.untaughtExcluded}/4)');
+    expect(mtSrc).not.toContain('ngoài phạm vi đã học');
   });
 
   it('142: Hồ sơ con mới tách sạch hoàn toàn: 0 bài, 0 XP, 0 Ngọc, 0 thẻ FSRS, 0 nhiệm vụ kế thừa', async () => {

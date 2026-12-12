@@ -161,17 +161,17 @@
       {
         "speaker": "Cô Vương",
         "voiceRole": "formal",
-        "hanzi": "玉宝，你回来了！欢迎！",
-        "pinyin": "yù bǎo, nǐ huí lai le! huān yíng!",
+        "hanzi": "玉宝，你回来了！你好！",
+        "pinyin": "Yù bǎo， nǐ huí lai liǎo！ nǐ hǎo！",
         "vi": "Yubao, em quay lại rồi! Chào mừng em!",
         "mode": "npc",
-        "audio": "audio/formal-36cb12671c59.mp3"
+        "audio": "audio/formal-4f25174f4e72.mp3"
       },
       {
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "老师好！我很高兴回来学习。",
-        "pinyin": "lǎo shī hǎo! wǒ hěn gāo xìng huí lai xué xí.",
+        "pinyin": "lǎo shī hǎo！ wǒ hěn gāo xìng huí lai xué xí。",
         "vi": "Em chào cô! Em rất vui được quay lại học.",
         "mode": "choice",
         "goalLabel": "Chào cô khi quay lại",
@@ -201,18 +201,18 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "你这次来，不仅学中文，而且想提高水平。",
-        "pinyin": "nǐ zhè cì lái, bù jǐn xué zhōng wén, ér qiě xiǎng tí gāo shuǐ píng.",
+        "hanzi": "你这次来，不仅学中文，而且想学好中文。",
+        "pinyin": "nǐ zhè cì lái， bù jǐn xué Zhōng wén， ér qiě xiǎng xué hǎo Zhōng wén。",
         "vi": "Lần này bạn đến, không chỉ học tiếng Trung mà còn muốn nâng cao trình độ.",
         "mode": "npc",
-        "audio": "audio/female-43a6216324a8.mp3",
-        "audioSlow": "audio/slow-6bc70a8d38be.mp3"
+        "audio": "audio/male-27e56c68671f.mp3",
+        "audioSlow": "audio/slow-e14b15ba5535.mp3"
       },
       {
         "speaker": "Yubao",
         "voiceRole": "male",
-        "hanzi": "首先听，其次说，总之要努力。",
-        "pinyin": "shǒu xiān tīng, qí cì shuō, zǒng zhī yào nǔ lì.",
+        "hanzi": "首先听，其次说，总之要用心。",
+        "pinyin": "shǒu xiān tīng， qí cì shuō， zǒng zhī yào yòng xīn。",
         "vi": "Trước tiên nghe, tiếp theo nói, tóm lại phải cố gắng.",
         "mode": "tiles",
         "goalLabel": "Nói kế hoạch học theo thứ tự",
@@ -222,39 +222,39 @@
           "其次",
           "说，",
           "总之",
-          "要努力。"
+          "要用心。"
         ],
-        "audio": "audio/male-bc4003db5824.mp3",
-        "audioSlow": "audio/slow-a25d1571e1f0.mp3"
+        "audio": "audio/male-e1a2f4495a17.mp3",
+        "audioSlow": "audio/slow-31d239e42417.mp3"
       },
       {
         "speaker": "Cô Vương",
         "voiceRole": "formal",
-        "hanzi": "虽然学习很难，但是值得努力。",
-        "pinyin": "suī rán xué xí hěn nán, dàn shì zhí dé nǔ lì.",
+        "hanzi": "虽然学习很多，但是值得用心。",
+        "pinyin": "suī rán xué xí hěn duō， dàn shì zhí dé yòng xīn。",
         "vi": "Mặc dù học rất khó, nhưng rất đáng để cố gắng.",
         "mode": "npc",
-        "audio": "audio/formal-b60be863eeb3.mp3",
-        "audioSlow": "audio/slow-07afc55b98d8.mp3"
+        "audio": "audio/formal-eaf9b2e4c476.mp3",
+        "audioSlow": "audio/slow-f2e203b00d93.mp3"
       },
       {
         "speaker": "Yubao",
         "voiceRole": "male",
-        "hanzi": "看来，我要多练习。",
-        "pinyin": "kàn lái, wǒ yào duō liàn xí.",
+        "hanzi": "看来，我要多学习。",
+        "pinyin": "kàn lái， wǒ yào duō xué xí。",
         "vi": "Xem ra, mình phải luyện tập nhiều hơn.",
         "mode": "pinyin",
         "goalLabel": "Nói suy đoán của mình",
-        "audio": "audio/male-b4cb45c0f010.mp3"
+        "audio": "audio/male-cad193471557.mp3"
       },
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "因此，我们一起加油吧！",
-        "pinyin": "yīn cǐ, wǒ men yī qǐ jiā yóu ba!",
+        "hanzi": "因此，我们一起学吧！",
+        "pinyin": "yīn cǐ， wǒ men yī qǐ xué ba！",
         "vi": "Vì vậy, chúng ta cùng cố lên nhé!",
         "mode": "npc",
-        "audio": "audio/female-5eb66f81152b.mp3"
+        "audio": "audio/male-cc6363c99c68.mp3"
       }
     ],
     "exercises": [
@@ -1421,7 +1421,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "你的中文水平怎么样？",
-        "pinyin": "nǐ de zhōng wén shuǐ píng zěn me yàng?",
+        "pinyin": "nǐ de Zhōng wén shuǐ píng zěn me yàng？",
         "vi": "Trình độ tiếng Trung của bạn thế nào?",
         "mode": "npc",
         "audio": "audio/female-46204bbbfa26.mp3",
@@ -1431,7 +1431,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我的水平还不高，但是进步了很多。",
-        "pinyin": "wǒ de shuǐ píng hái bù gāo, dàn shì jìn bù le hěn duō.",
+        "pinyin": "wǒ de shuǐ píng hái bù gāo， dàn shì jìn bù liǎo hěn duō。",
         "vi": "Trình độ của mình vẫn chưa cao, nhưng đã tiến bộ nhiều.",
         "mode": "choice",
         "goalLabel": "Nói trình độ hiện tại",
@@ -1462,7 +1462,7 @@
         "speaker": "Cô Vương",
         "voiceRole": "formal",
         "hanzi": "你怎么进步的？",
-        "pinyin": "nǐ zěn me jìn bù de?",
+        "pinyin": "nǐ zěn me jìn bù de？",
         "vi": "Em tiến bộ bằng cách nào?",
         "mode": "npc",
         "audio": "audio/formal-4e31c238b405.mp3"
@@ -1470,59 +1470,59 @@
       {
         "speaker": "Yubao",
         "voiceRole": "male",
-        "hanzi": "我每天预习生词，也复习课文。",
-        "pinyin": "wǒ měi tiān yù xí shēng cí, yě fù xí kè wén.",
+        "hanzi": "我每天预习新字，也再学课文。",
+        "pinyin": "wǒ měi tiān yù xí xīn zì， yě zài xué kè wén。",
         "vi": "Ngày nào em cũng chuẩn bị từ mới trước, và ôn lại bài học.",
         "mode": "shadow",
         "goalLabel": "Kể thói quen học",
-        "audio": "audio/male-38b6df5424bd.mp3",
-        "audioSlow": "audio/slow-8887a289e994.mp3"
+        "audio": "audio/male-ab5585f3e585.mp3",
+        "audioSlow": "audio/slow-323a5a98a88b.mp3"
       },
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "你打算参加考试吗？",
-        "pinyin": "nǐ dǎ suàn cān jiā kǎo shì ma?",
+        "hanzi": "你想明天考中文吗？",
+        "pinyin": "nǐ xiǎng míng tiān kǎo Zhōng wén ma？",
         "vi": "Bạn dự định tham gia kỳ thi không?",
         "mode": "npc",
-        "audio": "audio/female-98a6af75d5c2.mp3"
+        "audio": "audio/male-aa160081a700.mp3"
       },
       {
         "speaker": "Yubao",
         "voiceRole": "male",
-        "hanzi": "打算。我已经报名了。",
-        "pinyin": "dǎ suàn. wǒ yǐ jīng bào míng le.",
+        "hanzi": "是的。我已经报名了。",
+        "pinyin": "shì de。 wǒ yǐ jīng bào míng liǎo。",
         "vi": "Có. Mình đã đăng ký rồi.",
         "mode": "tiles",
         "goalLabel": "Nói việc đăng ký thi",
         "tilePrompt": [
-          "打算。",
+          "是的。",
           "我",
           "已经",
           "报名",
           "了。"
         ],
-        "audio": "audio/male-6c97fcd6b638.mp3"
+        "audio": "audio/male-b2e6e66a163b.mp3"
       },
       {
         "speaker": "Cô Vương",
         "voiceRole": "formal",
-        "hanzi": "你希望分数怎么样？",
-        "pinyin": "nǐ xī wàng fēn shù zěn me yàng?",
+        "hanzi": "你想分数怎么样？",
+        "pinyin": "nǐ xiǎng fēn shù zěn me yàng？",
         "vi": "Em mong điểm số thế nào?",
         "mode": "npc",
-        "audio": "audio/formal-aca2098a6159.mp3",
-        "audioSlow": "audio/slow-e9107023827e.mp3"
+        "audio": "audio/formal-3658cd3cc6d6.mp3",
+        "audioSlow": "audio/slow-ae6e04c6493a.mp3"
       },
       {
         "speaker": "Yubao",
         "voiceRole": "male",
-        "hanzi": "我希望分数高一点儿。总之，我会努力。",
-        "pinyin": "wǒ xī wàng fēn shù gāo yī diǎnr. zǒng zhī, wǒ huì nǔ lì.",
+        "hanzi": "我想分数高一点儿。总之，我会认真。",
+        "pinyin": "wǒ xiǎng fēn shù gāo yī diǎnr。 zǒng zhī， wǒ huì rèn zhēn。",
         "vi": "Em mong điểm cao hơn một chút. Tóm lại, em sẽ cố gắng.",
         "mode": "npc",
-        "audio": "audio/male-b82832ce7d6d.mp3",
-        "audioSlow": "audio/slow-90ffd3f3a174.mp3"
+        "audio": "audio/male-026f04e4ef26.mp3",
+        "audioSlow": "audio/slow-b55a972fb703.mp3"
       }
     ],
     "exercises": [
@@ -1798,7 +1798,7 @@
         "id": "lt-nc-t2-1",
         "speaker": "Linh",
         "hanzi": "你的中文水平怎么样？",
-        "pinyin": "nǐ de zhōng wén shuǐ píng zěn me yàng?",
+        "pinyin": "nǐ de Zhōng wén shuǐ píng zěn me yàng？",
         "vi": "Trình độ tiếng Trung của bạn thế nào?",
         "voiceRole": "female",
         "audio": "audio/female-46204bbbfa26.mp3",
@@ -1808,7 +1808,7 @@
         "id": "lt-nc-t2-2",
         "speaker": "Yubao",
         "hanzi": "我的水平还不高，但是进步了很多。",
-        "pinyin": "wǒ de shuǐ píng hái bù gāo, dàn shì jìn bù le hěn duō.",
+        "pinyin": "wǒ de shuǐ píng hái bù gāo， dàn shì jìn bù liǎo hěn duō。",
         "vi": "Trình độ của mình vẫn chưa cao, nhưng đã tiến bộ nhiều.",
         "voiceRole": "male",
         "audio": "audio/male-98f2d68dac0c.mp3",
@@ -1817,18 +1817,18 @@
       {
         "id": "lt-nc-t2-3",
         "speaker": "Yubao",
-        "hanzi": "我每天预习生词，也复习课文。",
-        "pinyin": "wǒ měi tiān yù xí shēng cí, yě fù xí kè wén.",
+        "hanzi": "我每天预习新字，也再看课文。",
+        "pinyin": "wǒ měi tiān yù xí xīn zì， yě zài kàn kè wén。",
         "vi": "Ngày nào mình cũng chuẩn bị từ mới trước, và ôn lại bài học.",
         "voiceRole": "male",
-        "audio": "audio/male-38b6df5424bd.mp3",
-        "audioSlow": "audio/slow-8887a289e994.mp3"
+        "audio": "audio/male-148ae376c7f5.mp3",
+        "audioSlow": "audio/slow-1e48e30e7d9a.mp3"
       },
       {
         "id": "lt-nc-t2-4",
         "speaker": "Cô Vương",
         "hanzi": "你已经报名了，分数会不错的。",
-        "pinyin": "nǐ yǐ jīng bào míng le, fēn shù huì bù cuò de.",
+        "pinyin": "nǐ yǐ jīng bào míng liǎo， fēn shù huì bù cuò de。",
         "vi": "Em đã đăng ký rồi, điểm số sẽ khá thôi.",
         "voiceRole": "formal",
         "audio": "audio/formal-6225d882a11c.mp3",
@@ -4513,7 +4513,7 @@
         "speaker": "Bác sĩ",
         "voiceRole": "formal",
         "hanzi": "你怎么了？",
-        "pinyin": "nǐ zěn me le?",
+        "pinyin": "nǐ zěn me liǎo？",
         "vi": "Bạn sao vậy?",
         "mode": "npc",
         "audio": "audio/formal-1a9a96663ebf.mp3"
@@ -4521,17 +4521,17 @@
       {
         "speaker": "Yubao",
         "voiceRole": "male",
-        "hanzi": "我头疼，还发烧。",
-        "pinyin": "wǒ tóu téng, hái fā shāo.",
+        "hanzi": "我不舒服，还病了。",
+        "pinyin": "wǒ bù shū fu， hái bìng liǎo。",
         "vi": "Mình đau đầu, còn sốt nữa.",
         "mode": "npc",
-        "audio": "audio/male-23917e6564c2.mp3"
+        "audio": "audio/male-4394ee2865e4.mp3"
       },
       {
         "speaker": "Bác sĩ",
         "voiceRole": "formal",
         "hanzi": "你的症状严重吗？",
-        "pinyin": "nǐ de zhèng zhuàng yán zhòng ma?",
+        "pinyin": "nǐ de zhèng zhuàng yán zhòng ma？",
         "vi": "Triệu chứng của bạn có nghiêm trọng không?",
         "mode": "npc",
         "audio": "audio/formal-4a72836befe4.mp3"
@@ -4539,8 +4539,8 @@
       {
         "speaker": "Yubao",
         "voiceRole": "male",
-        "hanzi": "头疼得厉害，我很不好。",
-        "pinyin": "tóu téng de lì hai, wǒ hěn bù hǎo.",
+        "hanzi": "很不舒服，我想休息。",
+        "pinyin": "hěn bù shū fu， wǒ xiǎng xiū xi。",
         "vi": "Đau đầu dữ dội, mình rất khó chịu.",
         "mode": "choice",
         "goalLabel": "Nói rõ mức độ đau cho bác sĩ",
@@ -4564,13 +4564,13 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-674d5556e9b3.mp3"
+        "audio": "audio/male-297b24c633c9.mp3"
       },
       {
         "speaker": "Bác sĩ",
         "voiceRole": "formal",
         "hanzi": "我先诊断。",
-        "pinyin": "wǒ xiān zhěn duàn.",
+        "pinyin": "wǒ xiān zhěn duàn。",
         "vi": "Để mình chẩn đoán trước.",
         "mode": "npc",
         "audio": "audio/formal-fb1c0ccf8153.mp3"
@@ -4579,7 +4579,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我要打针吗？",
-        "pinyin": "wǒ yào dǎ zhēn ma?",
+        "pinyin": "wǒ yào dǎ zhēn ma？",
         "vi": "Mình có phải tiêm không?",
         "mode": "tiles",
         "goalLabel": "Hỏi bác sĩ về việc tiêm",
@@ -4595,7 +4595,7 @@
         "speaker": "Bác sĩ",
         "voiceRole": "formal",
         "hanzi": "要打针，还要多休息。",
-        "pinyin": "yào dǎ zhēn, hái yào duō xiū xi.",
+        "pinyin": "yào dǎ zhēn， hái yào duō xiū xi。",
         "vi": "Phải tiêm, còn phải nghỉ ngơi nhiều.",
         "mode": "npc",
         "audio": "audio/formal-ef1963ad40a5.mp3"
@@ -4604,7 +4604,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "谢谢医生，我回家休息。",
-        "pinyin": "xiè xie yī shēng, wǒ huí jiā xiū xi.",
+        "pinyin": "xiè xie yī shēng， wǒ huí jiā xiū xi。",
         "vi": "Cảm ơn bác sĩ, mình về nhà nghỉ ngơi.",
         "mode": "shadow",
         "goalLabel": "Cảm ơn bác sĩ",
@@ -4878,7 +4878,7 @@
         "id": "lt-nc-t6-1",
         "speaker": "Linh",
         "hanzi": "玉宝，你怎么了？",
-        "pinyin": "yù bǎo, nǐ zěn me le?",
+        "pinyin": "Yù bǎo， nǐ zěn me liǎo？",
         "vi": "Yubao, bạn sao vậy?",
         "voiceRole": "female",
         "audio": "audio/female-f4c718f1fb69.mp3",
@@ -4887,18 +4887,18 @@
       {
         "id": "lt-nc-t6-2",
         "speaker": "Yubao",
-        "hanzi": "我头疼得厉害。",
-        "pinyin": "wǒ tóu téng de lì hai.",
+        "hanzi": "我很不舒服。",
+        "pinyin": "wǒ hěn bù shū fu。",
         "vi": "Mình đau đầu dữ dội.",
         "voiceRole": "male",
-        "audio": "audio/male-13079a5ba5a1.mp3",
-        "audioSlow": "audio/slow-9a0a91d7b6c9.mp3"
+        "audio": "audio/male-d151a47627ac.mp3",
+        "audioSlow": "audio/slow-2a321940c7a0.mp3"
       },
       {
         "id": "lt-nc-t6-3",
         "speaker": "Linh",
         "hanzi": "你的症状严重吗？要去医院吗？",
-        "pinyin": "nǐ de zhèng zhuàng yán zhòng ma? yào qù yī yuàn ma?",
+        "pinyin": "nǐ de zhèng zhuàng yán zhòng ma？ yào qù yī yuàn ma？",
         "vi": "Triệu chứng có nghiêm trọng không? Có phải đi bệnh viện không?",
         "voiceRole": "female",
         "audio": "audio/female-b807aaa23895.mp3",
@@ -4907,12 +4907,12 @@
       {
         "id": "lt-nc-t6-4",
         "speaker": "Yubao",
-        "hanzi": "医生诊断了，不严重，不用住院。",
-        "pinyin": "yī shēng zhěn duàn le, bù yán zhòng, bù yòng zhù yuàn.",
+        "hanzi": "医生诊断了，不严重，不要住院。",
+        "pinyin": "yī shēng zhěn duàn liǎo， bù yán zhòng， bù yào zhù yuàn。",
         "vi": "Bác sĩ chẩn đoán rồi, không nghiêm trọng, không cần nhập viện.",
         "voiceRole": "male",
-        "audio": "audio/male-bba5b62202a6.mp3",
-        "audioSlow": "audio/slow-02e4d7c48a22.mp3"
+        "audio": "audio/male-c9bb282221e3.mp3",
+        "audioSlow": "audio/slow-bc41ed47712c.mp3"
       }
     ],
     "exercises": [
@@ -6414,7 +6414,7 @@
         "id": "lt-nc-t8-1",
         "speaker": "Linh",
         "hanzi": "玉宝，你找到兼职了吗？",
-        "pinyin": "yù bǎo, nǐ zhǎo dào jiān zhí le ma?",
+        "pinyin": "Yù bǎo， nǐ zhǎo dào jiān zhí liǎo ma？",
         "vi": "Yubao, bạn tìm được việc làm thêm chưa?",
         "voiceRole": "female",
         "audio": "audio/female-b15b34ed267e.mp3",
@@ -6424,7 +6424,7 @@
         "id": "lt-nc-t8-2",
         "speaker": "Yubao",
         "hanzi": "还没有。明天我要去面试。",
-        "pinyin": "hái méi yǒu. míng tiān wǒ yào qù miàn shì.",
+        "pinyin": "hái méi yǒu。 míng tiān wǒ yào qù miàn shì。",
         "vi": "Chưa. Ngày mai mình đi phỏng vấn.",
         "voiceRole": "male",
         "audio": "audio/male-540c0026a892.mp3",
@@ -6433,22 +6433,22 @@
       {
         "id": "lt-nc-t8-3",
         "speaker": "Linh",
-        "hanzi": "你的简历准备好了吗？",
-        "pinyin": "nǐ de jiǎn lì zhǔn bèi hǎo le ma?",
+        "hanzi": "你的简历写好了吗？",
+        "pinyin": "nǐ de jiǎn lì xiě hǎo liǎo ma？",
         "vi": "Hồ sơ của bạn chuẩn bị xong chưa?",
         "voiceRole": "female",
-        "audio": "audio/female-0f186e3179a4.mp3",
-        "audioSlow": "audio/slow-6a7fba08bfa8.mp3"
+        "audio": "audio/male-320edd5fbf42.mp3",
+        "audioSlow": "audio/slow-c9c66382d267.mp3"
       },
       {
         "id": "lt-nc-t8-4",
         "speaker": "Yubao",
-        "hanzi": "准备好了。我会说中文，有经验。",
-        "pinyin": "zhǔn bèi hǎo le. wǒ huì shuō zhōng wén, yǒu jīng yàn.",
+        "hanzi": "写好了。我会说中文，有经验。",
+        "pinyin": "xiě hǎo liǎo。 wǒ huì shuō Zhōng wén， yǒu jīng yàn。",
         "vi": "Xong rồi. Mình biết nói tiếng Trung, có kinh nghiệm.",
         "voiceRole": "male",
-        "audio": "audio/male-cd8b9263a86b.mp3",
-        "audioSlow": "audio/slow-bdd5e3ddff3c.mp3"
+        "audio": "audio/male-6b8e4f01128e.mp3",
+        "audioSlow": "audio/slow-d54b6bf8565b.mp3"
       }
     ],
     "exercises": [
