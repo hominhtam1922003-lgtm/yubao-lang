@@ -2995,42 +2995,42 @@
       {
         "id": "tr-20-1",
         "speaker": "Linh",
-        "hanzi": "体育馆好热闹啊！小明的篮球比赛开始了吗？",
-        "pinyin": "tǐ yù guǎn hǎo rè nao a! Xiǎo Míng de lán qiú bǐ sài kāi shǐ le ma?",
-        "vi": "Nhà thi đấu náo nhiệt quá! Trận bóng rổ của Tiểu Minh bắt đầu chưa?",
+        "hanzi": "体育馆人真多！小明的篮球比赛开始了吗？",
+        "pinyin": "tǐ yù guǎn rén zhēn duō！ Xiǎo míng de lán qiú bǐ sài kāi shǐ liǎo ma？",
+        "vi": "Nhà thi đấu đông người thật! Trận bóng rổ của Tiểu Minh bắt đầu chưa?",
         "voiceRole": "female",
-        "audio": "audio/female-f7783f4493ee.mp3",
-        "audioSlow": "audio/slow-44c714fd08f9.mp3"
+        "audio": "audio/male-fc617236d769.mp3",
+        "audioSlow": "audio/slow-e2a13e0c29ec.mp3"
       },
       {
         "id": "tr-20-2",
         "speaker": "Yubao",
-        "hanzi": "刚开始！大家一起喊：小明加油！",
-        "pinyin": "gāng kāi shǐ! dà jiā yī qǐ hǎn: Xiǎo Míng jiā yóu!",
-        "vi": "Vừa mới bắt đầu! Cả nhà cùng hô: Tiểu Minh cố lên!",
+        "hanzi": "刚开始！大家一起说：小明加油！",
+        "pinyin": "gāng kāi shǐ！ dà jiā yī qǐ shuō Xiǎo míng jiā yóu！",
+        "vi": "Vừa mới bắt đầu! Cả nhà cùng nói: Tiểu Minh cố lên!",
         "voiceRole": "male",
-        "audio": "audio/male-e0ccd4d24057.mp3",
-        "audioSlow": "audio/slow-fde912115d2f.mp3"
+        "audio": "audio/male-12bb5d5e6dc3.mp3",
+        "audioSlow": "audio/slow-9f58e6f7e53c.mp3"
       },
       {
         "id": "tr-20-3",
         "speaker": "Linh",
-        "hanzi": "哇，进球了！小明打篮球真厉害！",
-        "pinyin": "wa, jìn qiú le! Xiǎo Míng dǎ lán qiú zhēn lì hai!",
-        "vi": "Oa, vào rổ rồi! Tiểu Minh chơi bóng rổ đỉnh thật đấy!",
+        "hanzi": "太好了！小明打篮球真好！",
+        "pinyin": "tài hǎo liǎo！ Xiǎo míng dǎ lán qiú zhēn hǎo！",
+        "vi": "Tuyệt quá! Tiểu Minh chơi bóng rổ giỏi thật đấy!",
         "voiceRole": "female",
-        "audio": "audio/female-b8603ffa3a42.mp3",
-        "audioSlow": "audio/slow-1a1d2aca9054.mp3"
+        "audio": "audio/male-fc3178c0df77.mp3",
+        "audioSlow": "audio/slow-b95b0e1227cb.mp3"
       },
       {
         "id": "tr-20-4",
         "speaker": "Yubao",
-        "hanzi": "太棒了，我们赢了！",
-        "pinyin": "tài bàng le, wǒ men yíng le!",
+        "hanzi": "太好了，我们赢了！",
+        "pinyin": "tài hǎo liǎo， wǒ men yíng liǎo！",
         "vi": "Tuyệt vời, chúng ta thắng rồi!",
         "voiceRole": "male",
-        "audio": "audio/male-441809e81b36.mp3",
-        "audioSlow": "audio/slow-ddfc2125a6eb.mp3"
+        "audio": "audio/male-7192ad5702b5.mp3",
+        "audioSlow": "audio/slow-30d2363735e5.mp3"
       }
     ],
     "exercises": [
@@ -4662,28 +4662,28 @@
       {
         "id": "tr-22-1",
         "speaker": "Linh",
-        "hanzi": "哇，街上挂着好多红灯笼，真热闹！",
-        "pinyin": "wa, jiē shang guà zhe hǎo duō hóng dēng long, zhēn rè nao!",
-        "vi": "Oa, trên phố treo biết bao nhiêu đèn lồng đỏ, náo nhiệt thật!",
+        "hanzi": "路上有很多红灯笼，真好看！",
+        "pinyin": "lù shang yǒu hěn duō hóng dēng long， zhēn hǎo kàn！",
+        "vi": "Trên đường có rất nhiều đèn lồng đỏ, đẹp thật!",
         "voiceRole": "female",
-        "audio": "audio/female-101bdb43906b.mp3",
-        "audioSlow": "audio/slow-4d971c755977.mp3"
+        "audio": "audio/male-926c37b6b5ad.mp3",
+        "audioSlow": "audio/slow-4ea14e206c24.mp3"
       },
       {
         "id": "tr-22-2",
         "speaker": "Yubao",
-        "hanzi": "越南也有中秋节，我们也吃月饼、提灯笼！",
-        "pinyin": "Yuè nán yě yǒu Zhōng qiū jié, wǒ men yě chī yuè bǐng, tí dēng long!",
-        "vi": "Việt Nam cũng có Tết Trung Thu, tụi mình cũng ăn bánh Trung Thu và rước đèn lồng!",
+        "hanzi": "越南也有中秋节，我们也看灯笼、吃月饼！",
+        "pinyin": "Yuè nán yě yǒu Zhōng qiū jié， wǒ men yě kàn dēng long chī yuè bǐng！",
+        "vi": "Việt Nam cũng có Tết Trung Thu, tụi mình cũng ngắm đèn lồng và ăn bánh Trung Thu!",
         "voiceRole": "male",
-        "audio": "audio/male-054a7748e0ba.mp3",
-        "audioSlow": "audio/slow-e295570d8259.mp3"
+        "audio": "audio/male-2bfbe03c2652.mp3",
+        "audioSlow": "audio/slow-850b4a6bf789.mp3"
       },
       {
         "id": "tr-22-3",
         "speaker": "Linh",
         "hanzi": "真有意思！这是我送你的节日小礼物。",
-        "pinyin": "zhēn yǒu yì si! zhè shì wǒ sòng nǐ de jié rì xiǎo lǐ wù.",
+        "pinyin": "zhēn yǒu yì si！ zhè shì wǒ sòng nǐ de jié rì xiǎo lǐ wù。",
         "vi": "Thú vị quá! Đây là món quà lễ hội nhỏ mình tặng bạn.",
         "voiceRole": "female",
         "audio": "audio/female-9b428329614e.mp3",
@@ -4692,12 +4692,12 @@
       {
         "id": "tr-22-4",
         "speaker": "Yubao",
-        "hanzi": "谢谢你！这份礼物真漂亮！",
-        "pinyin": "xiè xie nǐ! zhè fèn lǐ wù zhēn piào liang!",
+        "hanzi": "谢谢你！这个礼物真漂亮！",
+        "pinyin": "xiè xie nǐ！ zhè ge lǐ wù zhēn piào liang！",
         "vi": "Cảm ơn bạn! Món quà này đẹp thật đấy!",
         "voiceRole": "male",
-        "audio": "audio/male-6716e9be498c.mp3",
-        "audioSlow": "audio/slow-68ee98ace576.mp3"
+        "audio": "audio/male-8585b7ecafb4.mp3",
+        "audioSlow": "audio/slow-7b65771d0ed0.mp3"
       }
     ],
     "exercises": [
@@ -6274,28 +6274,28 @@
       {
         "id": "tr-24-1",
         "speaker": "Tiểu Minh",
-        "hanzi": "糟了！我刚才突然发现忘记拿礼物袋了！",
-        "pinyin": "zāo le! wǒ gāng cái tū rán fā xiàn wàng jì ná lǐ wù dài le!",
-        "vi": "Nguy rồi! Vừa nãy mình bỗng phát hiện quên cầm túi quà rồi!",
+        "hanzi": "不好！我刚才突然发现忘记拿礼物了！",
+        "pinyin": "bù hǎo！ wǒ gāng cái tū rán fā xiàn wàng jì ná lǐ wù liǎo！",
+        "vi": "Nguy rồi! Vừa nãy mình bỗng phát hiện quên cầm quà rồi!",
         "voiceRole": "male",
-        "audio": "audio/male-db45c9b854b0.mp3",
-        "audioSlow": "audio/slow-4c003f12488c.mp3"
+        "audio": "audio/male-b9d69e59a527.mp3",
+        "audioSlow": "audio/slow-30f8d45b4220.mp3"
       },
       {
         "id": "tr-24-2",
         "speaker": "Yubao",
-        "hanzi": "别担心！其实刚才我帮你收进背包里了！",
-        "pinyin": "bié dān xīn! qí shí gāng cái wǒ bāng nǐ shōu jìn bēi bāo lǐ le!",
-        "vi": "Đừng lo! Thực ra vừa nãy mình đã cất hộ vào ba lô cho cậu rồi!",
+        "hanzi": "别担心！其实刚才我帮你放进包里了！",
+        "pinyin": "bié dān xīn！ qí shí gāng cái wǒ bāng nǐ fàng jìn bāo lǐ liǎo！",
+        "vi": "Đừng lo! Thực ra vừa nãy mình đã cất hộ vào túi cho cậu rồi!",
         "voiceRole": "male",
-        "audio": "audio/male-0ae63fa426fb.mp3",
-        "audioSlow": "audio/slow-3a9282e28228.mp3"
+        "audio": "audio/male-46f5f5738504.mp3",
+        "audioSlow": "audio/slow-ea934eca03c8.mp3"
       },
       {
         "id": "tr-24-3",
         "speaker": "Tiểu Minh",
         "hanzi": "真的吗？太好了，问题一下子就解决了！",
-        "pinyin": "zhēn de ma? tài hǎo le, wèn tí yī xià zi jiù jiě jué le!",
+        "pinyin": "zhēn de ma？ tài hǎo liǎo， wèn tí yī xià zǐ jiù jiě jué liǎo！",
         "vi": "Thật á? Tuyệt quá, vấn đề giải quyết trong nháy mắt luôn!",
         "voiceRole": "male",
         "audio": "audio/male-61dde854b076.mp3",
@@ -6305,7 +6305,7 @@
         "id": "tr-24-4",
         "speaker": "Yubao",
         "hanzi": "下次别忘记就行！",
-        "pinyin": "xià cì bié wàng jì jiù xíng!",
+        "pinyin": "xià cì bié wàng jì jiù xíng！",
         "vi": "Lần sau đừng quên là được!",
         "voiceRole": "male",
         "audio": "audio/male-d107efd13dc9.mp3",

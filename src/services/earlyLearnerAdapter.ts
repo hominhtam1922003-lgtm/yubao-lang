@@ -255,6 +255,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     bg: '#E0F2FE',
     color: '#0369A1',
     matchVi: viWordRe('anh ấy|ông ấy|con trai|đàn ông|nam|nam giới|anh trai|em trai|cậu bé'),
+    excludeVi: viWordRe('đông nam|tây nam|hướng nam|phía nam|việt nam|miền nam'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="18" r="7"/><path d="M16 14c2-4 14-4 16 0"/><path d="M12 39c0-6.5 5.4-11 12-11s12 4.5 12 11"/><path d="M21 28l3 4 3-4"/></svg>',
   },
   // 18. Cô ấy / Nữ giới (tách riêng khỏi Sách!)
@@ -368,17 +369,17 @@ const CONCEPT_RULES: ConceptRule[] = [
     labelVi: 'Mặt trời / Buổi sáng',
     bg: '#FEFCE8',
     color: '#CA8A04',
-    matchVi: viWordRe('mặt trời|buổi sáng|sáng|sáng sớm|nắng|trời nắng|ban ngày|buổi trưa'),
-    excludeVi: viWordRe('sáng tạo|sáng kiến|ánh sáng'),
+    matchVi: viWordRe('mặt trời|buổi sáng|sáng|sáng sớm|nắng|trời nắng|ban ngày'),
+    excludeVi: viWordRe('sáng tạo|sáng kiến|ánh sáng|buổi trưa'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="9"/><path d="M24 6v4M24 38v4M6 24h4M38 24h4M11 11l3 3M34 34l3 3M37 11l-3 3M14 34l-3 3"/></svg>',
   },
   // 30. Buổi tối / Mặt trăng / Ngủ ngon
   {
     id: 'moon-night',
-    labelVi: 'Buổi tối / Ngủ',
+    labelVi: 'Buổi tối / Ngủ ngon',
     bg: '#EEF2FF',
     color: '#3730A3',
-    matchVi: viWordRe('buổi tối|tối|đêm|khuya|mặt trăng|ngủ|chúc ngủ ngon|giấc ngủ'),
+    matchVi: viWordRe('buổi tối|tối|đêm|khuya|mặt trăng|chúc ngủ ngon'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M33 29a13 13 0 0 1-16-16 13 13 0 1 0 16 16Z"/><path d="M33 11v4M31 13h4"/></svg>',
   },
   // 31. Thời tiết (Mưa / Gió / Tuyết / Mây / Nóng / Lạnh)
@@ -416,7 +417,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     bg,
     color,
     matchVi: viWordRe(pat),
-    excludeVi: viWordRe('quả cam|nước cam|trà đen|đèn đỏ|bảng đen|cơm trắng|lá đỏ|đỏ mặt|tuyết phủ trắng'),
+    excludeVi: viWordRe('quả cam|nước cam|trà đen|đèn đỏ|bảng đen|cơm trắng|lá đỏ|đỏ mặt|tuyết phủ trắng|vội vàng|rối bời'),
     svg: `<svg viewBox="0 0 48 48" width="44" height="44" fill="none"><circle cx="24" cy="24" r="16" fill="${id === 'color-white' ? '#FFFFFF' : color}" stroke="${id === 'color-white' ? '#94A3B8' : color}" stroke-width="3"/><circle cx="19" cy="18" r="4" fill="#FFFFFF" fill-opacity="0.35"/></svg>`,
   })),
   // 34. Ngồi / Ghế / Xin mời
@@ -425,7 +426,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     labelVi: 'Ngồi / Xin mời',
     bg: '#FFFBEB',
     color: '#B45309',
-    matchVi: viWordRe('ngồi|mời ngồi|xin mời|ghế|chiếc ghế|cái bàn|^bàn$'),
+    matchVi: viWordRe('ngồi|mời ngồi|ghế|chiếc ghế|cái bàn|^bàn$'),
     excludeVi: viWordRe('đèn bàn|bàn chải|bàn tay|bàn chân|bàn luận|bàn bạc|bàn giao|cơ bản'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 11v15h18"/><path d="M15 26v13M33 26v13M15 32h18"/></svg>',
   },
@@ -573,6 +574,65 @@ const EXACT_TARGET_TO_CUE_ID: Readonly<Record<string, string>> = {
   rest: 'act-rest', '休息': 'act-rest', '休む': 'act-rest',
   home: 'home', house: 'home', '房子': 'home', 'うち': 'home',
   aunt: 'fam-aunt',
+  // Lịch / Thời gian / Tuổi / Thứ tự (SVG lịch màu riêng — không dùng đồng hồ!)
+  '年': 'cal-year', year: 'cal-year', years: 'cal-year',
+  '今年': 'cal-this-year', 'this year': 'cal-this-year',
+  '去年': 'cal-last-year', 'last year': 'cal-last-year',
+  '明年': 'cal-next-year', 'next year': 'cal-next-year',
+  '半年': 'cal-half-year',
+  '全年': 'cal-whole-year',
+  '月': 'cal-month', month: 'cal-month',
+  '号': 'cal-day-num',
+  '星期': 'cal-week', week: 'cal-week', weekend: 'cal-week', '周末': 'cal-week',
+  '星期天': 'cal-sunday', '星期日': 'cal-sunday', sunday: 'cal-sunday',
+  '昨天': 'cal-yesterday', '昨日': 'cal-yesterday', yesterday: 'cal-yesterday',
+  '今天': 'time-today', '今日': 'time-today', today: 'time-today',
+  '明天': 'time-tomorrow', '明日': 'time-tomorrow', tomorrow: 'time-tomorrow',
+  '天': 'cal-sun-day', day: 'cal-sun-day', '每天': 'cal-sun-day', '毎日': 'cal-sun-day',
+  '岁': 'age-years', '歳': 'age-years', age: 'age-years',
+  '第二': 'ord-second',
+  // Phương hướng & Khái niệm S1-S2 cụ thể
+  '左边': 'dir-left', '左': 'dir-left', left: 'dir-left',
+  '右边': 'dir-right', '右': 'dir-right', right: 'dir-right',
+  '楼上': 'dir-up', '上边': 'dir-up', '上面': 'dir-up',
+  '楼下': 'dir-down', '下边': 'dir-down', '下面': 'dir-down',
+  '外边': 'dir-outside', '外面': 'dir-outside',
+  '旁边': 'dir-next-to',
+  '汉字': 'obj-hanzi',
+  '公司': 'place-company',
+  '菜单': 'food-menu', menu: 'food-menu',
+  '忙': 'act-busy', busy: 'act-busy', '忙しい': 'act-busy',
+  '起床': 'act-wake', 'wake up': 'act-wake', '起きる': 'act-wake',
+  '复习': 'act-review',
+  '喂': 'act-call',
+  '睡觉': 'act-rest',
+  '睡': 'act-rest',
+  '请': 'speak-name',
+  '找': 'see',
+  '春天': 'season-spring',
+  '瓶': 'obj-bottle',
+  '星期一': 'cal-mon', monday: 'cal-mon', '月曜日': 'cal-mon',
+  '星期二': 'cal-tue', tuesday: 'cal-tue', '火曜日': 'cal-tue',
+  '星期三': 'cal-wed', wednesday: 'cal-wed', '水曜日': 'cal-wed',
+  '星期四': 'cal-thu', thursday: 'cal-thu', '木曜日': 'cal-thu',
+  '星期五': 'cal-fri', friday: 'cal-fri', '金曜日': 'cal-fri',
+  '星期六': 'cal-sat', saturday: 'cal-sat', '土曜日': 'cal-sat',
+  '本周': 'cal-this-week', '今週': 'cal-this-week',
+  '上周': 'cal-last-week', '先週': 'cal-last-week',
+  '下周': 'cal-next-week', '来週': 'cal-next-week',
+  '今月': 'cal-this-month',
+  '来月': 'cal-next-month',
+  '唱': 'act-sing', '歌う': 'act-sing', sing: 'act-sing',
+  '歌': 'obj-song', song: 'obj-song',
+  '歌手': 'prof-singer', singer: 'prof-singer',
+  '送': 'act-deliver', deliver: 'act-deliver',
+  change: 'obj-change', 'お釣り': 'obj-change',
+  'そば': 'food-soba', soba: 'food-soba',
+  'うどん': 'food-udon', udon: 'food-udon',
+  '定食': 'food-teishoku',
+  '丼': 'food-donburi',
+  '節約': 'act-save-budget',
+  'bottle': 'obj-bottle',
 };
 
 const SPECIFIC_VISUAL_RULES: ConceptRule[] = [...EXACT_PRIORITY_RULES, ...BESPOKE_CONCEPT_RULES];
@@ -597,15 +657,14 @@ function matchRuleList(rules: ConceptRule[], probe: string): VisualCue | null {
 }
 
 /**
- * Từ trừu tượng về năm/tuổi/lịch/thứ tự/lượng từ (今年, 年, 岁, 号, 星期, 第二, 个, 些, 一共, 一半, 有点儿...)
- * KHÔNG ép sang icon đồng hồ, lưới ô hay bánh sinh nhật sai nghĩa.
+ * Hư từ / lượng từ / liên từ thuần ngữ pháp (个, 些, 第, 一共, 一半, 有点儿, 一下儿, 时间, 时候...)
+ * giữ `'word-card'` trong `getVisualCueForMeaning` để không gán emoji sai,
+ * còn UI thẻ từ hiển thị badge phân loại từ ngữ pháp (POS) rõ nét, KHÔNG bao giờ để trống khung icon.
  */
 const ABSTRACT_NO_EMOJI_TARGETS = new Set([
-  '今年', '去年', '明年', '半年', '年', '岁', '歳', '时候', '时间', '時間',
-  '号', '星期', '星期天', '星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六',
-  '第', '第一', '第二', '第三', '个', '些', '一些', '有些', '有一些', '一共', '一半', '有点儿', '一下儿', '一点儿',
-  'year', 'years', 'this year', 'last year', 'next year', 'age', 'time',
-  'week', 'month', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
+  '时候', '时间', '時間',
+  '第', '个', '些', '一些', '有些', '有一些', '一共', '一半', '有点儿', '一下儿', '一点儿',
+  'time',
 ]);
 
 export function getVisualCueForMeaning(meaningVi: string, targetText = ''): VisualCue {
@@ -622,7 +681,7 @@ export function getVisualCueForMeaning(meaningVi: string, targetText = ''): Visu
   }
   const cleanVi = String(meaningVi ?? '').trim();
   if (cleanVi) {
-    if (/^(năm|năm nay|năm ngoái|năm sau|tuổi|số tuổi|tuổi tác|thời gian|lúc|khi)(\s*\([^)]*\))?$/i.test(cleanVi)) {
+    if (/^(thời gian|lúc, thời gian, khi|lúc|khi)(\s*\([^)]*\))?$/i.test(cleanVi)) {
       return NEUTRAL_WORD_CUE;
     }
     // Ưu tiên khớp trên phần nghĩa cốt lõi (bỏ chú thích trong ngoặc đơn để tránh "(của người khác)", "(đồ ăn/đồ uống)", "(đến nơi nào đó)" gây gán nhầm icon!)
@@ -668,10 +727,40 @@ export function renderVisualCueTileHtml(meaningVi: string, targetText = '', size
   return `<span class="kids-visual-icon${cls}" data-visual-cue="${escapeHtml(cue.id)}"${packAttr} data-fluent-loaded="${loadedAttr}" aria-hidden="true" style="width:${sizePx}px;height:${sizePx}px;padding:${padPx}px;box-sizing:border-box;border-radius:16px;background:${cue.bg};color:${cue.color};border:2px solid ${cue.color}44;display:inline-flex;align-items:center;justify-content:center;flex:none;">${innerSvg}</span>`;
 }
 
-/** Hiển thị minh họa khái niệm cho thẻ từ mới 7–11/12+/người lớn khi có hình riêng đúng nghĩa (B5, không gắn title tránh lộ đáp án). */
+function resolveGrammarPosMeta(meaningVi: string, targetText: string): { id: string; short: string; label: string } {
+  const m = String(meaningVi ?? '').toLowerCase();
+  const t = String(targetText ?? '').trim().toLowerCase();
+  if (/lượng từ|cuốn|quyển|chiếc|kiện|tấm|tờ|lượt|vị/.test(m) || /^(个|件|本|张|位|条|辆|次|遍|块|元)$/.test(t)) {
+    return { id: 'pos-measure', short: 'LƯỢNG', label: 'Lượng từ' };
+  }
+  if (/thứ tự|thứ \(chỉ số/.test(m) || /^第/.test(t)) {
+    return { id: 'pos-ordinal', short: '#THỨ', label: 'Số thứ tự' };
+  }
+  if (/liên từ|nhưng|mặc dù|tuy nhiên|bởi vì|cho nên|vì vậy|nếu|hoặc|hơn nữa|và/.test(m) || /^(和|但是|因为|所以|虽然|如果|或者|而且|可是|但|的话|but|and|or|because|if|although)$/.test(t)) {
+    return { id: 'pos-conj', short: 'LIÊN', label: 'Liên từ' };
+  }
+  if (/trợ từ|của|rồi/.test(m) || /^(的|了|着|过|得|吗|呢|吧|啊|吗\?)$/.test(t)) {
+    return { id: 'pos-part', short: 'TRỢ', label: 'Trợ từ' };
+  }
+  if (/giới từ|từ,|theo|cùng,|so với|ở,|tại/.test(m) || /^(在|从|跟|比|为|离|to|from|with|at|in|on)$/.test(t)) {
+    return { id: 'pos-prep', short: 'GIỚI', label: 'Giới từ' };
+  }
+  if (/đây|đó|kia|này|nó|chúng|cái này|những/.test(m) || /^(这|那|这里|那里|这些|那些|这边|那边|这个|它|它们|this|that|these|those|it|they)$/.test(t)) {
+    return { id: 'pos-pron', short: 'CHỈ', label: 'Chỉ định / Đại từ' };
+  }
+  if (/thời gian|lúc|khi|tuần|giờ|bây giờ|sau này|trước đây|vừa nãy|hình như|tổng cộng|một nửa|một chút|một lát|hơi|cũng|còn|vẫn|đều|luôn|đã|thường|ngay|chỉ|almost|always|often|usually|already|still/.test(m)) {
+    return { id: 'pos-adv', short: 'PHÓ', label: 'Phó từ / Thời gian' };
+  }
+  return { id: 'pos-concept', short: 'TỪ', label: 'Khái niệm' };
+}
+
+/** Hiển thị minh họa khái niệm cho thẻ từ mới 7–11/12+/người lớn (hình màu / SVG lịch / hoặc badge phân loại từ sáng-tối rõ, không bao giờ trả rỗng ''!). */
 export function renderConceptVisualBadgeHtml(meaningVi: string, targetText = '', sizePx = 40): string {
   const cue = getVisualCueForMeaning(meaningVi, targetText);
-  if (cue.id === 'word-card') return '';
+  if (cue.id === 'word-card') {
+    const pos = resolveGrammarPosMeta(meaningVi, targetText);
+    return `<span class="kids-visual-icon is-pos-badge" data-visual-cue="${escapeHtml(pos.id)}" aria-hidden="true" style="width:${sizePx}px;height:${sizePx}px;padding:3px;box-sizing:border-box;border-radius:12px;background:var(--ac-bg-soft);color:var(--ac-ink);border:1.5px solid var(--ac-border-strong);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:none;line-height:1;"><span style="font-size:8.5px;font-weight:900;letter-spacing:0.03em;color:var(--ac-brand-text);">${escapeHtml(pos.short)}</span><span style="font-size:8.5px;font-weight:700;color:var(--ac-muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(pos.label.split('/')[0].trim())}</span></span>`;
+  }
   const { innerSvg, packAttr, loadedAttr, cls } = renderVisualSvgPayload(cue);
   const padPx = Math.max(3, Math.round(sizePx * 0.1));
   return `<span class="kids-visual-icon${cls}" data-visual-cue="${escapeHtml(cue.id)}"${packAttr} data-fluent-loaded="${loadedAttr}" aria-hidden="true" style="width:${sizePx}px;height:${sizePx}px;padding:${padPx}px;box-sizing:border-box;border-radius:12px;background:${cue.bg};color:${cue.color};border:1.5px solid ${cue.color}44;display:inline-flex;align-items:center;justify-content:center;flex:none;">${innerSvg}</span>`;

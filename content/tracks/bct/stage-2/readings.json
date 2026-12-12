@@ -1771,7 +1771,8 @@
     "knownPercent": 88,
     "newWords": [
       "条款",
-      "签订"
+      "签订",
+      "清楚"
     ],
     "paragraphs": [
       {
@@ -1851,7 +1852,8 @@
           },
           {
             "w": "清楚",
-            "pinyin": "qīng chu"
+            "pinyin": "qīng chu",
+            "isNew": true
           },
           {
             "w": "，",

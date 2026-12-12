@@ -1693,7 +1693,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "玉宝，你每周训练几次？",
-        "pinyin": "Yù bǎo, nǐ měi zhōu xùn liàn jǐ cì?",
+        "pinyin": "Yù bǎo， nǐ měi zhōu xùn liàn jǐ cì？",
         "vi": "Yubao, mỗi tuần bạn tập luyện mấy lần?",
         "mode": "npc",
         "audio": "audio/female-9838b0d3ff38.mp3",
@@ -1703,7 +1703,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我每周训练三次，星期一、星期三和星期五。",
-        "pinyin": "wǒ měi zhōu xùn liàn sān cì, xīng qī yī, xīng qī sān hé xīng qī wǔ.",
+        "pinyin": "wǒ měi zhōu xùn liàn sān cì， xīng qī yī xīng qī sān hé xīng qī wǔ。",
         "vi": "Mình tập ba lần mỗi tuần, vào thứ Hai, thứ Tư và thứ Sáu.",
         "mode": "choice",
         "goalLabel": "Nói lịch tập hằng tuần",
@@ -1734,7 +1734,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "队员们配合得怎么样？",
-        "pinyin": "duì yuán men pèi hé de zěn me yàng?",
+        "pinyin": "duì yuán men pèi hé dé zěn me yàng？",
         "vi": "Các đội viên phối hợp thế nào?",
         "mode": "npc",
         "audio": "audio/female-f6bc03516d52.mp3"
@@ -1743,7 +1743,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我们配合得很好。",
-        "pinyin": "wǒ men pèi hé de hěn hǎo.",
+        "pinyin": "wǒ men pèi hé dé hěn hǎo。",
         "vi": "Chúng mình phối hợp rất tốt.",
         "mode": "tiles",
         "goalLabel": "Kể về tinh thần đồng đội",
@@ -1758,23 +1758,23 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "上次比赛，你的最好成绩是什么？",
-        "pinyin": "shàng cì bǐ sài, nǐ de zuì hǎo chéng jì shì shén me?",
+        "hanzi": "上次活动，你的最好结果是什么？",
+        "pinyin": "shàng cì huó dòng， nǐ de zuì hǎo jié guǒ shì shén me？",
         "vi": "Giải lần trước, thành tích tốt nhất của bạn là gì?",
         "mode": "npc",
-        "audio": "audio/female-23e293751fae.mp3",
-        "audioSlow": "audio/slow-ab0fc2924d1f.mp3"
+        "audio": "audio/male-1eee32e07126.mp3",
+        "audioSlow": "audio/slow-2b652248981f.mp3"
       },
       {
         "speaker": "Yubao",
         "voiceRole": "male",
-        "hanzi": "我跑步的最好成绩是十分钟。",
-        "pinyin": "wǒ pǎo bù de zuì hǎo chéng jì shì shí fēn zhōng.",
+        "hanzi": "我跑步的最好结果是十分钟。",
+        "pinyin": "wǒ pǎo bù de zuì hǎo jié guǒ shì shí fēn zhōng。",
         "vi": "Thành tích chạy tốt nhất của mình là mười phút.",
         "mode": "pinyin",
         "goalLabel": "Nói thành tích tốt nhất",
-        "audio": "audio/male-142d3a707f46.mp3",
-        "audioSlow": "audio/slow-f5b819e544a3.mp3"
+        "audio": "audio/male-6eb234cb0fb5.mp3",
+        "audioSlow": "audio/slow-762c2f5e1474.mp3"
       },
       {
         "speaker": "Linh",
@@ -1790,7 +1790,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "知道。他休息了两天，现在好多了。",
-        "pinyin": "zhī dao. tā xiū xi le liǎng tiān, xiàn zài hǎo duō le.",
+        "pinyin": "zhī dao。 tā xiū xi liǎo liǎng tiān， xiàn zài hǎo duō liǎo。",
         "vi": "Mình biết. Anh ấy nghỉ hai ngày rồi, giờ đỡ nhiều rồi.",
         "mode": "shadow",
         "goalLabel": "Cập nhật tình hình đội viên",
@@ -1800,12 +1800,12 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "明天的比赛，我们一起加油！",
-        "pinyin": "míng tiān de bǐ sài, wǒ men yī qǐ jiā yóu!",
+        "hanzi": "明天的活动，我们一起努力！",
+        "pinyin": "míng tiān de huó dòng， wǒ men yī qǐ nǔ lì！",
         "vi": "Giải ngày mai, chúng mình cùng cố lên nhé!",
         "mode": "npc",
-        "audio": "audio/female-024558cd2810.mp3",
-        "audioSlow": "audio/slow-caed46308d63.mp3"
+        "audio": "audio/male-0acecfe5c7e7.mp3",
+        "audioSlow": "audio/slow-80c00ed596f1.mp3"
       }
     ],
     "exercises": [
@@ -4374,18 +4374,18 @@
       {
         "id": "lt-nc-t14-1",
         "speaker": "Yubao",
-        "hanzi": "麻烦你帮我喂一下猫。",
-        "pinyin": "má fan nǐ bāng wǒ wèi yī xià māo",
+        "hanzi": "请你帮我喂一下猫。",
+        "pinyin": "qǐng nǐ bāng wǒ wèi yī xià māo。",
         "vi": "Phiền bạn giúp mình cho mèo ăn nhé.",
         "voiceRole": "male",
-        "audio": "audio/male-650d194e5992.mp3",
-        "audioSlow": "audio/slow-b09b8848b997.mp3"
+        "audio": "audio/male-f3daa31d547f.mp3",
+        "audioSlow": "audio/slow-5ed81a7c12de.mp3"
       },
       {
         "id": "lt-nc-t14-2",
         "speaker": "Linh",
         "hanzi": "好，早上一次，晚上一次，对吗？",
-        "pinyin": "hǎo zǎo shang yī cì wǎn shang yī cì duì ma",
+        "pinyin": "hǎo， zǎo shang yī cì， wǎn shang yī cì， duì ma？",
         "vi": "Được, sáng và tối mỗi buổi một lần, đúng không?",
         "voiceRole": "female",
         "audio": "audio/female-0e0646e3ca23.mp3",
@@ -4395,7 +4395,7 @@
         "id": "lt-nc-t14-3",
         "speaker": "Yubao",
         "hanzi": "对。它很乖，毛很长。",
-        "pinyin": "duì tā hěn guāi máo hěn cháng",
+        "pinyin": "duì。 tā hěn guāi， máo hěn cháng。",
         "vi": "Đúng. Nó rất ngoan, lông rất dài.",
         "voiceRole": "male",
         "audio": "audio/male-d7df3829657b.mp3",
@@ -4405,7 +4405,7 @@
         "id": "lt-nc-t14-4",
         "speaker": "Linh",
         "hanzi": "放心吧，我会好好照顾它。",
-        "pinyin": "fàng xīn ba wǒ huì hǎo hǎo zhào gu tā",
+        "pinyin": "fàng xīn ba， wǒ huì hǎo hǎo zhào gu tā。",
         "vi": "Yên tâm đi, mình sẽ chăm sóc nó cẩn thận.",
         "voiceRole": "female",
         "audio": "audio/female-c609d966f222.mp3",

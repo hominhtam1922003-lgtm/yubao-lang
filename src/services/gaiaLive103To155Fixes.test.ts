@@ -373,7 +373,7 @@ describe('Gaia Live Scan 5–10 Content & Data Regression Gates (Bugs 103–155)
     expect(getVisualCueForMeaning('đi (đến nơi nào đó)').id).toBe('move-go');
     expect(getVisualCueForMeaning('tên là, gọi là').id).toBe('speak-name');
     expect(getVisualCueForMeaning('số năm (5)').id).toBe('num-5');
-    expect(getVisualCueForMeaning('năm (lịch, thời gian)').id).toBe('word-card');
+    expect(getVisualCueForMeaning('năm (lịch, thời gian)').id).toBe('cal-year');
     expect(getVisualCueForMeaning('số không, không').id).toBe('num-0');
     expect(getVisualCueForMeaning('một trăm (100)').id).toBe('num-100');
     expect(getVisualCueForMeaning('chúc ngủ ngon').id).toBe('moon-night');
@@ -415,7 +415,7 @@ describe('Gaia Live Scan 5–10 Content & Data Regression Gates (Bugs 103–155)
     expect(getVisualCueForMeaning('ấm áp').id).toBe('nat-warm');
     expect(getVisualCueForMeaning('nghe').id).toBe('act-listen');
     expect(getVisualCueForMeaning('tên, họ tên').id).toBe('obj-nametag');
-    expect(getVisualCueForMeaning('tuổi').id).toBe('word-card');
+    expect(getVisualCueForMeaning('tuổi').id).toBe('age-years');
     expect(getVisualCueForMeaning('to, lớn').id).toBe('size-big');
     expect(getVisualCueForMeaning('nhỏ, bé').id).toBe('size-small');
     expect(getVisualCueForMeaning('nhiều').id).toBe('qty-many');

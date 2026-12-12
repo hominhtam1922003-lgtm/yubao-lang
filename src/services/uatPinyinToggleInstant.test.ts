@@ -324,9 +324,9 @@ describe('UAT Pinyin Toggle Instant Effect across Listening & All Screens (Tab B
     window.location.hash = '#/ja/radio/1';
     const cLangRadio = await renderLangRadioScreen(root, 'ja', 1);
     try {
-      expect(root.textContent).toContain('1,0×');
+      expect(root.textContent).toContain('0,85×');
       root.querySelector<HTMLButtonElement>('[data-lrd-spd]')?.click();
-      expect(root.textContent).toContain('0,72×');
+      expect(root.textContent).toContain('0,7×');
 
       // Sang Nhập vai thực chiến -> kiểm nút Dịch Việt & Furigana tức thì
       root.querySelector<HTMLButtonElement>('[data-lrd-rp]')?.click();

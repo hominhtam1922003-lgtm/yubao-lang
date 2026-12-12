@@ -39,7 +39,7 @@ import {
 import { gradeVietnameseTranslation } from './translationGrader';
 import { BESPOKE_CONCEPT_RULES } from '../data/vocabConceptSvgs';
 import { FLUENT_ILLUSTRATION_COUNT, FLUENT_PACK_BY_CUE_ID } from '../data/fluentEmojiIndex';
-import { areOptionVisualsDistinct, getVisualCueForMeaning } from './earlyLearnerAdapter';
+import { areOptionVisualsDistinct, getVisualCueForMeaning, renderConceptVisualBadgeHtml } from './earlyLearnerAdapter';
 import { getDisplayUnitMeta } from '../screens/LangPathScreen';
 import { formatHanziForDisplay, safeRadicalGlyph, toTraditionalHanzi } from '../utils/hanziScript';
 import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
@@ -584,24 +584,24 @@ describe('Tab 2 — 12 cổng khoá hồi quy toàn kho sau quét lại 11/12/20
     expect(enU15.radio.title.toLowerCase()).not.toContain('công sở');
   });
 
-  it('16. Phủ 100% tranh khái niệm cho từ cụ thể Mầm non 4–6 cả 3 ngôn ngữ, không ép 今年/年/岁 sang emoji sai nghĩa, >=224 SVG đặc thù & chống gán nhầm 36/36', () => {
+  it('16. Phủ 100% tranh khái niệm cho từ cụ thể Mầm non 4–6 cả 3 ngôn ngữ, gắn SVG lịch/tuổi riêng cho 今年/年/岁 (không đồng hồ), >=224 SVG đặc thù & chống gán nhầm 36/36', () => {
     expect(BESPOKE_CONCEPT_RULES.length).toBeGreaterThanOrEqual(224);
 
-    // Từ trừu tượng về năm/tuổi/thời gian KHÔNG ép icon đồng hồ hay bánh sinh nhật sai nghĩa
-    for (const [vi, target] of [
-      ['năm nay', '今年'],
-      ['năm (lịch, thời gian)', '年'],
-      ['tuổi', '岁'],
-      ['năm ngoái', '去年'],
-      ['năm sau', '明年'],
-      ['thời gian', '时间'],
-      ['lúc, thời gian, khi', '时候'],
+    // Từ lịch/tuổi có SVG lịch/tuổi riêng (KHÔNG dùng đồng hồ hay bánh sinh nhật sai nghĩa); từ thời gian chung thuần ngữ pháp giữ word-card + POS badge
+    for (const [vi, target, expectedId] of [
+      ['năm nay', '今年', 'cal-this-year'],
+      ['năm (lịch, thời gian)', '年', 'cal-year'],
+      ['tuổi', '岁', 'age-years'],
+      ['năm ngoái', '去年', 'cal-last-year'],
+      ['năm sau', '明年', 'cal-next-year'],
+      ['thời gian', '时间', 'word-card'],
+      ['lúc, thời gian, khi', '时候', 'word-card'],
     ]) {
-      expect(getVisualCueForMeaning(vi, target).id, `Không ép emoji sai nghĩa cho ${target}`).toBe('word-card');
+      expect(getVisualCueForMeaning(vi, target).id, `SVG riêng cho ${target}`).toBe(expectedId);
     }
 
-    // Kiểm 100% từ CỤ THỂ mầm non 4-6 cả 3 ngôn ngữ (chỉ loại trừ đúng 2 từ thời gian/tuổi trừu tượng 年, 岁)
-    const ABSTRACT_KIDS_OK = new Set(['年', '岁', '天', '昨天', '昨日', 'year', 'age', 'time']);
+    // Kiểm 100% từ CỤ THỂ mầm non 4-6 cả 3 ngôn ngữ (không còn từ nào rơi sang word-card ngoài từ thời gian/hư từ thuần ngữ pháp)
+    const ABSTRACT_KIDS_OK = new Set(['time']);
     const zhS1 = filterZhWordsForAgeBand(readZhStageWords(1), '4-6');
     const zhFallbacks = zhS1.filter(
       (w) => !ABSTRACT_KIDS_OK.has(w.hanzi) && getVisualCueForMeaning(w.meaningVi, w.hanzi).id === 'word-card',
@@ -868,25 +868,37 @@ describe('Tab 2 — 12 cổng khoá hồi quy toàn kho sau quét lại 11/12/20
     expect(duoSrc).toContain('<span class="hanzi">氵</span>');
   });
 
-  it('21. Chủ đề 3 ZH & phủ tranh cụ thể toàn kho: không trùng đồng hồ cho 年/月/号/星期, không trùng lưới 3x3 cho 四十/百/千/万, từ cụ thể mới khớp Fluent Emoji Color', () => {
-    // Không trùng đồng hồ ở nhóm thời gian/lịch trừu tượng
-    const neutralTopic3: Array<[string, string]> = [
-      ['năm (lịch, thời gian)', '年'],
-      ['năm nay', '今年'],
-      ['năm ngoái', '去年'],
-      ['ngày (trong tháng), số hiệu', '号'],
-      ['tuần, thứ', '星期'],
-      ['Chủ nhật (khẩu ngữ)', '星期天'],
-      ['Chủ nhật (văn viết)', '星期日'],
-      ['nửa năm', '半年'],
-      ['thứ hai, thứ nhì', '第二'],
+  it('21. Chủ đề 3 ZH & phủ tranh cụ thể toàn kho: SVG lịch màu riêng cho 年/月/号/星期 (không trùng đồng hồ), badge POS cho lượng từ (0 ô trống), và Fluent Emoji Color', () => {
+    // Nhóm lịch/thứ tự Chủ đề 3 có SVG lịch/thứ tự màu riêng, tuyệt đối KHÔNG dùng chung đồng hồ
+    const calTopic3: Array<[string, string, string]> = [
+      ['năm (lịch, thời gian)', '年', 'cal-year'],
+      ['năm nay', '今年', 'cal-this-year'],
+      ['năm ngoái', '去年', 'cal-last-year'],
+      ['ngày (trong tháng), số hiệu', '号', 'cal-day-num'],
+      ['tuần, thứ', '星期', 'cal-week'],
+      ['Chủ nhật (khẩu ngữ)', '星期天', 'cal-sunday'],
+      ['Chủ nhật (văn viết)', '星期日', 'cal-sunday'],
+      ['nửa năm', '半年', 'cal-half-year'],
+      ['thứ hai, thứ nhì', '第二', 'ord-second'],
+    ];
+    for (const [m, t, expId] of calTopic3) {
+      const cueId = getVisualCueForMeaning(m, t).id;
+      expect(cueId, `${t} (${m}) phải có SVG lịch/thứ tự riêng`).toBe(expId);
+      expect(cueId).not.toBe('obj-clock');
+      expect(cueId).not.toBe('time-clock');
+    }
+    // Nhóm lượng từ / hư từ thuần ngữ pháp giữ word-card ở getVisualCueForMeaning nhưng renderConceptVisualBadgeHtml luôn trả badge POS (0 ô trống)
+    const posTopic3: Array<[string, string]> = [
       ['cái (lượng từ chung)', '个'],
       ['tổng cộng', '一共'],
       ['một nửa', '一半'],
       ['một chút, một lát', '一下儿'],
     ];
-    for (const [m, t] of neutralTopic3) {
-      expect(getVisualCueForMeaning(m, t).id, `${t} (${m}) không được gán đồng hồ/icon lệch nghĩa`).toBe('word-card');
+    for (const [m, t] of posTopic3) {
+      expect(getVisualCueForMeaning(m, t).id, `${t} (${m}) không gán emoji lệch nghĩa`).toBe('word-card');
+      const badgeHtml = renderConceptVisualBadgeHtml(m, t, 40);
+      expect(badgeHtml).toContain('kids-visual-icon');
+      expect(badgeHtml).toContain('is-pos-badge');
     }
 
     // Số tròn chục/trăm/nghìn/vạn có badge số riêng, KHÔNG trùng lưới 3x3

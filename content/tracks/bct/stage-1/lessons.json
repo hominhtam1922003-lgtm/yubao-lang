@@ -3053,7 +3053,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "经理，我想确认一下订单。",
-        "pinyin": "jīng lǐ, wǒ xiǎng què rèn yī xià dìng dān.",
+        "pinyin": "jīng lǐ， wǒ xiǎng què rèn yī xià dìng dān。",
         "vi": "Thưa quản lý, tôi muốn xác nhận lại đơn hàng một chút ạ.",
         "mode": "npc",
         "audio": "audio/male-2118f2a18cc8.mp3"
@@ -3062,7 +3062,7 @@
         "speaker": "Quản lý",
         "voiceRole": "formal",
         "hanzi": "好的，请说。您要多少个？",
-        "pinyin": "hǎo de, qǐng shuō. nín yào duō shao gè?",
+        "pinyin": "hǎo de， qǐng shuō。 nín yào duō shao gè？",
         "vi": "Được, mời ngài nói. Ngài cần bao nhiêu cái ạ?",
         "mode": "npc",
         "audio": "audio/formal-831024a00a31.mp3"
@@ -3071,7 +3071,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "数量是一千个，对吗？",
-        "pinyin": "shù liàng shì yī qiān gè, duì ma?",
+        "pinyin": "shù liàng shì yī qiān gè， duì ma？",
         "vi": "Số lượng là một nghìn cái, đúng không ạ?",
         "mode": "choice",
         "goalLabel": "Xác nhận số lượng của đơn",
@@ -3100,18 +3100,18 @@
       {
         "speaker": "Quản lý",
         "voiceRole": "formal",
-        "hanzi": "对，数量没错。再确认一下规格。",
-        "pinyin": "duì, shù liàng méi cuò. zài què rèn yī xià guī gé.",
+        "hanzi": "对，数量对了。再确认一下规格。",
+        "pinyin": "duì， shù liàng duì liǎo。 zài què rèn yī xià guī gé。",
         "vi": "Đúng, số lượng không sai. Xác nhận lại quy cách một lần nữa nhé.",
         "mode": "npc",
-        "audio": "audio/formal-f94dd9aa4c4f.mp3",
-        "audioSlow": "audio/slow-ca3e72b2cc0e.mp3"
+        "audio": "audio/formal-bdc3efc4f287.mp3",
+        "audioSlow": "audio/slow-7b2eba54da9e.mp3"
       },
       {
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "尺寸和包装都要确认。",
-        "pinyin": "chǐ cun hé bāo zhuāng dōu yào què rèn.",
+        "pinyin": "chǐ cun hé bāo zhuāng dōu yào què rèn。",
         "vi": "Kích thước và đóng gói đều phải xác nhận ạ.",
         "mode": "tiles",
         "goalLabel": "Nhắc hai mục còn phải xác nhận",
@@ -3129,7 +3129,7 @@
         "speaker": "Quản lý",
         "voiceRole": "formal",
         "hanzi": "包装很好，您放心。",
-        "pinyin": "bāo zhuāng hěn hǎo, nín fàng xīn.",
+        "pinyin": "bāo zhuāng hěn hǎo， nín fàng xīn。",
         "vi": "Đóng gói rất tốt, ngài cứ yên tâm.",
         "mode": "npc",
         "audio": "audio/formal-757d035b59a5.mp3",
@@ -3139,7 +3139,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "好，我们明天签字，可以吗？",
-        "pinyin": "hǎo, wǒ men míng tiān qiān zì, kě yǐ ma?",
+        "pinyin": "hǎo， wǒ men míng tiān qiān zì， kě yǐ ma？",
         "vi": "Vâng, ngày mai chúng ta ký tên, được không ạ?",
         "mode": "shadow",
         "audio": "audio/male-50105e9c82f4.mp3"
@@ -3148,7 +3148,7 @@
         "speaker": "Quản lý",
         "voiceRole": "formal",
         "hanzi": "可以！合同我已经准备好了。",
-        "pinyin": "kě yǐ! hé tong wǒ yǐ jīng zhǔn bèi hǎo le.",
+        "pinyin": "kě yǐ！ hé tong wǒ yǐ jīng zhǔn bèi hǎo liǎo。",
         "vi": "Được! Hợp đồng tôi đã chuẩn bị xong rồi.",
         "mode": "npc",
         "audio": "audio/formal-d41fb5fe1ced.mp3",
@@ -3429,7 +3429,7 @@
         "id": "lt-bc-t4-1",
         "speaker": "Yubao",
         "hanzi": "我想确认一下订单。",
-        "pinyin": "wǒ xiǎng què rèn yī xià dìng dān.",
+        "pinyin": "wǒ xiǎng què rèn yī xià dìng dān。",
         "vi": "Tôi muốn xác nhận lại đơn hàng một chút.",
         "voiceRole": "male",
         "audio": "audio/male-0771d3eb73c4.mp3",
@@ -3438,18 +3438,18 @@
       {
         "id": "lt-bc-t4-2",
         "speaker": "Quản lý",
-        "hanzi": "数量是一千个，没错。",
-        "pinyin": "shù liàng shì yī qiān gè, méi cuò.",
+        "hanzi": "数量是一千个，对了。",
+        "pinyin": "shù liàng shì yī qiān gè， duì liǎo。",
         "vi": "Số lượng là một nghìn cái, không sai.",
         "voiceRole": "formal",
-        "audio": "audio/formal-bc230f0ea8bd.mp3",
-        "audioSlow": "audio/slow-073ddc19cbfb.mp3"
+        "audio": "audio/formal-2681ded34669.mp3",
+        "audioSlow": "audio/slow-bec7cc3c7cf4.mp3"
       },
       {
         "id": "lt-bc-t4-3",
         "speaker": "Yubao",
         "hanzi": "再确认一下规格和尺寸。",
-        "pinyin": "zài què rèn yī xià guī gé hé chǐ cun.",
+        "pinyin": "zài què rèn yī xià guī gé hé chǐ cun。",
         "vi": "Xác nhận lại quy cách và kích thước một lần nữa.",
         "voiceRole": "male",
         "audio": "audio/male-3526d17764dd.mp3",
@@ -3459,7 +3459,7 @@
         "id": "lt-bc-t4-4",
         "speaker": "Quản lý",
         "hanzi": "包装很好，您放心。",
-        "pinyin": "bāo zhuāng hěn hǎo, nín fàng xīn.",
+        "pinyin": "bāo zhuāng hěn hǎo， nín fàng xīn。",
         "vi": "Đóng gói rất tốt, ngài cứ yên tâm.",
         "voiceRole": "formal",
         "audio": "audio/formal-757d035b59a5.mp3",
@@ -5021,18 +5021,18 @@
         "id": "lt-bc-t6-1",
         "speaker": "Chị Hà",
         "voiceRole": "female",
-        "hanzi": "我给你发了邮件，附件是目录。",
-        "pinyin": "wǒ gěi nǐ fā le yóu jiàn, fù jiàn shì mù lù.",
+        "hanzi": "我给你发了附件，附件是目录。",
+        "pinyin": "wǒ gěi nǐ fā liǎo fù jiàn， fù jiàn shì mù lù。",
         "vi": "Chị đã gửi email cho em, tệp đính kèm là danh mục.",
-        "audio": "audio/female-0fb5c7812d16.mp3",
-        "audioSlow": "audio/slow-8ff20b918a98.mp3"
+        "audio": "audio/male-e39ef20b62b3.mp3",
+        "audioSlow": "audio/slow-728e209d4f12.mp3"
       },
       {
         "id": "lt-bc-t6-2",
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "经理，请查收我的回复。",
-        "pinyin": "jīng lǐ, qǐng chá shōu wǒ de huí fù.",
+        "pinyin": "jīng lǐ， qǐng chá shōu wǒ de huí fù。",
         "vi": "Quản lý, xin kiểm nhận hồi đáp của tôi.",
         "audio": "audio/male-c739d2f84faf.mp3",
         "audioSlow": "audio/slow-533fa86953a6.mp3"
@@ -5042,7 +5042,7 @@
         "speaker": "Quản lý",
         "voiceRole": "formal",
         "hanzi": "请尽快回复客户。",
-        "pinyin": "qǐng jǐn kuài huí fù kè hù.",
+        "pinyin": "qǐng jǐn kuài huí fù kè hù。",
         "vi": "Xin hồi đáp khách càng sớm càng tốt.",
         "audio": "audio/formal-535c92edf004.mp3",
         "audioSlow": "audio/slow-89e573225c9a.mp3"
@@ -5051,11 +5051,11 @@
         "id": "lt-bc-t6-4",
         "speaker": "Chị Hà",
         "voiceRole": "female",
-        "hanzi": "邮件的主题写订单号。",
-        "pinyin": "yóu jiàn de zhǔ tí xiě dìng dān hào.",
+        "hanzi": "附件的主题写订单号。",
+        "pinyin": "fù jiàn de zhǔ tí xiě dìng dān hào。",
         "vi": "Tiêu đề email viết số đơn hàng.",
-        "audio": "audio/female-b78ac79ce1f5.mp3",
-        "audioSlow": "audio/slow-c7d593958b54.mp3"
+        "audio": "audio/male-6ce2eb34d522.mp3",
+        "audioSlow": "audio/slow-1de39c4efd3a.mp3"
       }
     ],
     "exercises": [

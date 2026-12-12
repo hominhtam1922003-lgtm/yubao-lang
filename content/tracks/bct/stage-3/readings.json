@@ -2062,7 +2062,8 @@
     "knownPercent": 93,
     "newWords": [
       "突发",
-      "方案"
+      "方案",
+      "情况"
     ],
     "paragraphs": [
       {
@@ -2096,7 +2097,8 @@
           },
           {
             "w": "情况",
-            "pinyin": "qíng kuàng"
+            "pinyin": "qíng kuàng",
+            "isNew": true
           },
           {
             "w": "：",
@@ -2157,6 +2159,10 @@
           {
             "w": "但是",
             "pinyin": "dàn shì"
+          },
+          {
+            "w": " ",
+            "pinyin": ""
           },
           {
             "w": "经理",
@@ -2317,7 +2323,8 @@
           },
           {
             "w": "情况",
-            "pinyin": "qíng kuàng"
+            "pinyin": "qíng kuàng",
+            "isNew": true
           },
           {
             "w": "。",
@@ -2880,7 +2887,8 @@
     "cliffhangerVi": "Quản lý nói thị trường lớn hơn đang chờ ở chặng cuối — nhưng để bước vào thị trường mới, đoàn sẽ phải có một kế hoạch kinh doanh hoàn toàn mới và một khoản ngân sách chưa ai tính trước. Chặng 4 sẽ mở ra ở Ngân Xuyên.",
     "newWords": [
       "售后服务",
-      "方案"
+      "方案",
+      "情况"
     ],
     "paragraphs": [
       {
@@ -3162,7 +3170,8 @@
           },
           {
             "w": "情况",
-            "pinyin": "qíng kuàng"
+            "pinyin": "qíng kuàng",
+            "isNew": true
           },
           {
             "w": "。",

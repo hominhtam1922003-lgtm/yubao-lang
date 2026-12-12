@@ -2,9 +2,13 @@ import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderAppShell, renderFocusShell } from '../components/AppShell';
 import {
   canRevealListeningTranscript,
+  getDefaultRadioSpeedForStage,
   mountListeningCycle4Step,
   renderListeningCycleStepperHtml,
+  renderRadio5StepStepperHtml,
+  renderRadioModeSwitcherHtml,
   type ListeningCycleState,
+  type Radio5StepPhase,
 } from '../components/ListeningCycle4Step';
 import {
   closeSentenceToneBreakdownModal,
@@ -344,6 +348,21 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   const topicMeta = curriculum.stages.flatMap((s) => s.topics).find((t) => t.id === topicId);
   const initialQueryMode = parseHashRoute(window.location.hash).query.get('mode');
 
+  const stageDefaultSpeed = getDefaultRadioSpeedForStage(stage);
+  const effectiveDictations: ExerciseItem[] =
+    dictationExercises.length > 0
+      ? dictationExercises
+      : tracks.slice(0, 4).map((tr, idx) => ({
+          id: `rd-dict-${topicId}-${idx}`,
+          kind: 'dictation',
+          promptVi: `Nghe kỹ và chép lại câu thoại của ${tr.speaker || 'nhân vật'}`,
+          answer: tr.hanzi,
+          audio: tr.audio,
+          audioSlow: tr.audioSlow,
+          audioText: tr.hanzi,
+          explainVi: `${tr.hanzi} (${tr.pinyin}) = ${tr.vi}`,
+        }));
+
   // Wave 15 (#10 & #15): Nút Back của Radio luôn về thư viện Radio (không bao giờ rơi sang Truyện), thanh tiến độ bắt đầu ở 0% trước khi phát
   const shell = renderFocusShell({
     root,
@@ -354,11 +373,11 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   });
 
   let mode: 'radio' | 'dictation' | 'roleplay' | 'done' | 'empty' =
-    initialQueryMode === 'dictation' && dictationExercises.length > 0
+    initialQueryMode === 'dictation' && effectiveDictations.length > 0
       ? 'dictation'
       : tracks.length > 0
         ? 'radio'
-        : dictationExercises.length > 0
+        : effectiveDictations.length > 0
           ? 'dictation'
           : roleplayTurns.length > 0
             ? 'roleplay'
@@ -371,8 +390,14 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   let autoplayBlockedNotice = false;
   let audioErrorNotice = '';
   let blindListenCount = 0;
+  let detailListenedCount = 0;
+  let step2RecallDone = false;
+  let step2RecallPicked = '';
+  let step2RecallOk = false;
   let replayCompleted = false;
-  let speed: 1 | 0.75 = 1;
+  let blindReplayPending = false;
+  let isSlowSpeed = false;
+  let speed: number = stageDefaultSpeed;
   let showTranscript = false;
   let deafAutoOpenedTranscript = false;
   let showPinyin = settings.pinyinMode !== 'off';
@@ -404,13 +429,14 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     if (idx < 0 || idx >= tracks.length) {
       if (idx >= tracks.length && tracks.length > 0) {
         blindListenCount += 1;
-        if (showTranscript && speed === 1) {
+        if (blindReplayPending || (showTranscript && !isSlowSpeed)) {
           replayCompleted = true;
         }
+        blindReplayPending = false;
         // Wave 15 (#15): Nghe hết tập Radio là đánh dấu "Đã nghe" ngay trên thư viện & ghi nhận vào Hồ sơ
         if (!recorded) {
           markDuoNodeCompleted(`${track}:t${topicId}:radio`);
-          if (roleplayTurns.length === 0 && dictationExercises.length === 0) {
+          if (roleplayTurns.length === 0 && effectiveDictations.length === 0) {
             recorded = true;
             recordDailyQuestProgress({ lessons: 1 });
             void recordStudyActivity({
@@ -440,7 +466,8 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     playingIdx = idx;
     render();
     const tr = tracks[idx];
-    const src = speed === 0.75 && tr.audioSlow ? tr.audioSlow : tr.audio;
+    const src = isSlowSpeed && tr.audioSlow ? tr.audioSlow : tr.audio;
+    const targetRate = isSlowSpeed ? (tr.audioSlow ? 1 : 0.7) : stageDefaultSpeed;
     const nextAfter = () => {
       if (disposed || token !== radioQueueToken || playingIdx !== idx) return;
       radioSeqTimer = setTimeout(() => {
@@ -452,14 +479,14 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     };
     if (!src) {
       if (tr.hanzi) {
-        speakChineseTts(tr.hanzi, speed === 0.75 ? 0.75 : 1, nextAfter);
+        speakChineseTts(tr.hanzi, isSlowSpeed ? 0.7 : stageDefaultSpeed, nextAfter);
         return;
       }
       playTrackSeq(idx + 1);
       return;
     }
     void audioService
-      .play(src, speed === 0.75 && !tr.audioSlow ? 0.75 : 1, nextAfter, false)
+      .play(src, targetRate, nextAfter, false)
       .then((ok) => {
         if (disposed || token !== radioQueueToken || ok || playingIdx !== idx) return;
         const reason = audioService.getLastFailureReason();
@@ -581,13 +608,25 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     }
 
     if (mode === 'radio') {
+      disposeDictation?.();
+      disposeDictation = null;
       const deafAssistMode = getAccessibilityPrefs().deafFriendlyMode;
       const listenState: ListeningCycleState = {
         step: showTranscript ? (replayCompleted ? 'replay' : 'diff') : blindListenCount > 0 ? 'dictation' : 'blind',
         blindListenCount,
         replayCompleted,
         deafAssistMode,
+        dictationPassed: step2RecallDone ? step2RecallOk : undefined,
       };
+      const phase5: Radio5StepPhase = replayCompleted
+        ? 'replay'
+        : showTranscript
+          ? 'diff'
+          : detailListenedCount > 0
+            ? 'detail'
+            : blindListenCount > 0
+              ? 'blind'
+              : 'scene';
       const transcriptUnlocked = canRevealListeningTranscript(listenState);
       if (!transcriptUnlocked) {
         showTranscript = false;
@@ -596,15 +635,30 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         showTranscript = true;
         deafAutoOpenedTranscript = true;
       }
+      const preTeachWords = topicWords.slice(0, 5);
+      const keyTrack = tracks[0];
+      const recallDistractors = [
+        ...tracks.slice(1).map((t) => t.vi),
+        ...roleplayTurns.map((r) => r.npcVi),
+        ...topicWords.map((w) => w.examples?.[0]?.vi ?? ''),
+      ].filter((s) => Boolean(s) && s.trim().split(/\s+/).length >= 3 && s.trim() !== keyTrack?.vi?.trim());
+      const recallPool = keyTrack
+        ? Array.from(new Set([keyTrack.vi, ...recallDistractors])).slice(0, 3)
+        : [];
+      const recallOptions = recallPool.length >= 2 ? shuffleWithSeed(recallPool, topicId * 43 + 9) : recallPool;
+      const stageSpeedLabel = `${stageDefaultSpeed.toFixed(2).replace(/\.?0+$/, '').replace('.', ',')}×`;
       const radioPct =
         playingIdx >= 0
           ? Math.min(48, Math.round(((playingIdx + 1) / Math.max(1, tracks.length)) * 48))
-          : blindListenCount > 0
-            ? 50
-            : 0;
+          : replayCompleted
+            ? 75
+            : blindListenCount > 0
+              ? 50
+              : 0;
       shell.setProgress(radioPct);
       shell.body.innerHTML = `
         <section class="ac-question-stage">
+          ${renderRadioModeSwitcherHtml('comprehension', { dictCount: effectiveDictations.length })}
           ${
             deafAssistMode
               ? `<div data-deaf-mode-banner style="margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-sky-soft, #E0F2FE);border:1px solid var(--ac-sky, #0284C7);font-size:12.5px;font-weight:700;color:var(--ac-ink);">🔇 Chế độ hỗ trợ nghe kém đang bật — bản chép lời đã mở sẵn và không bắt buộc nghe mù.</div>`
@@ -613,9 +667,30 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           <div style="margin-bottom:10px;">
             <span class="yw-room-pill is-sky">Đài Radio Yubao · Tập ${topicId}</span>
           </div>
-          ${renderListeningCycleStepperHtml(listenState)}
+          ${renderRadio5StepStepperHtml({
+            phase: phase5,
+            step2Done: step2RecallDone,
+            step2Ok: step2RecallOk,
+            replayCompleted,
+          })}
+          <div style="display:none;">${renderListeningCycleStepperHtml(listenState)}</div>
           <h2 style="margin:0 0 6px;font-size:23px;font-weight:800;color:var(--ac-ink);">${escapeHtml(topicMeta?.title ?? `Tập ${topicId}`)}</h2>
-          <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);">Nghe liền mạch ${tracks.length} câu thoại mẫu trước khi mở phụ đề để luyện phản xạ nghe tự nhiên.</p>
+          <p style="margin:0 0 14px;font-size:14px;color:var(--ac-muted);">Nghe liền mạch ${tracks.length} câu thoại mẫu trước khi mở phụ đề để luyện phản xạ nghe tự nhiên.</p>
+          ${
+            preTeachWords.length > 0
+              ? `<div class="clay-card" data-rd-preteach style="margin-bottom:14px;padding:12px 14px;background:var(--ac-bg-soft);text-align:left;">
+                  <div style="font-size:12px;font-weight:800;color:var(--ac-sky-deep);margin-bottom:6px;text-transform:uppercase;">Bước 1 · Bối cảnh &amp; Từ khoá trước khi nghe (chạm để nghe)</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                    ${preTeachWords
+                      .map(
+                        (w) =>
+                          `<button type="button" class="chip" data-rd-preteach-play="${escapeHtml(w.hanzi)}" data-rd-preteach-audio="${escapeHtml(w.audio ?? '')}" style="cursor:pointer;font-size:12.5px;border:1px solid var(--ac-border);background:var(--ac-surface);"><strong class="hanzi">${escapeHtml(formatHanziForDisplay(w.hanzi))}</strong>${showPinyin && w.pinyin ? ` <span class="pinyin" style="font-size:11.5px;">${colorizeTonePinyin(w.pinyin)}</span>` : ''} · ${escapeHtml(w.meaningVi)}</button>`,
+                      )
+                      .join('')}
+                  </div>
+                </div>`
+              : ''
+          }
 
           <div class="clay-card" style="padding:26px 22px;margin-bottom:18px;text-align:center;">
             <div style="width:56px;height:56px;border-radius:16px;background:var(--ac-sky-soft);color:var(--ac-sky-deep);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;">
@@ -624,7 +699,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
             <div style="font-weight:800;font-size:16.5px;color:var(--ac-ink);margin-bottom:4px;">
               ${playingIdx >= 0 ? `Đang phát lượt ${playingIdx + 1}/${tracks.length} · ${escapeHtml(tracks[playingIdx]?.speaker ?? 'Phát thanh viên')}` : 'Bấm Phát Radio để nghe toàn bộ cuộc trò chuyện'}
             </div>
-            <div style="font-size:13px;color:var(--ac-muted);margin-bottom:16px;">Tốc độ hiện tại: ${speed === 1 ? 'Tốc độ thường (1,0×)' : 'Nghe chậm rõ thanh điệu'}</div>
+            <div style="font-size:13px;color:var(--ac-muted);margin-bottom:16px;">Tốc độ hiện tại: ${isSlowSpeed ? 'Nghe chậm rõ thanh điệu (0,7×)' : `Chuẩn Cấp ${stage} (${stageSpeedLabel})`}</div>
             ${
               autoplayBlockedNotice
                 ? `<div data-audio-autoplay-prompt style="margin:0 auto 14px;max-width:440px;padding:10px 13px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.45);font-size:13px;font-weight:700;color:var(--ac-ink);">🔊 Trình duyệt tạm chặn tự phát — chạm nút Phát bên dưới để nghe giọng mẫu.</div>`
@@ -646,16 +721,69 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
               }
               <button type="button" class="btn ${pausedAtIdx >= 0 && playingIdx < 0 ? 'btn-soft' : 'btn-comm'}" data-rd-play-all>${playingIdx >= 0 ? 'Tạm dừng' : 'Phát toàn bộ Radio'}</button>
               ${playingIdx >= 0 ? `<button type="button" class="btn btn-soft" data-rd-stop-all>Dừng hẳn</button>` : ''}
-              <button type="button" class="btn btn-soft" data-rd-speed>${speed === 1 ? 'Chuyển sang chậm' : 'Chuyển tốc độ chuẩn'}</button>
-              <button type="button" class="btn btn-soft" data-rd-toggle-tr ${transcriptUnlocked ? '' : 'disabled'} title="${transcriptUnlocked ? 'Mở/ẩn bản chép lời đối chiếu' : 'Nghe xong 1 lượt mù đầu tiên để mở bản chép lời'}">${showTranscript ? 'Ẩn bản chép lời' : transcriptUnlocked ? 'Hiện bản chép lời' : 'Bản chép lời (nghe xong 1 lượt để mở)'}</button>
+              <button type="button" class="btn btn-soft" data-rd-speed>${isSlowSpeed ? `Về chuẩn (${stageSpeedLabel})` : 'Nghe chậm (0,7×)'}</button>
+              <button type="button" class="btn btn-soft" data-rd-toggle-tr ${transcriptUnlocked ? '' : 'disabled'} title="${transcriptUnlocked ? 'Mở/ẩn bản chép lời đối chiếu' : 'Nghe xong 1 lượt mù đầu tiên để mở bản chép lời'}">${showTranscript ? 'Ẩn bản chép lời' : transcriptUnlocked ? 'Bước 4: Hiện bản chép lời' : 'Bản chép lời (nghe xong 1 lượt để mở)'}</button>
+              ${
+                transcriptUnlocked
+                  ? `<button type="button" class="btn btn-listen" data-rd-blind-replay>${replayCompleted ? 'Đã nghe lại mù ✓' : `Bước 5: Nghe lại mù (${stageSpeedLabel})`}</button>`
+                  : ''
+              }
               ${
                 showTranscript
-                  ? `<button type="button" class="btn btn-listen" data-rd-replay-1x>${replayCompleted ? 'Đã nghe lại 1,0× ✓' : 'Bước 4: Nghe lại 1,0×'}</button>
+                  ? `<button type="button" class="btn btn-listen" data-rd-replay-1x>${replayCompleted ? 'Đã nghe lại 1,0× ✓' : 'Bước 5: Nghe lại chuẩn'}</button>
                      <button type="button" class="btn btn-sm ${showPinyin ? 'btn-comm' : 'btn-soft'}" data-rd-toggle-py>Pinyin: ${showPinyin ? 'Bật' : 'Tắt'}</button>`
                   : ''
               }
             </div>
           </div>
+
+          ${
+            blindListenCount > 0 && !deafAssistMode && recallOptions.length >= 2 && keyTrack
+              ? `<div class="clay-card" data-rd-step2-recall style="padding:16px 18px;margin-bottom:16px;text-align:left;">
+                   <div style="font-size:12px;font-weight:800;color:var(--ac-sky-deep);text-transform:uppercase;margin-bottom:4px;">Bước 2 · Nghe mù nắm ý chính</div>
+                   <div style="font-size:14px;font-weight:700;color:var(--ac-ink);margin-bottom:10px;">Câu mở đầu của <strong>${escapeHtml(keyTrack.speaker || 'người nói')}</strong> mang ý nào sau đây?</div>
+                   <div style="display:grid;gap:8px;">
+                     ${recallOptions
+                       .map((opt) => {
+                         const picked = step2RecallPicked === opt;
+                         const isRight = step2RecallDone && step2RecallOk && opt === keyTrack.vi;
+                         return `<button type="button" class="yw-match-card ${isRight ? 'is-correct' : picked && !step2RecallOk ? 'is-wrong' : ''}" data-rd-recall-pick="${escapeHtml(opt)}" ${step2RecallDone ? 'disabled' : ''} style="min-height:48px;padding:9px 12px;text-align:left;align-items:flex-start;">
+                           <span style="font-size:13.5px;font-weight:700;">${escapeHtml(opt)}</span>
+                         </button>`;
+                       })
+                       .join('')}
+                   </div>
+                   ${
+                     step2RecallDone
+                       ? `<div data-rd-recall-result style="margin-top:8px;font-size:13px;font-weight:700;color:${step2RecallOk ? 'var(--ac-brand-text)' : 'var(--ac-err-deep)'};display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                           <span>${step2RecallOk ? '✓ Chính xác! Bạn có thể nghe chi tiết từng câu hoặc mở bản chép lời.' : 'Chưa khớp — hãy bấm Nghe lại câu hoặc thử chọn đáp án khác nhé!'}</span>
+                           ${!step2RecallOk ? `<button type="button" class="btn btn-sm btn-listen" data-rd-recall-retry>Thử lại</button>` : ''}
+                         </div>`
+                       : ''
+                   }
+                 </div>`
+              : ''
+          }
+
+          ${
+            transcriptUnlocked && !showTranscript && tracks.length > 0
+              ? `<div class="clay-card" data-rd-sentence-list style="padding:14px 16px;margin-bottom:16px;text-align:left;">
+                   <div style="font-size:12px;font-weight:800;color:var(--ac-sky-deep);text-transform:uppercase;margin-bottom:8px;">Bước 3 · Nghe chi tiết từng câu (chưa mở chữ — rèn tai nghe từng câu)</div>
+                   <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                     ${tracks
+                       .map(
+                         (tr, idx) => `
+                         <div style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+                           <button type="button" class="btn btn-sm ${playingIdx === idx ? 'btn-comm' : 'btn-listen'}" data-rd-detail-one="${idx}">Câu ${idx + 1} (${escapeHtml(tr.speaker || 'Thoại')})</button>
+                           <button type="button" class="btn btn-sm btn-soft" data-rd-detail-slow="${idx}" title="Nghe câu ${idx + 1} chậm 0,7×">0,7×</button>
+                         </div>
+                       `,
+                       )
+                       .join('')}
+                   </div>
+                 </div>`
+              : ''
+          }
 
           ${
             showTranscript
@@ -681,8 +809,8 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
 
           <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
             ${
-              dictationExercises.length > 0
-                ? `<button type="button" class="btn btn-listen" data-rd-goto-dictation ${transcriptUnlocked ? '' : 'disabled'} title="${transcriptUnlocked ? 'Vào Chép chính tả 4 bước' : 'Nghe xong 1 lượt Radio để mở Chép chính tả'}">Chép chính tả 4 bước (${dictationExercises.length}) →</button>`
+              effectiveDictations.length > 0
+                ? `<button type="button" class="btn btn-listen" data-rd-goto-dictation ${transcriptUnlocked ? '' : 'disabled'} title="${transcriptUnlocked ? 'Vào Chép chính tả 4 bước' : 'Nghe xong 1 lượt Radio để mở Chép chính tả'}">Chép chính tả 4 bước (${effectiveDictations.length}) →</button>`
                 : ''
             }
             ${
@@ -694,12 +822,92 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         </section>
       `;
 
+      shell.body.querySelector('[data-radio-mode-tab="dictation"]')?.addEventListener('click', () => {
+        if (effectiveDictations.length === 0) return;
+        cancelRadioQueue();
+        playingIdx = -1;
+        dictationIdx = 0;
+        mode = 'dictation';
+        render();
+      });
+      shell.body.querySelectorAll<HTMLElement>('[data-rd-preteach-play]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const hz = b.dataset.rdPreteachPlay ?? '';
+          const src = b.dataset.rdPreteachAudio ?? '';
+          cancelRadioQueue();
+          if (src) {
+            void audioService.play(src, stageDefaultSpeed);
+          } else if (hz) {
+            speakChineseTts(hz, stageDefaultSpeed);
+          }
+        });
+      });
+      shell.body.querySelectorAll<HTMLElement>('[data-rd-recall-pick]').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (step2RecallDone || !keyTrack) return;
+          step2RecallPicked = b.dataset.rdRecallPick ?? '';
+          step2RecallOk = step2RecallPicked === keyTrack.vi;
+          step2RecallDone = true;
+          audioService.playSfx(step2RecallOk ? 'ok' : 'err');
+          render();
+        });
+      });
+      shell.body.querySelector('[data-rd-recall-retry]')?.addEventListener('click', () => {
+        step2RecallDone = false;
+        step2RecallPicked = '';
+        step2RecallOk = false;
+        render();
+      });
+      const playSingleRdTrack = (i: number, slow: boolean) => {
+        const tr = tracks[i];
+        if (!tr) return;
+        cancelRadioQueue();
+        const token = radioQueueToken;
+        playingIdx = i;
+        detailListenedCount += 1;
+        const src = slow && tr.audioSlow ? tr.audioSlow : tr.audio;
+        const playRate = slow ? (tr.audioSlow ? 1 : 0.7) : stageDefaultSpeed;
+        if (src) {
+          void audioService.play(src, playRate).then((ok) => {
+            if (disposed || token !== radioQueueToken) return;
+            if (!ok) {
+              pausedAtIdx = i;
+              playingIdx = -1;
+              if (audioService.getLastFailureReason() === 'autoplay-blocked') {
+                autoplayBlockedNotice = true;
+              } else {
+                audioErrorNotice = 'Chưa tải được file âm thanh mẫu MP3 (kiểm tra kết nối mạng) — hãy bấm thử lại.';
+              }
+              if (!disposed) render();
+            }
+          });
+        } else if (tr.hanzi) {
+          speakChineseTts(tr.hanzi, slow ? 0.7 : stageDefaultSpeed);
+        }
+        render();
+      };
+      shell.body.querySelectorAll<HTMLElement>('[data-rd-detail-one]').forEach((b) => {
+        b.addEventListener('click', () => playSingleRdTrack(Number(b.dataset.rdDetailOne), false));
+      });
+      shell.body.querySelectorAll<HTMLElement>('[data-rd-detail-slow]').forEach((b) => {
+        b.addEventListener('click', () => playSingleRdTrack(Number(b.dataset.rdDetailSlow), true));
+      });
+      shell.body.querySelector('[data-rd-blind-replay]')?.addEventListener('click', () => {
+        if (!transcriptUnlocked) return;
+        isSlowSpeed = false;
+        speed = stageDefaultSpeed;
+        showTranscript = false;
+        blindReplayPending = true;
+        playTrackSeq(0);
+      });
       shell.body.querySelector('[data-rd-retry-mp3]')?.addEventListener('click', () => {
         const startIdx = pausedAtIdx >= 0 ? pausedAtIdx : 0;
         playTrackSeq(startIdx);
       });
       shell.body.querySelector('[data-rd-replay-1x]')?.addEventListener('click', () => {
-        speed = 1;
+        isSlowSpeed = false;
+        speed = stageDefaultSpeed;
+        blindReplayPending = true;
         playTrackSeq(0);
       });
       shell.body.querySelector('[data-radio-resume-interrupted]')?.addEventListener('click', () => {
@@ -723,7 +931,8 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         render();
       });
       shell.body.querySelector('[data-rd-speed]')?.addEventListener('click', () => {
-        speed = speed === 1 ? 0.75 : 1;
+        isSlowSpeed = !isSlowSpeed;
+        speed = isSlowSpeed ? 0.7 : stageDefaultSpeed;
         if (playingIdx >= 0) {
           playTrackSeq(playingIdx);
           return;
@@ -816,23 +1025,30 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     if (mode === 'dictation') {
       disposeDictation?.();
       disposeDictation = null;
-      const ex = dictationExercises[dictationIdx];
+      const ex = effectiveDictations[dictationIdx];
       if (!ex) {
         mode = roleplayTurns.length > 0 ? 'roleplay' : 'done';
         render();
         return;
       }
-      shell.setProgress(48 + Math.round(((dictationIdx + 1) / Math.max(1, dictationExercises.length)) * 22));
+      shell.setProgress(48 + Math.round(((dictationIdx + 1) / Math.max(1, effectiveDictations.length)) * 22));
       shell.body.innerHTML = `
         <section class="ac-question-stage" data-rd-dictation-stage="${escapeHtml(ex.id)}">
+          ${renderRadioModeSwitcherHtml('dictation', { dictCount: effectiveDictations.length })}
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-            <span class="yw-room-pill is-sky">Chép chính tả 4 bước · Bài ${dictationIdx + 1}/${dictationExercises.length}</span>
-            <button type="button" class="btn btn-sm btn-soft" data-rd-back-radio>← Quay lại Radio</button>
+            <span class="yw-room-pill is-sky">Chép chính tả 4 bước · Bài ${dictationIdx + 1}/${effectiveDictations.length}</span>
+            <button type="button" class="btn btn-sm btn-soft" data-rd-back-radio>← Về Nghe hiểu 5 bước</button>
           </div>
           <h2 style="margin:0 0 8px;font-size:21px;font-weight:800;color:var(--ac-ink);">${escapeHtml(topicMeta?.title ?? `Chủ đề ${topicId}`)}</h2>
           <div data-rd-dictation-host></div>
         </section>
       `;
+      shell.body.querySelector('[data-radio-mode-tab="comprehension"]')?.addEventListener('click', () => {
+        disposeDictation?.();
+        disposeDictation = null;
+        mode = tracks.length > 0 ? 'radio' : 'done';
+        render();
+      });
       shell.body.querySelector('[data-rd-back-radio]')?.addEventListener('click', () => {
         disposeDictation?.();
         disposeDictation = null;
@@ -856,7 +1072,8 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           deafAssistMode: getAccessibilityPrefs().deafFriendlyMode,
           onComplete: (summary) => {
             if (summary.ok) dictationCorrect += 1;
-            if (dictationIdx + 1 < dictationExercises.length) {
+            blindListenCount = Math.max(1, blindListenCount);
+            if (dictationIdx + 1 < effectiveDictations.length) {
               dictationIdx += 1;
               render();
             } else {

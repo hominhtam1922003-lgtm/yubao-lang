@@ -1,0 +1,474 @@
+{
+  "generatedAt": "2026-12-12T05:22:33.241Z",
+  "engine": "Xenova/whisper-small (q8, Node/ONNX, locked language)",
+  "totalChecked": 248,
+  "passed": 243,
+  "failedOrLowOverlap": [
+    {
+      "lang": "zh",
+      "relPath": "audio/slow-eef036fd1bed.mp3",
+      "text": "下午，玉宝在公司工作。玉宝发附件给客户，附件是目录和报价。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "group": "regenerated",
+      "got": "下午,預保在公司工作。預保發復健給客戶,復健時目錄和報價。",
+      "overlap": 0.4,
+      "ok": false,
+      "durationSec": 9.1,
+      "gotSimplified": "下午,预保在公司工作。预保发復健给客户,復健时目录和报价。",
+      "simplifiedOverlap": 0.64
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/male-ab5585f3e585.mp3",
+      "text": "我每天预习新字，也再学课文。",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-10%",
+      "group": "regenerated",
+      "got": "我每天欲息心字,也在學客文。",
+      "overlap": 0.5,
+      "ok": false,
+      "durationSec": 3.9,
+      "gotSimplified": "我每天欲息心字,也在学客文。",
+      "simplifiedOverlap": 0.58
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/slow-323a5a98a88b.mp3",
+      "text": "我每天预习新字，也再学课文。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "group": "regenerated",
+      "got": "我每天欲息心词,也在学课文。",
+      "overlap": 0.58,
+      "ok": false,
+      "durationSec": 4.4,
+      "gotSimplified": "我每天欲息心词,也在学课文。",
+      "simplifiedOverlap": 0.58
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/male-148ae376c7f5.mp3",
+      "text": "我每天预习新字，也再看课文。",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-10%",
+      "group": "regenerated",
+      "got": "我每天欲息心字,也在看客文。",
+      "overlap": 0.58,
+      "ok": false,
+      "durationSec": 3.8,
+      "gotSimplified": "我每天欲息心字,也在看客文。",
+      "simplifiedOverlap": 0.58
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/slow-1e48e30e7d9a.mp3",
+      "text": "我每天预习新字，也再看课文。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "group": "regenerated",
+      "got": "我每天欲洗新次,也在看客文。",
+      "overlap": 0.58,
+      "ok": false,
+      "durationSec": 4.4,
+      "gotSimplified": "我每天欲洗新次,也在看客文。",
+      "simplifiedOverlap": 0.58
+    }
+  ],
+  "padded1CharSample": [
+    {
+      "lang": "zh",
+      "relPath": "audio/teacher-7b4ffc5cd2e1.mp3",
+      "text": "你",
+      "group": "padded-1char",
+      "got": "你",
+      "overlap": 1,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/teacher-ec4589ca8bd2.mp3",
+      "text": "好",
+      "group": "padded-1char",
+      "got": "好。",
+      "overlap": 1,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/teacher-bdd7940c5fe4.mp3",
+      "text": "妈",
+      "group": "padded-1char",
+      "got": "妈",
+      "overlap": 1,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/teacher-73ff60a91657.mp3",
+      "text": "爸",
+      "group": "padded-1char",
+      "got": "爸",
+      "overlap": 1,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/teacher-d439ffbf6513.mp3",
+      "text": "啊",
+      "group": "padded-1char",
+      "got": "啊",
+      "overlap": 1,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/teacher-5579236387ff.mp3",
+      "text": "我",
+      "group": "padded-1char",
+      "got": "我",
+      "overlap": 1,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/teacher-dc09219cde44.mp3",
+      "text": "饿",
+      "group": "padded-1char",
+      "got": "啊",
+      "overlap": 0,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/teacher-f62cfe40ad44.mp3",
+      "text": "一",
+      "group": "padded-1char",
+      "got": "哼",
+      "overlap": 0,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/teacher-72225d699db1.mp3",
+      "text": "五",
+      "group": "padded-1char",
+      "got": "喔",
+      "overlap": 0,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/teacher-7279d9c7fde4.mp3",
+      "text": "女",
+      "group": "padded-1char",
+      "got": "你",
+      "overlap": 0,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/teacher-9377fc0625af.mp3",
+      "text": "喝",
+      "group": "padded-1char",
+      "got": "呵!",
+      "overlap": 0,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/zh/433ea2216fa5.mp3",
+      "text": "麻",
+      "group": "padded-1char",
+      "got": "馬?",
+      "overlap": 0,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/teacher-6d7bccf74404.mp3",
+      "text": "马",
+      "group": "padded-1char",
+      "got": "馬",
+      "overlap": 0,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/zh/634370687035.mp3",
+      "text": "骂",
+      "group": "padded-1char",
+      "got": "嘛!",
+      "overlap": 0,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/teacher-cbe98e9ab553.mp3",
+      "text": "吗",
+      "group": "padded-1char",
+      "got": "嘛",
+      "overlap": 0,
+      "ok": true
+    }
+  ],
+  "regeneratedSample": [
+    {
+      "lang": "zh",
+      "relPath": "audio/story-287f5315f404.mp3",
+      "text": "今天，玉宝去公司见经理。玉宝说：“您好！这是我的名片。” 经理是市场部门的负责人。他很高兴，说：“我们交换名片吧！” 玉宝想请教几个问题。经理说：“没问题，我们是朋友，也是客户。”大家很高兴。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-10%",
+      "group": "regenerated",
+      "got": "今天,玉寶去公司见经理。玉寶说,你好。这是我的名片。经理是市场部门的负责人。她很高兴,说,我们交换名片吧。玉寶想请教几个问题。经理说,没问题,我们是朋友,也是客户。大家很高兴。",
+      "overlap": 0.93,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/story-d010de9e5ec2.mp3",
+      "text": "经理是市场部门的负责人。他很高兴，说：“我们交换名片吧！”",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-10%",
+      "group": "regenerated",
+      "got": "經理是市場部門的負責人。他很高興,說,我們交換明天吧。",
+      "overlap": 0.52,
+      "ok": false
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/slow-b3130450f790.mp3",
+      "text": "经理是市场部门的负责人。他很高兴，说：“我们交换名片吧！”",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "group": "regenerated",
+      "got": "經理是市場部門的負責人。他很高興,說,我們交換明天吧。",
+      "overlap": 0.52,
+      "ok": false
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/story-352398ccb48f.mp3",
+      "text": "今天，玉宝和经理看订单。玉宝说：“我想确认一下订单。” 经理说：“数量是一千个，对的。规格和尺寸都很好。” 玉宝看包装，包装很好。他很高兴，说：“明天我们签字！”",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-10%",
+      "group": "regenerated",
+      "got": "今天,玉寶和经理看订单。玉寶说,我想确认一下订单。经理说,数量是1000个,对的。规格和尺寸都很好。玉寶看包装,包装很好。她很高兴,说,明天我们签字。",
+      "overlap": 0.92,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/story-0d8b79f5229a.mp3",
+      "text": "经理说：“数量是一千个，对的。规格和尺寸都很好。”",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-10%",
+      "group": "regenerated",
+      "got": "經理說,數量是1000個,對的。規格和尺寸都很好。",
+      "overlap": 0.58,
+      "ok": false
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/slow-28d7ec333fa8.mp3",
+      "text": "经理说：“数量是一千个，对的。规格和尺寸都很好。”",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "group": "regenerated",
+      "got": "經理說,數量是一千個,對的,規格和尺寸都很好。",
+      "overlap": 0.68,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/story-e696a80e3795.mp3",
+      "text": "下午，玉宝在公司工作。玉宝发附件给客户，附件是目录和报价。 客户很快回复玉宝。客户说：附件收到了，谢谢！ 玉宝很高兴。玉宝给经理打电话：客户确认订单了！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-10%",
+      "group": "regenerated",
+      "got": "下午,玉寶在公司工作。玉寶發付件給客戶,付件時目錄和報價。客戶很快回覆玉寶。客戶說,付件收到了。謝謝。玉寶很高興。玉寶給經理打電話,客戶確認訂單了。",
+      "overlap": 0.51,
+      "ok": false
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/story-afbe574363d6.mp3",
+      "text": "下午，玉宝在公司工作。玉宝发附件给客户，附件是目录和报价。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-10%",
+      "group": "regenerated",
+      "got": "下午,玉寶在公司工作。玉寶發付件給客戶,付件時目錄和報價。",
+      "overlap": 0.56,
+      "ok": false
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/slow-eef036fd1bed.mp3",
+      "text": "下午，玉宝在公司工作。玉宝发附件给客户，附件是目录和报价。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "group": "regenerated",
+      "got": "下午,預保在公司工作。預保發復健給客戶,復健時目錄和報價。",
+      "overlap": 0.4,
+      "ok": false
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/story-13e93b764120.mp3",
+      "text": "今天，玉宝和大家在公司开会。我们看订单，看日程。 客户打电话说：你们的产品很好，我要下订单！这是我们的第一个订单，大家很高兴。 经理说：明天我们签字，好吗？玉宝说：好，我安排合同和发票。 下午，经理又打电话来：下个星期，我们洽谈新订单和单价。玉宝看日程，很高兴。新的工作要开始了！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-10%",
+      "group": "regenerated",
+      "got": "今天,玉寶和大家在公司開會。我們看訂單,看日程。客戶打電話說,你們的產品很好,我要下訂單。這是我們的第一個訂單,大家很高興。經理說,明天我們簽字,好嗎?玉寶說,好,我安排合同和發票。下午,經理又打電話來,下個星期,我們洽談新訂單和單價。",
+      "overlap": 0.6,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/story-b5eea8f5aad8.mp3",
+      "text": "经理说：明天我们签字，好吗？玉宝说：好，我安排合同和发票。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-10%",
+      "group": "regenerated",
+      "got": "經理說,明天我們簽字,好嗎?玉寶說,好,我安排合同和發票。",
+      "overlap": 0.65,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/slow-42620479ac26.mp3",
+      "text": "经理说：明天我们签字，好吗？玉宝说：好，我安排合同和发票。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "group": "regenerated",
+      "got": "經理說,明天我們簽字,好嗎?玉寶說,好,我安排合同和發票。",
+      "overlap": 0.65,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/story-15fa14445c6a.mp3",
+      "text": "玉宝又来到中国学习。这次，他想住得久一点儿，学得认真一点儿。 玉宝来自越南，他的家乡是河内。他大学的专业是中文，今年毕业。 老师说：你的经验不多，但是你很努力。玉宝很高兴，他想在这里工作和生活。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-10%",
+      "group": "regenerated",
+      "got": "玉寶又來到中國學習,這次他想住得久一點,學得認真一點。玉寶來自越南,他的家鄉是河內。他大學的專業是中文,今年畢業。老師說,你的經驗不多,但是你很努力。玉寶很高興,他想在這裡工作和生活。",
+      "overlap": 0.65,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/story-dcddaf3ef000.mp3",
+      "text": "玉宝来自越南，他的家乡是河内。他大学的专业是中文，今年毕业。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-10%",
+      "group": "regenerated",
+      "got": "玉寶來自越南,他的家鄉是河內。他大學的專業是中文,今年畢業。",
+      "overlap": 0.65,
+      "ok": true
+    },
+    {
+      "lang": "zh",
+      "relPath": "audio/slow-76a27ee8620c.mp3",
+      "text": "玉宝来自越南，他的家乡是河内。他大学的专业是中文，今年毕业。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "group": "regenerated",
+      "got": "玉寶來自越南,他的家鄉是河內。他大學的專業是中文,今年畢業。",
+      "overlap": 0.65,
+      "ok": true
+    }
+  ],
+  "recheckedWithSimplifiedAndChunking": {
+    "recheckedCount": 26,
+    "passedAfterNormalizationAndChunking": 21,
+    "stillFailed": [
+      {
+        "lang": "zh",
+        "relPath": "audio/slow-eef036fd1bed.mp3",
+        "text": "下午，玉宝在公司工作。玉宝发附件给客户，附件是目录和报价。",
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "-25%",
+        "group": "regenerated",
+        "got": "下午,預保在公司工作。預保發復健給客戶,復健時目錄和報價。",
+        "overlap": 0.4,
+        "ok": false,
+        "durationSec": 9.1,
+        "gotSimplified": "下午,预保在公司工作。预保发復健给客户,復健时目录和报价。",
+        "simplifiedOverlap": 0.64
+      },
+      {
+        "lang": "zh",
+        "relPath": "audio/male-ab5585f3e585.mp3",
+        "text": "我每天预习新字，也再学课文。",
+        "voice": "zh-CN-YunxiNeural",
+        "rate": "-10%",
+        "group": "regenerated",
+        "got": "我每天欲息心字,也在學客文。",
+        "overlap": 0.5,
+        "ok": false,
+        "durationSec": 3.9,
+        "gotSimplified": "我每天欲息心字,也在学客文。",
+        "simplifiedOverlap": 0.58
+      },
+      {
+        "lang": "zh",
+        "relPath": "audio/slow-323a5a98a88b.mp3",
+        "text": "我每天预习新字，也再学课文。",
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "-25%",
+        "group": "regenerated",
+        "got": "我每天欲息心词,也在学课文。",
+        "overlap": 0.58,
+        "ok": false,
+        "durationSec": 4.4,
+        "gotSimplified": "我每天欲息心词,也在学课文。",
+        "simplifiedOverlap": 0.58
+      },
+      {
+        "lang": "zh",
+        "relPath": "audio/male-148ae376c7f5.mp3",
+        "text": "我每天预习新字，也再看课文。",
+        "voice": "zh-CN-YunxiNeural",
+        "rate": "-10%",
+        "group": "regenerated",
+        "got": "我每天欲息心字,也在看客文。",
+        "overlap": 0.58,
+        "ok": false,
+        "durationSec": 3.8,
+        "gotSimplified": "我每天欲息心字,也在看客文。",
+        "simplifiedOverlap": 0.58
+      },
+      {
+        "lang": "zh",
+        "relPath": "audio/slow-1e48e30e7d9a.mp3",
+        "text": "我每天预习新字，也再看课文。",
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "-25%",
+        "group": "regenerated",
+        "got": "我每天欲洗新次,也在看客文。",
+        "overlap": 0.58,
+        "ok": false,
+        "durationSec": 4.4,
+        "gotSimplified": "我每天欲洗新次,也在看客文。",
+        "simplifiedOverlap": 0.58
+      }
+    ],
+    "longClipsVerifiedToEnd": [
+      {
+        "lang": "zh",
+        "relPath": "audio/story-13e93b764120.mp3",
+        "text": "今天，玉宝和大家在公司开会。我们看订单，看日程。 客户打电话说：你们的产品很好，我要下订单！这是我们的第一个订单，大家很高兴。 经理说：明天我们签字，好吗？玉宝说：好，我安排合同和发票。 下午，经理又打电话来：下个星期，我们洽谈新订单和单价。玉宝看日程，很高兴。新的工作要开始了！",
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "-10%",
+        "group": "regenerated",
+        "got": "今天,玉寶和大家在公司開會。我們看訂單,看日程。客戶打電話說,你們的產品很好,我要下訂單。這是我們的第一個訂單,大家很高興。經理說,明天我們簽字,好嗎?玉寶說,好,我安排合同和發票。下午,經理又打電話來,下個星期,我們洽談新訂單和單價。",
+        "overlap": 0.6,
+        "ok": true,
+        "durationSec": 34.2,
+        "gotSimplified": "今天,玉宝和大家在公司开会。我们看订单,看日程。客户打电话说,你们的产品很好,我要下订单。这是我们的第一个订单,大家很高兴。经理说,明天我们签字,好吗?玉宝说,好,我安排合同和发票。下午,经理又打电话来,下个星期,我们洽谈新订单和单价。预保看日程,很高兴。新的工作要开始了。",
+        "simplifiedOverlap": 1
+      }
+    ]
+  }
+}

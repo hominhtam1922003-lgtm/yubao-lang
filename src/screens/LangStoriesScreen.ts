@@ -5,7 +5,7 @@ import type { LangCode } from '../data/lang/langTypes';
 import { isTopicAllowedForPreschool, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { filterLangWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import { audioService } from '../services/audioPlayer';
-import { extractEnPreTeachKeywords } from '../services/readingCoverage';
+import { extractEnPreTeachKeywords, extractJaPreTeachKeywords } from '../services/readingCoverage';
 import { getEnglishAccent } from '../services/langSpeech';
 import {
   buildKnownTokenSet,
@@ -274,7 +274,12 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
                   getEnglishAccent(),
                   5,
                 )
-              : [];
+              : lang === 'ja'
+                ? extractJaPreTeachKeywords(
+                    story.lines.map((l) => l.target),
+                    5,
+                  )
+                : [];
           if (preTeach.length === 0) return '';
           return `<div class="clay-card" data-lst-preteach style="margin-bottom:14px;padding:12px 14px;background:var(--ac-bg-soft);">
             <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);margin-bottom:6px;text-transform:uppercase;">Từ khoá mới trong truyện (xem trước · chạm để nghe)</div>
@@ -282,7 +287,7 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
               ${preTeach
                 .map(
                   (kw) =>
-                    `<button type="button" class="chip" data-lst-preteach-play="${escapeHtml(kw.term)}" style="cursor:pointer;font-size:12.5px;border:1px solid var(--ac-border);background:var(--ac-surface);"><strong>${escapeHtml(kw.term)}</strong> <span class="ipa-text" style="font-size:11.5px;color:var(--ac-muted);">${escapeHtml(kw.phonetic)}</span> · ${escapeHtml(kw.vi)}</button>`,
+                    `<button type="button" class="chip" data-lst-preteach-play="${escapeHtml(kw.term)}" style="cursor:pointer;font-size:12.5px;border:1px solid var(--ac-border);background:var(--ac-surface);"><strong class="${lang === 'ja' ? 'ja-text' : ''}">${escapeHtml(kw.term)}</strong> <span class="${lang === 'en' ? 'ipa-text' : ''}" style="font-size:11.5px;color:var(--ac-muted);">${escapeHtml(kw.phonetic)}</span> · ${escapeHtml(kw.vi)}</button>`,
                 )
                 .join('')}
             </div>
@@ -333,9 +338,12 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
                               ({ opt, origIdx }) => {
                                 const isSolved = Boolean(ans?.ok);
                                 const isWrongPick = Boolean(ans?.wrongPicks.includes(origIdx));
+                                const matchedWord = unit.words.find((w) => w.text.toLowerCase() === opt.trim().toLowerCase());
                                 return `
                               <button type="button" class="yw-match-card ${isSolved && origIdx === q.answer ? 'is-correct' : isWrongPick ? 'is-wrong' : ''}" data-lst-q="${escapeHtml(q.id)}" data-lst-o="${origIdx}" ${isSolved || isWrongPick ? 'disabled' : ''}>
+                                ${matchedWord && (lang !== 'ja' || showFuri) ? `<span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(matchedWord.reading || matchedWord.phonetic)}</span>` : ''}
                                 <span style="font-size:15px;">${escapeHtml(opt)}</span>
+                                ${matchedWord ? `<span style="font-size:12px;color:var(--ac-muted);font-weight:600;">${escapeHtml(matchedWord.meaningVi)}</span>` : ''}
                               </button>
                             `;
                               },

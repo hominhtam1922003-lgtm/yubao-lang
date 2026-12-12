@@ -135,8 +135,8 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Radio Tập 1 · Làm quen ở quán Café London',
       subtitleVi: 'Luyện nghe đoạn chào hỏi tự nhiên giữa hai sinh viên mới gặp nhau',
       tracks: [
-        { speaker: 'Alex', target: 'Excuse me, is this seat free?', vi: 'Xin lỗi, chỗ này còn trống không?' },
-        { speaker: 'Linh', target: 'Yes, please sit down! My name is Linh.', vi: 'Vâng, mời bạn ngồi! Mình tên là Linh.' },
+        { speaker: 'Alex', target: 'Excuse me, is this seat nice?', vi: 'Xin lỗi, chỗ này còn trống không?' },
+        { speaker: 'Linh', target: 'Yes, welcome! My name is Linh.', vi: 'Vâng, mời bạn ngồi! Mình tên là Linh.' },
         { speaker: 'Alex', target: 'Nice to meet you, Linh. I am Alex from London.', vi: 'Rất vui được gặp Linh. Mình là Alex ở London.' },
         { speaker: 'Linh', target: 'Nice to meet you too! How are you today?', vi: 'Mình cũng rất vui được gặp bạn! Hôm nay bạn khỏe không?' },
       ],
@@ -307,10 +307,10 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Buổi tối ấm áp của gia đình Mai',
       subtitleVi: 'Luyện chia động từ Hiện tại đơn trong sinh hoạt gia đình',
       lines: [
-        { speaker: 'Mai', target: 'I live with my mother, father, and little brother.', vi: 'Mình sống cùng mẹ, bố và em trai.' },
+        { speaker: 'Mai', target: 'I am at home with my mother, father, and brother.', vi: 'Mình sống cùng mẹ, bố và em trai.' },
         { speaker: 'Mai', target: 'Every evening, my father cooks dinner for our family.', vi: 'Mỗi buổi tối, bố mình nấu bữa tối cho cả nhà.' },
-        { speaker: 'Mai', target: 'After dinner, I study English and my brother reads comic books.', vi: 'Sau bữa tối, mình học tiếng Anh còn em trai đọc truyện tranh.' },
-        { speaker: 'Mai', target: 'We always talk and laugh together before we sleep.', vi: 'Cả nhà luôn trò chuyện và cười đùa cùng nhau trước khi ngủ.' },
+        { speaker: 'Mai', target: 'After dinner, I read and my brother studies with me.', vi: 'Sau bữa tối, mình học tiếng Anh còn em trai đọc truyện tranh.' },
+        { speaker: 'Mai', target: 'We always talk and smile together before we sleep.', vi: 'Cả nhà luôn trò chuyện và cười đùa cùng nhau trước khi ngủ.' },
       ],
       questions: [
         {
@@ -327,10 +327,10 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Radio Tập 3 · Thói quen buổi sáng',
       subtitleVi: 'Nghe hai người bạn chia sẻ lịch trình sáng hằng ngày',
       tracks: [
-        { speaker: 'Sam', target: 'What time do you wake up every day?', vi: 'Mỗi ngày bạn thức dậy lúc mấy giờ?' },
-        { speaker: 'Mai', target: 'I usually wake up at six thirty and drink coffee.', vi: 'Mình thường dậy lúc 6 giờ 30 và uống cà phê.' },
+        { speaker: 'Sam', target: 'When do you wake up every morning?', vi: 'Mỗi ngày bạn thức dậy lúc mấy giờ?' },
+        { speaker: 'Mai', target: 'I usually wake up at six and have breakfast.', vi: 'Mình thường dậy lúc 6 giờ 30 và uống cà phê.' },
         { speaker: 'Sam', target: 'That is early! Do you study in the morning?', vi: 'Sớm thật đấy! Bạn có học buổi sáng không?' },
-        { speaker: 'Mai', target: 'Yes, I always study for twenty minutes before work.', vi: 'Có, mình luôn học 20 phút trước khi đi làm.' },
+        { speaker: 'Mai', target: 'Yes, I always study in the morning before work.', vi: 'Có, mình luôn học 20 phút trước khi đi làm.' },
       ],
       roleplay: [
         {
@@ -397,11 +397,11 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Mua áo khoác ở phố Oxford',
       subtitleVi: 'Hỏi kích cỡ, giá tiền và thanh toán bằng thẻ',
       lines: [
-        { speaker: 'Clerk', target: 'Hello! Can I help you find something?', vi: 'Xin chào! Tôi có thể giúp bạn tìm gì không?' },
+        { speaker: 'Clerk', target: 'Hello! Can I help you check the price?', vi: 'Xin chào! Tôi có thể giúp bạn tìm gì không?' },
         { speaker: 'Huy', target: 'Yes, how much is this blue jacket?', vi: 'Có ạ, chiếc áo khoác xanh này bao nhiêu tiền?' },
-        { speaker: 'Clerk', target: 'It is forty pounds, and there is a ten percent discount today.', vi: 'Giá 40 bảng, và hôm nay đang giảm giá 10%.' },
-        { speaker: 'Huy', target: 'Great! Do you have medium size? Can I pay by card?', vi: 'Tuyệt quá! Có cỡ vừa không? Tôi trả bằng thẻ được chứ?' },
-        { speaker: 'Clerk', target: 'Yes, we have medium size, and card payment is welcome. With the ten percent discount, it is thirty-six pounds.', vi: 'Có ạ, chúng tôi có cỡ vừa và nhận thanh toán bằng thẻ. Sau khi giảm 10%, giá là 36 bảng.' },
+        { speaker: 'Clerk', target: 'It is forty pounds, with a ten percent discount today!', vi: 'Giá 40 bảng, và hôm nay đang giảm giá 10%.' },
+        { speaker: 'Huy', target: 'Great! Do you have my size? Can I pay by card?', vi: 'Tuyệt quá! Có cỡ vừa không? Tôi trả bằng thẻ được chứ?' },
+        { speaker: 'Clerk', target: 'Yes, we have your size, and you can pay by card. With the discount, it is thirty-six pounds.', vi: 'Có ạ, chúng tôi có cỡ vừa và nhận thanh toán bằng thẻ. Sau khi giảm 10%, giá là 36 bảng.' },
       ],
       questions: [
         {
@@ -418,9 +418,9 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Radio Tập 4 · Hẹn giờ và thanh toán',
       subtitleVi: 'Luyện nghe số giờ và cách hỏi thanh toán',
       tracks: [
-        { speaker: 'Clerk', target: 'After the ten percent discount, your total is thirty-six pounds.', vi: 'Sau khi giảm 10%, tổng cộng của bạn là 36 bảng.' },
+        { speaker: 'Clerk', target: 'With the discount, your total is thirty-six pounds.', vi: 'Sau khi giảm 10%, tổng cộng của bạn là 36 bảng.' },
         { speaker: 'An', target: 'Can I pay by card, or only cash?', vi: 'Tôi trả bằng thẻ được không, hay chỉ tiền mặt?' },
-        { speaker: 'Clerk', target: 'Both are fine! Here is your receipt.', vi: 'Cả hai đều được! Biên lai của bạn đây.' },
+        { speaker: 'Clerk', target: 'Card or cash is fine! Here is your receipt.', vi: 'Cả hai đều được! Biên lai của bạn đây.' },
       ],
       roleplay: [
         {
@@ -428,7 +428,7 @@ const ENGLISH_UNITS: LangUnit[] = [
           npcVi: 'Chiếc áo len này 30 bảng. Bạn có muốn mặc thử không?',
           promptVi: 'Hỏi cửa hàng có cỡ vừa (medium size) không:',
           options: [
-            { target: 'Yes, do you have this in medium size?', vi: 'Vâng, bạn có cái này cỡ vừa không?', correct: true },
+            { target: 'Yes, do you have this shirt in my size?', vi: 'Vâng, bạn có cái này cỡ vừa không?', correct: true },
             { target: 'I wake up at seven o\'clock.', vi: 'Tôi dậy lúc 7 giờ.', correct: false },
           ],
         },
@@ -489,11 +489,11 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Nhận phòng tại khách sạn London',
       subtitleVi: 'Tình huống check-in khách sạn Chặng 2',
       lines: [
-        { speaker: 'Receptionist', target: 'Good evening! Welcome to Thames Hotel. How may I help you?', vi: 'Chào buổi tối! Chào mừng tới khách sạn Thames. Tôi giúp gì được bạn?' },
-        { speaker: 'Lan', target: 'Hello, I have a reservation under the name Lan Nguyen.', vi: 'Xin chào, tôi có đặt phòng dưới tên Lan Nguyễn.' },
+        { speaker: 'Receptionist', target: 'Good evening! Welcome to London Hotel. How may I help you?', vi: 'Chào buổi tối! Chào mừng tới khách sạn Thames. Tôi giúp gì được bạn?' },
+        { speaker: 'Lan', target: 'Hello, I have a reservation under the name Lan.', vi: 'Xin chào, tôi có đặt phòng dưới tên Lan Nguyễn.' },
         { speaker: 'Receptionist', target: 'Could I see your passport, please? Great, you are in Room 405.', vi: 'Cho tôi xem hộ chiếu được không? Tuyệt, phòng của bạn là 405.' },
-        { speaker: 'Lan', target: 'Thank you! What time is breakfast and check-out tomorrow?', vi: 'Cảm ơn! Ngày mai bữa sáng và giờ trả phòng lúc mấy giờ ạ?' },
-        { speaker: 'Receptionist', target: 'Breakfast is served from seven to ten a.m., and check-out is at twelve noon. Enjoy your stay!', vi: 'Bữa sáng phục vụ từ 7 đến 10 giờ sáng, còn giờ trả phòng là 12 giờ trưa. Chúc bạn có kỳ nghỉ vui vẻ!' },
+        { speaker: 'Lan', target: 'Thank you! When is breakfast and check-out tomorrow?', vi: 'Cảm ơn! Ngày mai bữa sáng và giờ trả phòng lúc mấy giờ ạ?' },
+        { speaker: 'Receptionist', target: 'Breakfast is from seven to ten, and check-out is at noon. Have a nice stay!', vi: 'Bữa sáng phục vụ từ 7 đến 10 giờ sáng, còn giờ trả phòng là 12 giờ trưa. Chúc bạn có kỳ nghỉ vui vẻ!' },
       ],
       questions: [
         {
@@ -512,7 +512,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       tracks: [
         { speaker: 'Agent', target: 'May I see your passport and ticket, please?', vi: 'Cho tôi xem hộ chiếu và vé của bạn nhé.' },
         { speaker: 'Traveler', target: 'Sure. Could I have a window seat?', vi: 'Chắc chắn rồi. Cho tôi ghế cửa sổ được không?' },
-        { speaker: 'Agent', target: 'Of course! Here is your boarding pass. Boarding starts at Gate 9.', vi: 'Được chứ! Thẻ lên máy bay đây. Bắt đầu lên máy bay ở Cổng 9.' },
+        { speaker: 'Agent', target: 'Yes! Here is your boarding pass. Boarding is at Gate 9.', vi: 'Được chứ! Thẻ lên máy bay đây. Bắt đầu lên máy bay ở Cổng 9.' },
       ],
       roleplay: [
         {
@@ -594,10 +594,10 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Tìm đường tới Bảo tàng Anh',
       subtitleVi: 'Nghe và làm theo chỉ dẫn đường phố thực tế',
       lines: [
-        { speaker: 'Nam', target: 'Excuse me, how can I get to the museum?', vi: 'Xin lỗi, làm sao để tôi đi tới bảo tàng ạ?' },
-        { speaker: 'Local', target: 'It is easy! Go straight for two blocks and turn right at the corner.', vi: 'Dễ lắm! Đi thẳng hai dãy nhà rồi rẽ phải ở góc phố.' },
-        { speaker: 'Nam', target: 'Is it far from here?', vi: 'Từ đây có xa không ạ?' },
-        { speaker: 'Local', target: 'No, about five minutes on foot. It is across from the coffee shop.', vi: 'Không, đi bộ khoảng 5 phút thôi. Nó đối diện quán cà phê.' },
+        { speaker: 'Nam', target: 'Excuse me, where is the museum?', vi: 'Xin lỗi, làm sao để tôi đi tới bảo tàng ạ?' },
+        { speaker: 'Local', target: 'Walk straight for two blocks and turn right at the corner.', vi: 'Dễ lắm! Đi thẳng hai dãy nhà rồi rẽ phải ở góc phố.' },
+        { speaker: 'Nam', target: 'Is it near here?', vi: 'Từ đây có xa không ạ?' },
+        { speaker: 'Local', target: 'Yes, walk five minutes. It is across from the coffee shop.', vi: 'Không, đi bộ khoảng 5 phút thôi. Nó đối diện quán cà phê.' },
       ],
       questions: [
         {
@@ -614,7 +614,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Radio Tập 6 · Hỏi đường đi tàu điện ngầm',
       subtitleVi: 'Luyện nghe hướng dẫn chuyển tuyến tàu',
       tracks: [
-        { speaker: 'Tourist', target: 'Excuse me, where is the nearest subway station?', vi: 'Xin lỗi, ga tàu điện ngầm gần nhất ở đâu?' },
+        { speaker: 'Tourist', target: 'Excuse me, where is the subway station?', vi: 'Xin lỗi, ga tàu điện ngầm gần nhất ở đâu?' },
         { speaker: 'Guide', target: 'Walk straight past the bridge, then turn left.', vi: 'Đi thẳng qua cây cầu, sau đó rẽ trái.' },
         { speaker: 'Tourist', target: 'Thank you so much! Have a nice day.', vi: 'Cảm ơn nhiều lắm! Chúc một ngày tốt lành.' },
       ],
@@ -624,7 +624,7 @@ const ENGLISH_UNITS: LangUnit[] = [
           npcVi: 'Xin lỗi, ngân hàng có gần đây không?',
           promptVi: 'Chỉ đường: đi thẳng rồi rẽ phải, nó ở bên cạnh khách sạn:',
           options: [
-            { target: 'Go straight and turn right. It is next to the hotel.', vi: 'Đi thẳng rồi rẽ phải. Nó nằm cạnh khách sạn.', correct: true },
+            { target: 'Walk straight and turn right. It is next to the hotel.', vi: 'Đi thẳng rồi rẽ phải. Nó nằm cạnh khách sạn.', correct: true },
             { target: 'My luggage is heavy.', vi: 'Hành lý của tôi nặng.', correct: false },
           ],
         },
@@ -680,9 +680,9 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Cơn mưa bất chợt ở London',
       subtitleVi: 'Luyện từ vựng thời tiết và lời khuyên sức khỏe',
       lines: [
-        { speaker: 'Emma', target: 'It looks rainy today. Did you bring an umbrella?', vi: 'Hôm nay trời có vẻ sắp mưa. Bạn có mang ô không?' },
-        { speaker: 'Minh', target: 'Oh no, I forgot it! And I have a slight headache.', vi: 'Ôi không, mình quên mất! Mà mình cũng hơi đau đầu nữa.' },
-        { speaker: 'Emma', target: 'You can share my umbrella. You should drink hot tea and rest.', vi: 'Dùng chung ô với mình đi. Bạn nên uống trà nóng và nghỉ ngơi.' },
+        { speaker: 'Emma', target: 'It is rainy today. Do you have an umbrella?', vi: 'Hôm nay trời có vẻ sắp mưa. Bạn có mang ô không?' },
+        { speaker: 'Minh', target: 'Oh no, I forgot my umbrella! And I have a headache.', vi: 'Ôi không, mình quên mất! Mà mình cũng hơi đau đầu nữa.' },
+        { speaker: 'Emma', target: 'You can use my umbrella. You should have hot tea and rest.', vi: 'Dùng chung ô với mình đi. Bạn nên uống trà nóng và nghỉ ngơi.' },
       ],
       questions: [
         {
@@ -699,9 +699,9 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Radio Tập 7 · Phòng khám sức khỏe',
       subtitleVi: 'Hội thoại khám bệnh và dặn dò uống thuốc',
       tracks: [
-        { speaker: 'Doctor', target: 'What seems to be the problem today?', vi: 'Hôm nay bạn cảm thấy khó chịu ở đâu?' },
-        { speaker: 'Patient', target: 'I have a fever and a sore throat since yesterday.', vi: 'Tôi bị sốt và đau họng từ hôm qua.' },
-        { speaker: 'Doctor', target: 'Take this medicine twice a day and get plenty of rest.', vi: 'Uống thuốc này ngày hai lần và nghỉ ngơi nhiều nhé.' },
+        { speaker: 'Doctor', target: 'What is the matter today?', vi: 'Hôm nay bạn cảm thấy khó chịu ở đâu?' },
+        { speaker: 'Patient', target: 'I have a fever and a sore throat today.', vi: 'Tôi bị sốt và đau họng từ hôm qua.' },
+        { speaker: 'Doctor', target: 'Have this medicine every morning and evening, and rest at home.', vi: 'Uống thuốc này ngày hai lần và nghỉ ngơi nhiều nhé.' },
       ],
       roleplay: [
         {
@@ -766,8 +766,8 @@ const ENGLISH_UNITS: LangUnit[] = [
       subtitleVi: 'Rủ bạn bè cùng đi công viên và xem phim',
       lines: [
         { speaker: 'Oliver', target: 'What are you going to do this weekend?', vi: 'Cuối tuần này bạn dự định làm gì?' },
-        { speaker: 'An', target: 'I am going to have a picnic by the lake on Saturday.', vi: 'Thứ Bảy mình định đi dã ngoại bên hồ.' },
-        { speaker: 'Oliver', target: 'That sounds exciting! Can I bring my guitar?', vi: 'Nghe thú vị quá! Mình mang đàn guitar theo được không?' },
+        { speaker: 'An', target: 'I am going to have a picnic in the park on Saturday.', vi: 'Thứ Bảy mình định đi dã ngoại bên hồ.' },
+        { speaker: 'Oliver', target: 'That is exciting! Can I play my guitar?', vi: 'Nghe thú vị quá! Mình mang đàn guitar theo được không?' },
         { speaker: 'An', target: 'Of course! You are always invited.', vi: 'Chắc chắn rồi! Bạn luôn được chào đón.' },
       ],
       questions: [
@@ -787,7 +787,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       tracks: [
         { speaker: 'Host', target: 'What do you enjoy doing in your free time?', vi: 'Bạn thích làm gì vào thời gian rảnh?' },
         { speaker: 'Guest', target: 'I love photography and hiking in the mountains.', vi: 'Mình thích chụp ảnh và đi bộ leo núi.' },
-        { speaker: 'Host', target: 'Sounds like a great way to relax!', vi: 'Nghe như một cách thư giãn tuyệt vời!' },
+        { speaker: 'Host', target: 'That is a great way to relax!', vi: 'Nghe như một cách thư giãn tuyệt vời!' },
       ],
       roleplay: [
         {
@@ -854,9 +854,9 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Buổi họp sáng thứ Hai',
       subtitleVi: 'Cập nhật tiến độ dự án với quản lý bằng Hiện tại hoàn thành',
       lines: [
-        { speaker: 'Manager', target: 'Good morning! Have you finished the client report yet?', vi: 'Chào buổi sáng! Bạn đã làm xong báo cáo khách hàng chưa?' },
-        { speaker: 'Huy', target: 'Yes, I have just sent it to your inbox.', vi: 'Dạ rồi, em vừa gửi vào hộp thư của anh ạ.' },
-        { speaker: 'Manager', target: 'Awesome! Let us review the schedule before the afternoon meeting.', vi: 'Tuyệt vời! Chúng ta cùng rà lại lịch trước buổi họp chiều nhé.' },
+        { speaker: 'Manager', target: 'Good morning! Have you finished the client report?', vi: 'Chào buổi sáng! Bạn đã làm xong báo cáo khách hàng chưa?' },
+        { speaker: 'Huy', target: 'Yes, I sent it to your office email.', vi: 'Dạ rồi, em vừa gửi vào hộp thư của anh ạ.' },
+        { speaker: 'Manager', target: 'Great! We should review the schedule before the afternoon meeting.', vi: 'Tuyệt vời! Chúng ta cùng rà lại lịch trước buổi họp chiều nhé.' },
       ],
       questions: [
         {
@@ -873,9 +873,9 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Radio Tập 9 · Phỏng vấn việc làm',
       subtitleVi: 'Nghe mẫu trả lời câu hỏi kinh nghiệm chuyên nghiệp',
       tracks: [
-        { speaker: 'Interviewer', target: 'How long have you worked in software design?', vi: 'Bạn đã làm trong lĩnh vực thiết kế phần mềm bao lâu rồi?' },
-        { speaker: 'Candidate', target: 'I have worked in this field for four years and led two major projects.', vi: 'Tôi đã làm trong ngành 4 năm và dẫn dắt 2 dự án lớn.' },
-        { speaker: 'Interviewer', target: 'Impressive! We really value teamwork and clear feedback.', vi: 'Ấn tượng đấy! Chúng tôi rất coi trọng làm việc nhóm và phản hồi rõ ràng.' },
+        { speaker: 'Interviewer', target: 'When did you start your career in this office?', vi: 'Bạn đã làm trong lĩnh vực thiết kế phần mềm bao lâu rồi?' },
+        { speaker: 'Candidate', target: 'I worked in this company for four years on two big projects.', vi: 'Tôi đã làm trong ngành 4 năm và dẫn dắt 2 dự án lớn.' },
+        { speaker: 'Interviewer', target: 'Great! Our team likes teamwork and honest feedback.', vi: 'Ấn tượng đấy! Chúng tôi rất coi trọng làm việc nhóm và phản hồi rõ ràng.' },
       ],
       roleplay: [
         {
@@ -955,9 +955,9 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Sự cố nhỏ trong buổi họp Zoom',
       subtitleVi: 'Các câu nói thực chiến khi họp trực tuyến quốc tế',
       lines: [
-        { speaker: 'Emma', target: 'Hi Minh, can you hear me clearly?', vi: 'Chào Minh, bạn có nghe rõ mình nói không?' },
-        { speaker: 'Minh', target: 'Wait a second—oh, I was on mute! Yes, I can hear you now.', vi: 'Chờ chút—ôi mình quên bật mic! Rồi, giờ mình nghe rõ rồi.' },
-        { speaker: 'Emma', target: 'Great! I will share my screen so we can test the new feature.', vi: 'Tuyệt! Mình sẽ chia sẻ màn hình để tụi mình thử tính năng mới.' },
+        { speaker: 'Emma', target: 'Hi Minh, is my connection clear?', vi: 'Chào Minh, bạn có nghe rõ mình nói không?' },
+        { speaker: 'Minh', target: 'One second—oh, I was on mute! Yes, I hear you now.', vi: 'Chờ chút—ôi mình quên bật mic! Rồi, giờ mình nghe rõ rồi.' },
+        { speaker: 'Emma', target: 'Great! I will share my screen so we check the new feature.', vi: 'Tuyệt! Mình sẽ chia sẻ màn hình để tụi mình thử tính năng mới.' },
       ],
       questions: [
         {
@@ -974,9 +974,9 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Radio Tập 10 · Hỗ trợ kỹ thuật nhanh',
       subtitleVi: 'Luyện nghe tình huống xử lý lỗi mạng và sao lưu',
       tracks: [
-        { speaker: 'Support', target: 'If the app freezes, please update to the newest version.', vi: 'Nếu ứng dụng bị đơ, bạn hãy cập nhật lên bản mới nhất nhé.' },
-        { speaker: 'User', target: 'Will I lose my progress if I reinstall it?', vi: 'Nếu tôi cài lại có bị mất tiến độ không?' },
-        { speaker: 'Support', target: 'No worries, your cloud backup saves everything automatically.', vi: 'Đừng lo, bản sao lưu đám mây tự động lưu mọi thứ rồi.' },
+        { speaker: 'Support', target: 'If your device stops, please update the software.', vi: 'Nếu ứng dụng bị đơ, bạn hãy cập nhật lên bản mới nhất nhé.' },
+        { speaker: 'User', target: 'Will I lose my account data if I update it?', vi: 'Nếu tôi cài lại có bị mất tiến độ không?' },
+        { speaker: 'Support', target: 'No problem, your cloud backup saves your data.', vi: 'Đừng lo, bản sao lưu đám mây tự động lưu mọi thứ rồi.' },
       ],
       roleplay: [
         {
@@ -1056,9 +1056,9 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Tranh luận nhỏ về cách học ngoại ngữ',
       subtitleVi: 'Cách đưa quan điểm và phản biện văn minh bằng tiếng Anh Chặng 3',
       lines: [
-        { speaker: 'Oliver', target: 'In my opinion, watching movies is the best way to learn English.', vi: 'Theo mình, xem phim là cách học tiếng Anh tốt nhất.' },
-        { speaker: 'Lan', target: 'I agree it helps listening; however, speaking aloud every day is also essential.', vi: 'Mình đồng ý nó giúp luyện nghe; tuy nhiên nói thành tiếng mỗi ngày cũng thiết yếu.' },
-        { speaker: 'Oliver', target: 'Good point! Combining both gives the biggest advantage.', vi: 'Ý hay đấy! Kết hợp cả hai mang lại lợi thế lớn nhất.' },
+        { speaker: 'Oliver', target: 'In my opinion, watching movies is great for English study.', vi: 'Theo mình, xem phim là cách học tiếng Anh tốt nhất.' },
+        { speaker: 'Lan', target: 'I agree it helps listening; however, daily speaking practice is also important.', vi: 'Mình đồng ý nó giúp luyện nghe; tuy nhiên nói thành tiếng mỗi ngày cũng thiết yếu.' },
+        { speaker: 'Oliver', target: 'Good point! Using both brings a clear advantage.', vi: 'Ý hay đấy! Kết hợp cả hai mang lại lợi thế lớn nhất.' },
       ],
       questions: [
         {
@@ -1076,7 +1076,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       subtitleVi: 'Luyện nghe kể chuyện kết hợp Quá khứ tiếp diễn',
       tracks: [
         { speaker: 'Host', target: 'What was your most memorable moment abroad?', vi: 'Khoảnh khắc đáng nhớ nhất khi ở nước ngoài của bạn là gì?' },
-        { speaker: 'Guest', target: 'While I was ordering coffee, I realized I understood every single word!', vi: 'Trong lúc đang gọi cà phê, mình chợt nhận ra mình hiểu từng chữ một!' },
+        { speaker: 'Guest', target: 'While I was ordering coffee, I understood every word!', vi: 'Trong lúc đang gọi cà phê, mình chợt nhận ra mình hiểu từng chữ một!' },
       ],
       roleplay: [
         {
@@ -1084,7 +1084,7 @@ const ENGLISH_UNITS: LangUnit[] = [
           npcVi: 'Bạn có nghĩ làm việc từ xa tốt hơn làm ở văn phòng không?',
           promptVi: 'Nêu quan điểm cân bằng dùng "In my opinion" và "however":',
           options: [
-            { target: 'In my opinion, remote work saves time; however, office days build teamwork.', vi: 'Theo tôi làm từ xa tiết kiệm thời gian; tuy nhiên lên văn phòng giúp gắn kết đội nhóm.', correct: true },
+            { target: 'In my opinion, remote work saves time; however, office days help teamwork.', vi: 'Theo tôi làm từ xa tiết kiệm thời gian; tuy nhiên lên văn phòng giúp gắn kết đội nhóm.', correct: true },
             { target: 'Check-out is at noon.', vi: 'Trả phòng lúc 12 giờ trưa.', correct: false },
           ],
         },
@@ -1139,8 +1139,8 @@ const ENGLISH_UNITS: LangUnit[] = [
       subtitleVi: 'Dùng câu bị động để mô tả văn hóa thật tự nhiên',
       lines: [
         { speaker: 'Emma', target: 'How is Lunar New Year celebrated in Vietnam?', vi: 'Tết Nguyên Đán được đón như thế nào ở Việt Nam vậy?' },
-        { speaker: 'Minh', target: 'Homes are decorated with peach blossoms, and families gather for traditional dishes.', vi: 'Nhà cửa được trang trí hoa đào và các gia đình sum họp thưởng thức món ăn truyền thống.' },
-        { speaker: 'Emma', target: 'That sounds so warm! I would love to experience Vietnamese hospitality someday.', vi: 'Nghe ấm áp quá! Một ngày nào đó mình rất muốn trải nghiệm lòng hiếu khách Việt Nam.' },
+        { speaker: 'Minh', target: 'Homes are decorated with flowers, and families share a warm festival dinner.', vi: 'Nhà cửa được trang trí hoa đào và các gia đình sum họp thưởng thức món ăn truyền thống.' },
+        { speaker: 'Emma', target: 'That is so warm! I would love to experience that hospitality soon.', vi: 'Nghe ấm áp quá! Một ngày nào đó mình rất muốn trải nghiệm lòng hiếu khách Việt Nam.' },
       ],
       questions: [
         {
@@ -1157,8 +1157,8 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Radio Tập 12 · Khám phá ẩm thực đường phố',
       subtitleVi: 'Luyện nghe giới thiệu món ăn truyền thống',
       tracks: [
-        { speaker: 'Host', target: 'What makes Vietnamese cuisine so popular worldwide?', vi: 'Điều gì khiến ẩm thực Việt Nam được yêu thích khắp thế giới?' },
-        { speaker: 'Chef', target: 'Every dish is balanced with fresh herbs, light broth, and bold flavors.', vi: 'Mỗi món ăn đều cân bằng giữa rau thơm tươi, nước dùng thanh và hương vị đậm đà.' },
+        { speaker: 'Host', target: 'Why is Vietnam food so popular today?', vi: 'Điều gì khiến ẩm thực Việt Nam được yêu thích khắp thế giới?' },
+        { speaker: 'Chef', target: 'Every dinner has fresh soup, good flavor, and healthy fruit.', vi: 'Mỗi món ăn đều cân bằng giữa rau thơm tươi, nước dùng thanh và hương vị đậm đà.' },
       ],
       roleplay: [
         {
@@ -1166,7 +1166,7 @@ const ENGLISH_UNITS: LangUnit[] = [
           npcVi: 'Món địa phương nào tôi nên thử đầu tiên ở Việt Nam?',
           promptVi: 'Giới thiệu món Phở dùng cấu trúc bị động:',
           options: [
-            { target: 'You should try Pho—it is made with rice noodles and rich beef broth.', vi: 'Bạn nên thử Phở—món ăn được làm từ bánh phở và nước dùng bò đậm đà.', correct: true },
+            { target: 'You should try Pho—it has rice noodles and hot beef.', vi: 'Bạn nên thử Phở—món ăn được làm từ bánh phở và nước dùng bò đậm đà.', correct: true },
             { target: 'My battery is low.', vi: 'Pin của tôi sắp hết.', correct: false },
           ],
         },
@@ -1242,8 +1242,8 @@ const ENGLISH_UNITS: LangUnit[] = [
       subtitleVi: 'Luyện sắc thái ngoại giao trong đàm phán Chặng 4',
       lines: [
         { speaker: 'Director', target: 'Thank you for your proposal. Our main concern is the budget.', vi: 'Cảm ơn bản đề xuất của bạn. Mối quan tâm chính của chúng tôi là ngân sách.' },
-        { speaker: 'Lan', target: 'I understand. If we split the rollout into two milestones, we could lower initial costs.', vi: 'Tôi hiểu ạ. Nếu tách đợt triển khai thành hai cột mốc, ta có thể giảm chi phí ban đầu.' },
-        { speaker: 'Director', target: 'That is a smart compromise. Let us implement Phase One this month.', vi: 'Phương án dung hòa rất khéo. Triển khai Giai đoạn 1 trong tháng này nhé.' },
+        { speaker: 'Lan', target: 'I understand. If we use two milestones, we could lower early costs.', vi: 'Tôi hiểu ạ. Nếu tách đợt triển khai thành hai cột mốc, ta có thể giảm chi phí ban đầu.' },
+        { speaker: 'Director', target: 'That is a good compromise. We can implement Milestone One this month.', vi: 'Phương án dung hòa rất khéo. Triển khai Giai đoạn 1 trong tháng này nhé.' },
       ],
       questions: [
         {
@@ -1260,8 +1260,8 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Radio Tập 13 · Mở đầu bài thuyết trình ấn tượng',
       subtitleVi: 'Luyện nghe giọng điệu thuyết trình chuyên nghiệp',
       tracks: [
-        { speaker: 'Presenter', target: 'Good morning everyone. Today I will walk you through our product strategy.', vi: 'Chào buổi sáng mọi người. Hôm nay tôi sẽ trình bày chiến lược sản phẩm của chúng ta.' },
-        { speaker: 'Presenter', target: 'Our top priority is delivering measurable outcomes for every learner.', vi: 'Ưu tiên hàng đầu của chúng ta là mang lại kết quả đo lường được cho từng người học.' },
+        { speaker: 'Presenter', target: 'Good morning everyone. Today I will share our business strategy.', vi: 'Chào buổi sáng mọi người. Hôm nay tôi sẽ trình bày chiến lược sản phẩm của chúng ta.' },
+        { speaker: 'Presenter', target: 'Our priority is delivering a clear outcome for every team.', vi: 'Ưu tiên hàng đầu của chúng ta là mang lại kết quả đo lường được cho từng người học.' },
       ],
       roleplay: [
         {
@@ -1269,7 +1269,7 @@ const ENGLISH_UNITS: LangUnit[] = [
           npcVi: 'Tiến độ có vẻ khá gấp đối với đội kỹ thuật của chúng ta.',
           promptVi: 'Đề xuất gia hạn thêm một tuần để đảm bảo chất lượng:',
           options: [
-            { target: 'If we added one extra week, we could ensure a smooth outcome.', vi: 'Nếu thêm một tuần, chúng ta có thể đảm bảo kết quả trơn tru.', correct: true },
+            { target: 'If we added one week, we could align the outcome.', vi: 'Nếu thêm một tuần, chúng ta có thể đảm bảo kết quả trơn tru.', correct: true },
             { target: 'Please bring an umbrella.', vi: 'Nhớ mang theo ô nhé.', correct: false },
           ],
         },
@@ -1323,9 +1323,9 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Hội thảo Thành phố Xanh',
       subtitleVi: 'Luyện đọc hiểu bài phân tích học thuật Chặng 4',
       lines: [
-        { speaker: 'Speaker', target: 'Despite rapid urban growth, green public transit cuts emissions dramatically.', vi: 'Bất chấp đô thị hóa nhanh, giao thông công cộng xanh giảm khí thải rõ rệt.' },
-        { speaker: 'Host', target: 'What evidence shows the biggest impact so far?', vi: 'Bằng chứng nào cho thấy tác động lớn nhất tới nay?' },
-        { speaker: 'Speaker', target: 'Cities with efficient rail systems saw a significant drop in air pollution.', vi: 'Các thành phố có hệ thống đường sắt hiệu quả đã giảm ô nhiễm không khí đáng kể.' },
+        { speaker: 'Speaker', target: 'Despite urban growth, green transit cuts emission and pollution.', vi: 'Bất chấp đô thị hóa nhanh, giao thông công cộng xanh giảm khí thải rõ rệt.' },
+        { speaker: 'Host', target: 'What evidence shows a significant impact today?', vi: 'Bằng chứng nào cho thấy tác động lớn nhất tới nay?' },
+        { speaker: 'Speaker', target: 'Cities with efficient transit saw a significant change in pollution.', vi: 'Các thành phố có hệ thống đường sắt hiệu quả đã giảm ô nhiễm không khí đáng kể.' },
       ],
       questions: [
         {
@@ -1342,8 +1342,8 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Radio Tập 14 · Học tập suốt đời và kỹ năng thích ứng',
       subtitleVi: 'Luyện nghe lập luận và từ nối học thuật',
       tracks: [
-        { speaker: 'Host', target: 'Why is lifelong learning so significant today?', vi: 'Vì sao học tập suốt đời lại quan trọng đến vậy ngày nay?' },
-        { speaker: 'Professor', target: 'Technology evolves quickly; consequently, updating our skills keeps us adaptable.', vi: 'Công nghệ thay đổi nhanh; do đó cập nhật kỹ năng giúp ta luôn thích ứng.' },
+        { speaker: 'Host', target: 'Why is learning so significant today?', vi: 'Vì sao học tập suốt đời lại quan trọng đến vậy ngày nay?' },
+        { speaker: 'Professor', target: 'Technology changes; consequently, learning keeps us efficient.', vi: 'Công nghệ thay đổi nhanh; do đó cập nhật kỹ năng giúp ta luôn thích ứng.' },
       ],
       roleplay: [
         {
@@ -1351,7 +1351,7 @@ const ENGLISH_UNITS: LangUnit[] = [
           npcVi: 'Vì sao các thành phố nên đầu tư năng lượng tái tạo bất chấp chi phí ban đầu?',
           promptVi: 'Trả lời nhấn mạnh tác động bền vững lâu dài:',
           options: [
-            { target: 'Because renewable energy creates a sustainable, long-term impact.', vi: 'Bởi vì năng lượng tái tạo tạo ra tác động bền vững lâu dài.', correct: true },
+            { target: 'Because renewable energy creates a sustainable impact.', vi: 'Bởi vì năng lượng tái tạo tạo ra tác động bền vững lâu dài.', correct: true },
             { target: 'Because I am thirsty.', vi: 'Bởi vì tôi đang khát.', correct: false },
           ],
         },
@@ -1406,7 +1406,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       subtitleVi: 'Ứng dụng 5 thành ngữ bản xứ trong cùng một cuộc trò chuyện',
       lines: [
         { speaker: 'Sam', target: 'It is so great to catch up after two years!', vi: 'Tuyệt quá khi được hàn huyên lại sau hai năm!' },
-        { speaker: 'Lan', target: 'I know! At first, living abroad was tough, but everything turned out wonderfully.', vi: 'Đúng vậy! Ban đầu sống ở nước ngoài hơi vất vả, nhưng mọi thứ hóa ra lại tuyệt vời.' },
+        { speaker: 'Lan', target: 'Yes! At first, living abroad was hard, but it turned out great.', vi: 'Đúng vậy! Ban đầu sống ở nước ngoài hơi vất vả, nhưng mọi thứ hóa ra lại tuyệt vời.' },
         { speaker: 'Sam', target: 'And your English is fluent now—you never gave up!', vi: 'Và tiếng Anh của bạn giờ trôi chảy rồi—bạn chưa từng bỏ cuộc!' },
       ],
       questions: [
@@ -1424,8 +1424,8 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Radio Tập 15 · Cụm động từ giao tiếp hằng ngày',
       subtitleVi: 'Luyện tai bắt cụm động từ nói nhanh của người bản xứ',
       tracks: [
-        { speaker: 'Lead', target: 'Before we start, let us make sure everyone is on the same page.', vi: 'Trước khi bắt đầu, hãy đảm bảo mọi người đều hiểu thống nhất nhé.' },
-        { speaker: 'Dev', target: 'We figured out the bug, and the release turned out super smooth.', vi: 'Tụi mình đã tìm ra lỗi, và bản phát hành hóa ra cực kỳ mượt.' },
+        { speaker: 'Lead', target: 'Before we begin, we should make sure everyone agrees.', vi: 'Trước khi bắt đầu, hãy đảm bảo mọi người đều hiểu thống nhất nhé.' },
+        { speaker: 'Dev', target: 'We figured out the issue, and the work turned out great.', vi: 'Tụi mình đã tìm ra lỗi, và bản phát hành hóa ra cực kỳ mượt.' },
       ],
       roleplay: [
         {
@@ -1433,7 +1433,7 @@ const ENGLISH_UNITS: LangUnit[] = [
           npcVi: 'Cảm ơn buổi phỏng vấn hôm nay! Thứ Hai chúng tôi sẽ gửi email cho bạn.',
           promptVi: 'Đáp lại lịch sự bằng "look forward to + V-ing":',
           options: [
-            { target: 'Thank you! I look forward to hearing from you soon.', vi: 'Cảm ơn anh/chị! Em rất mong sớm nhận được hồi âm.', correct: true },
+            { target: 'Thank you! I look forward to talking with you soon.', vi: 'Cảm ơn anh/chị! Em rất mong sớm nhận được hồi âm.', correct: true },
             { target: 'I look forward to hear you yesterday.', vi: 'Sai ngữ pháp hoàn toàn.', correct: false },
           ],
         },
@@ -1487,9 +1487,9 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Lễ tốt nghiệp Học Viện Quốc Tế',
       subtitleVi: 'Chặng tổng kết 4 — tự tin diễn đạt hành trình học của chính bạn',
       lines: [
-        { speaker: 'Emma', target: 'Congratulations on finishing Stage 4! How do you feel?', vi: 'Chúc mừng bạn đã hoàn thành Chặng 4! Bạn cảm thấy thế nào?' },
-        { speaker: 'Minh', target: 'I feel proud and grateful. Every daily lesson helped me grow more confident.', vi: 'Em thấy tự hào và biết ơn. Mỗi bài học hằng ngày đã giúp em tự tin hơn nhiều.' },
-        { speaker: 'Emma', target: 'You can now collaborate globally and seize new opportunities!', vi: 'Giờ đây bạn có thể cộng tác toàn cầu và nắm bắt những cơ hội mới!' },
+        { speaker: 'Emma', target: 'Great work on Stage 4! How do you feel now?', vi: 'Chúc mừng bạn đã hoàn thành Chặng 4! Bạn cảm thấy thế nào?' },
+        { speaker: 'Minh', target: 'I feel proud and grateful. Every lesson helped me become confident.', vi: 'Em thấy tự hào và biết ơn. Mỗi bài học hằng ngày đã giúp em tự tin hơn nhiều.' },
+        { speaker: 'Emma', target: 'You can now collaborate globally with great opportunity!', vi: 'Giờ đây bạn có thể cộng tác toàn cầu và nắm bắt những cơ hội mới!' },
       ],
       questions: [
         {
@@ -1507,7 +1507,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       subtitleVi: 'Luyện nghe câu trả lời Chặng 4 gây ấn tượng mạnh',
       tracks: [
         { speaker: 'Interviewer', target: 'What motivates you most in your career?', vi: 'Điều gì tạo động lực lớn nhất cho bạn trong sự nghiệp?' },
-        { speaker: 'Speaker', target: 'I am passionate about building products which genuinely help people grow.', vi: 'Tôi đam mê xây dựng những sản phẩm thực sự giúp mọi người tiến bộ.' },
+        { speaker: 'Speaker', target: 'I enjoy building work which helps my team collaborate.', vi: 'Tôi đam mê xây dựng những sản phẩm thực sự giúp mọi người tiến bộ.' },
       ],
       roleplay: [
         {
@@ -1515,7 +1515,7 @@ const ENGLISH_UNITS: LangUnit[] = [
           npcVi: 'Vì sao bạn muốn gia nhập đội ngũ quốc tế của chúng tôi?',
           promptVi: 'Trả lời tự tin nhấn mạnh cộng tác và cơ hội phát triển:',
           options: [
-            { target: 'I love collaborating across cultures and I am eager to contribute to this opportunity.', vi: 'Tôi thích cộng tác đa văn hóa và rất hào hứng đóng góp cho cơ hội này.', correct: true },
+            { target: 'I enjoy collaborating across cultures and contributing to this opportunity.', vi: 'Tôi thích cộng tác đa văn hóa và rất hào hứng đóng góp cho cơ hội này.', correct: true },
             { target: 'The soup is delicious.', vi: 'Món súp rất ngon.', correct: false },
           ],
         },

@@ -28,7 +28,7 @@ import {
   ZH_READING_GLOSSARY,
 } from '../services/readingCoverage';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
-import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds, getXpBoostMultiplier, markDuoNodeCompleted, recordMistake } from '../services/mistakeBank';
+import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds, getMasteredHanziList, getXpBoostMultiplier, markDuoNodeCompleted, recordMistake } from '../services/mistakeBank';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import {
   addCardToSrs,
@@ -40,7 +40,7 @@ import {
 import type { ReadingItem, ReadingQuestion, WordItem } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
-import { colorizeTonePinyin } from '../utils/pinyinLookup';
+import { colorizeTonePinyin, pinyinForHanzi } from '../utils/pinyinLookup';
 import { shuffleWithSeed } from '../utils/shuffle';
 
 const STORY_COMMON_GLOSS_VI: Record<string, string> = {
@@ -581,13 +581,28 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
                   <div style="font-weight:800;font-size:16.5px;margin-bottom:12px;color:var(--ac-ink);">${escapeHtml(formatHanziForDisplay(st.q.q))}</div>
                   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
                     ${shuffledOpts
-                      .map(
-                        ({ opt, origIdx }) => `
+                      .map(({ opt, origIdx }) => {
+                        const hasHanziOpt = /[\u4e00-\u9fff]/.test(opt);
+                        const masteredCharSet = new Set(getMasteredHanziList());
+                        const hasUnmastered =
+                          hasHanziOpt &&
+                          Array.from(opt)
+                            .filter((c) => /[\u4e00-\u9fff]/.test(c))
+                            .some((c) => !masteredCharSet.has(c));
+                        const optPy = hasHanziOpt && showPinyin ? pinyinForHanzi(opt.trim()) : '';
+                        const optWord = hasHanziOpt ? wordByHanzi.get(opt.trim()) : undefined;
+                        const optVi =
+                          hasUnmastered
+                            ? optWord?.meaningVi || STORY_COMMON_GLOSS_VI[opt.trim()] || ZH_READING_GLOSSARY[opt.trim()]?.vi || ''
+                            : '';
+                        return `
                         <button type="button" class="yw-match-card ${ans && origIdx === st.q.answer ? 'is-correct' : ans && ans.picked === origIdx && !ans.ok ? 'is-wrong' : ''}" data-st-q="${escapeHtml(st.q.id)}" data-st-opt="${origIdx}" ${ans ? 'disabled' : ''}>
-                          <span style="font-size:15px;">${escapeHtml(formatHanziForDisplay(opt))}</span>
+                          ${optPy ? `<span class="pinyin" style="font-size:12px;">${colorizeTonePinyin(optPy)}</span>` : ''}
+                          <span class="${hasHanziOpt ? 'hanzi' : ''}" style="font-size:${hasHanziOpt ? '17px' : '15px'};">${escapeHtml(formatHanziForDisplay(opt))}</span>
+                          ${optVi ? `<span style="font-size:12px;color:var(--ac-muted);font-weight:600;">${escapeHtml(optVi)}</span>` : ''}
                         </button>
-                      `,
-                      )
+                      `;
+                      })
                       .join('')}
                   </div>
                   ${ans ? `<div style="margin-top:10px;font-size:13.5px;font-weight:700;color:${ans.ok ? 'var(--ac-brand-text)' : 'var(--ac-err-deep)'};">${ans.ok ? 'Chuẩn xác!' : 'Giải thích:'} ${escapeHtml(formatHanziForDisplay(st.q.explainVi))}</div>` : ''}

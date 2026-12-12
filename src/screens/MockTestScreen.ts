@@ -3,7 +3,7 @@
  * - Gọi trực tiếp `buildMockExamBlueprint` & `gradeMockExamAttempt` từ `mockExamGenerator.ts`:
  *   + 16 câu cân bằng 4×4: Nghe hiểu · Từ vựng · Ngữ pháp · Đọc hiểu (8 phút).
  *   + Lọc an toàn độ tuổi (`DT2-004`), sạch đồng âm, sạch khung mẫu template, không lặp từ giữa các phần.
- *   + Chấm điểm CHỈ trên `taught_set` (tách riêng câu ngoài phạm vi đã học, không phạt và không bơm điểm giả).
+ *   + Chấm điểm CHỈ trên `taught_set` (tách riêng câu chưa mở khóa trong bài, không phạt và không bơm điểm giả).
  * - Màn kết quả có `[data-mt-disclaimer]`, thống kê 4 kỹ năng, nút ôn kỹ năng yếu nhất (`< 75%`) và nút xem chi tiết đáp án.
  */
 import { safeConfetti as confetti } from '../utils/safeConfetti';
@@ -579,7 +579,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
           ${
             graded.untaughtExcludedCount > 0
               ? `<div data-mt-untaught-summary style="margin:0 0 12px;padding:10px 13px;border-radius:11px;background:var(--ac-sky-soft, #E0F2FE);border:1px solid var(--ac-sky, #0284C7);font-size:12.5px;color:var(--ac-ink);text-align:left;line-height:1.5;">
-                  <strong>Tách riêng câu ngoài phạm vi đã học:</strong> Có <strong>${graded.untaughtExcludedCount}/${graded.totalQuestions}</strong> câu chứa từ/mẫu bạn chưa học qua (làm đúng ${graded.untaughtCorrectCount}/${graded.untaughtExcludedCount}). Những câu này <strong>không bị trừ điểm</strong> và cũng không bơm điểm kiểm chứng.
+                  <strong>Tách riêng câu có từ chưa mở:</strong> Có <strong>${graded.untaughtExcludedCount}/${graded.totalQuestions}</strong> câu chứa từ/mẫu bạn chưa học qua (làm đúng ${graded.untaughtCorrectCount}/${graded.untaughtExcludedCount}). Những câu này <strong>không bị trừ điểm</strong> và cũng không bơm điểm kiểm chứng.
                 </div>`
               : ''
           }
@@ -593,8 +593,8 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
                 const sp = st.pct ?? 0;
                 const badgeText =
                   st.gradedTotal > 0
-                    ? `${st.correct}/${st.gradedTotal} đã chấm (${sp}%)${st.untaughtExcluded > 0 ? ` · +${st.untaughtExcluded} ngoài phạm vi (${st.gradedTotal + st.untaughtExcluded}/4)` : ''}`
-                    : `0/0 đã chấm (${st.untaughtExcluded}/4 ngoài phạm vi)`;
+                    ? `${st.correct}/${st.gradedTotal} đã chấm (${sp}%)${st.untaughtExcluded > 0 ? ` · +${st.untaughtExcluded} câu chưa mở (${st.gradedTotal + st.untaughtExcluded}/4)` : ''}`
+                    : `0/0 đã chấm (${st.untaughtExcluded}/4 câu chưa mở)`;
                 return `
                   <div data-mt-sec-stat="${escapeHtml(st.section)}" style="padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
                     <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:6px;gap:6px;">
@@ -638,7 +638,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
                       const chosenOpt = qObj?.options.find((o) => o.value === qr.chosen)?.label ?? '(Chưa chọn)';
                       const expectedOpt = qObj?.options.find((o) => o.value === qr.expected)?.label ?? qr.expected;
                       const badge = !qr.countedInScore
-                        ? 'Ngoài phạm vi đã học (không tính điểm)'
+                        ? 'Câu chưa mở (không tính điểm)'
                         : qr.isRightRaw
                           ? 'Đúng ✓'
                           : 'Cần ôn lại ✕';

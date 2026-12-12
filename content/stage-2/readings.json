@@ -3529,7 +3529,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "玉宝 住进了新房间。这个房间不大，但是很舒服。玉宝 上网买了一些东西。快递送到的时候，玉宝 高兴。房间里没有风，玉宝 觉得有一点儿热。",
+        "hanzi": "玉宝住进了新房间。这个房间不大，但是很舒服。玉宝上网买了一些东西。快递送到的时候，玉宝高兴。房间里没有风，玉宝觉得有一点儿热。",
         "vi": "Yubao đã dọn vào phòng mới. Căn phòng này không lớn nhưng rất thoải mái. Yubao lên mạng mua một vài món đồ. Khi bưu kiện được gửi đến, Yubao vui mừng. Trong phòng không có gió, Yubao cảm thấy hơi nóng.",
         "tokens": [
           {
@@ -3593,8 +3593,12 @@
             "pinyin": "shū fu"
           },
           {
-            "w": "。玉宝",
-            "pinyin": "。Yù bǎo"
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "上网",
@@ -3637,8 +3641,12 @@
             "pinyin": "shí hou"
           },
           {
-            "w": "，玉宝",
-            "pinyin": "，Yù bǎo"
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "高兴",
@@ -3666,8 +3674,12 @@
             "isNew": true
           },
           {
-            "w": "，玉宝",
-            "pinyin": "，Yù bǎo"
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "觉得",
@@ -4016,7 +4028,7 @@
         "audioSlow": "audio/slow-154bcd928667.mp3"
       },
       {
-        "hanzi": "下雨的事情过去了，小明和小美回家了。玉宝 一个人在房间里。他觉得新房间很好，他也喜欢他的新朋友。玉宝 看着外面，想到了明天。",
+        "hanzi": "下雨的事情过去了，小明和小美回家了。玉宝一个人在房间里。他觉得新房间很好，他也喜欢他的新朋友。玉宝看着外面，想到了明天。",
         "vi": "Chuyện mưa đã qua, Tiểu Minh và Tiểu Mỹ về nhà. Yubao ở một mình trong phòng. Cậu thấy căn phòng mới rất tốt, cậu cũng thích những người bạn mới của mình. Yubao nhìn ra ngoài, nghĩ về ngày mai.",
         "tokens": [
           {
@@ -4064,8 +4076,12 @@
             "pinyin": "le"
           },
           {
-            "w": "。玉宝",
-            "pinyin": "。Yù bǎo"
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "一",
@@ -4148,8 +4164,12 @@
             "pinyin": "péng you"
           },
           {
-            "w": "。玉宝",
-            "pinyin": "。Yù bǎo"
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "看",

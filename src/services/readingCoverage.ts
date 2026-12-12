@@ -112,7 +112,9 @@ export const EN_STORY_RADIO_GLOSSARY: Readonly<Record<string, { ipaUs: string; v
   laugh: { ipaUs: '/læf/', vi: 'cười lớn' },
   find: { ipaUs: '/faɪnd/', vi: 'tìm thấy' },
   something: { ipaUs: '/ˈsʌmθɪŋ/', vi: 'một thứ gì đó' },
+  thirty: { ipaUs: '/ˈθɜːrti/', vi: 'số ba mươi (30)' },
   forty: { ipaUs: '/ˈfɔːrti/', vi: 'số bốn mươi (40)' },
+  total: { ipaUs: '/ˈtoʊtl/', vi: 'tổng số tiền' },
   pounds: { ipaUs: '/paʊndz/', vi: 'bảng Anh (£)' },
   payment: { ipaUs: '/ˈpeɪmənt/', vi: 'việc thanh toán' },
   both: { ipaUs: '/boʊθ/', vi: 'cả hai' },
@@ -151,7 +153,114 @@ export const EN_STORY_RADIO_GLOSSARY: Readonly<Record<string, { ipaUs: string; v
   evolves: { ipaUs: '/ɪˈvɑːlvz/', vi: 'phát triển, tiến hóa' },
   seize: { ipaUs: '/siːz/', vi: 'nắm bắt (cơ hội)' },
   passionate: { ipaUs: '/ˈpæʃənət/', vi: 'đam mê, nhiệt huyết' },
+  hall: { ipaUs: '/hɔːl/', vi: 'sảnh lớn, hội trường' },
+  new: { ipaUs: '/nuː/', vi: 'mới' },
+  see: { ipaUs: '/siː/', vi: 'gặp, nhìn thấy' },
+  tomorrow: { ipaUs: '/təˈmɑːroʊ/', vi: 'ngày mai' },
+  coffee: { ipaUs: '/ˈkɔːfi/', vi: 'cà phê' },
+  little: { ipaUs: '/ˈlɪtl/', vi: 'nhỏ, em út' },
+  ready: { ipaUs: '/ˈredi/', vi: 'sẵn sàng' },
+  right: { ipaUs: '/raɪt/', vi: 'đúng, bên phải' },
+  check: { ipaUs: '/tʃek/', vi: 'kiểm tra' },
+  percent: { ipaUs: '/pərˈsent/', vi: 'phần trăm (%)' },
+  stay: { ipaUs: '/steɪ/', vi: 'kỳ lưu trú, ở lại' },
+  sure: { ipaUs: '/ʃʊr/', vi: 'chắc chắn, đồng ý' },
+  near: { ipaUs: '/nɪr/', vi: 'gần' },
+  shop: { ipaUs: '/ʃɑːp/', vi: 'cửa hàng, tiệm' },
+  heavy: { ipaUs: '/ˈhevi/', vi: 'nặng' },
+  use: { ipaUs: '/juːz/', vi: 'dùng, sử dụng' },
+  matter: { ipaUs: '/ˈmætər/', vi: 'vấn đề, chuyện gì' },
+  play: { ipaUs: '/pleɪ/', vi: 'chơi (nhạc cụ/thể thao)' },
+  course: { ipaUs: '/kɔːrs/', vi: 'tất nhiên (of course)' },
+  love: { ipaUs: '/lʌv/', vi: 'rất thích, yêu thích' },
+  way: { ipaUs: '/weɪ/', vi: 'cách, phương pháp' },
+  let: { ipaUs: '/let/', vi: 'hãy, để cho' },
+  finished: { ipaUs: '/ˈfɪnɪʃt/', vi: 'đã hoàn thành' },
+  send: { ipaUs: '/send/', vi: 'gửi đi' },
+  sent: { ipaUs: '/sent/', vi: 'đã gửi (quá khứ của send)' },
+  email: { ipaUs: '/ˈiːmeɪl/', vi: 'thư điện tử' },
+  start: { ipaUs: '/stɑːrt/', vi: 'bắt đầu' },
+  big: { ipaUs: '/bɪɡ/', vi: 'lớn' },
+  team: { ipaUs: '/tiːm/', vi: 'nhóm, đội' },
+  honest: { ipaUs: '/ˈɑːnɪst/', vi: 'thẳng thắn, chân thành' },
+  another: { ipaUs: '/əˈnʌðər/', vi: 'một ... khác' },
+  clear: { ipaUs: '/klɪr/', vi: 'rõ ràng' },
+  hear: { ipaUs: '/hɪr/', vi: 'nghe thấy' },
+  data: { ipaUs: '/ˈdeɪtə/', vi: 'dữ liệu' },
+  daily: { ipaUs: '/ˈdeɪli/', vi: 'hằng ngày' },
+  important: { ipaUs: '/ɪmˈpɔːrtnt/', vi: 'quan trọng' },
+  brings: { ipaUs: '/brɪŋz/', vi: 'mang lại' },
+  moment: { ipaUs: '/ˈmoʊmənt/', vi: 'khoảnh khắc' },
+  flowers: { ipaUs: '/ˈflaʊərz/', vi: 'hoa' },
+  popular: { ipaUs: '/ˈpɑːpjələr/', vi: 'phổ biến, được ưa chuộng' },
+  flavor: { ipaUs: '/ˈfleɪvər/', vi: 'hương vị' },
+  pho: { ipaUs: '/fʌ/', vi: 'phở (món truyền thống Việt Nam)' },
+  low: { ipaUs: '/loʊ/', vi: 'thấp, yếu (pin yếu)' },
+  main: { ipaUs: '/meɪn/', vi: 'chính, chủ yếu' },
+  lower: { ipaUs: '/ˈloʊər/', vi: 'giảm bớt, thấp hơn' },
+  costs: { ipaUs: '/kɔːsts/', vi: 'chi phí' },
+  added: { ipaUs: '/ˈædɪd/', vi: 'đã thêm vào' },
+  bring: { ipaUs: '/brɪŋ/', vi: 'mang theo' },
+  urban: { ipaUs: '/ˈɜːrbən/', vi: 'đô thị' },
+  cuts: { ipaUs: '/kʌts/', vi: 'cắt giảm' },
+  shows: { ipaUs: '/ʃoʊz/', vi: 'cho thấy' },
+  creates: { ipaUs: '/kriˈeɪts/', vi: 'tạo ra' },
+  hard: { ipaUs: '/hɑːrd/', vi: 'khó khăn, chăm chỉ' },
+  fluent: { ipaUs: '/ˈfluːənt/', vi: 'lưu loát' },
+  give: { ipaUs: '/ɡɪv/', vi: 'cho, từ bỏ (give up)' },
+  begin: { ipaUs: '/bɪˈɡɪn/', vi: 'bắt đầu' },
+  issue: { ipaUs: '/ˈɪʃuː/', vi: 'vấn đề, trục trặc' },
+  feel: { ipaUs: '/fiːl/', vi: 'cảm thấy' },
+  become: { ipaUs: '/bɪˈkʌm/', vi: 'trở nên' },
+  building: { ipaUs: '/ˈbɪldɪŋ/', vi: 'xây dựng' },
+  food: { ipaUs: '/fuːd/', vi: 'đồ ăn, ẩm thực' },
+  technology: { ipaUs: '/tekˈnɑːlədʒi/', vi: 'công nghệ' },
+  keeps: { ipaUs: '/kiːps/', vi: 'giữ cho' },
 };
+
+
+/** Từ điển chú thích & dạy trước cho Truyện + Radio Tiếng Nhật (<= 5 từ/bài). */
+export const JA_STORY_RADIO_GLOSSARY: Readonly<Record<string, { reading: string; vi: string }>> = {
+  '願': { reading: 'ねが（います）', vi: 'mong, nhờ (trong よろしくお願いします)' },
+  '駅': { reading: 'えき', vi: 'nhà ga' },
+  'レジ': { reading: 'れじ', vi: 'quầy thu ngân' },
+  '毎': { reading: 'まい', vi: 'mỗi (trong 毎日 / 毎朝)' },
+  'ラジオ': { reading: 'らじお', vi: 'đài Radio' },
+  '暖': { reading: 'あたた（かい）', vi: 'ấm áp' },
+  '活': { reading: 'かつ / せいかつ', vi: 'sinh hoạt, cuộc sống' },
+  'フラッシュ': { reading: 'ふらっしゅ', vi: 'đèn flash máy ảnh' },
+  '箱': { reading: 'はこ', vi: 'hộp / địa danh Hakone (箱根)' },
+  '根': { reading: 'ね', vi: 'gốc / địa danh Hakone (箱根)' },
+  '悪': { reading: 'わる（い）', vi: 'xấu, kém (sắc mặt kém)' },
+  '守': { reading: 'まも（る）', vi: 'bảo vệ, giữ gìn' },
+  '声': { reading: 'こえ', vi: 'giọng nói, thành tiếng' },
+  '秘': { reading: 'ひ', vi: 'bí quyết (秘訣)' },
+  '訣': { reading: 'けつ', vi: 'bí quyết (秘訣)' },
+  'ニュース': { reading: 'にゅーす', vi: 'tin tức' },
+  '明': { reading: 'あした', vi: 'ngày mai (明日)' },
+  'ラン': { reading: 'らん', vi: 'Lan (tên riêng)' },
+  'エコバッグ': { reading: 'えこばっぐ', vi: 'túi vải bảo vệ môi trường' },
+  '完': { reading: 'かん', vi: 'hoàn thành (完了)' },
+  '了': { reading: 'りょう', vi: 'hoàn tất (完了)' },
+  'コース': { reading: 'こーす', vi: 'khóa học / chặng học' },
+  'ミルク': { reading: 'みるく', vi: 'sữa' },
+};
+
+export function extractJaPreTeachKeywords(
+  texts: readonly string[],
+  maxItems = 5,
+): PreTeachKeywordItem[] {
+  const seen = new Set<string>();
+  const out: PreTeachKeywordItem[] = [];
+  const joined = texts.join(' ');
+  for (const [term, meta] of Object.entries(JA_STORY_RADIO_GLOSSARY)) {
+    if (!joined.includes(term) || seen.has(term)) continue;
+    seen.add(term);
+    out.push({ term, phonetic: meta.reading, vi: meta.vi });
+    if (out.length >= maxItems) break;
+  }
+  return out;
+}
 
 export interface PreTeachKeywordItem {
   term: string;

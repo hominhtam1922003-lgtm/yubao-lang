@@ -135,7 +135,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       subtitleVi: 'Nghe mẫu giới thiệu chuẩn giọng Tokyo và nhập vai đáp lại',
       tracks: [
         { speaker: 'Kenji', target: 'こんにちは、けんじです。', reading: 'こんにちは、けんじです。', vi: 'Xin chào, mình là Kenji.' },
-        { speaker: 'Lan', target: 'はじめまして、ランです。日本語を勉強しています。', reading: 'はじめまして、ランです。にほんごをべんきょうしています。', vi: 'Rất hân hạnh, mình là Lan. Mình đang học tiếng Nhật.' },
+        { speaker: 'Lan', target: 'はじめまして、ミンです。学生です。', reading: 'はじめまして、ミンです。がくせいです。', vi: 'Rất hân hạnh, mình là Minh. Mình là sinh viên.' },
         { speaker: 'Kenji', target: 'よろしくお願いします！', reading: 'よろしくおねがいします！', vi: 'Rất mong được làm quen nhé!' },
       ],
       roleplay: [
@@ -145,7 +145,7 @@ const JAPANESE_UNITS: LangUnit[] = [
           npcVi: 'Rất vui lần đầu gặp, cô là Sakura. Bạn tên là gì?',
           promptVi: 'Hãy giới thiệu tên mình là An và nói mong được giúp đỡ:',
           options: [
-            { target: 'はじめまして、アンです。よろしくお願いします。', reading: 'はじめまして、アンです。よろしくおねがいします。', vi: 'Rất vui lần đầu gặp, em là An. Mong được giúp đỡ ạ.', correct: true },
+            { target: 'はじめまして、ミンです。よろしくお願いします。', reading: 'はじめまして、ミンです。よろしくおねがいします。', vi: 'Rất vui lần đầu gặp, em là Minh. Mong được giúp đỡ ạ.', correct: true },
             { target: 'さようなら、また明日。', reading: 'さようなら、またあした。', vi: 'Tạm biệt, hẹn ngày mai.', correct: false },
           ],
         },

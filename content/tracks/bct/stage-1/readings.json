@@ -5,7 +5,7 @@
     "topicId": 1,
     "title": "Buổi gặp đối tác đầu tiên",
     "mode": "fluent",
-    "knownPercent": 91,
+    "knownPercent": 90,
     "newWords": [
       "交换",
       "部门"
@@ -104,9 +104,9 @@
         "audioSlow": "audio/slow-4a1fb777e4f5.mp3"
       },
       {
-        "hanzi": "经理是市场部门的负责人。他很热情，说：“我们交换名片吧！”",
-        "vi": "Quản lý là người phụ trách của bộ phận thị trường. Ngài rất nhiệt tình, nói: 'Chúng ta trao đổi danh thiếp nhé!'",
-        "audio": "audio/story-be52523bca2c.mp3",
+        "hanzi": "经理是市场部门的负责人。他很高兴，说：“我们交换名片吧！”",
+        "vi": "Quản lý là người phụ trách của bộ phận thị trường. Ngài rất vui, nói: 'Chúng ta trao đổi danh thiếp nhé!'",
+        "audio": "audio/story-d010de9e5ec2.mp3",
         "tokens": [
           {
             "w": "经理",
@@ -117,13 +117,8 @@
             "pinyin": "shì"
           },
           {
-            "w": "市场",
-            "pinyin": "shì chǎng"
-          },
-          {
-            "w": "部门",
-            "pinyin": "bù mén",
-            "isNew": true
+            "w": "市场部门",
+            "pinyin": "shì chǎng bù mén"
           },
           {
             "w": "的",
@@ -146,8 +141,8 @@
             "pinyin": "hěn"
           },
           {
-            "w": "热情",
-            "pinyin": "rè qíng"
+            "w": "高兴",
+            "pinyin": "gāo xìng"
           },
           {
             "w": "，",
@@ -191,7 +186,7 @@
             "pinyin": ""
           }
         ],
-        "audioSlow": "audio/slow-46440423506f.mp3"
+        "audioSlow": "audio/slow-b3130450f790.mp3"
       },
       {
         "hanzi": "玉宝想请教几个问题。经理说：“没问题，我们是朋友，也是客户。”大家很高兴。",
@@ -243,12 +238,8 @@
             "pinyin": ""
           },
           {
-            "w": "没",
-            "pinyin": "méi"
-          },
-          {
-            "w": "问题",
-            "pinyin": "wèn tí"
+            "w": "没问题",
+            "pinyin": "méi wèn tí"
           },
           {
             "w": "，",
@@ -347,10 +338,10 @@
         "explainVi": "Đoạn 3: Yubao muốn xin chỉ dạy mấy vấn đề."
       }
     ],
-    "audioFull": "audio/story-a46f1f382627.mp3",
+    "audioFull": "audio/story-287f5315f404.mp3",
     "audioSentences": [
       "audio/story-2ddefe4ea4d8.mp3",
-      "audio/story-be52523bca2c.mp3",
+      "audio/story-d010de9e5ec2.mp3",
       "audio/story-d473bb10d8a0.mp3"
     ]
   },
@@ -1037,7 +1028,7 @@
     "topicId": 4,
     "title": "Chốt đơn ở Dương Sóc",
     "mode": "fluent",
-    "knownPercent": 89,
+    "knownPercent": 92,
     "newWords": [
       "确认",
       "数量"
@@ -1129,9 +1120,9 @@
         "audioSlow": "audio/slow-753bff837a4b.mp3"
       },
       {
-        "hanzi": "经理说：“数量是一千个，没错。规格和尺寸都很好。”",
-        "vi": "Quản lý nói: 'Số lượng là một nghìn cái, không sai. Quy cách và kích thước đều rất tốt.'",
-        "audio": "audio/story-b88e48245c0d.mp3",
+        "hanzi": "经理说：“数量是一千个，对的。规格和尺寸都很好。”",
+        "vi": "Quản lý nói: 'Số lượng là một nghìn cái, đúng rồi. Quy cách và kích thước đều rất tốt.'",
+        "audio": "audio/story-0d8b79f5229a.mp3",
         "tokens": [
           {
             "w": "经理",
@@ -1175,12 +1166,12 @@
             "pinyin": ""
           },
           {
-            "w": "没",
-            "pinyin": "méi"
+            "w": "对",
+            "pinyin": "duì"
           },
           {
-            "w": "错",
-            "pinyin": "cuò"
+            "w": "的",
+            "pinyin": "de"
           },
           {
             "w": "。",
@@ -1219,7 +1210,7 @@
             "pinyin": ""
           }
         ],
-        "audioSlow": "audio/slow-64ae133274d7.mp3"
+        "audioSlow": "audio/slow-28d7ec333fa8.mp3"
       },
       {
         "hanzi": "玉宝看包装，包装很好。他很高兴，说：“明天我们签字！”",
@@ -1347,10 +1338,10 @@
         "explainVi": "Đoạn 3: ngày mai chúng ta ký tên."
       }
     ],
-    "audioFull": "audio/story-fbe77ea5509a.mp3",
+    "audioFull": "audio/story-352398ccb48f.mp3",
     "audioSentences": [
       "audio/story-6e8b5997ce35.mp3",
-      "audio/story-b88e48245c0d.mp3",
+      "audio/story-0d8b79f5229a.mp3",
       "audio/story-6bd15877a8ba.mp3"
     ]
   },
@@ -1636,16 +1627,16 @@
     "topicId": 6,
     "title": "Email gửi đối tác",
     "mode": "fluent",
-    "knownPercent": 79,
+    "knownPercent": 81,
     "newWords": [
       "附件",
       "查收"
     ],
     "paragraphs": [
       {
-        "hanzi": "下午，玉宝在公司写邮件。玉宝发邮件给客户，附件是目录和报价。",
-        "vi": "Buổi chiều, Yubao ở công ty viết email. Yubao gửi email cho khách, tệp đính kèm là danh mục và báo giá.",
-        "audio": "audio/story-2041921c3aed.mp3",
+        "hanzi": "下午，玉宝在公司工作。玉宝发附件给客户，附件是目录和报价。",
+        "vi": "Buổi chiều, Yubao làm việc ở công ty. Yubao gửi tệp đính kèm cho khách hàng, tệp đính kèm là danh mục và báo giá.",
+        "audio": "audio/story-afbe574363d6.mp3",
         "tokens": [
           {
             "w": "下午",
@@ -1668,12 +1659,8 @@
             "pinyin": "gōng sī"
           },
           {
-            "w": "写",
-            "pinyin": "xiě"
-          },
-          {
-            "w": "邮件",
-            "pinyin": "yóu jiàn"
+            "w": "工作",
+            "pinyin": "gōng zuò"
           },
           {
             "w": "。",
@@ -1688,8 +1675,9 @@
             "pinyin": "fā"
           },
           {
-            "w": "邮件",
-            "pinyin": "yóu jiàn"
+            "w": "附件",
+            "pinyin": "fù jiàn",
+            "isNew": true
           },
           {
             "w": "给",
@@ -1729,7 +1717,7 @@
             "pinyin": ""
           }
         ],
-        "audioSlow": "audio/slow-d96af3efe51c.mp3"
+        "audioSlow": "audio/slow-eef036fd1bed.mp3"
       },
       {
         "hanzi": "客户很快回复玉宝。客户说：附件收到了，谢谢！",
@@ -1902,9 +1890,9 @@
         "explainVi": "Đoạn 3: khách đã xác nhận đơn hàng."
       }
     ],
-    "audioFull": "audio/story-0faae54dabf3.mp3",
+    "audioFull": "audio/story-e696a80e3795.mp3",
     "audioSentences": [
-      "audio/story-2041921c3aed.mp3",
+      "audio/story-afbe574363d6.mp3",
       "audio/story-2b31b76f3bac.mp3",
       "audio/story-6b2e774cabe5.mp3"
     ]
@@ -2490,12 +2478,13 @@
     "topicId": 100,
     "title": "Chương 1: Đơn hàng đầu tiên của đoàn",
     "mode": "fluent",
-    "knownPercent": 90,
+    "knownPercent": 92,
     "isStoryChapter": true,
     "chapterNumber": 1,
     "cliffhangerVi": "Đơn hàng đầu tiên đã chốt, nhưng tuần sau đoàn phải bước vào vòng bàn bạc về đơn hàng mới và đơn giá với phía đối tác — nơi mỗi con số đều phải tính toán cẩn thận. Liệu Yubao có giữ được mức giá tốt cho công ty?",
     "newWords": [
-      "订单"
+      "订单",
+      "开始"
     ],
     "paragraphs": [
       {
@@ -2694,9 +2683,9 @@
         "audioSlow": "audio/slow-260e399a0b2b.mp3"
       },
       {
-        "hanzi": "经理说：明天我们签字，好吗？玉宝说：好，我准备合同和发票。",
-        "vi": "Quản lý nói: ngày mai chúng ta ký tên nhé, được không? Yubao nói: được, tôi chuẩn bị hợp đồng và hóa đơn.",
-        "audio": "audio/story-4f895ca31fdd.mp3",
+        "hanzi": "经理说：明天我们签字，好吗？玉宝说：好，我安排合同和发票。",
+        "vi": "Quản lý nói: ngày mai chúng ta ký tên, được không? Yubao nói: vâng, tôi sắp xếp hợp đồng và hóa đơn.",
+        "audio": "audio/story-b5eea8f5aad8.mp3",
         "tokens": [
           {
             "w": "经理",
@@ -2763,8 +2752,8 @@
             "pinyin": "wǒ"
           },
           {
-            "w": "准备",
-            "pinyin": "zhǔn bèi"
+            "w": "安排",
+            "pinyin": "ān pái"
           },
           {
             "w": "合同",
@@ -2783,7 +2772,7 @@
             "pinyin": ""
           }
         ],
-        "audioSlow": "audio/slow-b7bbb2828a00.mp3"
+        "audioSlow": "audio/slow-42620479ac26.mp3"
       },
       {
         "hanzi": "下午，经理又打电话来：下个星期，我们洽谈新订单和单价。玉宝看日程，很高兴。新的工作要开始了！",
@@ -2909,7 +2898,8 @@
           },
           {
             "w": "开始",
-            "pinyin": "kāi shǐ"
+            "pinyin": "kāi shǐ",
+            "isNew": true
           },
           {
             "w": "了",
@@ -2972,11 +2962,11 @@
         "explainVi": "Đoạn 4: tuần sau bàn bạc về đơn hàng mới và đơn giá — mở sang Chặng 2 Giao dịch."
       }
     ],
-    "audioFull": "audio/story-c22222392333.mp3",
+    "audioFull": "audio/story-13e93b764120.mp3",
     "audioSentences": [
       "audio/story-3db156add42f.mp3",
       "audio/story-5a6b8e6c8138.mp3",
-      "audio/story-4f895ca31fdd.mp3",
+      "audio/story-b5eea8f5aad8.mp3",
       "audio/story-289617f82ea8.mp3"
     ]
   }

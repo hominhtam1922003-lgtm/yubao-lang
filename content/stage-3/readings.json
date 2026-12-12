@@ -2283,7 +2283,7 @@
         "q": "小明为什么有一点儿担心？",
         "options": [
           "因为担心今天的跑步比赛",
-          "因为担心 Sức khỏe 的问题"
+          "因为担心身体的问题"
         ],
         "answer": 0,
         "explainVi": "Bài đọc viết: '小明有一点儿担心今天的跑步比赛。' (Tiểu Minh hơi lo lắng về cuộc thi chạy ngày hôm nay.)"
@@ -4935,7 +4935,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "周末到了，小明和小美打算去旅游。他们找到 玉宝，问 玉宝 要不要一起去。玉宝 觉得大家关系很好，马上同意了。大家都在想怎么去，打算坐火车，因为这最方便。",
+        "hanzi": "周末到了，小明和小美打算去旅游。他们找到玉宝，问玉宝要不要一起去。玉宝觉得大家关系很好，马上同意了。大家都在想怎么去，打算坐火车，因为这最方便。",
         "vi": "Cuối tuần đến, Tiểu Minh và Tiểu Mỹ dự định đi du lịch. Họ tìm thấy Yubao, hỏi Yubao có muốn đi cùng không. Yubao cảm thấy mối quan hệ của mọi người rất tốt, liền đồng ý ngay. Mọi người đều đang nghĩ cách đi, dự định đi tàu hỏa vì đây là cách tiện nhất.",
         "tokens": [
           {
@@ -4992,8 +4992,12 @@
             "pinyin": "zhǎo dào"
           },
           {
-            "w": "玉宝，",
-            "pinyin": "Yù bǎo，"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
           },
           {
             "w": "问",
@@ -5020,8 +5024,12 @@
             "pinyin": "qù"
           },
           {
-            "w": "。玉宝",
-            "pinyin": "。Yù bǎo"
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "觉得",
@@ -5134,7 +5142,7 @@
         "audioSlow": "audio/slow-8d20e72acf23.mp3"
       },
       {
-        "hanzi": "王老师觉得他们关系很好，应该多活动。玉宝 心里想：这真是个好机会。大家都准备了一些好吃的，打算在火车上吃。这一路上，大家都很开心，关系更好了。",
+        "hanzi": "王老师觉得他们关系很好，应该多活动。玉宝心里想：这真是个好机会。大家都准备了一些好吃的，打算在火车上吃。这一路上，大家都很开心，关系更好了。",
         "vi": "Thầy Vương cảm thấy mối quan hệ của họ rất tốt, nên cùng nhau hoạt động nhiều hơn. Yubao trong lòng nghĩ: đây đúng là cơ hội tốt. Mọi người đều chuẩn bị một ít đồ ngon, dự định ăn trên tàu. Suốt dọc đường, mọi người đều rất vui vẻ, mối quan hệ càng thêm tốt đẹp.",
         "tokens": [
           {
@@ -5179,8 +5187,12 @@
             "pinyin": "huó dòng"
           },
           {
-            "w": "。玉宝",
-            "pinyin": "。Yù bǎo"
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "心里",
@@ -5337,7 +5349,7 @@
         "audioSlow": "audio/slow-ecb492c33d03.mp3"
       },
       {
-        "hanzi": "到了车站，看到很多人。玉宝 觉得有这样的朋友真好。他们关系虽然简单，但是很真。大家一定要好好照顾身体，这样旅游才会快乐。火车马上就要开走了。",
+        "hanzi": "到了车站，看到很多人。玉宝觉得有这样的朋友真好。他们关系虽然简单，但是很真。大家一定要好好照顾身体，这样旅游才会快乐。火车马上就要开走了。",
         "vi": "Đến nhà ga, thấy rất nhiều người. Yubao cảm thấy có những người bạn như thế thật tốt. Mối quan hệ của họ tuy đơn giản nhưng rất chân thật. Mọi người nhất định phải chăm sóc sức khỏe thật tốt, như vậy đi du lịch mới vui vẻ. Tàu sắp chạy rồi.",
         "tokens": [
           {
@@ -5373,8 +5385,12 @@
             "pinyin": "rén"
           },
           {
-            "w": "。玉宝",
-            "pinyin": "。Yù bǎo"
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "觉得",
@@ -5530,7 +5546,7 @@
         "audioSlow": "audio/slow-d57dbe369e73.mp3"
       },
       {
-        "hanzi": "王老师告诉大家：坐火车要注意安全。小明和小美一直看地图，想找最好的地方。玉宝 觉得这次旅行一定会很好。大家都坐好了，准备出发，心情都很好。",
+        "hanzi": "王老师告诉大家：坐火车要注意安全。小明和小美一直看地图，想找最好的地方。玉宝觉得这次旅行一定会很好。大家都坐好了，准备出发，心情都很好。",
         "vi": "Thầy Vương bảo mọi người: đi tàu hỏa phải chú ý an toàn. Tiểu Minh và Tiểu Mỹ cứ xem bản đồ mãi, muốn tìm nơi tốt nhất. Yubao cảm thấy chuyến đi này chắc chắn sẽ rất tuyệt. Mọi người đều đã ngồi xuống, chuẩn bị xuất phát, tâm trạng ai cũng rất tốt.",
         "tokens": [
           {
@@ -5622,8 +5638,12 @@
             "pinyin": "dì fāng"
           },
           {
-            "w": "。玉宝",
-            "pinyin": "。Yù bǎo"
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "觉得",

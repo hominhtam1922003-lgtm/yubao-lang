@@ -14,6 +14,89 @@ import { escapeHtml } from '../utils/html';
 
 export type ListeningCycleStep = 'blind' | 'dictation' | 'diff' | 'replay';
 
+export type RadioModeKind = 'comprehension' | 'dictation';
+
+export type Radio5StepPhase = 'scene' | 'blind' | 'detail' | 'diff' | 'replay';
+
+export function getDefaultRadioSpeedForStage(stage: number): number {
+  if (stage <= 1) return 0.85;
+  if (stage === 2) return 0.92;
+  if (stage === 3) return 1.0;
+  return 1.05;
+}
+
+const RADIO_5STEP_META: Array<{ key: Radio5StepPhase; idx: number; label: string }> = [
+  { key: 'scene', idx: 1, label: '1. Bối cảnh & Từ khoá' },
+  { key: 'blind', idx: 2, label: '2. Nghe mù ý chính' },
+  { key: 'detail', idx: 3, label: '3. Nghe từng câu' },
+  { key: 'diff', idx: 4, label: '4. Đối chiếu chữ' },
+  { key: 'replay', idx: 5, label: '5. Nghe lại mù' },
+];
+
+export function renderRadioModeSwitcherHtml(
+  activeMode: RadioModeKind,
+  opts: { allowDictation?: boolean; dictCount?: number } = {},
+): string {
+  const allowDict = opts.allowDictation !== false;
+  const dictLabel =
+    typeof opts.dictCount === 'number' && opts.dictCount > 0
+      ? `Chép chính tả 4 bước (${opts.dictCount})`
+      : 'Chép chính tả 4 bước';
+  return `
+    <div data-radio-mode-switcher style="display:inline-flex;gap:6px;flex-wrap:wrap;padding:4px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:12px;">
+      <button type="button" class="btn btn-sm ${activeMode === 'comprehension' ? 'btn-comm' : 'btn-soft'}" data-radio-mode-tab="comprehension" aria-pressed="${activeMode === 'comprehension' ? 'true' : 'false'}">Nghe hiểu 5 bước</button>
+      ${
+        allowDict
+          ? `<button type="button" class="btn btn-sm ${activeMode === 'dictation' ? 'btn-listen' : 'btn-soft'}" data-radio-mode-tab="dictation" aria-pressed="${activeMode === 'dictation' ? 'true' : 'false'}">${escapeHtml(dictLabel)}</button>`
+          : ''
+      }
+    </div>
+  `;
+}
+
+export function renderRadio5StepStepperHtml(opts: {
+  phase: Radio5StepPhase;
+  step2Done?: boolean;
+  step2Ok?: boolean;
+  replayCompleted?: boolean;
+}): string {
+  const activeOrder = RADIO_5STEP_META.find((s) => s.key === opts.phase)?.idx ?? 1;
+  return `
+    <div data-radio-5step-stepper="${opts.phase}" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+      ${RADIO_5STEP_META.map((s) => {
+        const step2Failed = s.key === 'blind' && opts.step2Done === true && opts.step2Ok === false;
+        const isDone =
+          !step2Failed &&
+          (s.idx < activeOrder || (s.key === 'replay' && Boolean(opts.replayCompleted)));
+        const isCurrent = s.idx === activeOrder;
+        const bg = step2Failed
+          ? 'var(--ac-err-soft)'
+          : isCurrent
+            ? 'var(--ac-sky-soft, #E0F2FE)'
+            : isDone
+              ? 'var(--ac-brand-soft)'
+              : 'var(--ac-bg-soft)';
+        const border = step2Failed
+          ? 'var(--ac-err)'
+          : isCurrent
+            ? 'var(--ac-sky, #0284C7)'
+            : isDone
+              ? 'var(--ac-brand)'
+              : 'var(--ac-border)';
+        const color = step2Failed
+          ? 'var(--ac-err-deep)'
+          : isCurrent
+            ? 'var(--ac-sky-deep, #0369A1)'
+            : isDone
+              ? 'var(--ac-brand-text)'
+              : 'var(--ac-muted)';
+        const stepState = step2Failed ? 'failed' : isCurrent ? 'active' : isDone ? 'done' : 'pending';
+        return `<span data-r5-step="${s.key}" data-r5-state="${stepState}" style="padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;background:${bg};border:1.5px solid ${border};color:${color};">${s.label}${step2Failed ? ' (Thử lại)' : isDone ? ' ✓' : ''}</span>`;
+      }).join('')}
+    </div>
+  `;
+}
+
 export interface ListeningCycleState {
   step: ListeningCycleStep;
   blindListenCount: number;
