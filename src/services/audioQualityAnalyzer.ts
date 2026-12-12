@@ -6,6 +6,7 @@
  * - Ngôn ngữ gợi ý hoàn toàn tích cực, không đổ lỗi cho người học (DT2-009).
  */
 
+import { UI_STROKE_ICONS } from '../components/uiFlags';
 import { escapeHtml } from '../utils/html';
 
 export type RecordingQualityVerdict =
@@ -178,5 +179,59 @@ export function updateLiveMicMeterDom(root: ParentNode, level01: number): void {
 /** Hộp gợi ý chất lượng thu âm thân thiện (không đổ lỗi người học — YL-071). */
 export function renderMicQualityAdviceHtml(report: RecordingQualityReport | null | undefined): string {
   if (!report || !report.adviceVi || report.verdict === 'good') return '';
-  return `<div data-mic-quality-advice="${report.verdict}" style="margin-top:8px;padding:9px 12px;border-radius:11px;background:var(--ac-gold-soft);border:1px solid rgba(245,158,11,0.45);font-size:12.5px;font-weight:700;color:var(--ac-ink-2);line-height:1.45;">🎙 ${escapeHtml(report.adviceVi)}</div>`;
+  return `<div data-mic-quality-advice="${report.verdict}" style="margin-top:8px;padding:9px 12px;border-radius:11px;background:var(--ac-gold-soft);border:1px solid rgba(245,158,11,0.45);font-size:12.5px;font-weight:700;color:var(--ac-ink-2);line-height:1.45;display:flex;align-items:flex-start;gap:7px;">${UI_STROKE_ICONS.warn}<span>${escapeHtml(report.adviceVi)}</span></div>`;
+}
+
+export const MIC_WAVE_BAR_COUNT = 24;
+
+/** Tính 24 cột mức sóng từ đoạn PCM thô (dùng khi không có AnalyserNode FFT hoặc trong kiểm thử). */
+export function computeSpectrum24FromPcm(samples: Float32Array): Float32Array {
+  const bars = new Float32Array(MIC_WAVE_BAR_COUNT);
+  if (!samples || samples.length === 0) return bars;
+  const segLen = Math.max(1, Math.floor(samples.length / MIC_WAVE_BAR_COUNT));
+  for (let b = 0; b < MIC_WAVE_BAR_COUNT; b++) {
+    const start = b * segLen;
+    const end = b === MIC_WAVE_BAR_COUNT - 1 ? samples.length : Math.min(samples.length, start + segLen);
+    let sumSq = 0;
+    for (let i = start; i < end; i++) {
+      const v = samples[i];
+      sumSq += v * v;
+    }
+    const rms = Math.sqrt(sumSq / Math.max(1, end - start));
+    bars[b] = Math.max(0.08, Math.min(1, rms * 4.5));
+  }
+  return bars;
+}
+
+/** Dựng thanh sóng 24 cột trực tiếp (NC-MIC-03, tôn trọng prefers-reduced-motion — YL-113). */
+export function renderWave24Html(
+  bars?: ArrayLike<number>,
+  opts?: { tone?: 'brand' | 'warn' | 'err'; ariaLabel?: string },
+): string {
+  const toneColor =
+    opts?.tone === 'err'
+      ? 'var(--ac-err)'
+      : opts?.tone === 'warn'
+        ? 'var(--ac-gold)'
+        : 'var(--ac-brand)';
+  const aria = opts?.ariaLabel ?? 'Biểu đồ sóng 24 cột trực tiếp';
+  const items: string[] = [];
+  for (let i = 0; i < MIC_WAVE_BAR_COUNT; i++) {
+    const raw = bars && i < bars.length ? Number(bars[i]) : 0.14;
+    const clamped = Math.max(0.12, Math.min(1, Number.isFinite(raw) ? raw : 0.14));
+    items.push(
+      `<span data-wave-bar="${i}" style="display:inline-block;flex:1;min-width:2px;height:28px;border-radius:3px;background:${toneColor};transform-origin:bottom center;transform:scaleY(${clamped.toFixed(2)});transition:transform 70ms linear;"></span>`,
+    );
+  }
+  return `<div data-mic-wave-24 role="status" aria-label="${escapeHtml(aria)}" style="display:flex;align-items:flex-end;gap:2.5px;height:34px;padding:4px 8px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);overflow:hidden;">${items.join('')}</div>`;
+}
+
+/** Cập nhật trực tiếp 24 cột sóng theo dữ liệu thực mà không render lại DOM. */
+export function updateWave24Dom(root: ParentNode, bars: ArrayLike<number>): void {
+  const nodes = root.querySelectorAll<HTMLElement>('[data-mic-wave-24] [data-wave-bar]');
+  nodes.forEach((bar, idx) => {
+    const raw = idx < bars.length ? Number(bars[idx]) : 0.14;
+    const scale = Math.max(0.12, Math.min(1, Number.isFinite(raw) ? raw : 0.14));
+    bar.style.transform = `scaleY(${scale.toFixed(2)})`;
+  });
 }

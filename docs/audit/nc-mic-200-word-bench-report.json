@@ -1,0 +1,204 @@
+{
+  "generatedAt": "2026-12-12T05:08:31.986Z",
+  "modelLoadMs": {
+    "enVoskMs": 7095,
+    "zhVoskMs": 4202,
+    "jaVoskMs": 7411
+  },
+  "totals": {
+    "en": {
+      "total": 100,
+      "passed": 100,
+      "passRatePct": 100
+    },
+    "zh": {
+      "total": 50,
+      "passed": 47,
+      "passRatePct": 94
+    },
+    "ja": {
+      "total": 50,
+      "passed": 50,
+      "passRatePct": 100
+    },
+    "outOfSet": {
+      "total": 15,
+      "falseAccepted": 0,
+      "falseAcceptPct": 0
+    }
+  },
+  "latencyMs": {
+    "median": 418,
+    "p95": 516
+  },
+  "pairChecks": {
+    "fromVsAdd": {
+      "realFromDecoded": "from",
+      "realFromVerdict": "passed",
+      "fromHeardAddVerdict": "machine-uncertain",
+      "fromHeardAddDeductHeart": false
+    },
+    "shipVsSheep": {
+      "realShipDecoded": "ship",
+      "shipScoredAsSheepVerdict": "try-again"
+    },
+    "threeVsTree": {
+      "realThreeDecoded": "three",
+      "threeScoredAsTreeVerdict": "try-again"
+    },
+    "catVsCut": {
+      "realCatDecoded": "cat",
+      "catHeardCutVerdict": "try-again"
+    }
+  },
+  "enSampleFailures": [],
+  "zhSampleFailures": [
+    {
+      "expected": "不客气",
+      "heard": "喝请问",
+      "verdict": "try-again",
+      "score01": 0.4893,
+      "toneScore01": 0.7233,
+      "ms": 584
+    },
+    {
+      "expected": "请",
+      "heard": "新",
+      "verdict": "try-again",
+      "score01": 0.3665,
+      "toneScore01": 0.38,
+      "ms": 237
+    },
+    {
+      "expected": "请坐",
+      "heard": "请问",
+      "verdict": "try-again",
+      "score01": 0.634,
+      "toneScore01": 0.835,
+      "ms": 398
+    }
+  ],
+  "jaSampleFailures": [],
+  "outOfSetCases": [
+    {
+      "lang": "en",
+      "target": "from",
+      "spoke": "native",
+      "heard": "[unk]",
+      "conf": 1,
+      "verdict": "machine-uncertain"
+    },
+    {
+      "lang": "en",
+      "target": "ship",
+      "spoke": "beginner",
+      "heard": "[unk]",
+      "conf": 1,
+      "verdict": "machine-uncertain"
+    },
+    {
+      "lang": "en",
+      "target": "sheep",
+      "spoke": "dictionary",
+      "heard": "[unk]",
+      "conf": 1,
+      "verdict": "machine-uncertain"
+    },
+    {
+      "lang": "en",
+      "target": "three",
+      "spoke": "notebook",
+      "heard": "[unk]",
+      "conf": 1,
+      "verdict": "machine-uncertain"
+    },
+    {
+      "lang": "en",
+      "target": "tree",
+      "spoke": "classroom",
+      "heard": "[unk]",
+      "conf": 1,
+      "verdict": "machine-uncertain"
+    },
+    {
+      "lang": "zh",
+      "target": "你好",
+      "spoke": "没关系",
+      "heard": "没有 谢谢",
+      "conf": 0.828,
+      "verdict": "try-again"
+    },
+    {
+      "lang": "zh",
+      "target": "你们",
+      "spoke": "对不起",
+      "heard": "对 不是",
+      "conf": 0.779,
+      "verdict": "try-again"
+    },
+    {
+      "lang": "zh",
+      "target": "老师",
+      "spoke": "请",
+      "heard": "听",
+      "conf": 0.919,
+      "verdict": "try-again"
+    },
+    {
+      "lang": "zh",
+      "target": "谢谢",
+      "spoke": "进",
+      "heard": "听",
+      "conf": 0.69,
+      "verdict": "try-again"
+    },
+    {
+      "lang": "zh",
+      "target": "不客气",
+      "spoke": "坐",
+      "heard": "知道",
+      "conf": 0.48,
+      "verdict": "machine-uncertain"
+    },
+    {
+      "lang": "ja",
+      "target": "おやすみなさい",
+      "spoke": "高校",
+      "heard": "[unk]",
+      "conf": 1,
+      "verdict": "machine-uncertain"
+    },
+    {
+      "lang": "ja",
+      "target": "ごめんなさい",
+      "spoke": "教室",
+      "heard": "[unk] [unk]",
+      "conf": 0.793,
+      "verdict": "machine-uncertain"
+    },
+    {
+      "lang": "ja",
+      "target": "どういたしまして",
+      "spoke": "授業",
+      "heard": "[unk]",
+      "conf": 1,
+      "verdict": "machine-uncertain"
+    },
+    {
+      "lang": "ja",
+      "target": "はい",
+      "spoke": "宿題",
+      "heard": "[unk]",
+      "conf": 1,
+      "verdict": "machine-uncertain"
+    },
+    {
+      "lang": "ja",
+      "target": "いいえ",
+      "spoke": "試験",
+      "heard": "[unk]",
+      "conf": 1,
+      "verdict": "machine-uncertain"
+    }
+  ]
+}

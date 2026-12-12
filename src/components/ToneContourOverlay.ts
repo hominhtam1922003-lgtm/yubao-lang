@@ -10,12 +10,19 @@
  * 4. **Chỉ gợi ý nhìn (GĐ2):** TUYỆT ĐỐI không hiện điểm `%` và không phán Đúng/Sai khẳng định — chỉ sinh tối đa 1
  *    gợi ý quan sát hình dáng đường cao độ kèm chạm từng âm tiết nghe nối tiếp (mẫu → nghỉ 250ms → giọng bạn).
  */
+import { UI_STROKE_ICONS } from './uiFlags';
 import { audioService } from '../services/audioPlayer';
-import { renderLiveMicMeterHtml, updateLiveMicMeterDom } from '../services/audioQualityAnalyzer';
+import {
+  renderWave24Html,
+  updateLiveMicMeterDom,
+  updateWave24Dom,
+} from '../services/audioQualityAnalyzer';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import {
   createShadowRecorder,
   playRecordedAudio,
+  queryMicrophonePermissionState,
+  renderMicPermissionRecoveryHtml,
   revokeRecordedAudio,
   stopRecordedPlayback,
   type ShadowRecorder,
@@ -209,10 +216,14 @@ export function mountToneContourOverlay(
     onLevel: (level01) => {
       updateLiveMicMeterDom(host, level01);
     },
+    onSpectrum24: (bars) => {
+      updateWave24Dom(host, bars);
+    },
   });
 
   let isRecording = false;
   let recorderErr = '';
+  let micPermissionDenied = false;
   let learnerPcm: Float32Array | null = null;
   let recordedUrl: string | null = null;
   let learnerContour: NormalizedF0Contour | null = null;
@@ -303,8 +314,10 @@ export function mountToneContourOverlay(
     purgeLocalRecording();
     learnerContour = null;
     recorderErr = '';
+    micPermissionDenied = false;
     const started = await recorder.start();
     if (!started) {
+      micPermissionDenied = recorder.lastError === 'permission-denied';
       recorderErr = recorder.getLastErrorMessage() || 'Không mở được micro cục bộ lúc này.';
       render();
       return;
@@ -374,21 +387,22 @@ export function mountToneContourOverlay(
 
         ${
           visualHint
-            ? `<div data-overlay-visual-hint style="margin-bottom:10px;padding:10px 12px;border-radius:12px;background:var(--ac-brand-soft);border:1px solid rgba(15,118,110,0.3);font-size:12.5px;color:var(--ac-ink);line-height:1.5;">
-                👀 ${escapeHtml(visualHint)}
+            ? `<div data-overlay-visual-hint style="margin-bottom:10px;padding:10px 12px;border-radius:12px;background:var(--ac-brand-soft);border:1px solid rgba(15,118,110,0.3);font-size:12.5px;color:var(--ac-ink);line-height:1.5;display:flex;align-items:flex-start;gap:7px;">
+                ${UI_STROKE_ICONS.eye} <span>${escapeHtml(visualHint)}</span>
               </div>`
             : ''
         }
 
-        ${isRecording ? `<div style="margin-bottom:10px;">${renderLiveMicMeterHtml()}</div>` : ''}
+        ${isRecording ? `<div style="margin-bottom:10px;">${renderWave24Html()}</div>` : ''}
         ${recorderErr ? `<div data-overlay-mic-err style="margin-bottom:10px;padding:8px 11px;border-radius:10px;background:var(--ac-err-soft);color:var(--ac-err-deep);font-size:12px;font-weight:700;">${escapeHtml(recorderErr)}</div>` : ''}
+        ${micPermissionDenied ? renderMicPermissionRecoveryHtml() : ''}
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
           <button type="button" class="btn btn-sm ${isRecording ? 'btn-err' : 'btn-comm'}" data-overlay-rec-btn ${!recorder.supported && !opts.recorderFactory ? 'disabled' : ''}>
-            ${isRecording ? '⏹ Dừng & Vẽ đường cao độ' : learnerContour ? '🎙 Thử thu lại' : '🎙 Thu giọng & Chồng đường cao độ'}
+            ${isRecording ? `${UI_STROKE_ICONS.stop} <span>Dừng &amp; Vẽ đường cao độ</span>` : learnerContour ? `${UI_STROKE_ICONS.mic} <span>Thử thu lại</span>` : `${UI_STROKE_ICONS.mic} <span>Thu giọng &amp; Chồng đường cao độ</span>`}
           </button>
-          <button type="button" class="btn btn-sm btn-listen" data-overlay-play-ref>🔊 Nghe mẫu</button>
-          ${recordedUrl ? `<button type="button" class="btn btn-sm btn-soft" data-overlay-play-learner>▶ Nghe lại giọng bạn</button>` : ''}
+          <button type="button" class="btn btn-sm btn-listen" data-overlay-play-ref>${UI_STROKE_ICONS.speaker} <span>Nghe mẫu</span></button>
+          ${recordedUrl ? `<button type="button" class="btn btn-sm btn-soft" data-overlay-play-learner>${UI_STROKE_ICONS.play} <span>Nghe lại giọng bạn</span></button>` : ''}
           ${recordedUrl ? `<button type="button" class="btn btn-sm btn-soft" data-overlay-clear style="color:var(--ac-muted);">Xoá bản thu</button>` : ''}
         </div>
 
@@ -409,6 +423,15 @@ export function mountToneContourOverlay(
 
     host.querySelector('[data-overlay-rec-btn]')?.addEventListener('click', () => {
       void handleToggleRecord();
+    });
+    host.querySelector('[data-mic-retry]')?.addEventListener('click', () => {
+      void queryMicrophonePermissionState().then((st) => {
+        if (st !== 'denied') {
+          micPermissionDenied = false;
+          recorderErr = '';
+          void handleToggleRecord();
+        }
+      });
     });
     host.querySelector('[data-overlay-play-ref]')?.addEventListener('click', () => {
       if (opts.audio) {

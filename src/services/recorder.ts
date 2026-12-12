@@ -1,10 +1,14 @@
+import { UI_STROKE_ICONS } from '../components/uiFlags';
 import { audioService } from './audioPlayer';
 import {
   assessPcmRecordingQuality,
+  computeSpectrum24FromPcm,
+  MIC_WAVE_BAR_COUNT,
   type RecordingQualityReport,
 } from './audioQualityAnalyzer';
 import { configureIosPlaybackAudioSession, ensureAudioContextRunning } from './audioUnlock';
 import { detectInAppBrowser, detectPlatformEnv } from './platformEnv';
+import { downsampleTo16kHz } from './toneF0Core';
 import { escapeHtml } from '../utils/html';
 import {
   onAccountScopeChange,
@@ -124,7 +128,8 @@ export function getMicPermissionRecoveryGuide(opts?: {
       headlineVi: `Trình duyệt trong ${inApp.appName ?? 'ứng dụng'} đang hạn chế Micro.`,
       stepsVi: [
         'Bấm biểu tượng ⋯ hoặc ⋮ ở góc trên màn hình.',
-        'Chọn "Mở bằng Safari" hoặc "Mở bằng Chrome" để bật Micro bình thường.',
+        'Chọn "Mở bằng Safari" hoặc "Mở bằng Chrome" để dùng trình duyệt chuẩn.',
+        'Cho phép Micro rồi bấm "Tôi đã bật Micro — Thử lại".',
       ],
       canRetryDirectly: false,
     };
@@ -141,7 +146,8 @@ export function getMicPermissionRecoveryGuide(opts?: {
       osLabel: 'ios-pwa',
       headlineVi: 'Bản ngoài Màn hình chính cần bật quyền Micro trong Cài đặt hệ thống.',
       stepsVi: [
-        'Mở Cài đặt trên iPhone/iPad → chọn Safari (hoặc Yubao Lang) → Micro → chọn Cho phép.',
+        'Mở Cài đặt trên iPhone/iPad và chọn mục Safari (hoặc Yubao Lang).',
+        'Vào mục Micro và chuyển sang Cho phép.',
         'Quay lại Yubao Lang và chạm "Tôi đã bật Micro — Thử lại".',
       ],
       canRetryDirectly: true,
@@ -176,7 +182,8 @@ export function getMicPermissionRecoveryGuide(opts?: {
     headlineVi: 'Trình duyệt trên máy tính hiện chưa cấp quyền Micro cho trang này.',
     stepsVi: [
       'Nhấp biểu tượng cài đặt / ổ khóa bên trái thanh địa chỉ trình duyệt.',
-      'Chuyển mục Micro sang Cho phép rồi nhấn "Tôi đã bật Micro — Thử lại".',
+      'Chuyển mục Micro sang Cho phép trong bảng quyền trang web.',
+      'Nhấn "Tôi đã bật Micro — Thử lại" để bắt đầu thu âm.',
     ],
     canRetryDirectly: true,
   };
@@ -186,7 +193,7 @@ export function getMicPermissionRecoveryGuide(opts?: {
 export function renderMicPermissionRecoveryHtml(guide: MicRecoveryGuide = getMicPermissionRecoveryGuide()): string {
   return `
     <div data-mic-permission-guide="${guide.osLabel}" style="margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.5);text-align:left;">
-      <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">🎙 ${escapeHtml(guide.headlineVi)}</div>
+      <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;display:flex;align-items:center;gap:6px;">${UI_STROKE_ICONS.mic}<span>${escapeHtml(guide.headlineVi)}</span></div>
       <ol style="margin:0 0 10px;padding-left:18px;font-size:12.5px;color:var(--ac-ink-2);line-height:1.55;">
         ${guide.stepsVi.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
       </ol>
@@ -264,6 +271,12 @@ export interface ShadowRecorderOptions {
   captureMode?: 'speech' | 'tone-f0';
   /** Callback nhận mức âm lượng trực tiếp (0..1) ~15–20 lần/giây để vẽ thanh level meter (YL-071 / YL-012). */
   onLevel?: (level01: number, isZeroStream: boolean) => void;
+  /** Callback nhận mảng 24 cột biên độ sóng trực tiếp (NC-MIC-03). */
+  onSpectrum24?: (bars24: Float32Array) => void;
+  /** Tự động kích hoạt dừng sau khi phát hiện im lặng liên tục N ms (sau khi đã nói, mặc định 0 = tắt; NC-MIC-03 dùng 900ms). */
+  vadAutoStopMs?: number;
+  /** Gọi đúng 1 lần khi VAD phát hiện đã ngừng nói đủ `vadAutoStopMs` ms. */
+  onAutoSilenceStop?: () => void;
   /** Gọi khi phát hiện luồng PCM toàn 0 liên tục sau 400ms đầu và đã tự chuyển sang MediaRecorder, hoặc khi nguồn mic/iOS audio bị ngắt (YL-071 / YL-012). */
   onFallbackSwitched?: (reason: 'early-zero-pcm' | 'track-ended' | 'audio-interrupted') => void;
   /** Thời gian chờ phát hiện luồng PCM toàn 0 (mặc định 400ms). */
@@ -280,6 +293,8 @@ export interface ShadowRecorder {
   stop: () => Promise<string | null>;
   /** Dừng thu và trả kèm bản sao Float32Array PCM thuần RAM (phục vụ YL-154(c) waveform & YL-143 F0). */
   stopWithPcm: () => Promise<RecordedPcmStopResult>;
+  /** Bản PCM 16 kHz mono gần nhất trong RAM để truyền vào bộ nhận dạng local (null nếu chưa thu / đã dọn). */
+  getLastPcm16k?: () => Float32Array | null;
 }
 
 const WORKLET_PROCESSOR_NAME = 'yubao-pcm-capture-processor';
@@ -714,6 +729,11 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
   let chosenMime: string | undefined;
   let lastError: RecorderErrorKind | null = null;
   let lastQualityReport: RecordingQualityReport | null = null;
+  let lastPcm16k: Float32Array | null = null;
+  let vadDetectedSpeech = false;
+  let vadSilenceAccumMs = 0;
+  let vadFired = false;
+  let lastVadCheckMs = 0;
 
   const zeroAndClearPcmChunks = () => {
     for (const chunk of pcmChunks) {
@@ -722,6 +742,13 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
     pcmChunks = [];
     pcmTotalSamples = 0;
     maxAbsInEarlyWindow = 0;
+  };
+
+  const zeroLastPcm16k = () => {
+    if (lastPcm16k) {
+      lastPcm16k.fill(0);
+      lastPcm16k = null;
+    }
   };
 
   const stopTimers = () => {
@@ -781,10 +808,7 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
   };
 
   const emitLevelFromSamples = (buf: Float32Array) => {
-    if (!options?.onLevel || buf.length === 0) return;
-    const now = Date.now();
-    if (now - lastLevelEmitMs < 55) return;
-    lastLevelEmitMs = now;
+    if (buf.length === 0) return;
     let sumSq = 0;
     let peak = 0;
     for (let i = 0; i < buf.length; i++) {
@@ -794,11 +818,62 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
       sumSq += v * v;
     }
     const rms = Math.sqrt(sumSq / buf.length);
+    const now = Date.now();
+
+    // VAD tự dừng sau `vadAutoStopMs` (vd 900ms) im lặng sau khi đã phát hiện có tiếng nói
+    const vadMs = options?.vadAutoStopMs ?? 0;
+    if (vadMs > 0 && usingPcm && !vadFired) {
+      if (rms >= 0.014 || peak >= 0.03) {
+        vadDetectedSpeech = true;
+        vadSilenceAccumMs = 0;
+      } else if (vadDetectedSpeech) {
+        const dt = lastVadCheckMs > 0 ? Math.min(250, Math.max(10, now - lastVadCheckMs)) : 60;
+        vadSilenceAccumMs += dt;
+        if (vadSilenceAccumMs >= vadMs) {
+          vadFired = true;
+          try {
+            options?.onAutoSilenceStop?.();
+          } catch {
+            // ignore
+          }
+        }
+      }
+      lastVadCheckMs = now;
+    }
+
+    if (now - lastLevelEmitMs < 55) return;
+    lastLevelEmitMs = now;
     const normalized = Math.max(0, Math.min(1, rms * 4.5));
-    try {
-      options.onLevel(normalized, peak < 0.00005);
-    } catch {
-      // ignore UI callback errors
+    if (options?.onLevel) {
+      try {
+        options.onLevel(normalized, peak < 0.00005);
+      } catch {
+        // ignore UI callback errors
+      }
+    }
+    if (options?.onSpectrum24) {
+      try {
+        let bars: Float32Array | null = null;
+        if (pcmAnalyser && typeof pcmAnalyser.getByteFrequencyData === 'function') {
+          const freq = new Uint8Array(pcmAnalyser.frequencyBinCount || 128);
+          pcmAnalyser.getByteFrequencyData(freq);
+          bars = new Float32Array(MIC_WAVE_BAR_COUNT);
+          const usable = Math.max(MIC_WAVE_BAR_COUNT, Math.floor(freq.length * 0.75));
+          const step = usable / MIC_WAVE_BAR_COUNT;
+          for (let b = 0; b < MIC_WAVE_BAR_COUNT; b++) {
+            const s = Math.floor(b * step);
+            const e = Math.max(s + 1, Math.floor((b + 1) * step));
+            let acc = 0;
+            for (let k = s; k < e && k < freq.length; k++) acc += freq[k];
+            bars[b] = Math.max(0.12, Math.min(1, (acc / ((e - s) * 255)) * 1.6));
+          }
+        } else {
+          bars = computeSpectrum24FromPcm(buf);
+        }
+        options.onSpectrum24(bars);
+      } catch {
+        // ignore spectrum callback errors
+      }
     }
   };
 
@@ -827,6 +902,7 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
     usingPcm = false;
     stopTimers();
     zeroAndClearPcmChunks();
+    zeroLastPcm16k();
     mrChunks = [];
     if (recorder) {
       const rec = recorder;
@@ -889,7 +965,7 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
         pcmAnalyser.fftSize = 512;
         pcmSource.connect(pcmAnalyser);
         const timeBuf = new Float32Array(pcmAnalyser.fftSize);
-        if (options?.onLevel && typeof pcmAnalyser.getFloatTimeDomainData === 'function') {
+        if ((options?.onLevel || options?.onSpectrum24 || (options?.vadAutoStopMs ?? 0) > 0) && typeof pcmAnalyser.getFloatTimeDomainData === 'function') {
           levelPollTimerId = setInterval(() => {
             if (!pcmAnalyser || !usingPcm) return;
             try {
@@ -938,6 +1014,10 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
         cleanupStream();
         const quality = assessPcmRecordingQuality(merged, sr);
         lastQualityReport = quality;
+        zeroLastPcm16k();
+        if (merged.length > 0 && quality.verdict !== 'silent-zero-stream') {
+          lastPcm16k = downsampleTo16kHz(merged, sr);
+        }
         if (quality.verdict === 'silent-zero-stream' || quality.verdict === 'too-quiet') {
           merged.fill(0);
           lastError = 'empty-or-silent';
@@ -1035,6 +1115,11 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
     async start() {
       lastError = null;
       lastQualityReport = null;
+      zeroLastPcm16k();
+      vadDetectedSpeech = false;
+      vadSilenceAccumMs = 0;
+      vadFired = false;
+      lastVadCheckMs = 0;
       if (typeof window !== 'undefined' && window.isSecureContext === false) {
         lastError = 'insecure-context';
         return false;
@@ -1226,6 +1311,9 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
     },
     stopWithPcm() {
       return stopInternal(true);
+    },
+    getLastPcm16k() {
+      return lastPcm16k ? new Float32Array(lastPcm16k) : null;
     },
   };
 }

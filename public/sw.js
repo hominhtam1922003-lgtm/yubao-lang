@@ -1,5 +1,5 @@
-const CACHE_NAME = 'yubao-lang-v14';
-const STROKES_CACHE = 'yubao-lang-strokes-v14';
+const CACHE_NAME = 'yubao-lang-v15';
+const STROKES_CACHE = 'yubao-lang-strokes-v15';
 const AUDIO_CACHE = 'yubao-lang-audio-v4';
 const ACTIVE_CACHES = new Set([CACHE_NAME, STROKES_CACHE, AUDIO_CACHE]);
 
@@ -153,7 +153,9 @@ self.addEventListener('fetch', (event) => {
             return hit;
           }
           return fetch(req).then((res) => {
-            if (res.ok && res.status === 200) {
+            const ct = (res.headers && res.headers.get('content-type')) || '';
+            const isHtmlFallback = /text\/html/i.test(ct);
+            if (res.ok && res.status === 200 && !isHtmlFallback) {
               cache
                 .put(req, res.clone())
                 .then(() => trimCacheLru(CACHE_NAME, CACHE_BUDGET.shell));
@@ -232,8 +234,12 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(req, { cache: 'no-cache' })
       .then((res) => {
+        const ct = (res.headers && res.headers.get('content-type')) || '';
+        const isHtmlResponse = /text\/html/i.test(ct);
+        const isStaticAssetExt = url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || url.pathname.endsWith('.json') || url.pathname.endsWith('.ybc');
         if (
           res.ok &&
+          !(isStaticAssetExt && isHtmlResponse) &&
           (url.pathname.endsWith('.ybc') ||
             url.pathname.endsWith('.json') ||
             url.pathname.endsWith('.js') ||

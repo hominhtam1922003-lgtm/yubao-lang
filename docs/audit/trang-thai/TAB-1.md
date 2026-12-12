@@ -817,3 +817,59 @@
   - Compact Desktop `1024×768` (`sidebarW: 214, boxW: 185`): `Hoa` (`57px`), `Anh` (`57px`), `Nhật` (`57px`, `textRight: 190 <= pillRight: 195 <= boxRight: 199`, `scrollW: 55 === clientW: 55`) → **`boxOverflow: false`, `anyClipped: false`**.
   - Thoát Truyện Chủ đề 3 → `#/stories`: `storyTopic3Return: { savedStage: "1", activeStage: "1" }`.
   - Cổng CI trên worktree sạch đúng commit Đợt 20: `tsc --noEmit` (**PASS**), `prereq:check` (**PASS**), `qa:xss` (`0/155`, **PASS**), `qa:secrets` (**PASS**), `VITE_BASE=/ npm run build` (`dist/ = 19.979 / 20.000`, **PASS**), `qa:strokes:dist` (**PASS**), `qa:assets:dist` (**PASS**), `qa:fonts:dist` (**PASS**), `ops:verify-dist` (**PASS**).
+
+
+---
+
+## ĐỢT 21 — P0 TỰ HỒI PHỤC CHUNK CŨ (`v15`) · ENGINE ASR LOCAL 0 ĐỒNG (`NC-MIC-01/02/03`) · UX MIC 7 TRẠNG THÁI & CỔNG BENCHMARK 200 TỪ (`12/12/2026`)
+
+- **Trạng thái:** **CHỜ NGHIỆM THU** — đã tái kiểm tra live trước khi sửa, thiết lập 3 tài liệu `NC-MIC-01/02/03`, hoàn thiện P0 chunk recovery + hệ nhận dạng local 0 đồng + chấm âm vị trọng số/F0/mora + giao diện mic 7 trạng thái SVG, chạy đạt **23/23 cổng CI trên worktree sạch** và kiểm chứng Chrome **200 từ thật**. Chưa push (chờ user bấm **Push origin** trên GitHub Desktop, chạy CI live & UAT máy thật).
+
+### 1. Re-audit live trước khi sửa (`https://yubao.online` & `https://yubao-lang-mirror.pages.dev`)
+- `npm run qa:mirror -- --primary https://yubao.online --mirror https://yubao-lang-mirror.pages.dev --strict-sha`: **PASS** (`a812bfde === a812bfde`, `0` sai lệch).
+- Chrome CDP trên live (`scratch/live-audit-report.json`): toàn bộ mục Đợt 17–20 đã đạt trên bản đang chạy (`#F7F6F3`, 6 cờ SVG, `0 KiB` font CJK ở Welcome/EN, Stories Chủ đề 3 thoát về Cấp 1, thanh bên `Hoa/Anh/Nhật` `scrollW 64 === clientW 64` không cắt chữ, cổng phụ huynh khoá sau tải lại, `admin@yubao.online`, mobile `390×844` `overflow: false`, `runtimeErrors: []`).
+
+### 2. Các hạng mục đã hoàn thành trong Đợt 21
+1. **P0 tự hồi phục lỗi chunk khi deploy mới (`chunkRecovery.ts`, `main.ts`, `router.ts`, `releaseVersion.ts` = `v15`, `public/sw.js`):**
+   - Bắt `Importing a module script failed`, `Failed to fetch dynamically imported module`, `vite:preloadError`; tự xả RAM buffer & kích hoạt SW chờ rồi `reload()` **đúng 1 lần trong cửa sổ 60 giây** (chống lặp vô hạn).
+   - Mọi thông báo lỗi tuyến chuyển sang tiếng Việt thân thiện qua `formatFriendlyRouteErrorVi()` (0 mã lỗi/tiếng Anh thô), giữ đúng tiêu đề `"Không tải được màn hình"` cho cổng khôi phục điều hướng.
+   - `public/sw.js` nâng `CACHE_NAME = 'yubao-lang-v15'`, `STROKES_CACHE = 'yubao-lang-strokes-v15'`, thêm rào `!isHtmlFallback` không cache SPA HTML nhầm cho `.js`/`.css`/`.woff2`.
+2. **3 tài liệu chuẩn hoá (`docs/audit/`):**
+   - `docs/audit/NC-MIC-01-KIEN-TRUC-ASR-LOCAL.md`
+   - `docs/audit/NC-MIC-02-CONG-THUC-CHAM-AM-VI-F0-MORA.md`
+   - `docs/audit/NC-MIC-03-UX-MIC-7-TRANG-THAI-VA-CONG-200-TU.md`
+3. **Engine ASR Local 0 đồng (`localAsrEngine.ts`):**
+   - **Tầng 1 (từ đơn & cụm ngắn `EN ≤ 3 từ`, `ZH ≤ 4 chữ`, `JA ≤ 6 mora`):** `vosk-browser@0.0.8` khoá grammar `[target + cặp tối thiểu / từ nhiễu + "[unk]"]`, kèm giải pháp thuần trình duyệt `convertZipToVoskTarGzBlob` cho `vosk-model-small-ja-0.22.zip` & thu hồi Blob URL ngay sau khi nạp.
+   - **Tầng 2 (câu dài):** `Xenova/whisper-tiny` WASM khoá ngôn ngữ.
+   - Tải lười on-demand từ CDN công khai miễn phí, cache bền vào `CacheStorage` (`yubao-asr-models-v1`) — 0 tệp model `> 25 MiB` trong repo/`public/`, bảo toàn `DT2-007` (trẻ em chưa bật công tắc phụ huynh tuyệt đối không gọi Web Speech đám mây).
+4. **Bộ chấm âm vị trọng số, F0 40%, mora & pity (`phoneticScoringEngine.ts`, `speechScore.ts`):**
+   - EN: khoảng cách âm vị trọng số (IPA/G2P, khử ký tự `ɒ` tuân thủ `DT2-018`), khớp chuẩn từ dài (`introduce`, `age`), bắt chặt cặp tối thiểu (`ship/sheep`, `three/tree`, `cat/cut`) & lỗi máy (`from/add` → `machine-uncertain`, 0 trừ tim, không đổ lỗi `"chưa rõ ở: from"`).
+   - ZH: `60%` âm tiết Pinyin + `40%` thanh điệu đo F0 thật qua `toneF0Core.ts` (giữ nguyên chuẩn `YL-013`).
+   - JA: chấm từng mora (` splitJapaneseMora` giữ `っ`, `ー`, ghép ゃゅょ) và dung thứ `[unk]` tiếng lấy hơi trước từ chuẩn (`"[unk] おんな"`).
+   - Ngưỡng tuổi `4-6: 0.50`, `7-11: 0.60`, `12+: 0.65`, `adult: 0.75`; pity 2 lần (tăng cho cả `machine-uncertain` & `try-again`); UI phân tuổi (thanh 3 mức `Chưa rõ · Gần chuẩn · Chuẩn`, `12+` & `adult` hiện `x,x / 10` không `%`, `4-6` & `7-11` hiện nhãn động viên).
+5. **UX Mic chung 7 trạng thái SVG (`SpeakingMicPanel.ts`, `audioQualityAnalyzer.ts`, `recorder.ts`, `uiFlags.ts`) & 5 màn hình:**
+   - 7 trạng thái badge SVG nét mảnh (0 emoji), sóng 24 cột, phân tích chất lượng trước khi chấm (`too-quiet`, `noisy-background`, `clipped`, `silent-zero-stream`) cảnh báo trước không mất lượt pity, VAD `900ms` tự dừng, nút nghe lại, hướng dẫn mở mic 3 bước cho đủ 5 nhánh OS, nút `"Mình đã tự đọc theo mẫu → Tiếp tục"` luôn hiện.
+   - Đồng bộ trên `DuoLessonScreen.ts`, `LangLessonScreen.ts`, `ShadowingWaveformOverlay.ts`, `ToneContourOverlay.ts` (giữ 0 import ASR cho `D-07`), `AiTutorScreen.ts`.
+
+### 3. Bằng chứng chạy thật `qa:mic-bench`, 23/23 CI & Chrome UI
+- **Benchmark Chrome 200 từ thật (`npm run qa:mic-bench` → `docs/audit/nc-mic-200-word-bench-report.json`):**
+  - **EN (100 từ):** **`100/100 (100%)`**
+  - **ZH (50 từ):** **`47/50 (94%)`**
+  - **JA (50 từ):** **`50/50 (100%)`**
+  - **Ngoài tập (15 ca):** **`0/15 (0% nhận nhầm)`**
+  - **Độ trễ:** trung vị **`418 ms`**, P95 **`516 ms`** (`<= 1.500 ms`)
+  - **4 cặp bắt buộc:** `from/add` (`from` → `passed`; nghe `add` → `machine-uncertain`, `deductHeart: false`), `ship/sheep` → `try-again`, `three/tree` → `try-again`, `cat/cut` → `try-again`.
+- **Bộ test mới (`wave21ChunkAndMicEngineGate.test.ts`):** **6/6 PASS**.
+- **23/23 cổng CI trong worktree sạch (`C:\Temp\yubao-wave21-clean`):** **23/23 PASS 100%**
+  - `tsc --noEmit` (**PASS**), `prereq:check` (**PASS**), `qa:content` (**PASS**), `qa:readings` (**PASS**), `qa:audio` (**PASS**), `qa:strokes` (**PASS**), `qa:regression` (**176/176 = 100% PASS**), `qa:profile` (**PASS**), `qa:secrets` (**PASS**), `qa:xss` (**PASS**), `qa:assets` (**PASS**), `qa:anonymity` (**PASS**), `qa:fonts` (**PASS**), `qa:display-toggles` (**3/3 files, 14/14 tests PASS**).
+  - Vitest: parallel **`167/167` files / `770/770` tests PASS** + `wave1EngineGuards` **`7/7` PASS** + `deepSessionAudit` **`2/2` PASS** + `audioBlockGates` **`31/31` PASS** (tổng **`173/173` files / `824/824` tests PASS**).
+  - Build & `dist/`: `VITE_BASE=/ npm run build` ra **`dist/ = 19.979 / 20.000` tệp** (file lớn nhất `1.5 MiB < 25 MiB`), `qa:strokes:dist`, `qa:assets:dist`, `qa:fonts:dist`, `ops:verify-dist` (`yubao-lang-v15`, `0` issues) đều **PASS**. *(Lưu ý: trên working tree gốc vẫn còn sẵn các tệp WIP chưa commit của Tab 2 ở `content/**`, `public/audio/**`, `MockTestScreen.ts` — đã tách sạch, chỉ commit đúng phần Đợt 21).*
+- **Kiểm tra ảnh chụp Chrome thật trên `dist/` (`scratch/wave21-visual/`):**
+  - Desktop `1280×720` (Sáng: Lộ trình Anh + bài Đọc to `from`) và Mobile `390×844` (Sáng & Tối: bài Đọc to `from`): `overflow: false`, `runtimeErrors: []`, hiển thị đủ badge SVG, 24 cột sóng, nút tự đọc luôn hiện và tương phản tốt cả Sáng/Tối.
+
+### 4. Checklist UAT máy thật & mục chưa làm được
+- **Checklist UAT máy thật sau push (User):**
+  1. Chrome Desktop (`https://yubao.online`): mở bài Nói Anh/Trung/Nhật → nói đúng (qua ngay), thử nói nhỏ/xa (cảnh báo trước không đốt pity), bấm thu tự nghe & phát lại, thử sai 2 lần để xác nhận luật pity cho qua 0 trừ tim.
+  2. Android Chrome: cấp quyền micro → thu nói → xác nhận VAD 900ms tự ngắt khi ngừng nói và hiện điểm thang `x,x / 10` (12+/Người lớn) hoặc nhãn tích cực (4–6/7–11).
+  3. iPhone Safari: thử từ chối quyền micro → kiểm tra hướng dẫn 3 bước đúng Safari Mobile / PWA; mở tab giữ sẵn trước deploy rồi chuyển route sau deploy → tự tải lại 1 lần không hiện lỗi chunk tiếng Anh.
+- **Mục chưa thực hiện tự động:** bấm **Push origin** lên remote (theo quy tắc không tự `git push`), chuyển DNS Cloudflare Dashboard và test máy thật có mic phần cứng trên iOS/Android.

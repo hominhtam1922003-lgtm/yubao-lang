@@ -13,6 +13,15 @@ import {
 } from './services/recorder';
 import { probeStorageEphemerality } from './services/storageGuard';
 import { initSwHotUpdate } from './services/swUpdateBanner';
+import { attemptOneShotChunkReload } from './services/chunkRecovery';
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (ev) => {
+    if (attemptOneShotChunkReload()) {
+      ev.preventDefault();
+    }
+  });
+}
 
 if (import.meta.env.PROD) {
   initSwHotUpdate(import.meta.env.BASE_URL);

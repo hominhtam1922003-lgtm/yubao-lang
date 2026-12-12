@@ -446,10 +446,17 @@ const ERROR_KIND_MAP: Record<string, RecognizeErrorKind> = {
   aborted: 'aborted',
 };
 
+export interface RecognizeAlternativeConfidence {
+  transcript: string;
+  confidence: number;
+}
+
 export interface RecognizeOutcome {
   /** Câu được chọn (phương án khớp câu mẫu nhất nếu có target, không thì phương án đầu). */
   transcript: string;
   alternatives: string[];
+  /** Độ tin cậy từng phương án do trình duyệt trả về (0..1; mặc định 0.65 nếu trình duyệt không cung cấp). */
+  alternativeConfidences?: RecognizeAlternativeConfidence[];
 }
 
 function selectBestAlternative(alts: string[], target?: string, lang?: string): string {
@@ -540,6 +547,7 @@ export function recognizeOnce(opts: {
     rec.maxAlternatives = 5;
 
     let latestAlts: string[] = [];
+    const latestConfidenceMap = new Map<string, number>();
     let stopFallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
     const cleanupListeners = () => {
@@ -583,7 +591,14 @@ export function recognizeOnce(opts: {
             /* bỏ qua */
           }
         }
-        resolve({ transcript: best, alternatives: unique });
+        resolve({
+          transcript: best,
+          alternatives: unique,
+          alternativeConfidences: unique.map((t) => ({
+            transcript: t,
+            confidence: latestConfidenceMap.get(t) ?? 0.65,
+          })),
+        });
       });
     };
 
@@ -663,7 +678,13 @@ export function recognizeOnce(opts: {
         const segAlts: string[] = [];
         for (let k = 0; k < res.length; k++) {
           const t = (res[k]?.transcript ?? '').trim();
-          if (t) segAlts.push(t);
+          if (t) {
+            segAlts.push(t);
+            const rawConf = res[k]?.confidence;
+            if (typeof rawConf === 'number' && Number.isFinite(rawConf) && rawConf > 0) {
+              latestConfidenceMap.set(t, Math.max(latestConfidenceMap.get(t) ?? 0, Math.min(1, rawConf)));
+            }
+          }
         }
         if (segAlts.length > 0) {
           allSegments.push(segAlts);

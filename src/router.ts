@@ -4,6 +4,12 @@ import { applyAccessibilityDocumentClasses } from './services/accessibilityPrefs
 import { isChildAgeBand, isTopicAllowedForPreschool, resolveEffectiveAgeBand } from './services/ageBandPolicy';
 import { isUnitAllowedForAgeBand } from './services/ageContentGate';
 import { audioService } from './services/audioPlayer';
+import {
+  attemptOneShotChunkReload,
+  clearChunkReloadCooldown,
+  formatFriendlyRouteErrorVi,
+  isStaleChunkError,
+} from './services/chunkRecovery';
 import { CURRENT_ONBOARDING_VERSION, resetDbHandle } from './services/db';
 import { stopLangSpeech } from './services/langSpeech';
 import { loadFamilyRoster } from './services/parentProfileStore';
@@ -854,7 +860,11 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           await navigate(false);
           return;
         }
-        const errText = err instanceof Error ? err.message : 'Lỗi không xác định';
+        // P0: Bản cũ giữ link chunk đã xoá sau deploy -> tự tải lại ĐÚNG 1 LẦN lấy bản mới (không lặp, không hiện lỗi tiếng Anh)
+        if (isStaleChunkError(err) && attemptOneShotChunkReload()) {
+          return;
+        }
+        const errText = formatFriendlyRouteErrorVi(err);
         const curHash = window.location.hash || '#/path';
         const fallbackHome = curHash.startsWith('#/en')
           ? '#/en/path'
@@ -893,6 +903,10 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         });
         root.querySelector<HTMLButtonElement>('[data-router-retry]')?.addEventListener('click', () => {
           resetDbHandle();
+          if (isStaleChunkError(err)) {
+            clearChunkReloadCooldown();
+            if (attemptOneShotChunkReload()) return;
+          }
           void navigate(true);
         });
         root.querySelectorAll<HTMLAnchorElement>('[data-router-escape]').forEach((link) => {

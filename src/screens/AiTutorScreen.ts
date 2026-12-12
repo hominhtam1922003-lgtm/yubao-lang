@@ -4,12 +4,15 @@
  *   tự đọc hồ sơ từ vựng đã học của người dùng (từ FSRS + Yubao Brain) để đối thoại đúng trình độ.
  */
 import { renderAppShell } from '../components/AppShell';
+import { UI_STROKE_ICONS } from '../components/uiFlags';
 import { requestVoiceCloudGate } from '../components/VoiceConsentModal';
 import { isVoiceCloudAllowedForSettings } from '../services/ageBandPolicy';
+import { renderWave24Html } from '../services/audioQualityAnalyzer';
 import type { ActiveLanguage } from '../services/db';
 import { loadLangProgress } from '../services/langProgressStore';
 import { getEnglishAccent, stopLangSpeech } from '../services/langSpeech';
 import { getDuoCompletedNodeKeys } from '../services/mistakeBank';
+import { queryMicrophonePermissionState, renderMicPermissionRecoveryHtml } from '../services/recorder';
 import {
   getSpeechRecognitionCtor,
   RecognizeError,
@@ -37,6 +40,7 @@ export async function renderAiTutorScreen(root: HTMLElement, forcedLang?: Active
 
   let micNotice = '';
   let micNoticeIsErr = false;
+  let micPermissionDenied = false;
   let testingMic = false;
   let micAbort: AbortController | null = null;
   let micStop: AbortController | null = null;
@@ -74,12 +78,14 @@ export async function renderAiTutorScreen(root: HTMLElement, forcedLang?: Active
           ${
             hasAsr
               ? testingMic
-                ? `<button type="button" class="btn btn-write" data-ai-mic-stop>Đang nghe… (Bấm để dừng)</button>`
-                : `<button type="button" class="btn btn-listen" data-ai-mic>Kiểm tra Micro sẵn sàng</button>`
+                ? `<button type="button" class="btn btn-write" data-ai-mic-stop>${UI_STROKE_ICONS.stop} <span>Đang nghe… (Bấm để dừng)</span></button>`
+                : `<button type="button" class="btn btn-listen" data-ai-mic>${UI_STROKE_ICONS.mic} <span>Kiểm tra Micro sẵn sàng</span></button>`
               : ''
           }
         </div>
+        ${testingMic ? `<div style="margin-top:10px;">${renderWave24Html()}</div>` : ''}
         ${micNotice ? `<div data-ai-mic-notice style="margin-top:12px;font-size:13px;font-weight:700;color:${micNoticeIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(micNotice)}</div>` : ''}
+        ${micPermissionDenied ? renderMicPermissionRecoveryHtml() : ''}
       </section>
     `;
 
@@ -133,6 +139,7 @@ export async function renderAiTutorScreen(root: HTMLElement, forcedLang?: Active
             if (micAbort === abortCtrl) micAbort = null;
             if (micStop === stopCtrl) micStop = null;
             testingMic = false;
+            micPermissionDenied = false;
             micNoticeIsErr = !res.transcript.trim();
             micNotice = res.transcript.trim()
               ? `Micro hoạt động tốt! Hệ thống nghe được: "${res.transcript.trim()}".`
@@ -145,6 +152,7 @@ export async function renderAiTutorScreen(root: HTMLElement, forcedLang?: Active
             const kind = err instanceof RecognizeError ? err.kind : 'unknown';
             if (kind === 'aborted') return;
             micNoticeIsErr = true;
+            if (kind === 'not-allowed') micPermissionDenied = true;
             micNotice =
               err instanceof RecognizeError
                 ? recognizeErrorMessage(err.kind)
@@ -152,6 +160,17 @@ export async function renderAiTutorScreen(root: HTMLElement, forcedLang?: Active
             render();
           }
         },
+      });
+    });
+
+    body.querySelector('[data-mic-retry]')?.addEventListener('click', () => {
+      void queryMicrophonePermissionState().then((st) => {
+        if (st !== 'denied') {
+          micPermissionDenied = false;
+          micNotice = '';
+          render();
+          body.querySelector<HTMLButtonElement>('[data-ai-mic]')?.click();
+        }
       });
     });
   };

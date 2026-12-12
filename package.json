@@ -18,6 +18,7 @@
     "qa:sync-all": "node scripts/generate-prereq-map.mjs && node scripts/verify-build-profile.mjs --sync",
     "qa:fonts": "node scripts/verify-font-glyphs.mjs",
     "qa:fonts:dist": "node scripts/verify-font-glyphs.mjs --dist",
+    "qa:mic-bench": "node scripts/verify-mic-pronunciation-gate.mjs",
     "qa:display-toggles": "npx vitest run src/services/displayToggleWiringGate.test.ts src/services/uatPinyinToggleInstant.test.ts src/services/listenTapAndAllKindsPhoneticToggle.test.ts",
     "qa:engine-probe": "npx vitest run src/services/threeLangCoreLoopProbe.test.ts src/services/wave12ProductionWiringProbe.test.ts src/services/dt2018AdaptiveIpaGuard.test.ts src/services/recheckD5ZhProgressCounters.test.ts src/services/recheckD6D7SessionIntegrity.test.ts src/services/recheckMoi12dTelemetryConsumer.test.ts",
     "audit:export-exercises": "node scripts/export-exercise-bank.mjs",
