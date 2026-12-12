@@ -30,7 +30,8 @@ import {
   normalizeAgeBand,
   resolveEffectiveAgeBand,
 } from '../services/ageBandPolicy';
-import type { ActiveLanguage } from '../services/db';
+import { CURRENT_ONBOARDING_VERSION, type ActiveLanguage } from '../services/db';
+import { safeSessionSetItem } from '../services/storageGuard';
 import { filterLangWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import {
   adaptExplanationForAgeBand,
@@ -948,7 +949,14 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         const nextLang = b.dataset.pathSwitchLang as ActiveLanguage | undefined;
         if (!nextLang || nextLang === lang) return;
         const targetHref = nextLang === 'zh' ? '#/path' : `#/${nextLang}/path`;
-        await saveSettings({ activeLang: nextLang }, { isNavigation: true }).catch(() => {});
+        safeSessionSetItem('yubao-explicit-school-switch', '1');
+        const liveSettings = await ensureSettings().catch(() => settings);
+        const patch: Partial<typeof settings> = { activeLang: nextLang };
+        if (!liveSettings.onboardingDone || (liveSettings.onboardingVersion ?? 0) < CURRENT_ONBOARDING_VERSION) {
+          patch.onboardingDone = true;
+          patch.onboardingVersion = CURRENT_ONBOARDING_VERSION;
+        }
+        await saveSettings(patch, { isNavigation: true }).catch(() => {});
         void triggerBackgroundSync(`LangPath:switchLang:${nextLang}`);
         if (window.location.hash !== targetHref) {
           window.location.hash = targetHref;

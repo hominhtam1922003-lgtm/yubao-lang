@@ -228,4 +228,63 @@ describe('Màn Lộ trình học: mở khoá đổi tại chỗ, dọn nhãn n�
     expect(root.querySelector('[data-switch-track="nang-cao"]')).not.toBeNull();
     expect(root.querySelector('[data-path-band-meta]')?.textContent).toContain('30p');
   }, 25000);
+
+  it('4. Bấm nút Hoa (sidebar & trên lộ trình) đi thẳng vào #/path giữ nguyên tuổi/hồ sơ ngay cả khi thiếu onboardingVersion hoặc từng chưa đánh dấu onboardingDone; người mới tinh vẫn mở Onboarding', async () => {
+    // Ca A: Đang học Tiếng Anh (7–11, 15p, Bé Minh) nhưng onboardingVersion thiếu / legacy
+    await saveSettings({
+      activeLang: 'en',
+      ageBand: '7-11',
+      learnerName: 'Bé Minh',
+      sessionLimitMinutes: 15,
+      onboardingDone: true,
+      onboardingVersion: undefined,
+    });
+    window.location.hash = '#/en/path';
+    await startRouter(root);
+    await waitForRouterIdle();
+
+    // Bấm "Hoa" từ sidebar
+    const sidebarZh = root.querySelector<HTMLAnchorElement>('[data-school-lang="zh"]');
+    expect(sidebarZh).not.toBeNull();
+    sidebarZh!.click();
+    await flush(60);
+    await waitForRouterIdle();
+
+    expect(window.location.hash).toBe('#/path');
+    expect(root.querySelector('[data-ob-screen]')).toBeNull();
+    expect(root.querySelector('[data-active-lang="zh"]')).not.toBeNull();
+    const afterSidebar = await ensureSettings();
+    expect(afterSidebar.ageBand).toBe('7-11');
+    expect(afterSidebar.learnerName).toBe('Bé Minh');
+    expect(getEffectiveSessionLimitMinutes(afterSidebar)).toBe(15);
+
+    // Ca B: Sang #/en/path rồi đặt onboardingDone: false nhưng vẫn có ageBand: '7-11' -> bấm nút "Hoa" trên thanh lộ trình vẫn vào thẳng #/path giữ nguyên tuổi & hồ sơ
+    window.location.hash = '#/en/path';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    await waitForRouterIdle();
+    await saveSettings({ activeLang: 'en', ageBand: '7-11', learnerName: 'Bé Minh', onboardingDone: false });
+
+    const pathZhBtn = root.querySelector<HTMLButtonElement>('[data-path-switch-lang="zh"]');
+    expect(pathZhBtn).not.toBeNull();
+    pathZhBtn!.click();
+    await flush(60);
+    await waitForRouterIdle();
+
+    expect(window.location.hash).toBe('#/path');
+    expect(root.querySelector('[data-ob-screen]')).toBeNull();
+    expect(root.querySelector('[data-active-lang="zh"]')).not.toBeNull();
+    const afterPathSwitch = await ensureSettings();
+    expect(afterPathSwitch.ageBand).toBe('7-11');
+    expect(afterPathSwitch.learnerName).toBe('Bé Minh');
+    expect(afterPathSwitch.onboardingDone).toBe(true);
+
+    // Ca C: Người dùng mới tinh chưa chọn tuổi & chưa có hồ sơ -> vào `#/` vẫn hiện màn Onboarding bình thường
+    stopRouter();
+    installCleanStorage();
+    await clearAllDbStores();
+    window.location.hash = '#/';
+    await startRouter(root);
+    await waitForRouterIdle();
+    expect(root.querySelector('[data-ob-screen="1"]')).not.toBeNull();
+  }, 20000);
 });

@@ -71,7 +71,14 @@ export interface WorkerEnv {
   VIP_UIDS?: string;
   /** Danh sách Email đã xác minh được cấp quyền VIP (phân tách bởi dấu phẩy/xuống dòng). */
   VIP_EMAILS?: string;
+  /** Danh sách SHA-256 hex thường của email được cấp quyền VIP (phân tách bởi dấu phẩy/xuống dòng). */
+  VIP_EMAIL_HASHES?: string;
 }
+
+/** Danh sách SHA-256 (hex thường) của email được cấp VIP vĩnh viễn phía server (0 lưu email plaintext trong repo công khai). */
+export const PERMANENT_VIP_EMAIL_SHA256: readonly string[] = [
+  'd3b729a77c174c8999981f189da6712dfca8739da1b9d521b471fb519f91fbc4',
+];
 
 export const WORKER_DEFAULT_LIVE_MODEL = 'gemini-2.5-flash-lite';
 export const WORKER_DEFAULT_LIVE_VOICE_MODEL = 'gemini-2.5-flash-native-audio-preview-12-2025';
@@ -688,6 +695,13 @@ async function authenticateLiveRequest(
   return { ok: true, user: verified.user };
 }
 
+async function sha256Hex(input: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
 export async function checkServerVipEntitlement(
   env: WorkerEnv,
   user: VerifiedFirebaseToken,
@@ -730,7 +744,7 @@ export async function checkServerVipEntitlement(
     return { isVip: true, source: 'kv' };
   }
 
-  // 3. Allowlist trên biến/secret Cloudflare (`VIP_UIDS`, `VIP_EMAILS`)
+  // 3. Allowlist trên biến/secret Cloudflare (`VIP_UIDS`, `VIP_EMAILS`, `VIP_EMAIL_HASHES`) & VIP vĩnh viễn SHA-256
   const uidSet = new Set(
     String(env.VIP_UIDS ?? '')
       .split(/[\s,;]+/)
@@ -748,6 +762,19 @@ export async function checkServerVipEntitlement(
   );
   if (normEmail && user.emailVerified !== false && emailSet.has(normEmail)) {
     return { isVip: true, source: 'allowlist' };
+  }
+  if (normEmail && user.emailVerified !== false) {
+    const emailHash = await sha256Hex(normEmail);
+    const hashSet = new Set<string>([
+      ...PERMANENT_VIP_EMAIL_SHA256.map((h) => h.trim().toLowerCase()),
+      ...String(env.VIP_EMAIL_HASHES ?? '')
+        .split(/[\s,;]+/)
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean),
+    ]);
+    if (hashSet.has(emailHash)) {
+      return { isVip: true, source: 'allowlist' };
+    }
   }
 
   return { isVip: false, source: 'none' };

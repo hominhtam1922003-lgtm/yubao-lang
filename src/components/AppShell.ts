@@ -6,6 +6,7 @@ import {
   resolveEffectiveAgeBand,
 } from '../services/ageBandPolicy';
 import {
+  CURRENT_ONBOARDING_VERSION,
   getMemoryFallbackReason,
   isUsingMemoryFallbackDb,
   type ActiveLanguage,
@@ -20,6 +21,7 @@ import {
   checkQuotaAndPurgeMediaCaches,
   getStorageDiagnostics,
   onProgressMutated,
+  safeSessionSetItem,
   safeStorageGetItem,
 } from '../services/storageGuard';
 import {
@@ -778,10 +780,18 @@ export function renderAppShell(opts: {
   opts.root.querySelectorAll<HTMLAnchorElement>('[data-school-lang]').forEach((link) => {
     link.addEventListener('click', async (e) => {
       const nextLang = link.dataset.schoolLang as ActiveLanguage | undefined;
-      if (!nextLang || nextLang === lang) return;
-      e.preventDefault();
+      if (!nextLang) return;
       const targetHref = nextLang === 'zh' ? '#/path' : `#/${nextLang}/path`;
-      await saveSettings({ activeLang: nextLang }, { isNavigation: true }).catch(() => {});
+      if (nextLang === lang && window.location.hash === targetHref) return;
+      e.preventDefault();
+      safeSessionSetItem('yubao-explicit-school-switch', '1');
+      const liveSettings = await ensureSettings().catch(() => opts.settings);
+      const patch: Partial<SettingsRecord> = { activeLang: nextLang };
+      if (!liveSettings.onboardingDone || (liveSettings.onboardingVersion ?? 0) < CURRENT_ONBOARDING_VERSION) {
+        patch.onboardingDone = true;
+        patch.onboardingVersion = CURRENT_ONBOARDING_VERSION;
+      }
+      await saveSettings(patch, { isNavigation: true }).catch(() => {});
       void triggerBackgroundSync(`SchoolSwitcher:${nextLang}`);
       if (window.location.hash !== targetHref) {
         window.location.hash = targetHref;

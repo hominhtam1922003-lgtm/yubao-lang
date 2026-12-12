@@ -42,7 +42,8 @@ import {
   renderConceptVisualBadgeHtml,
   renderVisualCueTileHtml,
 } from '../services/earlyLearnerAdapter';
-import { resetDbHandle, type ActiveLanguage, type CurriculumTrack } from '../services/db';
+import { CURRENT_ONBOARDING_VERSION, resetDbHandle, type ActiveLanguage, type CurriculumTrack } from '../services/db';
+import { safeSessionSetItem } from '../services/storageGuard';
 import { buildTopicMicroLessons, type TopicMicroLesson } from '../services/duoSessionGenerator';
 import {
   activateXpBoost,
@@ -1154,7 +1155,14 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         const nextLang = b.dataset.pathSwitchLang as ActiveLanguage | undefined;
         if (!nextLang || nextLang === 'zh') return;
         const targetHref = `#/${nextLang}/path`;
-        await saveSettings({ activeLang: nextLang }, { isNavigation: true }).catch(() => {});
+        safeSessionSetItem('yubao-explicit-school-switch', '1');
+        const liveSettings = await ensureSettings().catch(() => settings);
+        const patch: Partial<typeof settings> = { activeLang: nextLang };
+        if (!liveSettings.onboardingDone || (liveSettings.onboardingVersion ?? 0) < CURRENT_ONBOARDING_VERSION) {
+          patch.onboardingDone = true;
+          patch.onboardingVersion = CURRENT_ONBOARDING_VERSION;
+        }
+        await saveSettings(patch, { isNavigation: true }).catch(() => {});
         void triggerBackgroundSync(`LearningPath:switchLang:${nextLang}`);
         if (window.location.hash !== targetHref) {
           window.location.hash = targetHref;

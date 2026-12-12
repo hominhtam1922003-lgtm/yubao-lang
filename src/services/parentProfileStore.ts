@@ -424,6 +424,8 @@ export async function switchActiveChildProfile(
       sessionLimitMinutes: target.sessionLimitMinutes,
       lockedTracks: target.lockedTracks,
       voiceCloudAllowed: target.voiceCloudAllowed,
+      onboardingDone: true,
+      onboardingVersion: Math.max(targetSnap.settings.onboardingVersion ?? 0, CURRENT_ONBOARDING_VERSION),
       track: resolveSafeTrackForSettings(targetSnap.settings.track, {
         ageBand: target.ageBand,
         lockedTracks: target.lockedTracks,
