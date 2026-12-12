@@ -407,7 +407,7 @@ Các chủ đề/unit sau đã được **ẩn khỏi hồ sơ `7–11` tuổi**
 ### 10.6. Kiểm định `dist/` trực quan & kết quả 23/23 cổng CI
 
 - **Kiểm tra thị giác trên `dist/` (`http://127.0.0.1:4175`, cả Light & Dark mode, 0 lỗi console/runtime):**
-  - Đã kiểm tra 7/7 hạng mục (`ZH Chủ đề 3`, `Hán tự 6 bước #/duo/components/3 & #/duo/unit/3/1`, `Radio ZH/EN/JA 2 chế độ + Thử lại Bước 2`, `#/review`, `#/ja/stories/1` Furigana, `#/en/phonics` US/UK IPA, `#/mock-test` `0` nhãn `"ngoài phạm vi đã học"`) — ảnh chủ xác thực: `C:/Users/Administrator/.gemini/antigravity/brain/483a6b92-0db8-4f65-90a4-2fa6aa15e652/browser_evidence/4192e714-33fa-4d50-bb21-2d057fa3b09d/final_step_117.png`.
+  - Đã kiểm tra 7/7 hạng mục (`ZH Chủ đề 3`, `Hán tự 6 bước #/duo/components/3 & #/duo/unit/3/1`, `Radio ZH/EN/JA 2 chế độ + Thử lại Bước 2`, `#/review`, `#/ja/stories/1` Furigana, `#/en/phonics` US/UK IPA, `#/mock-test` `0` nhãn "ngoài phạm vi đã học") — ảnh chủ xác thực: `C:/Users/Administrator/.gemini/antigravity/brain/483a6b92-0db8-4f65-90a4-2fa6aa15e652/browser_evidence/4192e714-33fa-4d50-bb21-2d057fa3b09d/final_step_117.png`.
 - **23/23 cổng CI PASS 100% (chạy nối tiếp trọn vẹn sau chỉnh sửa cuối):**
   - Gates 1–14: `tsc=PASS`, `prereq:check=PASS`, `qa:content=PASS`, `qa:readings=PASS`, `qa:audio=PASS (18.264 MP3)`, `qa:strokes=PASS`, `qa:regression=PASS`, `qa:profile=PASS (sai lệch 0)`, `qa:secrets=PASS`, `qa:xss=PASS`, `qa:assets=PASS`, `qa:anonymity=PASS`, `qa:fonts=PASS (0 thiếu ZH/JA glyphs)`, `qa:display-toggles=PASS (14/14)`.
   - Gate 15 (`vitest` song song theo CI): **168/168 tệp · 774/774 test PASS** (gồm `releaseOpsGates` `YL-036`, `tab2Wave10VisualGates`, `learnerSimulation300`, `surfaceClusterDMetricsGate`).
