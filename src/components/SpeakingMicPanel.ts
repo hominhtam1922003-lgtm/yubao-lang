@@ -56,6 +56,8 @@ export interface SpeakingMicPanelProps {
   phoneticScore: WeightedPhoneticScore | null;
   attemptCount: number;
   modelProgressPct?: number;
+  /** Văn bản máy nghe được trực tiếp khi người dùng đang giữ nút nói. */
+  liveHeardText?: string;
   extraAudioControlsHtml?: string;
   playAttr?: string;
 }
@@ -72,7 +74,7 @@ const STATE_META: Record<SpeakingMicUiState, { labelVi: string; toneCss: string;
     iconHtml: UI_STROKE_ICONS.loader,
   },
   listening: {
-    labelVi: 'Đang nghe · Tự dừng sau 900ms im lặng',
+    labelVi: 'Đang thu · Thả tay hoặc bấm để chấm',
     toneCss: 'background:var(--ac-brand-soft);color:var(--ac-brand-text);border-color:var(--ac-brand);',
     iconHtml: UI_STROKE_ICONS.mic,
   },
@@ -159,47 +161,61 @@ export function renderSpeakingMicPanelHtml(props: SpeakingMicPanelProps): string
     : undefined;
 
   const canUseSmartMic = props.canRec || props.hasAsr;
+  const activeListeningUi = props.isListeningAsr && !props.hasFeedback;
 
   return `
-    <div data-speaking-mic-panel data-mic-panel-state="${props.state}" style="display:flex;flex-direction:column;gap:10px;">
+    <div data-speaking-mic-panel data-mic-panel-state="${props.hasFeedback && props.state === 'listening' ? 'idle' : props.state}" style="display:flex;flex-direction:column;gap:12px;">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        <span data-mic-status-badge="${props.state}" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1.5px solid;font-size:12px;font-weight:800;${meta.toneCss}">
-          ${meta.iconHtml}
-          <span>${escapeHtml(meta.labelVi)}</span>
-        </span>
-        ${props.attemptCount > 0 && props.state !== 'passed' ? `<span data-mic-pity-counter style="font-size:12px;font-weight:700;color:var(--ac-muted);">Lượt thử: ${props.attemptCount}/2</span>` : ''}
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-listen" ${attrPlay}="1">${UI_STROKE_ICONS.speaker} <span>Nghe mẫu</span></button>
+          <button type="button" class="btn btn-sm btn-soft" ${attrPlay}="0.72"><span>Đọc chậm</span></button>
+          ${props.extraAudioControlsHtml ?? ''}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span data-mic-status-badge="${props.state}" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1.5px solid;font-size:12px;font-weight:800;${meta.toneCss}">
+            ${meta.iconHtml}
+            <span>${escapeHtml(meta.labelVi)}</span>
+          </span>
+          ${props.attemptCount > 0 && props.state !== 'passed' ? `<span data-mic-pity-counter style="font-size:12px;font-weight:700;color:var(--ac-muted);">Lượt thử: ${props.attemptCount}/2</span>` : ''}
+        </div>
       </div>
 
-      <div data-mic-state="${props.legacyMicState}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-        <button type="button" class="btn btn-listen" ${attrPlay}="1">${UI_STROKE_ICONS.speaker} <span>Nghe mẫu</span></button>
-        <button type="button" class="btn btn-soft" ${attrPlay}="0.72"><span>Đọc chậm</span></button>
-        ${props.extraAudioControlsHtml ?? ''}
+      <!-- Khối Micro Push-to-Talk tập trung (Giữ để nói · Thả ra để chấm) -->
+      <div data-mic-state="${props.legacyMicState}" style="padding:14px 16px;border-radius:16px;background:var(--ac-surface-soft);border:1.5px solid ${activeListeningUi ? 'var(--ac-brand)' : 'var(--ac-border)'};display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            ${
+              canUseSmartMic
+                ? activeListeningUi
+                  ? `<button type="button" class="btn btn-write" ${attrAsrStop} data-ptt-active="1" style="min-height:46px;padding:10px 18px;font-size:15px;touch-action:none;user-select:none;">${UI_STROKE_ICONS.stop} <span>Đang thu… Thả tay (hoặc chạm) để chấm</span></button>`
+                  : `<button type="button" class="btn btn-comm" ${attrAsr} data-ptt-trigger="1" ${props.hasFeedback || props.isRecording || props.state === 'analyzing' ? 'disabled' : ''} style="min-height:46px;padding:10px 20px;font-size:15px;touch-action:none;user-select:none;">${UI_STROKE_ICONS.mic} <span>${props.phoneticScore ? 'Giữ để đọc lại' : 'Giữ để nói · Thả để chấm'}</span></button>`
+                : `<button type="button" class="btn btn-soft" ${attrMicUnavail} ${props.hasFeedback ? 'disabled' : ''}>${UI_STROKE_ICONS.micOff} <span>Micro không khả dụng</span></button>`
+            }
+            ${
+              props.recordedUrl
+                ? `<button type="button" class="btn btn-sm btn-soft" ${attrPlayRec} data-mic-playback>${UI_STROKE_ICONS.play} <span>Nghe lại giọng mình</span></button>`
+                : ''
+            }
+          </div>
+          ${
+            props.canRec && !activeListeningUi
+              ? `<button type="button" class="btn btn-sm ${props.isRecording ? 'btn-write' : 'btn-soft'}" ${attrRec} ${props.isListeningAsr || props.hasFeedback ? 'disabled' : ''} style="font-size:12px;">${UI_STROKE_ICONS.mic} <span>${props.isRecording ? 'Dừng thu tự nghe' : 'Thu âm tự nghe'}</span></button>`
+              : ''
+          }
+        </div>
         ${
-          canUseSmartMic
-            ? props.isListeningAsr
-              ? `<button type="button" class="btn btn-write" ${attrAsrStop}>${UI_STROKE_ICONS.stop} <span>Đang nghe… (Bấm để dừng &amp; chấm)</span></button>`
-              : `<button type="button" class="btn btn-comm" ${attrAsr} ${props.hasFeedback || props.isRecording || props.state === 'analyzing' ? 'disabled' : ''}>${meta.iconHtml} <span>${props.phoneticScore ? 'Nói lại để chấm điểm' : 'Nói để chấm điểm'}</span></button>`
+          !props.hasFeedback && canUseSmartMic && !activeListeningUi && !props.phoneticScore
+            ? `<div style="font-size:12px;color:var(--ac-muted);font-weight:600;">Mẹo: Đè giữ nút xanh trong lúc đọc rồi thả tay ra để chấm ngay (hoặc chạm 1 lần để bật, chạm lại để dừng).</div>`
             : ''
         }
         ${
-          props.canRec
-            ? `<button type="button" class="btn ${props.isRecording ? 'btn-write' : 'btn-soft'}" ${attrRec} ${props.isListeningAsr || props.hasFeedback ? 'disabled' : ''}>${UI_STROKE_ICONS.mic} <span>${props.isRecording ? 'Dừng thu WAV' : props.recordedUrl ? 'Thu lại giọng' : 'Thu âm tự nghe'}</span></button>`
+          props.liveHeardText && activeListeningUi
+            ? `<div data-mic-live-heard style="padding:7px 11px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-brand);font-size:13.5px;font-weight:700;color:var(--ac-ink);">Đang nghe được: “${escapeHtml(props.liveHeardText)}”</div>`
             : ''
         }
-        ${
-          !canUseSmartMic
-            ? `<button type="button" class="btn btn-soft" ${attrMicUnavail} ${props.hasFeedback ? 'disabled' : ''}>${UI_STROKE_ICONS.micOff} <span>Micro không khả dụng</span></button>`
-            : ''
-        }
-        ${
-          props.recordedUrl
-            ? `<button type="button" class="btn btn-soft" ${attrPlayRec} data-mic-playback>${UI_STROKE_ICONS.play} <span>Nghe lại giọng mình</span></button>`
-            : ''
-        }
+        ${loadingBarHtml}
+        ${props.canRec ? renderWave24Html(undefined, { tone: waveTone }) : ''}
       </div>
-
-      ${loadingBarHtml}
-      ${props.canRec ? renderWave24Html(undefined, { tone: waveTone }) : ''}
 
       ${
         props.unsupportedReasonVi && !props.hasFeedback && !(props.speakStatus && props.speakStatusIsErr)

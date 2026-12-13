@@ -173,16 +173,36 @@ export const DIAG_CODE_TEMPLATES: Readonly<Record<string, DiagCodeTemplate>> = {
     tipVi: 'Nhẩm lại giọng nói của từ trong đầu rồi mới đặt số thanh 1–4 hoặc chọn dấu tương ứng.',
   },
 
-  // ── Tiếng Anh (cơ bản GĐ1) ──
+  // ── Tiếng Anh (12 nhóm lỗi chẩn đoán sâu) ──
   'en.listen.phoneme.general': {
     code: 'en.listen.phoneme.general',
     titleVi: 'Hay nghe nhầm âm tiếng Anh gần giống nhau',
     tipVi: 'Nghe kỹ âm đuôi cuối từ và trọng âm chính trước khi chọn đáp án.',
   },
+  'en.listen.final-consonant': {
+    code: 'en.listen.final-consonant',
+    titleVi: 'Dễ bỏ sót âm đuôi tiếng Anh (-s, -t, -d, -k)',
+    tipVi: 'Chú ý bật nhẹ phụ âm cuối từ — chỉ mất âm đuôi là đổi sang từ khác nghĩa.',
+  },
+  'en.listen.vowel-length': {
+    code: 'en.listen.vowel-length',
+    titleVi: 'Hay nhầm nguyên âm ngắn và dài khi nghe',
+    tipVi: 'Lắng nghe độ kéo dài của nguyên âm như ship (ngắn gọn) và sheep (kéo dài).',
+  },
+  'en.listen.word-stress': {
+    code: 'en.listen.word-stress',
+    titleVi: 'Hay nghe nhầm trọng âm chính của từ',
+    tipVi: 'Tìm âm tiết đọc mạnh, cao và rõ nhất trong từ trước khi chốt đáp án.',
+  },
   'en.read.vocab': {
     code: 'en.read.vocab',
     titleVi: 'Hay nhầm nghĩa giữa các từ tiếng Anh đã học',
     tipVi: 'Đọc lại cụm từ ngắn đi kèm để nhớ nghĩa trong tình huống thay vì học rời.',
+  },
+  'en.read.near-synonym': {
+    code: 'en.read.near-synonym',
+    titleVi: 'Hay nhầm các từ tiếng Anh gần nghĩa nhau',
+    tipVi: 'Ghi nhớ từ theo ngữ cảnh đi kèm thay vì dịch một từ tiếng Việt đơn lẻ.',
   },
   'en.write.spelling.typo': {
     code: 'en.write.spelling.typo',
@@ -194,22 +214,82 @@ export const DIAG_CODE_TEMPLATES: Readonly<Record<string, DiagCodeTemplate>> = {
     titleVi: 'Chưa chắc cấu trúc câu tiếng Anh',
     tipVi: 'Kiểm tra chủ ngữ số ít/số nhiều và thứ tự động từ ngay trong khung câu mẫu.',
   },
+  'en.write.grammar.tense': {
+    code: 'en.write.grammar.tense',
+    titleVi: 'Hay nhầm thì động từ (hiện tại / quá khứ)',
+    tipVi: 'Nhìn dấu hiệu thời gian trong câu trước rồi mới chọn dạng động từ tương ứng.',
+  },
+  'en.write.grammar.s-es': {
+    code: 'en.write.grammar.s-es',
+    titleVi: 'Hay quên chia -s/-es với ngôi thứ ba số ít',
+    tipVi: 'Khi chủ ngữ là he, she, it hoặc danh từ số ít, nhớ thêm -s/-es vào động từ.',
+  },
+  'en.write.grammar.article': {
+    code: 'en.write.grammar.article',
+    titleVi: 'Hay thiếu hoặc nhầm mạo từ a / an / the',
+    tipVi: 'Danh từ đếm được số ít trong tiếng Anh luôn cần a, an, the hoặc từ sở hữu đi trước.',
+  },
+  'en.write.grammar.word-order': {
+    code: 'en.write.grammar.word-order',
+    titleVi: 'Hay đảo ngược trật tự từ Việt → Anh',
+    tipVi: 'Trong tiếng Anh, tính từ đứng trước danh từ và giữ trật tự Chủ ngữ + Động từ + Tân ngữ.',
+  },
 
-  // ── Tiếng Nhật (cơ bản GĐ1) ──
+  // ── Tiếng Nhật (12 nhóm lỗi chẩn đoán sâu) ──
+  'ja.listen.long-vowel': {
+    code: 'ja.listen.long-vowel',
+    titleVi: 'Hay nhầm trường âm kéo dài khi nghe tiếng Nhật',
+    tipVi: 'Đếm nhịp âm tiết: trường âm kéo dài gấp đôi nhịp thường (như おばさん và おばあさん).',
+  },
+  'ja.listen.geminate': {
+    code: 'ja.listen.geminate',
+    titleVi: 'Hay bỏ sót âm ngắt っ khi nghe tiếng Nhật',
+    tipVi: 'Nghe khoảng ngắt khựng nhẹ một nhịp trước phụ âm sau để phân biệt có っ hay không.',
+  },
   'ja.read.kana': {
     code: 'ja.read.kana',
     titleVi: 'Hay nhầm các chữ Kana có nét gần giống nhau',
     tipVi: 'Để ý dấu ten-ten (゛), maru (゜) và hướng cong của nét cuối để phân biệt nhanh.',
+  },
+  'ja.read.katakana': {
+    code: 'ja.read.katakana',
+    titleVi: 'Chưa đọc nhanh các chữ cứng Katakana',
+    tipVi: 'Đọc chậm từng chữ Katakana thành âm gốc quen thuộc và chú ý gạch kéo dài ー.',
   },
   'ja.read.kanji.reading': {
     code: 'ja.read.kanji.reading',
     titleVi: 'Chưa chắc cách đọc chữ Kanji',
     tipVi: 'Gắn chữ Kanji với từ ghép quen thuộc đã học để nhớ cách đọc tự nhiên hơn.',
   },
+  'ja.read.kanji.lookalike': {
+    code: 'ja.read.kanji.lookalike',
+    titleVi: 'Hay nhầm hai chữ Kanji có nét na ná nhau',
+    tipVi: 'So kỹ bộ thủ bên trái và số nét khác biệt thay vì nhìn lướt tổng thể.',
+  },
   'ja.read.grammar.particle': {
     code: 'ja.read.grammar.particle',
     titleVi: 'Hay nhầm trợ từ tiếng Nhật (は, が, を, に, で)',
     tipVi: 'Xác định vai trò của từ đứng ngay trước trợ từ: chủ đề, đối tượng hay nơi diễn ra.',
+  },
+  'ja.read.grammar.wa-ga': {
+    code: 'ja.read.grammar.wa-ga',
+    titleVi: 'Hay nhầm trợ từ chủ đề は và chủ ngữ が',
+    tipVi: 'Dùng は để nêu chủ đề chung, còn dùng が để nhấn mạnh chủ thể hoặc trước 好き・あります.',
+  },
+  'ja.read.grammar.ni-de': {
+    code: 'ja.read.grammar.ni-de',
+    titleVi: 'Hay nhầm trợ từ địa điểm に và で',
+    tipVi: 'Điểm đến và nơi tồn tại dùng に, còn nơi diễn ra hành động và phương tiện dùng で.',
+  },
+  'ja.read.grammar.wo': {
+    code: 'ja.read.grammar.wo',
+    titleVi: 'Hay thiếu hoặc nhầm trợ từ tân ngữ を',
+    tipVi: 'Đặt を ngay sau vật chịu tác động trực tiếp của hành động rồi mới tới động từ cuối câu.',
+  },
+  'ja.write.verb-conjugation': {
+    code: 'ja.write.verb-conjugation',
+    titleVi: 'Chưa chắc chia đuôi động từ tiếng Nhật',
+    tipVi: 'Kiểm tra câu đang ở hiện tại, phủ định hay quá khứ để chốt đúng ます / ません / ました.',
   },
   'ja.read.vocab': {
     code: 'ja.read.vocab',
@@ -429,38 +509,99 @@ export function classifyAttemptErrorCode(input: ClassifyAttemptInput): string {
     });
   }
 
-  // ── Tiếng Anh (phủ cơ bản GĐ1 — D-01) ──
+  // ── Tiếng Anh (12 nhóm lỗi chẩn đoán sâu) ──
   if (input.lang === 'en') {
+    const exp = (input.expected ?? '').trim().toLowerCase();
+    const cho = (input.chosen ?? '').trim().toLowerCase();
     if (skill === 'listen') {
+      if (exp && cho && exp.length >= 3 && cho.length >= 3) {
+        if (exp.slice(0, -1) === cho || cho.slice(0, -1) === exp || (exp.slice(0, 2) === cho.slice(0, 2) && exp.slice(-1) !== cho.slice(-1))) {
+          return 'en.listen.final-consonant';
+        }
+        if (/(?:ee|ea|oo|i|u)/.test(exp) && /(?:ee|ea|oo|i|u)/.test(cho) && exp[0] === cho[0] && exp.slice(-1) === cho.slice(-1)) {
+          return 'en.listen.vowel-length';
+        }
+        if (exp.length >= 6 && cho.length >= 6) {
+          return 'en.listen.word-stress';
+        }
+      }
       return `en.listen.phoneme.${detail || 'general'}`;
     }
-    if (skill === 'write') {
-      if (tag === 'grammar-form' || input.kind === 'word-bank') {
+    if (skill === 'write' || tag === 'grammar-form' || input.kind === 'pattern-cloze') {
+      if (exp && cho) {
+        if (/\b(a|an|the)\b/.test(exp) !== /\b(a|an|the)\b/.test(cho) || (/^(a|an|the)$/.test(exp) && /^(a|an|the)$/.test(cho))) {
+          return 'en.write.grammar.article';
+        }
+        if (exp.endsWith('s') && cho === exp.slice(0, -1) || (exp.endsWith('es') && cho === exp.slice(0, -2))) {
+          return 'en.write.grammar.s-es';
+        }
+        if (/\b(was|were|did|went|had|will|would|am|is|are)\b/.test(exp) && /\b(was|were|did|went|had|will|would|am|is|are)\b/.test(cho) && exp !== cho) {
+          return 'en.write.grammar.tense';
+        }
+        const expWords = exp.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(Boolean);
+        const choWords = cho.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(Boolean);
+        if (expWords.length >= 3 && choWords.length >= 3) {
+          const overlap = choWords.filter((w) => expWords.includes(w)).length;
+          if (overlap >= Math.ceil(expWords.length * 0.6)) {
+            return 'en.write.grammar.word-order';
+          }
+        }
+      }
+      if (tag === 'grammar-form' || input.kind === 'word-bank' || input.kind === 'translate-to-target' || input.kind === 'pattern-cloze') {
         return `en.write.grammar.${detail || tag || 'form'}`;
       }
       return `en.write.spelling.${detail || 'typo'}`;
     }
+    if (tag === 'near-synonym') {
+      return 'en.read.near-synonym';
+    }
     return `en.read.vocab.${tag || detail || 'same-stage'}`;
   }
 
-  // ── Tiếng Nhật (phủ cơ bản GĐ1 — D-01) ──
+  // ── Tiếng Nhật (12 nhóm lỗi chẩn đoán sâu) ──
   if (input.lang === 'ja') {
-    if (tag === 'grammar-form' || input.grammarPoint === 'particle' || detail === 'particle') {
+    const exp = (input.expected ?? '').trim();
+    const cho = (input.chosen ?? '').trim();
+    if (skill === 'listen') {
+      if ((exp.includes('っ') || exp.includes('ッ')) !== (cho.includes('っ') || cho.includes('ッ'))) {
+        return 'ja.listen.geminate';
+      }
+      if ((/[ーああいいううええおおおう]/.test(exp) && (exp.includes('ー') || /(?:ああ|いい|うう|ええ|おお|おう|えい)/.test(exp))) !== (cho.includes('ー') || /(?:ああ|いい|うう|ええ|おお|おう|えい)/.test(cho))) {
+        return 'ja.listen.long-vowel';
+      }
+      return `ja.listen.decode.${tag || detail || 'general'}`;
+    }
+    if (tag === 'grammar-form' || input.grammarPoint === 'particle' || detail === 'particle' || input.kind === 'pattern-cloze') {
+      if ((exp === 'は' && cho === 'が') || (exp === 'が' && cho === 'は') || (exp.includes('が') && cho.includes('は')) || (exp.includes('は') && cho.includes('が'))) {
+        return 'ja.read.grammar.wa-ga';
+      }
+      if ((exp === 'に' && cho === 'で') || (exp === 'で' && cho === 'に') || (exp.includes('に') && cho.includes('で')) || (exp.includes('で') && cho.includes('に'))) {
+        return 'ja.read.grammar.ni-de';
+      }
+      if (exp === 'を' || cho === 'を' || (exp.includes('を') && !cho.includes('を'))) {
+        return 'ja.read.grammar.wo';
+      }
+      if (/(?:ます|ません|ました|て|ない)$/.test(exp) && /(?:ます|ません|ました|て|ない|る|う)$/.test(cho)) {
+        return 'ja.write.verb-conjugation';
+      }
       return 'ja.read.grammar.particle';
     }
     if (tag === 'lookalike-char' || tag === 'same-radical') {
+      return 'ja.read.kanji.lookalike';
+    }
+    if (exp && /[\u4e00-\u9fff]/.test(exp) && (tag === 'homophone' || detail === 'kanji')) {
       return 'ja.read.kanji.reading';
     }
-    if (input.expected && /[\u4e00-\u9fff]/.test(input.expected) && (tag === 'homophone' || detail === 'kanji')) {
-      return 'ja.read.kanji.reading';
+    if (exp && /^[\u30A0-\u30FFー]+$/.test(exp)) {
+      return 'ja.read.katakana';
     }
-    if (input.expected && /^[\u3040-\u30ff]+$/.test(input.expected) && skill === 'read') {
+    if (exp && /^[\u3040-\u309F]+$/.test(exp) && skill === 'read') {
       return `ja.read.kana.${tag || detail || 'confusion'}`;
     }
-    if (skill === 'listen') {
-      return `ja.listen.decode.${tag || detail || 'general'}`;
-    }
     if (skill === 'write') {
+      if (/(?:ます|ません|ました|て|ない)$/.test(exp)) {
+        return 'ja.write.verb-conjugation';
+      }
       return `ja.write.grammar.${tag || detail || 'form'}`;
     }
     return `ja.read.vocab.${tag || detail || 'same-stage'}`;

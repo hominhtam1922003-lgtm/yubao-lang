@@ -14,6 +14,7 @@ import {
   type SettingsRecord,
 } from '../services/db';
 import { isFeatureEnabled } from '../config/featureFlags';
+import { startStudyWellnessMonitor } from './WellnessBreakModal';
 import { getAuthState, triggerBackgroundSync } from '../services/authService';
 import { getContentVaultDiagnostics } from '../services/contentVault';
 import { setLangHintsPreference } from '../services/hintPreferenceStore';
@@ -202,6 +203,7 @@ export function renderAppShell(opts: {
   progress: ProgressRecord;
   settings: SettingsRecord;
 }): HTMLElement {
+  startStudyWellnessMonitor();
   const hash = (typeof window !== 'undefined' ? window.location.hash : '#/path') || '#/path';
   const isZhRoute =
     hash.startsWith('#/path') ||
@@ -1376,6 +1378,7 @@ export function renderFocusShell(opts: {
   confirmExitIf?: () => boolean;
   confirmExitMessageVi?: string;
 }): { body: HTMLElement; setProgress: (pct: number, labelRight?: string) => void } {
+  startStudyWellnessMonitor();
   const fallbackBackHref = opts.backHref ?? '#/path';
   // Cụm E + Cổng nối dây: bài học lộ trình chính (`preferExplicitBackHref: true`) luôn về Lộ trình thay vì lạc sang `#/profile`,
   // còn chế độ luyện nhanh (`mistakes`, `recover-heart`, `placement`) trả về đúng màn trước đó qua `getFocusBackHref`.

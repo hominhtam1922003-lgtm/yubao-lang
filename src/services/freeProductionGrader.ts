@@ -105,10 +105,40 @@ function normalizeForComparison(raw: string, lang: ActiveLanguage): string {
     .trim();
 }
 
-function countMeaningfulUnits(raw: string, lang: ActiveLanguage): number {
+function stripPinyinTonesToAscii(raw: string): string {
+  return raw
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ü/gi, 'v')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isZhPinyinModeInput(raw: string, prompt: FreeProductionPrompt): boolean {
+  if (prompt.lang !== 'zh') return false;
+  if (/[\u4e00-\u9fff]/.test(raw)) return false;
+  return Boolean(prompt.targetPinyinOrReading && /[a-z]/i.test(raw));
+}
+
+function countMeaningfulUnits(raw: string, lang: ActiveLanguage, allowZhPinyin = false): number {
   if (lang === 'zh') {
     const hanzi = toSimplifiedHanzi(raw).match(/[\u4e00-\u9fff]/g);
-    return hanzi ? hanzi.length : 0;
+    if (hanzi && hanzi.length > 0) return hanzi.length;
+    if (allowZhPinyin) {
+      const ascii = stripPinyinTonesToAscii(raw);
+      if (!ascii) return 0;
+      // Đếm âm tiết Pinyin cơ bản (kể cả khi người học viết dính 2 âm tiết như "shanghao")
+      const tokens = ascii.split(/\s+/).filter(Boolean);
+      let count = 0;
+      for (const tok of tokens) {
+        const sylMatches = tok.match(/[bpmfdtnlgkhjqxrzcsyw]{0,2}[aeiouüv]+(?:ng|n|r)?/gi);
+        count += Math.max(1, sylMatches ? sylMatches.length : 1);
+      }
+      return count;
+    }
+    return 0;
   }
   if (lang === 'ja') {
     const jpChars = raw.match(/[\u3040-\u30ff\u4e00-\u9fff]/g);
@@ -132,10 +162,20 @@ function containsTargetWord(raw: string, prompt: FreeProductionPrompt): boolean 
 
   if (prompt.lang === 'zh') {
     const normUser = normalizeForComparison(raw, 'zh');
-    return candidates.some((c) => {
+    const hanziHit = candidates.some((c) => {
       const normCand = normalizeForComparison(c, 'zh');
       return normCand.length > 0 && normUser.includes(normCand);
     });
+    if (hanziHit) return true;
+    // Cho phép người học chưa cài bộ gõ tiếng Trung gõ bằng Pinyin (vd "ni hao, zao shang hao")
+    if (isZhPinyinModeInput(raw, prompt) && prompt.targetPinyinOrReading) {
+      const userCompact = stripPinyinTonesToAscii(raw).replace(/\s+/g, '');
+      const targetCompact = stripPinyinTonesToAscii(prompt.targetPinyinOrReading).replace(/\s+/g, '');
+      if (targetCompact.length >= 2 && userCompact.includes(targetCompact)) {
+        return true;
+      }
+    }
+    return false;
   }
   if (prompt.lang === 'ja') {
     const normUser = normalizeForComparison(raw, 'ja');
@@ -194,15 +234,16 @@ export function gradeFreeProductionLocal(
   }
 
   const reasons: FreeProductionReason[] = [];
+  const zhPinyinMode = isZhPinyinModeInput(raw, prompt);
   const minUnits = Math.max(1, prompt.minCharsOrWords || defaultMinUnits(prompt.lang));
-  const unitCount = countMeaningfulUnits(raw, prompt.lang);
+  const unitCount = countMeaningfulUnits(raw, prompt.lang, zhPinyinMode);
   if (unitCount < minUnits) {
     reasons.push('too-short');
   }
 
   // Cụm J (55) + B4: Chống spam lặp & chuỗi vô nghĩa (vd "hello hello", "あいうえおこんにちは", "かきくけこ", "あばあばあば")
-  if (prompt.lang === 'en') {
-    const words = normalizeSoftText(raw)
+  if (prompt.lang === 'en' || zhPinyinMode) {
+    const words = stripPinyinTonesToAscii(raw)
       .split(/\s+/)
       .filter((w) => /[a-z0-9]/i.test(w));
     const uniqueWords = new Set(words);
@@ -253,7 +294,7 @@ export function gradeFreeProductionLocal(
       ? "\\b(am|is|are|was|were)\\b|'m\\b|'s\\b|'re\\b"
       : undefined);
 
-  if (inferredGrammarRe) {
+  if (inferredGrammarRe && !zhPinyinMode) {
     try {
       const re = new RegExp(inferredGrammarRe, prompt.lang === 'en' ? 'iu' : 'u');
       const targetText = prompt.lang === 'zh' ? toSimplifiedHanzi(raw) : raw;
@@ -290,7 +331,7 @@ export function gradeFreeProductionLocal(
     } else if (reasons.includes('grammar-invalid')) {
       hintVi = 'Câu cần có cấu trúc ngữ pháp rõ ràng (vd trợ từ は/が/を/に/で hoặc đuôi câu lịch sự です/ます) — không ghép chuỗi ký tự rời rạc nhé!';
     } else if (reasons.includes('too-short')) {
-      const unitLabel = prompt.lang === 'en' ? 'từ' : prompt.lang === 'zh' ? 'chữ Hán' : 'ký tự tiếng Nhật';
+      const unitLabel = prompt.lang === 'en' ? 'từ' : prompt.lang === 'zh' ? (zhPinyinMode ? 'âm tiết Pinyin' : 'chữ Hán') : 'ký tự tiếng Nhật';
       hintVi = `Câu còn hơi ngắn (${unitCount}/${minUnits} ${unitLabel}) — hãy viết thêm bối cảnh hoặc chủ ngữ để thành câu trọn vẹn nhé!`;
     }
     return {
@@ -306,7 +347,9 @@ export function gradeFreeProductionLocal(
     ok: true,
     layerUsed: 'local-rules',
     reasons: [],
-    hintVi: 'Tuyệt vời! Bạn đã tự đặt được câu hoàn chỉnh có dùng đúng từ đích theo cách riêng của mình.',
+    hintVi: zhPinyinMode
+      ? 'Tuyệt vời! Bạn đã tự đặt được câu hoàn chỉnh bằng Pinyin — khi tiện có thể bấm các thẻ chữ đã học ở trên để làm quen mặt chữ Hán nhé!'
+      : 'Tuyệt vời! Bạn đã tự đặt được câu hoàn chỉnh có dùng đúng từ đích theo cách riêng của mình.',
     maxExampleSimilarity: Number(maxExampleSimilarity.toFixed(3)),
   };
 }

@@ -988,6 +988,8 @@ export interface BuildSessionParams {
   startingLevel?: number;
   /** Số thứ tự bài nhỏ trong Chủ đề (1, 2, 3...). */
   lessonIndex?: number;
+  /** Danh sách mã điểm yếu đang hoạt động của người học (vd `zh.listen.tone.2-3`) để tự động chèn câu luyện trúng điểm vấp. */
+  weakDiagCodes?: string[];
   seed?: number;
 }
 
@@ -1055,6 +1057,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     isLegendary = false,
     startingLevel = 3,
     lessonIndex = 1,
+    weakDiagCodes = [],
   } = params;
   const seed = params.seed ?? (topicId * 97 + (Date.now() % 1000));
   const pool = stagePool.length >= 6 ? stagePool : lessonWords;
@@ -1207,6 +1210,31 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         hasUntaughtDistractor: built.hasUntaughtDistractor || undefined,
       });
     });
+  }
+
+  // BẬC 0.5 (Ôn xoắn ốc bắt buộc từ bài 2 trở đi): Khi không có thẻ FSRS đến hạn, tiêm 1 câu ôn nhanh từ bài trước để nối liền bài cũ – mới!
+  if (!isLegendary && fsrsDueWords.length === 0 && interleave.length > 0) {
+    const spiralWord = interleave[0];
+    if (spiralWord) {
+      const built = pickMeaningOpts(spiralWord, 7);
+      qs.push({
+        id: `duo-recap-${spiralWord.id}`,
+        kind: 'listen-meaning',
+        badge: 'Ôn xoắn ốc · Kết nối bài cũ',
+        promptVi: 'Nhắc lại nhanh từ đã học ở bài trước — nghe và chọn nghĩa đúng:',
+        hanzi: spiralWord.hanzi,
+        pinyin: spiralWord.pinyin,
+        meaningVi: spiralWord.meaningVi,
+        audio: spiralWord.audio,
+        options: built.options,
+        answer: spiralWord.id,
+        explainVi: `${spiralWord.hanzi} (${spiralWord.pinyin}) = ${spiralWord.meaningVi}`,
+        coachTipVi: buildSmartMistakeCoach({ kind: 'listen-meaning', word: spiralWord, grammar }),
+        sourceWord: spiralWord,
+        hidePinyinBeforeAnswer: stage >= 2,
+        hasUntaughtDistractor: built.hasUntaughtDistractor || undefined,
+      });
+    }
   }
 
   // BẬC 1: Nạp từ mới — người mới tinh giới thiệu ĐỦ 100% toàn bộ từ lõi trong bài (không bỏ sót từ nào!)
@@ -1451,7 +1479,11 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   // - Từ Chủ đề 1 Bài 4 trở đi & toàn bộ Stage 1–4: mở `tone-pair` với bộ chọn trọng số ma trận 4×4
   //   (ưu tiên 2-3 / 3-2 ×4.0, đủ 20 cặp thanh, lọc sạch denylist YL-046, ẩn Pinyin trước khi trả lời).
   const isStage1Beginner = !isLegendary && stage === 1 && startingLevel <= 2;
-  const allowTonePair = !isGentleBeginner && !isSoftStarter && (!isStage1Beginner || topicId > 1 || lessonIndex >= 4);
+  const hasToneWeakness = weakDiagCodes.some((c) => c.startsWith('zh.listen.tone'));
+  const allowTonePair =
+    !isGentleBeginner &&
+    (!isSoftStarter || hasToneWeakness) &&
+    (!isStage1Beginner || topicId > 1 || lessonIndex >= 4 || hasToneWeakness);
   if (allowTonePair) {
     const weightedPick = selectWeightedTonePairWord(sessionWords, seed + 37);
     if (weightedPick) {
@@ -1522,6 +1554,9 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     seedOffset: number,
     isListening = false,
   ): string[] => {
+    const maxTilesTotal = stage <= 1 && startingLevel <= 1 ? 7 : 10;
+    const maxDistractors = Math.max(0, Math.min(2, maxTilesTotal - toks.length));
+    if (maxDistractors === 0) return [];
     const tokSet = new Set(toks.map((t) => t.trim()));
     const taughtPool = effectiveAllowedPool.filter(
       (w) => !tokSet.has(w.hanzi.trim()) && validateSentenceAgainstTaught('zh', w.hanzi, zhLexicon).ok,
@@ -1542,7 +1577,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       if (!hk || seenDist.has(hk)) continue;
       seenDist.add(hk);
       distractors.push(d.hanzi);
-      if (distractors.length >= 2) break;
+      if (distractors.length >= maxDistractors) break;
     }
     return distractors;
   };
@@ -1557,6 +1592,9 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         lexicon: zhLexicon,
         extraUnitCandidates: extraZhCandidates,
         excludeTargets: usedSentenceTargets,
+        stage,
+        startingLevel,
+        recapWords: interleave,
         seed: seed + 59,
       });
   const zhViWord = (zhViCand?.sourceWord as WordItem | undefined) ?? focusWords[0] ?? sessionWords[0];
@@ -1565,7 +1603,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     const viTokens = splitViTokens(zhViCand.vi);
     if (viTokens.length >= 2) {
       const viLower = new Set(viTokens.map((v) => v.toLowerCase()));
-      const extraVi = buildTaughtViDistractors(effectiveAllowedPool, viLower, seed + 61, 3);
+      const maxViDist = stage <= 1 && startingLevel <= 1 ? Math.max(1, Math.min(2, 7 - viTokens.length)) : 3;
+      const extraVi = buildTaughtViDistractors(effectiveAllowedPool, viLower, seed + 61, maxViDist);
       const sentPy = zhViCand.pinyin ?? zhViCand.reading ?? '';
       qs.push({
         id: `duo-zhvi-${zhViWord.id}`,
@@ -1600,6 +1639,9 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
           extraUnitCandidates: extraZhCandidates,
           excludeTargets: usedSentenceTargets,
           preferWithAudio: true,
+          stage,
+          startingLevel,
+          recapWords: interleave,
           seed: seed + 67,
         });
   const listenTapWord = (listenTapCand?.sourceWord as WordItem | undefined) ?? focusWords[0] ?? sessionWords[0];
@@ -1727,6 +1769,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         unitTaughtWords: [],
         allowedWords: effectiveAllowedPool,
         lexicon: zhLexicon,
+        stage,
+        startingLevel,
         seed: seed + 77,
       });
       if (composedCloze) {
@@ -1805,6 +1849,9 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         lexicon: zhLexicon,
         extraUnitCandidates: extraZhCandidates,
         excludeTargets: usedSentenceTargets,
+        stage,
+        startingLevel,
+        recapWords: interleave,
         seed: seed + 85,
       });
   const wbWord = (wbCand?.sourceWord as WordItem | undefined) ?? focusWords[0] ?? sessionWords[0];
@@ -1855,6 +1902,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
             allowedWords: effectiveAllowedPool,
             lexicon: zhLexicon,
             extraUnitCandidates: extraZhCandidates,
+            stage,
+            startingLevel,
             seed: seed + 95,
           });
     const safeEx =

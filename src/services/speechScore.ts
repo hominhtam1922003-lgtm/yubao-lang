@@ -750,6 +750,171 @@ export function recognizeOnce(opts: {
   });
 }
 
+export interface LiveSpeechCaptureResult {
+  transcript: string;
+  alternatives: Array<{ text: string; confidence: number }>;
+  errorKind?: RecognizeErrorKind;
+}
+
+export interface LiveSpeechCaptureHandle {
+  stopAndFlush: (timeoutMs?: number) => Promise<LiveSpeechCaptureResult>;
+  abort: () => void;
+}
+
+/**
+ * Phiên nhận dạng giọng nói TRỰC TIẾP chạy song song khi người dùng đang giữ/nói vào micro (`Push-to-Talk`):
+ * - Ghi nhận liên tục cả kết quả tạm (`interimResults`) và kết quả chốt (`isFinal`), trả `onInterim` theo thời gian thực.
+ * - Khi người dùng thả tay (`stopAndFlush`), gọi `rec.stop()` và chờ tối đa `timeoutMs` (mặc định 1100ms) để xả kết quả cuối
+ *   (nếu trình duyệt chỉ kịp trả interim vẫn giữ nguyên để chấm tức thì, không bao giờ mất tiếng người dùng vừa đọc!).
+ */
+export function startLiveSpeechCapture(opts: {
+  lang: string;
+  onInterim?: (text: string) => void;
+}): LiveSpeechCaptureHandle | null {
+  const Ctor = getSpeechRecognitionCtor();
+  if (!Ctor) return null;
+
+  const rec = new Ctor();
+  rec.lang = opts.lang;
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.maxAlternatives = 5;
+
+  let ended = false;
+  let aborted = false;
+  let errorKind: RecognizeErrorKind | undefined;
+  let bestFinal: Array<{ text: string; confidence: number }> = [];
+  let latestInterim: Array<{ text: string; confidence: number }> = [];
+  const endWaiters: Array<() => void> = [];
+
+  const resolveEndWaiters = () => {
+    ended = true;
+    while (endWaiters.length > 0) {
+      endWaiters.shift()?.();
+    }
+  };
+
+  const buildResult = (): LiveSpeechCaptureResult => {
+    const alts = bestFinal.length > 0 ? bestFinal : latestInterim;
+    return {
+      transcript: alts[0]?.text ?? '',
+      alternatives: alts,
+      errorKind,
+    };
+  };
+
+  rec.onresult = (ev) => {
+    if (aborted) return;
+    const finalChunks: string[] = [];
+    const altMap = new Map<string, number>();
+    let liveJoined = '';
+
+    for (let i = 0; i < ev.results.length; i++) {
+      const r = ev.results[i];
+      if (!r || !r[0]) continue;
+      const t0 = String(r[0].transcript ?? '').trim();
+      if (t0) liveJoined = liveJoined ? `${liveJoined} ${t0}` : t0;
+      if (r.isFinal) {
+        if (t0) finalChunks.push(t0);
+        for (let k = 0; k < r.length; k++) {
+          const item = r[k];
+          const txt = String(item?.transcript ?? '').trim();
+          if (!txt) continue;
+          const conf = typeof item.confidence === 'number' && item.confidence > 0 ? item.confidence : 0.72;
+          const prev = altMap.get(txt) ?? 0;
+          if (conf > prev) altMap.set(txt, conf);
+        }
+      } else {
+        for (let k = 0; k < r.length; k++) {
+          const item = r[k];
+          const txt = String(item?.transcript ?? '').trim();
+          if (!txt) continue;
+          const conf = typeof item.confidence === 'number' && item.confidence > 0 ? item.confidence : 0.65;
+          const prev = altMap.get(txt) ?? 0;
+          if (conf > prev) altMap.set(txt, conf);
+        }
+      }
+    }
+
+    if (finalChunks.length > 0) {
+      const joinedFinal = finalChunks.join(' ').trim();
+      if (joinedFinal && !altMap.has(joinedFinal)) {
+        altMap.set(joinedFinal, 0.78);
+      }
+      bestFinal = Array.from(altMap.entries())
+        .map(([text, confidence]) => ({ text, confidence }))
+        .sort((a, b) => b.confidence - a.confidence);
+    } else if (liveJoined) {
+      if (!altMap.has(liveJoined)) altMap.set(liveJoined, 0.66);
+      latestInterim = Array.from(altMap.entries())
+        .map(([text, confidence]) => ({ text, confidence }))
+        .sort((a, b) => b.confidence - a.confidence);
+    }
+
+    if (liveJoined) {
+      opts.onInterim?.(liveJoined);
+    }
+  };
+
+  rec.onerror = (ev) => {
+    const code = String(ev?.error ?? 'unknown');
+    if (code !== 'aborted' && code !== 'no-speech') {
+      errorKind = ERROR_KIND_MAP[code] ?? 'unknown';
+    }
+  };
+
+  rec.onend = () => {
+    resolveEndWaiters();
+  };
+
+  try {
+    rec.start();
+  } catch {
+    return null;
+  }
+
+  return {
+    stopAndFlush(timeoutMs = 1100): Promise<LiveSpeechCaptureResult> {
+      if (ended || aborted) {
+        return Promise.resolve(buildResult());
+      }
+      return new Promise<LiveSpeechCaptureResult>((resolve) => {
+        const timer = setTimeout(() => {
+          try {
+            rec.abort();
+          } catch {
+            // ignore
+          }
+          resolveEndWaiters();
+          resolve(buildResult());
+        }, Math.max(250, timeoutMs));
+
+        endWaiters.push(() => {
+          clearTimeout(timer);
+          resolve(buildResult());
+        });
+
+        try {
+          rec.stop();
+        } catch {
+          clearTimeout(timer);
+          resolveEndWaiters();
+          resolve(buildResult());
+        }
+      });
+    },
+    abort() {
+      aborted = true;
+      try {
+        rec.abort();
+      } catch {
+        // ignore
+      }
+      resolveEndWaiters();
+    },
+  };
+}
+
 /** Thông điệp thân thiện theo loại lỗi nhận dạng (YL-012: chỉ đích danh Siri & Dictation trên iPhone/iPad + đường rơi mềm tự đọc). */
 export function recognizeErrorMessage(kind: RecognizeErrorKind, userAgent?: string): string {
   const ua = userAgent ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '');

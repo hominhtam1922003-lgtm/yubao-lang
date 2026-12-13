@@ -1,12 +1,14 @@
 import { renderLangAppShell } from '../components/LangShell';
 import { renderLangFlagSvg, UI_STROKE_ICONS } from '../components/uiFlags';
 import { openConfirmActionModal } from '../components/ConfirmActionModal';
+import { mountWeaknessAdvisorCard } from '../components/WeaknessAdvisorCard';
 import { openParentGateModal } from '../components/ParentGateModal';
 import { formatEnIpaForAccent } from '../data/lang/englishIpaData';
 import { getFoundationCourse } from '../data/foundationCourse';
 import type { LangCode, LangUnit, LangVocabItem } from '../data/lang/langTypes';
 import { audioService } from '../services/audioPlayer';
-import { triggerBackgroundSync } from '../services/authService';
+import { isGuestMode, triggerBackgroundSync } from '../services/authService';
+import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
 import { withContentFallback } from '../services/contentLoader';
 import {
   getCompletedFoundationNumbers,
@@ -229,6 +231,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
   let openPopoverKey: string | null = null;
   let popoverStepChoice = new Map<string, number>();
   let guidebookEl: HTMLElement | null = null;
+  let cleanupAdvisorCard: (() => void) | null = null;
 
   let guidebookEscHandler: ((e: KeyboardEvent) => void) | null = null;
   const closeGuidebook = () => {
@@ -651,6 +654,56 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
           : ''
       }
 
+      ${(() => {
+        const needsF0 = activeBand !== '4-6' && activeStage === 1 && !f0Gate.mainPathUnlocked;
+        let nextTitle = lang === 'en' ? 'Chặng 0 · Làm quen 44 âm IPA' : 'Chặng 0 · Làm quen bảng Kana';
+        let nextSub =
+          lang === 'en'
+            ? 'Nắm âm cốt lõi trước khi bước vào Chặng 1 Tiếng Anh.'
+            : 'Nắm chữ mềm Hiragana nền tảng trước khi bước vào Chặng 1 Tiếng Nhật.';
+        let nextHref = `#/${lang}/foundation/1`;
+        const hasAnyProgress = doneSet.size > 0 || legSet.size > 0;
+        if (!needsF0) {
+          for (const u of stageUnits) {
+            const fu = { ...u, words: filterLangWordsForAgeBand(u.words, activeBand) };
+            const uMicros = buildLangMicroLessons(fu, stageExtraWords, lang, { ageBand: activeBand });
+            const nextStep = uMicros.find((m) => !doneSet.has(`u${u.id}:s${m.stepIndex}`));
+            if (nextStep) {
+              const dm = getDisplayUnitMeta(lang, u, activeBand);
+              nextTitle = `Chủ đề ${u.id}: ${dm.title} · Phần ${nextStep.stepIndex}/${uMicros.length}`;
+              nextSub = hasAnyProgress
+                ? `Tiếp tục ngay tại ${nextStep.groupTitleVi} (${nextStep.words.length} từ trọng tâm).`
+                : `Điểm bắt đầu phù hợp trình độ bạn đã chọn (${nextStep.words.length} từ đầu tiên).`;
+              nextHref = `#/${lang}/lesson/${u.id}/${nextStep.stepIndex}`;
+              break;
+            }
+          }
+        }
+        const guestBanner =
+          isGuestMode() && activeBand !== '4-6'
+            ? `<div data-path-guest-warning style="margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--ac-gold-soft);border:1px solid rgba(217,119,6,0.38);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--ac-ink);">
+                <span><strong>Chế độ Khách:</strong> Tiến độ chỉ lưu tạm trên máy này và có thể mất khi xóa dữ liệu trình duyệt. Đăng nhập để đồng bộ an toàn.</span>
+                <button type="button" class="btn btn-sm btn-soft" data-path-guest-login style="white-space:nowrap;border-color:var(--ac-brand);color:var(--ac-brand-text);">Đăng nhập &amp; giữ tiến độ</button>
+              </div>`
+            : '';
+        return `<section class="clay-card" data-path-next-action-card style="padding:16px 18px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:210px;">
+              <div style="font-size:11.5px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;letter-spacing:0.04em;">${hasAnyProgress ? 'Tiếp tục lộ trình của bạn' : 'Điểm bắt đầu đề xuất cho bạn'}</div>
+              <div style="font-size:16px;font-weight:800;color:var(--ac-ink);margin-top:2px;">${escapeHtml(nextTitle)}</div>
+              <div style="font-size:12.5px;color:var(--ac-muted);margin-top:2px;">${escapeHtml(nextSub)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <a href="${escapeHtml(nextHref)}" class="btn btn-sm btn-comm" data-path-resume-cta>${hasAnyProgress ? 'Tiếp tục học →' : 'Bắt đầu ngay →'}</a>
+              <a href="#/profile" class="btn btn-sm btn-soft">Đổi nền &amp; cài đặt</a>
+            </div>
+          </div>
+          ${guestBanner}
+        </section>`;
+      })()}
+
+      <div data-weakness-advisor-slot></div>
+
       <div>
         ${f0SectionHtml}
         ${stageUnits
@@ -679,11 +732,13 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
               return {
                 key: `u${u.id}:grp:${grp.key}`,
                 iconSvg: grpIcon,
-                label: grp.titleVi,
+                label: grp.key === 'expand' ? `${grp.titleVi} (Tùy chọn)` : grp.titleVi,
                 // Lỗi 145: Thống nhất mẫu số tổng phần của chủ đề (`Phần A–B / tổng N phần`) giữa Lộ trình và màn hoàn thành
                 sub: gAllDone
                   ? `Xong Phần ${firstStep}–${lastStep}/${micros.length} (${gWordsCount} từ)`
-                  : `Phần ${firstStep}–${lastStep}/${micros.length} · đã xong ${gDone}/${grp.lessons.length}`,
+                  : grp.key === 'expand'
+                    ? `Nâng cao tùy chọn · Phần ${firstStep}–${lastStep}/${micros.length} (${gDone}/${grp.lessons.length})`
+                    : `Phần ${firstStep}–${lastStep}/${micros.length} · đã xong ${gDone}/${grp.lessons.length}`,
                 href: `#/${lang}/lesson/${u.id}/${gNext?.stepIndex ?? 1}`,
                 done: gAllDone,
                 stepsDone: gDone,
@@ -775,13 +830,30 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
             const doneCount = nodes.filter((n) => n.done).length;
             const unitPct = Math.round((doneCount / nodes.length) * 100);
             const isUnitLockedByF0 = activeBand !== '4-6' && activeStage === 1 && !f0Gate.mainPathUnlocked;
+            const prevUnit = unitIdx > 0 ? stageUnits[unitIdx - 1] : null;
+            const prevUnitMicros = prevUnit
+              ? buildLangMicroLessons({ ...prevUnit, words: filterLangWordsForAgeBand(prevUnit.words, activeBand) }, stageExtraWords, lang, { ageBand: activeBand })
+              : [];
+            const prevUnitCoreDone =
+              !prevUnit ||
+              prevUnitMicros
+                .filter((m) => m.groupKey === 'core')
+                .every((m) => doneSet.has(`u${prevUnit.id}:s${m.stepIndex}`));
+            const showSeqTip =
+              !isUnitLockedByF0 &&
+              activeBand !== '4-6' &&
+              (lp.placedStage ?? 1) <= 1 &&
+              (settings.startingLevel ?? 1) <= 1 &&
+              unitIdx > 0 &&
+              !prevUnitCoreDone &&
+              doneCount === 0;
 
             return `
               <section class="yw-path-unit">
                 <div class="yw-path-unit-header ${isUnitLockedByF0 ? 'is-locked-unit' : ''}" ${isUnitLockedByF0 ? '' : `style="background:${unitBannerBg};border-bottom-color:${unitBannerLip};"`}>
                   <div style="flex:1;min-width:220px;">
                     <div style="font-size:12px;font-weight:800;opacity:0.92;letter-spacing:0.05em;text-transform:uppercase;">
-                      Chặng ${u.stage} · Chủ đề ${displayUnitSeq} · ${mergedWords.length} từ · ${doneCount}/${nodes.length}
+                      Chặng ${u.stage} · Chủ đề ${displayUnitSeq} · ${mergedWords.length} từ · ${doneCount}/${nodes.length}${showSeqTip ? ` · Khuyên học sau Chủ đề ${displayUnitSeq - 1}` : ''}
                     </div>
                     <h2 style="margin:3px 0 3px;font-size:21px;font-weight:800;color:#FFFFFF;">${escapeHtml(displayUnitTitle)}</h2>
                     <div style="font-size:13.5px;opacity:0.94;">${escapeHtml(displayUnitSub)}</div>
@@ -1302,11 +1374,53 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         });
       });
     });
+
+    body.querySelector('[data-path-guest-login]')?.addEventListener('click', () => {
+      openAuthModalWithComplianceGate({ ageBand: activeBand }, {
+        initialTab: 'google',
+        titleVi: 'Đăng nhập & đồng bộ tiến độ học',
+        subtitleVi: 'Giữ an toàn toàn bộ tiến trình trên Điện thoại · iPad · Laptop.',
+        onSuccess: () => {
+          toastMsg = 'Đã đăng nhập và đồng bộ tiến độ thành công!';
+          render();
+        },
+      });
+    });
+
+    // Mount thẻ Phân tích điểm yếu & Gợi ý học (chỉ lấy từ của các bước đã hoàn thành làm bể drill)
+    cleanupAdvisorCard?.();
+    cleanupAdvisorCard = null;
+    const advSlot = body.querySelector<HTMLElement>('[data-weakness-advisor-slot]');
+    if (advSlot && activeBand !== '4-6') {
+      const taughtLangForAdvisor: LangVocabItem[] = [];
+      const seenAdv = new Set<string>();
+      for (const u of stageUnits) {
+        const filteredU = { ...u, words: filterLangWordsForAgeBand(u.words, activeBand) };
+        const uMicros = buildLangMicroLessons(filteredU, stageExtraWords, lang, { ageBand: activeBand });
+        for (const ml of uMicros) {
+          if (doneSet.has(`u${u.id}:s${ml.stepIndex}`) || legSet.has(u.id)) {
+            for (const w of ml.words) {
+              if (!seenAdv.has(w.id)) {
+                seenAdv.add(w.id);
+                taughtLangForAdvisor.push(w);
+              }
+            }
+          }
+        }
+      }
+      cleanupAdvisorCard = mountWeaknessAdvisorCard(advSlot, {
+        lang,
+        ageBand: activeBand,
+        variant: 'compact',
+        taughtLangWords: taughtLangForAdvisor,
+      });
+    }
   };
 
   render();
 
   return () => {
+    cleanupAdvisorCard?.();
     closeGuidebook();
     stopLangSpeech();
   };

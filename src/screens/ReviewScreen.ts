@@ -3,6 +3,9 @@ import { State } from 'ts-fsrs';
 import { renderAppShell } from '../components/AppShell';
 import { renderLangFlagSvg } from '../components/uiFlags';
 import { openConfirmActionModal } from '../components/ConfirmActionModal';
+import { mountWeaknessAdvisorCard } from '../components/WeaknessAdvisorCard';
+import type { LangVocabItem } from '../data/lang/langTypes';
+import type { WordItem } from '../types/curriculum';
 import { audioService } from '../services/audioPlayer';
 import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { evaluateTextAgeGate } from '../services/ageContentGate';
@@ -115,6 +118,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   let queueGeneration = 0;
   let ratingBusy = false;
   let disposed = false;
+  let cleanupAdvisorCard: (() => void) | null = null;
 
   const getLangFiltered = () =>
     langFilter === 'all' ? allCards : allCards.filter((c) => cardLang(c) === langFilter);
@@ -368,6 +372,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         <button type="button" class="btn btn-sm ${filter === 'all' ? 'btn-listen' : 'btn-soft'}" data-rv-f="all">Tất cả trong phạm vi (${langScoped.length})</button>
         ${lastUndo ? `<button type="button" class="btn btn-sm btn-soft" data-rv-undo style="margin-left:auto;">↩ Hoàn tác thẻ vừa chấm</button>` : ''}
       </div>
+      <div data-rv-advisor-slot></div>
       ${undoNotice ? `<div data-rv-undo-notice role="status" style="margin-bottom:12px;padding:8px 12px;border-radius:10px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);font-size:12.5px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(undoNotice)}</div>` : ''}
     `;
 
@@ -568,6 +573,47 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     body.querySelectorAll<HTMLElement>('[data-rv-rate]').forEach((b) => {
       b.addEventListener('click', () => void rateCurrent(b.dataset.rvRate as ReviewRating));
     });
+
+    cleanupAdvisorCard?.();
+    cleanupAdvisorCard = null;
+    const advSlot = body.querySelector<HTMLElement>('[data-rv-advisor-slot]');
+    if (advSlot && activeBand !== '4-6') {
+      const advisorLang: 'zh' | 'en' | 'ja' = langFilter === 'all' ? activeLang : langFilter;
+      const studiedForLang = allCards.filter((c) => cardLang(c) === advisorLang);
+      const taughtZhWords: WordItem[] =
+        advisorLang === 'zh'
+          ? studiedForLang.map((c) => ({
+              id: c.itemId,
+              hanzi: c.hanzi,
+              pinyin: c.pinyin,
+              meaningVi: c.meaningVi,
+              radical: '',
+              level: 1,
+              audio: c.audio,
+              examples: c.example ? [c.example] : [],
+            }))
+          : [];
+      const taughtLangWords: LangVocabItem[] =
+        advisorLang !== 'zh'
+          ? studiedForLang.map((c) => ({
+              id: c.itemId,
+              unitId: 1,
+              text: c.hanzi,
+              phonetic: c.pinyin,
+              meaningVi: c.meaningVi,
+              example: c.example
+                ? { target: c.example.hanzi, reading: c.example.pinyin, vi: c.example.vi }
+                : { target: c.hanzi, vi: c.meaningVi },
+            }))
+          : [];
+      cleanupAdvisorCard = mountWeaknessAdvisorCard(advSlot, {
+        lang: advisorLang,
+        ageBand: activeBand,
+        variant: 'full',
+        taughtZhWords,
+        taughtLangWords,
+      });
+    }
   };
 
   const onKey = (e: KeyboardEvent) => {
@@ -607,6 +653,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   render();
   return () => {
     disposed = true;
+    cleanupAdvisorCard?.();
     if (noticeExpireTimer !== null) {
       window.clearTimeout(noticeExpireTimer);
       noticeExpireTimer = null;

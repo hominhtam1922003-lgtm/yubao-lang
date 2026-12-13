@@ -480,6 +480,83 @@ export async function getCurrentUserVipFromClaims(forceRefresh = false): Promise
   }
 }
 
+export type GuestSyncDecision = 'merge' | 'cloud-only';
+
+const PENDING_GUEST_SYNC_DECISION_KEY = 'yubao-pending-guest-sync-decision-v1';
+
+/** Lưu lựa chọn của người học Khách trước khi đăng nhập/tạo tài khoản (giữ bền qua cả Google Redirect & Email OTP). */
+export function setPendingGuestSyncDecision(decision: GuestSyncDecision): void {
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.setItem(PENDING_GUEST_SYNC_DECISION_KEY, decision);
+    }
+  } catch {
+    // ignore private mode
+  }
+}
+
+export function getPendingGuestSyncDecision(): GuestSyncDecision {
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      const raw = sessionStorage.getItem(PENDING_GUEST_SYNC_DECISION_KEY);
+      if (raw === 'cloud-only' || raw === 'merge') return raw;
+    }
+  } catch {
+    // ignore
+  }
+  return 'merge';
+}
+
+export function consumePendingGuestSyncDecision(): GuestSyncDecision {
+  const decision = getPendingGuestSyncDecision();
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem(PENDING_GUEST_SYNC_DECISION_KEY);
+    }
+  } catch {
+    // ignore
+  }
+  return decision;
+}
+
+export interface GuestProgressSummary {
+  hasProgress: boolean;
+  xp: number;
+  completedLessons: number;
+  srsCards: number;
+}
+
+/** Tóm tắt nhanh tiến độ hiện có của chế độ Khách trên máy này để hỏi người dùng trước khi đồng bộ sang tài khoản. */
+export async function getGuestProgressSummary(): Promise<GuestProgressSummary> {
+  if (state.kind === 'signed-in') {
+    return { hasProgress: false, xp: 0, completedLessons: 0, srsCards: 0 };
+  }
+  try {
+    const [bundle, cards] = await Promise.all([
+      readProgressAndSettingsUnlocked().catch(() => null),
+      getDb().then((db) => db.getAll('cards')).catch(() => []),
+    ]);
+    const progress = bundle?.progress ?? null;
+    const duoSnap = exportDuoCloudSnapshot();
+    const langSnap = exportMultiLangCloudSnapshot();
+    const completedLessons =
+      (progress?.completedLessons?.length ?? 0) +
+      duoSnap.completedNodeKeys.length +
+      (langSnap.en?.completedSteps?.length ?? 0) +
+      (langSnap.ja?.completedSteps?.length ?? 0);
+    const xp = progress?.xp ?? 0;
+    const srsCards = cards.length;
+    return {
+      hasProgress: xp > 0 || completedLessons > 0 || srsCards > 0,
+      xp,
+      completedLessons,
+      srsCards,
+    };
+  } catch {
+    return { hasProgress: false, xp: 0, completedLessons: 0, srsCards: 0 };
+  }
+}
+
 export function isGuestMode(): boolean {
   return state.kind !== 'signed-in';
 }
@@ -1424,6 +1501,9 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
       // Cô lập tài khoản trên cùng thiết bị: nếu dữ liệu local thuộc uid KHÁC -> KHÔNG merge chéo (DT2-057 H47/H79)
       const prevOwnerUid = getLocalOwnerUid();
       const switchedAccount = Boolean(prevOwnerUid && prevOwnerUid !== currentUser.uid);
+      const guestDecision = !prevOwnerUid ? consumePendingGuestSyncDecision() : 'merge';
+      const discardGuestLocal = !prevOwnerUid && guestDecision === 'cloud-only';
+      const shouldReplaceLocal = switchedAccount || discardGuestLocal;
 
       // Bước 1: Đọc bản cloud qua cổng Firestore hợp lệ duy nhất TRƯỚC khi chụp local (loại bỏ cửa sổ đua đọc-ghi DT2-077 H95)
       const readRes = await readCloudBackupDocViaGate(currentUser.uid);
@@ -1467,11 +1547,11 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
 
       // Bước 3: Chụp lại local TƯƠI + gộp + áp xuống local TRONG CÙNG KHÓA PROGRESS_MUTATION_LOCK (chống đua DT2-077)
       const finalData = await withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
-        if (switchedAccount) {
+        if (shouldReplaceLocal) {
           await clearAllLocalLearningDataUnlocked();
         }
         const freshLocal = await exportFullBackupUnlocked();
-        const merged = switchedAccount
+        const merged = shouldReplaceLocal
           ? (cloudBackup ?? freshLocal)
           : cloudBackup
             ? mergeFullBackups(freshLocal, cloudBackup)
@@ -1481,7 +1561,7 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
             cloudBackup.progress.resetTombstoneAt === merged.progress.resetTombstoneAt &&
             cloudBackup.progress.resetTombstoneAt >= (freshLocal.progress.updatedAt ?? ''),
         );
-        await applyBackupLocallyUnlocked(merged, { replace: switchedAccount || tombstoneReplaced });
+        await applyBackupLocallyUnlocked(merged, { replace: shouldReplaceLocal || tombstoneReplaced });
         setLocalOwnerUid(currentUser.uid);
         return merged;
       });

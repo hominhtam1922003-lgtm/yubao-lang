@@ -38,6 +38,7 @@ import { setLangHintsPreference } from '../services/hintPreferenceStore';
 import { requestDeleteAccountFlow } from '../components/DeleteAccountModal';
 import { openParentGateModal } from '../components/ParentGateModal';
 import { openConfirmActionModal } from '../components/ConfirmActionModal';
+import { mountWeaknessAdvisorCard } from '../components/WeaknessAdvisorCard';
 import { openSignOutConfirmModal } from '../components/SignOutConfirmModal';
 import { loadFamilyRoster, switchAgeBandSafely, syncActiveProfileMetaFromSettings } from '../services/parentProfileStore';
 import { getStageUnlockStatus } from '../services/stageUnlockPolicy';
@@ -139,6 +140,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   let activeRetOutcomes: Retention14DayAttemptOutcome[] = [];
   let activeRetInput = '';
   let activeRetDoneMsg = '';
+  let cleanupAdvisorCard: (() => void) | null = null;
 
   const startDue14DayRetentionCheck = async (unitKey: string) => {
     activeRetDoneMsg = '';
@@ -300,7 +302,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                 ${
                   curAuth.kind === 'signed-in'
                     ? `${curAuth.user.email ? `${escapeHtml(curAuth.user.email)} · ` : ''}Đã kết nối qua ${curAuth.user.provider === 'google' ? 'Google' : 'Email'}${curAuth.lastSyncAt ? ` · Đồng bộ gần nhất: ${new Date(curAuth.lastSyncAt).toLocaleString('vi-VN')}` : ''}`
-                    : 'Dữ liệu học hiện nằm trên máy này.'
+                    : 'Chế độ Khách · Tiến độ lưu tạm trên trình duyệt này (có thể mất nếu xóa dữ liệu web hoặc đổi máy). Đăng nhập để đồng bộ & giữ toàn bộ bài đã học.'
                 }
               </div>
             </div>
@@ -325,6 +327,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       </section>
 
       <!-- Thống kê 3 ngôn ngữ tách 3 lớp độc lập (YL-042) -->
+      <div data-pr-advisor-slot></div>
       <section class="clay-card" style="padding:20px;margin-bottom:18px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
           <h2 style="margin:0;font-size:16.5px;color:var(--ac-ink);">Tiến độ học tập</h2>
@@ -1197,6 +1200,50 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         render();
       }
     });
+
+    cleanupAdvisorCard?.();
+    cleanupAdvisorCard = null;
+    const prAdvSlot = body.querySelector<HTMLElement>('[data-pr-advisor-slot]');
+    const prBand = resolveEffectiveAgeBand(settings);
+    if (prAdvSlot && prBand !== '4-6') {
+      const advisorLang = settings.activeLang ?? 'zh';
+      const studiedForLang = allCardsInit.filter((c) => {
+        if (advisorLang === 'en') return c.tags.some((t) => t.startsWith('en-'));
+        if (advisorLang === 'ja') return c.tags.some((t) => t.startsWith('ja-'));
+        return !c.tags.some((t) => t.startsWith('en-') || t.startsWith('ja-'));
+      });
+      cleanupAdvisorCard = mountWeaknessAdvisorCard(prAdvSlot, {
+        lang: advisorLang,
+        ageBand: prBand,
+        variant: 'compact',
+        taughtZhWords:
+          advisorLang === 'zh'
+            ? studiedForLang.map((c) => ({
+                id: c.itemId,
+                hanzi: c.hanzi,
+                pinyin: c.pinyin,
+                meaningVi: c.meaningVi,
+                radical: '',
+                level: 1,
+                audio: c.audio,
+                examples: c.example ? [c.example] : [],
+              }))
+            : [],
+        taughtLangWords:
+          advisorLang !== 'zh'
+            ? studiedForLang.map((c) => ({
+                id: c.itemId,
+                unitId: 1,
+                text: c.hanzi,
+                phonetic: c.pinyin,
+                meaningVi: c.meaningVi,
+                example: c.example
+                  ? { target: c.example.hanzi, reading: c.example.pinyin, vi: c.example.vi }
+                  : { target: c.hanzi, vi: c.meaningVi },
+              }))
+            : [],
+      });
+    }
   };
 
   let disposed = false;
@@ -1229,6 +1276,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   render();
   return () => {
     disposed = true;
+    cleanupAdvisorCard?.();
     unsubAuth();
     unsubInstall();
     window.removeEventListener(BACKDROP_CHANGE_EVENT, onBackdropChanged);

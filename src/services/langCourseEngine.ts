@@ -610,7 +610,6 @@ const JA_FIXED_LEXICON: string[] = [
   'いました',
   'おります',
   'さん',
-  'いい',
 ];
 
 const JA_SINGLE_PARTICLES = new Set(['は', 'が', 'を', 'に', 'で', 'へ', 'と', 'の', 'も', 'か', 'ね', 'よ']);
@@ -971,12 +970,27 @@ export function buildLangLessonSession(params: {
   extraStageWords?: LangVocabItem[];
   /** Tập từ đã dạy (`taught_set`) cho đường chính EN/JA (YL-002). Nếu bỏ trống, tự lấy các bước 1..stepIndex trong unit hiện tại. */
   allowedPool?: LangVocabItem[];
+  /** Từ vựng các bước/unit trước để tạo câu ôn xoắn ốc (Spiral Recap). */
+  recapWords?: LangVocabItem[];
+  /** Mã điểm yếu đang hoạt động của người học (vd `en.listen.final-consonant`, `ja.read.grammar.wa-ga`). */
+  weakDiagCodes?: string[];
   isLegendary?: boolean;
   startingLevel?: number;
   ageBand?: string;
   seed?: number;
 }): LangQuestion[] {
-  const { lang, unit, stepIndex, allCourseWords: _allCourseWords, extraStageWords = [], isLegendary = false, startingLevel = 3, ageBand } = params;
+  const {
+    lang,
+    unit,
+    stepIndex,
+    allCourseWords: _allCourseWords,
+    extraStageWords = [],
+    recapWords = [],
+    weakDiagCodes = [],
+    isLegendary = false,
+    startingLevel = 3,
+    ageBand,
+  } = params;
   const mergedWords = mergeUnitWords(unit, extraStageWords);
   const micro = buildLangMicroLessons(unit, extraStageWords, lang, { ageBand });
   const seed = params.seed ?? (unit.id * 97 + stepIndex * 31);
@@ -995,13 +1009,23 @@ export function buildLangLessonSession(params: {
     : micro.slice(0, clampedStepIdx + 1).flatMap((m) => m.words);
   const sourceAllowed =
     params.allowedPool && params.allowedPool.length > 0
-      ? [...chosen, ...params.allowedPool]
-      : [...chosen, ...defaultUnitTaught];
+      ? [...chosen, ...recapWords, ...params.allowedPool]
+      : [...chosen, ...recapWords, ...defaultUnitTaught];
   for (const w of sourceAllowed) {
     if (seenAllowed.has(w.id)) continue;
     seenAllowed.add(w.id);
     effectiveAllowedPool.push(w);
   }
+
+  // Ôn xoắn ốc (Spiral Recap): tự động lấy 1–2 từ đã học từ bài/unit trước (không nằm trong từ mới bước hiện tại)
+  const chosenIdSet = new Set(chosen.map((w) => w.id));
+  const rawSpiralPool =
+    recapWords.length > 0
+      ? recapWords.filter((w) => !chosenIdSet.has(w.id))
+      : stepIndex > 1 || unit.id > 1
+        ? effectiveAllowedPool.filter((w) => !chosenIdSet.has(w.id))
+        : [];
+  const spiralRecap = shuffleWithSeed(rawSpiralPool, seed + 109).slice(0, isGentleBeginner ? 1 : 2);
 
   const qs: LangQuestion[] = [];
 
@@ -1015,6 +1039,44 @@ export function buildLangLessonSession(params: {
       lang,
       allowUntaughtFallback: false,
     });
+
+  // 0.5: Ôn xoắn ốc kết nối bài cũ — xuất hiện từ bước 2 / Unit 2 trở đi khi đã có từ đã học trước đó!
+  if (!isLegendary && spiralRecap.length > 0) {
+    const rw = spiralRecap[0];
+    const dist = pickDistractors(rw, 7, 3, false);
+    if (dist.length >= 1) {
+      qs.push({
+        id: `${lang}-recap-${rw.id}`,
+        kind: 'listen-meaning',
+        badge: 'Ôn xoắn ốc · Kết nối bài cũ',
+        promptVi: 'Khởi động nhanh với 1 từ đã học ở bài trước — nghe và chọn nghĩa đúng:',
+        targetText: rw.text,
+        reading: rw.reading,
+        phonetic: rw.phonetic,
+        hanViet: rw.hanViet,
+        meaningVi: rw.meaningVi,
+        options: shuffleWithSeed<LangOption>(
+          [
+            { label: normalizeOptionGlossForChoice(rw.meaningVi), value: rw.id },
+            ...dist.map((x) => ({
+              label: normalizeOptionGlossForChoice(x.meaningVi),
+              value: x.id,
+              diagTag: x.relation.primary,
+              relationTags: x.relation.tags,
+              diagDetail: x.relation.detail,
+              untaught: x.relation.untaught,
+            })),
+          ],
+          seed + 9,
+        ),
+        answer: rw.id,
+        explainVi: formatLangExplain(lang, rw),
+        coachTipVi: rw.noteVi || (rw.hanViet ? `Âm Hán–Việt: ${rw.hanViet}` : undefined),
+        sourceWord: rw,
+        hideHintsBeforeAnswer: unit.stage >= 2,
+      });
+    }
+  }
 
   // 1-2 (người mới hoàn toàn: giới thiệu ĐỦ CẢ 4 từ lõi có IPA/Furigana; chuẩn: 2 câu)
   chosen.slice(0, isGentleBeginner ? chosen.length : 2).forEach((w, idx) => {
@@ -1088,7 +1150,7 @@ export function buildLangLessonSession(params: {
   const pairList: LangVocabItem[] = [];
   const seenMpTarget = new Set<string>();
   const seenMpVi = new Set<string>();
-  for (const w of chosen) {
+  for (const w of [...chosen.slice(0, 3), ...spiralRecap, ...chosen.slice(3)]) {
     if (pairList.length >= 4) break;
     const tk = w.text.trim().toLowerCase();
     const vk = w.meaningVi.trim().toLowerCase();
@@ -1190,6 +1252,47 @@ export function buildLangLessonSession(params: {
     });
   }
 
+  // 4b: Nếu hồ sơ điểm yếu đang báo yếu kỹ năng Nghe (`*.listen.*`), tăng cường thêm 1 câu nghe phân biệt từ thứ 2
+  const hasListenWeakness = weakDiagCodes.some((c) => c.startsWith(`${lang}.listen.`));
+  if (hasListenWeakness && !isLegendary && chosen.length >= 2) {
+    const extraListenW = chosen.find((w) => w.id !== pureW?.id) ?? chosen[0];
+    if (extraListenW && extraListenW.id !== pureW?.id) {
+      const dist = pickDistractors(extraListenW, 49, 3, true);
+      if (dist.length >= 1) {
+        qs.push({
+          id: `${lang}-lt-weak-${extraListenW.id}`,
+          kind: 'listen-target',
+          badge: 'Luyện tai trúng điểm yếu',
+          promptVi: 'Nghe thật kỹ phát âm cuối từ / trường âm rồi chọn đúng từ:',
+          targetText: extraListenW.text,
+          reading: extraListenW.reading,
+          phonetic: extraListenW.phonetic,
+          meaningVi: extraListenW.meaningVi,
+          options: shuffleWithSeed<LangOption>(
+            [
+              { label: extraListenW.text, sub: formatLangSub(lang, extraListenW), value: extraListenW.text },
+              ...dist.map((x) => ({
+                label: x.text,
+                sub: formatLangSub(lang, x),
+                value: x.text,
+                diagTag: x.relation.primary,
+                relationTags: x.relation.tags,
+                diagDetail: x.relation.detail,
+                untaught: x.relation.untaught,
+              })),
+            ],
+            seed + 51,
+          ),
+          answer: extraListenW.text,
+          explainVi: formatLangExplain(lang, extraListenW),
+          coachTipVi: extraListenW.noteVi,
+          sourceWord: extraListenW,
+          hideHintsBeforeAnswer: true,
+        });
+      }
+    }
+  }
+
   const unitTaughtIds = new Set(defaultUnitTaught.map((w) => w.id));
   const unitTaughtWords = effectiveAllowedPool.filter((w) => unitTaughtIds.has(w.id));
   const unitGrammarText = buildUnitGrammarLexiconText(unit.grammar);
@@ -1207,6 +1310,8 @@ export function buildLangLessonSession(params: {
   ];
   const usedSentenceTargets = new Set<string>();
 
+  const maxStageTiles = unit.stage <= 1 && startingLevel <= 1 ? 7 : 11;
+
   // 5: Nghe cả câu -> Xếp thẻ — bỏ qua ở 2 bài đầu của người mới hoàn toàn (tránh quá tải khi mới quen từ)
   const ltCand = isGentleBeginner
     ? null
@@ -1218,47 +1323,57 @@ export function buildLangLessonSession(params: {
         lexicon,
         extraUnitCandidates,
         excludeTargets: usedSentenceTargets,
+        stage: unit.stage,
+        startingLevel,
+        recapWords: spiralRecap,
         seed: seed + 5,
       });
   if (ltCand?.target) {
-    usedSentenceTargets.add(ltCand.target.toLowerCase());
-    const ltWord = (ltCand.sourceWord as LangVocabItem | undefined) ?? chosen[1] ?? chosen[0];
     const tiles = splitLangTargetTiles(lang, ltCand.target, effectiveAllowedPool);
-    const tileNormSet = new Set(tiles.map((t) => t.trim().toLowerCase()));
-    const extraCandidates = pickDistractors(ltWord, 53, 8);
-    const extraWords: ScoredLangDistractor[] = [];
-    const seenExtra = new Set<string>(tileNormSet);
-    for (const d of extraCandidates) {
-      const key = d.text.trim().toLowerCase();
-      if (!key || seenExtra.has(key)) continue;
-      if (!validateSentenceAgainstTaught(lang, d.text, lexicon).ok) continue;
-      seenExtra.add(key);
-      extraWords.push(d);
-      if (extraWords.length >= 2) break;
+    const allTilesValid =
+      tiles.length >= 2 &&
+      tiles.length <= maxStageTiles &&
+      tiles.every((t) => validateSentenceAgainstTaught(lang, t, lexicon).ok);
+    if (allTilesValid) {
+      usedSentenceTargets.add(ltCand.target.toLowerCase());
+      const ltWord = (ltCand.sourceWord as LangVocabItem | undefined) ?? chosen[1] ?? chosen[0];
+      const tileNormSet = new Set(tiles.map((t) => t.trim().toLowerCase()));
+      const maxExtra = Math.max(0, Math.min(2, maxStageTiles - tiles.length));
+      const extraCandidates = maxExtra > 0 ? pickDistractors(ltWord, 53, 8) : [];
+      const extraWords: ScoredLangDistractor[] = [];
+      const seenExtra = new Set<string>(tileNormSet);
+      for (const d of extraCandidates) {
+        if (extraWords.length >= maxExtra) break;
+        const key = d.text.trim().toLowerCase();
+        if (!key || seenExtra.has(key)) continue;
+        if (!validateSentenceAgainstTaught(lang, d.text, lexicon).ok) continue;
+        seenExtra.add(key);
+        extraWords.push(d);
+      }
+      const extra = extraWords.map((d) => d.text);
+      const ltapTiles = shuffleWithSeed([...tiles, ...extra], seed + 55);
+      qs.push({
+        id: `${lang}-ltap-${ltWord.id}`,
+        kind: 'listen-tap',
+        badge: 'Nghe câu · Xếp thẻ (Listen & Tap)',
+        promptVi: 'Nghe câu mẫu (không hiện chữ) rồi chạm thẻ ghép lại đúng câu vừa nghe:',
+        sentenceTarget: ltCand.target,
+        sentenceReading: ltCand.reading,
+        sentenceVi: ltCand.vi,
+        bankTiles: ltapTiles,
+        bankTilePhonetics: buildLangBankTilePhonetics(lang, ltapTiles, [ltWord, ...extraWords, ...effectiveAllowedPool]),
+        answer: ltCand.target,
+        explainVi: `${ltCand.target} — ${ltCand.vi}`,
+        coachTipVi:
+          ltWord.noteVi ||
+          (lang === 'en'
+            ? `Từ trọng tâm: "${ltWord.text}" = ${ltWord.meaningVi}. Nghe kỹ trọng âm và trật tự từ trong câu.`
+            : `Từ trọng tâm: 「${ltWord.text}」 = ${ltWord.meaningVi}. Chú ý trợ từ và trật tự cuối câu tiếng Nhật.`),
+        sourceWord: ltWord,
+        hideHintsBeforeAnswer: isLegendary || unit.stage >= 2,
+        curriculumSentenceTier: ltCand.tier,
+      });
     }
-    const extra = extraWords.map((d) => d.text);
-    const ltapTiles = shuffleWithSeed([...tiles, ...extra], seed + 55);
-    qs.push({
-      id: `${lang}-ltap-${ltWord.id}`,
-      kind: 'listen-tap',
-      badge: 'Nghe câu · Xếp thẻ (Listen & Tap)',
-      promptVi: 'Nghe câu mẫu (không hiện chữ) rồi chạm thẻ ghép lại đúng câu vừa nghe:',
-      sentenceTarget: ltCand.target,
-      sentenceReading: ltCand.reading,
-      sentenceVi: ltCand.vi,
-      bankTiles: ltapTiles,
-      bankTilePhonetics: buildLangBankTilePhonetics(lang, ltapTiles, [ltWord, ...extraWords, ...effectiveAllowedPool]),
-      answer: ltCand.target,
-      explainVi: `${ltCand.target} — ${ltCand.vi}`,
-      coachTipVi:
-        ltWord.noteVi ||
-        (lang === 'en'
-          ? `Từ trọng tâm: "${ltWord.text}" = ${ltWord.meaningVi}. Nghe kỹ trọng âm và trật tự từ trong câu.`
-          : `Từ trọng tâm: 「${ltWord.text}」 = ${ltWord.meaningVi}. Chú ý trợ từ và trật tự cuối câu tiếng Nhật.`),
-      sourceWord: ltWord,
-      hideHintsBeforeAnswer: isLegendary || unit.stage >= 2,
-      curriculumSentenceTier: ltCand.tier,
-    });
   }
 
   // 6: Điền khung ngữ pháp (`patterns`) — lọc sạch lựa chọn trùng, bắt buộc cả khung câu lẫn mọi lựa chọn đều nằm trong `taught_set`
@@ -1379,8 +1494,14 @@ export function buildLangLessonSession(params: {
       for (const cw of chosen) {
         if (!cw.text) continue;
         const cands = [cw.example, ...(cw.examples ?? [])].filter((ex) => Boolean(ex?.target));
+        const maxClozeToks = unit.stage <= 1 && startingLevel <= 1 ? (lang === 'en' ? 6 : 12) : (lang === 'en' ? 12 : 20);
         const safeEx = cands.find((ex) => {
           const exT = ex.target;
+          const tokLen =
+            lang === 'en'
+              ? exT.replace(/[.,!?;:"“”]/g, '').trim().split(/\s+/).filter(Boolean).length
+              : exT.replace(/[。、！？「」『』・.,!?\s\u3000]/g, '').length;
+          if (tokLen < 2 || tokLen > maxClozeToks) return false;
           const hasWord =
             lang === 'en'
               ? new RegExp(`\\b${cw.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(exT)
@@ -1400,6 +1521,8 @@ export function buildLangLessonSession(params: {
           unitTaughtWords: [],
           allowedWords: effectiveAllowedPool,
           lexicon,
+          stage: unit.stage,
+          startingLevel,
           seed: seed + 61,
         });
         if (composed) {
@@ -1476,6 +1599,9 @@ export function buildLangLessonSession(params: {
         lexicon,
         extraUnitCandidates,
         excludeTargets: usedSentenceTargets,
+        stage: unit.stage,
+        startingLevel,
+        recapWords: spiralRecap,
         seed: seed + 19,
       });
   if (toViCand?.target) {
@@ -1483,7 +1609,8 @@ export function buildLangLessonSession(params: {
     const wToVi = (toViCand.sourceWord as LangVocabItem | undefined) ?? chosen[0];
     const viToks = splitViTiles(toViCand.vi);
     const viLower = new Set(viToks.map((t) => t.toLowerCase()));
-    const extraVi = buildTaughtViDistractors(effectiveAllowedPool, viLower, seed + 71, 3);
+    const maxViDist = unit.stage <= 1 && startingLevel <= 1 ? Math.max(1, Math.min(2, 7 - viToks.length)) : 3;
+    const extraVi = buildTaughtViDistractors(effectiveAllowedPool, viLower, seed + 71, maxViDist);
     qs.push({
       id: `${lang}-tovi-${wToVi.id}`,
       kind: 'translate-to-vi',
@@ -1517,47 +1644,57 @@ export function buildLangLessonSession(params: {
         lexicon,
         extraUnitCandidates,
         excludeTargets: usedSentenceTargets,
+        stage: unit.stage,
+        startingLevel,
+        recapWords: spiralRecap,
         seed: seed + 29,
       });
   if (toTgtCand?.target) {
-    usedSentenceTargets.add(toTgtCand.target.toLowerCase());
-    const wToTarget = (toTgtCand.sourceWord as LangVocabItem | undefined) ?? chosen[chosen.length - 1] ?? chosen[0];
     const targetToks = splitLangTargetTiles(lang, toTgtCand.target, effectiveAllowedPool);
-    const tgtNormSet = new Set(targetToks.map((t) => t.trim().toLowerCase()));
-    const distCandidates = pickDistractors(wToTarget, 83, 8);
-    const distractorWords: ScoredLangDistractor[] = [];
-    const seenTgtDist = new Set<string>(tgtNormSet);
-    for (const d of distCandidates) {
-      const key = d.text.trim().toLowerCase();
-      if (!key || seenTgtDist.has(key)) continue;
-      if (!validateSentenceAgainstTaught(lang, d.text, lexicon).ok) continue;
-      seenTgtDist.add(key);
-      distractorWords.push(d);
-      if (distractorWords.length >= 2) break;
+    const allTgtTilesValid =
+      targetToks.length >= 2 &&
+      targetToks.length <= maxStageTiles &&
+      targetToks.every((t) => validateSentenceAgainstTaught(lang, t, lexicon).ok);
+    if (allTgtTilesValid) {
+      usedSentenceTargets.add(toTgtCand.target.toLowerCase());
+      const wToTarget = (toTgtCand.sourceWord as LangVocabItem | undefined) ?? chosen[chosen.length - 1] ?? chosen[0];
+      const tgtNormSet = new Set(targetToks.map((t) => t.trim().toLowerCase()));
+      const maxExtra = Math.max(0, Math.min(2, maxStageTiles - targetToks.length));
+      const distCandidates = maxExtra > 0 ? pickDistractors(wToTarget, 83, 8) : [];
+      const distractorWords: ScoredLangDistractor[] = [];
+      const seenTgtDist = new Set<string>(tgtNormSet);
+      for (const d of distCandidates) {
+        if (distractorWords.length >= maxExtra) break;
+        const key = d.text.trim().toLowerCase();
+        if (!key || seenTgtDist.has(key)) continue;
+        if (!validateSentenceAgainstTaught(lang, d.text, lexicon).ok) continue;
+        seenTgtDist.add(key);
+        distractorWords.push(d);
+      }
+      const distractors = distractorWords.map((d) => d.text);
+      const targetBankTiles = shuffleWithSeed([...targetToks, ...distractors], seed + 89);
+      qs.push({
+        id: `${lang}-totarget-${wToTarget.id}`,
+        kind: 'translate-to-target',
+        badge: lang === 'en' ? 'Dịch Việt → Anh' : 'Dịch Việt → Nhật',
+        promptVi: `Dịch câu tiếng Việt sang ${lang === 'en' ? 'tiếng Anh' : 'tiếng Nhật'} (chạm thẻ từ hoặc gõ phím):`,
+        sentenceTarget: toTgtCand.target,
+        sentenceReading: toTgtCand.reading,
+        sentenceVi: toTgtCand.vi,
+        bankTiles: targetBankTiles,
+        bankTilePhonetics: buildLangBankTilePhonetics(lang, targetBankTiles, [wToTarget, ...distractorWords, ...effectiveAllowedPool]),
+        answer: toTgtCand.target,
+        explainVi: `${toTgtCand.target} — ${toTgtCand.vi}`,
+        coachTipVi:
+          wToTarget.noteVi ||
+          (lang === 'en'
+            ? `Từ trọng tâm: "${wToTarget.text}" (${wToTarget.meaningVi}). Kiểm tra chủ ngữ, động từ và giới từ khớp câu tiếng Việt.`
+            : `Từ trọng tâm: 「${wToTarget.text}」 (${wToTarget.meaningVi}). Kiểm tra đúng trợ từ và đuôi động từ cuối câu.`),
+        sourceWord: wToTarget,
+        hideHintsBeforeAnswer: isLegendary,
+        curriculumSentenceTier: toTgtCand.tier,
+      });
     }
-    const distractors = distractorWords.map((d) => d.text);
-    const targetBankTiles = shuffleWithSeed([...targetToks, ...distractors], seed + 89);
-    qs.push({
-      id: `${lang}-totarget-${wToTarget.id}`,
-      kind: 'translate-to-target',
-      badge: lang === 'en' ? 'Dịch Việt → Anh' : 'Dịch Việt → Nhật',
-      promptVi: `Dịch câu tiếng Việt sang ${lang === 'en' ? 'tiếng Anh' : 'tiếng Nhật'} (chạm thẻ từ hoặc gõ phím):`,
-      sentenceTarget: toTgtCand.target,
-      sentenceReading: toTgtCand.reading,
-      sentenceVi: toTgtCand.vi,
-      bankTiles: targetBankTiles,
-      bankTilePhonetics: buildLangBankTilePhonetics(lang, targetBankTiles, [wToTarget, ...distractorWords, ...effectiveAllowedPool]),
-      answer: toTgtCand.target,
-      explainVi: `${toTgtCand.target} — ${toTgtCand.vi}`,
-      coachTipVi:
-        wToTarget.noteVi ||
-        (lang === 'en'
-          ? `Từ trọng tâm: "${wToTarget.text}" (${wToTarget.meaningVi}). Kiểm tra chủ ngữ, động từ và giới từ khớp câu tiếng Việt.`
-          : `Từ trọng tâm: 「${wToTarget.text}」 (${wToTarget.meaningVi}). Kiểm tra đúng trợ từ và đuôi động từ cuối câu.`),
-      sourceWord: wToTarget,
-      hideHintsBeforeAnswer: isLegendary,
-      curriculumSentenceTier: toTgtCand.tier,
-    });
   }
 
   // 9: Nói to chấm điểm — người mới tinh chỉ đọc 1 từ đơn/cụm ngắn vừa học; các chặng sau đọc câu ĐÃ DẠY hợp lệ!
@@ -1570,6 +1707,8 @@ export function buildLangLessonSession(params: {
         allowedWords: effectiveAllowedPool,
         lexicon,
         extraUnitCandidates,
+        stage: unit.stage,
+        startingLevel,
         seed: seed + 37,
       });
   const spW =

@@ -56,6 +56,10 @@ export interface MountFreeProductionCardOptions {
   grammarTitle?: string;
   grammarFormula?: string;
   requireGrammarCompleteButton?: boolean;
+  /** Thẻ từ đã học bấm để chèn nhanh (giúp người chưa cài bộ gõ tiếng Trung/Nhật vẫn đặt câu mượt mà). */
+  suggestedChips?: Array<{ text: string; sub?: string }>;
+  /** Thu gọn thành thử thách tùy chọn cho người mới hoàn toàn ở những bài đầu tiên (Chặng 1 bài 1–2). */
+  collapsedBeginnerMode?: boolean;
   onGrammarCompleted?: () => void;
   aiVerifier?: (userInput: string, prompt: FreeProductionPrompt) => Promise<FreeProductionAiVerdict | null>;
   onPassed?: (res: FreeProductionGradeResult, userInput: string) => void;
@@ -70,14 +74,15 @@ export function mountFreeProductionCard(
   let passed = false;
   let grammarCompleted = false;
   let lastResult: FreeProductionGradeResult | null = null;
+  let beginnerExpanded = !opts.collapsedBeginnerMode;
   let disposed = false;
 
   const placeholder =
     opts.prompt.lang === 'zh'
-      ? `Ví dụ: tự viết 1 câu ≥ ${opts.prompt.minCharsOrWords} chữ Hán có chứa "${opts.prompt.targetWord}"…`
+      ? `Chạm thẻ từ đã học ở trên hoặc gõ chữ Hán / Pinyin (≥ ${opts.prompt.minCharsOrWords} chữ/âm) có "${opts.prompt.targetWord}"…`
       : opts.prompt.lang === 'en'
         ? `Viết 1 câu tiếng Anh ≥ ${opts.prompt.minCharsOrWords} từ có chứa "${opts.prompt.targetWord}"…`
-        : `Viết 1 câu tiếng Nhật ≥ ${opts.prompt.minCharsOrWords} ký tự có chứa "${opts.prompt.targetWord}"…`;
+        : `Chạm thẻ từ ở trên hoặc viết câu tiếng Nhật ≥ ${opts.prompt.minCharsOrWords} ký tự có "${opts.prompt.targetWord}"…`;
 
   const renderCharDiffHtml = (res: FreeProductionGradeResult): string => {
     if (!res.charDiff || res.charDiff.items.length === 0) return '';
@@ -104,7 +109,24 @@ export function mountFreeProductionCard(
 
   const render = () => {
     if (disposed) return;
+    if (!beginnerExpanded) {
+      container.innerHTML = `
+        <section data-free-production-card="${escapeHtml(opts.prompt.id)}" data-fp-beginner-collapsed="1" style="margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--ac-surface-soft);border:1.5px dashed var(--ac-border-strong);text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:200px;">
+            <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Thử thách thêm (Tùy chọn) · Tập ghép câu với “${escapeHtml(opts.prompt.targetWord)}”</div>
+            <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">Mới học bài đầu chưa cần tự viết câu — bạn có thể sang bài tiếp theo ngay, hoặc bấm mở nếu muốn thử chạm ghép câu.</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-soft" data-fp-expand-beginner>Mở thử thách tùy chọn</button>
+        </section>
+      `;
+      container.querySelector('[data-fp-expand-beginner]')?.addEventListener('click', () => {
+        beginnerExpanded = true;
+        render();
+      });
+      return;
+    }
     const showGrammarGate = Boolean(opts.requireGrammarCompleteButton || opts.grammarTitle);
+    const chips = (opts.suggestedChips ?? []).slice(0, 8);
     container.innerHTML = `
       <section data-free-production-card="${escapeHtml(opts.prompt.id)}" data-fp-passed="${passed ? '1' : '0'}" style="margin-top:16px;padding:18px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid ${passed ? 'var(--ac-brand)' : 'var(--ac-border)'};text-align:left;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -121,9 +143,21 @@ export function mountFreeProductionCard(
               </div>`
             : ''
         }
-        <div style="font-size:14px;font-weight:700;color:var(--ac-ink);margin-bottom:10px;line-height:1.5;">
+        <div style="font-size:14px;font-weight:700;color:var(--ac-ink);margin-bottom:8px;line-height:1.5;">
           ${escapeHtml(opts.prompt.promptVi)}
         </div>
+        ${
+          chips.length > 0 && !passed
+            ? `<div data-fp-word-chips style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+                <span style="font-size:11.5px;font-weight:700;color:var(--ac-muted);">Chạm chèn từ đã học:</span>
+                ${chips
+                  .map(
+                    (c) => `<button type="button" class="btn btn-sm btn-soft" data-fp-chip="${escapeHtml(c.text)}" style="padding:3px 9px;font-size:12.5px;">${escapeHtml(c.text)}${c.sub ? ` <span style="opacity:0.7;font-size:11px;">(${escapeHtml(c.sub)})</span>` : ''}</button>`,
+                  )
+                  .join('')}
+              </div>`
+            : ''
+        }
         <textarea
           data-fp-input
           rows="2"
@@ -179,6 +213,22 @@ export function mountFreeProductionCard(
       grammarCompleted = true;
       opts.onGrammarCompleted?.();
       render();
+    });
+
+    container.querySelectorAll<HTMLButtonElement>('[data-fp-chip]').forEach((chipBtn) => {
+      chipBtn.addEventListener('click', () => {
+        if (busy || passed) return;
+        const word = chipBtn.dataset.fpChip ?? '';
+        if (!word) return;
+        const sep = opts.prompt.lang === 'en' && draftText.trim().length > 0 && !draftText.endsWith(' ') ? ' ' : '';
+        draftText = `${draftText}${sep}${word}`.slice(0, 180);
+        if (inputEl) {
+          inputEl.value = draftText;
+          inputEl.focus();
+        }
+        if (countEl) countEl.textContent = `${draftText.trim().length}/180 ký tự`;
+        if (submitBtn) submitBtn.disabled = busy || passed || !draftText.trim();
+      });
     });
 
     inputEl?.addEventListener('input', () => {

@@ -79,6 +79,8 @@ import {
 import { loadTopicScopedStageBundle } from '../services/stageChunkLoader';
 import { classifyDiagnosticCode, type DistractorRelationTag } from '../services/distractorDiagnostics';
 import { getTaughtSet, resolveTaughtWordPool } from '../services/prereqGraph';
+import { listWeaknessProfiles } from '../services/weaknessProfile';
+import { renderTileDiffFeedbackHtml } from '../utils/tileDiff';
 import {
   resolveNextHeartsAfterWrongAnswer,
   resolvePracticeSessionMode,
@@ -143,6 +145,8 @@ import {
   RecognizeError,
   recognizeErrorMessage,
   recognizeOnce,
+  startLiveSpeechCapture,
+  type LiveSpeechCaptureHandle,
 } from '../services/speechScore';
 import {
   clearSessionDraft,
@@ -293,17 +297,47 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     topicGrammar = topicLessons.find((l) => l.grammarSpotlight)?.grammarSpotlight;
     const topicPatterns: PatternItem[] = topicLessons.flatMap((l) => l.patterns ?? []);
 
-    const recapWords: WordItem[] = [];
-    for (const l of topicLessons) {
-      for (const rid of l.recapWordIds ?? []) {
-        const found = wordById.get(rid);
-        if (found) recapWords.push(found);
-      }
-    }
-
     const microLessons = buildTopicMicroLessons(topicId, stageMeta?.topics ?? [{ id: topicId }], stageWords, stageLessons);
     totalSubLessons = Math.max(1, microLessons.length);
     subtitleLabel = topicMeta ? topicMeta.title : `Chủ đề ${topicId}`;
+
+    // Chỉ cho phép recapWords thuộc bài/chủ đề đã hoàn thành hoặc bước trước đó (0 lọt từ tương lai!)
+    const completedNodeSet = new Set(completedNodeKeys);
+    const completedUnitSet = new Set(completedUnitIds);
+    const placedStageNum = Math.min(4, Math.max(1, settings.startingLevel ?? 1));
+    const includeAncestorsForPlacement = placedStageNum >= 2 && stageId <= placedStageNum;
+    const priorWordIds = new Set<string>();
+    for (const node of zhPrereqNodes) {
+      const isBeforeCurrent =
+        node.topicId < topicId || (node.topicId === topicId && node.lessonIndex < lessonIndex);
+      const isCompletedNode = completedNodeSet.has(node.id) || completedUnitSet.has(node.topicId);
+      if (isBeforeCurrent && (isCompletedNode || includeAncestorsForPlacement || node.topicId === topicId)) {
+        for (const wid of node.newWordIds) priorWordIds.add(wid);
+      }
+    }
+    const recapWords: WordItem[] = [];
+    const seenRecap = new Set<string>();
+    for (const l of topicLessons) {
+      for (const rid of l.recapWordIds ?? []) {
+        if (!priorWordIds.has(rid) || seenRecap.has(rid)) continue;
+        const found = wordById.get(rid);
+        if (found) {
+          seenRecap.add(rid);
+          recapWords.push(found);
+        }
+      }
+    }
+    if (recapWords.length < 4 && priorWordIds.size > 0) {
+      for (const pid of Array.from(priorWordIds).reverse()) {
+        if (recapWords.length >= 6) break;
+        if (seenRecap.has(pid)) continue;
+        const found = wordById.get(pid);
+        if (found) {
+          seenRecap.add(pid);
+          recapWords.push(found);
+        }
+      }
+    }
 
     if (opts.mode === 'components') {
       const topicWords = microLessons.flatMap((m) => m.words);
@@ -382,9 +416,18 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         currentLessonIndex: isLegendary ? microLessons.length : lessonIndex,
         currentLessonWords: lessonWords,
         recapWords: [...fsrsDueWords, ...recapWords],
+        includePrerequisiteAncestors: includeAncestorsForPlacement,
       });
       const allowedPool = resolveTaughtWordPool(stageWords, taughtIds, [...lessonWords, ...fsrsDueWords, ...recapWords]);
       taughtZhPoolForDrill = allowedPool;
+
+      let activeWeakDiagCodes: string[] = [];
+      try {
+        const weakProfiles = await listWeaknessProfiles({ lang: 'zh' });
+        activeWeakDiagCodes = weakProfiles.filter((p) => p.status !== 'resolved').slice(0, 5).map((p) => p.diagCode);
+      } catch {
+        activeWeakDiagCodes = [];
+      }
 
       questions = buildScaffoldedDuoSession({
         topicId,
@@ -401,6 +444,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         isLegendary,
         startingLevel: settings.startingLevel ?? 1,
         lessonIndex,
+        weakDiagCodes: activeWeakDiagCodes,
       });
     }
   } else if (opts.mode === 'mistakes') {
@@ -621,6 +665,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   } | null = null;
   let activeIntroWordIdx: number | null = null;
   let introWordNotice = '';
+  let introPlayAllTimers: number[] = [];
+  const cancelIntroPlayAll = () => {
+    for (const id of introPlayAllTimers) window.clearTimeout(id);
+    introPlayAllTimers = [];
+  };
   const sessionOutcome = new SessionOutcomeTracker();
   const gamingDetector = new SessionGamingDetector();
   let qShownAtMs = Date.now();
@@ -691,6 +740,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let asrFailedOnce = false;
   let activeAsrAbort: AbortController | null = null;
   let activeAsrStop: AbortController | null = null;
+  let activeLiveSpeech: LiveSpeechCaptureHandle | null = null;
+  let liveHeardText = '';
+  let isHoldingPtt = false;
+  let pttStartedFromPointerDown = false;
   let asrScoringWatchdog: ReturnType<typeof setTimeout> | null = null;
   let autoPlayTimerId: number | null = null;
   const clearAutoPlayTimer = () => {
@@ -717,7 +770,17 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   const stopAllMicCapture = () => {
     clearAsrScoringWatchdog();
     onVadAutoStop = null;
+    isHoldingPtt = false;
     activeAsrStop = null;
+    if (activeLiveSpeech) {
+      try {
+        activeLiveSpeech.abort();
+      } catch {
+        // ignore
+      }
+      activeLiveSpeech = null;
+    }
+    liveHeardText = '';
     if (activeAsrAbort) {
       try {
         activeAsrAbort.abort();
@@ -1688,6 +1751,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           ...(topicGrammar?.examples ?? []).map((e) => e.hanzi),
         ],
       });
+      const isEarlyBeginnerFp =
+        stageId === 1 && (settings.startingLevel ?? 1) <= 1 && (topicId === 1 || completedNodeKeys.length < 2);
+      const chipPool = (taughtZhPoolForDrill.length > 0 ? taughtZhPoolForDrill : lessonWords).slice(0, 8);
       mountFreeProductionCard(freeProdHost, {
         prompt: fpPrompt,
         itemIdForSrs: targetW.id,
@@ -1695,6 +1761,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         grammarTitle: topicGrammar?.title,
         grammarFormula: topicGrammar?.formula,
         requireGrammarCompleteButton: Boolean(topicGrammar),
+        suggestedChips: chipPool.map((w) => ({ text: w.hanzi, sub: w.pinyin })),
+        collapsedBeginnerMode: isEarlyBeginnerFp,
       });
     }
 
@@ -1819,7 +1887,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                 </div>`
               : `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
                    <h2 style="margin:0;font-size:21px;font-weight:800;color:var(--ac-ink);">Từ vựng trong bài (${introWords.length} từ)</h2>
-                   ${userManuallyDisabledPinyin ? `<button type="button" class="btn btn-sm btn-soft" data-intro-enable-py>Hiện Pinyin</button>` : ''}
+                   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                     <button type="button" class="btn btn-sm btn-listen" data-intro-play-all>${UI_SVG.speaker} Nghe lượt ${introWords.length} từ</button>
+                     ${userManuallyDisabledPinyin ? `<button type="button" class="btn btn-sm btn-soft" data-intro-enable-py>Hiện Pinyin</button>` : ''}
+                   </div>
                  </div>
                  <div style="font-size:13.5px;color:var(--ac-muted);margin-bottom:12px;">
                    ${escapeHtml(
@@ -1920,8 +1991,22 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           speakVietnamesePrompt(btn.dataset.kidsSpeakPrompt ?? introAudioInstruction);
         });
       });
+      shell.body.querySelector('[data-intro-play-all]')?.addEventListener('click', () => {
+        cancelIntroPlayAll();
+        introWords.forEach((w, idx) => {
+          const tId = window.setTimeout(() => {
+            if (disposed || !showGrammarIntro) return;
+            activeIntroWordIdx = idx;
+            introWordNotice = `Đang nghe (${idx + 1}/${introWords.length}): ${formatHanziForDisplay(w.hanzi)}${!userManuallyDisabledPinyin && w.pinyin ? ` (${w.pinyin})` : ''} — ${w.meaningVi}`;
+            render();
+            playWordAudio(w.audio, w.hanzi, 0.96);
+          }, idx * 1250);
+          introPlayAllTimers.push(tId);
+        });
+      });
       shell.body.querySelectorAll<HTMLElement>('[data-intro-word]').forEach((b) => {
         b.addEventListener('click', () => {
+          cancelIntroPlayAll();
           const idx = Number(b.dataset.introWord);
           const w = introWords[idx];
           if (!w) return;
@@ -1932,6 +2017,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         });
       });
       shell.body.querySelector('[data-start-after-grammar]')?.addEventListener('click', () => {
+        cancelIntroPlayAll();
         showGrammarIntro = false;
         render();
         const q0 = queue[0];
@@ -2434,6 +2520,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           phoneticScore,
           attemptCount: speakAttemptCount,
           modelProgressPct,
+          liveHeardText,
         })}
       `;
     }
@@ -2773,6 +2860,18 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span data-feedback-xp class="feedback-bar-xp-pill">${lastQuestionXp > 0 ? `+${lastQuestionXp} XP` : 'Đã chạm trần ngày'}</span>` : ''}
             </div>
             <div data-feedback-msg style="font-size:14px;font-weight:600;line-height:1.45;">${escapeHtml(adaptedFeedbackMsg.simpleVi)}</div>
+            ${
+              !feedback.ok &&
+              !isPreschool &&
+              feedback.userRaw &&
+              (q.kind === 'word-bank' || q.kind === 'listen-tap' || q.kind === 'translate-zh-vi')
+                ? renderTileDiffFeedbackHtml({
+                    lang: q.kind === 'translate-zh-vi' ? 'vi' : 'zh',
+                    userRaw: feedback.userRaw,
+                    expected: q.kind === 'translate-zh-vi' ? (q.sentenceVi ?? q.answer) : (q.sentenceHanzi ?? q.answer),
+                  })
+                : ''
+            }
             ${
               adaptedCoach
                 ? `<div data-feedback-coach style="margin-top:8px;padding:8px 12px;border-radius:11px;background:rgba(255,255,255,0.88);color:#0F172A;font-size:13px;font-weight:600;">
@@ -3199,13 +3298,20 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       if (disposed || feedback || !isListeningAsr) return;
       const myToken = questionToken;
       onVadAutoStop = null;
+      isHoldingPtt = false;
       isListeningAsr = false;
       isAnalyzingSpeech = true;
       speakStatusIsErr = false;
-      speakStatus = 'Đang kiểm tra chất lượng âm thanh và đối chiếu phát âm…';
+      speakStatus = 'Đang đối chiếu phát âm của bạn…';
+      const liveHandle = activeLiveSpeech;
+      activeLiveSpeech = null;
       render();
       try {
-        const url = await recorder.stop();
+        const [liveRes, url] = await Promise.all([
+          liveHandle ? liveHandle.stopAndFlush(1100) : Promise.resolve(null),
+          recorder.supported ? recorder.stop().catch(() => null) : Promise.resolve(null),
+        ]);
+        liveHeardText = '';
         if (myToken !== questionToken || queue[qIdx]?.id !== q.id || feedback) {
           if (url) revokeRecordedAudio(url);
           return;
@@ -3214,6 +3320,20 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           if (recordedUrl) revokeRecordedAudio(recordedUrl);
           recordedUrl = url;
         }
+        const pcm16k = recorder.getLastPcm16k?.() ?? undefined;
+
+        if (liveRes && liveRes.transcript.trim()) {
+          isLoadingAsrModel = false;
+          isAnalyzingSpeech = false;
+          applyDuoPhoneticOutcome({
+            transcript: liveRes.transcript,
+            alternatives: liveRes.alternatives,
+            confidence: liveRes.alternatives[0]?.confidence ?? 0.72,
+            pcm16k,
+          });
+          return;
+        }
+
         const quality = recorder.lastQualityReport;
         if (quality && quality.verdict !== 'good') {
           isAnalyzingSpeech = false;
@@ -3223,7 +3343,6 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           render();
           return;
         }
-        const pcm16k = recorder.getLastPcm16k?.() ?? undefined;
         const lessonWords = queue.map((item) => item.hanzi ?? '').filter(Boolean);
         let watchdogTimer: ReturnType<typeof setTimeout> | null = null;
         const armScoringWatchdog = (rejectFn: (e: Error) => void) => {
@@ -3238,11 +3357,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             lessonWords,
             pcm16k,
             settings,
+            skipCloudWebSpeech: Boolean(liveHandle),
             onModelProgress: (pct) => {
               if (myToken !== questionToken || disposed) return;
               isLoadingAsrModel = pct < 100;
               modelProgressPct = pct;
-              // Gia hạn watchdog trong lúc đang tải model lần đầu; sau khi 100% vẫn giữ trần 4.5s
               armScoringWatchdog(rejectRec);
             },
           })
@@ -3324,7 +3443,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       render();
     });
 
-    shell.body.querySelector('[data-duo-asr]')?.addEventListener('click', () => {
+    const beginDuoSmartCapture = (fromHoldGesture: boolean) => {
       if (isListeningAsr || isAnalyzingSpeech || feedback) return;
       if (recorder.supported) {
         void (async () => {
@@ -3333,11 +3452,34 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           stopLangSpeech();
           stopRecordedPlayback();
           const myToken = questionToken;
+          isHoldingPtt = fromHoldGesture;
+          liveHeardText = '';
           onVadAutoStop = () => {
+            if (isHoldingPtt) return;
             if (myToken === questionToken && isListeningAsr) {
               void finishSmartDuoMicStop();
             }
           };
+
+          const cloudAllowed = isVoiceCloudAllowedForSettings(settings);
+          let liveHandle: LiveSpeechCaptureHandle | null = null;
+          if (cloudAllowed && getSpeechRecognitionCtor()) {
+            liveHandle = startLiveSpeechCapture({
+              lang: 'zh-CN',
+              onInterim: (heard) => {
+                if (myToken !== questionToken || !isListeningAsr) return;
+                liveHeardText = heard;
+                const liveEl = shell.body.querySelector<HTMLElement>('[data-mic-live-heard]');
+                if (liveEl) {
+                  liveEl.textContent = `Đang nghe được: “${heard}”`;
+                } else {
+                  const stEl = shell.body.querySelector<HTMLElement>('[data-duo-speak-status]');
+                  if (stEl) stEl.textContent = `Đang nghe được: “${heard}” — thả tay hoặc bấm dừng để chấm.`;
+                }
+              },
+            });
+          }
+
           let okStart = false;
           try {
             okStart = await recorder.start();
@@ -3349,17 +3491,24 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             }
           }
           if (myToken !== questionToken || queue[qIdx]?.id !== q.id) {
+            liveHandle?.abort();
             if (okStart) void recorder.stop().catch(() => null);
             return;
           }
-          if (okStart) {
+          if (okStart || liveHandle) {
+            activeLiveSpeech = liveHandle;
             isListeningAsr = true;
             micPermissionDenied = false;
             speakStatusIsErr = false;
-            speakStatus = 'Đang nghe… đọc rõ câu tiếng Trung (tự dừng sau 900ms im lặng hoặc bấm dừng).';
-            void preloadLocalAsrModel('zh', selectAsrRoute('zh', q.hanzi ?? '')).catch(() => {});
+            speakStatus = fromHoldGesture
+              ? 'Đang thu… hãy đọc rõ rồi thả tay ra để chấm ngay!'
+              : 'Đang thu… đọc rõ câu tiếng Trung rồi bấm dừng để chấm.';
+            if (!liveHandle) {
+              void preloadLocalAsrModel('zh', selectAsrRoute('zh', q.hanzi ?? '')).catch(() => {});
+            }
           } else {
             onVadAutoStop = null;
+            isHoldingPtt = false;
             isListeningAsr = false;
             speakStatusIsErr = true;
             if (recorder.lastError === 'permission-denied') micPermissionDenied = true;
@@ -3451,7 +3600,35 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           render();
         },
       });
-    });
+    };
+
+    const duoAsrBtn = shell.body.querySelector<HTMLButtonElement>('[data-duo-asr]');
+    if (duoAsrBtn) {
+      duoAsrBtn.addEventListener('pointerdown', (ev) => {
+        if (ev.button !== 0 || isListeningAsr || isAnalyzingSpeech || feedback) return;
+        const downAt = Date.now();
+        pttStartedFromPointerDown = true;
+        beginDuoSmartCapture(true);
+        const onUp = () => {
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          const heldMs = Date.now() - downAt;
+          isHoldingPtt = false;
+          if (heldMs >= 260 && isListeningAsr) {
+            void finishSmartDuoMicStop();
+          }
+        };
+        window.addEventListener('pointerup', onUp, { once: true });
+        window.addEventListener('pointercancel', onUp, { once: true });
+      });
+      duoAsrBtn.addEventListener('click', () => {
+        if (pttStartedFromPointerDown) {
+          pttStartedFromPointerDown = false;
+          return;
+        }
+        beginDuoSmartCapture(false);
+      });
+    }
 
     shell.body.querySelector('[data-duo-rec]')?.addEventListener('click', async () => {
       if (feedback) return;
@@ -3561,6 +3738,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     });
 
     shell.body.querySelector('[data-duo-speak-done]')?.addEventListener('click', () => {
+      stopAllMicCapture();
       // YL-008: Bỏ đường tự xác nhận tính ĐẠT 100%; ghi nhận riêng trạng thái "chưa chấm được"
       finishQuestion(false, q, 'Đã ghi nhận luyện nói ở trạng thái "chưa chấm được" (không có nhận dạng giọng nói — không tính là ĐẠT).', undefined, {
         ungraded: true,
@@ -3569,6 +3747,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     });
 
     shell.body.querySelector('[data-duo-speak-skip]')?.addEventListener('click', () => {
+      stopAllMicCapture();
       skippedCount += 1;
       snoozeSpeakingExercises(60);
       // DT2-083: lọc bỏ ngay toàn bộ câu nói còn lại trong chính phiên đang chạy!
@@ -3706,6 +3885,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
   return () => {
     disposed = true;
+    cancelIntroPlayAll();
     clearAutoPlayTimer();
     if (sessionCheckTimer !== null) window.clearInterval(sessionCheckTimer);
     questionToken += 1;

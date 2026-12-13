@@ -1,12 +1,14 @@
 import { renderAppShell } from '../components/AppShell';
 import { renderLangFlagSvg, UI_STROKE_ICONS } from '../components/uiFlags';
 import { openConfirmActionModal } from '../components/ConfirmActionModal';
+import { mountWeaknessAdvisorCard } from '../components/WeaknessAdvisorCard';
 import { openParentGateModal } from '../components/ParentGateModal';
 import { getFoundationCourse } from '../data/foundationCourse';
 import { getStageUnlockStatus, showViewportLockedToast } from '../services/stageUnlockPolicy';
 import { switchAgeBandSafely } from '../services/parentProfileStore';
 import { audioService } from '../services/audioPlayer';
-import { triggerBackgroundSync } from '../services/authService';
+import { isGuestMode, triggerBackgroundSync } from '../services/authService';
+import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
 import {
   getCompletedFoundationNumbers,
   getFoundationGateState,
@@ -147,6 +149,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
   let stageLessonsCache = new Map<number, LessonItem[]>();
   let stageLoadErrors: ContentLoadFailure[] = [];
   let guidebookModalEl: HTMLElement | null = null;
+  let cleanupAdvisorCard: (() => void) | null = null;
   let toastMsg = '';
 
   const ensureStageData = async (stageNum: number, trackOverride?: CurriculumTrack) => {
@@ -720,6 +723,56 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
           : ''
       }
 
+      <!-- Thẻ Điểm bắt đầu / Tiếp tục & Bảo vệ tiến độ Khách -->
+      ${(() => {
+        const needsF0 = activeBand !== '4-6' && track === 'co-ban' && stage.id === 1 && !f0Gate.mainPathUnlocked;
+        let nextTitle = 'Chặng 0 · Nhập môn Pinyin & Thanh điệu';
+        let nextSub = 'Bắt đầu từ nền tảng 5 thanh điệu và ghép vần trước khi vào chữ Hán.';
+        let nextHref = '#/duo/foundation/1';
+        let hasAnyProgress = doneNodeSet.size > 0 || duoDoneSet.size > 0;
+        if (!needsF0) {
+          for (const entry of visibleTopicEntries) {
+            const nextMl = entry.microLessons.find(
+              (m) =>
+                !doneNodeSet.has(`${track}:t${entry.topic.id}:l${m.lessonIndex}`) &&
+                !(track === 'co-ban' && m.lessonIndex === 1 && duoDoneSet.has(entry.topic.id)),
+            );
+            if (nextMl) {
+              nextTitle = `Chủ đề ${entry.topic.id}: ${entry.topic.title} · Phần ${nextMl.lessonIndex}/${entry.microLessons.length}`;
+              nextSub = hasAnyProgress
+                ? `Tiếp tục ngay từ ${nextMl.labelVi} (${nextMl.words.length} từ trọng tâm).`
+                : `Điểm bắt đầu phù hợp trình độ bạn đã chọn (${nextMl.words.length} từ đầu tiên).`;
+              nextHref = `#/duo/unit/${entry.topic.id}/${nextMl.lessonIndex}`;
+              break;
+            }
+          }
+        }
+        const guestBanner =
+          isGuestMode() && activeBand !== '4-6'
+            ? `<div data-path-guest-warning style="margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--ac-gold-soft);border:1px solid rgba(217,119,6,0.38);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--ac-ink);">
+                <span><strong>Chế độ Khách:</strong> Tiến độ chỉ lưu tạm trên máy này và có thể mất khi xóa dữ liệu trình duyệt. Đăng nhập để đồng bộ an toàn.</span>
+                <button type="button" class="btn btn-sm btn-soft" data-path-guest-login style="white-space:nowrap;border-color:var(--ac-brand);color:var(--ac-brand-text);">Đăng nhập &amp; giữ tiến độ</button>
+              </div>`
+            : '';
+        return `<section class="clay-card" data-path-next-action-card style="padding:16px 18px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:210px;">
+              <div style="font-size:11.5px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;letter-spacing:0.04em;">${hasAnyProgress ? 'Tiếp tục lộ trình của bạn' : 'Điểm bắt đầu đề xuất cho bạn'}</div>
+              <div style="font-size:16px;font-weight:800;color:var(--ac-ink);margin-top:2px;">${escapeHtml(nextTitle)}</div>
+              <div style="font-size:12.5px;color:var(--ac-muted);margin-top:2px;">${escapeHtml(nextSub)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <a href="${escapeHtml(nextHref)}" class="btn btn-sm btn-comm" data-path-resume-cta>${hasAnyProgress ? 'Tiếp tục học →' : 'Bắt đầu ngay →'}</a>
+              <a href="#/profile" class="btn btn-sm btn-soft">Đổi nền &amp; cài đặt</a>
+            </div>
+          </div>
+          ${guestBanner}
+        </section>`;
+      })()}
+
+      <!-- Góc Điểm Yếu & Gợi Ý Hôm Nay (Weakness Advisor) -->
+      <div data-weakness-advisor-slot></div>
+
       <!-- Đường Path 3D Xúc giác + Vòng tròn tiến độ chuẩn Duolingo -->
       <div>
         ${activeBand === '4-6' ? '' : f0SectionHtml}
@@ -751,11 +804,13 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
               nodes.push({
                 key: `${track}:t${t.id}:grp:${gKey}`,
                 iconSvg: gKey === 'core' ? NODE_SVG.lesson : gKey === 'dialogue' ? NODE_SVG.dialogue : NODE_SVG.expand,
-                label: items[0].groupTitleVi,
+                label: gKey === 'expand' ? `${items[0].groupTitleVi} (Tùy chọn)` : items[0].groupTitleVi,
                 // Lỗi 145: Thống nhất mẫu số Phần A–B / tổng N phần giữa Lộ trình và màn hoàn thành
                 sub: allDone
                   ? `Xong Phần ${firstIdx}–${lastIdx}/${microLessons.length}`
-                  : `Phần ${firstIdx}–${lastIdx}/${microLessons.length} · đã xong ${doneSteps}/${items.length} · ~${avgWords} từ/bài`,
+                  : gKey === 'expand'
+                    ? `Nâng cao tùy chọn · Phần ${firstIdx}–${lastIdx}/${microLessons.length} (${doneSteps}/${items.length})`
+                    : `Phần ${firstIdx}–${lastIdx}/${microLessons.length} · đã xong ${doneSteps}/${items.length} · ~${avgWords} từ/bài`,
                 href: `#/duo/unit/${t.id}/${nextSub.lessonIndex}`,
                 done: allDone,
                 stepsDone: doneSteps,
@@ -838,13 +893,30 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
             const unitPct = Math.round((doneCount / Math.max(1, nodes.length)) * 100);
             const isLegendaryDone = legendarySet.has(`${track}:t${t.id}`);
             const isUnitLockedByF0 = track === 'co-ban' && activeBand !== '4-6' && stage.id === 1 && !f0Gate.mainPathUnlocked;
+            const prevTopicEntry = topicIdx > 0 ? visibleTopicEntries[topicIdx - 1] : null;
+            const prevTopicCoreDone =
+              !prevTopicEntry ||
+              prevTopicEntry.microLessons
+                .filter((m) => m.groupKey === 'core')
+                .every(
+                  (m) =>
+                    doneNodeSet.has(`${track}:t${prevTopicEntry.topic.id}:l${m.lessonIndex}`) ||
+                    (track === 'co-ban' && m.lessonIndex === 1 && duoDoneSet.has(prevTopicEntry.topic.id)),
+                );
+            const showSeqTip =
+              !isUnitLockedByF0 &&
+              activeBand !== '4-6' &&
+              (settings.startingLevel ?? 1) <= 1 &&
+              topicIdx > 0 &&
+              !prevTopicCoreDone &&
+              doneCount === 0;
 
             return `
               <section class="yw-path-unit">
                 <div class="yw-path-unit-header stage-${stage.id} ${isUnitLockedByF0 ? 'is-locked-unit' : ''}">
                   <div style="flex:1;min-width:220px;">
                     <div style="font-size:12px;font-weight:800;opacity:0.92;letter-spacing:0.05em;text-transform:uppercase;">
-                      Chặng ${stage.id} · Chủ đề ${displayTopicNum} · ${totalUnitWords} từ · ${doneCount}/${nodes.length} ${isLegendaryDone ? '· Huyền Thoại' : ''}
+                      Chặng ${stage.id} · Chủ đề ${displayTopicNum} · ${totalUnitWords} từ · ${doneCount}/${nodes.length} ${isLegendaryDone ? '· Huyền Thoại' : ''}${showSeqTip ? ` · Khuyên học sau Chủ đề ${displayTopicNum - 1}` : ''}
                     </div>
                     <h2 style="margin:3px 0 3px;font-size:21px;font-weight:800;color:#FFFFFF;">${escapeHtml(t.title)}</h2>
                     <div style="font-size:13.5px;opacity:0.94;">${escapeHtml(t.subtitle)}</div>
@@ -1343,11 +1415,52 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         });
       });
     });
+
+    body.querySelector('[data-path-guest-login]')?.addEventListener('click', () => {
+      openAuthModalWithComplianceGate({ ageBand: activeBand }, {
+        initialTab: 'google',
+        titleVi: 'Đăng nhập & đồng bộ tiến độ học',
+        subtitleVi: 'Giữ an toàn toàn bộ tiến trình trên Điện thoại · iPad · Laptop.',
+        onSuccess: () => {
+          toastMsg = 'Đã đăng nhập và đồng bộ tiến độ thành công!';
+          render();
+        },
+      });
+    });
+
+    // Mount thẻ Phân tích điểm yếu & Gợi ý học (chỉ lấy từ đã hoàn thành làm bể drill)
+    cleanupAdvisorCard?.();
+    cleanupAdvisorCard = null;
+    const advSlot = body.querySelector<HTMLElement>('[data-weakness-advisor-slot]');
+    if (advSlot && activeBand !== '4-6') {
+      const taughtZhForAdvisor: WordItem[] = [];
+      const seenAdv = new Set<string>();
+      for (const entry of visibleTopicEntries) {
+        for (const ml of entry.microLessons) {
+          const doneKey = `${track}:t${entry.topic.id}:l${ml.lessonIndex}`;
+          if (doneNodeSet.has(doneKey) || (track === 'co-ban' && ml.lessonIndex === 1 && duoDoneSet.has(entry.topic.id))) {
+            for (const w of ml.words) {
+              if (!seenAdv.has(w.id)) {
+                seenAdv.add(w.id);
+                taughtZhForAdvisor.push(w);
+              }
+            }
+          }
+        }
+      }
+      cleanupAdvisorCard = mountWeaknessAdvisorCard(advSlot, {
+        lang: 'zh',
+        ageBand: activeBand,
+        variant: 'compact',
+        taughtZhWords: taughtZhForAdvisor,
+      });
+    }
   };
 
   render();
 
   return () => {
+    cleanupAdvisorCard?.();
     closeGuidebook();
     audioService.stop();
   };

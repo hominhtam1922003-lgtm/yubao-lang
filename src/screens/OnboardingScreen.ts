@@ -16,9 +16,9 @@ import {
   resolveSafeTrackForSettings,
   type AgeBand,
 } from '../services/ageBandPolicy';
-import { triggerBackgroundSync } from '../services/authService';
+import { getAuthState, triggerBackgroundSync } from '../services/authService';
 import { CURRENT_ONBOARDING_VERSION, type ActiveLanguage, type CurriculumTrack } from '../services/db';
-import { applyLangPlacementStage, exportMultiLangCloudSnapshot, saveLangActiveStage } from '../services/langProgressStore';
+import { applyLangPlacementStage, saveLangActiveStage } from '../services/langProgressStore';
 import { ensureFamilyRosterInitialized, syncActiveProfileMetaFromSettings } from '../services/parentProfileStore';
 import {
   preloadLangAudioManifest,
@@ -27,7 +27,6 @@ import {
   speakLangText,
   stopLangSpeech,
 } from '../services/langSpeech';
-import { exportDuoCloudSnapshot } from '../services/mistakeBank';
 import { applyAccessibilityDocumentClasses } from '../services/accessibilityPrefs';
 import { bindInAppBrowserBanner, renderInAppBrowserBannerHtml } from '../services/platformEnv';
 import { ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
@@ -232,7 +231,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
     }
   };
 
-  const commitAndGo = async (target: 'lesson1' | 'placement' | 'path', autostart = false) => {
+  const commitAndGo = async (target: 'lesson1' | 'foundation' | 'placement' | 'path', autostart = false) => {
     if (!selectedAgeBand) {
       step = 0;
       ageBandError = 'Vui lòng chọn nhóm tuổi của người học trước khi vào học.';
@@ -288,7 +287,15 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
     }
     clearOnboardingDraft();
     void triggerBackgroundSync('Onboarding:finish');
-    if (target === 'lesson1') {
+    if (target === 'foundation' && band !== '4-6') {
+      const f0Href =
+        selectedLang === 'zh'
+          ? '#/duo/foundation/1'
+          : selectedLang === 'en'
+            ? '#/en/foundation/1'
+            : '#/ja/foundation/1';
+      navigateHashForce(f0Href);
+    } else if (target === 'lesson1') {
       navigateHashForce(startPlan.lessonHref);
     } else if (target === 'placement' && band !== '4-6') {
       navigateHashForce(
@@ -312,6 +319,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
     let contentHtml = '';
 
     if (step === 0) {
+      const curAuth = getAuthState();
       contentHtml = `
         <div data-ob-screen="1" style="max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:18px;">
           <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
@@ -319,17 +327,22 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
               <span class="ac-brand-mark" style="background:#0E7C66;box-shadow:0 3px 0 #095C4C;">${BRAND_MARK_SVG}</span>
               <div>
                 <div style="font-size:17px;font-weight:800;color:var(--ac-ink);line-height:1.15;">Yubao Lang</div>
-                <div style="font-size:12px;color:var(--ac-muted);font-weight:600;">Học thử ngay không cần tài khoản · Vào Bài 1 dưới 60 giây</div>
+                <div style="font-size:12px;color:var(--ac-muted);font-weight:600;">Lộ trình Hoa · Anh · Nhật cá nhân hóa cho người Việt</div>
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              ${
+                curAuth.kind !== 'signed-in'
+                  ? `<button type="button" class="btn btn-sm btn-soft" data-ob-login style="border-color:var(--ac-brand);color:var(--ac-brand-text);">Đăng nhập</button>`
+                  : `<span class="yw-room-pill" style="font-size:11.5px;">Đã đăng nhập</span>`
+              }
               <a href="#/for-parents" class="btn btn-sm btn-soft" data-ob-for-parents>Dành cho phụ huynh</a>
             </div>
           </header>
 
           <section class="clay-card" style="padding:22px 20px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-              <span class="yw-room-pill">Bước 1/2 · Vào học nhanh trong vài chạm</span>
+              <span class="yw-room-pill">Bước 1/2 · Hồ sơ &amp; Ngôn ngữ</span>
               <span style="font-size:12px;font-weight:700;color:var(--ac-muted);">Miễn phí · Không quảng cáo · Không phạt Tim</span>
             </div>
             <h1 style="margin:4px 0 6px;font-size:25px;font-weight:800;color:var(--ac-ink);">Ai sẽ học trên hồ sơ này?</h1>
@@ -395,16 +408,16 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
             </div>
 
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-soft" data-ob-next ${canContinue ? '' : 'disabled'}>
-                Chọn trình độ / Xếp cấp →
+              <button type="button" class="btn btn-soft" data-ob-start ${canContinue ? '' : 'disabled'} style="${selectedAgeBand === '4-6' ? 'min-height:76px;font-size:17px;' : ''}">
+                Học thử Bài 1 ngay →
               </button>
-              <button type="button" class="btn ${canContinue ? 'btn-comm' : 'btn-soft'}" data-ob-start ${canContinue ? '' : 'disabled'} style="min-width:220px;${selectedAgeBand === '4-6' ? 'min-height:76px;font-size:18px;' : 'padding:13px 22px;font-size:15.5px;'}">
-                Vào Bài 1 ngay →
+              <button type="button" class="btn ${canContinue ? 'btn-comm' : 'btn-soft'}" data-ob-next ${canContinue ? '' : 'disabled'} style="min-width:240px;${selectedAgeBand === '4-6' ? 'min-height:76px;font-size:18px;' : 'padding:13px 22px;font-size:15.5px;'}">
+                Tiếp tục · Chọn trình độ →
               </button>
             </div>
             ${
               !canContinue
-                ? `<div style="font-size:12px;font-weight:600;color:var(--ac-muted);margin-top:8px;text-align:right;">Chọn 1 nhóm tuổi ở trên để mở nút Vào Bài 1 ngay.</div>`
+                ? `<div style="font-size:12px;font-weight:600;color:var(--ac-muted);margin-top:8px;text-align:right;">Chọn 1 nhóm tuổi ở trên để tiếp tục chọn trình độ &amp; vào màn hình chính.</div>`
                 : ''
             }
           </section>
@@ -485,10 +498,46 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
                     </button>
                   </div>
 
+                  <div data-ob-account-choice style="padding:14px 16px;border-radius:16px;background:var(--ac-surface-soft);border:1.5px solid var(--ac-border);margin-bottom:18px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                      <div style="font-size:14px;font-weight:800;color:var(--ac-ink);">Lưu &amp; đồng bộ tiến trình học</div>
+                      <span style="font-size:11.5px;font-weight:700;color:var(--ac-brand-text);">Khuyên dùng để không mất dữ liệu</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;">
+                      <div style="padding:12px 13px;border-radius:13px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);display:flex;flex-direction:column;gap:8px;justify-content:space-between;">
+                        <div>
+                          <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Đăng nhập / Tạo tài khoản</div>
+                          <div style="font-size:12px;color:var(--ac-ink-2);line-height:1.45;margin-top:3px;">Đồng bộ toàn bộ tiến trình, chuỗi ngày, thẻ ôn FSRS &amp; phân tích điểm yếu qua Điện thoại · iPad · Laptop — không bao giờ mất dữ liệu.</div>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                          <button type="button" class="btn btn-sm btn-comm" data-ob-signup>Tạo tài khoản</button>
+                          <button type="button" class="btn btn-sm btn-soft" data-ob-login>Đăng nhập</button>
+                        </div>
+                      </div>
+                      <div style="padding:12px 13px;border-radius:13px;background:var(--ac-surface);border:1.5px solid var(--ac-border);display:flex;flex-direction:column;gap:6px;justify-content:space-between;">
+                        <div>
+                          <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Học chế độ Khách (vào ngay)</div>
+                          <div style="font-size:12px;color:var(--ac-muted);line-height:1.45;margin-top:3px;">Tiến độ chỉ lưu tạm trên trình duyệt hiện tại và <strong>có thể bị mất</strong> khi xóa dữ liệu web hoặc đổi máy. Bạn có thể đăng nhập &amp; chuyển tiến trình sang tài khoản bất kỳ lúc nào.</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-sm btn-soft" data-ob-skip-path>Vào thẳng Lộ trình</button>
-                    <button type="button" class="btn ${entryMode === 'placement' ? 'btn-write' : 'btn-comm'}" data-ob-launch style="min-width:210px;padding:12px 20px;">
-                      ${entryMode === 'placement' ? 'Làm bài xếp cấp ngay →' : `Bắt đầu ${escapeHtml(startPlan.shortTitle)} →`}
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-sm btn-soft" data-ob-launch>
+                        ${entryMode === 'placement' ? 'Làm bài xếp cấp ngay' : `Vào thẳng ${escapeHtml(startPlan.shortTitle)}`}
+                      </button>
+                      ${
+                        selectedLevel <= 1 && selectedAgeBand !== '4-6'
+                          ? `<button type="button" class="btn btn-sm btn-soft" data-ob-foundation style="border-color:var(--ac-brand);color:var(--ac-brand-text);">
+                              ${selectedLang === 'zh' ? 'Học Chặng 0 Pinyin trước' : selectedLang === 'en' ? 'Học Chặng 0 IPA trước' : 'Học Chặng 0 Kana trước'}
+                            </button>`
+                          : ''
+                      }
+                    </div>
+                    <button type="button" class="btn btn-comm" data-ob-skip-path style="min-width:230px;padding:12px 20px;">
+                      Vào Màn hình chính (Lộ trình) →
                     </button>
                   </div>
                 </section>`
@@ -517,30 +566,21 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
 
     const handleAfterAuth = () => {
       void (async () => {
-        const [freshSettings, freshProgress] = await Promise.all([ensureSettings(), ensureProgress()]);
-        const duoSnap = exportDuoCloudSnapshot();
-        const langSnap = exportMultiLangCloudSnapshot();
-        const hasLangProgress =
-          (langSnap.en?.completedSteps?.length ?? 0) > 0 ||
-          (langSnap.ja?.completedSteps?.length ?? 0) > 0;
-        const hasExistingProgress =
-          freshProgress.xp > 0 ||
-          freshProgress.completedLessons.length > 0 ||
-          freshProgress.totalReviews > 0 ||
-          duoSnap.completedNodeKeys.length > 0 ||
-          hasLangProgress;
-        const hasCompletedNewOnboarding =
-          freshSettings.onboardingDone &&
-          (freshSettings.onboardingVersion ?? 0) >= CURRENT_ONBOARDING_VERSION;
-        if (hasCompletedNewOnboarding && hasExistingProgress) {
-          const lang = freshSettings.activeLang ?? 'zh';
-          window.location.hash = lang === 'zh' ? '#/path' : `#/${lang}/path`;
-        } else {
-          selectedLang = freshSettings.activeLang ?? selectedLang;
-          selectedAgeBand = normalizeAgeBand(freshSettings.ageBand) ?? selectedAgeBand;
-          step = 0;
-          render();
+        // Sau khi đăng nhập từ Onboarding, lưu lựa chọn hiện tại nếu chưa hoàn tất và đưa thẳng vào Màn hình chính (Lộ trình)
+        const [freshSettings] = await Promise.all([ensureSettings(), ensureProgress()]);
+        const effectiveLang = freshSettings.onboardingDone ? (freshSettings.activeLang ?? selectedLang) : selectedLang;
+        if (!freshSettings.onboardingDone && selectedAgeBand) {
+          await saveSettings({
+            activeLang: effectiveLang,
+            ageBand: selectedAgeBand,
+            startingLevel: selectedAgeBand === '4-6' ? 1 : selectedLevel,
+            dailyGoalMinutes: selectedAgeBand === '4-6' ? 5 : selectedGoal,
+            onboardingDone: true,
+            onboardingVersion: CURRENT_ONBOARDING_VERSION,
+          });
         }
+        clearOnboardingDraft();
+        window.location.hash = effectiveLang === 'zh' ? '#/path' : `#/${effectiveLang}/path`;
       })();
     };
 
@@ -702,6 +742,9 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
     });
     root.querySelector('[data-ob-skip-path]')?.addEventListener('click', () => {
       void commitAndGo('path', false);
+    });
+    root.querySelector('[data-ob-foundation]')?.addEventListener('click', () => {
+      void commitAndGo('foundation', false);
     });
   };
 

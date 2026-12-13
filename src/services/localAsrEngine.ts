@@ -642,6 +642,8 @@ export async function recognizeLocalOrFallback(opts: {
   onInterim?: (text: string) => void;
   onModelProgress?: (pct: number) => void;
   disableBrowserFallback?: boolean;
+  /** Khi Web Speech đã chạy trực tiếp song song trong lúc người dùng giữ/nói, không mở thêm phiên Web Speech sau khi đã dừng thu. */
+  skipCloudWebSpeech?: boolean;
 }): Promise<AsrRecognitionResult> {
   const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const route = selectAsrRoute(opts.lang, opts.target, opts.targetReading);
@@ -737,7 +739,20 @@ export async function recognizeLocalOrFallback(opts: {
     }
   }
 
-  // 2) Rơi mềm sang Web Speech API — CHỈ khi DT2-007 cho phép (Người lớn hoặc Trẻ có phụ huynh bật công tắc)
+  // 2) Rơi mềm sang Web Speech API — CHỈ khi DT2-007 cho phép & chưa chạy live capture song song
+  if (opts.skipCloudWebSpeech) {
+    return {
+      engine: 'none',
+      route,
+      transcript: '',
+      alternatives: [],
+      confidence: 0,
+      latencyMs: elapsed(),
+      hadUnknownToken: false,
+      unavailableReasonVi:
+        'Chưa bắt được lời đọc rõ — bạn thử giữ nút micro lâu hơn một chút, đọc to gần mic hơn, hoặc nghe lại bản thu rồi bấm tiếp tục nhé.',
+    };
+  }
   const cloudAllowed = isVoiceCloudAllowedForSettings(opts.settings ?? { ageBand: 'adult' });
   if (!cloudAllowed) {
     return {

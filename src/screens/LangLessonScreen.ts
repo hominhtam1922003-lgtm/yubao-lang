@@ -133,6 +133,8 @@ import {
   RecognizeError,
   recognizeErrorMessage,
   recognizeOnce,
+  startLiveSpeechCapture,
+  type LiveSpeechCaptureHandle,
 } from '../services/speechScore';
 import { SessionGamingDetector } from '../services/antiGuessingGuard';
 import {
@@ -171,7 +173,9 @@ import {
   recordBrainAttempt,
 } from '../services/yubaoBrain';
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
+import { listWeaknessProfiles } from '../services/weaknessProfile';
 import { escapeHtml } from '../utils/html';
+import { renderTileDiffFeedbackHtml } from '../utils/tileDiff';
 import {
   formatJapaneseSentenceRomaji,
   resolveJaTokenKanaReading,
@@ -265,6 +269,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     const currentUnitPriorWords = isLegendary
       ? micros.flatMap((m) => m.words)
       : micros.slice(0, stepIndex).flatMap((m) => m.words);
+    const effectivePlacedStage = Math.max(langProg.placedStage ?? 1, Math.min(4, settings.startingLevel ?? 1));
+    const includeAncestorsForPlacement = effectivePlacedStage >= 2 && filteredUnit.stage <= effectivePlacedStage;
     const taughtIds = getLangTaughtSet({
       lang,
       prereqNodes: langPrereqNodes,
@@ -273,9 +279,19 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       currentUnitId: filteredUnit.id,
       currentStepIndex: isLegendary ? totalSteps : stepIndex,
       currentStepWords: currentUnitPriorWords,
+      includePrerequisiteAncestors: includeAncestorsForPlacement,
     });
     const allowedPool = resolveLangTaughtWordPool(allWords, taughtIds, currentUnitPriorWords);
     taughtLangPoolForDrill = allowedPool;
+    const introIdSet = new Set(introWords.map((w) => w.id));
+    const spiralRecapWords = allowedPool.filter((w) => !introIdSet.has(w.id)).slice(-10);
+    let activeWeakDiagCodes: string[] = [];
+    try {
+      const weakProfiles = await listWeaknessProfiles({ lang });
+      activeWeakDiagCodes = weakProfiles.filter((p) => p.status !== 'resolved').slice(0, 5).map((p) => p.diagCode);
+    } catch {
+      activeWeakDiagCodes = [];
+    }
     questions = buildLangLessonSession({
       lang,
       unit: filteredUnit,
@@ -283,6 +299,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       allCourseWords: allWords,
       extraStageWords: stageExtraWords,
       allowedPool,
+      recapWords: spiralRecapWords,
+      weakDiagCodes: activeWeakDiagCodes,
       isLegendary,
       startingLevel: settings.startingLevel ?? 1,
       ageBand,
@@ -560,6 +578,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let activePromptHint: { tier: 1 | 2; label: string; text: string } | null = null;
   let explainingBusy = false;
   let activeLsIntroWordIdx: number | null = null;
+  let lsIntroPlayAllTimers: number[] = [];
+  const cancelLsIntroPlayAll = () => {
+    for (const id of lsIntroPlayAllTimers) window.clearTimeout(id);
+    lsIntroPlayAllTimers = [];
+  };
   let lsIntroWordNotice = '';
   let done = false;
   let summaryStarted = false;
@@ -614,6 +637,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let asrFailedOnce = false;
   let activeAsrAbort: AbortController | null = null;
   let activeAsrStop: AbortController | null = null;
+  let activeLiveSpeech: LiveSpeechCaptureHandle | null = null;
+  let liveHeardText = '';
+  let isHoldingPtt = false;
+  let pttStartedFromPointerDown = false;
   let asrScoringWatchdog: ReturnType<typeof setTimeout> | null = null;
   const clearAsrScoringWatchdog = () => {
     if (asrScoringWatchdog !== null) {
@@ -633,7 +660,17 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   const stopAllMicCapture = () => {
     clearAsrScoringWatchdog();
     onVadAutoStop = null;
+    isHoldingPtt = false;
     activeAsrStop = null;
+    if (activeLiveSpeech) {
+      try {
+        activeLiveSpeech.abort();
+      } catch {
+        // ignore
+      }
+      activeLiveSpeech = null;
+    }
+    liveHeardText = '';
     if (activeAsrAbort) {
       try {
         activeAsrAbort.abort();
@@ -1446,6 +1483,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             ...(unit.grammar?.example ? [unit.grammar.example.target] : []),
           ],
         });
+        const isEarlyBeginnerFp =
+          unit.stage === 1 && (settings.startingLevel ?? 1) <= 1 && (unit.id === 1 || langProg.completedSteps.length < 2);
+        const chipPool = (taughtLangPoolForDrill.length > 0 ? taughtLangPoolForDrill : introWords).slice(0, 8);
         mountFreeProductionCard(freeProdHost, {
           prompt: fpPrompt,
           itemIdForSrs: targetW.id,
@@ -1453,6 +1493,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           grammarTitle: unit.grammar?.title,
           grammarFormula: unit.grammar?.formula,
           requireGrammarCompleteButton: Boolean(unit.grammar),
+          suggestedChips: chipPool.map((w) => ({
+            text: w.text,
+            sub: lang === 'ja' ? (w.reading && w.reading !== w.text ? w.reading : w.phonetic) : undefined,
+          })),
+          collapsedBeginnerMode: isEarlyBeginnerFp,
         });
       }
     }
@@ -1539,7 +1584,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           }
           ${
             introWords.length > 0
-              ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${isPreschool ? '185px' : '210px'},1fr));gap:10px;margin-bottom:12px;">
+              ? `${!isPreschool ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                    <span style="font-size:13.5px;font-weight:700;color:var(--ac-muted);">Chạm từng thẻ hoặc bấm nghe nhanh toàn bộ từ mới:</span>
+                    <button type="button" class="btn btn-sm btn-listen" data-ls-intro-play-all>${LS_SPEAKER_ICON_SVG} Nghe lượt ${introWords.length} từ</button>
+                  </div>` : ''}
+                  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${isPreschool ? '185px' : '210px'},1fr));gap:10px;margin-bottom:12px;">
                   ${introWords
                     .map((w, idx) =>
                       isPreschool
@@ -1589,8 +1638,24 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           speakVietnamesePrompt(b.dataset.kidsSpeakPrompt ?? introAudioInstruction);
         });
       });
+      shell.body.querySelector('[data-ls-intro-play-all]')?.addEventListener('click', () => {
+        cancelLsIntroPlayAll();
+        introWords.forEach((w, idx) => {
+          const tId = window.setTimeout(() => {
+            if (disposed || !showGrammarIntro) return;
+            activeLsIntroWordIdx = idx;
+            const ph = getLangHintsPreference(lang) ? formatDisplayPhonetic(w.phonetic, w.text) : '';
+            const dupPh = ph && ph.toLowerCase() === w.meaningVi.trim().toLowerCase();
+            lsIntroWordNotice = `Đang nghe (${idx + 1}/${introWords.length}): ${w.text}${ph && !dupPh ? ` (${ph})` : ''} — ${w.meaningVi}`;
+            render();
+            speakLangText(lang, w.text, 0.96);
+          }, idx * 1250);
+          lsIntroPlayAllTimers.push(tId);
+        });
+      });
       shell.body.querySelectorAll<HTMLElement>('[data-ls-intro-word]').forEach((b) => {
         b.addEventListener('click', () => {
+          cancelLsIntroPlayAll();
           const idx = Number(b.dataset.lsIntroWord);
           const w = introWords[idx];
           if (!w) return;
@@ -1611,6 +1676,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         render();
       });
       shell.body.querySelector('[data-lang-start]')?.addEventListener('click', () => {
+        cancelLsIntroPlayAll();
         showGrammarIntro = false;
         render();
         const q0 = queue[0];
@@ -2000,6 +2066,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           phoneticScore,
           attemptCount: speakAttemptCount,
           modelProgressPct,
+          liveHeardText,
           extraAudioControlsHtml: renderAudioSourceChipHtml(lang, q.targetText ?? '', q.sourceWord?.audio),
         })}
       `;
@@ -2151,6 +2218,22 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span data-feedback-xp class="feedback-bar-xp-pill">${lastQuestionXp > 0 ? `+${lastQuestionXp} XP` : 'Đã chạm trần ngày'}</span>` : ''}
             </div>
             <div data-feedback-msg style="font-size:14px;font-weight:600;line-height:1.45;">${escapeHtml(adaptedFeedbackMsg.simpleVi)}</div>
+            ${
+              !feedback.ok &&
+              !isPreschool &&
+              feedback.userRaw &&
+              (q.kind === 'translate-to-target' || q.kind === 'translate-to-vi' || q.kind === 'listen-tap')
+                ? renderTileDiffFeedbackHtml({
+                    lang: q.kind === 'translate-to-vi' ? 'vi' : lang,
+                    userRaw: feedback.userRaw,
+                    expected: q.kind === 'translate-to-vi' ? (q.sentenceVi ?? q.answer) : (q.sentenceTarget ?? q.answer),
+                    expectedTokens:
+                      q.kind === 'translate-to-vi'
+                        ? undefined
+                        : splitLangTargetTiles(lang, q.sentenceTarget ?? q.answer, taughtLangPoolForDrill),
+                  })
+                : ''
+            }
             ${adaptedCoach ? `<div data-feedback-coach style="margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.88);color:#0F172A;font-size:13px;font-weight:600;">${escapeHtml(adaptedCoach.simpleVi)}</div>` : ''}
             ${renderLearnMoreDetailsHtml(deeperNote, ageBand, escapeHtml)}
             ${
@@ -2469,13 +2552,20 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       if (disposed || feedback || !isListeningAsr) return;
       const myToken = questionToken;
       onVadAutoStop = null;
+      isHoldingPtt = false;
       isListeningAsr = false;
       isAnalyzingSpeech = true;
       speakStatusIsErr = false;
-      speakStatus = 'Đang kiểm tra chất lượng âm thanh và đối chiếu phát âm…';
+      speakStatus = 'Đang đối chiếu phát âm của bạn…';
+      const liveHandle = activeLiveSpeech;
+      activeLiveSpeech = null;
       render();
       try {
-        const url = await recorder.stop();
+        const [liveRes, url] = await Promise.all([
+          liveHandle ? liveHandle.stopAndFlush(1100) : Promise.resolve(null),
+          recorder.supported ? recorder.stop().catch(() => null) : Promise.resolve(null),
+        ]);
+        liveHeardText = '';
         if (myToken !== questionToken || queue[qIdx]?.id !== q.id || feedback) {
           if (url) revokeRecordedAudio(url);
           return;
@@ -2484,6 +2574,20 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           if (recordedUrl) revokeRecordedAudio(recordedUrl);
           recordedUrl = url;
         }
+        const pcm16k = recorder.getLastPcm16k?.() ?? undefined;
+
+        if (liveRes && liveRes.transcript.trim()) {
+          isLoadingAsrModel = false;
+          isAnalyzingSpeech = false;
+          applyLangPhoneticOutcome({
+            transcript: liveRes.transcript,
+            alternatives: liveRes.alternatives,
+            confidence: liveRes.alternatives[0]?.confidence ?? 0.72,
+            pcm16k,
+          });
+          return;
+        }
+
         const quality = recorder.lastQualityReport;
         if (quality && quality.verdict !== 'good') {
           isAnalyzingSpeech = false;
@@ -2493,7 +2597,6 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           render();
           return;
         }
-        const pcm16k = recorder.getLastPcm16k?.() ?? undefined;
         const lessonWords = queue.map((item) => item.targetText ?? '').filter(Boolean);
         let watchdogTimer: ReturnType<typeof setTimeout> | null = null;
         const armScoringWatchdog = (rejectFn: (e: Error) => void) => {
@@ -2509,6 +2612,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             lessonWords,
             pcm16k,
             settings,
+            skipCloudWebSpeech: Boolean(liveHandle),
             onModelProgress: (pct) => {
               if (myToken !== questionToken || disposed) return;
               isLoadingAsrModel = pct < 100;
@@ -2594,7 +2698,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       render();
     });
 
-    shell.body.querySelector('[data-ls-asr]')?.addEventListener('click', () => {
+    const beginLangSmartCapture = (fromHoldGesture: boolean) => {
       if (isListeningAsr || isAnalyzingSpeech || feedback) return;
       if (recorder.supported) {
         void (async () => {
@@ -2602,11 +2706,34 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           stopLangSpeech();
           stopRecordedPlayback();
           const myToken = questionToken;
+          isHoldingPtt = fromHoldGesture;
+          liveHeardText = '';
           onVadAutoStop = () => {
+            if (isHoldingPtt) return;
             if (myToken === questionToken && isListeningAsr) {
               void finishSmartLangMicStop();
             }
           };
+
+          const cloudAllowed = isVoiceCloudAllowedForSettings(settings);
+          let liveHandle: LiveSpeechCaptureHandle | null = null;
+          if (cloudAllowed && getSpeechRecognitionCtor()) {
+            liveHandle = startLiveSpeechCapture({
+              lang: lang === 'en' ? getEnglishAccent() : 'ja-JP',
+              onInterim: (heard) => {
+                if (myToken !== questionToken || !isListeningAsr) return;
+                liveHeardText = heard;
+                const liveEl = shell.body.querySelector<HTMLElement>('[data-mic-live-heard]');
+                if (liveEl) {
+                  liveEl.textContent = `Đang nghe được: “${heard}”`;
+                } else {
+                  const stEl = shell.body.querySelector<HTMLElement>('[data-ls-speak-status]');
+                  if (stEl) stEl.textContent = `Đang nghe được: “${heard}” — thả tay hoặc bấm dừng để chấm.`;
+                }
+              },
+            });
+          }
+
           let okStart = false;
           try {
             okStart = await recorder.start();
@@ -2618,17 +2745,24 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             }
           }
           if (myToken !== questionToken || queue[qIdx]?.id !== q.id) {
+            liveHandle?.abort();
             if (okStart) void recorder.stop().catch(() => null);
             return;
           }
-          if (okStart) {
+          if (okStart || liveHandle) {
+            activeLiveSpeech = liveHandle;
             isListeningAsr = true;
             micPermissionDenied = false;
             speakStatusIsErr = false;
-            speakStatus = 'Đang nghe… đọc rõ (tự dừng sau 900ms im lặng hoặc bấm dừng).';
-            void preloadLocalAsrModel(lang, selectAsrRoute(lang, q.targetText ?? '', q.reading)).catch(() => {});
+            speakStatus = fromHoldGesture
+              ? 'Đang thu… hãy đọc rõ rồi thả tay ra để chấm ngay!'
+              : 'Đang thu… đọc rõ rồi bấm dừng để chấm.';
+            if (!liveHandle) {
+              void preloadLocalAsrModel(lang, selectAsrRoute(lang, q.targetText ?? '', q.reading)).catch(() => {});
+            }
           } else {
             onVadAutoStop = null;
+            isHoldingPtt = false;
             isListeningAsr = false;
             speakStatusIsErr = true;
             if (recorder.lastError === 'permission-denied') micPermissionDenied = true;
@@ -2722,7 +2856,35 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           render();
         },
       });
-    });
+    };
+
+    const lsAsrBtn = shell.body.querySelector<HTMLButtonElement>('[data-ls-asr]');
+    if (lsAsrBtn) {
+      lsAsrBtn.addEventListener('pointerdown', (ev) => {
+        if (ev.button !== 0 || isListeningAsr || isAnalyzingSpeech || feedback) return;
+        const downAt = Date.now();
+        pttStartedFromPointerDown = true;
+        beginLangSmartCapture(true);
+        const onUp = () => {
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          const heldMs = Date.now() - downAt;
+          isHoldingPtt = false;
+          if (heldMs >= 260 && isListeningAsr) {
+            void finishSmartLangMicStop();
+          }
+        };
+        window.addEventListener('pointerup', onUp, { once: true });
+        window.addEventListener('pointercancel', onUp, { once: true });
+      });
+      lsAsrBtn.addEventListener('click', () => {
+        if (pttStartedFromPointerDown) {
+          pttStartedFromPointerDown = false;
+          return;
+        }
+        beginLangSmartCapture(false);
+      });
+    }
     shell.body.querySelector('[data-ls-rec]')?.addEventListener('click', async () => {
       if (feedback) return;
       const myToken = questionToken;
@@ -2798,13 +2960,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         render();
       }
     });
-    shell.body.querySelector('[data-ls-spdone]')?.addEventListener('click', () =>
+    shell.body.querySelector('[data-ls-spdone]')?.addEventListener('click', () => {
+      stopAllMicCapture();
       // YL-008: Bỏ đường tự xác nhận tính ĐẠT 100%; ghi nhận riêng trạng thái "chưa chấm được"
       finishQ(false, q, 'Đã ghi nhận luyện nói ở trạng thái "chưa chấm được" (không có nhận dạng giọng nói — không tính là ĐẠT).', undefined, {
         ungraded: true,
         selfConfirmed: true,
-      }),
-    );
+      });
+    });
     shell.body.querySelector('[data-mic-retry]')?.addEventListener('click', async () => {
       const st = await queryMicrophonePermissionState();
       if (st !== 'denied') {
@@ -2913,6 +3076,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
 
   return () => {
     disposed = true;
+    cancelLsIntroPlayAll();
     if (sessionCheckTimer !== null) window.clearInterval(sessionCheckTimer);
     questionToken += 1;
     stopAllMicCapture();

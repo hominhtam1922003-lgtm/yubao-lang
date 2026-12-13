@@ -72,16 +72,20 @@ describe('Cụm F — Hiển thị chế độ tối, nút disabled, splash và 
   it('F1 + F2: Onboarding ở chế độ tối không dùng nền pastel trắng cho thẻ chọn tuổi/ngôn ngữ, và nút "Vào Bài 1 ngay" khi disabled dùng btn-soft', async () => {
     const cleanup = await renderOnboardingScreen(root);
     try {
+      const nextBtnBefore = root.querySelector<HTMLButtonElement>('[data-ob-next]');
       const startBtnBefore = root.querySelector<HTMLButtonElement>('[data-ob-start]');
+      expect(nextBtnBefore?.disabled).toBe(true);
+      expect(nextBtnBefore?.classList.contains('btn-comm')).toBe(false);
+      expect(nextBtnBefore?.classList.contains('btn-soft')).toBe(true);
       expect(startBtnBefore?.disabled).toBe(true);
-      expect(startBtnBefore?.classList.contains('btn-comm')).toBe(false);
-      expect(startBtnBefore?.classList.contains('btn-soft')).toBe(true);
 
-      // Chọn nhóm tuổi Người lớn -> nút sáng xanh btn-comm, thẻ chọn không dùng nền pastel sáng #ECFDF5/#EFF6FF
+      // Chọn nhóm tuổi Người lớn -> nút chính Tiếp tục · Chọn trình độ sáng xanh btn-comm, thẻ chọn không dùng nền pastel sáng #ECFDF5/#EFF6FF
       root.querySelector<HTMLButtonElement>('[data-ob-age-band="adult"]')?.click();
+      const nextBtnAfter = root.querySelector<HTMLButtonElement>('[data-ob-next]');
       const startBtnAfter = root.querySelector<HTMLButtonElement>('[data-ob-start]');
+      expect(nextBtnAfter?.disabled).toBe(false);
+      expect(nextBtnAfter?.classList.contains('btn-comm')).toBe(true);
       expect(startBtnAfter?.disabled).toBe(false);
-      expect(startBtnAfter?.classList.contains('btn-comm')).toBe(true);
 
       const selectedAgeCard = root.querySelector<HTMLElement>('[data-ob-age-band="adult"]');
       const selectedLangCard = root.querySelector<HTMLElement>('[data-ob-lang="zh"]');

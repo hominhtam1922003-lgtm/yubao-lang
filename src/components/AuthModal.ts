@@ -11,15 +11,21 @@ import {
   clearLastGoogleRedirectOutcome,
   completeEmailOtpSignInLink,
   EMAIL_OTP_RESEND_COOLDOWN_SEC,
+  getGuestProgressSummary,
   getPendingEmailOtpInfo,
+  getPendingGuestSyncDecision,
+  isGuestMode,
   onEmailOtpBootOutcome,
   onGoogleRedirectOutcome,
   preloadAuthSdk,
   sendEmailOtpSignInLink,
   sendPasswordReset,
+  setPendingGuestSyncDecision,
   signInWithEmail,
   signInWithGoogle,
   signUpWithEmail,
+  type GuestProgressSummary,
+  type GuestSyncDecision,
 } from '../services/authService';
 import { recordPrivacyConsent } from '../services/privacyConsent';
 import { escapeHtml } from '../utils/html';
@@ -190,6 +196,9 @@ export function openAuthModal(opts?: AuthModalOptions): void {
   let statusCode = initResolved.code;
   let statusErr = Boolean(statusMsg);
   let busy = false;
+  let guestSummary: GuestProgressSummary | null = null;
+  let guestSyncDecision: GuestSyncDecision = getPendingGuestSyncDecision();
+  setPendingGuestSyncDecision(guestSyncDecision);
   let modalClosed = false;
   const isModalOpen = () => !modalClosed && activeModal === backdrop && backdrop.isConnected;
   const stopOtpCooldown = () => {
@@ -275,6 +284,25 @@ export function openAuthModal(opts?: AuthModalOptions): void {
           opts?.isParentalAccountSetup
             ? `<div data-auth-parental-notice style="margin-bottom:12px;padding:10px 12px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.45);font-size:12.5px;color:var(--ac-ink-2);line-height:1.5;">
                 <strong style="color:var(--ac-ink);">Dành cho phụ huynh:</strong> tài khoản này lưu tiến độ học của con dưới quyền quản lý của cha/mẹ. Không nhập thông tin liên hệ cá nhân của trẻ.
+              </div>`
+            : ''
+        }
+
+        ${
+          guestSummary?.hasProgress
+            ? `<div data-auth-guest-sync-box style="margin-bottom:12px;padding:11px 13px;border-radius:13px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);display:flex;flex-direction:column;gap:7px;">
+                <div style="font-size:12.5px;font-weight:800;color:var(--ac-ink);">
+                  Bạn đang có tiến trình Khách trên máy này (${guestSummary.xp} XP${guestSummary.completedLessons > 0 ? ` · ${guestSummary.completedLessons} bài đã học` : ''}${guestSummary.srsCards > 0 ? ` · ${guestSummary.srsCards} thẻ ôn` : ''})
+                </div>
+                <div style="font-size:12px;color:var(--ac-ink-2);">Bạn muốn xử lý tiến trình đang học này thế nào khi đăng nhập / tạo tài khoản?</div>
+                <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--ac-ink);font-weight:700;cursor:pointer;">
+                  <input type="radio" name="yubao-guest-sync" value="merge" data-guest-sync-choice="merge" ${guestSyncDecision === 'merge' ? 'checked' : ''} style="margin-top:2px;" />
+                  <span>Đồng bộ &amp; gộp tiến trình Khách vào tài khoản này (Khuyên dùng — không mất bài đã học)</span>
+                </label>
+                <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--ac-ink-2);font-weight:600;cursor:pointer;">
+                  <input type="radio" name="yubao-guest-sync" value="cloud-only" data-guest-sync-choice="cloud-only" ${guestSyncDecision === 'cloud-only' ? 'checked' : ''} style="margin-top:2px;" />
+                  <span>Không mang tiến trình Khách (chỉ tải dữ liệu của tài khoản / bắt đầu mới)</span>
+                </label>
               </div>`
             : ''
         }
@@ -418,6 +446,13 @@ export function openAuthModal(opts?: AuthModalOptions): void {
     `;
 
     backdrop.querySelector('[data-auth-close]')?.addEventListener('click', closeThisModal);
+    backdrop.querySelectorAll<HTMLInputElement>('[data-guest-sync-choice]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        if (!radio.checked) return;
+        guestSyncDecision = radio.value === 'cloud-only' ? 'cloud-only' : 'merge';
+        setPendingGuestSyncDecision(guestSyncDecision);
+      });
+    });
     backdrop.querySelector('[data-auth-guest]')?.addEventListener('click', () => {
       closeThisModal();
       opts?.onContinueGuest?.();
@@ -784,6 +819,13 @@ export function openAuthModal(opts?: AuthModalOptions): void {
   render();
   document.body.appendChild(backdrop);
   activeModal = backdrop;
+  if (isGuestMode()) {
+    void getGuestProgressSummary().then((sum) => {
+      if (!isModalOpen() || !sum.hasProgress) return;
+      guestSummary = sum;
+      render();
+    });
+  }
 }
 
 let redirectBridgeCleanup: (() => void) | null = null;
