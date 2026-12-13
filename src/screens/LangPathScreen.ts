@@ -405,7 +405,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
           const vi = b.dataset.gbVi ?? '';
           if (gbStatus) {
             gbStatus.style.display = 'block';
-            gbStatus.textContent = `🔊 Đang nghe: ${txt}${ph ? ` (${ph})` : ''}${vi ? ` — ${vi}` : ''}`;
+            gbStatus.textContent = `Đang nghe: ${txt}${ph ? ` (${ph})` : ''}${vi ? ` — ${vi}` : ''}`;
           }
           speakLangText(lang, txt, 0.95);
         });

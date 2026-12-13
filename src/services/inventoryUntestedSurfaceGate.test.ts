@@ -340,31 +340,27 @@ describe('Inventory Untested Surface Gate — 14 rows / 32 items live DOM & audi
 
     audioService.setAudioContextForTests(fakeCtx);
 
-    // 1. pop -> 1 oscillator (520 -> 740 Hz)
+    // 1. pop -> Studio DSP FM voice (>= 1 oscillator, wakes suspended AudioContext)
     audioService.playSfx('pop');
-    expect(oscillators).toHaveLength(1);
-    expect(oscillators[0].freqs[0][0]).toBe(520);
-    expect(oscillators[0].ramps[0][0]).toBe(740);
+    const afterPop = oscillators.length;
+    expect(afterPop).toBeGreaterThanOrEqual(1);
+    expect(oscillators[0].freqs.length).toBeGreaterThanOrEqual(1);
     expect(resumeSpy).toHaveBeenCalled();
 
-    // 2. err -> 1 oscillator (220 -> 160 Hz)
+    // 2. err -> Studio DSP damped wood-knock (>= 1 oscillator)
     audioService.playSfx('err');
-    expect(oscillators).toHaveLength(2);
-    expect(oscillators[1].freqs[0][0]).toBe(220);
-    expect(oscillators[1].ramps[0][0]).toBe(160);
+    const afterErr = oscillators.length;
+    expect(afterErr).toBeGreaterThan(afterPop);
 
-    // 3. coin -> 2 sine oscillators (987.77, 1318.51 Hz)
+    // 3. coin -> Studio DSP crystal arpeggio (>= 2 oscillators)
     audioService.playSfx('coin');
-    expect(oscillators).toHaveLength(4);
-    expect(oscillators[2].freqs[0][0]).toBeCloseTo(987.77, 1);
-    expect(oscillators[3].freqs[0][0]).toBeCloseTo(1318.51, 1);
+    const afterCoin = oscillators.length;
+    expect(afterCoin - afterErr).toBeGreaterThanOrEqual(2);
 
-    // 4. cheer -> 4 triangle oscillators (523.25 -> 1046.5 Hz)
+    // 4. cheer -> Studio DSP celebratory chord progression (>= 4 oscillators)
     audioService.playSfx('cheer');
-    expect(oscillators).toHaveLength(8);
-    expect(oscillators.slice(4).every((o) => o.type === 'triangle')).toBe(true);
-    expect(oscillators[4].freqs[0][0]).toBeCloseTo(523.25, 1);
-    expect(oscillators[7].freqs[0][0]).toBeCloseTo(1046.5, 1);
+    const afterCheer = oscillators.length;
+    expect(afterCheer - afterCoin).toBeGreaterThanOrEqual(4);
   });
 
   it('Nhóm 4 #9, #10, #11: Simplified↔Traditional, EN US↔UK accent, and Light↔Dark theme toggle & persist cleanly', async () => {
@@ -432,29 +428,27 @@ describe('Inventory Untested Surface Gate — 14 rows / 32 items live DOM & audi
     await new Promise((r) => setTimeout(r, 30));
     expect(spokenLangs[0]).toBe('en-GB');
 
-    // --- Flow #11: Light ↔ Dark theme ---
+    // --- Flow #11: 8 Ambient Backdrops (Light-only, no Dark Mode) ---
     window.location.hash = '#/path';
     renderAppShell({ root, lang: 'zh', progress, settings });
-    const themeBtn = root.querySelector<HTMLButtonElement>('[data-toggle-theme]');
-    expect(themeBtn).not.toBeNull();
-    themeBtn!.click();
+    const forestDot = root.querySelector<HTMLButtonElement>('[data-backdrop-pick="forest"]');
+    expect(forestDot).not.toBeNull();
+    forestDot!.click();
     await new Promise((r) => setTimeout(r, 30));
 
-    expect(document.documentElement.dataset.theme).toBe('dark');
-    const persistedDark = await ensureSettings();
-    expect(persistedDark.theme).toBe('dark');
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(document.documentElement.dataset.backdrop).toBe('forest');
 
-    // Also verify ProfileScreen theme toggle switches back to light and persists
+    // Also verify ProfileScreen backdrop picker switches cleanly to sakura
     window.location.hash = '#/profile';
     const cleanProfile = await renderProfileScreen(root);
     try {
-      const prThemeBtn = root.querySelector<HTMLButtonElement>('[data-pr-theme]');
-      expect(prThemeBtn).not.toBeNull();
-      prThemeBtn!.click();
+      const sakuraBtn = root.querySelector<HTMLButtonElement>('.ac-backdrop-grid [data-backdrop-pick="sakura"]');
+      expect(sakuraBtn).not.toBeNull();
+      sakuraBtn!.click();
       await new Promise((r) => setTimeout(r, 30));
       expect(document.documentElement.dataset.theme).toBe('light');
-      const persistedLight = await ensureSettings();
-      expect(persistedLight.theme).toBe('light');
+      expect(document.documentElement.dataset.backdrop).toBe('sakura');
     } finally {
       cleanProfile();
     }

@@ -263,14 +263,14 @@ describe('UAT Pinyin Toggle Instant Effect across Listening & All Screens (Tab B
   }, 15000);
 
   it('4. Rà toàn bộ nút gạt hiển thị trên ProfileScreen, LangStoriesScreen & LangRadioScreen: đều có hiệu lực TỨC THÌ', async () => {
-    // (a) ProfileScreen: Sáng/Tối, Cỡ chữ lớn, Không âm thanh, Furigana JA (đồng bộ LangHints), Giọng EN, Chữ Giản/Phồn
+    // (a) ProfileScreen: 8 Nền không khí + SFX, Cỡ chữ lớn, Không âm thanh, Furigana JA (đồng bộ LangHints), Giọng EN, Chữ Giản/Phồn
     const cProfile = await renderProfileScreen(root);
     try {
-      expect(document.documentElement.dataset.theme).not.toBe('dark');
-      root.querySelector<HTMLButtonElement>('[data-pr-theme]')?.click();
-      expect(document.documentElement.dataset.theme).toBe('dark');
-      root.querySelector<HTMLButtonElement>('[data-pr-theme]')?.click();
       expect(document.documentElement.dataset.theme).toBe('light');
+      root.querySelector<HTMLButtonElement>('.ac-backdrop-grid [data-backdrop-pick="forest"]')?.click();
+      expect(document.documentElement.dataset.backdrop).toBe('forest');
+      root.querySelector<HTMLButtonElement>('.ac-backdrop-grid [data-backdrop-pick="mist"]')?.click();
+      expect(document.documentElement.dataset.backdrop).toBe('mist');
 
       root.querySelector<HTMLButtonElement>('[data-pr-font-scale]')?.click();
       expect(document.documentElement.classList.contains('ac-font-large')).toBe(true);

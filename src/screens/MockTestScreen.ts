@@ -687,7 +687,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       <div class="ac-question-stage">
         ${
           deafMode
-            ? `<div data-deaf-mode-banner style="margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-sky-soft, #E0F2FE);border:1px solid var(--ac-sky, #0284C7);font-size:12.5px;font-weight:700;color:var(--ac-ink);">🔇 Chế độ hỗ trợ nghe kém đang bật — câu Nghe hiểu hiển thị sẵn văn bản gợi ý thay cho nghe thuần.</div>`
+            ? `<div data-deaf-mode-banner style="margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-sky-soft, #E0F2FE);border:1px solid var(--ac-sky, #0284C7);font-size:12.5px;font-weight:700;color:var(--ac-ink);">Chế độ hỗ trợ nghe kém đang bật — câu Nghe hiểu hiển thị sẵn văn bản gợi ý thay cho nghe thuần.</div>`
             : ''
         }
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">

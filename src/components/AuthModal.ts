@@ -406,7 +406,7 @@ export function openAuthModal(opts?: AuthModalOptions): void {
         }
 
         <div data-auth-shared-device-note style="margin-top:12px;padding:8px 11px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:11.5px;color:var(--ac-muted);line-height:1.45;">
-          🔒 Khuyến nghị dùng <strong>Google</strong>, <strong>Email OTP</strong> hoặc <strong>Email</strong> có mật khẩu mạnh để bảo mật tốt hơn. Nếu học trên máy tính/điện thoại dùng chung, nhớ bấm <strong>Đăng xuất</strong> sau khi học xong.
+          Khuyến nghị dùng <strong>Google</strong>, <strong>Email OTP</strong> hoặc <strong>Email</strong> có mật khẩu mạnh để bảo mật tốt hơn. Nếu học trên máy tính/điện thoại dùng chung, nhớ bấm <strong>Đăng xuất</strong> sau khi học xong.
         </div>
 
         <div style="margin-top:14px;padding-top:14px;border-top:1.5px solid var(--ac-border);text-align:center;">

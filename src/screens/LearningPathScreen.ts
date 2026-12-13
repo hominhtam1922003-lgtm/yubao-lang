@@ -472,7 +472,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         const vi = btn.dataset.gbVi ?? '';
         if (gbStatus) {
           gbStatus.style.display = 'block';
-          gbStatus.textContent = `🔊 Đang nghe: ${formatHanziForDisplay(hz)}${py ? ` (${py})` : ''}${vi ? ` — ${vi}` : ''}`;
+          gbStatus.textContent = `Đang nghe: ${formatHanziForDisplay(hz)}${py ? ` (${py})` : ''}${vi ? ` — ${vi}` : ''}`;
         }
         if (a) {
           void audioService.play(a, 0.95).then((ok) => {

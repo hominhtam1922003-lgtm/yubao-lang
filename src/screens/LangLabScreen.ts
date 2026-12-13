@@ -53,6 +53,7 @@ import {
 import { getAgeBandPolicy, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { ensureProgress, ensureSettings, recordStudyActivity } from '../services/srsEngine';
 import { createManagedHanziWriter, type ManagedHanziWriter } from '../utils/hanziWriterHelper';
+import { UI_STROKE_ICONS } from '../components/uiFlags';
 import { escapeHtml } from '../utils/html';
 import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
 import { matchesAccentInsensitive } from '../utils/vietnameseSearch';
@@ -324,13 +325,13 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                 <button type="button" class="yw-match-card" data-speak-en="${escapeHtml(`${v.v1}, ${v.v2.split('/')[0]}, ${v.v3.split('/')[0].replace(/\s*\(US\)/i, '')}`)}" style="align-items:flex-start;text-align:left;padding:10px 13px;min-height:60px;">
                   <span style="font-size:14.5px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(v.v1)} → ${escapeHtml(v.v2)} → ${escapeHtml(v.v3)}</span>
                   <span style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(v.vi)}</span>
-                  ${v.accentNoteVi ? `<span style="font-size:11.5px;color:var(--ac-ink-2);margin-top:2px;">🌐 ${escapeHtml(v.accentNoteVi)}</span>` : ''}
+                  ${v.accentNoteVi ? `<span style="font-size:11.5px;color:var(--ac-ink-2);margin-top:2px;">${escapeHtml(v.accentNoteVi)}</span>` : ''}
                 </button>
               `,
               ).join('')}
             </div>
             <div data-en-irregular-us-uk style="margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);">
-              <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">🌐 Khác biệt Anh–Mỹ (US) vs Anh–Anh (UK) hay gặp ở động từ bất quy tắc:</div>
+              <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">Khác biệt Anh–Mỹ (US) vs Anh–Anh (UK) hay gặp ở động từ bất quy tắc:</div>
               <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;font-size:12px;color:var(--ac-ink-2);">
                 ${ENGLISH_IRREGULAR_US_UK_NOTES.map(
                   (n) => `<div><strong>${escapeHtml(n.verb)}</strong> (${escapeHtml(n.vi)}): US <em>${escapeHtml(n.us)}</em> · UK <em>${escapeHtml(n.uk)}</em></div>`,
@@ -424,8 +425,8 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                         <span style="font-size:13px;font-weight:800;color:var(--ac-brand-text);">Đúng: ${fcScore}</span>
                       </div>
                       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
-                        <button type="button" class="btn btn-sm btn-listen" data-en-fc-play="1">🔊 Nghe từ mẫu</button>
-                        <button type="button" class="btn btn-sm btn-soft" data-en-fc-play="0.75">🐢 Nghe chậm 0,75×</button>
+                        <button type="button" class="btn btn-sm btn-listen" data-en-fc-play="1">${UI_STROKE_ICONS.soundOn} Nghe từ mẫu</button>
+                        <button type="button" class="btn btn-sm btn-soft" data-en-fc-play="0.75">Nghe chậm 0,75×</button>
                         <span style="font-size:12.5px;color:var(--ac-muted);">Nghe kỹ âm kết thúc rồi chọn đúng từ tương ứng:</span>
                       </div>
                       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:12px;">
@@ -455,7 +456,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                                 <strong style="font-size:14px;color:var(--ac-ink);">${fcAns.ok ? 'Chuẩn xác!' : 'Đáp án đúng:'} ${escapeHtml(cur.target.text)} (<span class="ipa-text">${escapeHtml(formatEnIpaForAccent(cur.target.phonetic, enAccent, cur.target.text))}</span>) · âm cuối <span class="ipa-text">${escapeHtml(cur.target.finalPhoneme)}</span></strong>
                                 <button type="button" class="btn btn-sm btn-comm" data-en-fc-next>${fcIdx + 1 >= fcQuestions.length ? 'Hoàn thành' : 'Câu tiếp →'}</button>
                               </div>
-                              <div style="font-size:12.5px;color:var(--ac-ink-2);">💡 ${escapeHtml(cur.tipVi)}</div>
+                              <div style="font-size:12.5px;color:var(--ac-ink-2);">Mẹo: ${escapeHtml(cur.tipVi)}</div>
                             </div>
                             <div data-en-fc-waveform-host></div>`
                           : ''
@@ -952,8 +953,8 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                         <span style="font-size:13px;font-weight:800;color:var(--ac-brand-text);">Đúng: ${durScore}</span>
                       </div>
                       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
-                        <button type="button" class="btn btn-sm btn-listen" data-ja-dur-play="1">🔊 Nghe giọng Tokyo</button>
-                        <button type="button" class="btn btn-sm btn-soft" data-ja-dur-play="0.75">🐢 Nghe chậm 0,75×</button>
+                        <button type="button" class="btn btn-sm btn-listen" data-ja-dur-play="1">${UI_STROKE_ICONS.soundOn} Nghe giọng Tokyo</button>
+                        <button type="button" class="btn btn-sm btn-soft" data-ja-dur-play="0.75">Nghe chậm 0,75×</button>
                         <span style="font-size:12.5px;color:var(--ac-muted);">Nghe kỹ trường âm / nhịp nín hơi rồi chọn đáp án đúng:</span>
                       </div>
                       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:12px;">
@@ -983,7 +984,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                                 <strong style="font-size:14px;color:var(--ac-ink);">${durAns.ok ? 'Chuẩn xác!' : 'Đáp án đúng:'} <span lang="ja" class="ja-text">${getJapaneseFuriganaEnabled() ? renderJapaneseRubyHtml(cur.target.text, cur.target.reading) : escapeHtml(cur.target.text)}</span> · Nhịp: <span data-ja-target-mora>${escapeHtml(cur.target.moraPattern)}</span> (${cur.target.moraCount} phách)</strong>
                                 <button type="button" class="btn btn-sm btn-comm" data-ja-dur-next>${durIdx + 1 >= durQuestions.length ? 'Hoàn thành' : 'Câu tiếp →'}</button>
                               </div>
-                              <div style="font-size:12.5px;color:var(--ac-ink-2);">💡 ${escapeHtml(cur.tipVi)}</div>
+                              <div style="font-size:12.5px;color:var(--ac-ink-2);">Mẹo: ${escapeHtml(cur.tipVi)}</div>
                             </div>
                             <div data-ja-dur-waveform-host></div>`
                           : ''

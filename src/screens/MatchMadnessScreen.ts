@@ -390,7 +390,7 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
 
     if (phase === 'summary') {
       shell.setProgress(100);
-      const stars = matchedPairs >= 36 ? '⭐⭐⭐' : matchedPairs >= 24 ? '⭐⭐' : matchedPairs >= 12 ? '⭐' : '🌱';
+      const stars = matchedPairs >= 36 ? 3 : matchedPairs >= 24 ? 2 : matchedPairs >= 12 ? 1 : 0;
       const acc = matchedPairs + misses > 0 ? Math.round((matchedPairs / (matchedPairs + misses)) * 100) : 0;
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:32px 26px;max-width:600px;margin:16px auto 0;text-align:center;">
@@ -431,9 +431,9 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
     shell.body.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span class="yw-hearts-pill" data-mm-timer style="background:${timeLeft <= 10 ? '#FFE4E6' : '#EDE9FE'};color:${timeLeft <= 10 ? '#E11D48' : '#6D28D9'};">⏱ ${timeLeft}s</span>
-          <span class="yw-combo-pill">⭐ ${score} điểm (${matchedPairs} cặp)</span>
-          ${combo >= 2 ? `<span class="yw-combo-pill" style="background:linear-gradient(135deg,#FDE047,#FB923C);">🔥 Combo ×${combo} (Điểm ×${mult})</span>` : ''}
+          <span class="yw-hearts-pill" data-mm-timer style="background:${timeLeft <= 10 ? '#FFE4E6' : '#EDE9FE'};color:${timeLeft <= 10 ? '#E11D48' : '#6D28D9'};">${timeLeft}s</span>
+          <span class="yw-combo-pill">${score} điểm (${matchedPairs} cặp)</span>
+          ${combo >= 2 ? `<span class="yw-combo-pill" style="background:linear-gradient(135deg,#FDE047,#FB923C);">Combo ×${combo} (Điểm ×${mult})</span>` : ''}
         </div>
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn btn-sm ${showPinyin ? 'btn-read' : 'btn-soft'}" data-mm-py>${showPinyin ? '✓ Pinyin' : 'Pinyin tắt'}</button>

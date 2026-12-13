@@ -1,6 +1,13 @@
 import { renderAppShell } from '../components/AppShell';
 import { renderLangFlagSvg, UI_STROKE_ICONS } from '../components/uiFlags';
-import { applyThemeEverywhere, getActiveTheme, THEME_CHANGE_EVENT } from '../services/themeSync';
+import {
+  applyBackdropEverywhere,
+  BACKDROP_CHANGE_EVENT,
+  BACKDROP_OPTIONS,
+  getActiveBackdrop,
+  getBackdropMeta,
+  type BackdropId,
+} from '../services/themeSync';
 import { renderCloudSyncIndicatorHtml } from '../components/CloudSyncIndicator';
 import {
   bindAppInstallControls,
@@ -267,8 +274,10 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     const enAccent = getEnglishAccent();
     const jaFuri = getJapaneseFuriganaEnabled();
     const zhScript = getHanziScriptMode();
-    const isDark = getActiveTheme() === 'dark';
-    settings.theme = isDark ? 'dark' : 'light';
+    const activeBackdrop = getActiveBackdrop();
+    const activeBackdropMeta = getBackdropMeta(activeBackdrop);
+    const sfxOn = typeof audioService.isSfxEnabled === 'function' ? audioService.isSfxEnabled() : true;
+    settings.theme = 'light';
     const nameCharCount = (settings.learnerName ?? '').length;
     const envDiag = getAudioEnvironmentDiagnostics();
 
@@ -557,13 +566,32 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
 
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
             <div>
-              <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);display:flex;align-items:center;gap:7px;">${renderLangFlagSvg('zh')}<span>Chữ Hán &amp; Giao diện</span></div>
-              <div style="font-size:12px;color:var(--ac-muted);">Hán tự: ${zhScript === 'traditional' ? 'Phồn thể (繁體)' : 'Giản thể (简体)'} · Giao diện: <strong data-pr-theme-label>${isDark ? 'Tối' : 'Sáng'}</strong></div>
+              <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);display:flex;align-items:center;gap:7px;">${renderLangFlagSvg('zh')}<span>Chữ Hán &amp; Âm thanh hiệu ứng</span></div>
+              <div style="font-size:12px;color:var(--ac-muted);">Hán tự: ${zhScript === 'traditional' ? 'Phồn thể (繁體)' : 'Giản thể (简体)'} · Âm thanh SFX: <strong>${sfxOn ? 'Đang bật' : 'Đang tắt'}</strong></div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="btn btn-sm btn-listen" data-pr-test-zh>${UI_STROKE_ICONS.speaker}<span>Nghe thử</span></button>
               <button type="button" class="btn btn-sm btn-soft" data-pr-zh-script>Đổi ${zhScript === 'traditional' ? 'Giản thể' : 'Phồn thể'}</button>
-              <button type="button" class="btn btn-sm btn-soft" data-pr-theme data-theme-state="${isDark ? 'dark' : 'light'}" aria-pressed="${isDark ? 'true' : 'false'}">${isDark ? 'Đổi sang Sáng' : 'Đổi sang Tối'}</button>
+              <button type="button" class="btn btn-sm ${sfxOn ? 'btn-comm' : 'btn-soft'}" data-pr-sfx aria-pressed="${sfxOn ? 'true' : 'false'}">${sfxOn ? UI_STROKE_ICONS.soundOn : UI_STROKE_ICONS.soundOff}<span>${sfxOn ? 'SFX: Bật' : 'SFX: Tắt'}</span></button>
+            </div>
+          </div>
+
+          <div style="padding:13px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <div>
+                <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);display:flex;align-items:center;gap:6px;">${UI_STROKE_ICONS.palette}<span>Nền không gian học dịu mắt</span></div>
+                <div style="font-size:12px;color:var(--ac-muted);">Chỉ đổi nền không khí (<strong data-active-backdrop-label>${escapeHtml(activeBackdropMeta.labelVi)}</strong>) — thẻ học và nút điều khiển luôn trắng sạch, rõ chữ.</div>
+              </div>
+            </div>
+            <div class="ac-backdrop-grid" role="group" aria-label="Chọn 8 nền giao diện">
+              ${BACKDROP_OPTIONS.map(
+                (bd) => `
+                  <button type="button" class="ac-backdrop-swatch ${bd.id === activeBackdrop ? 'is-active' : ''}" data-backdrop-pick="${bd.id}" aria-pressed="${bd.id === activeBackdrop ? 'true' : 'false'}">
+                    <span class="ac-backdrop-swatch-preview" style="background:${bd.swatchCss};"></span>
+                    <span>${escapeHtml(bd.labelVi)}</span>
+                  </button>
+                `,
+              ).join('')}
             </div>
           </div>
 
@@ -974,16 +1002,26 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       });
     });
     body.querySelector('[data-pr-zh-script]')?.addEventListener('click', () => {
+      audioService.playSfx('toggle');
       setHanziScriptMode(getHanziScriptMode() === 'traditional' ? 'simplified' : 'traditional');
       syncShellToggles();
       render();
     });
-    body.querySelector('[data-pr-theme]')?.addEventListener('click', async () => {
-      const next: 'light' | 'dark' = getActiveTheme() === 'dark' ? 'light' : 'dark';
-      settings.theme = next;
-      applyThemeEverywhere(next, 'ProfileScreen:theme');
+    body.querySelector('[data-pr-sfx]')?.addEventListener('click', () => {
+      const cur = typeof audioService.isSfxEnabled === 'function' ? audioService.isSfxEnabled() : true;
+      const next = !cur;
+      audioService.setSfxEnabled?.(next);
+      if (next) audioService.playSfx?.('toggle');
       render();
-      await saveSettings({ theme: next });
+    });
+    body.querySelectorAll<HTMLButtonElement>('[data-backdrop-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextBd = btn.dataset.backdropPick as BackdropId | undefined;
+        if (!nextBd) return;
+        applyBackdropEverywhere(nextBd, 'ProfileScreen:backdrop');
+        audioService.playSfx('toggle');
+        render();
+      });
     });
     body.querySelector('[data-pr-font-scale]')?.addEventListener('click', () => {
       const cur = getAccessibilityPrefs();
@@ -1183,22 +1221,17 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   const unsubInstall = subscribeAppInstallChange(() => {
     if (!disposed) render();
   });
-  const onThemeChanged = (ev: Event) => {
+  const onBackdropChanged = () => {
     if (disposed) return;
-    const detail = (ev as CustomEvent<{ theme?: 'light' | 'dark' }>).detail;
-    const next = detail?.theme === 'dark' ? 'dark' : 'light';
-    if (settings.theme !== next) {
-      settings.theme = next;
-      render();
-    }
+    render();
   };
-  window.addEventListener(THEME_CHANGE_EVENT, onThemeChanged);
+  window.addEventListener(BACKDROP_CHANGE_EVENT, onBackdropChanged);
   render();
   return () => {
     disposed = true;
     unsubAuth();
     unsubInstall();
-    window.removeEventListener(THEME_CHANGE_EVENT, onThemeChanged);
+    window.removeEventListener(BACKDROP_CHANGE_EVENT, onBackdropChanged);
     stopLangSpeech();
   };
 }

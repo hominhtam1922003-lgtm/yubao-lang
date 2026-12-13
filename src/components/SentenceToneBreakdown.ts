@@ -15,6 +15,7 @@ import {
 } from '../services/toneBreakdown';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
+import { UI_STROKE_ICONS } from './uiFlags';
 import { mountToneContourOverlay, type ReferenceF0ManifestEntry } from './ToneContourOverlay';
 import { renderToneContourSvg } from './ToneContourSvg';
 
@@ -241,9 +242,9 @@ export function mountSentenceToneBreakdown(
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-          <button type="button" class="btn btn-sm btn-listen" data-stb-play-normal>🔊 Nghe chuẩn 1,0×</button>
-          <button type="button" class="btn btn-sm btn-soft" data-stb-play-slow>🐢 Nghe chậm 0,75× (giữ cao độ)</button>
-          <button type="button" class="btn btn-sm ${showF0Overlay ? 'btn-comm' : 'btn-soft'}" data-stb-toggle-overlay>🎙 ${showF0Overlay ? 'Ẩn so đường cao độ F0' : 'So đường cao độ F0 (GĐ2)'}</button>
+          <button type="button" class="btn btn-sm btn-listen" data-stb-play-normal>${UI_STROKE_ICONS.soundOn} Nghe chuẩn 1,0×</button>
+          <button type="button" class="btn btn-sm btn-soft" data-stb-play-slow>Nghe chậm 0,75× (giữ cao độ)</button>
+          <button type="button" class="btn btn-sm ${showF0Overlay ? 'btn-comm' : 'btn-soft'}" data-stb-toggle-overlay>${UI_STROKE_ICONS.mic} ${showF0Overlay ? 'Ẩn so đường cao độ F0' : 'So đường cao độ F0 (GĐ2)'}</button>
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-bottom:12px;">

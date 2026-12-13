@@ -1103,7 +1103,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         const pts = Math.min(rawPts, remainingCap);
         lastQuestionXp = pts;
         earnedXp += pts;
-        audioService.playSfx(combo >= 3 ? 'cheer' : 'ok');
+        audioService.playSfx(combo >= 3 ? 'combo' : 'ok', Math.max(0, combo - 3));
         const fsrsTargetId = q.mistakeId ?? q.sourceWord?.id;
         if (fsrsTargetId && (q.mistakeId || q.isFsrsDue)) {
           // YL-050: Đồng bộ giải lỗi trực tiếp qua lịch FSRS duy nhất (không xóa bằng luật tách biệt)
@@ -1869,7 +1869,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               )
               .join('')}
           </div>
-          ${introWordNotice ? `<div data-vocab-status role="status" style="margin-bottom:14px;padding:8px 12px;border-radius:11px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);color:var(--ac-brand-text);font-size:13px;font-weight:700;">🔊 ${escapeHtml(introWordNotice)}</div>` : ''}
+          ${introWordNotice ? `<div data-vocab-status role="status" style="margin-bottom:14px;padding:8px 12px;border-radius:11px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);color:var(--ac-brand-text);font-size:13px;font-weight:700;">${escapeHtml(introWordNotice)}</div>` : ''}
           ${
             !isPreschool && lessonIndex === 1 && topicGrammar && learnerLevel >= 2
               ? (() => {
@@ -2276,7 +2276,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       const isTopBottom = rc.structureOp === '⿱';
       bodyHtml = `
         <div style="padding:10px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin:0 0 12px;font-size:12.5px;color:var(--ac-ink-2);font-weight:600;">
-          💡 ${
+          ${
             isChildProfile
               ? `Phần gợi nghĩa giúp nhận diện họ chữ (ví dụ: <span class="hanzi">氵</span> liên quan tới nước, <span class="hanzi">亻</span> liên quan tới người, <span class="hanzi">口</span> liên quan tới miệng/lời nói).`
               : `<strong>Cụm bộ thủ trong suốt</strong> (ví dụ: <span class="hanzi">氵</span> liên quan tới nước, <span class="hanzi">亻</span> liên quan tới người, <span class="hanzi">口</span> liên quan tới miệng/lời nói).`
@@ -2512,7 +2512,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       <div class="ac-question-stage">
         ${
           deafMode
-            ? `<div data-deaf-mode-banner style="margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-sky-soft, #E0F2FE);border:1px solid var(--ac-sky, #0284C7);font-size:12.5px;font-weight:700;color:var(--ac-ink);">🔇 Chế độ hỗ trợ nghe kém đang bật — câu nghe thuần được bỏ qua và luôn hiện chữ gợi ý.</div>`
+            ? `<div data-deaf-mode-banner style="margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-sky-soft, #E0F2FE);border:1px solid var(--ac-sky, #0284C7);font-size:12.5px;font-weight:700;color:var(--ac-ink);">Chế độ hỗ trợ nghe kém đang bật — câu nghe thuần được bỏ qua và luôn hiện chữ gợi ý.</div>`
             : ''
         }
         ${
@@ -2920,6 +2920,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       render();
     });
     shell.body.querySelector('[data-duo-toggle-py]')?.addEventListener('click', () => {
+      audioService.playSfx('toggle');
       const nextVal = !effectiveTogglePy;
       if (q.hidePinyinBeforeAnswer) {
         questionPinyinOverride = nextVal;
@@ -2948,8 +2949,21 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           autoplayBlockedHint = false;
           shell.body.querySelector('[data-audio-autoplay-prompt]')?.remove();
         }
+        shell.body.querySelectorAll<HTMLElement>('[data-audio-playing]').forEach((el) => {
+          el.removeAttribute('data-audio-playing');
+        });
+        btn.setAttribute('data-audio-playing', '1');
         const rate = Number(btn.dataset.duoPlay) || 1;
-        playWordAudio(q.sourceWord?.audio && q.audio === q.sourceWord.audio && q.sentenceHanzi && q.sentenceHanzi !== q.sourceWord.hanzi ? undefined : q.audio, q.sentenceHanzi ?? q.hanzi, rate);
+        const clearPlayFlag = () => btn.removeAttribute('data-audio-playing');
+        const fallbackTimer = window.setTimeout(clearPlayFlag, rate < 0.9 ? 3200 : 2100);
+        playWordAudio(
+          q.sourceWord?.audio && q.audio === q.sourceWord.audio && q.sentenceHanzi && q.sentenceHanzi !== q.sourceWord.hanzi ? undefined : q.audio,
+          q.sentenceHanzi ?? q.hanzi,
+          rate,
+        );
+        void Promise.resolve().then(() => {
+          if (disposed) window.clearTimeout(fallbackTimer);
+        });
       });
     });
 
@@ -3042,7 +3056,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         if (found < 0) return;
         const [item] = wbPool.splice(found, 1);
         wbChosen.push(item);
-        audioService.playSfx('pop');
+        audioService.playSfx('select', wbChosen.length - 1);
         if (q.kind === 'word-bank' || q.kind === 'listen-tap') {
           speakFallbackZh(item.text, 1.05);
         }
@@ -3057,12 +3071,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         if (found < 0) return;
         const [item] = wbChosen.splice(found, 1);
         wbPool.push(item);
-        audioService.playSfx('pop');
+        audioService.playSfx('deselect');
         render();
       });
     });
 
     shell.body.querySelector('[data-wb-clear]')?.addEventListener('click', () => {
+      audioService.playSfx('deselect');
       wbPool = [...wbPool, ...wbChosen];
       wbChosen = [];
       render();

@@ -950,7 +950,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         const pts = Math.min(rawPts, remainingCap);
         lastQuestionXp = pts;
         earnedXp += pts;
-        audioService.playSfx(combo >= 3 ? 'cheer' : 'ok');
+        audioService.playSfx(combo >= 3 ? 'combo' : 'ok', Math.max(0, combo - 3));
         const fsrsTargetId = q.sourceWord?.id ?? q.answer;
         if (opts.mode === 'mistakes' && fsrsTargetId) {
           void resolveMistakeInFsrs(fsrsTargetId, true).then((res) => {
@@ -1522,7 +1522,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                 ? `<div style="padding:10px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:12px;font-size:12.5px;color:var(--ac-ink-2);font-weight:600;">
                     ${
                       isChildProfile
-                        ? `💡 <strong>Mẹo nhỏ:</strong> ${escapeHtml(
+                        ? `<strong>Mẹo nhỏ:</strong> ${escapeHtml(
                             adaptInstructionForAgeBand(
                               lang === 'en'
                                 ? 'Chạm từng thẻ để nghe phát âm mẫu; phần trong dấu /.../ là ký hiệu IPA giúp đọc chuẩn từng âm.'
@@ -1531,8 +1531,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                             ),
                           )}`
                         : lang === 'en'
-                          ? '💡 <strong>Mẹo cho người mới:</strong> Chạm từng thẻ để nghe phát âm mẫu; phần trong dấu <code>/.../</code> là ký hiệu IPA giúp đọc chuẩn từng âm.'
-                          : '💡 <strong>Mẹo cho người mới:</strong> Bài đầu bắt đầu bằng chữ mềm Hiragana dễ nhớ kèm cách đọc Rōmaji bên dưới — chạm từng thẻ để nghe phát âm mẫu.'
+                          ? '<strong>Mẹo cho người mới:</strong> Chạm từng thẻ để nghe phát âm mẫu; phần trong dấu <code>/.../</code> là ký hiệu IPA giúp đọc chuẩn từng âm.'
+                          : '<strong>Mẹo cho người mới:</strong> Bài đầu bắt đầu bằng chữ mềm Hiragana dễ nhớ kèm cách đọc Rōmaji bên dưới — chạm từng thẻ để nghe phát âm mẫu.'
                     }
                   </div>`
                 : ''
@@ -1563,7 +1563,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                     )
                     .join('')}
                 </div>
-                ${lsIntroWordNotice ? `<div data-vocab-status role="status" style="margin-bottom:14px;padding:8px 12px;border-radius:11px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);color:var(--ac-brand-text);font-size:13px;font-weight:700;">🔊 ${escapeHtml(lsIntroWordNotice)}</div>` : ''}`
+                ${lsIntroWordNotice ? `<div data-vocab-status role="status" style="margin-bottom:14px;padding:8px 12px;border-radius:11px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);color:var(--ac-brand-text);font-size:13px;font-weight:700;">${escapeHtml(lsIntroWordNotice)}</div>` : ''}`
               : ''
           }
           ${
@@ -2014,7 +2014,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       <div class="ac-question-stage">
         ${
           deafMode
-            ? `<div data-deaf-mode-banner style="margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-sky-soft, #E0F2FE);border:1px solid var(--ac-sky, #0284C7);font-size:12.5px;font-weight:700;color:var(--ac-ink);">🔇 Chế độ hỗ trợ nghe kém đang bật — câu nghe thuần được bỏ qua và luôn hiện chữ gợi ý.</div>`
+            ? `<div data-deaf-mode-banner style="margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-sky-soft, #E0F2FE);border:1px solid var(--ac-sky, #0284C7);font-size:12.5px;font-weight:700;color:var(--ac-ink);">Chế độ hỗ trợ nghe kém đang bật — câu nghe thuần được bỏ qua và luôn hiện chữ gợi ý.</div>`
             : ''
         }
         ${
@@ -2275,6 +2275,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         supportAutoHints = false;
         setLangHintsPreference(lang, nextVal);
       }
+      audioService.playSfx('toggle');
       render();
     });
     shell.body.querySelectorAll<HTMLElement>('[data-kids-speak-prompt]').forEach((b) => {
@@ -2285,7 +2286,17 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     shell.body.querySelectorAll<HTMLElement>('[data-ls-play]').forEach((b) => {
       b.addEventListener('click', () => {
         const txt = q.sentenceTarget ?? q.targetText ?? '';
-        speakLangText(lang, txt, Number(b.dataset.lsPlay) || 1);
+        const rate = Number(b.dataset.lsPlay) || 1;
+        shell.body.querySelectorAll<HTMLElement>('[data-audio-playing]').forEach((el) => {
+          el.removeAttribute('data-audio-playing');
+        });
+        b.setAttribute('data-audio-playing', '1');
+        const clearPlayFlag = () => b.removeAttribute('data-audio-playing');
+        const fallbackTimer = window.setTimeout(clearPlayFlag, rate < 0.9 ? 3200 : 2100);
+        speakLangText(lang, txt, rate, () => {
+          window.clearTimeout(fallbackTimer);
+          clearPlayFlag();
+        });
       });
     });
     shell.body.querySelectorAll<HTMLButtonElement>('[data-ls-opt]').forEach((b) => {
@@ -2362,7 +2373,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         if (pos < 0) return;
         const [item] = wbPool.splice(pos, 1);
         wbChosen.push(item);
-        audioService.playSfx('pop');
+        audioService.playSfx('select', wbChosen.length - 1);
         if (q.kind !== 'translate-to-vi') speakLangText(lang, item.text, 1.05);
         render();
       });
@@ -2374,16 +2385,18 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         if (pos < 0) return;
         const [item] = wbChosen.splice(pos, 1);
         wbPool.push(item);
-        audioService.playSfx('pop');
+        audioService.playSfx('deselect');
         render();
       });
     });
     shell.body.querySelector('[data-lwb-clear]')?.addEventListener('click', () => {
+      audioService.playSfx('deselect');
       wbPool = [...wbPool, ...wbChosen];
       wbChosen = [];
       render();
     });
     shell.body.querySelector('[data-ls-kb]')?.addEventListener('click', () => {
+      audioService.playSfx('toggle');
       useKeyboard = !useKeyboard;
       render();
     });

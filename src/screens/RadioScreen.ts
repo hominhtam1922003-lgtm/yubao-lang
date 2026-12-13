@@ -654,7 +654,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           ${renderRadioModeSwitcherHtml('comprehension', { dictCount: effectiveDictations.length })}
           ${
             deafAssistMode
-              ? `<div data-deaf-mode-banner style="margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-sky-soft, #E0F2FE);border:1px solid var(--ac-sky, #0284C7);font-size:12.5px;font-weight:700;color:var(--ac-ink);">🔇 Chế độ hỗ trợ nghe kém đang bật — bản chép lời đã mở sẵn và không bắt buộc nghe mù.</div>`
+              ? `<div data-deaf-mode-banner style="margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-sky-soft, #E0F2FE);border:1px solid var(--ac-sky, #0284C7);font-size:12.5px;font-weight:700;color:var(--ac-ink);">Chế độ hỗ trợ nghe kém đang bật — bản chép lời đã mở sẵn và không bắt buộc nghe mù.</div>`
               : ''
           }
           <div style="margin-bottom:10px;">
@@ -695,7 +695,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
             <div style="font-size:13px;color:var(--ac-muted);margin-bottom:16px;">Tốc độ hiện tại: ${isSlowSpeed ? 'Nghe chậm rõ thanh điệu (0,7×)' : `Chuẩn Cấp ${stage} (${stageSpeedLabel})`}</div>
             ${
               autoplayBlockedNotice
-                ? `<div data-audio-autoplay-prompt style="margin:0 auto 14px;max-width:440px;padding:10px 13px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.45);font-size:13px;font-weight:700;color:var(--ac-ink);">🔊 Trình duyệt tạm chặn tự phát — chạm nút Phát bên dưới để nghe giọng mẫu.</div>`
+                ? `<div data-audio-autoplay-prompt style="margin:0 auto 14px;max-width:440px;padding:10px 13px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.45);font-size:13px;font-weight:700;color:var(--ac-ink);">Trình duyệt tạm chặn tự phát — chạm nút Phát bên dưới để nghe giọng mẫu.</div>`
                 : ''
             }
             ${

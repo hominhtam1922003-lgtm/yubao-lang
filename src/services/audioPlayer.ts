@@ -8,7 +8,27 @@ import {
 import { isSafeInternalAssetPath } from './securityGuard';
 import { getNativeRemoteAssetOrigin, isNativeAppRuntime } from './nativeShell';
 
+import { getAccessibilityPrefs } from './accessibilityPrefs';
+import { safeStorageGetItem, safeStorageSetItem } from './storageGuard';
+
 export type { AudioPlayFailureReason, AudioPlayResult } from './audioUnlock';
+
+export type UiSfxKind =
+  | 'tap'
+  | 'toggle'
+  | 'pop'
+  | 'select'
+  | 'deselect'
+  | 'ok'
+  | 'combo'
+  | 'err'
+  | 'micStart'
+  | 'micStop'
+  | 'coin'
+  | 'cheer';
+
+const SFX_ENABLED_STORAGE_KEY = 'yubao-sfx-enabled-v1';
+export const SFX_CHANGE_EVENT = 'yubao:sfx-change';
 
 const base = import.meta.env.BASE_URL;
 const DEFAULT_STALLED_TIMEOUT_MS = 8_000;
@@ -19,7 +39,9 @@ class AudioService {
   private activeAudios = new Set<HTMLAudioElement>();
   private playSeq = 0;
   private audioCtx: AudioContext | null = null;
-  private sfxEnabled = true;
+  private sfxMaster: GainNode | null = null;
+  private sfxNoiseBuffer: AudioBuffer | null = null;
+  private sfxEnabled = safeStorageGetItem(SFX_ENABLED_STORAGE_KEY) !== '0';
   private stoppedByApp = false;
   private lastFailureReason: AudioPlayFailureReason = 'none';
   private osInterruptListeners = new Set<() => void>();
@@ -53,6 +75,19 @@ class AudioService {
 
   setSfxEnabled(enabled: boolean) {
     this.sfxEnabled = enabled;
+    safeStorageSetItem(SFX_ENABLED_STORAGE_KEY, enabled ? '1' : '0', 'audioService:setSfxEnabled');
+    if (typeof window !== 'undefined') {
+      try {
+        window.dispatchEvent(new CustomEvent(SFX_CHANGE_EVENT, { detail: { enabled } }));
+      } catch {
+        // ignore in older test shims
+      }
+    }
+  }
+
+  isSfxEnabled(): boolean {
+    if (getAccessibilityPrefs().deafFriendlyMode) return false;
+    return this.sfxEnabled;
   }
 
   getLastFailureReason(): AudioPlayFailureReason {
@@ -513,11 +548,13 @@ class AudioService {
   }
 
   private getCtx(): AudioContext | null {
-    if (!this.sfxEnabled || typeof window === 'undefined') return null;
+    if (!this.isSfxEnabled() || typeof window === 'undefined') return null;
     if (this.audioCtx) return this.audioCtx;
     const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return null;
     this.audioCtx = new Ctor();
+    this.sfxMaster = null;
+    this.sfxNoiseBuffer = null;
     try {
       this.audioCtx.onstatechange = () => {
         const st = this.audioCtx?.state as string | undefined;
@@ -531,14 +568,146 @@ class AudioService {
     return this.audioCtx;
   }
 
+  private ensureStudioBus(ctx: AudioContext): AudioNode {
+    if (this.sfxMaster) return this.sfxMaster;
+    try {
+      const master = ctx.createGain();
+      master.gain.value = 0.78;
+      master.connect(ctx.destination);
+      if (typeof ctx.createConvolver === 'function' && typeof ctx.createBuffer === 'function') {
+        const sr = ctx.sampleRate || 44100;
+        const irLen = Math.max(256, Math.floor(sr * 0.42));
+        const ir = ctx.createBuffer(2, irLen, sr);
+        for (let ch = 0; ch < 2; ch += 1) {
+          const data = ir.getChannelData(ch);
+          for (let i = 0; i < irLen; i += 1) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / irLen, 2.8) * 0.30;
+          }
+        }
+        const conv = ctx.createConvolver();
+        conv.buffer = ir;
+        const wet = ctx.createGain();
+        wet.gain.value = 0.22;
+        master.connect(conv);
+        conv.connect(wet);
+        wet.connect(ctx.destination);
+
+        const nLen = Math.max(128, Math.floor(sr * 0.06));
+        const nb = ctx.createBuffer(1, nLen, sr);
+        const nd = nb.getChannelData(0);
+        for (let i = 0; i < nLen; i += 1) nd[i] = Math.random() * 2 - 1;
+        this.sfxNoiseBuffer = nb;
+      }
+      this.sfxMaster = master;
+      return master;
+    } catch {
+      return ctx.destination;
+    }
+  }
+
+  private playTransient(ctx: AudioContext, dest: AudioNode, freq: number, vol = 0.08, startOffset = 0) {
+    if (!this.sfxNoiseBuffer || typeof ctx.createBufferSource !== 'function' || typeof ctx.createBiquadFilter !== 'function') {
+      return;
+    }
+    try {
+      const t0 = ctx.currentTime + startOffset;
+      const src = ctx.createBufferSource();
+      src.buffer = this.sfxNoiseBuffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(freq, t0);
+      bp.Q.setValueAtTime(3.4, t0);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.016);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(dest);
+      src.start(t0);
+      src.stop(t0 + 0.02);
+    } catch {
+      // ignore in mocked AudioContext
+    }
+  }
+
+  private playFmVoice(
+    ctx: AudioContext,
+    dest: AudioNode,
+    opts: {
+      freq: number;
+      start?: number;
+      dur?: number;
+      vol?: number;
+      ratio?: number;
+      modIdx?: number;
+      modDecay?: number;
+      detune?: number;
+      glideTo?: number;
+    },
+  ) {
+    try {
+      const t0 = ctx.currentTime + (opts.start ?? 0);
+      const dur = opts.dur ?? 0.24;
+      const vol = opts.vol ?? 0.11;
+      const car = ctx.createOscillator();
+      const env = ctx.createGain();
+      car.type = 'sine';
+      car.frequency.setValueAtTime(opts.freq, t0);
+      if (opts.glideTo) {
+        car.frequency.exponentialRampToValueAtTime(opts.glideTo, t0 + dur * 0.72);
+      }
+      if (opts.detune && car.detune) {
+        car.detune.setValueAtTime(opts.detune, t0);
+      }
+
+      if ((opts.modIdx ?? 0) > 0) {
+        const mod = ctx.createOscillator();
+        const mg = ctx.createGain();
+        mod.type = 'sine';
+        mod.frequency.setValueAtTime(opts.freq * (opts.ratio ?? 3), t0);
+        mg.gain.setValueAtTime(opts.freq * (opts.modIdx ?? 1.6), t0);
+        mg.gain.exponentialRampToValueAtTime(0.5, t0 + (opts.modDecay ?? 0.06));
+        mod.connect(mg);
+        mg.connect(car.frequency);
+        mod.start(t0);
+        mod.stop(t0 + dur + 0.02);
+      }
+
+      env.gain.setValueAtTime(0.0001, t0);
+      env.gain.linearRampToValueAtTime(vol, t0 + 0.005);
+      env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      car.connect(env);
+      env.connect(dest);
+      car.start(t0);
+      car.stop(t0 + dur + 0.02);
+    } catch {
+      // ignore in mocked AudioContext
+    }
+  }
+
   /** Dùng cho kiểm thử tự động (chèn mock AudioContext có state = 'interrupted'). */
   setAudioContextForTests(ctx: AudioContext | null) {
     this.audioCtx = ctx;
+    this.sfxMaster = null;
+    this.sfxNoiseBuffer = null;
   }
 
-  playSfx(kind: 'pop' | 'ok' | 'err' | 'coin' | 'cheer') {
+  playSfx(kind: UiSfxKind, stepIndex = 0) {
     triggerHaptic(
-      kind === 'ok' ? 'ok' : kind === 'err' ? 'err' : kind === 'cheer' ? 'milestone' : kind === 'coin' ? 'combo' : 'tap',
+      kind === 'ok'
+        ? 'ok'
+        : kind === 'err'
+          ? 'err'
+          : kind === 'cheer'
+            ? 'milestone'
+            : kind === 'coin' || kind === 'combo'
+              ? 'combo'
+              : kind === 'toggle'
+                ? 'toggle'
+                : kind === 'pop' || kind === 'select'
+                  ? 'select'
+                  : 'tap',
     );
     const ctx = this.getCtx();
     if (!ctx) return;
@@ -547,69 +716,102 @@ class AudioService {
     if (st === 'suspended' || st === 'interrupted') {
       void ensureAudioContextRunning(ctx);
     }
-    const now = ctx.currentTime;
+    const dest = this.ensureStudioBus(ctx);
 
-    if (kind === 'coin') {
-      [987.77, 1318.51].forEach((freq, i) => {
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.connect(g);
-        g.connect(ctx.destination);
-        o.type = 'sine';
-        o.frequency.setValueAtTime(freq, now + i * 0.075);
-        g.gain.setValueAtTime(0.11, now + i * 0.075);
-        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.18);
-        o.start(now + i * 0.075);
-        o.stop(now + i * 0.075 + 0.19);
-      });
-      return;
-    }
+    switch (kind) {
+      case 'tap':
+        this.playTransient(ctx, dest, 1550, 0.09);
+        this.playFmVoice(ctx, dest, { freq: 330, glideTo: 155, dur: 0.048, vol: 0.095, ratio: 2, modIdx: 0.65, modDecay: 0.02 });
+        return;
 
-    if (kind === 'cheer') {
-      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.connect(g);
-        g.connect(ctx.destination);
-        o.type = 'triangle';
-        o.frequency.setValueAtTime(freq, now + i * 0.07);
-        g.gain.setValueAtTime(0.1, now + i * 0.07);
-        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.25);
-        o.start(now + i * 0.07);
-        o.stop(now + i * 0.07 + 0.26);
-      });
-      return;
-    }
+      case 'toggle':
+        this.playTransient(ctx, dest, 2200, 0.065);
+        this.playFmVoice(ctx, dest, { freq: 523.25, dur: 0.09, vol: 0.085, ratio: 3, modIdx: 1.1, modDecay: 0.03 });
+        this.playFmVoice(ctx, dest, { freq: 783.99, start: 0.036, dur: 0.12, vol: 0.085, ratio: 3, modIdx: 1.0, modDecay: 0.04 });
+        return;
 
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
+      case 'pop':
+      case 'select': {
+        const scale = [587.33, 659.25, 739.99, 880, 987.77, 1174.66];
+        const f = scale[Math.max(0, stepIndex) % scale.length];
+        this.playTransient(ctx, dest, 1950, 0.08);
+        this.playFmVoice(ctx, dest, { freq: f, dur: 0.21, vol: 0.12, ratio: 4, modIdx: 1.9, modDecay: 0.045 });
+        this.playFmVoice(ctx, dest, { freq: f * 2, dur: 0.11, vol: 0.03, ratio: 1, modIdx: 0.2, modDecay: 0.03 });
+        return;
+      }
 
-    if (kind === 'pop') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(520, now);
-      osc.frequency.exponentialRampToValueAtTime(740, now + 0.06);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-      osc.start(now);
-      osc.stop(now + 0.075);
-    } else if (kind === 'ok') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(587.33, now);
-      osc.frequency.setValueAtTime(880, now + 0.08);
-      gain.gain.setValueAtTime(0.11, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-      osc.start(now);
-      osc.stop(now + 0.25);
-    } else {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(220, now);
-      osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
-      gain.gain.setValueAtTime(0.1, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-      osc.start(now);
-      osc.stop(now + 0.16);
+      case 'deselect':
+        this.playTransient(ctx, dest, 1100, 0.065);
+        this.playFmVoice(ctx, dest, { freq: 493.88, glideTo: 349.23, dur: 0.09, vol: 0.095, ratio: 2, modIdx: 0.75, modDecay: 0.035 });
+        return;
+
+      case 'ok':
+        this.playTransient(ctx, dest, 2800, 0.045);
+        this.playFmVoice(ctx, dest, { freq: 587.33, dur: 0.25, vol: 0.11, ratio: 3, modIdx: 1.6, modDecay: 0.06, detune: -4 });
+        this.playFmVoice(ctx, dest, { freq: 587.33, dur: 0.25, vol: 0.08, ratio: 2, modIdx: 0.8, modDecay: 0.05, detune: 5 });
+        this.playFmVoice(ctx, dest, { freq: 880, start: 0.072, dur: 0.35, vol: 0.13, ratio: 3, modIdx: 2.0, modDecay: 0.08, detune: -3 });
+        this.playFmVoice(ctx, dest, { freq: 1174.66, start: 0.085, dur: 0.36, vol: 0.065, ratio: 2, modIdx: 1.3, modDecay: 0.08, detune: 6 });
+        return;
+
+      case 'combo': {
+        const shift = Math.pow(1.05946, Math.min(Math.max(0, stepIndex), 5) * 2);
+        [587.33, 739.99, 880, 1174.66, 1479.98].forEach((n, i) => {
+          this.playFmVoice(ctx, dest, {
+            freq: n * shift,
+            start: i * 0.048,
+            dur: 0.36,
+            vol: 0.095,
+            ratio: 3,
+            modIdx: 2.1,
+            modDecay: 0.07,
+            detune: i % 2 ? 5 : -5,
+          });
+        });
+        return;
+      }
+
+      case 'micStart':
+        this.playFmVoice(ctx, dest, { freq: 440, dur: 0.17, vol: 0.095, ratio: 2, modIdx: 1.0, modDecay: 0.05 });
+        this.playFmVoice(ctx, dest, { freq: 659.25, start: 0.055, dur: 0.25, vol: 0.11, ratio: 2.76, modIdx: 1.4, modDecay: 0.07 });
+        return;
+
+      case 'micStop':
+        this.playFmVoice(ctx, dest, { freq: 659.25, dur: 0.15, vol: 0.095, ratio: 2, modIdx: 0.9, modDecay: 0.04 });
+        this.playFmVoice(ctx, dest, { freq: 440, start: 0.055, dur: 0.22, vol: 0.10, ratio: 2, modIdx: 0.6, modDecay: 0.05 });
+        return;
+
+      case 'coin':
+        this.playTransient(ctx, dest, 4100, 0.055);
+        this.playFmVoice(ctx, dest, { freq: 1046.5, dur: 0.21, vol: 0.105, ratio: 2.76, modIdx: 2.5, modDecay: 0.06 });
+        this.playFmVoice(ctx, dest, { freq: 1567.98, start: 0.072, dur: 0.40, vol: 0.12, ratio: 2.76, modIdx: 2.6, modDecay: 0.09, detune: 4 });
+        return;
+
+      case 'cheer':
+        this.playFmVoice(ctx, dest, { freq: 261.63, dur: 0.68, vol: 0.095, ratio: 1, modIdx: 0.35, modDecay: 0.2 });
+        [523.25, 659.25, 783.99, 987.77, 1046.5].forEach((f, i) => {
+          const t = i * 0.066;
+          this.playTransient(ctx, dest, 3200, 0.03, t);
+          this.playFmVoice(ctx, dest, {
+            freq: f,
+            start: t,
+            dur: 0.48,
+            vol: 0.10,
+            ratio: 3,
+            modIdx: 1.9,
+            modDecay: 0.08,
+            detune: i % 2 ? 5 : -5,
+          });
+        });
+        this.playFmVoice(ctx, dest, { freq: 1567.98, start: 0.30, dur: 0.52, vol: 0.065, ratio: 2.76, modIdx: 2.2, modDecay: 0.11 });
+        return;
+
+      case 'err':
+      default:
+        this.playTransient(ctx, dest, 920, 0.08);
+        this.playFmVoice(ctx, dest, { freq: 311.13, glideTo: 292, dur: 0.14, vol: 0.125, ratio: 3.9, modIdx: 1.3, modDecay: 0.04 });
+        this.playTransient(ctx, dest, 760, 0.07, 0.11);
+        this.playFmVoice(ctx, dest, { freq: 246.94, glideTo: 220, start: 0.11, dur: 0.22, vol: 0.135, ratio: 3.9, modIdx: 1.15, modDecay: 0.05 });
+        return;
     }
   }
 }

@@ -104,12 +104,13 @@ describe('Cụm F — Hiển thị chế độ tối, nút disabled, splash và 
     }
   });
 
-  it('F3: index.html dùng SVG nội tuyến cho splash (0 ô trắng tải ảnh mạng) và hỗ trợ dark theme ngay trước khi JS chạy', () => {
+  it('F3: index.html dùng SVG nội tuyến cho splash (0 ô trắng tải ảnh mạng) và nạp sẵn nền không khí sáng dịu ngay trước khi JS chạy', () => {
     const html = fs.readFileSync(path.join(REPO_ROOT, 'index.html'), 'utf8');
     const splashChunk = html.slice(html.indexOf('data-app-splash'));
     expect(splashChunk).toContain('<svg');
     expect(splashChunk).not.toContain('<img');
-    expect(html).toContain("html[data-theme='dark'] [data-app-splash]");
+    expect(html).toContain('yubao-lang-backdrop');
+    expect(html).toContain("dataset.theme = 'light'");
   });
 
   it('F4: Phiếu ôn phụ huynh tách ngôn ngữ (mặc định 1 ngôn ngữ trên ParentArea, tách mục khi in "all") & không báo sai chặn popup', async () => {

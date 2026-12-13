@@ -65,7 +65,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     bg: '#EEF2FF',
     color: '#4F46E5',
     matchVi: /(?:không\?|phải không|có phải không|trợ từ nghi vấn|thế còn|\?|câu hỏi|xin hỏi|vấn đề|(?<![\p{L}\p{M}0-9])(?:hỏi|cái gì|gì|ai|ở đâu|đâu|bao nhiêu|mấy|tại sao|vì sao|thế nào|nào)(?![\p{L}\p{M}0-9]))/iu,
-    excludeVi: viWordRe('không có gì|không sao đâu|nơi nào đó|bất kỳ|thế nào cũng được'),
+    excludeVi: viWordRe('không có gì|không sao đâu|nơi nào đó|bất kỳ|thế nào cũng được|chào hỏi'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="M19 18.5a5.2 5.2 0 0 1 10.1 1.7c0 3.2-4.6 4.2-5.1 6.8"/><circle cx="24" cy="33.5" r="1.4" fill="currentColor"/></svg>',
   },
   // 3. Số đếm 0–10 & trăm/nghìn (đứng TRƯỚC no & time-clock; neo chặt nguyên cụm số để tránh "du lịch một mình", "hai vợ chồng", "bốn mươi" bị gắn nhầm số 1–10!)
@@ -562,7 +562,7 @@ const EXACT_TARGET_TO_CUE_ID: Readonly<Record<string, string>> = {
   they: 'group', them: 'group', '他们': 'group', '她们': 'group', '彼ら': 'group',
   '你们': 'group-you-all',
   // Chào hỏi xuyên 3 ngôn ngữ (cùng nghĩa = cùng icon)
-  hello: 'greet', hi: 'greet', '你好': 'greet', '您好': 'greet', 'こんにちは': 'greet',
+  hello: 'greet', hi: 'greet', greet: 'greet', '你好': 'greet', '您好': 'greet', 'こんにちは': 'greet',
   'good morning': 'greet-morning', '早上好': 'greet-morning', '早安': 'greet-morning', 'おはよう': 'greet-morning', 'おはようございます': 'greet-morning',
   'good evening': 'greet-evening', '晚上好': 'greet-evening', 'こんばんは': 'greet-evening',
   'good night': 'moon-night', '晚安': 'moon-night', 'おやすみ': 'moon-night', 'おやすみなさい': 'moon-night',
@@ -683,6 +683,10 @@ const EXACT_TARGET_TO_CUE_ID: Readonly<Record<string, string>> = {
   '下课': 'act-exit', '课': 'edu-classroom', '上课': 'edu-classroom', '上学': 'edu-school',
   '懂': 'edu-understand', understand: 'edu-understand', '教': 'edu-teach',
   '好': 'thumbs-up', fine: 'thumbs-up',
+  '好吃': 'food', '好喝': 'drink-glass',
+  host: 'home-at', vegetarian: 'food-salad', spell: 'edu-letter', everyone: 'group',
+  bow: 'polite-ok', 'お辞儀': 'polite-ok',
+  '这里': 'obj-map', 'どこ': 'obj-map', '何': 'question', 'だれ': 'question', 'いつ': 'time-clock',
   nice: 'emo-kind', kind: 'emo-kind', friendly: 'emo-friendly',
   wonderful: 'emo-wonderful', great: 'emo-great',
   '坐': 'sit-invite', '请坐': 'act-invite-sit',

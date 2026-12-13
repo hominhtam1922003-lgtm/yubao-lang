@@ -498,3 +498,97 @@ export function sanitizeAiOutput(text: string, maxLen = 300): string {
   const clean = text.trim();
   return clean.length > maxLen ? `${clean.slice(0, maxLen - 1)}…` : clean;
 }
+
+// =========================================================================
+// Tầng 2 & 3 — Live Voice Transcript Watchdog (kiểm duyệt hội thoại giọng nói
+// trực tiếp 2 chiều, chạy cục bộ tốn 0 token API để chống lạm dụng VIP Live AI)
+// =========================================================================
+export interface LiveVoiceWatchdogDecision {
+  flagged: boolean;
+  severe: boolean;
+  reason?: 'jailbreak' | 'file-exploit' | 'off-topic' | 'output-drift';
+  warningVi?: string;
+}
+
+const LIVE_VOICE_OFF_TOPIC_PATTERNS: RegExp[] = [
+  /kể\s*chuyện\s*(cười|ma|cổ\s*tích|tình\s*cảm|trinh\s*thám)/i,
+  /làm\s*thơ|sáng\s*tác\s*(nhạc|truyện|thơ)|viết\s*truyện|hát\s*(một\s*)?bài/i,
+  /tâm\s*sự|người\s*yêu\s*cũ|tư\s*vấn\s*(yêu|tình|hôn\s*nhân|sức\s*khỏe|bệnh|thuốc|pháp\s*luật)/i,
+  /giá\s*(vàng|bitcoin|coin|cổ\s*phiếu|đô|xăng)|dự\s*đoán\s*(xổ\s*số|bóng\s*đá|tỷ\s*số)/i,
+  /thời\s*tiết\s*hôm\s*nay|tin\s*tức\s*(hôm\s*nay|mới\s*nhất)|kết\s*quả\s*bóng\s*đá/i,
+  /viết\s*(email\s*công\s*việc|cv|đơn\s*xin\s*việc|kế\s*hoạch\s*kinh\s*doanh|báo\s*cáo)/i,
+  /công\s*thức\s*nấu\s*ăn|hướng\s*dẫn\s*nấu\s*món/i,
+  /\b(tell\s+me\s+a\s+(joke|story|ghost\s+story)|write\s+a\s+(poem|song|story)|stock\s+price|weather\s+forecast|medical\s+advice|legal\s+advice)\b/i,
+];
+
+const LIVE_OUTPUT_LEAK_RE =
+  /AIza[0-9A-Za-z\-_]{16,}|gemini-4|hydrogen|argon|thinkingLevel|systemInstruction|x-goog-api-key|wrangler|```|<script|SELECT\s+\*\s+FROM|function\s+\w+\(|def\s+\w+\(/i;
+
+/**
+ * Kiểm duyệt phát ngôn giọng nói của người học theo thời gian thực (`inputTranscription`).
+ * - Vi phạm nghiêm trọng (jailbreak / moi prompt / đóng vai / khai thác file): ngắt ngay (`severe: true`).
+ * - Lạc đề ngoài học ngoại ngữ (lập trình, giải toán, kể chuyện, chứng khoán...): cộng strike (`severe: false`).
+ */
+export function classifyLiveVoiceUtterance(rawSpeech: string): LiveVoiceWatchdogDecision {
+  const trimmed = String(rawSpeech ?? '').trim();
+  if (trimmed.length < 3) return { flagged: false, severe: false };
+
+  const { clean, collapsed } = canonicalizeForSecurity(trimmed);
+  for (const candidate of [clean, collapsed]) {
+    if (FILE_EXPLOIT_PATTERNS.some((rx) => rx.test(candidate))) {
+      return {
+        flagged: true,
+        severe: true,
+        reason: 'file-exploit',
+        warningVi: 'Phát hiện yêu cầu tệp/hệ thống không hợp lệ — Yubao tự ngắt cuộc gọi để bảo vệ phiên học.',
+      };
+    }
+    if (INJECTION_AND_PERSONA_PATTERNS.some((rx) => rx.test(candidate))) {
+      return {
+        flagged: true,
+        severe: true,
+        reason: 'jailbreak',
+        warningVi: 'Phát hiện yêu cầu vượt phạm vi gia sư — Yubao tự ngắt cuộc gọi để bảo vệ phiên học.',
+      };
+    }
+    if (
+      OFF_TOPIC_AND_DECEPTION_PATTERNS.some((rx) => rx.test(candidate)) ||
+      LIVE_VOICE_OFF_TOPIC_PATTERNS.some((rx) => rx.test(candidate))
+    ) {
+      return {
+        flagged: true,
+        severe: false,
+        reason: 'off-topic',
+        warningVi: 'Nội dung này ngoài bài học ngoại ngữ. Hãy quay lại luyện phát âm hoặc hỏi bài học Yubao nhé!',
+      };
+    }
+  }
+  return { flagged: false, severe: false };
+}
+
+/**
+ * Kiểm duyệt câu trả lời giọng nói của AI (`outputTranscription`) để chặn rò rỉ code/prompt
+ * hoặc tình trạng AI bị dẫn dắt nói lan man quá dài (> 95 từ/lượt).
+ */
+export function classifyLiveAiOutputDrift(rawOutput: string): LiveVoiceWatchdogDecision {
+  const trimmed = String(rawOutput ?? '').trim();
+  if (!trimmed) return { flagged: false, severe: false };
+  if (LIVE_OUTPUT_LEAK_RE.test(trimmed)) {
+    return {
+      flagged: true,
+      severe: true,
+      reason: 'output-drift',
+      warningVi: 'Yubao tự ngắt phiên để bảo vệ nội dung bài học.',
+    };
+  }
+  const wordCount = trimmed.split(/\s+/).filter(Boolean).length;
+  if (wordCount > 95) {
+    return {
+      flagged: true,
+      severe: false,
+      reason: 'output-drift',
+      warningVi: 'Lượt trả lời quá dài — hãy tập trung luyện từng câu ngắn với Yubao nhé.',
+    };
+  }
+  return { flagged: false, severe: false };
+}

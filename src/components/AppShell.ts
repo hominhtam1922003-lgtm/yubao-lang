@@ -22,7 +22,6 @@ import {
   getStorageDiagnostics,
   onProgressMutated,
   safeSessionSetItem,
-  safeStorageGetItem,
 } from '../services/storageGuard';
 import {
   buildSevenDayStreakCalendar,
@@ -95,7 +94,17 @@ import {
   subscribeAppInstallChange,
 } from './AppInstallPrompt';
 import { renderSchoolSwitcherHtml } from './SchoolSwitcher';
-import { applyThemeEverywhere, THEME_CHANGE_EVENT, THEME_MOON_SVG, THEME_SUN_SVG } from '../services/themeSync';
+import {
+  applyBackdropEverywhere,
+  BACKDROP_OPTIONS,
+  cycleNextBackdrop,
+  getActiveBackdrop,
+  getBackdropMeta,
+  syncBackdropControlsInDom,
+} from '../services/themeSync';
+import { audioService } from '../services/audioPlayer';
+
+const SHELL_SFX_CHANGE_EVENT = 'yubao:sfx-change';
 import { BRAND_MARK_SVG, renderLangFlagSvg, UI_STROKE_ICONS } from './uiFlags';
 import { loadFamilyRoster } from '../services/parentProfileStore';
 
@@ -230,11 +239,13 @@ export function renderAppShell(opts: {
   const weekCal = buildSevenDayStreakCalendar(opts.progress.activeDates ?? [], streakPreview.effectiveFrozenDates);
   const speakingMuted = isSpeakingMuted();
   const dailyQuests = getDailyAcademyQuests(todayXp, dailyGoal);
-  const storedTheme = safeStorageGetItem('yubao-lang-theme');
-  const isDark =
-    opts.settings.theme === 'dark' || (opts.settings.theme !== 'light' && storedTheme === 'dark');
+  const activeBackdrop = getActiveBackdrop();
+  const activeBackdropMeta = getBackdropMeta(activeBackdrop);
+  const sfxEnabled = typeof audioService.isSfxEnabled === 'function' ? audioService.isSfxEnabled() : true;
   if (typeof document !== 'undefined') {
-    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    document.documentElement.dataset.theme = 'light';
+    document.documentElement.classList.remove('theme-dark');
+    document.documentElement.dataset.backdrop = activeBackdrop;
   }
 
   const zhMistakes = getMistakeCount();
@@ -270,7 +281,6 @@ export function renderAppShell(opts: {
           { href: '#/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/mock-test'), mobileCore: true, group: 'core' },
           { href: '#/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/stories'), mobileCore: false, group: 'practice' },
           { href: '#/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/radio'), mobileCore: false, group: 'practice' },
-          { href: '#/ai-tutor', label: 'Gọi Yubao AI', short: 'Gọi AI', icon: NAV_ICONS.ai, active: hash.startsWith('#/ai-tutor'), mobileCore: false, group: 'practice' },
           { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true, group: 'personal' },
           { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true, group: 'personal' },
         ]
@@ -282,7 +292,6 @@ export function renderAppShell(opts: {
             { href: '#/en/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/en/mock-test'), mobileCore: true, group: 'core' },
             { href: '#/en/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/en/stories'), mobileCore: false, group: 'practice' },
             { href: '#/en/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/en/radio'), mobileCore: false, group: 'practice' },
-            { href: '#/en/ai-tutor', label: 'Gọi Yubao AI', short: 'Gọi AI', icon: NAV_ICONS.ai, active: hash.startsWith('#/en/ai-tutor'), mobileCore: false, group: 'practice' },
             { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true, group: 'personal' },
             { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true, group: 'personal' },
           ]
@@ -294,7 +303,6 @@ export function renderAppShell(opts: {
             { href: '#/ja/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/ja/mock-test'), mobileCore: true, group: 'core' },
             { href: '#/ja/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/ja/stories'), mobileCore: false, group: 'practice' },
             { href: '#/ja/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/ja/radio'), mobileCore: false, group: 'practice' },
-            { href: '#/ja/ai-tutor', label: 'Gọi Yubao AI', short: 'Gọi AI', icon: NAV_ICONS.ai, active: hash.startsWith('#/ja/ai-tutor'), mobileCore: false, group: 'practice' },
             { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true, group: 'personal' },
             { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true, group: 'personal' },
           ];
@@ -325,7 +333,7 @@ export function renderAppShell(opts: {
   const navGroups: Array<{ key: NavGroupKey; title: string; items: ShellNavItem[] }> = (
     [
       { key: 'core', title: 'Học chính' },
-      { key: 'practice', title: 'Phòng luyện & AI' },
+      { key: 'practice', title: 'Phòng luyện' },
       { key: 'personal', title: 'Cá nhân' },
     ] as const
   )
@@ -336,13 +344,10 @@ export function renderAppShell(opts: {
     }))
     .filter((g) => g.items.length > 0);
   const mobileToolItems = navItems.filter((n) => !n.mobileCore);
-  const initWideDesktop = typeof window !== 'undefined' && window.innerWidth >= 1280;
 
   const yScore = getYubaoScore(lang);
 
-  const accentStyle = isDark
-    ? `--ac-brand:${theme.darkBrand};--ac-brand-deep:${theme.darkDeep};--ac-brand-soft:${theme.darkSoft};--ac-brand-text:${theme.darkText};`
-    : `--ac-brand:${theme.brand};--ac-brand-deep:${theme.deep};--ac-brand-soft:${theme.soft};--ac-brand-text:${theme.text};`;
+  const accentStyle = `--ac-brand:${theme.brand};--ac-brand-deep:${theme.deep};--ac-brand-soft:${theme.soft};--ac-brand-text:${theme.text};`;
   const scriptMode = getHanziScriptMode();
   const enAccent = getEnglishAccent();
   const jaFuri = getJapaneseFuriganaEnabled();
@@ -378,8 +383,11 @@ export function renderAppShell(opts: {
                  <span class="ac-stat-chip" style="padding:4px 6px;font-size:12.5px;" title="Ngọc · ${escapeHtml(profileContextLabel)}">${NAV_ICONS.gem}<span data-shell-gem-count>${gems.toLocaleString('en-US')}</span></span>`
               : `<span class="ac-stat-chip" style="padding:4px 6px;font-size:12px;">Mầm non</span>`
           }
-          <button type="button" class="ac-stat-chip" data-toggle-theme data-theme-state="${isDark ? 'dark' : 'light'}" title="${isDark ? 'Đang chế độ Tối · Bấm chuyển sang Sáng' : 'Đang chế độ Sáng · Bấm chuyển sang Tối'}" aria-label="${isDark ? 'Đang chế độ Tối · Chuyển sang giao diện Sáng' : 'Đang chế độ Sáng · Chuyển sang giao diện Tối'}" aria-pressed="${isDark}" style="background:var(--ac-bg-soft);border:1px solid var(--ac-border);cursor:pointer;padding:5px 7px;">
-            ${isDark ? THEME_SUN_SVG : THEME_MOON_SVG}
+          <button type="button" class="ac-stat-chip" data-cycle-backdrop title="Nền hiện tại: ${escapeHtml(activeBackdropMeta.labelVi)} · Chạm để đổi nền" aria-label="Đổi màu nền giao diện" style="background:rgba(255,255,255,0.85);border:1px solid var(--ac-border);cursor:pointer;padding:5px 7px;">
+            ${UI_STROKE_ICONS.palette}
+          </button>
+          <button type="button" class="ac-stat-chip" data-toggle-sfx aria-pressed="${sfxEnabled}" title="${sfxEnabled ? 'Âm thanh hiệu ứng: Đang bật' : 'Âm thanh hiệu ứng: Đang tắt'}" aria-label="Bật hoặc tắt âm thanh hiệu ứng" style="background:rgba(255,255,255,0.85);border:1px solid var(--ac-border);cursor:pointer;padding:5px 7px;">
+            ${sfxEnabled ? UI_STROKE_ICONS.soundOn : UI_STROKE_ICONS.soundOff}
           </button>
         </div>
       </header>
@@ -439,7 +447,16 @@ export function renderAppShell(opts: {
               <span data-rail-profile-pill style="white-space:nowrap;">${escapeHtml(agePolicy.shortLabelVi)}${isChildProfile ? ` · ${sessionLimitMin}p` : ''}</span>
               <a href="#/parents" style="color:var(--ac-brand-text);font-weight:800;text-decoration:none;font-size:11px;white-space:nowrap;">Phụ huynh&nbsp;→</a>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;">
+            <div class="ac-backdrop-dots-row" aria-label="Chọn 8 nền giao diện dịu mắt">
+              <span style="font-size:11px;font-weight:800;color:var(--ac-muted);" data-active-backdrop-label>${escapeHtml(activeBackdropMeta.labelVi)}</span>
+              <div class="ac-backdrop-dots">
+                ${BACKDROP_OPTIONS.map(
+                  (bd) =>
+                    `<button type="button" class="ac-backdrop-dot ${bd.id === activeBackdrop ? 'is-active' : ''}" data-backdrop-pick="${bd.id}" title="${escapeHtml(bd.labelVi)} · ${escapeHtml(bd.descVi)}" aria-label="Chọn nền ${escapeHtml(bd.labelVi)}" aria-pressed="${bd.id === activeBackdrop}" style="background:${bd.dotCss};"></button>`,
+                ).join('')}
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
               ${
                 lang === 'zh'
                   ? `<button type="button" class="ac-back-city" data-toggle-script>
@@ -454,8 +471,8 @@ export function renderAppShell(opts: {
                         <span>Furigana: ${jaFuri ? 'Bật' : 'Tắt'}</span>
                       </button>`
               }
-              <button type="button" class="ac-back-city" data-toggle-theme data-theme-state="${isDark ? 'dark' : 'light'}" title="${isDark ? 'Đang chế độ Tối · Bấm chuyển sang Sáng' : 'Đang chế độ Sáng · Bấm chuyển sang Tối'}" aria-label="${isDark ? 'Đang chế độ Tối · Chuyển sang giao diện Sáng' : 'Đang chế độ Sáng · Chuyển sang giao diện Tối'}" aria-pressed="${isDark}" style="flex:none;width:42px;padding:9px 0;">
-                ${isDark ? THEME_SUN_SVG : THEME_MOON_SVG}
+              <button type="button" class="ac-back-city" data-toggle-sfx aria-pressed="${sfxEnabled}" title="${sfxEnabled ? 'Âm thanh hiệu ứng: Đang bật' : 'Âm thanh hiệu ứng: Đang tắt'}" aria-label="Bật hoặc tắt âm thanh hiệu ứng" style="flex:none;width:40px;padding:6px 0;">
+                ${sfxEnabled ? UI_STROKE_ICONS.soundOn : UI_STROKE_ICONS.soundOff}
               </button>
             </div>
           </div>
@@ -601,7 +618,7 @@ export function renderAppShell(opts: {
                   <span style="display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${UI_STROKE_ICONS.userBadge}<span data-rail-profile-name>${escapeHtml(profileContextLabel)}</span></span>
                   <a href="#/profile" style="color:var(--ac-brand-text);font-weight:800;text-decoration:none;white-space:nowrap;flex:none;">Đổi</a>
                 </div>
-                <button type="button" class="ac-rail-toggle-btn" data-rail-toggle="progress" aria-expanded="${initWideDesktop ? 'true' : 'false'}">
+                <button type="button" class="ac-rail-toggle-btn" data-rail-toggle="progress" aria-expanded="false">
                   <span>Nhiệm vụ &amp; Ngọc</span>
                   <span class="ac-rail-chevron">${UI_STROKE_ICONS.chevronDown}</span>
                 </button>
@@ -766,7 +783,7 @@ export function renderAppShell(opts: {
           <!-- Khối 2/2 cột phải: Luyện tập nhanh (thu gọn) -->
           <div class="ac-rail-card ac-rail-collapsible-card ac-rail-practice-pill" data-rail-block="practice-and-account">
             <div class="ac-rail-bar-head">
-              <button type="button" class="ac-rail-toggle-btn ac-rail-toggle-full" data-rail-toggle="practice" aria-expanded="${initWideDesktop ? 'true' : 'false'}">
+              <button type="button" class="ac-rail-toggle-btn ac-rail-toggle-full" data-rail-toggle="practice" aria-expanded="false">
                 <span style="display:inline-flex;align-items:center;gap:6px;">${UI_STROKE_ICONS.zap}<span>Luyện nhanh</span></span>
                 ${mistakeCount > 0 ? `<span class="ac-rail-badge">${mistakeCount} lỗi</span>` : ''}
                 <span class="ac-rail-chevron">${UI_STROKE_ICONS.chevronDown}</span>
@@ -817,26 +834,25 @@ export function renderAppShell(opts: {
     </div>
   `;
 
-  const isWideDesktop = () => typeof window !== 'undefined' && window.innerWidth >= 1280;
   opts.root.querySelectorAll<HTMLButtonElement>('[data-rail-toggle]').forEach((toggleBtn) => {
     toggleBtn.addEventListener('click', () => {
+      audioService.playSfx('tap');
       const targetKey = toggleBtn.dataset.railToggle;
       if (!targetKey) return;
       const bodyEl = opts.root.querySelector<HTMLElement>(`[data-rail-drawer-body="${targetKey}"]`);
       const cardEl = toggleBtn.closest<HTMLElement>('.ac-rail-collapsible-card');
       if (!bodyEl) return;
-      if (isWideDesktop()) {
-        const willExpand = bodyEl.classList.contains('is-desktop-collapsed');
-        bodyEl.classList.toggle('is-desktop-collapsed', !willExpand);
-        bodyEl.classList.remove('is-collapsed');
-        cardEl?.classList.toggle('is-expanded', willExpand);
-        toggleBtn.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
-        return;
-      }
       const willExpand = bodyEl.classList.contains('is-collapsed');
       bodyEl.classList.toggle('is-collapsed', !willExpand);
+      bodyEl.classList.remove('is-desktop-collapsed');
       cardEl?.classList.toggle('is-expanded', willExpand);
       toggleBtn.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
+    });
+  });
+
+  opts.root.querySelectorAll<HTMLAnchorElement>('.ac-nav-item, .ac-mobile-tool-pill').forEach((navLink) => {
+    navLink.addEventListener('click', () => {
+      audioService.playSfx('tap');
     });
   });
 
@@ -866,34 +882,50 @@ export function renderAppShell(opts: {
       }
     });
   });
-  const syncStageThemeVars = (next: 'light' | 'dark') => {
-    const stageEl = opts.root.querySelector<HTMLElement>('.yw-study-stage');
-    if (!stageEl) return;
-    stageEl.style.setProperty('--ac-brand', next === 'dark' ? theme.darkBrand : theme.brand);
-    stageEl.style.setProperty('--ac-brand-deep', next === 'dark' ? theme.darkDeep : theme.deep);
-    stageEl.style.setProperty('--ac-brand-soft', next === 'dark' ? theme.darkSoft : theme.soft);
-    stageEl.style.setProperty('--ac-brand-text', next === 'dark' ? theme.darkText : theme.text);
+  opts.root.querySelectorAll<HTMLButtonElement>('[data-backdrop-pick]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextBd = btn.dataset.backdropPick;
+      if (!nextBd) return;
+      applyBackdropEverywhere(nextBd as Parameters<typeof applyBackdropEverywhere>[0], 'AppShell:backdrop');
+      syncBackdropControlsInDom(getActiveBackdrop(), opts.root);
+      audioService.playSfx('toggle');
+    });
+  });
+  opts.root.querySelectorAll<HTMLButtonElement>('[data-cycle-backdrop]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextBd = cycleNextBackdrop('AppShell:cycleBackdrop');
+      btn.setAttribute('title', `Nền hiện tại: ${getBackdropMeta(nextBd).labelVi} · Chạm để đổi nền`);
+      audioService.playSfx('toggle');
+    });
+  });
+  const syncSfxButtons = () => {
+    const on = typeof audioService.isSfxEnabled === 'function' ? audioService.isSfxEnabled() : true;
+    opts.root.querySelectorAll<HTMLButtonElement>('[data-toggle-sfx]').forEach((b) => {
+      b.innerHTML = on ? UI_STROKE_ICONS.soundOn : UI_STROKE_ICONS.soundOff;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('title', on ? 'Âm thanh hiệu ứng: Đang bật' : 'Âm thanh hiệu ứng: Đang tắt');
+    });
   };
-  const onExternalThemeChange = (ev: Event) => {
+  const onExternalSfxChange = () => {
     const stageEl = opts.root.querySelector<HTMLElement>('.yw-study-stage');
     if (!stageEl || !stageEl.isConnected) {
-      window.removeEventListener(THEME_CHANGE_EVENT, onExternalThemeChange);
+      window.removeEventListener(SHELL_SFX_CHANGE_EVENT, onExternalSfxChange);
       return;
     }
-    const detail = (ev as CustomEvent<{ theme?: 'light' | 'dark' }>).detail;
-    syncStageThemeVars(detail?.theme === 'dark' ? 'dark' : 'light');
+    syncSfxButtons();
   };
-  window.addEventListener(THEME_CHANGE_EVENT, onExternalThemeChange);
-  opts.root.querySelectorAll('[data-toggle-theme]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const curDark = document.documentElement.dataset.theme === 'dark';
-      const next: 'light' | 'dark' = curDark ? 'light' : 'dark';
-      applyThemeEverywhere(next, 'AppShell:theme');
-      syncStageThemeVars(next);
-      await saveSettings({ theme: next }).catch(() => {});
+  window.addEventListener(SHELL_SFX_CHANGE_EVENT, onExternalSfxChange);
+  opts.root.querySelectorAll<HTMLButtonElement>('[data-toggle-sfx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cur = typeof audioService.isSfxEnabled === 'function' ? audioService.isSfxEnabled() : true;
+      const next = !cur;
+      audioService.setSfxEnabled?.(next);
+      syncSfxButtons();
+      if (next) audioService.playSfx?.('toggle');
     });
   });
   opts.root.querySelector('[data-toggle-script]')?.addEventListener('click', () => {
+    audioService.playSfx('toggle');
     const nextMode = getHanziScriptMode() === 'traditional' ? 'simplified' : 'traditional';
     setHanziScriptMode(nextMode);
     // Cụm L (73): Cho phép màn hình đang làm bài (vd HanziLab Luyện ghép bộ) tự render tại chỗ giữ nguyên tiến trình thay vì reload route
@@ -908,10 +940,12 @@ export function renderAppShell(opts: {
     }
   });
   opts.root.querySelector('[data-toggle-en-accent]')?.addEventListener('click', () => {
+    audioService.playSfx('toggle');
     setEnglishAccent(getEnglishAccent() === 'en-GB' ? 'en-US' : 'en-GB');
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   });
   opts.root.querySelector('[data-toggle-ja-furi]')?.addEventListener('click', () => {
+    audioService.playSfx('toggle');
     const nextFuri = !getJapaneseFuriganaEnabled();
     setJapaneseFuriganaEnabled(nextFuri);
     setLangHintsPreference('ja', nextFuri);
@@ -1058,6 +1092,7 @@ export function renderAppShell(opts: {
           el.textContent = res.ok ? 'Đã kích hoạt XP Boost ×2 trong 15 phút!' : (res.error ?? '');
         }
         if (res.ok) {
+          audioService.playSfx('coin');
           syncShopBalanceUi(res.progress?.gems);
           if (btn) {
             btn.disabled = true;
@@ -1101,6 +1136,7 @@ export function renderAppShell(opts: {
           el.textContent = res.ok ? 'Đã mở Gói Luyện Tuần (+50% XP ôn tập tuần này)!' : (res.error ?? '');
         }
         if (res.ok) {
+          audioService.playSfx('coin');
           syncShopBalanceUi(res.progress?.gems);
           if (btn) {
             btn.disabled = true;
@@ -1125,6 +1161,7 @@ export function renderAppShell(opts: {
       const liveQuest = getDailyAcademyQuests(liveTodayXp, liveGoal).find((q) => q.id === id);
       if (!liveQuest || !liveQuest.completed || liveQuest.claimed) return;
       if (markDailyQuestClaimed(id, { todayXp: liveTodayXp, dailyGoalXp: liveGoal })) {
+        audioService.playSfx('coin');
         await earnGems(DAILY_QUEST_REWARDS[id]);
         if (id === 'mastery') activateXpBoost(15, { source: 'legendary' });
         void triggerBackgroundSync('DailyQuest:claim');
@@ -1348,10 +1385,9 @@ export function renderFocusShell(opts: {
     (fallbackBackHref.startsWith('#/ja') ? 'ja' : fallbackBackHref.startsWith('#/en') ? 'en' : 'zh');
   if (typeof document !== 'undefined') {
     applyAccessibilityDocumentClasses();
-    const savedTheme = safeStorageGetItem('yubao-lang-theme');
-    if (savedTheme === 'dark' || savedTheme === 'light') {
-      document.documentElement.dataset.theme = savedTheme;
-    }
+    document.documentElement.dataset.theme = 'light';
+    document.documentElement.classList.remove('theme-dark');
+    document.documentElement.dataset.backdrop = getActiveBackdrop();
   }
   const targetDomLang = resolveDomLangForActiveLanguage(resolvedLang);
   const ramBannerHtml = renderMemoryFallbackBannerHtml();

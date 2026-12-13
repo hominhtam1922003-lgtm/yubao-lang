@@ -6,6 +6,7 @@
  * - Hỗ trợ đẩy lỗi đã sửa vào Ngân hàng lỗi (`mistakeBank` / `langProgressStore`) và từ mới vào FSRS (`addCardToSrs`).
  */
 import type { AgeBand } from './ageBandPolicy';
+import { classifyLiveAiOutputDrift, classifyLiveVoiceUtterance } from './aiGuardrail';
 import { getAuthState, getCurrentFirebaseIdToken, getCurrentUserVipFromClaims } from './authService';
 import type { ActiveLanguage, SrsCardRecord } from './db';
 import { loadLangProgress, recordLangMistake } from './langProgressStore';
@@ -65,6 +66,16 @@ export interface LiveCallSummary {
   transcript: LiveTranscriptEntry[];
   corrections: LiveCallCorrection[];
   newWords: LiveCallNewWord[];
+  endedReason?: 'user' | 'timeout' | 'idle-silence' | 'guardrail-cutoff' | 'network';
+  abuseStrikes?: number;
+}
+
+export interface LiveGuardrailWarningInfo {
+  strikes: number;
+  maxStrikes: number;
+  reason: string;
+  messageVi: string;
+  disconnected: boolean;
 }
 
 export interface LiveTokenResponse {
@@ -581,9 +592,13 @@ export interface StartLiveCallOptions {
   onWaveform?: (bars: number[]) => void;
   onTranscript?: (entries: LiveTranscriptEntry[]) => void;
   onTimerTick?: (remainingSec: number, elapsedSec: number) => void;
+  onGuardrailWarning?: (info: LiveGuardrailWarningInfo) => void;
   onError?: (code: string, messageVi: string) => void;
   onEnded?: (summary: LiveCallSummary) => void;
 }
+
+const LIVE_MAX_ABUSE_STRIKES = 3;
+const LIVE_IDLE_SILENCE_CUTOFF_MS = 25_000;
 
 export class YubaoLiveCallController {
   private deps: YubaoLiveControllerDeps;
@@ -610,6 +625,11 @@ export class YubaoLiveCallController {
   private existingCards: SrsCardRecord[] = [];
   private activeOpts: StartLiveCallOptions | null = null;
   private endingPromise: Promise<LiveCallSummary | null> | null = null;
+  private abuseStrikes = 0;
+  private flaggedTurnIds = new Set<string>();
+  private lastVoiceActivityMs = 0;
+  private setupCompleted = false;
+  private endedReason: 'user' | 'timeout' | 'idle-silence' | 'guardrail-cutoff' | 'network' = 'user';
 
   constructor(deps: YubaoLiveControllerDeps = {}) {
     this.deps = deps;
@@ -720,6 +740,44 @@ export class YubaoLiveCallController {
     }
   }
 
+  private inspectTurnWithWatchdog(entry: LiveTranscriptEntry): boolean {
+    if (this.flaggedTurnIds.has(entry.id)) return false;
+    const verdict =
+      entry.speaker === 'user'
+        ? classifyLiveVoiceUtterance(entry.text)
+        : classifyLiveAiOutputDrift(entry.text);
+    if (!verdict.flagged) return false;
+
+    this.flaggedTurnIds.add(entry.id);
+    if (verdict.severe) {
+      this.abuseStrikes = LIVE_MAX_ABUSE_STRIKES;
+    } else {
+      this.abuseStrikes = Math.min(LIVE_MAX_ABUSE_STRIKES, this.abuseStrikes + 1);
+    }
+
+    const disconnected = verdict.severe || this.abuseStrikes >= LIVE_MAX_ABUSE_STRIKES;
+    const msg =
+      disconnected
+        ? verdict.warningVi || 'Phiên gọi đã tự ngắt vì vượt giới hạn chủ đề học ngoại ngữ.'
+        : `${verdict.warningVi || 'Hãy tập trung luyện bài học ngoại ngữ cùng Yubao nhé!'} (${this.abuseStrikes}/${LIVE_MAX_ABUSE_STRIKES})`;
+
+    this.activeOpts?.onGuardrailWarning?.({
+      strikes: this.abuseStrikes,
+      maxStrikes: LIVE_MAX_ABUSE_STRIKES,
+      reason: verdict.reason ?? 'off-topic',
+      messageVi: msg,
+      disconnected,
+    });
+
+    if (disconnected) {
+      this.endedReason = 'guardrail-cutoff';
+      this.activeOpts?.onError?.('guardrail-cutoff', msg);
+      void this.end();
+      return true;
+    }
+    return false;
+  }
+
   private handleServerJsonMessage(rawData: string): void {
     try {
       const msg = JSON.parse(rawData) as {
@@ -733,6 +791,8 @@ export class YubaoLiveCallController {
         };
       };
       if (msg.setupComplete) {
+        this.setupCompleted = true;
+        this.lastVoiceActivityMs = Date.now();
         this.setState('listening', 'Đã kết nối Yubao — hãy nói câu đầu tiên nhé!');
         return;
       }
@@ -740,18 +800,30 @@ export class YubaoLiveCallController {
       if (!sc) return;
 
       if (sc.interrupted) {
+        this.lastVoiceActivityMs = Date.now();
         this.stopAudioPlaybackQueue();
         this.setState('listening', 'Yubao đang nghe bạn…');
       }
       if (sc.inputTranscription?.text) {
+        this.lastVoiceActivityMs = Date.now();
         this.appendTranscriptChunk('user', sc.inputTranscription.text, false);
+        const latestUser = this.transcript[this.transcript.length - 1];
+        if (latestUser && latestUser.speaker === 'user' && this.inspectTurnWithWatchdog(latestUser)) {
+          return;
+        }
       }
       if (sc.outputTranscription?.text) {
+        this.lastVoiceActivityMs = Date.now();
         this.appendTranscriptChunk('yubao', sc.outputTranscription.text, false);
+        const latestAi = this.transcript[this.transcript.length - 1];
+        if (latestAi && latestAi.speaker === 'yubao' && this.inspectTurnWithWatchdog(latestAi)) {
+          return;
+        }
       }
       if (sc.modelTurn?.parts) {
         for (const part of sc.modelTurn.parts) {
           if (part.inlineData?.data) {
+            this.lastVoiceActivityMs = Date.now();
             if (this.state !== 'speaking') {
               this.setState('speaking', 'Yubao đang nói & sửa phát âm…');
             }
@@ -760,6 +832,7 @@ export class YubaoLiveCallController {
         }
       }
       if (sc.turnComplete) {
+        this.lastVoiceActivityMs = Date.now();
         this.finalizeOpenTranscriptTurns();
         if (this.activeSources.size === 0 && (this.state === 'speaking' || this.state === 'connected')) {
           this.setState('listening', 'Đến lượt bạn nói — Yubao đang lắng nghe…');
@@ -781,6 +854,11 @@ export class YubaoLiveCallController {
     this.muted = false;
     this.sessionId = '';
     this.endingPromise = null;
+    this.abuseStrikes = 0;
+    this.flaggedTurnIds.clear();
+    this.setupCompleted = false;
+    this.lastVoiceActivityMs = Date.now();
+    this.endedReason = 'user';
 
     // Phản hồi tức thì ngay khi bấm nút gọi
     this.setState('requesting-mic', 'Đang chuẩn bị micro & xác thực phiên gọi…');
@@ -942,6 +1020,9 @@ export class YubaoLiveCallController {
         }
         const input = ev.inputBuffer.getChannelData(0);
         const { b64, rms } = float32ToPcm16Base64(input, inputRate, 16000);
+        if (rms > 0.025) {
+          this.lastVoiceActivityMs = Date.now();
+        }
         this.phase += 0.45;
         this.activeOpts?.onWaveform?.(buildBarsFromLevel(rms * 4.5, this.phase));
         this.ws.send(
@@ -968,10 +1049,28 @@ export class YubaoLiveCallController {
     if (this.countdownTimer) clearInterval(this.countdownTimer);
     this.activeOpts?.onTimerTick?.(this.maxDurationSec, 0);
     this.countdownTimer = setInterval(() => {
-      const elapsedSec = Math.max(0, Math.floor((Date.now() - this.startedAtMs) / 1000));
+      const now = Date.now();
+      const elapsedSec = Math.max(0, Math.floor((now - this.startedAtMs) / 1000));
       const rem = Math.max(0, this.maxDurationSec - elapsedSec);
       this.activeOpts?.onTimerTick?.(rem, elapsedSec);
       if (rem <= 0) {
+        this.endedReason = 'timeout';
+        void this.end();
+        return;
+      }
+      // Tầng 5 — Tự ngắt khi im lặng > 25 giây sau khi đã nối máy (tránh bỏ quên treo mic đốt quota)
+      if (
+        this.setupCompleted &&
+        this.state === 'listening' &&
+        this.activeSources.size === 0 &&
+        this.lastVoiceActivityMs > 0 &&
+        now - this.lastVoiceActivityMs >= LIVE_IDLE_SILENCE_CUTOFF_MS
+      ) {
+        this.endedReason = 'idle-silence';
+        this.activeOpts?.onError?.(
+          'idle-silence',
+          'Không phát hiện giọng nói sau 25 giây — Yubao đã tự ngắt để tiết kiệm phút gọi cho bạn.',
+        );
         void this.end();
       }
     }, 1000);
@@ -1051,6 +1150,8 @@ export class YubaoLiveCallController {
               body: JSON.stringify({
                 sessionId: this.sessionId,
                 actualDurationSec: durationSec,
+                abuseStrikes: this.abuseStrikes,
+                endedReason: this.endedReason,
               }),
               keepalive: true,
             }).catch(() => {});
@@ -1073,6 +1174,8 @@ export class YubaoLiveCallController {
         transcript: [...this.transcript],
         corrections,
         newWords,
+        endedReason: this.endedReason,
+        abuseStrikes: this.abuseStrikes,
       };
 
       await saveLiveCallSummaryToReview(summary).catch(() => {});

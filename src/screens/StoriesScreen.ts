@@ -41,6 +41,7 @@ import {
 import { safeSessionGetItem, safeSessionSetItem } from '../services/storageGuard';
 import type { ReadingItem, ReadingQuestion, WordItem } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
+import { UI_STROKE_ICONS } from '../components/uiFlags';
 import { escapeHtml } from '../utils/html';
 import { colorizeTonePinyin, pinyinForHanzi } from '../utils/pinyinLookup';
 import { shuffleWithSeed } from '../utils/shuffle';
@@ -228,7 +229,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
                     <span class="chip" style="font-size:11.5px;">
                       ${storyChipLabel}
                     </span>
-                    ${!cardStageUnlocked ? `<span class="chip" data-st-stage-locked="${activeStage}" style="font-size:11px;background:var(--ac-bg-soft);color:var(--ac-muted);">🔒 Chặng ${activeStage} đang khoá</span>` : isDone ? `<span style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Đã đọc</span>` : ''}
+                    ${!cardStageUnlocked ? `<span class="chip" data-st-stage-locked="${activeStage}" style="font-size:11px;background:var(--ac-bg-soft);color:var(--ac-muted);">${UI_STROKE_ICONS.lock} Chặng ${activeStage} đang khoá</span>` : isDone ? `<span style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Đã đọc</span>` : ''}
                   </div>
                   <h3 style="margin:0;font-size:16.5px;color:var(--ac-ink);">${escapeHtml(formatHanziForDisplay(primaryTitle))}</h3>
                   ${subCjk ? `<div class="hanzi" style="font-size:14px;color:var(--ac-brand-deep);font-weight:600;margin-top:-4px;">${escapeHtml(formatHanziForDisplay(subCjk))}</div>` : ''}
@@ -239,7 +240,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
                   ${
                     cardStageUnlocked
                       ? `<a href="#/stories/${r.topicId}" class="btn btn-sm btn-comm" style="margin-top:auto;">Mở truyện →</a>`
-                      : `<a href="#/stories/${r.topicId}" class="btn btn-sm btn-soft" data-st-open-locked="${activeStage}" style="margin-top:auto;">🔒 Chặng ${activeStage} đang khoá</a>`
+                      : `<a href="#/stories/${r.topicId}" class="btn btn-sm btn-soft" data-st-open-locked="${activeStage}" style="margin-top:auto;">${UI_STROKE_ICONS.lock} Chặng ${activeStage} đang khoá</a>`
                   }
                 </article>
               `;

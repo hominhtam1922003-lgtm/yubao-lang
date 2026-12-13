@@ -32,7 +32,7 @@ import { renderLangStoriesScreen } from '../screens/LangStoriesScreen';
 import { clearFamilyRosterForTests, createChildProfile, switchAgeBandSafely } from './parentProfileStore';
 import { ensureProgress, ensureSettings, saveSettings } from './srsEngine';
 import { resetSwUpdateBannerForTests, showSwUpdateBanner } from './swUpdateBanner';
-import { applyThemeEverywhere, getActiveTheme } from './themeSync';
+import { applyBackdropEverywhere, getActiveBackdrop, getActiveTheme } from './themeSync';
 
 const flush = (ms = 25) => new Promise((r) => setTimeout(r, ms));
 
@@ -67,10 +67,11 @@ describe('Wave 17 — 12 Remaining Bugs + Approved Mockup System + UI Audit Gate
     document.body.innerHTML = '';
   });
 
-  it('Design System: app.css enforces #0E7C66 teal accent, #F7F6F3 warm light bg, modal .btn styles, and sticky sidebar footer', () => {
+  it('Design System: app.css enforces luminous jade/azure light palette, 8 ambient backdrops, modal .btn styles, and sticky sidebar footer', () => {
     const css = readFileSync(resolve(process.cwd(), 'src/styles/app.css'), 'utf8');
-    expect(css).toContain('--ac-bg: #F7F6F3;');
-    expect(css).toContain('--ac-brand: #0E7C66;');
+    expect(css).toContain('--ac-bg: #F6F8FB;');
+    expect(css).toContain('--ac-brand: #0E8A72;');
+    expect(css).toContain("html[data-backdrop='mist']");
     expect(css).toContain('.yw-guidebook-modal .btn');
     expect(css).toContain('[data-sw-update-banner] .btn');
     expect(css).toContain('.yw-guidebook-modal .btn-danger');
@@ -78,8 +79,7 @@ describe('Wave 17 — 12 Remaining Bugs + Approved Mockup System + UI Audit Gate
     expect(css).toContain('max-height: 100vh;');
     expect(css).toContain('.yb-skip-link');
     expect(css).toContain('.yw-path-node-done-badge');
-    // Dark mode JA must NOT use red-on-dark-blue
-    expect(css).not.toContain('rgba(244, 63, 94');
+    expect(css).not.toContain("html[data-theme='dark']");
   });
 
   it('Item #1 + SVG flags: clicking outer language card on Onboarding switches ZH -> EN -> JA and resets level', async () => {
@@ -109,42 +109,37 @@ describe('Wave 17 — 12 Remaining Bugs + Approved Mockup System + UI Audit Gate
     }
   });
 
-  it('Item #3: Profile & Sidebar Light/Dark theme toggles share single source of truth without destroying SVG icon', async () => {
+  it('Item #3: Profile & Sidebar 8-backdrop controls share single source of truth without Dark Mode', async () => {
     const root = document.createElement('div');
     document.body.appendChild(root);
     window.location.hash = '#/profile';
     const cleanup = await renderProfileScreen(root);
     try {
-      const prThemeBtn = () => root.querySelector<HTMLButtonElement>('[data-pr-theme]')!;
-      const sideThemeBtn = () => root.querySelector<HTMLButtonElement>('[data-toggle-theme]')!;
+      const prForestBtn = () => root.querySelector<HTMLButtonElement>('.ac-backdrop-grid [data-backdrop-pick="forest"]')!;
+      const sideSakuraDot = () => root.querySelector<HTMLButtonElement>('.ac-backdrop-dots [data-backdrop-pick="sakura"]')!;
 
       expect(getActiveTheme()).toBe('light');
-      expect(prThemeBtn().textContent).toContain('Đổi sang Tối');
-      expect(sideThemeBtn().querySelector('svg')).not.toBeNull();
-      expect(sideThemeBtn().getAttribute('aria-pressed')).toBe('false');
+      expect(prForestBtn()).not.toBeNull();
+      expect(sideSakuraDot()).not.toBeNull();
 
-      // Toggle from Profile -> Dark
-      prThemeBtn().click();
-      await flush();
-      expect(document.documentElement.dataset.theme).toBe('dark');
-      expect(prThemeBtn().textContent).toContain('Đổi sang Sáng');
-      expect(sideThemeBtn().querySelector('svg')).not.toBeNull(); // SVG preserved!
-      expect(sideThemeBtn().getAttribute('aria-pressed')).toBe('true');
-      expect(sideThemeBtn().getAttribute('title')).toContain('Đang chế độ Tối');
-
-      // Toggle from Sidebar -> Light
-      sideThemeBtn().click();
+      // Switch from Profile -> forest
+      prForestBtn().click();
       await flush();
       expect(document.documentElement.dataset.theme).toBe('light');
-      expect(prThemeBtn().textContent).toContain('Đổi sang Tối');
-      expect(sideThemeBtn().getAttribute('aria-pressed')).toBe('false');
-      expect(sideThemeBtn().querySelector('svg')).not.toBeNull();
+      expect(document.documentElement.dataset.backdrop).toBe('forest');
+      expect(getActiveBackdrop()).toBe('forest');
 
-      // External applyThemeEverywhere keeps both controls synced
-      applyThemeEverywhere('dark', 'test');
+      // Switch from Sidebar -> sakura
+      sideSakuraDot().click();
       await flush();
-      expect(prThemeBtn().textContent).toContain('Đổi sang Sáng');
-      expect(sideThemeBtn().getAttribute('aria-pressed')).toBe('true');
+      expect(document.documentElement.dataset.backdrop).toBe('sakura');
+      expect(sideSakuraDot().getAttribute('aria-pressed')).toBe('true');
+
+      // External applyBackdropEverywhere keeps both controls synced
+      applyBackdropEverywhere('jade', 'test');
+      await flush();
+      expect(document.documentElement.dataset.backdrop).toBe('jade');
+      expect(root.querySelector<HTMLButtonElement>('[data-backdrop-pick="jade"]')?.getAttribute('aria-pressed')).toBe('true');
     } finally {
       cleanup();
     }
@@ -437,23 +432,22 @@ describe('Wave 17 — 12 Remaining Bugs + Approved Mockup System + UI Audit Gate
     }
   });
 
-  it('Wave 19 (CI #129): switching age 12+ <-> 7-11 preserves Light/Dark theme and cached stage view', async () => {
+  it('Wave 19 (CI #129): switching age 12+ <-> 7-11 preserves active backdrop and cached stage view', async () => {
     await saveSettings({ ageBand: '12+', activeLang: 'zh', theme: 'light', onboardingDone: true });
-    applyThemeEverywhere('light');
+    applyBackdropEverywhere('forest');
     sessionStorage.setItem('yubao-zh-active-stage-v1:co-ban', '2');
 
     // Create a 7-11 profile and switch back & forth
     await createChildProfile({ name: 'Bé 7–11', ageBand: '7-11', activateNow: false });
     await switchAgeBandSafely('7-11');
     expect(getActiveTheme()).toBe('light');
-    expect((await ensureSettings()).theme).toBe('light');
+    expect(getActiveBackdrop()).toBe('forest');
     expect(sessionStorage.getItem('yubao-zh-active-stage-v1:co-ban')).toBe('2');
 
-    applyThemeEverywhere('dark');
-    await saveSettings({ theme: 'dark' });
+    applyBackdropEverywhere('dusk');
     await switchAgeBandSafely('12+');
-    expect(getActiveTheme()).toBe('dark');
-    expect((await ensureSettings()).theme).toBe('dark');
+    expect(getActiveTheme()).toBe('light');
+    expect(getActiveBackdrop()).toBe('dusk');
     expect(sessionStorage.getItem('yubao-zh-active-stage-v1:co-ban')).toBe('2');
   });
 

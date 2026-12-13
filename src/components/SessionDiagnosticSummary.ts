@@ -25,6 +25,7 @@ import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { speakChineseTts, speakLangText } from '../services/langSpeech';
 import type { WordItem } from '../types/curriculum';
 import { escapeHtml } from '../utils/html';
+import { UI_STROKE_ICONS } from './uiFlags';
 
 export interface MountSessionDiagnosticOptions {
   summary: SessionDiagnosticSummary;
@@ -147,7 +148,7 @@ export function mountSessionDiagnosticSummary(
           </div>
           <div style="font-size:15.5px;font-weight:800;color:var(--ac-ink);margin-bottom:10px;">${escapeHtml(cur.promptVi)}</div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-            <button type="button" class="btn btn-sm btn-listen" data-drill-play>🔊 Nghe mẫu</button>
+            <button type="button" class="btn btn-sm btn-listen" data-drill-play>${UI_STROKE_ICONS.soundOn} Nghe mẫu</button>
             <span style="font-size:12px;color:var(--ac-muted);font-weight:700;">100% từ trong phạm vi đã học</span>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:12px;">

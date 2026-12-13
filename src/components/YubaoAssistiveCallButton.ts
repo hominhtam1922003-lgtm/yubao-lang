@@ -52,6 +52,15 @@ const LOCK_MINI_SVG =
 const ASSISTIVE_ORB_ICON_SVG =
   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>';
 
+const MINIMIZE_MINI_SVG =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="M14 10l7-7"/><path d="M3 21l7-7"/></svg>';
+
+const MIC_OFF_MINI_SVG =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><line x1="12" y1="19" x2="12" y2="22"/></svg>';
+
+const SHEET_DEFAULT_WIDTH = 296;
+const SHEET_ESTIMATED_HEIGHT = 310;
+
 function clampNumber(val: number, min: number, max: number): number {
   if (!Number.isFinite(val)) return min;
   return Math.max(min, Math.min(max, val));
@@ -104,6 +113,72 @@ export function resolveAssistiveCoordsFromState(
     x: state.edge === 'left' ? b.leftX : b.rightX,
     y: clampNumber(y, b.topMin, b.bottomMax),
   };
+}
+
+/**
+ * Tính toạ độ neo popup cuộc gọi sao cho luôn bám sát vị trí kéo thả hiện tại của nút AssistiveTouch
+ * (tự mở sang phải khi nút ở mép trái, mở sang trái khi nút ở mép phải; trên màn điện thoại hẹp thì
+ * mở ngay phía trên hoặc phía dưới nút, không bao giờ đứng chết ở góc dưới cố định).
+ */
+export function computeAssistiveSheetPosition(
+  orbX: number,
+  orbY: number,
+  edge: 'left' | 'right',
+  viewportW: number,
+  viewportH: number,
+  sheetW = SHEET_DEFAULT_WIDTH,
+  sheetH = SHEET_ESTIMATED_HEIGHT,
+  orbSize = ORB_SIZE,
+): { left: number; top: number } {
+  const safeW = Math.max(260, Number.isFinite(viewportW) ? viewportW : 390);
+  const safeH = Math.max(320, Number.isFinite(viewportH) ? viewportH : 844);
+  const margin = 12;
+  const gap = 10;
+  const effectiveW = Math.min(sheetW, safeW - margin * 2);
+  const bottomSafe = safeW <= 768 ? 84 : 16;
+  const maxTop = Math.max(margin, safeH - sheetH - bottomSafe);
+  const maxLeft = Math.max(margin, safeW - effectiveW - margin);
+
+  // Màn hình đủ rộng (Laptop / iPad / ngang): neo ngay bên cạnh nút theo đúng mép đang đứng
+  if (safeW >= effectiveW + orbSize + margin * 2 + gap) {
+    const preferredLeft = edge === 'left' ? orbX + orbSize + gap : orbX - effectiveW - gap;
+    const preferredTop = orbY + orbSize / 2 - sheetH / 2;
+    return {
+      left: Math.round(clampNumber(preferredLeft, margin, maxLeft)),
+      top: Math.round(clampNumber(preferredTop, margin, maxTop)),
+    };
+  }
+
+  // Điện thoại hẹp: căn theo mép nút và mở ngay phía trên nút (hoặc phía dưới nếu nút đang ở sát đỉnh)
+  const preferredLeft = edge === 'left' ? margin : maxLeft;
+  const spaceAbove = orbY - margin - gap;
+  const spaceBelow = safeH - bottomSafe - (orbY + orbSize + gap);
+  const preferredTop =
+    spaceAbove >= Math.min(sheetH, 220) || spaceAbove >= spaceBelow
+      ? orbY - sheetH - gap
+      : orbY + orbSize + gap;
+
+  return {
+    left: Math.round(clampNumber(preferredLeft, margin, maxLeft)),
+    top: Math.round(clampNumber(preferredTop, margin, maxTop)),
+  };
+}
+
+function detectActiveLessonTargetFromDom(): string {
+  if (typeof document === 'undefined') return '';
+  const selectors = [
+    '[data-lesson-target]',
+    '.duo-prompt-word',
+    '.duo-hanzi',
+    '.ls-hero-word',
+    '.found-hero-char',
+  ];
+  for (const sel of selectors) {
+    const el = document.querySelector<HTMLElement>(sel);
+    const txt = (el?.dataset?.lessonTarget || el?.textContent || '').replace(/\s+/g, ' ').trim();
+    if (txt && txt.length <= 42) return txt;
+  }
+  return '';
 }
 
 function loadSavedPosState(): AssistivePosState {
@@ -173,26 +248,12 @@ function formatTimerMMSS(sec: number): string {
 
 function renderBarsHtml(bars: number[]): string {
   const safeBars = bars.length === 24 ? bars : new Array(24).fill(14);
-  return `<div class="yb-live-wave" style="display:flex;align-items:center;justify-content:center;gap:3px;height:30px;padding:3px 6px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);" aria-hidden="true">${safeBars
+  return `<div class="yb-live-wave" style="display:flex;align-items:center;justify-content:center;gap:2.5px;height:24px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.52);border:1px solid rgba(15,23,42,0.08);" aria-hidden="true">${safeBars
     .map((pct) => {
-      const h = Math.max(12, Math.min(100, Math.round(pct)));
-      return `<span style="width:3px;height:${h}%;border-radius:999px;background:var(--ac-brand);transition:height 90ms ease;"></span>`;
+      const h = Math.max(14, Math.min(100, Math.round(pct)));
+      return `<span style="width:2.5px;height:${h}%;border-radius:999px;background:linear-gradient(180deg,#0EA5E9,#10B981);transition:height 90ms ease;"></span>`;
     })
     .join('')}</div>`;
-}
-
-function renderTranscriptHtml(entries: LiveTranscriptEntry[]): string {
-  if (entries.length === 0) {
-    return `<div style="font-size:12.5px;color:var(--ac-muted);font-style:italic;">Cuộc gọi đã nối máy — hãy nói câu đầu tiên với Yubao!</div>`;
-  }
-  return entries
-    .map((e) => {
-      const isUser = e.speaker === 'user';
-      const label = isUser ? 'Bạn' : 'Yubao AI';
-      const bg = isUser ? 'var(--ac-sky-soft, #E0F2FE)' : 'var(--ac-brand-soft)';
-      return `<div data-assistive-turn="${escapeHtml(e.speaker)}" style="padding:7px 10px;border-radius:10px;background:${bg};font-size:12.5px;line-height:1.45;"><strong>${label}:</strong> ${escapeHtml(e.text)}</div>`;
-    })
-    .join('');
 }
 
 interface AssistiveRuntime {
@@ -228,9 +289,11 @@ interface AssistiveRuntime {
   liveRemainingSec: number;
   liveBars: number[];
   liveTranscript: LiveTranscriptEntry[];
+  guardrailWarning: string;
   lastSummary: LiveCallSummary | null;
   liveController: YubaoLiveCallController | null;
   isLiveMuted: boolean;
+  userEditedFocus: boolean;
   unsubAuth: (() => void) | null;
   teardownListeners: () => void;
 }
@@ -281,6 +344,25 @@ function applyOrbVisualState(rt: AssistiveRuntime): void {
 
   rt.sheetEl.classList.toggle('edge-left', rt.posState.edge === 'left');
   rt.sheetEl.classList.toggle('edge-right', rt.posState.edge !== 'left');
+
+  // Luôn neo popup theo đúng toạ độ (x, y) hiện tại của nút AssistiveTouch
+  const vp = getViewportSize();
+  const measuredW = rt.sheetEl.offsetWidth > 0 ? rt.sheetEl.offsetWidth : SHEET_DEFAULT_WIDTH;
+  const measuredH = rt.sheetEl.offsetHeight > 0 ? rt.sheetEl.offsetHeight : SHEET_ESTIMATED_HEIGHT;
+  const liveEdge: 'left' | 'right' = rt.coords.x + ORB_SIZE / 2 < vp.w / 2 ? 'left' : 'right';
+  const sheetPos = computeAssistiveSheetPosition(
+    rt.coords.x,
+    rt.coords.y,
+    rt.isDragging ? liveEdge : rt.posState.edge,
+    vp.w,
+    vp.h,
+    measuredW,
+    measuredH,
+  );
+  rt.sheetEl.style.left = `${sheetPos.left}px`;
+  rt.sheetEl.style.top = `${sheetPos.top}px`;
+  rt.sheetEl.style.right = 'auto';
+  rt.sheetEl.style.bottom = 'auto';
 }
 
 function armIdleFade(rt: AssistiveRuntime): void {
@@ -337,14 +419,18 @@ function renderSheet(rt: AssistiveRuntime): void {
   const settings = rt.currentSettings;
   const lang = rt.currentLang;
   const langLabel = lang === 'zh' ? 'Tiếng Trung' : lang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật';
-  const tutorHref = lang === 'zh' ? '#/ai-tutor' : `#/${lang}/ai-tutor`;
   const effectiveBand = settings ? resolveEffectiveAgeBand(settings) : 'adult';
   const safeBand = effectiveBand === '4-6' ? '7-11' : effectiveBand;
   const presetTopics = getPresetLiveTopics(lang, safeBand, rt.allCards);
 
   if (!presetTopics.some((t) => t.id === rt.selectedTopicId)) {
     rt.selectedTopicId = presetTopics[0]?.id ?? 'learned-vocab-review';
-    rt.focusTarget = presetTopics[0]?.defaultFocusTarget ?? '';
+    if (!rt.userEditedFocus) {
+      rt.focusTarget = detectActiveLessonTargetFromDom() || presetTopics[0]?.defaultFocusTarget || '';
+    }
+  } else if (!rt.userEditedFocus) {
+    const detected = detectActiveLessonTargetFromDom();
+    if (detected) rt.focusTarget = detected;
   }
   const activeTopic = presetTopics.find((t) => t.id === rt.selectedTopicId) ?? presetTopics[0];
   const calling = isRuntimeCallActive(rt);
@@ -354,106 +440,103 @@ function renderSheet(rt: AssistiveRuntime): void {
 
   const headerHtml = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-        <strong style="font-size:15px;font-weight:800;color:var(--ac-ink);">Gọi Yubao AI · ${escapeHtml(langLabel)}</strong>
+      <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+        <strong style="font-size:13.5px;font-weight:800;color:var(--ac-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Yubao AI · ${escapeHtml(langLabel)}</strong>
         ${
           isVip
-            ? `<span class="yw-room-pill" data-assistive-vip-badge style="font-size:11px;padding:2px 8px;background:var(--ac-gold-soft);color:var(--ac-gold-deep);">VIP</span>`
-            : `<span class="yw-room-pill" data-assistive-vip-badge style="font-size:11px;padding:2px 8px;background:var(--ac-bg-soft);color:var(--ac-muted);">VIP Khoá</span>`
+            ? `<span class="yw-room-pill" data-assistive-vip-badge style="font-size:10px;padding:1px 7px;background:rgba(245,158,11,0.16);color:#B45309;border:1px solid rgba(245,158,11,0.3);">VIP</span>`
+            : `<span class="yw-room-pill" data-assistive-vip-badge style="font-size:10px;padding:1px 7px;background:rgba(15,23,42,0.06);color:var(--ac-muted);">VIP</span>`
         }
       </div>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <a href="${escapeHtml(tutorHref)}" class="btn btn-sm btn-soft" data-assistive-fullroom style="padding:4px 8px;font-size:11.5px;">Phòng lớn</a>
-        <button type="button" class="btn btn-sm btn-soft" data-assistive-close aria-label="Thu gọn bảng gọi Yubao AI" style="padding:4px 9px;font-size:12px;">✕</button>
-      </div>
+      <button type="button" class="yb-assistive-round-btn" data-assistive-close aria-label="Thu gọn bảng gọi Yubao AI" style="width:28px;height:28px;font-size:12px;">✕</button>
     </div>
   `;
 
   let bodyHtml = '';
   if (!liveEnabled) {
     bodyHtml = `
-      <div data-assistive-disabled style="padding:11px 12px;border-radius:12px;background:var(--ac-warn-soft);font-size:12.5px;font-weight:700;">
-        Tính năng Gọi trực tiếp Yubao AI đang tạm ngưng bảo trì.
+      <div data-assistive-disabled style="padding:10px 12px;border-radius:14px;background:rgba(254,243,199,0.75);font-size:12px;font-weight:700;color:#92400E;">
+        Tính năng gọi thoại Yubao AI đang tạm ngưng bảo trì.
       </div>
     `;
   } else if (!isVip) {
     bodyHtml = `
-      <div data-assistive-vip-locked style="display:grid;gap:10px;">
-        <div style="padding:12px;border-radius:14px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12.5px;line-height:1.5;color:var(--ac-muted);">
-          <div style="font-weight:800;color:var(--ac-ink);margin-bottom:4px;">Chỉ dành cho tài khoản VIP</div>
+      <div data-assistive-vip-locked style="display:grid;gap:9px;">
+        <div style="padding:10px 12px;border-radius:14px;background:rgba(255,255,255,0.62);border:1px solid rgba(15,23,42,0.08);font-size:12px;line-height:1.45;color:var(--ac-muted);">
+          <div style="font-weight:800;color:var(--ac-ink);margin-bottom:3px;">Trợ năng gọi thoại VIP</div>
           ${
             isSignedIn
-              ? 'Tài khoản hiện tại đang ở gói thường. Quyền VIP được kiểm định trực tiếp phía máy chủ Cloudflare khi mở cuộc gọi thoại 2 chiều.'
-              : 'Đăng nhập bằng tài khoản VIP để gọi thoại 2 chiều thời gian thực cùng gia sư Yubao ngay trên màn hình đang học.'
+              ? 'Nâng cấp VIP để gọi thoại trực tiếp sửa phát âm và giải thích bài học ngay trên màn hình đang học.'
+              : 'Đăng nhập tài khoản VIP để gọi thoại trực tiếp cùng gia sư Yubao mọi lúc.'
           }
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${
-            !isSignedIn
-              ? `<button type="button" class="btn btn-sm btn-comm" data-assistive-open-signin>Đăng nhập tài khoản VIP</button>`
-              : ''
-          }
-          <a href="${escapeHtml(tutorHref)}" class="btn btn-sm btn-soft" data-assistive-fullroom-link>Mở phòng Yubao AI →</a>
         </div>
         ${
+          !isSignedIn
+            ? `<button type="button" class="btn btn-sm btn-comm" data-assistive-open-signin style="width:100%;justify-content:center;">Đăng nhập tài khoản VIP</button>`
+            : ''
+        }
+        ${
           rt.liveErrorText
-            ? `<div data-assistive-call-error style="padding:9px 10px;border-radius:10px;background:var(--ac-err-soft);color:var(--ac-err-deep);font-size:12px;font-weight:700;">${escapeHtml(rt.liveErrorText)}</div>`
+            ? `<div data-assistive-call-error style="padding:8px 10px;border-radius:12px;background:rgba(254,226,226,0.85);color:#B91C1C;font-size:11.5px;font-weight:700;">${escapeHtml(rt.liveErrorText)}</div>`
             : ''
         }
       </div>
     `;
   } else if (calling) {
     bodyHtml = `
-      <div data-assistive-call-active style="display:grid;gap:9px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <span data-assistive-call-status style="font-size:12.5px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(rt.liveStatusText || 'Đang kết nối Yubao…')}</span>
-          <span data-assistive-call-timer style="font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--ac-bg-soft);">${formatTimerMMSS(rt.liveRemainingSec)}</span>
+      <div data-assistive-call-active style="display:grid;gap:8px;text-align:center;">
+        <div class="yb-assistive-voice-orb" aria-hidden="true">${ASSISTIVE_ORB_ICON_SVG}</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
+          <span data-assistive-call-timer style="font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;padding:2px 9px;border-radius:999px;background:rgba(14,165,233,0.12);color:#0369A1;">${formatTimerMMSS(rt.liveRemainingSec)}</span>
         </div>
+        <div data-assistive-call-status style="font-size:12px;font-weight:700;color:var(--ac-ink-2);line-height:1.35;min-height:16px;">${escapeHtml(rt.liveStatusText || 'Đang kết nối Yubao…')}</div>
         <div data-assistive-call-waveform>${renderBarsHtml(rt.liveBars)}</div>
-        <div data-assistive-call-transcript style="display:grid;gap:6px;max-height:170px;overflow-y:auto;padding:7px;border-radius:12px;background:var(--ac-bg);border:1px solid var(--ac-border);">
-          ${renderTranscriptHtml(rt.liveTranscript)}
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm btn-soft" data-assistive-call-mute>${rt.isLiveMuted ? 'Bật Micro' : 'Tắt tiếng'}</button>
-          <button type="button" class="btn btn-sm btn-soft" data-assistive-minimize>Thu gọn nút nổi</button>
-          <button type="button" class="btn btn-sm btn-write" data-assistive-call-end style="background:#DC2626;color:#FFFFFF;border-color:#B91C1C;">
-            ${UI_STROKE_ICONS.stop} <span>Kết thúc</span>
+        ${
+          rt.guardrailWarning
+            ? `<div data-assistive-guardrail-warn style="padding:6px 9px;border-radius:10px;background:rgba(254,243,199,0.85);border:1px solid rgba(217,119,6,0.28);color:#92400E;font-size:11px;font-weight:700;line-height:1.35;text-align:left;">${escapeHtml(rt.guardrailWarning)}</div>`
+            : ''
+        }
+        <div class="yb-assistive-call-controls">
+          <button type="button" class="yb-assistive-round-btn ${rt.isLiveMuted ? 'is-muted' : ''}" data-assistive-call-mute aria-label="${rt.isLiveMuted ? 'Bật micro' : 'Tắt tiếng micro'}" title="${rt.isLiveMuted ? 'Bật Micro' : 'Tắt tiếng'}">
+            ${rt.isLiveMuted ? MIC_OFF_MINI_SVG : UI_STROKE_ICONS.mic}
+          </button>
+          <button type="button" class="yb-assistive-round-btn" data-assistive-minimize aria-label="Thu gọn về nút nổi" title="Thu gọn về nút nổi">
+            ${MINIMIZE_MINI_SVG}
+          </button>
+          <button type="button" class="yb-assistive-round-btn is-end" data-assistive-call-end aria-label="Kết thúc cuộc gọi" title="Kết thúc cuộc gọi">
+            ${UI_STROKE_ICONS.phoneOff}
           </button>
         </div>
       </div>
     `;
   } else {
     bodyHtml = `
-      <div data-assistive-call-panel style="display:grid;gap:10px;">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+      <div data-assistive-call-panel style="display:grid;gap:8px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
           ${presetTopics
             .slice(0, 4)
             .map((t) => {
               const active = t.id === rt.selectedTopicId;
-              return `<button type="button" class="btn btn-sm ${active ? 'btn-comm' : 'btn-soft'}" data-assistive-topic-id="${escapeHtml(t.id)}" style="text-align:left;justify-content:flex-start;height:auto;padding:7px 9px;font-size:12px;line-height:1.3;">${escapeHtml(t.titleVi)}</button>`;
+              return `<button type="button" class="btn btn-sm ${active ? 'btn-comm' : 'btn-soft'}" data-assistive-topic-id="${escapeHtml(t.id)}" style="text-align:left;justify-content:flex-start;height:auto;padding:6px 8px;font-size:11.5px;line-height:1.25;">${escapeHtml(t.titleVi)}</button>`;
             })
             .join('')}
         </div>
-        <div>
-          <label for="yb-assistive-focus-input" style="display:block;font-size:11.5px;font-weight:800;color:var(--ac-muted);margin-bottom:4px;">Từ / câu trọng tâm:</label>
-          <input
-            id="yb-assistive-focus-input"
-            data-assistive-focus-input
-            type="text"
-            maxlength="60"
-            value="${escapeHtml(rt.focusTarget)}"
-            placeholder="${escapeHtml(activeTopic?.defaultFocusTarget || '')}"
-            style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:10px;border:1.5px solid var(--ac-border);background:var(--ac-surface-soft);color:var(--ac-ink);font-size:13px;font-weight:700;"
-          />
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <button type="button" class="btn btn-comm" data-assistive-call-start style="flex:1;justify-content:center;">
-            ${UI_STROKE_ICONS.mic} <span>Gọi trực tiếp Yubao AI</span>
-          </button>
-        </div>
+        <input
+          id="yb-assistive-focus-input"
+          data-assistive-focus-input
+          type="text"
+          maxlength="60"
+          aria-label="Từ hoặc câu muốn hỏi Yubao AI"
+          value="${escapeHtml(rt.focusTarget)}"
+          placeholder="${escapeHtml(activeTopic?.defaultFocusTarget || 'Từ / câu đang học…')}"
+          style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:12px;border:1px solid rgba(15,23,42,0.12);background:rgba(255,255,255,0.78);color:var(--ac-ink);font-size:12.5px;font-weight:700;"
+        />
+        <button type="button" class="btn btn-comm" data-assistive-call-start style="width:100%;justify-content:center;">
+          ${UI_STROKE_ICONS.mic} <span>Gọi thoại Yubao AI</span>
+        </button>
         ${
           rt.liveErrorText
-            ? `<div data-assistive-call-error style="padding:9px 10px;border-radius:10px;background:var(--ac-err-soft);color:var(--ac-err-deep);font-size:12px;font-weight:700;">
+            ? `<div data-assistive-call-error style="padding:8px 10px;border-radius:12px;background:rgba(254,226,226,0.85);color:#B91C1C;font-size:11.5px;font-weight:700;line-height:1.35;">
                  <div>${escapeHtml(rt.liveErrorText)}</div>
                  ${rt.liveRequiresSignIn ? `<button type="button" class="btn btn-sm btn-comm" data-assistive-open-signin style="margin-top:6px;">Đăng nhập ngay →</button>` : ''}
                </div>`
@@ -461,10 +544,9 @@ function renderSheet(rt: AssistiveRuntime): void {
         }
         ${
           rt.lastSummary
-            ? `<div data-assistive-summary style="padding:10px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-brand);font-size:12px;line-height:1.45;">
-                 <div style="font-weight:800;color:var(--ac-brand-text);margin-bottom:3px;">Cuộc gọi vừa xong (${formatTimerMMSS(rt.lastSummary.durationSec)})</div>
-                 <div>Lỗi đã lưu: ${rt.lastSummary.corrections.length} · Từ mới ôn tập: ${rt.lastSummary.newWords.length}</div>
-                 <a href="#/review" data-assistive-go-review style="display:inline-block;margin-top:5px;font-weight:800;color:var(--ac-brand-text);">Vào Ôn tập ngay →</a>
+            ? `<div data-assistive-summary style="padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.72);border:1px solid rgba(16,185,129,0.35);font-size:11.5px;line-height:1.4;">
+                 <div style="font-weight:800;color:var(--ac-brand-text);">Đã gọi ${formatTimerMMSS(rt.lastSummary.durationSec)} · Sửa ${rt.lastSummary.corrections.length} · Từ mới ${rt.lastSummary.newWords.length}</div>
+                 <a href="#/review" data-assistive-go-review style="display:inline-block;margin-top:3px;font-weight:800;color:var(--ac-brand-text);">Vào Ôn tập →</a>
                </div>`
             : ''
         }
@@ -473,27 +555,20 @@ function renderSheet(rt: AssistiveRuntime): void {
   }
 
   rt.sheetEl.innerHTML = `${headerHtml}${bodyHtml}`;
+  applyOrbVisualState(rt);
 
   rt.sheetEl.querySelector('[data-assistive-close]')?.addEventListener('click', () => {
+    audioService.playSfx('tap');
     rt.isOpen = false;
     renderSheet(rt);
     armIdleFade(rt);
   });
 
   rt.sheetEl.querySelector('[data-assistive-minimize]')?.addEventListener('click', () => {
+    audioService.playSfx('tap');
     rt.isOpen = false;
     renderSheet(rt);
     armIdleFade(rt);
-  });
-
-  rt.sheetEl.querySelector('[data-assistive-fullroom]')?.addEventListener('click', () => {
-    rt.isOpen = false;
-    renderSheet(rt);
-  });
-
-  rt.sheetEl.querySelector('[data-assistive-fullroom-link]')?.addEventListener('click', () => {
-    rt.isOpen = false;
-    renderSheet(rt);
   });
 
   rt.sheetEl.querySelector('[data-assistive-go-review]')?.addEventListener('click', () => {
@@ -502,6 +577,7 @@ function renderSheet(rt: AssistiveRuntime): void {
   });
 
   rt.sheetEl.querySelector('[data-assistive-open-signin]')?.addEventListener('click', async () => {
+    audioService.playSfx('tap');
     const s = rt.currentSettings ?? (await ensureSettings());
     openAuthModalWithComplianceGate(s, {
       titleVi: 'Đăng nhập để gọi trực tiếp Yubao AI',
@@ -512,38 +588,49 @@ function renderSheet(rt: AssistiveRuntime): void {
   rt.sheetEl.querySelectorAll<HTMLButtonElement>('[data-assistive-topic-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (isRuntimeCallActive(rt)) return;
+      audioService.playSfx('select');
       const id = btn.dataset.assistiveTopicId || '';
       const found = presetTopics.find((t) => t.id === id);
       if (!found) return;
       rt.selectedTopicId = found.id;
+      rt.userEditedFocus = false;
       rt.focusTarget = found.defaultFocusTarget;
       renderSheet(rt);
     });
   });
 
   rt.sheetEl.querySelector<HTMLInputElement>('[data-assistive-focus-input]')?.addEventListener('input', (ev) => {
+    rt.userEditedFocus = true;
     rt.focusTarget = (ev.target as HTMLInputElement).value;
   });
 
   rt.sheetEl.querySelector('[data-assistive-call-mute]')?.addEventListener('click', () => {
     if (!rt.liveController) return;
+    audioService.playSfx('toggle');
     rt.isLiveMuted = rt.liveController.toggleMute();
     const btn = rt.sheetEl.querySelector<HTMLButtonElement>('[data-assistive-call-mute]');
-    if (btn) btn.textContent = rt.isLiveMuted ? 'Bật Micro' : 'Tắt tiếng';
+    if (btn) {
+      btn.classList.toggle('is-muted', rt.isLiveMuted);
+      btn.setAttribute('aria-label', rt.isLiveMuted ? 'Bật micro' : 'Tắt tiếng micro');
+      btn.title = rt.isLiveMuted ? 'Bật Micro' : 'Tắt tiếng';
+      btn.innerHTML = rt.isLiveMuted ? MIC_OFF_MINI_SVG : UI_STROKE_ICONS.mic;
+    }
   });
 
   rt.sheetEl.querySelector('[data-assistive-call-end]')?.addEventListener('click', () => {
+    audioService.playSfx('micStop');
     void rt.liveController?.end();
   });
 
   rt.sheetEl.querySelector('[data-assistive-call-start]')?.addEventListener('click', async () => {
     if (isRuntimeCallActive(rt)) return;
+    audioService.playSfx('micStart');
     const s = rt.currentSettings ?? (await ensureSettings());
     requestVoiceCloudGate({
       settings: s,
       onParentApproved: () => {
         rt.liveErrorText = '';
-        rt.liveStatusText = 'Phụ huynh đã mở quyền gọi giọng — bấm "Gọi trực tiếp Yubao AI" lần nữa để kết nối.';
+        rt.liveStatusText = 'Phụ huynh đã mở quyền gọi giọng — bấm "Gọi thoại Yubao AI" lần nữa để kết nối.';
         renderSheet(rt);
       },
       onDeclined: () => {
@@ -613,6 +700,7 @@ async function startQuickCallFromAssistive(rt: AssistiveRuntime, settings: Setti
   const ctrl = new YubaoLiveCallController(rt.deps);
   rt.liveController = ctrl;
   rt.liveTranscript = [];
+  rt.guardrailWarning = '';
   rt.isLiveMuted = false;
 
   const startPromise = ctrl.start({
@@ -641,11 +729,10 @@ async function startQuickCallFromAssistive(rt: AssistiveRuntime, settings: Setti
     },
     onTranscript: (entries) => {
       rt.liveTranscript = entries;
-      const trEl = rt.sheetEl.querySelector<HTMLElement>('[data-assistive-call-transcript]');
-      if (trEl) {
-        trEl.innerHTML = renderTranscriptHtml(entries);
-        trEl.scrollTop = trEl.scrollHeight;
-      }
+    },
+    onGuardrailWarning: (info) => {
+      rt.guardrailWarning = info.messageVi;
+      if (rt.isOpen) renderSheet(rt);
     },
     onTimerTick: (remSec) => {
       rt.liveRemainingSec = remSec;
@@ -755,9 +842,11 @@ export function installYubaoAssistiveCallButton(deps?: YubaoLiveControllerDeps):
     liveRemainingSec: 180,
     liveBars: new Array(24).fill(14),
     liveTranscript: [],
+    guardrailWarning: '',
     lastSummary: null,
     liveController: null,
     isLiveMuted: false,
+    userEditedFocus: false,
     unsubAuth: null,
     teardownListeners: () => {},
   };
@@ -829,6 +918,7 @@ export function installYubaoAssistiveCallButton(deps?: YubaoLiveControllerDeps):
       rt.suppressNextClick = false;
       return;
     }
+    audioService.playSfx('tap');
     rt.isOpen = !rt.isOpen;
     if (rt.isOpen) {
       await refreshEntitlementAndCards(rt);

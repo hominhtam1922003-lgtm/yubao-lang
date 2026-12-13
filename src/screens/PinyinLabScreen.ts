@@ -22,6 +22,7 @@ import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import type { WordItem } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
+import { UI_STROKE_ICONS } from '../components/uiFlags';
 import { escapeHtml } from '../utils/html';
 import { colorizeTonePinyin } from '../utils/pinyinLookup';
 import { shuffleWithSeed } from '../utils/shuffle';
@@ -557,7 +558,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
         <section class="clay-card" style="padding:20px;margin-bottom:16px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
             <div>
-              <h2 style="margin:0;font-size:19px;">🎵 Sơ đồ 4 Thanh Điệu + Thanh Nhẹ Tiếng Trung</h2>
+              <h2 style="margin:0;font-size:19px;">Sơ đồ 4 Thanh Điệu + Thanh Nhẹ Tiếng Trung</h2>
               <div style="font-size:13px;color:var(--ac-muted);">Bấm từng thẻ để nghe sự khác biệt cao độ và nghĩa khi đổi thanh điệu!</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -594,7 +595,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
         <!-- 4 Quy tắc Biến điệu (Tone Sandhi) bắt buộc — gồm Nửa thanh 3 (YL-142) -->
         <section class="clay-card" style="padding:20px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
-            <h2 style="margin:0;font-size:19px;">🔄 4 Quy Tắc Biến Điệu Sống Còn (Tone Sandhi)</h2>
+            <h2 style="margin:0;font-size:19px;">4 Quy Tắc Biến Điệu Sống Còn (Tone Sandhi)</h2>
             <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ac-muted);font-weight:700;">
               Nửa thanh 3: ${renderToneContourSvg('21', { width: 38, height: 24, showColor: false })}
             </span>
@@ -633,7 +634,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
             (g) => `
           <div style="margin-bottom:16px;">
             <div style="font-weight:900;font-size:15px;margin-bottom:3px;">${escapeHtml(g.title)}</div>
-            <div style="font-size:12.5px;color:var(--ac-muted);margin-bottom:8px;">💡 ${escapeHtml(g.tipVi)}</div>
+            <div style="font-size:12.5px;color:var(--ac-muted);margin-bottom:8px;">Mẹo: ${escapeHtml(g.tipVi)}</div>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;">
               ${g.items
                 .map(
@@ -654,11 +655,11 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
 
       mainHtml = `
         <section class="clay-card" style="padding:20px;margin-bottom:16px;">
-          <h2 style="margin:0 0 12px;font-size:19px;">🗣️ 21 Thanh Mẫu (Phụ âm đầu)</h2>
+          <h2 style="margin:0 0 12px;font-size:19px;">21 Thanh Mẫu (Phụ âm đầu)</h2>
           ${renderGroups(INITIAL_GROUPS)}
-          <h2 style="margin:18px 0 12px;font-size:19px;">🎹 Đủ 35 Vận Mẫu (Nguyên âm & Vần mũi)</h2>
+          <h2 style="margin:18px 0 12px;font-size:19px;">Đủ 35 Vận Mẫu (Nguyên âm & Vần mũi)</h2>
           ${renderGroups(FINAL_GROUPS)}
-          <h2 style="margin:18px 0 10px;font-size:19px;">⭐ 16 Âm Tiết Chỉnh Thể (Đọc nguyên khối, không đánh vần)</h2>
+          <h2 style="margin:18px 0 10px;font-size:19px;">16 Âm Tiết Chỉnh Thể (Đọc nguyên khối, không đánh vần)</h2>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;">
             ${WHOLE_SYLLABLES.map(
               (ws) => `
@@ -675,7 +676,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
         ${
           matchedWords.length > 0
             ? `<section class="clay-card" style="padding:18px;">
-                <h3 style="margin:0 0 10px;font-size:16px;">📚 Từ mẫu trong giáo trình có âm “${escapeHtml(activeSymbol)}” (chạm để nghe):</h3>
+                <h3 style="margin:0 0 10px;font-size:16px;">Từ mẫu trong giáo trình có âm “${escapeHtml(activeSymbol)}” (chạm để nghe):</h3>
                 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;">
                   ${matchedWords
                     .map(
@@ -698,7 +699,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
         mpQuiz.length > 0
           ? mpDone
             ? `<div style="padding:18px;border-radius:16px;background:#ECFDF5;border:2px solid #16A34A;text-align:center;margin-bottom:16px;">
-                <h3 style="margin:0 0 8px;">🏆 Hoàn thành Luyện Cặp Âm Việt! Đúng ${mpScore}/${mpQuiz.length} câu</h3>
+                <h3 style="margin:0 0 8px;">Hoàn thành Luyện Cặp Âm Việt! Đúng ${mpScore}/${mpQuiz.length} câu</h3>
                 <button type="button" class="btn btn-sm btn-comm" data-py-start-mp>↻ Luyện lại 8 cặp âm</button>
               </div>`
             : (() => {
@@ -707,15 +708,15 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
                 return `
                   <div style="padding:18px;border-radius:18px;background:#FEF3C7;border:2px solid #D97706;margin-bottom:16px;">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
-                      <span class="yw-room-pill" style="background:#B45309;">🇻🇳 CẶP ÂM ${mpIdx + 1}/${mpQuiz.length} · ${escapeHtml(cur.pair.title)}</span>
+                      <span class="yw-room-pill" style="background:#B45309;">CẶP ÂM ${mpIdx + 1}/${mpQuiz.length} · ${escapeHtml(cur.pair.title)}</span>
                       <div style="display:flex;align-items:center;gap:10px;">
                         <span style="font-weight:900;color:#92400E;">Đúng: ${mpScore}</span>
                         <button type="button" class="btn btn-sm btn-soft" data-py-exit-mp>Thoát luyện tai</button>
                       </div>
                     </div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-                      <button type="button" class="btn btn-listen" data-tone-hear="${escapeHtml(target.hanzi)}">🔊 Nghe âm bí ẩn</button>
-                      <button type="button" class="btn btn-soft" data-tone-hear-slow="${escapeHtml(target.hanzi)}">🐢 Nghe chậm</button>
+                      <button type="button" class="btn btn-listen" data-tone-hear="${escapeHtml(target.hanzi)}">${UI_STROKE_ICONS.soundOn} Nghe âm bí ẩn</button>
+                      <button type="button" class="btn btn-soft" data-tone-hear-slow="${escapeHtml(target.hanzi)}">Nghe chậm</button>
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
                       ${(['a', 'b'] as const)
@@ -734,7 +735,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
                     ${
                       mpAnswered
                         ? `<div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:700;">
-                            <span>${mpAnswered.ok ? '🎉 Chuẩn tai!' : '💡 Mẹo phân biệt:'} ${escapeHtml(cur.pair.tipVi)}</span>
+                            <span>${mpAnswered.ok ? 'Chuẩn tai!' : 'Mẹo phân biệt:'} ${escapeHtml(cur.pair.tipVi)}</span>
                             <button type="button" class="btn btn-sm btn-comm" data-py-mp-next>${mpIdx + 1 >= mpQuiz.length ? 'Xem kết quả' : 'Câu tiếp →'}</button>
                           </div>`
                         : ''
@@ -743,7 +744,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
                 `;
               })()
           : `<div style="margin-bottom:14px;display:flex;justify-content:flex-end;">
-              <button type="button" class="btn btn-comm" data-py-start-mp>🎧 Bắt đầu 8 câu Luyện Tai Cặp Âm Việt →</button>
+              <button type="button" class="btn btn-comm" data-py-start-mp>${UI_STROKE_ICONS.soundOn} Bắt đầu 8 câu Luyện Tai Cặp Âm Việt →</button>
             </div>`;
 
       const isMpDrillActive = mpQuiz.length > 0 && !mpDone;
@@ -781,9 +782,9 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
       if (tpQuiz.length === 0) {
         mainHtml = `
           <section class="clay-card" style="padding:26px;text-align:center;">
-            <h2 style="margin:0 0 8px;">🎼 Luyện 20 Cặp Thanh Điệu (2 Âm Tiết Thực Chiến)</h2>
+            <h2 style="margin:0 0 8px;">Luyện 20 Cặp Thanh Điệu (2 Âm Tiết Thực Chiến)</h2>
             <p style="color:var(--ac-muted);margin:0 0 16px;">Dùng file MP3 luyện nghe từ giáo trình — luyện tai nghe tổ hợp 2 thanh điệu liên tiếp (T1+T2, T3+T4, Thanh nhẹ...).</p>
-            <button type="button" class="btn btn-comm" data-py-start-tp>⚡ Bắt đầu 8 câu Cặp Thanh Điệu →</button>
+            <button type="button" class="btn btn-comm" data-py-start-tp>Bắt đầu 8 câu Cặp Thanh Điệu →</button>
           </section>
         `;
       } else if (tpDone) {
@@ -805,12 +806,12 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
         mainHtml = `
           <section class="clay-card" style="padding:22px;max-width:620px;margin:0 auto;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-              <span class="yw-room-pill" style="background:#0284C7;">🎼 CẶP THANH ${tpIdx + 1}/${tpQuiz.length}</span>
+              <span class="yw-room-pill" style="background:#0284C7;">CẶP THANH ${tpIdx + 1}/${tpQuiz.length}</span>
               <span style="font-weight:900;color:#15803D;">Đúng: ${tpScore}</span>
             </div>
             <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;">
-              <button type="button" class="btn btn-listen" data-tp-play="1">🔊 Nghe chuẩn</button>
-              <button type="button" class="btn btn-soft" data-tp-play="0.72">🐢 Nghe chậm</button>
+              <button type="button" class="btn btn-listen" data-tp-play="1">${UI_STROKE_ICONS.soundOn} Nghe chuẩn</button>
+              <button type="button" class="btn btn-soft" data-tp-play="0.72">Nghe chậm</button>
               <div class="yw-transcript-box">
                 ${tpAnswered ? `<div class="pinyin" style="font-size:15px;font-weight:800;">${colorizeTonePinyin(cur.word.pinyin)}</div>` : `<div data-tp-pinyin-hidden style="font-size:12.5px;font-weight:700;color:var(--ac-muted);">Nghe kỹ cặp thanh điệu (ẩn Pinyin trước khi chọn)</div>`}
                 <div class="hanzi" style="font-size:28px;font-weight:900;">${escapeHtml(formatHanziForDisplay(cur.word.hanzi))}</div>
@@ -831,7 +832,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
             ${
               tpAnswered
                 ? `<div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;font-weight:800;">
-                    <span>${tpAnswered.ok ? '🎉 Chuẩn xác!' : '💡 Đáp án:'} ${escapeHtml(cur.word.hanzi)} (${escapeHtml(cur.word.pinyin)}) = ${escapeHtml(toneLabel(cur.pair))}</span>
+                    <span>${tpAnswered.ok ? 'Chuẩn xác!' : 'Đáp án:'} ${escapeHtml(cur.word.hanzi)} (${escapeHtml(cur.word.pinyin)}) = ${escapeHtml(toneLabel(cur.pair))}</span>
                     <button type="button" class="btn btn-sm btn-comm" data-tp-next>${tpIdx + 1 >= tpQuiz.length ? 'Xem kết quả' : 'Câu tiếp →'}</button>
                   </div>`
                 : ''
@@ -843,7 +844,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
       mainHtml = `
         <section class="clay-card" style="padding:20px;">
           <div style="margin-bottom:12px;">
-            <h2 style="margin:0 0 4px;font-size:19px;color:var(--ac-ink);">🔍 Bóc câu theo âm tiết & đường cao độ (5 bậc Triệu Nguyên Nhậm)</h2>
+            <h2 style="margin:0 0 4px;font-size:19px;color:var(--ac-ink);">Bóc câu theo âm tiết & đường cao độ (5 bậc Triệu Nguyên Nhậm)</h2>
             <div style="font-size:13px;color:var(--ac-muted);">Chọn nhanh câu mẫu phủ đủ 4 quy tắc biến điệu (kể cả nửa thanh 3) hoặc nhập câu Hán tự bất kỳ để nghe chậm giữ cao độ.</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">

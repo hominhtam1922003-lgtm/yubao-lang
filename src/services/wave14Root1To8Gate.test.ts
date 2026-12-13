@@ -313,16 +313,14 @@ describe('Wave 14 · GỐC 1..8 Regression Gates', () => {
   // =========================================================================
   // GỐC 6 — HIỂN THỊ TỐI/SÁNG & DỌN NHÃN NỘI BỘ + VALIDATION TIẾNG VIỆT
   // =========================================================================
-  it('GỐC 6: Chế độ tối trên Tiếng Nhật/Anh/Trung dùng token tối tương phản cao (không trắng trên hồng nhạt #FFF1F2)', async () => {
+  it('GỐC 6: Giao diện luôn giữ nền sáng dịu kính mờ trên Tiếng Nhật/Anh/Trung (không dùng chế độ tối chói tương phản)', async () => {
     await saveSettings({ ageBand: 'adult', activeLang: 'ja', theme: 'dark', onboardingDone: true });
     const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
     const root = document.createElement('div');
     document.body.appendChild(root);
     renderAppShell({ root, lang: 'ja', progress, settings });
-    const stageEl = root.querySelector<HTMLElement>('.yw-study-stage');
-    expect(document.documentElement.dataset.theme).toBe('dark');
-    expect(stageEl?.getAttribute('style') ?? '').not.toContain('#FFF1F2');
-    expect(stageEl?.getAttribute('style') ?? '').toContain('rgba(14, 124, 102');
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(document.documentElement.dataset.backdrop).toBeTruthy();
   });
 
   it('GỐC 6 & 7: ParentAreaScreen dùng novalidate tiếng Việt, từ chối tên toàn khoảng trắng & bỏ nhãn DT2-010/FSRS', async () => {
