@@ -971,12 +971,15 @@ export function installYubaoAssistiveCallButton(deps?: YubaoLiveControllerDeps):
         void rt.liveController?.end();
       }
     }
-    if (rt.isVisible && rt.isOpen) {
-      void refreshEntitlementAndCards(rt).then(() => {
-        if (activeRuntime === rt && rt.isOpen) renderSheet(rt);
-      });
-    } else if (rt.isVisible) {
-      applyOrbVisualState(rt);
+    if (rt.isVisible) {
+      const signedInOrMock = getCurrentAuthKey() !== 'guest' || Boolean(rt.deps?.getIdToken);
+      if (rt.isOpen || signedInOrMock) {
+        void refreshEntitlementAndCards(rt).then(() => {
+          if (activeRuntime === rt && rt.isOpen) renderSheet(rt);
+        });
+      } else {
+        applyOrbVisualState(rt);
+      }
     }
   });
 
@@ -1047,19 +1050,24 @@ export async function syncYubaoAssistiveCallButton(opts?: {
 
   const vp = getViewportSize();
   rt.coords = resolveAssistiveCoordsFromState(rt.posState, vp.w, vp.h);
-  if (getCurrentAuthKey() === 'guest' && !rt.deps?.getIdToken) {
+  const authKey = getCurrentAuthKey();
+  const signedInOrMock = authKey !== 'guest' || Boolean(rt.deps?.getIdToken);
+  if (!signedInOrMock) {
     rt.vipEntitlement = { isVip: false, source: 'none', checkedServer: false };
   }
   applyOrbVisualState(rt);
   armIdleFade(rt);
 
   if (rt.isOpen) {
-    if (rt.vipLoadedForAuthKey !== getCurrentAuthKey()) {
+    if (rt.vipLoadedForAuthKey !== authKey) {
       await refreshEntitlementAndCards(rt);
     }
     if (activeRuntime === rt && rt.isOpen) {
       renderSheet(rt);
     }
+  } else if (signedInOrMock && rt.vipLoadedForAuthKey !== authKey) {
+    // Tự động kiểm tra ngầm quyền VIP ngay khi người dùng đăng nhập để nút nổi bật huy hiệu VIP thay vì ổ khóa
+    void refreshEntitlementAndCards(rt);
   }
 }
 

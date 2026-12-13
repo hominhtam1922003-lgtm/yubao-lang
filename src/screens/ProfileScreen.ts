@@ -94,6 +94,7 @@ import { resetAllBrainStates } from '../services/yubaoBrain';
 import { getYubaoScore } from '../services/yubaoScore';
 import { getHanziScriptMode, setHanziScriptMode } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
+import { checkLiveVipEntitlement, type LiveVipEntitlementStatus } from '../services/yubaoLiveCallService';
 
 export async function renderProfileScreen(root: HTMLElement): Promise<() => void> {
   let [progress, settings, micPermState, allCardsInit] = await Promise.all([
@@ -107,10 +108,14 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   ]);
   let totalSrsCardsCount = allCardsInit.length;
   let fsrsTelemetry: FsrsTelemetrySummary | null = null;
+  let vipStatus: LiveVipEntitlementStatus = { isVip: false, source: 'none', checkedServer: false };
   try {
     fsrsTelemetry = await getLiveFsrsTelemetrySummary();
   } catch {
     fsrsTelemetry = null;
+  }
+  if (getAuthState().kind === 'signed-in') {
+    vipStatus = await checkLiveVipEntitlement().catch(() => vipStatus);
   }
   const currentMicPerm: MicPermissionState = micPermState;
   let body = renderAppShell({ root, lang: settings.activeLang ?? 'zh', progress, settings });
@@ -197,11 +202,14 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   let expandedBadgeId: string | null = null;
 
   const refreshAllProfileData = async () => {
-    const [freshP, freshS, freshCards, freshTelemetry] = await Promise.all([
+    const [freshP, freshS, freshCards, freshTelemetry, freshVip] = await Promise.all([
       ensureProgress(),
       ensureSettings(),
       getAllCards().catch(() => []),
       getLiveFsrsTelemetrySummary().catch(() => null),
+      getAuthState().kind === 'signed-in'
+        ? checkLiveVipEntitlement().catch((): LiveVipEntitlementStatus => ({ isVip: false, source: 'none', checkedServer: false }))
+        : Promise.resolve<LiveVipEntitlementStatus>({ isVip: false, source: 'guest', checkedServer: false }),
     ]);
     if (disposed) return;
     progress = freshP;
@@ -209,6 +217,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     allCardsInit = freshCards;
     totalSrsCardsCount = freshCards.length;
     fsrsTelemetry = freshTelemetry;
+    vipStatus = freshVip;
     body = renderAppShell({ root, lang: settings.activeLang ?? 'zh', progress, settings });
     render();
   };
@@ -314,7 +323,14 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
               ${escapeHtml((settings.learnerName || 'B')[0].toUpperCase())}
             </div>
             <div>
-              <div data-pr-account-name style="font-size:18px;font-weight:800;color:var(--ac-ink);">${escapeHtml(userLabel)}</div>
+              <div data-pr-account-name style="font-size:18px;font-weight:800;color:var(--ac-ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span>${escapeHtml(userLabel)}</span>
+                ${
+                  isSignedIn && vipStatus.isVip
+                    ? `<span data-pr-vip-badge style="display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:linear-gradient(135deg,#F59E0B,#D97706);color:#FFFFFF;font-size:11px;font-weight:800;letter-spacing:0.03em;box-shadow:0 2px 6px rgba(217,119,6,0.28);">VIP · Yubao AI</span>`
+                    : ''
+                }
+              </div>
               <div data-pr-account-sub style="font-size:13px;color:var(--ac-muted);">
                 ${
                   curAuth.kind === 'signed-in'

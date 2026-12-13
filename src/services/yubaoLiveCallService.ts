@@ -112,11 +112,17 @@ export function isAllowedLiveProxyBaseUrl(rawUrl: string): boolean {
   }
 }
 
+/** Máy chủ Cloudflare Worker chính thức cho Gọi thoại Yubao AI & xác minh quyền VIP (dùng làm mặc định khi build web chưa cấu hình biến VITE_GEMINI_PROXY_URL). */
+export const DEFAULT_LIVE_GEMINI_PROXY_URL = 'https://yubao-gemini-proxy.yubao-app.workers.dev';
+
 export function getLiveVoiceTokenEndpoint(): string {
+  const envUrl = String(
+    (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_GEMINI_PROXY_URL ?? '',
+  ).trim();
   const raw =
     proxyUrlOverrideForTests !== null
       ? proxyUrlOverrideForTests
-      : String((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_GEMINI_PROXY_URL ?? '');
+      : envUrl || DEFAULT_LIVE_GEMINI_PROXY_URL;
   const clean = raw.trim().replace(/\/+$/, '');
   return isAllowedLiveProxyBaseUrl(clean) ? clean : '';
 }
