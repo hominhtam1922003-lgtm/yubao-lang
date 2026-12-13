@@ -71,7 +71,7 @@ function getBounds(viewportW: number, viewportH: number, orbSize = ORB_SIZE) {
   const safeH = Math.max(orbSize + 120, Number.isFinite(viewportH) ? viewportH : 844);
   const edgeMargin = 12;
   const topMin = 16;
-  const bottomClearance = safeW <= 768 ? 88 : 20;
+  const bottomClearance = safeW <= 780 ? 88 : 20;
   const bottomMax = Math.max(topMin, safeH - orbSize - bottomClearance);
   const leftX = edgeMargin;
   const rightX = Math.max(edgeMargin, safeW - orbSize - edgeMargin);
@@ -135,7 +135,7 @@ export function computeAssistiveSheetPosition(
   const margin = 12;
   const gap = 10;
   const effectiveW = Math.min(sheetW, safeW - margin * 2);
-  const bottomSafe = safeW <= 768 ? 84 : 16;
+  const bottomSafe = safeW <= 780 ? 84 : 16;
   const maxTop = Math.max(margin, safeH - sheetH - bottomSafe);
   const maxLeft = Math.max(margin, safeW - effectiveW - margin);
 
@@ -149,14 +149,12 @@ export function computeAssistiveSheetPosition(
     };
   }
 
-  // Điện thoại hẹp: căn theo mép nút và mở ngay phía trên nút (hoặc phía dưới nếu nút đang ở sát đỉnh)
+  // Điện thoại hẹp: ưu tiên phía có đủ chỗ cho chiều cao sheet (tránh đè lên nút tròn)
   const preferredLeft = edge === 'left' ? margin : maxLeft;
   const spaceAbove = orbY - margin - gap;
   const spaceBelow = safeH - bottomSafe - (orbY + orbSize + gap);
-  const preferredTop =
-    spaceAbove >= Math.min(sheetH, 220) || spaceAbove >= spaceBelow
-      ? orbY - sheetH - gap
-      : orbY + orbSize + gap;
+  const openAbove = spaceAbove >= sheetH || (spaceBelow < sheetH && spaceAbove >= spaceBelow);
+  const preferredTop = openAbove ? orbY - sheetH - gap : orbY + orbSize + gap;
 
   return {
     left: Math.round(clampNumber(preferredLeft, margin, maxLeft)),
@@ -393,7 +391,10 @@ async function refreshEntitlementAndCards(rt: AssistiveRuntime): Promise<void> {
     } catch {
       rt.vipEntitlement = { isVip: false, source: 'none', checkedServer: false };
     }
-    rt.vipLoadedForAuthKey = authKey;
+    // Chỉ cache kết quả VIP khi đã xác minh thật với máy chủ (hoặc đang là VIP); mất mạng tạm thời sẽ cho phép thử lại khi chạm lần sau
+    if (rt.vipEntitlement.checkedServer || rt.vipEntitlement.isVip || authKey === 'guest') {
+      rt.vipLoadedForAuthKey = authKey;
+    }
   }
   applyOrbVisualState(rt);
 }
@@ -453,7 +454,34 @@ function renderSheet(rt: AssistiveRuntime): void {
   `;
 
   let bodyHtml = '';
-  if (!liveEnabled) {
+  if (calling) {
+    bodyHtml = `
+      <div data-assistive-call-active style="display:grid;gap:8px;text-align:center;">
+        <div class="yb-assistive-voice-orb" aria-hidden="true">${ASSISTIVE_ORB_ICON_SVG}</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
+          <span data-assistive-call-timer style="font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;padding:2px 9px;border-radius:999px;background:rgba(14,165,233,0.12);color:#0369A1;">${formatTimerMMSS(rt.liveRemainingSec)}</span>
+        </div>
+        <div data-assistive-call-status style="font-size:12px;font-weight:700;color:var(--ac-ink-2);line-height:1.35;min-height:16px;">${escapeHtml(rt.liveStatusText || 'Đang kết nối Yubao…')}</div>
+        <div data-assistive-call-waveform>${renderBarsHtml(rt.liveBars)}</div>
+        ${
+          rt.guardrailWarning
+            ? `<div data-assistive-guardrail-warn style="padding:6px 9px;border-radius:10px;background:rgba(254,243,199,0.85);border:1px solid rgba(217,119,6,0.28);color:#92400E;font-size:11px;font-weight:700;line-height:1.35;text-align:left;">${escapeHtml(rt.guardrailWarning)}</div>`
+            : ''
+        }
+        <div class="yb-assistive-call-controls">
+          <button type="button" class="yb-assistive-round-btn ${rt.isLiveMuted ? 'is-muted' : ''}" data-assistive-call-mute aria-label="${rt.isLiveMuted ? 'Bật micro' : 'Tắt tiếng micro'}" title="${rt.isLiveMuted ? 'Bật Micro' : 'Tắt tiếng'}">
+            ${rt.isLiveMuted ? MIC_OFF_MINI_SVG : UI_STROKE_ICONS.mic}
+          </button>
+          <button type="button" class="yb-assistive-round-btn" data-assistive-minimize aria-label="Thu gọn về nút nổi" title="Thu gọn về nút nổi">
+            ${MINIMIZE_MINI_SVG}
+          </button>
+          <button type="button" class="yb-assistive-round-btn is-end" data-assistive-call-end aria-label="Kết thúc cuộc gọi" title="Kết thúc cuộc gọi">
+            ${UI_STROKE_ICONS.phoneOff}
+          </button>
+        </div>
+      </div>
+    `;
+  } else if (!liveEnabled) {
     bodyHtml = `
       <div data-assistive-disabled style="padding:10px 12px;border-radius:14px;background:rgba(254,243,199,0.75);font-size:12px;font-weight:700;color:#92400E;">
         Tính năng gọi thoại Yubao AI đang tạm ngưng bảo trì.
@@ -480,33 +508,6 @@ function renderSheet(rt: AssistiveRuntime): void {
             ? `<div data-assistive-call-error style="padding:8px 10px;border-radius:12px;background:rgba(254,226,226,0.85);color:#B91C1C;font-size:11.5px;font-weight:700;">${escapeHtml(rt.liveErrorText)}</div>`
             : ''
         }
-      </div>
-    `;
-  } else if (calling) {
-    bodyHtml = `
-      <div data-assistive-call-active style="display:grid;gap:8px;text-align:center;">
-        <div class="yb-assistive-voice-orb" aria-hidden="true">${ASSISTIVE_ORB_ICON_SVG}</div>
-        <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
-          <span data-assistive-call-timer style="font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;padding:2px 9px;border-radius:999px;background:rgba(14,165,233,0.12);color:#0369A1;">${formatTimerMMSS(rt.liveRemainingSec)}</span>
-        </div>
-        <div data-assistive-call-status style="font-size:12px;font-weight:700;color:var(--ac-ink-2);line-height:1.35;min-height:16px;">${escapeHtml(rt.liveStatusText || 'Đang kết nối Yubao…')}</div>
-        <div data-assistive-call-waveform>${renderBarsHtml(rt.liveBars)}</div>
-        ${
-          rt.guardrailWarning
-            ? `<div data-assistive-guardrail-warn style="padding:6px 9px;border-radius:10px;background:rgba(254,243,199,0.85);border:1px solid rgba(217,119,6,0.28);color:#92400E;font-size:11px;font-weight:700;line-height:1.35;text-align:left;">${escapeHtml(rt.guardrailWarning)}</div>`
-            : ''
-        }
-        <div class="yb-assistive-call-controls">
-          <button type="button" class="yb-assistive-round-btn ${rt.isLiveMuted ? 'is-muted' : ''}" data-assistive-call-mute aria-label="${rt.isLiveMuted ? 'Bật micro' : 'Tắt tiếng micro'}" title="${rt.isLiveMuted ? 'Bật Micro' : 'Tắt tiếng'}">
-            ${rt.isLiveMuted ? MIC_OFF_MINI_SVG : UI_STROKE_ICONS.mic}
-          </button>
-          <button type="button" class="yb-assistive-round-btn" data-assistive-minimize aria-label="Thu gọn về nút nổi" title="Thu gọn về nút nổi">
-            ${MINIMIZE_MINI_SVG}
-          </button>
-          <button type="button" class="yb-assistive-round-btn is-end" data-assistive-call-end aria-label="Kết thúc cuộc gọi" title="Kết thúc cuộc gọi">
-            ${UI_STROKE_ICONS.phoneOff}
-          </button>
-        </div>
       </div>
     `;
   } else {
@@ -579,6 +580,9 @@ function renderSheet(rt: AssistiveRuntime): void {
   rt.sheetEl.querySelector('[data-assistive-open-signin]')?.addEventListener('click', async () => {
     audioService.playSfx('tap');
     const s = rt.currentSettings ?? (await ensureSettings());
+    // Đóng sheet trước khi mở AuthModal/ParentGateModal để không bao giờ chắn tương tác modal
+    rt.isOpen = false;
+    renderSheet(rt);
     openAuthModalWithComplianceGate(s, {
       titleVi: 'Đăng nhập để gọi trực tiếp Yubao AI',
       subtitleVi: 'Đăng nhập tài khoản VIP giúp bảo vệ hạn mức và đồng bộ từ vựng ôn tập.',
@@ -963,6 +967,9 @@ export function installYubaoAssistiveCallButton(deps?: YubaoLiveControllerDeps):
     rt.vipLoadedForAuthKey = null;
     if (getAuthState().kind !== 'signed-in' && !rt.deps?.getIdToken) {
       rt.vipEntitlement = { isVip: false, source: 'none', checkedServer: false };
+      if (isRuntimeCallActive(rt)) {
+        void rt.liveController?.end();
+      }
     }
     if (rt.isVisible && rt.isOpen) {
       void refreshEntitlementAndCards(rt).then(() => {
@@ -1025,6 +1032,9 @@ export async function syncYubaoAssistiveCallButton(opts?: {
   rt.rootEl.hidden = !visible;
 
   if (!visible) {
+    if (isRuntimeCallActive(rt)) {
+      void rt.liveController?.end();
+    }
     rt.isOpen = false;
     rt.backdropEl.hidden = true;
     rt.sheetEl.hidden = true;

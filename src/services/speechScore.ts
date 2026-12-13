@@ -803,28 +803,42 @@ export function startLiveSpeechCapture(opts: {
     };
   };
 
+  const joiner = opts.lang.toLowerCase().startsWith('en') ? ' ' : '';
+
   rec.onresult = (ev) => {
     if (aborted) return;
     const finalChunks: string[] = [];
+    const finalConfs: number[] = [];
+    const allChunks: string[] = [];
+    const allConfs: number[] = [];
     const altMap = new Map<string, number>();
-    let liveJoined = '';
 
     for (let i = 0; i < ev.results.length; i++) {
       const r = ev.results[i];
       if (!r || !r[0]) continue;
       const t0 = String(r[0].transcript ?? '').trim();
-      if (t0) liveJoined = liveJoined ? `${liveJoined} ${t0}` : t0;
+      const c0 = typeof r[0].confidence === 'number' && r[0].confidence > 0 ? r[0].confidence : r.isFinal ? 0.8 : 0.72;
+      if (t0) {
+        allChunks.push(t0);
+        allConfs.push(c0);
+      }
       if (r.isFinal) {
-        if (t0) finalChunks.push(t0);
-        for (let k = 0; k < r.length; k++) {
-          const item = r[k];
-          const txt = String(item?.transcript ?? '').trim();
-          if (!txt) continue;
-          const conf = typeof item.confidence === 'number' && item.confidence > 0 ? item.confidence : 0.72;
-          const prev = altMap.get(txt) ?? 0;
-          if (conf > prev) altMap.set(txt, conf);
+        if (t0) {
+          finalChunks.push(t0);
+          finalConfs.push(c0);
         }
-      } else {
+        // Chỉ đưa phương án rời vào altMap khi chỉ có 1 đoạn, tránh mảnh rời đè mất câu ghép đầy đủ
+        if (ev.results.length === 1) {
+          for (let k = 0; k < r.length; k++) {
+            const item = r[k];
+            const txt = String(item?.transcript ?? '').trim();
+            if (!txt) continue;
+            const conf = typeof item.confidence === 'number' && item.confidence > 0 ? item.confidence : 0.72;
+            const prev = altMap.get(txt) ?? 0;
+            if (conf > prev) altMap.set(txt, conf);
+          }
+        }
+      } else if (ev.results.length === 1) {
         for (let k = 0; k < r.length; k++) {
           const item = r[k];
           const txt = String(item?.transcript ?? '').trim();
@@ -836,19 +850,36 @@ export function startLiveSpeechCapture(opts: {
       }
     }
 
-    if (finalChunks.length > 0) {
-      const joinedFinal = finalChunks.join(' ').trim();
-      if (joinedFinal && !altMap.has(joinedFinal)) {
-        altMap.set(joinedFinal, 0.78);
+    const liveJoined = allChunks.join(joiner).trim();
+    const joinedFinal = finalChunks.join(joiner).trim();
+    const avgAllConf = allConfs.length > 0 ? allConfs.reduce((a, b) => a + b, 0) / allConfs.length : 0.74;
+    const avgFinalConf = finalConfs.length > 0 ? finalConfs.reduce((a, b) => a + b, 0) / finalConfs.length : 0.8;
+
+    if (allChunks.length > 0) {
+      const ordered: Array<{ text: string; confidence: number }> = [];
+      const seen = new Set<string>();
+      // Ưu tiên chuỗi đầy đủ (gồm cả phần cuối đang interim khi thả tay Push-to-Talk) để không bao giờ cắt cụt nửa sau câu
+      if (liveJoined && liveJoined !== joinedFinal) {
+        seen.add(liveJoined);
+        ordered.push({ text: liveJoined, confidence: Math.max(0.82, avgAllConf) });
       }
-      bestFinal = Array.from(altMap.entries())
+      if (joinedFinal && !seen.has(joinedFinal)) {
+        seen.add(joinedFinal);
+        ordered.push({ text: joinedFinal, confidence: Math.max(0.8, avgFinalConf) });
+      }
+      const extraAlts = Array.from(altMap.entries())
+        .filter(([txt]) => !seen.has(txt))
         .map(([text, confidence]) => ({ text, confidence }))
         .sort((a, b) => b.confidence - a.confidence);
-    } else if (liveJoined) {
-      if (!altMap.has(liveJoined)) altMap.set(liveJoined, 0.66);
-      latestInterim = Array.from(altMap.entries())
-        .map(([text, confidence]) => ({ text, confidence }))
-        .sort((a, b) => b.confidence - a.confidence);
+      for (const item of extraAlts) {
+        seen.add(item.text);
+        ordered.push(item);
+      }
+      if (finalChunks.length > 0) {
+        bestFinal = ordered;
+      } else {
+        latestInterim = ordered;
+      }
     }
 
     if (liveJoined) {

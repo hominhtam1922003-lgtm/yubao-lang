@@ -13,7 +13,6 @@ import {
   EMAIL_OTP_RESEND_COOLDOWN_SEC,
   getGuestProgressSummary,
   getPendingEmailOtpInfo,
-  getPendingGuestSyncDecision,
   isGuestMode,
   onEmailOtpBootOutcome,
   onGoogleRedirectOutcome,
@@ -197,9 +196,9 @@ export function openAuthModal(opts?: AuthModalOptions): void {
   let statusErr = Boolean(statusMsg);
   let busy = false;
   let guestSummary: GuestProgressSummary | null = null;
-  let guestSyncDecision: GuestSyncDecision = getPendingGuestSyncDecision();
-  setPendingGuestSyncDecision(guestSyncDecision);
+  let guestSyncDecision: GuestSyncDecision = 'merge';
   let modalClosed = false;
+  let submittedAuthFlow = false;
   const isModalOpen = () => !modalClosed && activeModal === backdrop && backdrop.isConnected;
   const stopOtpCooldown = () => {
     if (otpCooldownTimer !== null) {
@@ -210,6 +209,9 @@ export function openAuthModal(opts?: AuthModalOptions): void {
   const closeThisModal = () => {
     modalClosed = true;
     stopOtpCooldown();
+    if (!submittedAuthFlow) {
+      setPendingGuestSyncDecision('merge');
+    }
     closeAuthModal();
   };
   const startOtpCooldown = (seconds = EMAIL_OTP_RESEND_COOLDOWN_SEC) => {
@@ -555,6 +557,8 @@ export function openAuthModal(opts?: AuthModalOptions): void {
 
     const handleGoogleSignIn = async () => {
       if (!assertConsentsOrError()) return;
+      submittedAuthFlow = true;
+      setPendingGuestSyncDecision(guestSyncDecision);
       busy = true;
       statusMsg = '';
       statusCode = '';
@@ -651,6 +655,8 @@ export function openAuthModal(opts?: AuthModalOptions): void {
           return;
         }
       }
+      submittedAuthFlow = true;
+      setPendingGuestSyncDecision(guestSyncDecision);
       busy = true;
       statusMsg = '';
       statusCode = '';
@@ -690,6 +696,8 @@ export function openAuthModal(opts?: AuthModalOptions): void {
         render();
         return;
       }
+      submittedAuthFlow = true;
+      setPendingGuestSyncDecision(guestSyncDecision);
       busy = true;
       statusMsg = '';
       statusCode = '';
@@ -735,6 +743,8 @@ export function openAuthModal(opts?: AuthModalOptions): void {
         render();
         return;
       }
+      submittedAuthFlow = true;
+      setPendingGuestSyncDecision(guestSyncDecision);
       busy = true;
       statusMsg = '';
       statusCode = '';

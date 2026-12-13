@@ -14,9 +14,10 @@ function tokenizeForDiff(lang: 'zh' | 'en' | 'ja' | 'vi', raw: string): string[]
   if (!clean) return [];
   if (lang === 'en' || lang === 'vi') {
     return clean
-      .replace(/[.,!?;:"'“”‘’()—–]/g, '')
+      .replace(/[’‘]/g, "'")
+      .replace(/[.,!?;:"“”()—–]/g, '')
       .split(/\s+/)
-      .map((t) => t.trim())
+      .map((t) => t.replace(/^'+|'+$/g, '').trim())
       .filter(Boolean);
   }
   return Array.from(clean.replace(/[，。！？、；：.,!?\s\u3000「」『』・]/g, ''));
@@ -34,7 +35,7 @@ export function computeTileDiff(opts: {
   const eToks =
     opts.expectedTokens && opts.expectedTokens.length > 0 ? [...opts.expectedTokens] : tokenizeForDiff(lang, expected);
 
-  const norm = (s: string) => s.trim().toLowerCase();
+  const norm = (s: string) => s.replace(/[’‘]/g, "'").trim().toLowerCase();
   const userItems: TileDiffItem[] = uToks.map((tok, i) => ({
     token: tok,
     matched: i < eToks.length && norm(tok) === norm(eToks[i]),

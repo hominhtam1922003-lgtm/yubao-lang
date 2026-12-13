@@ -626,9 +626,12 @@ export class YubaoLiveCallController {
   private activeOpts: StartLiveCallOptions | null = null;
   private endingPromise: Promise<LiveCallSummary | null> | null = null;
   private abuseStrikes = 0;
-  private flaggedTurnIds = new Set<string>();
+  private flaggedNonSevereTurnIds = new Set<string>();
+  private flaggedSevereTurnIds = new Set<string>();
   private lastVoiceActivityMs = 0;
   private setupCompleted = false;
+  private abortedBeforeReady = false;
+  private pageHideHandler: (() => void) | null = null;
   private endedReason: 'user' | 'timeout' | 'idle-silence' | 'guardrail-cutoff' | 'network' = 'user';
 
   constructor(deps: YubaoLiveControllerDeps = {}) {
@@ -741,17 +744,20 @@ export class YubaoLiveCallController {
   }
 
   private inspectTurnWithWatchdog(entry: LiveTranscriptEntry): boolean {
-    if (this.flaggedTurnIds.has(entry.id)) return false;
+    if (this.flaggedSevereTurnIds.has(entry.id)) return false;
     const verdict =
       entry.speaker === 'user'
         ? classifyLiveVoiceUtterance(entry.text)
         : classifyLiveAiOutputDrift(entry.text);
     if (!verdict.flagged) return false;
+    // Nếu lượt đã bị cảnh báo nhẹ trước đó, chỉ xử lý tiếp khi phát hiện vi phạm nghiêm trọng (severe)
+    if (!verdict.severe && this.flaggedNonSevereTurnIds.has(entry.id)) return false;
 
-    this.flaggedTurnIds.add(entry.id);
     if (verdict.severe) {
+      this.flaggedSevereTurnIds.add(entry.id);
       this.abuseStrikes = LIVE_MAX_ABUSE_STRIKES;
     } else {
+      this.flaggedNonSevereTurnIds.add(entry.id);
       this.abuseStrikes = Math.min(LIVE_MAX_ABUSE_STRIKES, this.abuseStrikes + 1);
     }
 
@@ -855,8 +861,10 @@ export class YubaoLiveCallController {
     this.sessionId = '';
     this.endingPromise = null;
     this.abuseStrikes = 0;
-    this.flaggedTurnIds.clear();
+    this.flaggedNonSevereTurnIds.clear();
+    this.flaggedSevereTurnIds.clear();
     this.setupCompleted = false;
+    this.abortedBeforeReady = false;
     this.lastVoiceActivityMs = Date.now();
     this.endedReason = 'user';
 
@@ -894,9 +902,20 @@ export class YubaoLiveCallController {
     }
 
     try {
-      this.stream = await getUserMediaFn({
+      const acquiredStream = await getUserMediaFn({
         audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
       });
+      if (this.abortedBeforeReady) {
+        acquiredStream.getTracks().forEach((tr) => {
+          try {
+            tr.stop();
+          } catch {
+            // ignore
+          }
+        });
+        return { ok: false, errorCode: 'cancelled', errorMessageVi: 'Cuộc gọi đã được hủy.' };
+      }
+      this.stream = acquiredStream;
     } catch {
       const msg = 'Không mở được micro. Hãy cấp quyền Micro trong cài đặt trình duyệt/thiết bị.';
       this.setState('error', msg);
@@ -908,6 +927,10 @@ export class YubaoLiveCallController {
 
     try {
       this.existingCards = await getAllCards().catch(() => []);
+      if (this.abortedBeforeReady) {
+        await this.cleanupHardwareOnly();
+        return { ok: false, errorCode: 'cancelled', errorMessageVi: 'Cuộc gọi đã được hủy.' };
+      }
       const { learnedWords, weakWords } = buildLearnedAndWeakContext(opts.lang, this.existingCards);
 
       const fetchFn = this.deps.fetchImpl ?? fetch;
@@ -931,6 +954,13 @@ export class YubaoLiveCallController {
       });
 
       const payload = (await res.json()) as LiveTokenResponse;
+      if (this.abortedBeforeReady) {
+        if (payload.ok && payload.sessionId) {
+          this.sessionId = payload.sessionId;
+        }
+        await this.cleanupHardwareOnly();
+        return { ok: false, errorCode: 'cancelled', errorMessageVi: 'Cuộc gọi đã được hủy.' };
+      }
       if (!res.ok || !payload.ok || !payload.token || !payload.wsUrl) {
         const msg = payload.error || 'Không thể mở phiên gọi trực tiếp lúc này.';
         await this.cleanupHardwareOnly();
@@ -955,6 +985,10 @@ export class YubaoLiveCallController {
       if (ctx?.state === 'suspended' && ctx.resume) {
         await ctx.resume().catch(() => {});
       }
+      if (this.abortedBeforeReady) {
+        await this.cleanupHardwareOnly();
+        return { ok: false, errorCode: 'cancelled', errorMessageVi: 'Cuộc gọi đã được hủy.' };
+      }
 
       const wsFullUrl = `${payload.wsUrl}?access_token=${encodeURIComponent(payload.token)}`;
       const ws = this.deps.webSocketFactory
@@ -962,7 +996,22 @@ export class YubaoLiveCallController {
         : (new WebSocket(wsFullUrl) as unknown as LiveWebSocketLike);
       this.ws = ws;
 
+      if (typeof window !== 'undefined' && !this.pageHideHandler) {
+        this.pageHideHandler = () => {
+          void this.end();
+        };
+        window.addEventListener('pagehide', this.pageHideHandler);
+      }
+
       ws.onopen = () => {
+        if (this.abortedBeforeReady || this.ws !== ws) {
+          try {
+            ws.close(1000, 'cancelled');
+          } catch {
+            // ignore
+          }
+          return;
+        }
         this.setState('connected', 'Đã nối máy Yubao — đang khởi tạo giọng nói…');
         ws.send(
           JSON.stringify({
@@ -976,10 +1025,15 @@ export class YubaoLiveCallController {
       };
 
       ws.onmessage = (ev: MessageEvent) => {
+        if (this.abortedBeforeReady || this.ws !== ws) return;
         if (typeof ev.data === 'string') {
           this.handleServerJsonMessage(ev.data);
         } else if (ev.data instanceof Blob) {
-          void ev.data.text().then((t) => this.handleServerJsonMessage(t));
+          void ev.data.text().then((t) => {
+            if (!this.abortedBeforeReady && this.ws === ws) {
+              this.handleServerJsonMessage(t);
+            }
+          });
         }
       };
 
@@ -1077,6 +1131,10 @@ export class YubaoLiveCallController {
   }
 
   private async cleanupHardwareOnly(): Promise<void> {
+    if (this.pageHideHandler && typeof window !== 'undefined') {
+      window.removeEventListener('pagehide', this.pageHideHandler);
+      this.pageHideHandler = null;
+    }
     if (this.countdownTimer) {
       clearInterval(this.countdownTimer);
       this.countdownTimer = null;
@@ -1107,6 +1165,8 @@ export class YubaoLiveCallController {
     if (this.ws) {
       const socket = this.ws;
       this.ws = null;
+      socket.onopen = null;
+      socket.onmessage = null;
       socket.onclose = null;
       socket.onerror = null;
       try {
@@ -1126,6 +1186,7 @@ export class YubaoLiveCallController {
   }
 
   async end(): Promise<LiveCallSummary | null> {
+    this.abortedBeforeReady = true;
     if (this.endingPromise) return this.endingPromise;
     if (this.state === 'idle' || this.state === 'ended') return null;
 

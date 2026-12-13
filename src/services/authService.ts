@@ -483,23 +483,44 @@ export async function getCurrentUserVipFromClaims(forceRefresh = false): Promise
 export type GuestSyncDecision = 'merge' | 'cloud-only';
 
 const PENDING_GUEST_SYNC_DECISION_KEY = 'yubao-pending-guest-sync-decision-v1';
+const PENDING_GUEST_SYNC_DECISION_TTL_MS = 15 * 60 * 1000; // 15 phút (giữ bền qua Google Redirect & Email OTP mở tab mới)
 
 /** Lưu lựa chọn của người học Khách trước khi đăng nhập/tạo tài khoản (giữ bền qua cả Google Redirect & Email OTP). */
 export function setPendingGuestSyncDecision(decision: GuestSyncDecision): void {
+  const payload = JSON.stringify({
+    decision,
+    expiresAt: Date.now() + PENDING_GUEST_SYNC_DECISION_TTL_MS,
+  });
+  safeStorageSetItem(PENDING_GUEST_SYNC_DECISION_KEY, payload, 'authService:guestSyncDecision');
   try {
     if (typeof sessionStorage !== 'undefined') {
-      sessionStorage.setItem(PENDING_GUEST_SYNC_DECISION_KEY, decision);
+      sessionStorage.setItem(PENDING_GUEST_SYNC_DECISION_KEY, payload);
     }
   } catch {
     // ignore private mode
   }
 }
 
+function parsePendingGuestSyncRaw(raw: string | null): GuestSyncDecision | null {
+  if (!raw) return null;
+  if (raw === 'cloud-only' || raw === 'merge') return raw;
+  try {
+    const parsed = JSON.parse(raw) as { decision?: unknown; expiresAt?: unknown };
+    if (typeof parsed.expiresAt === 'number' && parsed.expiresAt < Date.now()) return null;
+    if (parsed.decision === 'cloud-only' || parsed.decision === 'merge') return parsed.decision;
+  } catch {
+    // ignore malformed
+  }
+  return null;
+}
+
 export function getPendingGuestSyncDecision(): GuestSyncDecision {
+  const fromLocal = parsePendingGuestSyncRaw(safeStorageGetItem(PENDING_GUEST_SYNC_DECISION_KEY));
+  if (fromLocal) return fromLocal;
   try {
     if (typeof sessionStorage !== 'undefined') {
-      const raw = sessionStorage.getItem(PENDING_GUEST_SYNC_DECISION_KEY);
-      if (raw === 'cloud-only' || raw === 'merge') return raw;
+      const fromSess = parsePendingGuestSyncRaw(sessionStorage.getItem(PENDING_GUEST_SYNC_DECISION_KEY));
+      if (fromSess) return fromSess;
     }
   } catch {
     // ignore
@@ -507,8 +528,8 @@ export function getPendingGuestSyncDecision(): GuestSyncDecision {
   return 'merge';
 }
 
-export function consumePendingGuestSyncDecision(): GuestSyncDecision {
-  const decision = getPendingGuestSyncDecision();
+export function clearPendingGuestSyncDecision(): void {
+  safeStorageRemoveItem(PENDING_GUEST_SYNC_DECISION_KEY, 'authService:guestSyncDecisionClear');
   try {
     if (typeof sessionStorage !== 'undefined') {
       sessionStorage.removeItem(PENDING_GUEST_SYNC_DECISION_KEY);
@@ -516,6 +537,11 @@ export function consumePendingGuestSyncDecision(): GuestSyncDecision {
   } catch {
     // ignore
   }
+}
+
+export function consumePendingGuestSyncDecision(): GuestSyncDecision {
+  const decision = getPendingGuestSyncDecision();
+  clearPendingGuestSyncDecision();
   return decision;
 }
 
@@ -539,15 +565,26 @@ export async function getGuestProgressSummary(): Promise<GuestProgressSummary> {
     const progress = bundle?.progress ?? null;
     const duoSnap = exportDuoCloudSnapshot();
     const langSnap = exportMultiLangCloudSnapshot();
-    const completedLessons =
-      (progress?.completedLessons?.length ?? 0) +
-      duoSnap.completedNodeKeys.length +
-      (langSnap.en?.completedSteps?.length ?? 0) +
-      (langSnap.ja?.completedSteps?.length ?? 0);
+    // Tránh đếm trùng bài ZH giữa progress.completedLessons và duoSnap.completedNodeKeys
+    const zhLessons = Math.max(
+      progress?.completedLessons?.length ?? 0,
+      duoSnap.completedNodeKeys.length,
+      duoSnap.completedUnitIds.length,
+    );
+    const enLessons = langSnap.en?.completedSteps?.length ?? 0;
+    const jaLessons = langSnap.ja?.completedSteps?.length ?? 0;
+    const completedLessons = zhLessons + enLessons + jaLessons;
+    const extraPracticeCount =
+      duoSnap.legendaryUnitKeys.length +
+      duoSnap.masteredHanzi.length +
+      (langSnap.en?.legendaryUnits?.length ?? 0) +
+      (langSnap.en?.masteredSymbols?.length ?? 0) +
+      (langSnap.ja?.legendaryUnits?.length ?? 0) +
+      (langSnap.ja?.masteredSymbols?.length ?? 0);
     const xp = progress?.xp ?? 0;
     const srsCards = cards.length;
     return {
-      hasProgress: xp > 0 || completedLessons > 0 || srsCards > 0,
+      hasProgress: xp > 0 || completedLessons > 0 || srsCards > 0 || extraPracticeCount > 0,
       xp,
       completedLessons,
       srsCards,
@@ -1428,8 +1465,24 @@ export async function resetAllProgressAndCloud(): Promise<{ ok: boolean; error?:
   });
 }
 
+let authSessionGeneration = 0;
+
+/** Dọn toàn bộ các kho localStorage & weaknessProfile gắn phạm vi Khách (unscoped) mà không đụng IDB. */
+async function clearGuestScopedStoresUnlocked(): Promise<void> {
+  setActiveAccountScope(null);
+  invalidateBrainCache();
+  clearDuoLocalData();
+  clearLangLocalData();
+  resetAllBrainStates();
+  clearMockBestScores();
+  clearMonthlyAttemptRollups();
+  importDailyQuestCloudSnapshot({}, { replace: true });
+  await importWeaknessProfiles([], { replace: true });
+}
+
 /** Hỗ trợ test đặt phiên đăng nhập giả lập để kiểm thử trực tiếp `syncCloudProgress()` & cô lập uid (DT2-075). */
 export function setAuthUserForTests(user: AuthUserView | null): void {
+  authSessionGeneration += 1;
   if (!user) {
     setActiveAccountScope(null);
     invalidateBrainCache();
@@ -1440,6 +1493,9 @@ export function setAuthUserForTests(user: AuthUserView | null): void {
 }
 
 function notifySignedIn(user: AuthUserView): void {
+  if (state.kind !== 'signed-in' || state.user.uid !== user.uid) {
+    authSessionGeneration += 1;
+  }
   setActiveAccountScope(user.uid);
   invalidateBrainCache();
   const persisted = readPersistedSyncMeta(user.uid);
@@ -1459,8 +1515,14 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
   return withExclusiveLock(CLOUD_SYNC_LOCK, async () => {
     if (state.kind !== 'signed-in') return { ok: false, error: 'Đang ở chế độ Khách.' };
     const currentUser = state.user;
+    const sessionGen = authSessionGeneration;
+    const isStaleSession = () =>
+      sessionGen !== authSessionGeneration || state.kind !== 'signed-in' || state.user.uid !== currentUser.uid;
     const prevLastSyncAt = state.lastSyncAt ?? readPersistedSyncMeta(currentUser.uid).lastSyncAt;
     const recordSyncFailure = (errMsg: string, code?: string): { ok: false; error: string; code?: string } => {
+      if (isStaleSession()) {
+        return { ok: false, error: 'Phiên đăng nhập đã thay đổi.' };
+      }
       const errAt = new Date().toISOString();
       if (!code || !NON_RETRYABLE_SYNC_CODES.has(code)) {
         markPendingOfflineSync();
@@ -1501,12 +1563,16 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
       // Cô lập tài khoản trên cùng thiết bị: nếu dữ liệu local thuộc uid KHÁC -> KHÔNG merge chéo (DT2-057 H47/H79)
       const prevOwnerUid = getLocalOwnerUid();
       const switchedAccount = Boolean(prevOwnerUid && prevOwnerUid !== currentUser.uid);
-      const guestDecision = !prevOwnerUid ? consumePendingGuestSyncDecision() : 'merge';
+      // Đọc (chưa tiêu thụ) quyết định đồng bộ Khách — chỉ tiêu thụ sau khi lưu local thành công để lỗi mạng không làm mất lựa chọn
+      const guestDecision = !prevOwnerUid ? getPendingGuestSyncDecision() : 'merge';
       const discardGuestLocal = !prevOwnerUid && guestDecision === 'cloud-only';
       const shouldReplaceLocal = switchedAccount || discardGuestLocal;
 
       // Bước 1: Đọc bản cloud qua cổng Firestore hợp lệ duy nhất TRƯỚC khi chụp local (loại bỏ cửa sổ đua đọc-ghi DT2-077 H95)
       const readRes = await readCloudBackupDocViaGate(currentUser.uid);
+      if (isStaleSession()) {
+        return { ok: false, error: 'Phiên đăng nhập đã thay đổi.' };
+      }
       if (typeof readRes.serverNowMs === 'number' && Number.isFinite(readRes.serverNowMs)) {
         syncServerClock(readRes.serverNowMs);
       }
@@ -1547,10 +1613,69 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
 
       // Bước 3: Chụp lại local TƯƠI + gộp + áp xuống local TRONG CÙNG KHÓA PROGRESS_MUTATION_LOCK (chống đua DT2-077)
       const finalData = await withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
+        if (isStaleSession()) return null;
+
+        let prevSettingsBeforeDiscard: SettingsRecord | null = null;
+        if (discardGuestLocal) {
+          prevSettingsBeforeDiscard = await readProgressAndSettingsUnlocked()
+            .then((r) => r.settings)
+            .catch(() => null);
+          // Dọn sạch các kho Khách unscoped để lần đăng xuất sau không hồi sinh dữ liệu cũ
+          await clearGuestScopedStoresUnlocked();
+          setActiveAccountScope(currentUser.uid);
+          invalidateBrainCache();
+        }
+
         if (shouldReplaceLocal) {
           await clearAllLocalLearningDataUnlocked();
         }
-        const freshLocal = await exportFullBackupUnlocked();
+
+        let freshLocal: LangCloudBackup;
+        if (!prevOwnerUid && !shouldReplaceLocal) {
+          // Chuyển từ Khách -> Tài khoản ở chế độ GỘP: đọc trọn bộ kho Khách (unscoped) TRƯỚC rồi gộp với kho uid hiện tại
+          setActiveAccountScope(null);
+          invalidateBrainCache();
+          const guestLocal = await exportFullBackupUnlocked();
+          await clearGuestScopedStoresUnlocked();
+          setActiveAccountScope(currentUser.uid);
+          invalidateBrainCache();
+          const uidLocal = await exportFullBackupUnlocked();
+          freshLocal = mergeFullBackups(guestLocal, uidLocal);
+        } else {
+          freshLocal = await exportFullBackupUnlocked();
+        }
+
+        // Nếu tài khoản mây mới tinh (cloudBackup === null) + chọn 'cloud-only': giữ nguyên cài đặt hồ sơ (tuổi, ngôn ngữ, onboardingDone)
+        if (discardGuestLocal && !cloudBackup && prevSettingsBeforeDiscard) {
+          freshLocal = {
+            ...freshLocal,
+            settings: {
+              ...freshLocal.settings,
+              ...(prevSettingsBeforeDiscard.ageBand ? { ageBand: prevSettingsBeforeDiscard.ageBand } : {}),
+              activeLang: prevSettingsBeforeDiscard.activeLang ?? freshLocal.settings.activeLang,
+              dailyGoalMinutes: prevSettingsBeforeDiscard.dailyGoalMinutes ?? freshLocal.settings.dailyGoalMinutes,
+              ...(prevSettingsBeforeDiscard.startingLevel !== undefined
+                ? { startingLevel: prevSettingsBeforeDiscard.startingLevel }
+                : {}),
+              track: prevSettingsBeforeDiscard.track ?? freshLocal.settings.track,
+              pinyinMode: prevSettingsBeforeDiscard.pinyinMode ?? freshLocal.settings.pinyinMode,
+              ...(prevSettingsBeforeDiscard.voiceCloudAllowed !== undefined
+                ? { voiceCloudAllowed: prevSettingsBeforeDiscard.voiceCloudAllowed }
+                : {}),
+              ...(prevSettingsBeforeDiscard.sessionLimitMinutes !== undefined
+                ? { sessionLimitMinutes: prevSettingsBeforeDiscard.sessionLimitMinutes }
+                : {}),
+              reason: prevSettingsBeforeDiscard.reason ?? freshLocal.settings.reason,
+              theme: prevSettingsBeforeDiscard.theme ?? freshLocal.settings.theme,
+              learnerName: prevSettingsBeforeDiscard.learnerName ?? freshLocal.settings.learnerName,
+              onboardingDone: prevSettingsBeforeDiscard.onboardingDone ?? freshLocal.settings.onboardingDone,
+              ...(prevSettingsBeforeDiscard.onboardingVersion !== undefined
+                ? { onboardingVersion: prevSettingsBeforeDiscard.onboardingVersion }
+                : {}),
+            },
+          };
+        }
+
         const merged = shouldReplaceLocal
           ? (cloudBackup ?? freshLocal)
           : cloudBackup
@@ -1563,8 +1688,15 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
         );
         await applyBackupLocallyUnlocked(merged, { replace: shouldReplaceLocal || tombstoneReplaced });
         setLocalOwnerUid(currentUser.uid);
+        if (!prevOwnerUid) {
+          consumePendingGuestSyncDecision();
+        }
         return merged;
       });
+
+      if (!finalData || isStaleSession()) {
+        return { ok: false, error: 'Phiên đăng nhập đã thay đổi.' };
+      }
 
       // Bước 4: Kiểm định riêng tư D-02 + đóng dấu toàn vẹn + kiểm tra kích thước + ghi cloud (YL-156)
       const privacyAudit = auditCloudBackupPrivacy(finalData);
@@ -1584,6 +1716,9 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
       }
 
       await writeCloudDoc({ json: serialized, updatedAt: finalData.exportedAt });
+      if (isStaleSession()) {
+        return { ok: false, error: 'Phiên đăng nhập đã thay đổi.' };
+      }
       clearPendingOfflineSync();
       emitCloudSyncSucceeded();
       writePersistedSyncMeta(currentUser.uid, {
@@ -2896,6 +3031,10 @@ export async function signOutAccountSafely(opts?: {
       };
     }
   }
+
+  // Tăng thế hệ phiên ngay trước khi đăng xuất để mọi syncCloudProgress() đang chạy dở tự huỷ an toàn
+  authSessionGeneration += 1;
+  clearPendingGuestSyncDecision();
 
   try {
     if (fbRuntime) {

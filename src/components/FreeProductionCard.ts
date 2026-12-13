@@ -152,7 +152,7 @@ export function mountFreeProductionCard(
                 <span style="font-size:11.5px;font-weight:700;color:var(--ac-muted);">Chạm chèn từ đã học:</span>
                 ${chips
                   .map(
-                    (c) => `<button type="button" class="btn btn-sm btn-soft" data-fp-chip="${escapeHtml(c.text)}" style="padding:3px 9px;font-size:12.5px;">${escapeHtml(c.text)}${c.sub ? ` <span style="opacity:0.7;font-size:11px;">(${escapeHtml(c.sub)})</span>` : ''}</button>`,
+                    (c) => `<button type="button" class="btn btn-sm btn-soft" data-fp-chip="${escapeHtml(c.text)}" ${busy ? 'disabled' : ''} style="padding:3px 9px;font-size:12.5px;">${escapeHtml(c.text)}${c.sub ? ` <span style="opacity:0.7;font-size:11px;">(${escapeHtml(c.sub)})</span>` : ''}</button>`,
                   )
                   .join('')}
               </div>`
@@ -220,11 +220,24 @@ export function mountFreeProductionCard(
         if (busy || passed) return;
         const word = chipBtn.dataset.fpChip ?? '';
         if (!word) return;
-        const sep = opts.prompt.lang === 'en' && draftText.trim().length > 0 && !draftText.endsWith(' ') ? ' ' : '';
-        draftText = `${draftText}${sep}${word}`.slice(0, 180);
+        const curVal = inputEl ? inputEl.value : draftText;
+        const start = inputEl?.selectionStart ?? curVal.length;
+        const end = inputEl?.selectionEnd ?? curVal.length;
+        const before = curVal.slice(0, start);
+        const after = curVal.slice(end);
+        const leadSep = opts.prompt.lang === 'en' && before.length > 0 && !/\s$/.test(before) ? ' ' : '';
+        const trailSep = opts.prompt.lang === 'en' && after.length > 0 && !/^\s/.test(after) ? ' ' : '';
+        const inserted = `${leadSep}${word}${trailSep}`;
+        draftText = `${before}${inserted}${after}`.slice(0, 180);
         if (inputEl) {
           inputEl.value = draftText;
           inputEl.focus();
+          const nextPos = Math.min(draftText.length, before.length + inserted.length);
+          try {
+            inputEl.setSelectionRange(nextPos, nextPos);
+          } catch {
+            // ignore
+          }
         }
         if (countEl) countEl.textContent = `${draftText.trim().length}/180 ký tự`;
         if (submitBtn) submitBtn.disabled = busy || passed || !draftText.trim();

@@ -908,9 +908,9 @@ export function renderAppShell(opts: {
       b.setAttribute('title', on ? 'Âm thanh hiệu ứng: Đang bật' : 'Âm thanh hiệu ứng: Đang tắt');
     });
   };
+  const boundStageEl = opts.root.querySelector<HTMLElement>('.yw-study-stage');
   const onExternalSfxChange = () => {
-    const stageEl = opts.root.querySelector<HTMLElement>('.yw-study-stage');
-    if (!stageEl || !stageEl.isConnected) {
+    if (!boundStageEl || !boundStageEl.isConnected) {
       window.removeEventListener(SHELL_SFX_CHANGE_EVENT, onExternalSfxChange);
       return;
     }

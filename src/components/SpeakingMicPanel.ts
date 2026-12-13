@@ -187,8 +187,8 @@ export function renderSpeakingMicPanelHtml(props: SpeakingMicPanelProps): string
             ${
               canUseSmartMic
                 ? activeListeningUi
-                  ? `<button type="button" class="btn btn-write" ${attrAsrStop} data-ptt-active="1" style="min-height:46px;padding:10px 18px;font-size:15px;touch-action:none;user-select:none;">${UI_STROKE_ICONS.stop} <span>Đang thu… Thả tay (hoặc chạm) để chấm</span></button>`
-                  : `<button type="button" class="btn btn-comm" ${attrAsr} data-ptt-trigger="1" ${props.hasFeedback || props.isRecording || props.state === 'analyzing' ? 'disabled' : ''} style="min-height:46px;padding:10px 20px;font-size:15px;touch-action:none;user-select:none;">${UI_STROKE_ICONS.mic} <span>${props.phoneticScore ? 'Giữ để đọc lại' : 'Giữ để nói · Thả để chấm'}</span></button>`
+                  ? `<button type="button" class="btn btn-write" ${attrAsrStop} data-ptt-active="1" style="min-height:46px;padding:10px 18px;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;">${UI_STROKE_ICONS.stop} <span>Đang thu… Thả tay (hoặc chạm) để chấm</span></button>`
+                  : `<button type="button" class="btn btn-comm" ${attrAsr} data-ptt-trigger="1" ${props.hasFeedback || props.isRecording || props.state === 'analyzing' ? 'disabled' : ''} style="min-height:46px;padding:10px 20px;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;">${UI_STROKE_ICONS.mic} <span>${props.phoneticScore ? 'Giữ để đọc lại' : 'Giữ để nói · Thả để chấm'}</span></button>`
                 : `<button type="button" class="btn btn-soft" ${attrMicUnavail} ${props.hasFeedback ? 'disabled' : ''}>${UI_STROKE_ICONS.micOff} <span>Micro không khả dụng</span></button>`
             }
             ${

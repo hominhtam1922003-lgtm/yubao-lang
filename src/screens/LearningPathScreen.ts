@@ -60,6 +60,7 @@ import {
   earnGems,
   ensureProgress,
   ensureSettings,
+  getAllCards,
   saveSettings,
 } from '../services/srsEngine';
 import type { LessonItem, TopicMeta, WordItem } from '../types/curriculum';
@@ -128,11 +129,12 @@ function renderMilestoneRing(fraction: number, color: string): string {
 }
 
 export async function renderLearningPathScreen(root: HTMLElement): Promise<() => void> {
-  let [curriculum, progress, settings, rawTrack] = await Promise.all([
+  let [curriculum, progress, settings, rawTrack, learnedCardsInit] = await Promise.all([
     loadCurriculum(),
     ensureProgress(),
     ensureSettings(),
     currentTrack(),
+    getAllCards().catch(() => []),
   ]);
   const allowedTracks = getAllowedTracksForSettings(settings);
   let track: CurriculumTrack = resolveSafeTrackForSettings(rawTrack, settings);
@@ -150,6 +152,8 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
   let stageLoadErrors: ContentLoadFailure[] = [];
   let guidebookModalEl: HTMLElement | null = null;
   let cleanupAdvisorCard: (() => void) | null = null;
+  let disposed = false;
+  let guidebookSeq = 0;
   let toastMsg = '';
 
   const ensureStageData = async (stageNum: number, trackOverride?: CurriculumTrack) => {
@@ -290,7 +294,9 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
       guidebookModalEl = modal;
       return;
     }
+    const myGuidebookSeq = ++guidebookSeq;
     const { lessons: stageLessons } = await ensureStageData(topic.stage);
+    if (disposed || myGuidebookSeq !== guidebookSeq) return;
     const topicLessons = stageLessons.filter((l) => l.topicId === topic.id);
     const lessonCoreIds = new Set<string>(topicLessons.flatMap((l) => l.newWords ?? []));
     const words: WordItem[] = [];
@@ -440,7 +446,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
           <a href="#/duo/unit/${topic.id}/1" class="btn btn-comm">Bắt đầu học →</a>
-          <a href="#/duo/components/${topic.id}" class="btn btn-soft">${escapeHtml(adaptInstructionForAgeBand('Cấu tạo Hán tự', activeBand))}</a>
+          ${activeBand === '4-6' ? '' : `<a href="#/duo/components/${topic.id}" class="btn btn-soft">${escapeHtml(adaptInstructionForAgeBand('Cấu tạo Hán tự', activeBand))}</a>`}
           ${activeBand === '4-6' ? '' : `<a href="#/duo/legendary/${topic.id}" class="btn btn-write">Thử Huyền Thoại</a>`}
         </div>
       </div>
@@ -726,11 +732,13 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
       <!-- Thẻ Điểm bắt đầu / Tiếp tục & Bảo vệ tiến độ Khách -->
       ${(() => {
         const needsF0 = activeBand !== '4-6' && track === 'co-ban' && stage.id === 1 && !f0Gate.mainPathUnlocked;
-        let nextTitle = 'Chặng 0 · Nhập môn Pinyin & Thanh điệu';
+        const f0Next = f0Gate.nextLessonNum ?? 1;
+        let nextTitle = `Chặng 0 · Bài 0.${f0Next} Nhập môn Pinyin & Thanh điệu`;
         let nextSub = 'Bắt đầu từ nền tảng 5 thanh điệu và ghép vần trước khi vào chữ Hán.';
-        let nextHref = '#/duo/foundation/1';
-        let hasAnyProgress = doneNodeSet.size > 0 || duoDoneSet.size > 0;
+        let nextHref = getFoundationRoute('zh', f0Next);
+        const hasAnyProgress = doneNodeSet.size > 0 || duoDoneSet.size > 0;
         if (!needsF0) {
+          let foundNext = false;
           for (const entry of visibleTopicEntries) {
             const nextMl = entry.microLessons.find(
               (m) =>
@@ -743,7 +751,20 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                 ? `Tiếp tục ngay từ ${nextMl.labelVi} (${nextMl.words.length} từ trọng tâm).`
                 : `Điểm bắt đầu phù hợp trình độ bạn đã chọn (${nextMl.words.length} từ đầu tiên).`;
               nextHref = `#/duo/unit/${entry.topic.id}/${nextMl.lessonIndex}`;
+              foundNext = true;
               break;
+            }
+          }
+          if (!foundNext) {
+            const firstTopic = visibleTopicEntries[0]?.topic;
+            if (activeBand === '4-6') {
+              nextTitle = firstTopic ? `Ôn vui Chủ đề ${firstTopic.id}: ${firstTopic.title}` : 'Ôn tập nghe - chạm vui';
+              nextSub = 'Bé đã hoàn thành hết các bài của chặng này — có thể chơi lại bài vui hoặc xem truyện ngắn.';
+              nextHref = firstTopic ? `#/duo/unit/${firstTopic.id}/1` : '#/stories';
+            } else {
+              nextTitle = `Bạn đã hoàn thành Chặng ${stage.id}!`;
+              nextSub = 'Hãy ôn thẻ SRS đến hạn hoặc thử bài kiểm tra tổng hợp để giữ vững trí nhớ.';
+              nextHref = '#/review';
             }
           }
         }
@@ -1417,18 +1438,17 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
     });
 
     body.querySelector('[data-path-guest-login]')?.addEventListener('click', () => {
-      openAuthModalWithComplianceGate({ ageBand: activeBand }, {
+      openAuthModalWithComplianceGate(settings, {
         initialTab: 'google',
         titleVi: 'Đăng nhập & đồng bộ tiến độ học',
         subtitleVi: 'Giữ an toàn toàn bộ tiến trình trên Điện thoại · iPad · Laptop.',
         onSuccess: () => {
-          toastMsg = 'Đã đăng nhập và đồng bộ tiến độ thành công!';
-          render();
+          window.dispatchEvent(new HashChangeEvent('hashchange'));
         },
       });
     });
 
-    // Mount thẻ Phân tích điểm yếu & Gợi ý học (chỉ lấy từ đã hoàn thành làm bể drill)
+    // Mount thẻ Phân tích điểm yếu & Gợi ý học (chỉ lấy từ đã hoàn thành làm bể drill; bổ sung từ FSRS khi đang xem Chặng 2+)
     cleanupAdvisorCard?.();
     cleanupAdvisorCard = null;
     const advSlot = body.querySelector<HTMLElement>('[data-weakness-advisor-slot]');
@@ -1448,6 +1468,23 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
           }
         }
       }
+      if (taughtZhForAdvisor.length < 4 && learnedCardsInit.length > 0) {
+        for (const c of learnedCardsInit) {
+          if (c.tags.some((t) => t.startsWith('en-') || t.startsWith('ja-'))) continue;
+          if (!c.hanzi || !c.meaningVi || seenAdv.has(c.itemId)) continue;
+          seenAdv.add(c.itemId);
+          taughtZhForAdvisor.push({
+            id: c.itemId,
+            hanzi: c.hanzi,
+            pinyin: c.pinyin,
+            meaningVi: c.meaningVi,
+            radical: '',
+            level: 1,
+            audio: c.audio,
+            examples: c.example ? [c.example] : [],
+          });
+        }
+      }
       cleanupAdvisorCard = mountWeaknessAdvisorCard(advSlot, {
         lang: 'zh',
         ageBand: activeBand,
@@ -1460,6 +1497,8 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
   render();
 
   return () => {
+    disposed = true;
+    guidebookSeq += 1;
     cleanupAdvisorCard?.();
     closeGuidebook();
     audioService.stop();

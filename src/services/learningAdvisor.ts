@@ -108,7 +108,7 @@ export function resolveLabLinkForDiagCode(
       return { href: '#/pinyin-lab', labelVi: 'Phòng Pinyin & Thanh điệu' };
     }
     if (code.includes('.hanzi')) {
-      return { href: '#/path', labelVi: 'Luyện Cấu tạo Hán tự' };
+      return { href: '#/hanzi-lab', labelVi: 'Xưởng Hán tự & Bộ thủ' };
     }
     return { href: '#/duo/mistakes', labelVi: 'Phòng Sửa Lỗi Sai' };
   }
@@ -119,8 +119,11 @@ export function resolveLabLinkForDiagCode(
     return { href: '#/en/mistakes', labelVi: 'Phòng Sửa Lỗi Tiếng Anh' };
   }
   // ja
-  if (code.includes('.kana') || code.includes('.katakana') || code.includes('.kanji')) {
-    return { href: '#/ja/kanji', labelVi: 'Bảng Kana & 100 Kanji' };
+  if (code.includes('.kana') || code.includes('.katakana')) {
+    return { href: '#/ja/kana', labelVi: 'Bảng Kana & Chia thể' };
+  }
+  if (code.includes('.kanji')) {
+    return { href: '#/ja/kanji', labelVi: '100 Kanji nền tảng' };
   }
   if (code.includes('.listen.')) {
     return { href: '#/ja/radio', labelVi: 'Radio Luyện Tai Tiếng Nhật' };

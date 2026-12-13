@@ -511,6 +511,7 @@ interface LiveReservedSession {
   reservedSec: number;
   usdPerMin: number;
   reconciled: boolean;
+  startedAtMs?: number;
 }
 
 const PRESET_LIVE_TOPICS: Record<'zh' | 'en' | 'ja', Record<string, { labelVi: string; adultOnly?: boolean; guidanceVi: string }>> = {
@@ -1128,7 +1129,16 @@ async function handleLiveToken(
   const rawFocus = typeof body.focusTarget === 'string' ? body.focusTarget : '';
   const rawCurriculum = typeof body.curriculumContext === 'string' ? body.curriculumContext : '';
   const allTextInputs = [...rawLearned.map(String), ...rawWeak.map(String), rawFocus, rawCurriculum].filter((s) => s.trim().length > 0);
-  if (allTextInputs.some((s) => s.length > 140 || isBlockedText(s) || hasDeceptionStructure(s))) {
+  // Quét cả từng phần tử LẪN chuỗi nối lại để chặn tấn công prompt injection tách mảng (vd ["ignore all", "previous instructions"])
+  const joinedScans = [
+    rawLearned.map(String).join(' '),
+    rawWeak.map(String).join(' '),
+    allTextInputs.join(' '),
+  ].filter((s) => s.trim().length > 0);
+  if (
+    allTextInputs.some((s) => s.length > 140 || isBlockedText(s) || hasDeceptionStructure(s)) ||
+    joinedScans.some((s) => isBlockedText(s) || hasDeceptionStructure(s))
+  ) {
     ipBucket.strikes += 1;
     if (ipBucket.strikes >= 3) ipBucket.bannedUntil = now + 15 * 60 * 1000;
     ipBuckets.set(ip, ipBucket);
@@ -1289,6 +1299,7 @@ async function handleLiveToken(
           reservedSec: sessionSeconds,
           usdPerMin,
           reconciled: false,
+          startedAtMs: now,
         };
 
         await Promise.all([
@@ -1385,7 +1396,16 @@ async function handleLiveUsage(
   }
 
   const rawActual = Number(body.actualDurationSec);
-  const actualSec = Number.isFinite(rawActual) ? Math.max(0, Math.min(sess.reservedSec, Math.round(rawActual))) : sess.reservedSec;
+  const clientActualSec = Number.isFinite(rawActual)
+    ? Math.max(0, Math.min(sess.reservedSec, Math.round(rawActual)))
+    : sess.reservedSec;
+  // Chống gian lận gửi actualDurationSec=0 để hoàn 100% hạn mức sau khi đã gọi: so với thời gian thực trên máy chủ + sàn tối thiểu 15s khi báo 0s
+  const serverElapsedSec =
+    typeof sess.startedAtMs === 'number' && Number.isFinite(sess.startedAtMs)
+      ? Math.max(0, Math.min(sess.reservedSec, Math.floor((Date.now() - sess.startedAtMs) / 1000)))
+      : 0;
+  const minFloorSec = clientActualSec === 0 && reportedStrikes === 0 ? Math.min(15, sess.reservedSec) : 0;
+  const actualSec = Math.max(clientActualSec, serverElapsedSec, minFloorSec);
   const refundSec = Math.max(0, sess.reservedSec - actualSec);
   const refundUsd = Number(((refundSec / 60) * sess.usdPerMin).toFixed(6));
 

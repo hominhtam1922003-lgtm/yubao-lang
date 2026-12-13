@@ -96,7 +96,7 @@ import { getHanziScriptMode, setHanziScriptMode } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
 
 export async function renderProfileScreen(root: HTMLElement): Promise<() => void> {
-  const [progress, settings, micPermState, allCardsInit] = await Promise.all([
+  let [progress, settings, micPermState, allCardsInit] = await Promise.all([
     ensureProgress(),
     ensureSettings(),
     queryMicrophonePermissionState(),
@@ -105,7 +105,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     preloadLangAudioManifest('ja').catch(() => {}),
     preloadLangAudioManifest('zh').catch(() => {}),
   ]);
-  const totalSrsCardsCount = allCardsInit.length;
+  let totalSrsCardsCount = allCardsInit.length;
   let fsrsTelemetry: FsrsTelemetrySummary | null = null;
   try {
     fsrsTelemetry = await getLiveFsrsTelemetrySummary();
@@ -114,14 +114,6 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   }
   const currentMicPerm: MicPermissionState = micPermState;
   let body = renderAppShell({ root, lang: settings.activeLang ?? 'zh', progress, settings });
-  const enP = loadLangProgress('en');
-  const jaP = loadLangProgress('ja');
-  const zhScore = getYubaoScore('zh');
-  const enScore = getYubaoScore('en');
-  const jaScore = getYubaoScore('ja');
-  const zhDone = zhScore.coverage.completedSteps;
-  const zhHanzi = zhScore.coverage.symbolsMastered;
-  const zhLegs = zhScore.coverage.legendaries;
   let syncNotice = '';
   try {
     const flash = window.sessionStorage?.getItem('yubao-profile-flash-v1');
@@ -202,71 +194,96 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   // YL-146 (D-05): Tự nén sự kiện thô quá 90 ngày lúc mở Hồ sơ (không chặn render)
   void compactOldAttemptLogs().catch(() => {});
 
-  const langsActive = (zhDone > 0 ? 1 : 0) + (enP.completedSteps.length > 0 ? 1 : 0) + (jaP.completedSteps.length > 0 ? 1 : 0);
-  const totalSymbols = zhHanzi + enP.masteredSymbols.length + jaP.masteredSymbols.length;
-  const totalLegendaries = zhLegs + enP.legendaryUnits.length + jaP.legendaryUnits.length;
-  const bestMatch = Math.max(enP.matchBestScore ?? 0, jaP.matchBestScore ?? 0);
-
-  const achievements = [
-    {
-      id: 'streak',
-      title: 'Ngọn lửa kiên trì',
-      desc: 'Đạt chuỗi 7 ngày học liên tiếp',
-      cur: progress.bestStreak,
-      target: 7,
-      color: '#F59E0B',
-      iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4.4 0 7-3.2 7-7.2 0-3.3-2-5.9-3.6-7.7-.4 1.6-1.4 2.5-2.6 2.8C13.6 7 12.8 4 10.6 2 10.2 5.4 7 7.6 5.8 11c-.5 1.3-.8 2.5-.8 3.8C5 18.8 7.6 22 12 22z"/></svg>',
-    },
-    {
-      id: 'polyglot',
-      title: 'Học giả Đa ngôn ngữ',
-      desc: 'Hoàn thành bài học ở cả 3 ngôn ngữ Trung · Anh · Nhật',
-      cur: langsActive,
-      target: 3,
-      color: '#10B981',
-      iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>',
-    },
-    {
-      id: 'symbols',
-      title: 'Bậc thầy Ký tự & Phát âm',
-      desc: 'Luyện 30 Hán tự / Âm IPA / Kana & Kanji',
-      cur: totalSymbols,
-      target: 30,
-      color: '#2563EB',
-      iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h10M9 3v2M6 5c0 4.5 2.5 8 7 10M12 5c-1 4-4 7.5-8 10"/><path d="M14 19l3.5-9 3.5 9M15.2 16h4.6"/></svg>',
-    },
-    {
-      id: 'xp',
-      title: 'Cột mốc 1.000 XP',
-      desc: 'Tích lũy 1.000 XP học tập trên toàn hệ thống',
-      cur: progress.xp,
-      target: 1000,
-      color: '#0EA5E9',
-      iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
-    },
-    {
-      id: 'legendary',
-      title: 'Huy chương Huyền Thoại',
-      desc: 'Vượt qua 3 thử thách Huyền Thoại ẩn phiên âm',
-      cur: totalLegendaries,
-      target: 3,
-      color: '#8B5CF6',
-      iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18l-2-10-4.5 4L12 5l-2.5 7L5 8l-2 10z"/></svg>',
-    },
-    {
-      id: 'match',
-      title: 'Xạ thủ Ghép cặp 60s',
-      desc: 'Ghi từ 200 điểm trở lên ở Match Madness',
-      cur: bestMatch,
-      target: 200,
-      color: '#E11D48',
-      iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
-    },
-  ];
-
   let expandedBadgeId: string | null = null;
 
+  const refreshAllProfileData = async () => {
+    const [freshP, freshS, freshCards, freshTelemetry] = await Promise.all([
+      ensureProgress(),
+      ensureSettings(),
+      getAllCards().catch(() => []),
+      getLiveFsrsTelemetrySummary().catch(() => null),
+    ]);
+    if (disposed) return;
+    progress = freshP;
+    settings = freshS;
+    allCardsInit = freshCards;
+    totalSrsCardsCount = freshCards.length;
+    fsrsTelemetry = freshTelemetry;
+    body = renderAppShell({ root, lang: settings.activeLang ?? 'zh', progress, settings });
+    render();
+  };
+
   const render = () => {
+    const enP = loadLangProgress('en');
+    const jaP = loadLangProgress('ja');
+    const zhScore = getYubaoScore('zh');
+    const enScore = getYubaoScore('en');
+    const jaScore = getYubaoScore('ja');
+    const zhDone = zhScore.coverage.completedSteps;
+    const zhHanzi = zhScore.coverage.symbolsMastered;
+    const zhLegs = zhScore.coverage.legendaries;
+    const langsActive =
+      (zhDone > 0 ? 1 : 0) + (enP.completedSteps.length > 0 ? 1 : 0) + (jaP.completedSteps.length > 0 ? 1 : 0);
+    const totalSymbols = zhHanzi + enP.masteredSymbols.length + jaP.masteredSymbols.length;
+    const totalLegendaries = zhLegs + enP.legendaryUnits.length + jaP.legendaryUnits.length;
+    const bestMatch = Math.max(enP.matchBestScore ?? 0, jaP.matchBestScore ?? 0);
+    const achievements = [
+      {
+        id: 'streak',
+        title: 'Ngọn lửa kiên trì',
+        desc: 'Đạt chuỗi 7 ngày học liên tiếp',
+        cur: progress.bestStreak,
+        target: 7,
+        color: '#F59E0B',
+        iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4.4 0 7-3.2 7-7.2 0-3.3-2-5.9-3.6-7.7-.4 1.6-1.4 2.5-2.6 2.8C13.6 7 12.8 4 10.6 2 10.2 5.4 7 7.6 5.8 11c-.5 1.3-.8 2.5-.8 3.8C5 18.8 7.6 22 12 22z"/></svg>',
+      },
+      {
+        id: 'polyglot',
+        title: 'Học giả Đa ngôn ngữ',
+        desc: 'Hoàn thành bài học ở cả 3 ngôn ngữ Trung · Anh · Nhật',
+        cur: langsActive,
+        target: 3,
+        color: '#10B981',
+        iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>',
+      },
+      {
+        id: 'symbols',
+        title: 'Bậc thầy Ký tự & Phát âm',
+        desc: 'Luyện 30 Hán tự / Âm IPA / Kana & Kanji',
+        cur: totalSymbols,
+        target: 30,
+        color: '#2563EB',
+        iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h10M9 3v2M6 5c0 4.5 2.5 8 7 10M12 5c-1 4-4 7.5-8 10"/><path d="M14 19l3.5-9 3.5 9M15.2 16h4.6"/></svg>',
+      },
+      {
+        id: 'xp',
+        title: 'Cột mốc 1.000 XP',
+        desc: 'Tích lũy 1.000 XP học tập trên toàn hệ thống',
+        cur: progress.xp,
+        target: 1000,
+        color: '#0EA5E9',
+        iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+      },
+      {
+        id: 'legendary',
+        title: 'Huy chương Huyền Thoại',
+        desc: 'Vượt qua 3 thử thách Huyền Thoại ẩn phiên âm',
+        cur: totalLegendaries,
+        target: 3,
+        color: '#8B5CF6',
+        iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18l-2-10-4.5 4L12 5l-2.5 7L5 8l-2 10z"/></svg>',
+      },
+      {
+        id: 'match',
+        title: 'Xạ thủ Ghép cặp 60s',
+        desc: 'Ghi từ 200 điểm trở lên ở Match Madness',
+        cur: bestMatch,
+        target: 200,
+        color: '#E11D48',
+        iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+      },
+    ];
+
     const curAuth = getAuthState();
     const isSignedIn = curAuth.kind === 'signed-in';
     const userLabel =
@@ -903,7 +920,12 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     body.querySelector('[data-pr-delete-account]')?.addEventListener('click', () => {
       requestDeleteAccountFlow({
         onDeleted: () => {
-          syncNotice = 'Đã xoá vĩnh viễn tài khoản và toàn bộ dữ liệu. Ứng dụng đã chuyển về chế độ Khách sạch.';
+          const msg = 'Đã xoá vĩnh viễn tài khoản và toàn bộ dữ liệu. Ứng dụng đã chuyển về chế độ Khách sạch.';
+          try {
+            window.sessionStorage?.setItem('yubao-profile-flash-v1', msg);
+          } catch {
+            // ignore
+          }
           window.dispatchEvent(new HashChangeEvent('hashchange'));
         },
       });
@@ -928,7 +950,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       syncNotice = r.ok
         ? 'Đã đồng bộ xong tiến độ giữa máy này và đám mây!'
         : (r.error ?? 'Chưa đồng bộ được lúc này — bài học trên máy vẫn an toàn, bạn thử bấm lại khi mạng ổn định nhé.');
-      render();
+      await refreshAllProfileData();
     });
     body.querySelector('[data-pr-logout]')?.addEventListener('click', () => {
       const openConfirm = () => {
@@ -937,7 +959,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             syncNotice = forcedWithoutSync
               ? 'Đã đăng xuất về chế độ Khách. Toàn bộ dữ liệu đã đồng bộ trước đó trên tài khoản của bạn vẫn còn nguyên trên đám mây — bấm Đăng nhập bất cứ lúc nào để quay lại!'
               : 'Đã đồng bộ và đăng xuất an toàn về chế độ Khách. Toàn bộ tiến độ tài khoản của bạn vẫn được giữ nguyên trên đám mây — bấm Đăng nhập bất cứ lúc nào để quay lại!';
-            render();
+            void refreshAllProfileData();
           },
         });
       };
@@ -1086,7 +1108,12 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             settings.ageBand = saved.ageBand;
             settings.track = saved.track;
             settings.sessionLimitMinutes = saved.sessionLimitMinutes;
-            syncNotice = `Đã chuyển sang nhóm tuổi "${getAgeBandPolicy(nextBand).labelVi}" (giữ nguyên giới hạn phiên đã đặt).`;
+            const msg = `Đã chuyển sang nhóm tuổi "${getAgeBandPolicy(nextBand).labelVi}" (giữ nguyên giới hạn phiên đã đặt).`;
+            try {
+              window.sessionStorage?.setItem('yubao-profile-flash-v1', msg);
+            } catch {
+              // ignore
+            }
             window.dispatchEvent(new HashChangeEvent('hashchange'));
           },
         });
@@ -1143,11 +1170,6 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         settings.dailyGoalMinutes = saved.dailyGoalMinutes;
         const msg = `Đã áp dụng mục tiêu mỗi ngày: ${m} phút (${m * 5} XP).`;
         syncNotice = msg;
-        try {
-          window.sessionStorage?.setItem('yubao-profile-flash-v1', msg);
-        } catch {
-          // ignore
-        }
         body = renderAppShell({ root, lang: settings.activeLang ?? 'zh', progress, settings });
         render();
       });
@@ -1191,6 +1213,8 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
           syncNotice = res.isOlderThanLocal
             ? 'File sao lưu cũ hơn tiến độ hiện tại — đã GỘP an toàn để bảo toàn toàn bộ bài học và lịch ôn mới hơn!'
             : 'Đã kiểm tra xong tệp sao lưu và khôi phục an toàn toàn bộ tiến độ học của bạn!';
+          await refreshAllProfileData();
+          return;
         } else {
           syncNotice = res.error ?? 'Tệp sao lưu này chưa đúng định dạng hoặc bị thiếu dữ liệu — tiến độ hiện tại trên máy vẫn giữ nguyên, bạn chọn tệp khác nhé.';
         }
@@ -1256,13 +1280,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     const nextSig = `${nextAuth.kind}:${nextAuth.kind === 'signed-in' ? `${nextAuth.user.uid}:${nextAuth.syncStatus ?? ''}:${nextAuth.lastSyncError ?? ''}` : ''}`;
     if (nextSig !== lastAuthSig) {
       lastAuthSig = nextSig;
-      void Promise.all([ensureProgress(), ensureSettings()]).then(([freshP, freshS]) => {
-        if (disposed) return;
-        Object.assign(progress, freshP);
-        Object.assign(settings, freshS);
-        body = renderAppShell({ root, lang: settings.activeLang ?? 'zh', progress, settings });
-        render();
-      });
+      void refreshAllProfileData();
     }
   });
   const unsubInstall = subscribeAppInstallChange(() => {

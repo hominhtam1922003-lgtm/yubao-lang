@@ -106,11 +106,15 @@ function normalizeForComparison(raw: string, lang: ActiveLanguage): string {
 }
 
 function stripPinyinTonesToAscii(raw: string): string {
+  // Đổi mọi dạng ü (ü, ǖ, ǘ, ǚ, ǜ hoặc u + dấu chấm đôi tổ hợp) sang 'v' TRƯỚC khi bỏ dấu NFD
+  // Đồng thời bỏ số thanh điệu 1-5 gắn sau âm tiết (vd "ni3 hao3" -> "ni hao", "nv3 er2" -> "nv er")
   return raw
+    .replace(/[üǖǘǚǜ]/gi, 'v')
     .normalize('NFD')
+    .replace(/u\u0308/gi, 'v')
     .replace(/[\u0300-\u036f]/g, '')
-    .replace(/ü/gi, 'v')
     .toLowerCase()
+    .replace(/([a-zv]+)[1-5](?![a-z0-9])/g, '$1 ')
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -122,23 +126,27 @@ function isZhPinyinModeInput(raw: string, prompt: FreeProductionPrompt): boolean
   return Boolean(prompt.targetPinyinOrReading && /[a-z]/i.test(raw));
 }
 
+function countPinyinSyllables(ascii: string): number {
+  if (!ascii) return 0;
+  const tokens = ascii.split(/\s+/).filter(Boolean);
+  let count = 0;
+  for (const tok of tokens) {
+    const sylMatches = tok.match(/[bpmfdtnlgkhjqxrzcsyw]{0,2}[aeiouüv]+(?:ng|n|r)?/gi);
+    count += Math.max(1, sylMatches ? sylMatches.length : 1);
+  }
+  return count;
+}
+
 function countMeaningfulUnits(raw: string, lang: ActiveLanguage, allowZhPinyin = false): number {
   if (lang === 'zh') {
-    const hanzi = toSimplifiedHanzi(raw).match(/[\u4e00-\u9fff]/g);
-    if (hanzi && hanzi.length > 0) return hanzi.length;
-    if (allowZhPinyin) {
-      const ascii = stripPinyinTonesToAscii(raw);
-      if (!ascii) return 0;
-      // Đếm âm tiết Pinyin cơ bản (kể cả khi người học viết dính 2 âm tiết như "shanghao")
-      const tokens = ascii.split(/\s+/).filter(Boolean);
-      let count = 0;
-      for (const tok of tokens) {
-        const sylMatches = tok.match(/[bpmfdtnlgkhjqxrzcsyw]{0,2}[aeiouüv]+(?:ng|n|r)?/gi);
-        count += Math.max(1, sylMatches ? sylMatches.length : 1);
-      }
-      return count;
-    }
-    return 0;
+    const simp = toSimplifiedHanzi(raw);
+    const hanzi = simp.match(/[\u4e00-\u9fff]/g);
+    const hanziCount = hanzi ? hanzi.length : 0;
+    // Cho phép pha trộn thẻ chữ Hán đã bấm + Pinyin gõ thêm (vd "你好 wo hen gao xing")
+    const nonHanzi = simp.replace(/[\u4e00-\u9fff]+/g, ' ');
+    const asciiRest = stripPinyinTonesToAscii(nonHanzi);
+    const pinyinCount = asciiRest && (allowZhPinyin || hanziCount > 0) ? countPinyinSyllables(asciiRest) : 0;
+    return hanziCount + pinyinCount;
   }
   if (lang === 'ja') {
     const jpChars = raw.match(/[\u3040-\u30ff\u4e00-\u9fff]/g);
@@ -167,12 +175,22 @@ function containsTargetWord(raw: string, prompt: FreeProductionPrompt): boolean 
       return normCand.length > 0 && normUser.includes(normCand);
     });
     if (hanziHit) return true;
-    // Cho phép người học chưa cài bộ gõ tiếng Trung gõ bằng Pinyin (vd "ni hao, zao shang hao")
-    if (isZhPinyinModeInput(raw, prompt) && prompt.targetPinyinOrReading) {
-      const userCompact = stripPinyinTonesToAscii(raw).replace(/\s+/g, '');
-      const targetCompact = stripPinyinTonesToAscii(prompt.targetPinyinOrReading).replace(/\s+/g, '');
-      if (targetCompact.length >= 2 && userCompact.includes(targetCompact)) {
-        return true;
+    // Cho phép người học chưa cài bộ gõ tiếng Trung gõ bằng Pinyin (hỗ trợ cả dấu số ni3 hao3, v/u cho ü, và từ 1 chữ cái như è)
+    if (prompt.targetPinyinOrReading && /[a-z]/i.test(raw)) {
+      const userAscii = stripPinyinTonesToAscii(raw);
+      const targetAscii = stripPinyinTonesToAscii(prompt.targetPinyinOrReading);
+      const userVariants = [userAscii, userAscii.replace(/v/g, 'u')];
+      const targetVariants = [targetAscii, targetAscii.replace(/v/g, 'u')];
+      for (const tv of targetVariants) {
+        if (!tv) continue;
+        const tvCompact = tv.replace(/\s+/g, '');
+        if (tvCompact.length <= 2) {
+          // Từ ngắn 1-2 chữ cái (vd è, ài, bù): khớp theo ranh giới từ để tránh trùng nhầm "ai" trong "cai"
+          const re = new RegExp(`(^|\\s)${escapeRegExp(tv)}(\\s|$)`, 'i');
+          if (userVariants.some((uv) => re.test(uv))) return true;
+        } else {
+          if (userVariants.some((uv) => uv.replace(/\s+/g, '').includes(tvCompact))) return true;
+        }
       }
     }
     return false;

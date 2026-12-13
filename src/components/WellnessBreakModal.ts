@@ -18,11 +18,17 @@ import { escapeHtml } from '../utils/html';
 import { UI_STROKE_ICONS } from './uiFlags';
 
 let activeWellnessModal: HTMLElement | null = null;
+let activeWellnessTeardown: (() => void) | null = null;
 let monitorTimeoutId: number | null = null;
 let monitorActive = false;
-let lastTickMs = 0;
+let visibleSinceMs: number | null = null;
+let lastActivityMs = 0;
+let lastInteractiveFlushMs = 0;
 let visibilityHandler: (() => void) | null = null;
 let pageHideHandler: (() => void) | null = null;
+let activityHandler: (() => void) | null = null;
+
+const IDLE_SLEEP_CUTOFF_MS = 6 * 60 * 1000; // 6 phút không tương tác -> coi như nghỉ/ngủ máy, không cộng dồn giả
 
 function clearMonitorTimeout(): void {
   if (monitorTimeoutId !== null && typeof window !== 'undefined') {
@@ -31,16 +37,18 @@ function clearMonitorTimeout(): void {
   }
 }
 
-function flushElapsedWellnessSeconds(maxDeltaSec = 300): {
+function flushElapsedWellnessSeconds(opts?: {
+  allowHiddenFlush?: boolean;
+  maxDeltaSec?: number;
+}): {
   shouldRemind: boolean;
   activeSeconds: number;
   nextRemindAtSec: number;
 } {
   const now = Date.now();
-  const deltaSec = lastTickMs > 0 ? Math.max(0, Math.round((now - lastTickMs) / 1000)) : 0;
-  lastTickMs = now;
-  const visible = typeof document === 'undefined' || document.visibilityState === 'visible';
-  if (!visible || deltaSec <= 0) {
+  const isVisible = typeof document === 'undefined' || document.visibilityState === 'visible';
+  if (!isVisible && !opts?.allowHiddenFlush) {
+    visibleSinceMs = null;
     const cur = loadStudyWellnessState();
     return {
       shouldRemind: false,
@@ -48,7 +56,19 @@ function flushElapsedWellnessSeconds(maxDeltaSec = 300): {
       nextRemindAtSec: cur.nextRemindAtSec,
     };
   }
-  const { state, shouldRemind } = advanceStudyWellnessSeconds(deltaSec, { maxDeltaSec });
+  const deltaSec = visibleSinceMs !== null ? Math.max(0, Math.round((now - visibleSinceMs) / 1000)) : 0;
+  visibleSinceMs = isVisible ? now : null;
+  if (deltaSec <= 0) {
+    const cur = loadStudyWellnessState();
+    return {
+      shouldRemind: false,
+      activeSeconds: cur.activeSeconds,
+      nextRemindAtSec: cur.nextRemindAtSec,
+    };
+  }
+  const { state, shouldRemind } = advanceStudyWellnessSeconds(deltaSec, {
+    maxDeltaSec: opts?.maxDeltaSec ?? 300,
+  });
   return {
     shouldRemind,
     activeSeconds: state.activeSeconds,
@@ -63,21 +83,33 @@ function scheduleNextWellnessCheck(): void {
   if (activeWellnessModal && activeWellnessModal.isConnected) return;
   const st = loadStudyWellnessState();
   const remainingSec = Math.max(1, st.nextRemindAtSec - st.activeSeconds);
-  lastTickMs = Date.now();
+  if (visibleSinceMs === null) visibleSinceMs = Date.now();
   monitorTimeoutId = window.setTimeout(() => {
     monitorTimeoutId = null;
     if (!monitorActive) return;
     if (activeWellnessModal && activeWellnessModal.isConnected) return;
-    // Tab luôn ở trạng thái visible suốt khoảng đếm (tab ẩn đã hủy timer ở visibilitychange)
-    const res = flushElapsedWellnessSeconds(remainingSec + 60);
+    const now = Date.now();
+    // Chống bật popup giả sau khi ngủ laptop nhiều giờ: nếu không có bất kỳ tương tác nào >6 phút thì không cộng vượt cap
+    const recentlyActive = lastActivityMs > 0 && now - lastActivityMs <= IDLE_SLEEP_CUTOFF_MS;
+    if (!recentlyActive) {
+      visibleSinceMs = document.visibilityState === 'visible' ? now : null;
+      return;
+    }
+    const res = flushElapsedWellnessSeconds({ maxDeltaSec: Math.min(remainingSec + 60, 7500) });
     if (res.shouldRemind) {
       openWellnessBreakModal({ totalMinutesToday: Math.round(res.activeSeconds / 60) });
-      // Không tự lên lịch lặp lại khi popup đang mở — chỉ lên lịch lại sau khi người học bấm nghỉ/hoãn.
+    } else if (document.visibilityState === 'visible') {
+      scheduleNextWellnessCheck();
     }
   }, remainingSec * 1000);
 }
 
 export function closeWellnessBreakModal(): void {
+  if (activeWellnessTeardown) {
+    const fn = activeWellnessTeardown;
+    activeWellnessTeardown = null;
+    fn();
+  }
   activeWellnessModal?.remove();
   activeWellnessModal = null;
 }
@@ -139,13 +171,34 @@ export function openWellnessBreakModal(opts?: { totalMinutesToday?: number }): v
   backdrop.setAttribute('aria-modal', 'true');
   backdrop.setAttribute('aria-label', 'Nhắc nghỉ mắt và giãn cơ sau 2 giờ học');
 
-  const cleanupAndClose = (mode: 'completed' | 'snooze') => {
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      cleanupAndClose('snooze');
+    }
+  };
+  const teardownModalListeners = () => {
     stopGuidedTimer();
+    document.removeEventListener('keydown', onKeyDown);
+  };
+  activeWellnessTeardown = teardownModalListeners;
+  document.addEventListener('keydown', onKeyDown);
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) cleanupAndClose('snooze');
+  });
+
+  const cleanupAndClose = (mode: 'completed' | 'snooze') => {
+    teardownModalListeners();
+    if (activeWellnessTeardown === teardownModalListeners) activeWellnessTeardown = null;
     if (mode === 'snooze') snoozeWellnessBreak();
     else markWellnessBreakCompleted();
     backdrop.remove();
     if (activeWellnessModal === backdrop) activeWellnessModal = null;
-    if (monitorActive) scheduleNextWellnessCheck();
+    if (monitorActive) {
+      visibleSinceMs = document.visibilityState === 'visible' ? Date.now() : null;
+      lastActivityMs = Date.now();
+      scheduleNextWellnessCheck();
+    }
   };
 
   const render = () => {
@@ -240,35 +293,74 @@ export function openWellnessBreakModal(opts?: { totalMinutesToday?: number }): v
   activeWellnessModal = backdrop;
 }
 
-/** Khởi chạy bộ đếm sức khỏe 2 giờ tiết kiệm pin toàn ứng dụng (single-shot timer + visibilitychange, không polling vô hạn). */
+/** Khởi chạy bộ đếm sức khỏe 2 giờ tiết kiệm pin toàn ứng dụng (flush khi đổi trang/ẩn tab/tương tác 60s + single-shot timer chống sleep giả). */
 export function startStudyWellnessMonitor(): void {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  if (monitorActive) return;
+  const now = Date.now();
+  lastActivityMs = now;
+  if (monitorActive) {
+    // Mỗi lần chuyển màn hình (AppShell mount) đều ghi nhận thời gian vừa học để không mất mốc nếu đóng tab đột ngột
+    if (document.visibilityState === 'visible' && (!activeWellnessModal || !activeWellnessModal.isConnected)) {
+      const res = flushElapsedWellnessSeconds({ maxDeltaSec: 300 });
+      if (res.shouldRemind) {
+        openWellnessBreakModal({ totalMinutesToday: Math.round(res.activeSeconds / 60) });
+      } else if (monitorTimeoutId === null) {
+        scheduleNextWellnessCheck();
+      }
+    }
+    return;
+  }
   monitorActive = true;
-  lastTickMs = Date.now();
+  visibleSinceMs = document.visibilityState === 'visible' ? now : null;
+  lastInteractiveFlushMs = now;
+
+  activityHandler = () => {
+    if (!monitorActive || document.visibilityState !== 'visible') return;
+    const t = Date.now();
+    lastActivityMs = t;
+    if (activeWellnessModal && activeWellnessModal.isConnected) return;
+    if (t - lastInteractiveFlushMs >= 60_000) {
+      lastInteractiveFlushMs = t;
+      const res = flushElapsedWellnessSeconds({ maxDeltaSec: 180 });
+      if (res.shouldRemind) {
+        openWellnessBreakModal({ totalMinutesToday: Math.round(res.activeSeconds / 60) });
+      } else if (monitorTimeoutId === null) {
+        scheduleNextWellnessCheck();
+      }
+    } else if (monitorTimeoutId === null) {
+      scheduleNextWellnessCheck();
+    }
+  };
 
   visibilityHandler = () => {
     if (!monitorActive) return;
     if (document.visibilityState === 'hidden') {
-      flushElapsedWellnessSeconds();
+      // allowHiddenFlush: true để lưu trọn vẹn thời gian học ngay trước lúc tab chuyển sang hidden
+      flushElapsedWellnessSeconds({ allowHiddenFlush: true, maxDeltaSec: 300 });
       clearMonitorTimeout();
     } else {
-      lastTickMs = Date.now();
+      visibleSinceMs = Date.now();
+      lastActivityMs = Date.now();
       scheduleNextWellnessCheck();
     }
   };
   pageHideHandler = () => {
     if (!monitorActive) return;
-    flushElapsedWellnessSeconds();
+    flushElapsedWellnessSeconds({ allowHiddenFlush: true, maxDeltaSec: 300 });
     clearMonitorTimeout();
   };
   document.addEventListener('visibilitychange', visibilityHandler);
   window.addEventListener('pagehide', pageHideHandler);
+  window.addEventListener('pointerdown', activityHandler, { passive: true });
+  window.addEventListener('keydown', activityHandler, { passive: true });
   scheduleNextWellnessCheck();
 }
 
 export function stopStudyWellnessMonitorForTests(): void {
   monitorActive = false;
+  visibleSinceMs = null;
+  lastActivityMs = 0;
+  lastInteractiveFlushMs = 0;
   clearMonitorTimeout();
   if (visibilityHandler && typeof document !== 'undefined') {
     document.removeEventListener('visibilitychange', visibilityHandler);
@@ -277,6 +369,11 @@ export function stopStudyWellnessMonitorForTests(): void {
   if (pageHideHandler && typeof window !== 'undefined') {
     window.removeEventListener('pagehide', pageHideHandler);
     pageHideHandler = null;
+  }
+  if (activityHandler && typeof window !== 'undefined') {
+    window.removeEventListener('pointerdown', activityHandler);
+    window.removeEventListener('keydown', activityHandler);
+    activityHandler = null;
   }
   closeWellnessBreakModal();
 }

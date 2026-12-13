@@ -1,5 +1,6 @@
 import { isFeatureEnabled, type RemoteFeatureFlagKey } from './config/featureFlags';
 import { openParentGateModal } from './components/ParentGateModal';
+import { closeWellnessBreakModal } from './components/WellnessBreakModal';
 import {
   installYubaoAssistiveCallButton,
   syncYubaoAssistiveCallButton,
@@ -337,16 +338,16 @@ export async function startRouter(root: HTMLElement): Promise<void> {
   stopRouter();
 
   try {
-    const settings = await ensureSettings();
-    document.documentElement.dataset.theme = settings.theme;
+    await ensureSettings();
+    document.documentElement.dataset.theme = 'light';
   } catch {
     resetDbHandle();
     try {
-      const settings = await ensureSettings();
-      document.documentElement.dataset.theme = settings.theme;
+      await ensureSettings();
     } catch {
-      document.documentElement.dataset.theme = 'light';
+      // ignore
     }
+    document.documentElement.dataset.theme = 'light';
   }
 
   let activeNavHash: string | null = null;
@@ -371,8 +372,11 @@ export async function startRouter(root: HTMLElement): Promise<void> {
       // (GIỮ LẠI AuthModal báo lỗi Google Redirect và GIỮ LẠI ParentGateModal nếu chỉ re-render cùng route).
       if (typeof document !== 'undefined') {
         const isSameRouteRerender = Boolean(root.dataset.route && root.dataset.route === (navTargetHash || '#/'));
+        if (!isSameRouteRerender) {
+          closeWellnessBreakModal();
+        }
         const modalSelector = isSameRouteRerender
-          ? '.feedback-bar, .yw-guidebook-modal:not([data-auth-redirect-error="1"]):not([data-parent-gate-modal="1"])'
+          ? '.feedback-bar, .yw-guidebook-modal:not([data-auth-redirect-error="1"]):not([data-parent-gate-modal="1"]):not([data-wellness-break-modal="1"])'
           : '.feedback-bar, .yw-guidebook-modal:not([data-auth-redirect-error="1"])';
         document.querySelectorAll(modalSelector).forEach((el) => el.remove());
       }
@@ -390,13 +394,11 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         let cleanup: (() => void) | void = undefined;
         const curSettings = await ensureSettings();
         if (seq !== navSeq) return;
-        // GỐC 6: Giữ chế độ Sáng/Tối là một nguồn sự thật đồng bộ giữa localStorage, IndexedDB & DOM qua mọi lần đổi màn/vào bài/tải lại
+        // V4 Light Frosted Backdrops: luôn đồng bộ dataset.theme = 'light' để tránh tài khoản cũ có theme='dark' bị chữ nhạt trên nền trắng ở Chặng 0
         const storedTheme = safeStorageGetItem('yubao-lang-theme');
-        const effectiveTheme: 'light' | 'dark' =
-          curSettings.theme === 'dark' || (curSettings.theme !== 'light' && storedTheme === 'dark') ? 'dark' : 'light';
-        document.documentElement.dataset.theme = effectiveTheme;
-        if (storedTheme !== effectiveTheme) {
-          safeStorageSetItem('yubao-lang-theme', effectiveTheme, 'router:syncTheme');
+        document.documentElement.dataset.theme = 'light';
+        if (storedTheme !== 'light') {
+          safeStorageSetItem('yubao-lang-theme', 'light', 'router:syncTheme');
         }
         // Wave 15 (Mục 5): Áp cỡ chữ lớn +15% & trợ năng xuyên suốt MỌI màn hình gồm cả thi thử, 404 và thẻ khoá
         applyAccessibilityDocumentClasses();
@@ -668,8 +670,11 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           if (explicitSchoolSwitch) {
             safeSessionRemoveItem('yubao-explicit-school-switch');
           }
-          // Chặn người dùng mới tinh tự điền #/path từ lịch sử cũ bỏ qua Onboarding; nhưng nếu đã có hồ sơ/độ tuổi hoặc bấm chuyển ngôn ngữ (vd "Hoa") thì vào thẳng lộ trình giữ nguyên tuổi & hồ sơ.
-          if (needsOnboarding && !explicitSchoolSwitch && !lastReturnableRouteHash) {
+          const isLegalOnlyOrigin = Boolean(
+            lastReturnableRouteHash && /^#\/(for-parents|privacy|terms)(\/|\?|$)/i.test(lastReturnableRouteHash),
+          );
+          // Chặn người dùng mới tinh tự điền #/path hoặc đi vòng qua trang pháp lý/phụ huynh bỏ qua Onboarding; nhưng nếu đã có hồ sơ/độ tuổi hoặc bấm chuyển ngôn ngữ (vd "Hoa") thì vào thẳng lộ trình giữ nguyên tuổi & hồ sơ.
+          if (needsOnboarding && !explicitSchoolSwitch && (!lastReturnableRouteHash || isLegalOnlyOrigin)) {
             const { renderOnboardingScreen } = await safeDynamicImport(() => import('./screens/OnboardingScreen'));
             if (seq !== navSeq) return;
             cleanup = await renderOnboardingScreen(root);

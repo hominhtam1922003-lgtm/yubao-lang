@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-12T05:08:31.986Z",
+  "generatedAt": "2026-12-13T10:44:45.814Z",
   "modelLoadMs": {
-    "enVoskMs": 7095,
-    "zhVoskMs": 4202,
-    "jaVoskMs": 7411
+    "enVoskMs": 16296,
+    "zhVoskMs": 6503,
+    "jaVoskMs": 11647
   },
   "totals": {
     "en": {
@@ -28,8 +28,8 @@
     }
   },
   "latencyMs": {
-    "median": 418,
-    "p95": 516
+    "median": 383,
+    "p95": 534
   },
   "pairChecks": {
     "fromVsAdd": {
@@ -59,7 +59,7 @@
       "verdict": "try-again",
       "score01": 0.4893,
       "toneScore01": 0.7233,
-      "ms": 584
+      "ms": 573
     },
     {
       "expected": "请",
@@ -67,7 +67,7 @@
       "verdict": "try-again",
       "score01": 0.3665,
       "toneScore01": 0.38,
-      "ms": 237
+      "ms": 220
     },
     {
       "expected": "请坐",
@@ -75,7 +75,7 @@
       "verdict": "try-again",
       "score01": 0.634,
       "toneScore01": 0.835,
-      "ms": 398
+      "ms": 347
     }
   ],
   "jaSampleFailures": [],

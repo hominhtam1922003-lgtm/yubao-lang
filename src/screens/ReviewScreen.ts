@@ -119,6 +119,8 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   let ratingBusy = false;
   let disposed = false;
   let cleanupAdvisorCard: (() => void) | null = null;
+  let advisorHostEl: HTMLDivElement | null = null;
+  let mountedAdvisorLang: 'zh' | 'en' | 'ja' | null = null;
 
   const getLangFiltered = () =>
     langFilter === 'all' ? allCards : allCards.filter((c) => cardLang(c) === langFilter);
@@ -430,6 +432,61 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       });
     };
 
+    const mountAdvisorSlot = () => {
+      const advSlot = body.querySelector<HTMLElement>('[data-rv-advisor-slot]');
+      if (!advSlot || activeBand === '4-6') {
+        cleanupAdvisorCard?.();
+        cleanupAdvisorCard = null;
+        return;
+      }
+      const advisorLang: 'zh' | 'en' | 'ja' = langFilter === 'all' ? activeLang : langFilter;
+      if (advisorHostEl && mountedAdvisorLang === advisorLang) {
+        advSlot.innerHTML = '';
+        advSlot.appendChild(advisorHostEl);
+        return;
+      }
+      cleanupAdvisorCard?.();
+      cleanupAdvisorCard = null;
+      mountedAdvisorLang = advisorLang;
+      advisorHostEl = document.createElement('div');
+      advSlot.innerHTML = '';
+      advSlot.appendChild(advisorHostEl);
+      const studiedForLang = allCards.filter((c) => cardLang(c) === advisorLang);
+      const taughtZhWords: WordItem[] =
+        advisorLang === 'zh'
+          ? studiedForLang.map((c) => ({
+              id: c.itemId,
+              hanzi: c.hanzi,
+              pinyin: c.pinyin,
+              meaningVi: c.meaningVi,
+              radical: '',
+              level: 1,
+              audio: c.audio,
+              examples: c.example ? [c.example] : [],
+            }))
+          : [];
+      const taughtLangWords: LangVocabItem[] =
+        advisorLang !== 'zh'
+          ? studiedForLang.map((c) => ({
+              id: c.itemId,
+              unitId: 1,
+              text: c.hanzi,
+              phonetic: c.pinyin,
+              meaningVi: c.meaningVi,
+              example: c.example
+                ? { target: c.example.hanzi, reading: c.example.pinyin, vi: c.example.vi }
+                : { target: c.hanzi, vi: c.meaningVi },
+            }))
+          : [];
+      cleanupAdvisorCard = mountWeaknessAdvisorCard(advisorHostEl, {
+        lang: advisorLang,
+        ageBand: activeBand,
+        variant: 'full',
+        taughtZhWords,
+        taughtLangWords,
+      });
+    };
+
     if (requestedWeeklyPass && passStatus.state !== 'active') {
       body.innerHTML = `
         ${headerHtml}
@@ -445,6 +502,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         </section>
       `;
       bindFilters();
+      mountAdvisorSlot();
       return;
     }
 
@@ -479,6 +537,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         </section>
       `;
       bindFilters();
+      mountAdvisorSlot();
       body.querySelector('[data-rv-quick-all]')?.addEventListener('click', () => {
         filter = 'all';
         rebuildQueue(false);
@@ -574,46 +633,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       b.addEventListener('click', () => void rateCurrent(b.dataset.rvRate as ReviewRating));
     });
 
-    cleanupAdvisorCard?.();
-    cleanupAdvisorCard = null;
-    const advSlot = body.querySelector<HTMLElement>('[data-rv-advisor-slot]');
-    if (advSlot && activeBand !== '4-6') {
-      const advisorLang: 'zh' | 'en' | 'ja' = langFilter === 'all' ? activeLang : langFilter;
-      const studiedForLang = allCards.filter((c) => cardLang(c) === advisorLang);
-      const taughtZhWords: WordItem[] =
-        advisorLang === 'zh'
-          ? studiedForLang.map((c) => ({
-              id: c.itemId,
-              hanzi: c.hanzi,
-              pinyin: c.pinyin,
-              meaningVi: c.meaningVi,
-              radical: '',
-              level: 1,
-              audio: c.audio,
-              examples: c.example ? [c.example] : [],
-            }))
-          : [];
-      const taughtLangWords: LangVocabItem[] =
-        advisorLang !== 'zh'
-          ? studiedForLang.map((c) => ({
-              id: c.itemId,
-              unitId: 1,
-              text: c.hanzi,
-              phonetic: c.pinyin,
-              meaningVi: c.meaningVi,
-              example: c.example
-                ? { target: c.example.hanzi, reading: c.example.pinyin, vi: c.example.vi }
-                : { target: c.hanzi, vi: c.meaningVi },
-            }))
-          : [];
-      cleanupAdvisorCard = mountWeaknessAdvisorCard(advSlot, {
-        lang: advisorLang,
-        ageBand: activeBand,
-        variant: 'full',
-        taughtZhWords,
-        taughtLangWords,
-      });
-    }
+    mountAdvisorSlot();
   };
 
   const onKey = (e: KeyboardEvent) => {

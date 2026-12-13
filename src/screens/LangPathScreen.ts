@@ -29,6 +29,7 @@ import {
   getAgeBandPolicy,
   getAllAgeBandPolicies,
   getEffectiveSessionLimitMinutes,
+  isTopicAllowedForPreschool,
   normalizeAgeBand,
   resolveEffectiveAgeBand,
 } from '../services/ageBandPolicy';
@@ -232,6 +233,8 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
   let popoverStepChoice = new Map<string, number>();
   let guidebookEl: HTMLElement | null = null;
   let cleanupAdvisorCard: (() => void) | null = null;
+  let stageSwitchSeq = 0;
+  let disposed = false;
 
   let guidebookEscHandler: ((e: KeyboardEvent) => void) | null = null;
   const closeGuidebook = () => {
@@ -656,14 +659,19 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
 
       ${(() => {
         const needsF0 = activeBand !== '4-6' && activeStage === 1 && !f0Gate.mainPathUnlocked;
-        let nextTitle = lang === 'en' ? 'Chặng 0 · Làm quen 44 âm IPA' : 'Chặng 0 · Làm quen bảng Kana';
+        const f0Next = f0Gate.nextLessonNum ?? 1;
+        let nextTitle =
+          lang === 'en'
+            ? `Chặng 0 · Bài 0.${f0Next} Làm quen 44 âm IPA`
+            : `Chặng 0 · Bài 0.${f0Next} Làm quen bảng Kana`;
         let nextSub =
           lang === 'en'
             ? 'Nắm âm cốt lõi trước khi bước vào Chặng 1 Tiếng Anh.'
             : 'Nắm chữ mềm Hiragana nền tảng trước khi bước vào Chặng 1 Tiếng Nhật.';
-        let nextHref = `#/${lang}/foundation/1`;
+        let nextHref = getFoundationRoute(lang, f0Next);
         const hasAnyProgress = doneSet.size > 0 || legSet.size > 0;
         if (!needsF0) {
+          let foundNext = false;
           for (const u of stageUnits) {
             const fu = { ...u, words: filterLangWordsForAgeBand(u.words, activeBand) };
             const uMicros = buildLangMicroLessons(fu, stageExtraWords, lang, { ageBand: activeBand });
@@ -675,7 +683,21 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                 ? `Tiếp tục ngay tại ${nextStep.groupTitleVi} (${nextStep.words.length} từ trọng tâm).`
                 : `Điểm bắt đầu phù hợp trình độ bạn đã chọn (${nextStep.words.length} từ đầu tiên).`;
               nextHref = `#/${lang}/lesson/${u.id}/${nextStep.stepIndex}`;
+              foundNext = true;
               break;
+            }
+          }
+          if (!foundNext) {
+            const firstUnit = stageUnits[0];
+            if (activeBand === '4-6') {
+              const dm = firstUnit ? getDisplayUnitMeta(lang, firstUnit, activeBand) : null;
+              nextTitle = firstUnit && dm ? `Ôn vui Chủ đề ${firstUnit.id}: ${dm.title}` : 'Ôn tập nghe - chạm vui';
+              nextSub = 'Bé đã hoàn thành các bài của chặng này — có thể chơi lại bài vui ngay.';
+              nextHref = firstUnit ? `#/${lang}/lesson/${firstUnit.id}/1` : `#/${lang}/path`;
+            } else {
+              nextTitle = `Bạn đã hoàn thành Chặng ${activeStage}!`;
+              nextSub = 'Hãy ôn thẻ SRS đến hạn hoặc làm bài kiểm tra tổng hợp để củng cố kiến thức.';
+              nextHref = '#/review';
             }
           }
         }
@@ -783,22 +805,30 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                       isPrimary: true,
                     },
                   ]),
-              {
-                key: `u${u.id}:story`,
-                iconSvg: NODE_SVG.story,
-                label: 'Truyện tương tác',
-                sub: 'Đọc & chạm tra từ',
-                href: `#/${lang}/stories/${u.id}`,
-                done: doneSet.has(`u${u.id}:story`),
-              },
-              {
-                key: `u${u.id}:radio`,
-                iconSvg: NODE_SVG.radio,
-                label: 'Radio & Nhập vai',
-                sub: 'Nghe 2 tốc độ & đối đáp',
-                href: `#/${lang}/radio/${u.id}`,
-                done: doneSet.has(`u${u.id}:radio`),
-              },
+              ...(activeBand !== '4-6' || isTopicAllowedForPreschool(lang, u.id, 'story')
+                ? [
+                    {
+                      key: `u${u.id}:story`,
+                      iconSvg: NODE_SVG.story,
+                      label: 'Truyện tương tác',
+                      sub: 'Đọc & chạm tra từ',
+                      href: `#/${lang}/stories/${u.id}`,
+                      done: doneSet.has(`u${u.id}:story`),
+                    },
+                  ]
+                : []),
+              ...(activeBand !== '4-6' || isTopicAllowedForPreschool(lang, u.id, 'radio')
+                ? [
+                    {
+                      key: `u${u.id}:radio`,
+                      iconSvg: NODE_SVG.radio,
+                      label: 'Radio & Nhập vai',
+                      sub: 'Nghe 2 tốc độ & đối đáp',
+                      href: `#/${lang}/radio/${u.id}`,
+                      done: doneSet.has(`u${u.id}:radio`),
+                    },
+                  ]
+                : []),
               ...(activeBand === '4-6'
                 ? []
                 : (() => {
@@ -1075,7 +1105,6 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
       });
     });
 
-    let stageSwitchSeq = 0;
     body.querySelectorAll<HTMLElement>('[data-lang-stage]').forEach((b) => {
       b.addEventListener('click', async () => {
         const targetStage = (Number(b.dataset.langStage) || 1) as 1 | 2 | 3 | 4;
@@ -1095,7 +1124,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         }
         openPopoverKey = null;
         const loadedExtra = filterLangWordsForAgeBand(await loadLangStageWords(lang, activeStage), activeBand);
-        if (mySeq !== stageSwitchSeq) return;
+        if (disposed || mySeq !== stageSwitchSeq) return;
         stageExtraWords = loadedExtra;
         render();
       });
@@ -1273,7 +1302,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
       renderLangSearchResults();
     });
 
-    bindSearchSpeak(body);
+    body.querySelectorAll<HTMLElement>('.yb-popover-drawer').forEach((drawer) => bindSearchSpeak(drawer));
 
     body.querySelectorAll<HTMLElement>('[data-toggle-pop]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -1376,27 +1405,28 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
     });
 
     body.querySelector('[data-path-guest-login]')?.addEventListener('click', () => {
-      openAuthModalWithComplianceGate({ ageBand: activeBand }, {
+      openAuthModalWithComplianceGate(settings, {
         initialTab: 'google',
         titleVi: 'Đăng nhập & đồng bộ tiến độ học',
         subtitleVi: 'Giữ an toàn toàn bộ tiến trình trên Điện thoại · iPad · Laptop.',
         onSuccess: () => {
-          toastMsg = 'Đã đăng nhập và đồng bộ tiến độ thành công!';
-          render();
+          window.dispatchEvent(new HashChangeEvent('hashchange'));
         },
       });
     });
 
-    // Mount thẻ Phân tích điểm yếu & Gợi ý học (chỉ lấy từ của các bước đã hoàn thành làm bể drill)
+    // Mount thẻ Phân tích điểm yếu & Gợi ý học (quét toàn bộ các chủ đề đã hoàn thành ở mọi chặng để không bị rỗng ở Chặng 2+)
     cleanupAdvisorCard?.();
     cleanupAdvisorCard = null;
     const advSlot = body.querySelector<HTMLElement>('[data-weakness-advisor-slot]');
     if (advSlot && activeBand !== '4-6') {
       const taughtLangForAdvisor: LangVocabItem[] = [];
       const seenAdv = new Set<string>();
-      for (const u of stageUnits) {
+      for (const u of course.units) {
+        if (!isUnitAllowedForAgeBand(lang, u.stage, u.id, activeBand)) continue;
         const filteredU = { ...u, words: filterLangWordsForAgeBand(u.words, activeBand) };
-        const uMicros = buildLangMicroLessons(filteredU, stageExtraWords, lang, { ageBand: activeBand });
+        const extraForUnit = u.stage === activeStage ? stageExtraWords : [];
+        const uMicros = buildLangMicroLessons(filteredU, extraForUnit, lang, { ageBand: activeBand });
         for (const ml of uMicros) {
           if (doneSet.has(`u${u.id}:s${ml.stepIndex}`) || legSet.has(u.id)) {
             for (const w of ml.words) {
@@ -1420,6 +1450,8 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
   render();
 
   return () => {
+    disposed = true;
+    stageSwitchSeq += 1;
     cleanupAdvisorCard?.();
     closeGuidebook();
     stopLangSpeech();

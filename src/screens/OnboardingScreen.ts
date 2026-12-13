@@ -274,7 +274,11 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
     try {
       if (typeof sessionStorage !== 'undefined') {
         for (const k of Object.keys(sessionStorage)) {
-          if (k.startsWith('yubao-zh-active-stage-v1:') || k.startsWith('yubao-lib-stage-')) {
+          if (
+            k.startsWith('yubao-zh-active-stage-v1:') ||
+            k.startsWith('yubao-lang-active-stage-v1:') ||
+            k.startsWith('yubao-lib-stage-')
+          ) {
             sessionStorage.removeItem(k);
           }
         }
@@ -498,30 +502,36 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
                     </button>
                   </div>
 
-                  <div data-ob-account-choice style="padding:14px 16px;border-radius:16px;background:var(--ac-surface-soft);border:1.5px solid var(--ac-border);margin-bottom:18px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
-                      <div style="font-size:14px;font-weight:800;color:var(--ac-ink);">Lưu &amp; đồng bộ tiến trình học</div>
-                      <span style="font-size:11.5px;font-weight:700;color:var(--ac-brand-text);">Khuyên dùng để không mất dữ liệu</span>
-                    </div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;">
-                      <div style="padding:12px 13px;border-radius:13px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);display:flex;flex-direction:column;gap:8px;justify-content:space-between;">
-                        <div>
-                          <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Đăng nhập / Tạo tài khoản</div>
-                          <div style="font-size:12px;color:var(--ac-ink-2);line-height:1.45;margin-top:3px;">Đồng bộ toàn bộ tiến trình, chuỗi ngày, thẻ ôn FSRS &amp; phân tích điểm yếu qua Điện thoại · iPad · Laptop — không bao giờ mất dữ liệu.</div>
-                        </div>
-                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                          <button type="button" class="btn btn-sm btn-comm" data-ob-signup>Tạo tài khoản</button>
-                          <button type="button" class="btn btn-sm btn-soft" data-ob-login>Đăng nhập</button>
-                        </div>
-                      </div>
-                      <div style="padding:12px 13px;border-radius:13px;background:var(--ac-surface);border:1.5px solid var(--ac-border);display:flex;flex-direction:column;gap:6px;justify-content:space-between;">
-                        <div>
-                          <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Học chế độ Khách (vào ngay)</div>
-                          <div style="font-size:12px;color:var(--ac-muted);line-height:1.45;margin-top:3px;">Tiến độ chỉ lưu tạm trên trình duyệt hiện tại và <strong>có thể bị mất</strong> khi xóa dữ liệu web hoặc đổi máy. Bạn có thể đăng nhập &amp; chuyển tiến trình sang tài khoản bất kỳ lúc nào.</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  ${
+                    getAuthState().kind === 'signed-in'
+                      ? `<div style="padding:12px 15px;border-radius:14px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);margin-bottom:18px;font-size:13px;font-weight:700;color:var(--ac-ink);">
+                          Đã đăng nhập tài khoản · Mọi tiến trình học sẽ tự động đồng bộ đám mây trên các thiết bị.
+                        </div>`
+                      : `<div data-ob-account-choice style="padding:14px 16px;border-radius:16px;background:var(--ac-surface-soft);border:1.5px solid var(--ac-border);margin-bottom:18px;">
+                          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                            <div style="font-size:14px;font-weight:800;color:var(--ac-ink);">Lưu &amp; đồng bộ tiến trình học</div>
+                            <span style="font-size:11.5px;font-weight:700;color:var(--ac-brand-text);">Khuyên dùng để không mất dữ liệu</span>
+                          </div>
+                          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;">
+                            <div style="padding:12px 13px;border-radius:13px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);display:flex;flex-direction:column;gap:8px;justify-content:space-between;">
+                              <div>
+                                <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Đăng nhập / Tạo tài khoản</div>
+                                <div style="font-size:12px;color:var(--ac-ink-2);line-height:1.45;margin-top:3px;">Đồng bộ toàn bộ tiến trình, chuỗi ngày, thẻ ôn FSRS &amp; phân tích điểm yếu qua Điện thoại · iPad · Laptop — không bao giờ mất dữ liệu.</div>
+                              </div>
+                              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <button type="button" class="btn btn-sm btn-comm" data-ob-signup>Tạo tài khoản</button>
+                                <button type="button" class="btn btn-sm btn-soft" data-ob-login>Đăng nhập</button>
+                              </div>
+                            </div>
+                            <div style="padding:12px 13px;border-radius:13px;background:var(--ac-surface);border:1.5px solid var(--ac-border);display:flex;flex-direction:column;gap:6px;justify-content:space-between;">
+                              <div>
+                                <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Học chế độ Khách (vào ngay)</div>
+                                <div style="font-size:12px;color:var(--ac-muted);line-height:1.45;margin-top:3px;">Tiến độ chỉ lưu tạm trên trình duyệt hiện tại và <strong>có thể bị mất</strong> khi xóa dữ liệu web hoặc đổi máy. Bạn có thể đăng nhập &amp; chuyển tiến trình sang tài khoản bất kỳ lúc nào.</div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>`
+                  }
 
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
                     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -566,21 +576,24 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
 
     const handleAfterAuth = () => {
       void (async () => {
-        // Sau khi đăng nhập từ Onboarding, lưu lựa chọn hiện tại nếu chưa hoàn tất và đưa thẳng vào Màn hình chính (Lộ trình)
+        // Sau khi đăng nhập từ Onboarding, kiểm tra tài khoản đã có hồ sơ chưa:
+        // - Đã hoàn tất trước đó -> vào thẳng Màn hình chính (Lộ trình) bằng navigateHashForce (tránh kẹt khi đang ở #/path)
+        // - Chưa có hồ sơ nhưng đã chọn nhóm tuổi -> gọi commitAndGo('path') để lưu đầy đủ placedStage + cờ trẻ em + vào Lộ trình
+        // - Chưa chọn nhóm tuổi (bấm Đăng nhập ở Bước 1 với tài khoản mới tinh) -> giữ ở Bước 1 nhắc chọn nhóm tuổi
         const [freshSettings] = await Promise.all([ensureSettings(), ensureProgress()]);
-        const effectiveLang = freshSettings.onboardingDone ? (freshSettings.activeLang ?? selectedLang) : selectedLang;
-        if (!freshSettings.onboardingDone && selectedAgeBand) {
-          await saveSettings({
-            activeLang: effectiveLang,
-            ageBand: selectedAgeBand,
-            startingLevel: selectedAgeBand === '4-6' ? 1 : selectedLevel,
-            dailyGoalMinutes: selectedAgeBand === '4-6' ? 5 : selectedGoal,
-            onboardingDone: true,
-            onboardingVersion: CURRENT_ONBOARDING_VERSION,
-          });
+        if (freshSettings.onboardingDone && freshSettings.ageBand) {
+          clearOnboardingDraft();
+          const effectiveLang = freshSettings.activeLang ?? selectedLang;
+          navigateHashForce(effectiveLang === 'zh' ? '#/path' : `#/${effectiveLang}/path`);
+          return;
         }
-        clearOnboardingDraft();
-        window.location.hash = effectiveLang === 'zh' ? '#/path' : `#/${effectiveLang}/path`;
+        if (selectedAgeBand) {
+          await commitAndGo('path', false);
+          return;
+        }
+        step = 0;
+        ageBandError = 'Đăng nhập thành công! Vui lòng chọn nhóm tuổi của người học để hoàn tất hồ sơ.';
+        render();
       })();
     };
 
@@ -593,7 +606,6 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
           subtitleVi: 'Tạo tài khoản bằng Google hoặc Email để đồng bộ tiến độ đám mây.',
           onSuccess: handleAfterAuth,
           onContinueGuest: () => {
-            step = 0;
             render();
           },
         });
@@ -750,6 +762,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Enter') return;
+    if (document.querySelector('.yw-guidebook-modal')) return;
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
     if (step === 0) {
@@ -764,7 +777,12 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
   };
   window.addEventListener('keydown', onKey);
 
-  render();
+  // Nếu vừa quay về từ Google Redirect / Email OTP với bản nháp Onboarding đã chọn tuổi -> hoàn tất & vào Lộ trình ngay
+  if (getAuthState().kind === 'signed-in' && !settings.onboardingDone && draft.selectedAgeBand && draft.step === 1) {
+    void commitAndGo('path', false);
+  } else {
+    render();
+  }
   return () => {
     window.removeEventListener('keydown', onKey);
     stopLangSpeech();

@@ -490,10 +490,10 @@ export default defineConfig(({ command }) => {
             ) {
               return 'app-boot';
             }
-            // Gom nhóm các màn lá (leaf screens) ít dùng để giữ dist/ < 20.000 file (Cloudflare Pages Free)
-            // mà 0 vòng lặp chunk và 0 tải thừa ở màn khởi động đầu tiên.
+            // Gom nhóm các màn lá (leaf screens) & tiện ích nhỏ để giữ dist/ cách xa trần 20.000 file Cloudflare Pages Free
             if (
               norm.includes('/src/screens/PrivacyScreen') ||
+              norm.includes('/src/screens/TermsScreen') ||
               norm.includes('/src/screens/ForParentsScreen') ||
               norm.includes('/src/screens/ParentAreaScreen') ||
               norm.includes('/src/screens/StatusScreen') ||
@@ -507,7 +507,22 @@ export default defineConfig(({ command }) => {
               norm.includes('/src/screens/LangStoriesScreen') ||
               norm.includes('/src/screens/LangRadioScreen') ||
               norm.includes('/src/screens/StoriesScreen') ||
-              norm.includes('/src/screens/RadioScreen')
+              norm.includes('/src/screens/RadioScreen') ||
+              norm.includes('/src/screens/HanziLabScreen') ||
+              norm.includes('/src/screens/PinyinLabScreen') ||
+              norm.includes('/src/screens/FoundationLessonScreen') ||
+              norm.includes('/src/screens/ReviewScreen') ||
+              norm.includes('/src/screens/ProfileScreen') ||
+              norm.includes('/src/screens/OnboardingScreen') ||
+              norm.includes('/src/components/WeaknessAdvisorCard') ||
+              norm.includes('/src/utils/tileDiff') ||
+              norm.includes('/src/utils/vietnameseSearch') ||
+              norm.includes('/src/services/retentionCheck14Day') ||
+              norm.includes('/src/services/promptFirstFeedback') ||
+              norm.includes('/src/services/attemptLogService') ||
+              norm.includes('/src/services/hanziWriterHelper') ||
+              norm.includes('/src/services/childCopyAdapter') ||
+              norm.includes('/src/services/foundationProgress')
             ) {
               return 'screens-leaf';
             }

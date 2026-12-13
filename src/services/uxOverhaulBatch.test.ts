@@ -6,20 +6,27 @@ import { renderSpeakingMicPanelHtml } from '../components/SpeakingMicPanel';
 import {
   closeWellnessBreakModal,
   openWellnessBreakModal,
+  startStudyWellnessMonitor,
   stopStudyWellnessMonitorForTests,
 } from '../components/WellnessBreakModal';
+import { computeAssistiveSheetPosition } from '../components/YubaoAssistiveCallButton';
 import { renderOnboardingScreen } from '../screens/OnboardingScreen';
+import { resolveLabLinkForDiagCode } from './learningAdvisor';
+import { loadLangProgress, markLangStepDone } from './langProgressStore';
+import { loadStudyWellnessState } from './studyWellnessService';
+import { computeTileDiff } from '../utils/tileDiff';
 import {
   consumePendingGuestSyncDecision,
   setAuthUserForTests,
   setCloudTransportForTests,
   setPendingGuestSyncDecision,
+  signOutAccountSafely,
   syncCloudProgress,
 } from './authService';
 import { clearAllDbStores, resetDbHandle } from './db';
 import { gradeFreeProductionLocal } from './freeProductionGrader';
 import { startLiveSpeechCapture } from './speechScore';
-import { ensureProgress, recordStudyActivity, saveSettings } from './srsEngine';
+import { ensureProgress, ensureSettings, recordStudyActivity, saveSettings } from './srsEngine';
 import {
   advanceStudyWellnessSeconds,
   markWellnessBreakCompleted,
@@ -272,5 +279,145 @@ describe('UX & Pedagogy Overhaul Batch (Onboarding, Push-to-Talk, Free Productio
     expect(document.querySelector('[data-wellness-break-modal]')).toBeNull();
     const afterDone = markWellnessBreakCompleted();
     expect(afterDone.nextRemindAtSec).toBeGreaterThanOrEqual(WELLNESS_INTERVAL_SEC * 2);
+  });
+
+  it('7. Audit Bug Fixes: Guest merge preserves EN/JA scoped steps & cloud-only preserves new-account settings', async () => {
+    // 7a: Guest completes EN step -> signs in with merge -> EN step MUST survive under u:uid
+    await saveSettings({ activeLang: 'en', ageBand: '7-11', onboardingDone: true });
+    markLangStepDone('en', 'u1:s1');
+    expect(loadLangProgress('en').completedSteps).toContain('u1:s1');
+
+    setPendingGuestSyncDecision('merge');
+    setCloudTransportForTests({
+      readDoc: async () => ({ exists: false }),
+      writeDoc: async () => {},
+    });
+    setAuthUserForTests({
+      uid: 'u-merge-scoped-test',
+      displayName: 'Bé An',
+      email: 'an@example.com',
+      phoneNumber: null,
+      photoURL: null,
+      provider: 'email',
+    });
+    const mergeRes = await syncCloudProgress();
+    expect(mergeRes.ok).toBe(true);
+    expect(loadLangProgress('en').completedSteps).toContain('u1:s1');
+
+    // 7b: Brand-new cloud account + cloud-only MUST preserve ageBand & onboardingDone
+    await signOutAccountSafely({ forceWithoutSync: true });
+    await saveSettings({ activeLang: 'ja', ageBand: '7-11', onboardingDone: true, startingLevel: 2 });
+    await recordStudyActivity({ xpEarned: 50, source: 'lesson', activityKey: 'guest:preserve-settings:1' });
+    setPendingGuestSyncDecision('cloud-only');
+    setAuthUserForTests({
+      uid: 'u-fresh-cloud-only',
+      displayName: 'New User',
+      email: 'new@example.com',
+      phoneNumber: null,
+      photoURL: null,
+      provider: 'email',
+    });
+    const res2 = await syncCloudProgress();
+    expect(res2.ok).toBe(true);
+    expect((await ensureProgress()).xp).toBe(0);
+    const preserved = await ensureSettings();
+    expect(preserved.ageBand).toBe('7-11');
+    expect(preserved.activeLang).toBe('ja');
+    expect(preserved.onboardingDone).toBe(true);
+  });
+
+  it('8. Audit Bug Fixes: Multi-segment speech keeps full phrase, Pinyin ü/v + tone digits + mixed Hanzi pass, tileDiff preserves contractions & JA word tiles, advisor links & narrow-phone orb', async () => {
+    // 8a: Multi-segment live speech keeps full "good morning" instead of partial "good"
+    let fakeRec: { onresult?: (ev: unknown) => void; onend?: () => void; stop: () => void; abort: () => void } | null = null;
+    class MultiSegSpeech {
+      lang = '';
+      continuous = false;
+      interimResults = false;
+      maxAlternatives = 1;
+      onresult?: (ev: unknown) => void;
+      onerror?: (ev: unknown) => void;
+      onend?: () => void;
+      start() {
+        fakeRec = this;
+      }
+      stop() {
+        this.onend?.();
+      }
+      abort() {
+        this.onend?.();
+      }
+    }
+    Object.defineProperty(window, 'SpeechRecognition', { value: MultiSegSpeech, configurable: true, writable: true });
+    const h = startLiveSpeechCapture({ lang: 'en-US' });
+    fakeRec!.onresult?.({
+      results: [
+        { isFinal: true, length: 1, 0: { transcript: 'good', confidence: 0.96 } },
+        { isFinal: false, length: 1, 0: { transcript: 'morning', confidence: 0.88 } },
+      ],
+    });
+    const res = await h!.stopAndFlush(400);
+    expect(res.transcript).toBe('good morning');
+
+    // 8b: Pinyin ü/v (nv er), tone digits (ni3 hao3), and mixed Hanzi + Pinyin pass
+    const nvPrompt = buildFreeProductionPromptFromWord({
+      id: 'fp-nver',
+      lang: 'zh',
+      targetWord: '女儿',
+      targetPinyinOrReading: "nǚ'ér",
+      forbiddenExampleSentences: [],
+    });
+    expect(gradeFreeProductionLocal('wo de nv er hen ke ai', nvPrompt).ok).toBe(true);
+
+    const nhPrompt = buildFreeProductionPromptFromWord({
+      id: 'fp-nh2',
+      lang: 'zh',
+      targetWord: '你好',
+      targetPinyinOrReading: 'nǐ hǎo',
+      forbiddenExampleSentences: [],
+    });
+    expect(gradeFreeProductionLocal('ni3 hao3, wo3 jiao4 Minh', nhPrompt).ok).toBe(true);
+    expect(gradeFreeProductionLocal('你好 wo hen gao xing', nhPrompt).ok).toBe(true);
+
+    // 8c: tileDiff keeps English contractions ("I'm") and JA multi-char word tiles
+    const enDiff = computeTileDiff({
+      lang: 'en',
+      userRaw: "I'm a teacher",
+      expected: "I'm a student",
+      expectedTokens: ["I'm", 'a', 'student'],
+    });
+    expect(enDiff.userItems[0]).toEqual({ token: "I'm", matched: true });
+    expect(enDiff.userItems[2]).toEqual({ token: 'teacher', matched: false });
+
+    const jaDiff = computeTileDiff({
+      lang: 'ja',
+      userRaw: 'わたしは先生です',
+      expected: 'わたしは学生です',
+      userTokens: ['わたし', 'は', '先生', 'です'],
+      expectedTokens: ['わたし', 'は', '学生', 'です'],
+    });
+    expect(jaDiff.userItems[0].matched).toBe(true);
+    expect(jaDiff.userItems[1].matched).toBe(true);
+    expect(jaDiff.userItems[2].matched).toBe(false);
+    expect(jaDiff.userItems[3].matched).toBe(true);
+
+    // 8d: learningAdvisor routes ZH .hanzi -> #/hanzi-lab and JA .kana -> #/ja/kana
+    expect(resolveLabLinkForDiagCode('zh', 'zh.read.hanzi.lookalike')?.href).toBe('#/hanzi-lab');
+    expect(resolveLabLinkForDiagCode('ja', 'ja.read.katakana')?.href).toBe('#/ja/kana');
+
+    // 8e: Wellness monitor flushes visible elapsed time on visibilitychange -> hidden (no longer discarded)
+    const nowSpy = vi.spyOn(Date, 'now');
+    let t = 1_700_000_000_000;
+    nowSpy.mockImplementation(() => t);
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    startStudyWellnessMonitor();
+    t += 120_000; // 2 minutes visible study
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(loadStudyWellnessState().activeSeconds).toBeGreaterThanOrEqual(120);
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+
+    // 8f: Narrow phone AssistiveTouch sheet opens cleanly without pushing off-screen
+    const pos = computeAssistiveSheetPosition(322, 300, 'right', 375, 667, 296, 300, 56);
+    expect(pos.top).toBeGreaterThanOrEqual(12);
   });
 });

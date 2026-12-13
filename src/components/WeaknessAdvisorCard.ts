@@ -19,7 +19,7 @@ import {
   buildLearnerWeaknessReport,
   type LearnerWeaknessReport,
 } from '../services/learningAdvisor';
-import { speakChineseTts, speakLangText } from '../services/langSpeech';
+import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import type { WordItem } from '../types/curriculum';
 import { escapeHtml } from '../utils/html';
 import { UI_STROKE_ICONS } from './uiFlags';
@@ -61,10 +61,15 @@ export function mountWeaknessAdvisorCard(
   const targetClass = lang === 'zh' ? 'hanzi' : lang === 'ja' ? 'ja-text' : '';
 
   const playDrillPrompt = (q: TargetedDrillQuestion) => {
+    const correctLabel = q.options.find((o) => o.isCorrect)?.label ?? q.answer;
+    const speakText = q.promptTarget.includes('___')
+      ? q.promptTarget.replace(/___+/g, correctLabel).trim()
+      : q.promptTarget;
+    if (!speakText) return;
     if (q.lang === 'zh') {
-      speakChineseTts(q.promptTarget, 0.92);
+      speakChineseTts(speakText, 0.92);
     } else {
-      speakLangText(q.lang, q.promptTarget, 0.94);
+      speakLangText(q.lang, speakText, 0.94);
     }
   };
 
@@ -352,5 +357,6 @@ export function mountWeaknessAdvisorCard(
   return () => {
     disposed = true;
     audioService.stop();
+    stopLangSpeech();
   };
 }

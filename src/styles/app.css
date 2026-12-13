@@ -2324,7 +2324,7 @@ body {
 .yw-guidebook-modal {
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: 9800;
   background: rgba(15, 23, 42, 0.42);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -2487,7 +2487,30 @@ body {
   }
 
   .yb-milestone-grid { grid-template-columns: 1fr; }
-  .ac-mobile-stats { display: flex; align-items: center; gap: 4px; }
+  .ac-mobile-stats { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+}
+
+@media (max-width: 400px) {
+  .ac-mobile-header {
+    padding: 7px 8px;
+    gap: 4px;
+  }
+  .ac-mobile-lang {
+    padding: 3px 6px;
+    font-size: 11px;
+    gap: 3px;
+  }
+  .ac-mobile-stats {
+    gap: 3px;
+  }
+  .ac-mobile-stats .btn-sm,
+  .ac-mobile-stats .yb-stat-chip {
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 780px) {
   .ac-layout { grid-template-columns: 1fr; grid-template-rows: auto auto; }
   .ac-rail {
     grid-column: 1 / -1;
@@ -2661,6 +2684,7 @@ summary:focus-visible,
 }
 
 html.ac-font-large body { zoom: 1.15; }
+html.ac-font-large .yb-assistive-root { zoom: 0.8696; }
 
 @supports not (zoom: 1.15) {
   html.ac-font-large { font-size: 115%; }

@@ -281,8 +281,15 @@ function loadVoskBrowserGlobal(): Promise<{ createModel?: (url: string) => Promi
       s.src = VOSK_CDN_SCRIPT;
       s.async = true;
       s.crossOrigin = 'anonymous';
-      s.onload = () => resolve((window as unknown as { Vosk?: unknown }).Vosk ?? null);
-      s.onerror = () => resolve(null);
+      s.onload = () => {
+        const g = (window as unknown as { Vosk?: unknown }).Vosk ?? null;
+        if (!g) voskScriptPromise = null;
+        resolve(g);
+      };
+      s.onerror = () => {
+        voskScriptPromise = null;
+        resolve(null);
+      };
       document.head.appendChild(s);
     });
   }
@@ -508,6 +515,10 @@ export async function preloadLocalAsrModel(
   }
   const spec = route === 'vosk-grammar' ? LOCAL_ASR_MODEL_SPECS[`vosk-${lang}`] : LOCAL_ASR_MODEL_SPECS['whisper-tiny'];
   const blobUrl = await fetchModelBlobWithCache(spec, onProgress);
+  if (blobUrl && blobUrl.startsWith('blob:')) {
+    // Đã lưu bền trong CacheStorage, giải phóng ngay Blob URL để tránh rò 42-47MB RAM mỗi lần preload
+    URL.revokeObjectURL(blobUrl);
+  }
   return Boolean(blobUrl);
 }
 
@@ -531,13 +542,21 @@ async function runBrowserVoskGrammar(opts: {
         const blobUrl = await fetchModelBlobWithCache(spec, opts.onProgress);
         if (!blobUrl) return null;
         try {
-          return await createModel(blobUrl);
+          const created = await createModel(blobUrl);
+          if (!created) loadedVoskModels.delete(modKey);
+          return created;
+        } catch (err) {
+          loadedVoskModels.delete(modKey);
+          throw err;
         } finally {
           if (blobUrl.startsWith('blob:')) {
             URL.revokeObjectURL(blobUrl);
           }
         }
-      })();
+      })().then((res) => {
+        if (!res) loadedVoskModels.delete(modKey);
+        return res;
+      });
       loadedVoskModels.set(modKey, modelPromise);
     }
 
@@ -598,16 +617,26 @@ async function runBrowserWhisperLang(opts: {
   try {
     if (!loadedWhisperPipeline) {
       loadedWhisperPipeline = (async () => {
-        const tf = (await import(/* @vite-ignore */ TRANSFORMERS_CDN_ESM)) as {
-          pipeline?: (task: string, model: string, cfg?: Record<string, unknown>) => Promise<unknown>;
-        };
-        if (!tf.pipeline) return null;
-        return tf.pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny', {
-          dtype: 'q8',
-          progress_callback: (p: { progress?: number }) => {
-            if (typeof p?.progress === 'number') opts.onProgress?.(Math.round(p.progress));
-          },
-        });
+        try {
+          const tf = (await import(/* @vite-ignore */ TRANSFORMERS_CDN_ESM)) as {
+            pipeline?: (task: string, model: string, cfg?: Record<string, unknown>) => Promise<unknown>;
+          };
+          if (!tf.pipeline) {
+            loadedWhisperPipeline = null;
+            return null;
+          }
+          const pipe = await tf.pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny', {
+            dtype: 'q8',
+            progress_callback: (p: { progress?: number }) => {
+              if (typeof p?.progress === 'number') opts.onProgress?.(Math.round(p.progress));
+            },
+          });
+          if (!pipe) loadedWhisperPipeline = null;
+          return pipe;
+        } catch {
+          loadedWhisperPipeline = null;
+          return null;
+        }
       })();
     }
     const pipe = (await loadedWhisperPipeline) as

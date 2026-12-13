@@ -734,6 +734,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   const hasAsr = Boolean(getSpeechRecognitionCtor());
   let isRecording = false;
   let isListeningAsr = false;
+  let isStartingMic = false;
   let isAnalyzingSpeech = false;
   let isLoadingAsrModel = false;
   let modelProgressPct = 0;
@@ -743,7 +744,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let activeLiveSpeech: LiveSpeechCaptureHandle | null = null;
   let liveHeardText = '';
   let isHoldingPtt = false;
+  let pttReleasedDuringStart = false;
+  let pttStartSeq = 0;
   let pttStartedFromPointerDown = false;
+  let cleanupFreeProdCard: (() => void) | null = null;
   let asrScoringWatchdog: ReturnType<typeof setTimeout> | null = null;
   let autoPlayTimerId: number | null = null;
   const clearAutoPlayTimer = () => {
@@ -768,9 +772,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let speakAttemptCount = 0;
 
   const stopAllMicCapture = () => {
+    const wasCapturing = isRecording || isListeningAsr || isStartingMic || recorder.activePipeline !== 'none';
     clearAsrScoringWatchdog();
     onVadAutoStop = null;
     isHoldingPtt = false;
+    pttReleasedDuringStart = false;
+    pttStartSeq += 1;
+    pttStartedFromPointerDown = false;
     activeAsrStop = null;
     if (activeLiveSpeech) {
       try {
@@ -789,12 +797,18 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       }
       activeAsrAbort = null;
     }
+    isStartingMic = false;
     isListeningAsr = false;
     isAnalyzingSpeech = false;
     isLoadingAsrModel = false;
-    if (isRecording) {
-      isRecording = false;
-      void recorder.stop().catch(() => null);
+    isRecording = false;
+    if (wasCapturing) {
+      void recorder
+        .stop()
+        .then((u) => {
+          if (u) revokeRecordedAudio(u);
+        })
+        .catch(() => null);
     }
   };
 
@@ -1751,10 +1765,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           ...(topicGrammar?.examples ?? []).map((e) => e.hanzi),
         ],
       });
+      const freshCompletedNodeKeys = getDuoCompletedNodeKeys();
       const isEarlyBeginnerFp =
-        stageId === 1 && (settings.startingLevel ?? 1) <= 1 && (topicId === 1 || completedNodeKeys.length < 2);
+        stageId === 1 &&
+        (settings.startingLevel ?? 1) <= 1 &&
+        ((topicId === 1 && lessonIndex <= 2) || freshCompletedNodeKeys.length < 2);
       const chipPool = (taughtZhPoolForDrill.length > 0 ? taughtZhPoolForDrill : lessonWords).slice(0, 8);
-      mountFreeProductionCard(freeProdHost, {
+      cleanupFreeProdCard?.();
+      cleanupFreeProdCard = mountFreeProductionCard(freeProdHost, {
         prompt: fpPrompt,
         itemIdForSrs: targetW.id,
         ageBand,
@@ -3334,6 +3352,17 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           return;
         }
 
+        if (liveRes?.errorKind && (liveRes.errorKind === 'not-allowed' || liveRes.errorKind === 'service-not-allowed')) {
+          isLoadingAsrModel = false;
+          isAnalyzingSpeech = false;
+          asrFailedOnce = true;
+          speakStatusIsErr = true;
+          if (liveRes.errorKind === 'not-allowed') micPermissionDenied = true;
+          speakStatus = `${recognizeErrorMessage(liveRes.errorKind)} Bạn có thể thử nói lại hoặc bấm "Nghe lại giọng mình" để tự luyện.`;
+          render();
+          return;
+        }
+
         const quality = recorder.lastQualityReport;
         if (quality && quality.verdict !== 'good') {
           isAnalyzingSpeech = false;
@@ -3360,9 +3389,16 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             skipCloudWebSpeech: Boolean(liveHandle),
             onModelProgress: (pct) => {
               if (myToken !== questionToken || disposed) return;
+              const prevLoading = isLoadingAsrModel;
               isLoadingAsrModel = pct < 100;
               modelProgressPct = pct;
               armScoringWatchdog(rejectRec);
+              const progEl = shell.body.querySelector<HTMLElement>('[data-mic-model-progress]');
+              if (progEl) {
+                progEl.textContent = `Đang tải bộ chấm âm cục bộ… ${Math.min(100, Math.max(0, Math.round(pct)))}%`;
+              } else if (!prevLoading && isLoadingAsrModel) {
+                render();
+              }
             },
           })
             .then((res) => {
@@ -3444,7 +3480,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     });
 
     const beginDuoSmartCapture = (fromHoldGesture: boolean) => {
-      if (isListeningAsr || isAnalyzingSpeech || feedback) return;
+      if (isStartingMic || isListeningAsr || isAnalyzingSpeech || feedback) return;
       if (recorder.supported) {
         void (async () => {
           stopAllMicCapture();
@@ -3452,6 +3488,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           stopLangSpeech();
           stopRecordedPlayback();
           const myToken = questionToken;
+          const myStartSeq = ++pttStartSeq;
+          isStartingMic = true;
+          pttReleasedDuringStart = false;
           isHoldingPtt = fromHoldGesture;
           liveHeardText = '';
           onVadAutoStop = () => {
@@ -3467,7 +3506,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             liveHandle = startLiveSpeechCapture({
               lang: 'zh-CN',
               onInterim: (heard) => {
-                if (myToken !== questionToken || !isListeningAsr) return;
+                if (myToken !== questionToken || (!isListeningAsr && !isStartingMic)) return;
                 liveHeardText = heard;
                 const liveEl = shell.body.querySelector<HTMLElement>('[data-mic-live-heard]');
                 if (liveEl) {
@@ -3478,6 +3517,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                 }
               },
             });
+            // Gắn ngay để stopAllMicCapture() luôn hủy được nếu người dùng rời câu trong khi await recorder.start()
+            activeLiveSpeech = liveHandle;
           }
 
           let okStart = false;
@@ -3490,11 +3531,21 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               micPermissionDenied = true;
             }
           }
-          if (myToken !== questionToken || queue[qIdx]?.id !== q.id) {
+          if (disposed || feedback || myToken !== questionToken || myStartSeq !== pttStartSeq || queue[qIdx]?.id !== q.id) {
+            isStartingMic = false;
             liveHandle?.abort();
-            if (okStart) void recorder.stop().catch(() => null);
+            if (activeLiveSpeech === liveHandle) activeLiveSpeech = null;
+            if (okStart) {
+              void recorder
+                .stop()
+                .then((u) => {
+                  if (u) revokeRecordedAudio(u);
+                })
+                .catch(() => null);
+            }
             return;
           }
+          isStartingMic = false;
           if (okStart || liveHandle) {
             activeLiveSpeech = liveHandle;
             isListeningAsr = true;
@@ -3506,9 +3557,16 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             if (!liveHandle) {
               void preloadLocalAsrModel('zh', selectAsrRoute('zh', q.hanzi ?? '')).catch(() => {});
             }
+            if (pttReleasedDuringStart) {
+              pttReleasedDuringStart = false;
+              isHoldingPtt = false;
+              void finishSmartDuoMicStop();
+              return;
+            }
           } else {
             onVadAutoStop = null;
             isHoldingPtt = false;
+            pttReleasedDuringStart = false;
             isListeningAsr = false;
             speakStatusIsErr = true;
             if (recorder.lastError === 'permission-denied') micPermissionDenied = true;
@@ -3602,10 +3660,16 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       });
     };
 
+    shell.body.querySelector<HTMLButtonElement>('[data-duo-asr-stop]')?.addEventListener('contextmenu', (ev) => {
+      ev.preventDefault();
+    });
     const duoAsrBtn = shell.body.querySelector<HTMLButtonElement>('[data-duo-asr]');
     if (duoAsrBtn) {
+      duoAsrBtn.addEventListener('contextmenu', (ev) => {
+        ev.preventDefault();
+      });
       duoAsrBtn.addEventListener('pointerdown', (ev) => {
-        if (ev.button !== 0 || isListeningAsr || isAnalyzingSpeech || feedback) return;
+        if (!ev.isPrimary || ev.button !== 0 || isStartingMic || isListeningAsr || isAnalyzingSpeech || feedback) return;
         const downAt = Date.now();
         pttStartedFromPointerDown = true;
         beginDuoSmartCapture(true);
@@ -3614,8 +3678,19 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           window.removeEventListener('pointercancel', onUp);
           const heldMs = Date.now() - downAt;
           isHoldingPtt = false;
-          if (heldMs >= 260 && isListeningAsr) {
-            void finishSmartDuoMicStop();
+          setTimeout(() => {
+            pttStartedFromPointerDown = false;
+          }, 0);
+          if (heldMs >= 260) {
+            if (isStartingMic) {
+              pttReleasedDuringStart = true;
+            } else if (activeAsrStop) {
+              const stopper = activeAsrStop;
+              activeAsrStop = null;
+              stopper.abort();
+            } else if (isListeningAsr) {
+              void finishSmartDuoMicStop();
+            }
           }
         };
         window.addEventListener('pointerup', onUp, { once: true });
@@ -3885,6 +3960,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
   return () => {
     disposed = true;
+    cleanupFreeProdCard?.();
+    cleanupFreeProdCard = null;
     cancelIntroPlayAll();
     clearAutoPlayTimer();
     if (sessionCheckTimer !== null) window.clearInterval(sessionCheckTimer);
