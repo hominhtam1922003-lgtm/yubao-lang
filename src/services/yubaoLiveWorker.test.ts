@@ -346,6 +346,7 @@ describe('1. Worker Gateway /live/token & Bảo mật VIP Gemini Live', () => {
       expect(h).toMatch(/^[0-9a-f]{64}$/);
     }
     expect(PERMANENT_VIP_EMAIL_SHA256).toContain('d3b729a77c174c8999981f189da6712dfca8739da1b9d521b471fb519f91fbc4');
+    expect(PERMANENT_VIP_EMAIL_SHA256).toContain('8db72f1ae6a47572e51dd5436e261fb9d4e635d2989daf20b5a8e8c26b66966e');
 
     const testHash = crypto.createHash('sha256').update('hashvip@yubao.online').digest('hex');
     const env = makeEnv({ VIP_EMAIL_HASHES: testHash });

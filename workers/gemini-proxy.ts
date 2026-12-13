@@ -78,6 +78,7 @@ export interface WorkerEnv {
 /** Danh sách SHA-256 (hex thường) của email được cấp VIP vĩnh viễn phía server (0 lưu email plaintext trong repo công khai). */
 export const PERMANENT_VIP_EMAIL_SHA256: readonly string[] = [
   'd3b729a77c174c8999981f189da6712dfca8739da1b9d521b471fb519f91fbc4',
+  '8db72f1ae6a47572e51dd5436e261fb9d4e635d2989daf20b5a8e8c26b66966e',
 ];
 
 export const WORKER_DEFAULT_LIVE_MODEL = 'gemini-3.5-flash-lite';
