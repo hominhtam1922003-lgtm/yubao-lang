@@ -61,7 +61,7 @@ describe('AppShell Responsive Layout & Feature Grouping', () => {
     const adultHrefs = Array.from(root.querySelectorAll('[data-mobile-tools-strip] .ac-mobile-tool-pill')).map(
       (el) => el.getAttribute('href'),
     );
-    expect(adultHrefs).toEqual(['#/hanzi-lab', '#/pinyin-lab', '#/stories', '#/radio']);
+    expect(adultHrefs).toEqual(['#/hanzi-lab', '#/pinyin-lab', '#/stories', '#/radio', '#/songs']);
 
     await saveSettings({ ageBand: '4-6' });
     const kidsSettings = await ensureSettings();

@@ -42,6 +42,7 @@ const VALID_ROUTE_PREFIXES = [
   '#/ai-tutor',
   '#/mock-test',
   '#/duo/',
+  '#/songs',
   '#/en/',
   '#/ja/',
 ];
@@ -195,6 +196,9 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
       '#/ja/stories/1',
       '#/radio',
       '#/radio/1',
+      '#/songs',
+      '#/en/songs',
+      '#/ja/songs',
       '#/en/radio',
       '#/en/radio/1',
       '#/ja/radio',

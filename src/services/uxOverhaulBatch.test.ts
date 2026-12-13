@@ -25,7 +25,7 @@ import {
 } from './authService';
 import { clearAllDbStores, resetDbHandle } from './db';
 import { gradeFreeProductionLocal } from './freeProductionGrader';
-import { startLiveSpeechCapture } from './speechScore';
+import { isAppleTouchDevice, recognizeErrorMessage, startLiveSpeechCapture } from './speechScore';
 import { ensureProgress, ensureSettings, recordStudyActivity, saveSettings } from './srsEngine';
 import {
   advanceStudyWellnessSeconds,
@@ -419,5 +419,100 @@ describe('UX & Pedagogy Overhaul Batch (Onboarding, Push-to-Talk, Free Productio
     // 8f: Narrow phone AssistiveTouch sheet opens cleanly without pushing off-screen
     const pos = computeAssistiveSheetPosition(322, 300, 'right', 375, 667, 296, 300, 56);
     expect(pos.top).toBeGreaterThanOrEqual(12);
+  });
+
+  it('9. iPadOS/iOS WebKit mic fix: detects iPadOS 13+, uses continuous=false + onAutoEnd, and adapts SpeakingMicPanel', () => {
+    const ipadUa = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
+    const iphoneUa = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+    const winUa = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36';
+
+    expect(isAppleTouchDevice(ipadUa, 5)).toBe(true);
+    expect(isAppleTouchDevice(iphoneUa, 5)).toBe(true);
+    expect(isAppleTouchDevice(ipadUa, 0)).toBe(false); // Desktop macOS
+    expect(isAppleTouchDevice(winUa, 0)).toBe(false);
+
+    // Mock navigator as iPadOS 18 (Macintosh UA + 5 touch points)
+    const origUa = Object.getOwnPropertyDescriptor(navigator, 'userAgent');
+    const origMtp = Object.getOwnPropertyDescriptor(navigator, 'maxTouchPoints');
+    Object.defineProperty(navigator, 'userAgent', { value: ipadUa, configurable: true });
+    Object.defineProperty(navigator, 'maxTouchPoints', { value: 5, configurable: true });
+
+    class MockIpadSR {
+      lang = '';
+      continuous = true;
+      interimResults = false;
+      maxAlternatives = 1;
+      onresult: ((e: unknown) => void) | null = null;
+      onerror: ((e: unknown) => void) | null = null;
+      onend: (() => void) | null = null;
+      start() {
+        recHolder.current = this;
+      }
+      stop() {
+        this.onend?.();
+      }
+      abort() {
+        this.onend?.();
+      }
+    }
+    const recHolder: { current: MockIpadSR | null } = { current: null };
+    const prevStdSr = (window as unknown as Record<string, unknown>).SpeechRecognition;
+    const prevSr = (window as unknown as Record<string, unknown>).webkitSpeechRecognition;
+    (window as unknown as Record<string, unknown>).SpeechRecognition = MockIpadSR;
+    (window as unknown as Record<string, unknown>).webkitSpeechRecognition = MockIpadSR;
+
+    try {
+      // SpeakingMicPanel switches to iPad/iPhone tap-to-speak UX
+      const ipadHtml = renderSpeakingMicPanelHtml({
+        prefix: 'duo',
+        lang: 'zh',
+        state: 'idle',
+        legacyMicState: 'ready',
+        hasAsr: true,
+        canRec: true,
+        isRecording: false,
+        isListeningAsr: false,
+        hasFeedback: false,
+        recordedUrl: null,
+        speakStatus: '',
+        speakStatusIsErr: false,
+        micPermissionDenied: false,
+        unsupportedReasonVi: '',
+        qualityReport: null,
+        phoneticScore: null,
+        attemptCount: 0,
+      });
+      expect(ipadHtml).toContain('Chạm để nói (tự chấm)');
+      expect(ipadHtml).toContain('Meet/Zoom');
+
+      // startLiveSpeechCapture defaults continuous=false on iPadOS & fires onAutoEnd when recognition ends naturally
+      let autoEndedTranscript = '';
+      const handle = startLiveSpeechCapture({
+        lang: 'zh-CN',
+        onAutoEnd: (res) => {
+          autoEndedTranscript = res.transcript;
+        },
+      });
+      expect(handle).not.toBeNull();
+      expect(recHolder.current?.continuous).toBe(false);
+      expect(recHolder.current?.interimResults).toBe(true);
+
+      const mockRow = Object.assign([{ transcript: '现在八点十分', confidence: 0.9 }], { isFinal: true });
+      recHolder.current?.onresult?.({ results: [mockRow] });
+      recHolder.current?.onend?.();
+      expect(autoEndedTranscript).toBe('现在八点十分');
+
+      // Diagnostic message on iPad explains Meet/Zoom mic contention
+      expect(recognizeErrorMessage('audio-capture')).toContain('Google Meet');
+    } finally {
+      if (prevStdSr === undefined) delete (window as unknown as Record<string, unknown>).SpeechRecognition;
+      else (window as unknown as Record<string, unknown>).SpeechRecognition = prevStdSr;
+      if (prevSr === undefined) delete (window as unknown as Record<string, unknown>).webkitSpeechRecognition;
+      else (window as unknown as Record<string, unknown>).webkitSpeechRecognition = prevSr;
+      if (origUa) Object.defineProperty(navigator, 'userAgent', origUa);
+      else delete (navigator as unknown as Record<string, unknown>).userAgent;
+      if (origMtp) Object.defineProperty(navigator, 'maxTouchPoints', origMtp);
+      else delete (navigator as unknown as Record<string, unknown>).maxTouchPoints;
+    }
   });
 });

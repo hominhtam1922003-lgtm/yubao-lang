@@ -762,26 +762,50 @@ export interface LiveSpeechCaptureHandle {
 }
 
 /**
- * Phiên nhận dạng giọng nói TRỰC TIẾP chạy song song khi người dùng đang giữ/nói vào micro (`Push-to-Talk`):
+ * Phát hiện thiết bị cảm ứng Apple (iPhone / iPad / iPod, bao gồm iPadOS 13+ gửi UA `Macintosh` kèm `maxTouchPoints > 1`).
+ * Trên WebKit iOS/iPadOS: `webkitSpeechRecognition` và `getUserMedia` xung đột `AVAudioSession`,
+ * `continuous = true` không ổn định, và `rec.start()` bắt buộc gọi đồng bộ trong sự kiện `click` (không dùng `pointerdown`).
+ */
+export function isAppleTouchDevice(userAgent?: string, maxTouchPoints?: number): boolean {
+  const ua = userAgent ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '');
+  if (/iPhone|iPad|iPod/i.test(ua)) return true;
+  const mtp =
+    maxTouchPoints !== undefined
+      ? maxTouchPoints
+      : userAgent !== undefined
+        ? 0
+        : typeof navigator !== 'undefined'
+          ? navigator.maxTouchPoints ?? 0
+          : 0;
+  return /Macintosh/i.test(ua) && mtp > 1;
+}
+
+/**
+ * Phiên nhận dạng giọng nói TRỰC TIẾP chạy song song khi người dùng đang giữ/nói vào micro (`Push-to-Talk`),
+ * hoặc chạy đơn luồng (`continuous = false`) trên iPadOS/iOS để tránh xung đột `AVAudioSession`:
  * - Ghi nhận liên tục cả kết quả tạm (`interimResults`) và kết quả chốt (`isFinal`), trả `onInterim` theo thời gian thực.
- * - Khi người dùng thả tay (`stopAndFlush`), gọi `rec.stop()` và chờ tối đa `timeoutMs` (mặc định 1100ms) để xả kết quả cuối
- *   (nếu trình duyệt chỉ kịp trả interim vẫn giữ nguyên để chấm tức thì, không bao giờ mất tiếng người dùng vừa đọc!).
+ * - Khi người dùng thả tay (`stopAndFlush`), gọi `rec.stop()` và chờ tối đa `timeoutMs` (mặc định 1100ms) để xả kết quả cuối.
+ * - Khi trình duyệt tự kết thúc trước lúc gọi `stopAndFlush` (điển hình trên iPad/iPhone với `continuous = false`),
+ *   gọi `onAutoEnd(result)` để UI chấm điểm hoặc báo lỗi tức thì thay vì đứng chờ vô hạn.
  */
 export function startLiveSpeechCapture(opts: {
   lang: string;
   onInterim?: (text: string) => void;
+  onAutoEnd?: (result: LiveSpeechCaptureResult) => void;
+  continuous?: boolean;
 }): LiveSpeechCaptureHandle | null {
   const Ctor = getSpeechRecognitionCtor();
   if (!Ctor) return null;
 
   const rec = new Ctor();
   rec.lang = opts.lang;
-  rec.continuous = true;
+  rec.continuous = opts.continuous ?? !isAppleTouchDevice();
   rec.interimResults = true;
   rec.maxAlternatives = 5;
 
   let ended = false;
   let aborted = false;
+  let manualStopRequested = false;
   let errorKind: RecognizeErrorKind | undefined;
   let bestFinal: Array<{ text: string; confidence: number }> = [];
   let latestInterim: Array<{ text: string; confidence: number }> = [];
@@ -889,13 +913,21 @@ export function startLiveSpeechCapture(opts: {
 
   rec.onerror = (ev) => {
     const code = String(ev?.error ?? 'unknown');
-    if (code !== 'aborted' && code !== 'no-speech') {
-      errorKind = ERROR_KIND_MAP[code] ?? 'unknown';
+    if (code === 'aborted') return;
+    if (code === 'no-speech') {
+      if (!errorKind && bestFinal.length === 0 && latestInterim.length === 0) {
+        errorKind = 'no-speech';
+      }
+      return;
     }
+    errorKind = ERROR_KIND_MAP[code] ?? 'unknown';
   };
 
   rec.onend = () => {
     resolveEndWaiters();
+    if (!aborted && !manualStopRequested) {
+      opts.onAutoEnd?.(buildResult());
+    }
   };
 
   try {
@@ -906,6 +938,7 @@ export function startLiveSpeechCapture(opts: {
 
   return {
     stopAndFlush(timeoutMs = 1100): Promise<LiveSpeechCaptureResult> {
+      manualStopRequested = true;
       if (ended || aborted) {
         return Promise.resolve(buildResult());
       }
@@ -948,25 +981,28 @@ export function startLiveSpeechCapture(opts: {
 
 /** Thông điệp thân thiện theo loại lỗi nhận dạng (YL-012: chỉ đích danh Siri & Dictation trên iPhone/iPad + đường rơi mềm tự đọc). */
 export function recognizeErrorMessage(kind: RecognizeErrorKind, userAgent?: string): string {
-  const ua = userAgent ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '');
-  const isIos = /iPhone|iPad|iPod/i.test(ua);
+  const isIos = isAppleTouchDevice(userAgent);
   switch (kind) {
     case 'policy-blocked':
       return 'Tính năng gửi giọng nói tới Apple/Google đang tắt để bảo vệ quyền riêng tư của trẻ em.';
     case 'service-not-allowed':
       return isIos
-        ? 'Chấm nói trên iPhone/iPad cần bật Siri & Đọc chính tả (Siri & Dictation): vào Cài đặt → Cài đặt chung → Bàn phím → Bật Đọc chính tả. Bạn vẫn có thể nghe mẫu, tự đọc theo rồi bấm Tiếp tục.'
+        ? 'Chấm nói trên iPhone/iPad cần bật Siri & Đọc chính tả (Siri & Dictation): vào Cài đặt → Cài đặt chung → Bàn phím → Bật Đọc chính tả. Nếu đang gọi Google Meet/Zoom, hãy tắt mic cuộc gọi rồi thử lại.'
         : 'Dịch vụ nhận dạng giọng nói của trình duyệt đang tắt (trên iOS cần bật Siri & Dictation). Bạn vẫn có thể nghe mẫu và tự đọc tiếp bình thường.';
     case 'not-allowed':
       return isIos
-        ? 'Chưa được cấp quyền Micro hoặc Siri & Đọc chính tả (Siri & Dictation) đang tắt trong Cài đặt iPhone/iPad. Bạn vẫn có thể nghe mẫu, tự đọc theo rồi bấm Tiếp tục.'
+        ? 'Chưa được cấp quyền Micro hoặc Siri & Đọc chính tả (Siri & Dictation) đang tắt trong Cài đặt iPhone/iPad (hoặc ứng dụng gọi video như Google Meet/Zoom đang giữ micro). Bạn vẫn có thể nghe mẫu, tự đọc theo rồi bấm Tiếp tục.'
         : 'Chưa được cấp quyền micro nên chưa chấm tự động được. Bạn vẫn có thể nghe mẫu, tự đọc theo rồi bấm Tiếp tục.';
     case 'no-speech':
-      return 'Chưa nghe rõ câu nói — thử nói lại chậm và rõ hơn, hoặc nghe mẫu rồi tự đọc tiếp nhé.';
+      return isIos
+        ? 'Chưa nghe rõ trên iPhone/iPad — hãy đọc to rõ ngay sau khi chạm nút (nếu đang gọi Google Meet/Zoom/chia sẻ màn hình, hãy tắt mic cuộc gọi hoặc dùng nút "Thu âm tự nghe").'
+        : 'Chưa nghe rõ câu nói — thử nói lại chậm và rõ hơn, hoặc nghe mẫu rồi tự đọc tiếp nhé.';
     case 'network':
       return 'Mất mạng nên máy chưa nhận dạng được câu nói — bạn vẫn có thể nghe mẫu và tự đọc tiếp.';
     case 'audio-capture':
-      return 'Không mở được micro lúc này — bạn vẫn có thể nghe mẫu, tự đọc theo rồi bấm Tiếp tục nhé.';
+      return isIos
+        ? 'Micro iPhone/iPad đang bận (thường do Google Meet/Zoom/cuộc gọi hoặc chia sẻ màn hình đang giữ micro). Hãy tắt mic cuộc gọi rồi thử lại, hoặc bấm "Thu âm tự nghe".'
+        : 'Không mở được micro lúc này — bạn vẫn có thể nghe mẫu, tự đọc theo rồi bấm Tiếp tục nhé.';
     case 'timeout':
       return isIos
         ? 'Hết thời gian chờ chấm nói trên iPhone/Safari (trình duyệt không trả kết quả nhận dạng). Hãy kiểm tra Cài đặt → Cài đặt chung → Bàn phím → Bật Đọc chính tả, dùng "Thu âm tự nghe", hoặc bấm "Mình đã tự đọc theo mẫu → Tiếp tục" (không bị phạt).'

@@ -142,6 +142,7 @@ import {
 } from '../services/recorder';
 import {
   getSpeechRecognitionCtor,
+  isAppleTouchDevice,
   RecognizeError,
   recognizeErrorMessage,
   recognizeOnce,
@@ -742,6 +743,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let activeAsrAbort: AbortController | null = null;
   let activeAsrStop: AbortController | null = null;
   let activeLiveSpeech: LiveSpeechCaptureHandle | null = null;
+  let smartMicUsesRecorder = false;
   let liveHeardText = '';
   let isHoldingPtt = false;
   let pttReleasedDuringStart = false;
@@ -788,6 +790,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       }
       activeLiveSpeech = null;
     }
+    smartMicUsesRecorder = false;
     liveHeardText = '';
     if (activeAsrAbort) {
       try {
@@ -3322,12 +3325,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       speakStatusIsErr = false;
       speakStatus = 'Đang đối chiếu phát âm của bạn…';
       const liveHandle = activeLiveSpeech;
+      const usedRecorder = smartMicUsesRecorder;
       activeLiveSpeech = null;
+      smartMicUsesRecorder = false;
       render();
       try {
         const [liveRes, url] = await Promise.all([
           liveHandle ? liveHandle.stopAndFlush(1100) : Promise.resolve(null),
-          recorder.supported ? recorder.stop().catch(() => null) : Promise.resolve(null),
+          usedRecorder && recorder.supported ? recorder.stop().catch(() => null) : Promise.resolve(null),
         ]);
         liveHeardText = '';
         if (myToken !== questionToken || queue[qIdx]?.id !== q.id || feedback) {
@@ -3338,7 +3343,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           if (recordedUrl) revokeRecordedAudio(recordedUrl);
           recordedUrl = url;
         }
-        const pcm16k = recorder.getLastPcm16k?.() ?? undefined;
+        const pcm16k = usedRecorder ? recorder.getLastPcm16k?.() ?? undefined : undefined;
 
         if (liveRes && liveRes.transcript.trim()) {
           isLoadingAsrModel = false;
@@ -3352,13 +3357,28 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           return;
         }
 
-        if (liveRes?.errorKind && (liveRes.errorKind === 'not-allowed' || liveRes.errorKind === 'service-not-allowed')) {
+        if (
+          liveRes?.errorKind &&
+          (liveRes.errorKind === 'not-allowed' ||
+            liveRes.errorKind === 'service-not-allowed' ||
+            liveRes.errorKind === 'audio-capture')
+        ) {
           isLoadingAsrModel = false;
           isAnalyzingSpeech = false;
           asrFailedOnce = true;
           speakStatusIsErr = true;
           if (liveRes.errorKind === 'not-allowed') micPermissionDenied = true;
-          speakStatus = `${recognizeErrorMessage(liveRes.errorKind)} Bạn có thể thử nói lại hoặc bấm "Nghe lại giọng mình" để tự luyện.`;
+          speakStatus = `${recognizeErrorMessage(liveRes.errorKind)}${usedRecorder ? ' Bạn có thể thử nói lại hoặc bấm "Nghe lại giọng mình" để tự luyện.' : ''}`;
+          render();
+          return;
+        }
+
+        if (!usedRecorder) {
+          isLoadingAsrModel = false;
+          isAnalyzingSpeech = false;
+          asrFailedOnce = true;
+          speakStatusIsErr = false;
+          speakStatus = recognizeErrorMessage(liveRes?.errorKind ?? 'no-speech');
           render();
           return;
         }
@@ -3469,7 +3489,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         activeAsrStop = null;
         return;
       }
-      if (isListeningAsr && recorder.supported) {
+      if (isListeningAsr && (recorder.supported || activeLiveSpeech)) {
         void finishSmartDuoMicStop();
         return;
       }
@@ -3481,6 +3501,75 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
     const beginDuoSmartCapture = (fromHoldGesture: boolean) => {
       if (isStartingMic || isListeningAsr || isAnalyzingSpeech || feedback) return;
+      const appleTouch = isAppleTouchDevice();
+      const cloudAllowed = isVoiceCloudAllowedForSettings(settings);
+
+      // Trên iPadOS/iOS WebKit: chạy ĐƠN LUỒNG webkitSpeechRecognition (continuous=false) đồng bộ ngay trong sự kiện click,
+      // TUYỆT ĐỐI không mở song song getUserMedia/recorder.start() để tránh xung đột AVAudioSession làm tịt mic & sóng phẳng 0!
+      if (appleTouch && cloudAllowed && getSpeechRecognitionCtor()) {
+        stopAllMicCapture();
+        audioService.stop();
+        stopLangSpeech();
+        stopRecordedPlayback();
+        const myToken = questionToken;
+        liveHeardText = '';
+        smartMicUsesRecorder = false;
+        let appleHandle: LiveSpeechCaptureHandle | null = null;
+        appleHandle = startLiveSpeechCapture({
+          lang: 'zh-CN',
+          continuous: false,
+          onInterim: (heard) => {
+            if (myToken !== questionToken || !isListeningAsr) return;
+            liveHeardText = heard;
+            const liveEl = shell.body.querySelector<HTMLElement>('[data-mic-live-heard]');
+            if (liveEl) {
+              liveEl.textContent = `Đang nghe được: “${heard}”`;
+            } else {
+              const stEl = shell.body.querySelector<HTMLElement>('[data-duo-speak-status]');
+              if (stEl) stEl.textContent = `Đang nghe được: “${heard}” — đọc xong máy tự chấm ngay.`;
+            }
+          },
+          onAutoEnd: (liveRes) => {
+            if (disposed || feedback || myToken !== questionToken || queue[qIdx]?.id !== q.id || activeLiveSpeech !== appleHandle) {
+              return;
+            }
+            activeLiveSpeech = null;
+            smartMicUsesRecorder = false;
+            isListeningAsr = false;
+            isAnalyzingSpeech = false;
+            liveHeardText = '';
+            if (liveRes.transcript.trim()) {
+              applyDuoPhoneticOutcome({
+                transcript: liveRes.transcript,
+                alternatives: liveRes.alternatives,
+                confidence: liveRes.alternatives[0]?.confidence ?? 0.72,
+              });
+              return;
+            }
+            asrFailedOnce = true;
+            const errKind = liveRes.errorKind;
+            if (errKind === 'not-allowed' || errKind === 'service-not-allowed' || errKind === 'audio-capture') {
+              speakStatusIsErr = true;
+              if (errKind === 'not-allowed') micPermissionDenied = true;
+              speakStatus = recognizeErrorMessage(errKind);
+            } else {
+              speakStatusIsErr = false;
+              speakStatus = recognizeErrorMessage('no-speech');
+            }
+            render();
+          },
+        });
+        if (appleHandle) {
+          activeLiveSpeech = appleHandle;
+          isListeningAsr = true;
+          micPermissionDenied = false;
+          speakStatusIsErr = false;
+          speakStatus = 'Đang nghe trên iPad/iPhone… đọc to rõ câu tiếng Trung, máy tự chấm khi bạn ngừng đọc!';
+          render();
+          return;
+        }
+      }
+
       if (recorder.supported) {
         void (async () => {
           stopAllMicCapture();
@@ -3500,9 +3589,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             }
           };
 
-          const cloudAllowed = isVoiceCloudAllowedForSettings(settings);
           let liveHandle: LiveSpeechCaptureHandle | null = null;
-          if (cloudAllowed && getSpeechRecognitionCtor()) {
+          if (!appleTouch && cloudAllowed && getSpeechRecognitionCtor()) {
             liveHandle = startLiveSpeechCapture({
               lang: 'zh-CN',
               onInterim: (heard) => {
@@ -3548,6 +3636,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           isStartingMic = false;
           if (okStart || liveHandle) {
             activeLiveSpeech = liveHandle;
+            smartMicUsesRecorder = okStart;
             isListeningAsr = true;
             micPermissionDenied = false;
             speakStatusIsErr = false;
@@ -3669,6 +3758,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         ev.preventDefault();
       });
       duoAsrBtn.addEventListener('pointerdown', (ev) => {
+        // Trên iPadOS/iOS WebKit: bỏ pointerdown để dùng sự kiện click gốc (Safari yêu cầu user-activation từ click cho webkitSpeechRecognition)
+        if (isAppleTouchDevice()) return;
         if (!ev.isPrimary || ev.button !== 0 || isStartingMic || isListeningAsr || isAnalyzingSpeech || feedback) return;
         const downAt = Date.now();
         pttStartedFromPointerDown = true;

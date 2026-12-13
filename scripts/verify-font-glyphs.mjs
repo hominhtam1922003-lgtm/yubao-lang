@@ -306,7 +306,10 @@ function collectLiveCorpusCodepoints(root) {
     path.relative(path.join(root, 'content'), f).replace(/\\/g, '/').startsWith('ja/'),
   );
   const allSrcData = walkFiles(path.join(root, 'src', 'data'), ['.ts', '.json']);
-  const zhData = allSrcData.filter((f) => !f.replace(/\\/g, '/').includes('/lang/'));
+  const zhData = allSrcData.filter((f) => {
+    const norm = f.replace(/\\/g, '/');
+    return !norm.includes('/lang/') && !norm.endsWith('/songCatalog.ts');
+  });
   const hanziScript = path.join(root, 'src', 'utils', 'hanziScript.ts');
   if (fs.existsSync(hanziScript)) zhData.push(hanziScript);
   const jaData = allSrcData.filter((f) => /japanese/i.test(path.basename(f)));

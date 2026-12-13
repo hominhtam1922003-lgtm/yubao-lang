@@ -25,6 +25,7 @@ import {
   type WeightedPhoneticScore,
 } from '../services/phoneticScoringEngine';
 import { renderMicPermissionRecoveryHtml } from '../services/recorder';
+import { isAppleTouchDevice } from '../services/speechScore';
 import { escapeHtml } from '../utils/html';
 import { UI_STROKE_ICONS } from './uiFlags';
 
@@ -162,6 +163,20 @@ export function renderSpeakingMicPanelHtml(props: SpeakingMicPanelProps): string
 
   const canUseSmartMic = props.canRec || props.hasAsr;
   const activeListeningUi = props.isListeningAsr && !props.hasFeedback;
+  const isAppleTouch = isAppleTouchDevice();
+  const readyBtnLabel = isAppleTouch
+    ? props.phoneticScore
+      ? 'Chạm để đọc lại'
+      : 'Chạm để nói (tự chấm)'
+    : props.phoneticScore
+      ? 'Giữ để đọc lại'
+      : 'Giữ để nói · Thả để chấm';
+  const listeningBtnLabel = isAppleTouch
+    ? 'Đang nghe… Đọc xong tự chấm (hoặc chạm dừng)'
+    : 'Đang thu… Thả tay (hoặc chạm) để chấm';
+  const tipText = isAppleTouch
+    ? 'Mẹo iPad/iPhone: Chạm 1 lần rồi đọc to rõ — máy tự chấm ngay khi bạn ngừng đọc (nếu đang gọi Meet/Zoom, hãy tắt mic cuộc gọi vì iPad chỉ cho 1 ứng dụng dùng micro cùng lúc).'
+    : 'Mẹo: Đè giữ nút xanh trong lúc đọc rồi thả tay ra để chấm ngay (hoặc chạm 1 lần để bật, chạm lại để dừng).';
 
   return `
     <div data-speaking-mic-panel data-mic-panel-state="${props.hasFeedback && props.state === 'listening' ? 'idle' : props.state}" style="display:flex;flex-direction:column;gap:12px;">
@@ -180,15 +195,15 @@ export function renderSpeakingMicPanelHtml(props: SpeakingMicPanelProps): string
         </div>
       </div>
 
-      <!-- Khối Micro Push-to-Talk tập trung (Giữ để nói · Thả ra để chấm) -->
+      <!-- Khối Micro Push-to-Talk tập trung (Desktop/Android: Giữ-Thả · iPadOS/iOS: Chạm-Tự chấm tránh xung đột AVAudioSession) -->
       <div data-mic-state="${props.legacyMicState}" style="padding:14px 16px;border-radius:16px;background:var(--ac-surface-soft);border:1.5px solid ${activeListeningUi ? 'var(--ac-brand)' : 'var(--ac-border)'};display:flex;flex-direction:column;gap:10px;">
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
             ${
               canUseSmartMic
                 ? activeListeningUi
-                  ? `<button type="button" class="btn btn-write" ${attrAsrStop} data-ptt-active="1" style="min-height:46px;padding:10px 18px;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;">${UI_STROKE_ICONS.stop} <span>Đang thu… Thả tay (hoặc chạm) để chấm</span></button>`
-                  : `<button type="button" class="btn btn-comm" ${attrAsr} data-ptt-trigger="1" ${props.hasFeedback || props.isRecording || props.state === 'analyzing' ? 'disabled' : ''} style="min-height:46px;padding:10px 20px;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;">${UI_STROKE_ICONS.mic} <span>${props.phoneticScore ? 'Giữ để đọc lại' : 'Giữ để nói · Thả để chấm'}</span></button>`
+                  ? `<button type="button" class="btn btn-write" ${attrAsrStop} data-ptt-active="1" style="min-height:46px;padding:10px 18px;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;">${UI_STROKE_ICONS.stop} <span>${listeningBtnLabel}</span></button>`
+                  : `<button type="button" class="btn btn-comm" ${attrAsr} data-ptt-trigger="1" ${props.hasFeedback || props.isRecording || props.state === 'analyzing' ? 'disabled' : ''} style="min-height:46px;padding:10px 20px;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;">${UI_STROKE_ICONS.mic} <span>${readyBtnLabel}</span></button>`
                 : `<button type="button" class="btn btn-soft" ${attrMicUnavail} ${props.hasFeedback ? 'disabled' : ''}>${UI_STROKE_ICONS.micOff} <span>Micro không khả dụng</span></button>`
             }
             ${
@@ -205,7 +220,7 @@ export function renderSpeakingMicPanelHtml(props: SpeakingMicPanelProps): string
         </div>
         ${
           !props.hasFeedback && canUseSmartMic && !activeListeningUi && !props.phoneticScore
-            ? `<div style="font-size:12px;color:var(--ac-muted);font-weight:600;">Mẹo: Đè giữ nút xanh trong lúc đọc rồi thả tay ra để chấm ngay (hoặc chạm 1 lần để bật, chạm lại để dừng).</div>`
+            ? `<div style="font-size:12px;color:var(--ac-muted);font-weight:600;">${tipText}</div>`
             : ''
         }
         ${

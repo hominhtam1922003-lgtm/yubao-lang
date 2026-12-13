@@ -35,6 +35,8 @@ import {
 import { createShadowRecorder, revokeRecordedAudio } from '../services/recorder';
 import {
   getSpeechRecognitionCtor,
+  isAppleTouchDevice,
+  recognizeErrorMessage,
   scorePronunciation,
   startLiveSpeechCapture,
   type LiveSpeechCaptureHandle,
@@ -229,6 +231,7 @@ export async function renderSongLabScreen(
   const recorder = createShadowRecorder();
   let isCapturingSpeech = false;
   let liveSpeechHandle: LiveSpeechCaptureHandle | null = null;
+  let coachUsesRecorder = false;
   let liveHeardText = '';
   let recordedUrl: string | null = null;
   let speechFeedback: { ok: boolean; heard: string; msgVi: string } | null = null;
@@ -269,14 +272,18 @@ export async function renderSongLabScreen(
       }
       liveSpeechHandle = null;
     }
-    if (isCapturingSpeech || recorder.activePipeline !== 'none') {
+    if (isCapturingSpeech || coachUsesRecorder || recorder.activePipeline !== 'none') {
       isCapturingSpeech = false;
-      void recorder
-        .stop()
-        .then((u) => {
-          if (u) revokeRecordedAudio(u);
-        })
-        .catch(() => null);
+      const hadRec = coachUsesRecorder;
+      coachUsesRecorder = false;
+      if (hadRec || recorder.activePipeline !== 'none') {
+        void recorder
+          .stop()
+          .then((u) => {
+            if (u) revokeRecordedAudio(u);
+          })
+          .catch(() => null);
+      }
     }
     if (playbackAudio) {
       try {
@@ -1014,24 +1021,8 @@ export async function renderSongLabScreen(
       void mountYoutubeEmbedIfNeeded();
     });
 
-    const finishCoachCapture = async () => {
-      if (!isCapturingSpeech || !curLine) return;
-      isCapturingSpeech = false;
-      const handle = liveSpeechHandle;
-      liveSpeechHandle = null;
-      const [recUrl, liveRes] = await Promise.all([
-        recorder.stop().catch(() => null),
-        handle ? handle.stopAndFlush(1000).catch(() => null) : Promise.resolve(null),
-      ]);
-      if (disposed) {
-        if (recUrl) revokeRecordedAudio(recUrl);
-        return;
-      }
-      if (recUrl) {
-        if (recordedUrl) revokeRecordedAudio(recordedUrl);
-        recordedUrl = recUrl;
-      }
-      const heard = liveRes?.transcript?.trim() ?? '';
+    const applyCoachSpeechResult = (heard: string, recUrl: string | null, errKind?: Parameters<typeof recognizeErrorMessage>[0]) => {
+      if (!curLine) return;
       if (heard) {
         const expected = curLine.text;
         let ok = false;
@@ -1067,14 +1058,38 @@ export async function renderSongLabScreen(
         };
       } else {
         speechFeedback = {
-          ok: true,
+          ok: Boolean(recUrl),
           heard: '',
           msgVi: recUrl
             ? 'Đã thu xong giọng hát của bạn — bấm "Nghe lại giọng mình" để đối chiếu với bản mẫu!'
-            : 'Chưa thu được âm thanh rõ — bạn kiểm tra micro rồi thử lại nhé.',
+            : errKind
+              ? recognizeErrorMessage(errKind)
+              : 'Chưa thu được âm thanh rõ — bạn kiểm tra micro rồi thử lại nhé.',
         };
       }
       render();
+    };
+
+    const finishCoachCapture = async () => {
+      if (!isCapturingSpeech || !curLine) return;
+      isCapturingSpeech = false;
+      const handle = liveSpeechHandle;
+      const usedRec = coachUsesRecorder;
+      liveSpeechHandle = null;
+      coachUsesRecorder = false;
+      const [recUrl, liveRes] = await Promise.all([
+        usedRec ? recorder.stop().catch(() => null) : Promise.resolve(null),
+        handle ? handle.stopAndFlush(1000).catch(() => null) : Promise.resolve(null),
+      ]);
+      if (disposed) {
+        if (recUrl) revokeRecordedAudio(recUrl);
+        return;
+      }
+      if (recUrl) {
+        if (recordedUrl) revokeRecordedAudio(recordedUrl);
+        recordedUrl = recUrl;
+      }
+      applyCoachSpeechResult(liveRes?.transcript?.trim() ?? '', recUrl, liveRes?.errorKind);
     };
 
     const startCoachCapture = async () => {
@@ -1084,18 +1099,37 @@ export async function renderSongLabScreen(
       speechFeedback = null;
       liveHeardText = '';
       isCapturingSpeech = true;
-      if (isVoiceCloudAllowedForSettings(settings) && getSpeechRecognitionCtor()) {
-        liveSpeechHandle = startLiveSpeechCapture({
+      const appleTouch = isAppleTouchDevice();
+      const cloudAllowed = isVoiceCloudAllowedForSettings(settings);
+      if (cloudAllowed && getSpeechRecognitionCtor()) {
+        let handle: LiveSpeechCaptureHandle | null = null;
+        handle = startLiveSpeechCapture({
           lang: lang === 'zh' ? 'zh-CN' : lang === 'en' ? getEnglishAccent() : 'ja-JP',
+          continuous: !appleTouch,
           onInterim: (heard) => {
             if (!isCapturingSpeech) return;
             liveHeardText = heard;
             const el = body.querySelector<HTMLElement>('[data-song-live-heard]');
             if (el) el.textContent = `Đang nghe được: “${heard}”`;
           },
+          onAutoEnd: appleTouch
+            ? (liveRes) => {
+                if (disposed || !isCapturingSpeech || liveSpeechHandle !== handle) return;
+                isCapturingSpeech = false;
+                liveSpeechHandle = null;
+                coachUsesRecorder = false;
+                applyCoachSpeechResult(liveRes.transcript.trim(), null, liveRes.errorKind ?? 'no-speech');
+              }
+            : undefined,
         });
+        liveSpeechHandle = handle;
       }
-      await recorder.start().catch(() => false);
+      // Trên iPad/iPhone: KHÔNG mở recorder.start() song song với webkitSpeechRecognition để tránh xung đột AVAudioSession
+      if (!appleTouch || !liveSpeechHandle) {
+        coachUsesRecorder = await recorder.start().catch(() => false);
+      } else {
+        coachUsesRecorder = false;
+      }
       if (disposed) {
         stopMicAndPlayback();
         return;
