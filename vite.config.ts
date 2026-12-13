@@ -508,6 +508,8 @@ export default defineConfig(({ command }) => {
               norm.includes('/src/screens/LangRadioScreen') ||
               norm.includes('/src/screens/StoriesScreen') ||
               norm.includes('/src/screens/RadioScreen') ||
+              norm.includes('/src/screens/SongLabScreen') ||
+              norm.includes('/src/data/songCatalog') ||
               norm.includes('/src/screens/HanziLabScreen') ||
               norm.includes('/src/screens/PinyinLabScreen') ||
               norm.includes('/src/screens/FoundationLessonScreen') ||

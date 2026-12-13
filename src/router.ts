@@ -236,12 +236,12 @@ function isReturnableAppRoute(hash: string): boolean {
   ) {
     return true;
   }
-  if ((p0 === 'stories' || p0 === 'radio') && parts.length === 1) {
+  if ((p0 === 'stories' || p0 === 'radio' || p0 === 'songs') && parts.length === 1) {
     return true;
   }
   if (p0 === 'en' || p0 === 'ja') {
     const p1 = parts[1] ?? 'path';
-    if (p1 === 'path' || p1 === 'phonics' || p1 === 'kana' || p1 === 'kanji' || p1 === 'lab' || p1 === 'ai-tutor') {
+    if (p1 === 'path' || p1 === 'phonics' || p1 === 'kana' || p1 === 'kanji' || p1 === 'lab' || p1 === 'ai-tutor' || p1 === 'songs') {
       return true;
     }
     if ((p1 === 'stories' || p1 === 'radio') && parts.length === 2) {
@@ -640,6 +640,14 @@ export async function startRouter(root: HTMLElement): Promise<void> {
               if (seq !== navSeq) return;
               cleanup = await renderLangRadioScreen(root, lang, targetId);
             }
+          } else if (sub === 'songs') {
+            if (isPreschoolProfile) {
+              renderPreschoolBlockedCard(root, `${lang}-songs`, 'Học qua lời bài hát', langHome);
+            } else {
+              const { renderSongLabScreen } = await safeDynamicImport(() => import('./screens/SongLabScreen'));
+              if (seq !== navSeq) return;
+              cleanup = await renderSongLabScreen(root, lang, parts[2] || undefined);
+            }
           } else if (sub === 'ai-tutor') {
             if (isPreschoolProfile) {
               renderPreschoolBlockedCard(root, `${lang}-ai-tutor`, 'Trợ lý luyện hội thoại', langHome);
@@ -766,6 +774,16 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             const { renderPinyinLabScreen } = await safeDynamicImport(() => import('./screens/PinyinLabScreen'));
             if (seq !== navSeq) return;
             cleanup = await renderPinyinLabScreen(root);
+          }
+        } else if (parts[0] === 'songs') {
+          if (isPreschoolProfile) {
+            renderPreschoolBlockedCard(root, 'zh-songs', 'Học qua lời bài hát', '#/path');
+          } else {
+            if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
+            if (seq !== navSeq) return;
+            const { renderSongLabScreen } = await safeDynamicImport(() => import('./screens/SongLabScreen'));
+            if (seq !== navSeq) return;
+            cleanup = await renderSongLabScreen(root, 'zh', parts[1] || undefined);
           }
         } else if (parts[0] === 'stories') {
           const targetId = parts[1] ? Number(parts[1]) || undefined : undefined;
