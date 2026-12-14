@@ -378,21 +378,28 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         ? `Huyền Thoại · Chủ đề ${topicId}`
         : `Chủ đề ${topicId} · ${chosenSub?.labelVi ?? `Phần ${lessonIndex}`}`;
 
+      const futureTopicWordIds = new Set<string>(
+        isLegendary
+          ? []
+          : microLessons.slice(lessonIndex).flatMap((m) => m.words.map((w) => w.id)),
+      );
+
       // YL-050: Nạp tối đa 3 thẻ FSRS đang đến hạn thuộc phạm vi chủ đề đã qua (topicId <= currentTopicId)
-      // để không kéo từ lạ của chủ đề sau (vd 公园 ở Chủ đề sau) vào đầu bài Chủ đề 1.
+      // và TUYỆT ĐỐI loại bỏ từ thuộc bài nhỏ tương lai của chính chủ đề hiện tại (vd 没关系/对不起 ở bài 6 không được lọt vào bài 1!).
       let fsrsDueWords: WordItem[] = [];
       if (!isLegendary) {
         try {
           const dueCards = await getUnifiedDueCardsForSession({
             lang: 'zh',
             limit: 3,
-            excludeItemIds: new Set(lessonWords.map((w) => w.id)),
+            excludeItemIds: new Set([...lessonWords.map((w) => w.id), ...futureTopicWordIds]),
             preferMistakes: true,
           });
           const allowedStageWordIds = new Set(stageWords.map((w) => w.id));
           fsrsDueWords = filterZhWordsForAgeBand(
             mapFsrsCardsToWordItems(dueCards, stageWords, stageId).filter((w) => {
-              // B1: Khởi động CHỈ kéo từ thực sự thuộc kho hợp lệ của chặng/nhóm tuổi & chủ đề đã học (chặn 确实/订单/BCT lọt vào trẻ!)
+              // B1: Khởi động CHỈ kéo từ thực sự thuộc kho hợp lệ của chặng/nhóm tuổi & bài đã học (chặn 确实/订单/BCT/từ bài sau!)
+              if (futureTopicWordIds.has(w.id)) return false;
               if (ageBand !== 'adult' && !allowedStageWordIds.has(w.id)) return false;
               if (ageBand !== 'adult' && /^w-bc-/i.test(w.id)) return false;
               if (typeof w.topicId === 'number') {
@@ -419,7 +426,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         recapWords: [...fsrsDueWords, ...recapWords],
         includePrerequisiteAncestors: includeAncestorsForPlacement,
       });
-      const allowedPool = resolveTaughtWordPool(stageWords, taughtIds, [...lessonWords, ...fsrsDueWords, ...recapWords]);
+      // Khi đang học 1 bài nhỏ cụ thể (mode='unit'), khóa cứng không cho từ của các bài nhỏ tương lai cùng chủ đề
+      // (hoặc chủ đề tương lai) lọt vào taughtIds kể cả khi user từng mở khóa trước đó.
+      if (!isLegendary) {
+        for (const fid of futureTopicWordIds) taughtIds.delete(fid);
+      }
+      const allowedPool = resolveTaughtWordPool(stageWords, taughtIds, [...lessonWords, ...fsrsDueWords, ...recapWords]).filter(
+        (w) => isLegendary || (!futureTopicWordIds.has(w.id) && (typeof w.topicId !== 'number' || w.topicId <= topicId)),
+      );
       taughtZhPoolForDrill = allowedPool;
 
       let activeWeakDiagCodes: string[] = [];
@@ -467,12 +481,22 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
       if (!stageWordById.has(w.id)) stageWordById.set(w.id, w);
     }
-    const mistakeList = listMistakes().filter((m) => {
-      if (ageBand === 'adult') return true;
-      if (/^w-bc-/i.test(m.id)) return false;
-      if (typeof m.topicId === 'number' && !isUnitAllowedForAgeBand('zh', resolveStageForTopic(m.topicId), m.topicId, ageBand)) return false;
-      return !evaluateTextAgeGate(`${m.hanzi} ${m.meaningVi} ${m.exampleHanzi ?? ''} ${m.exampleVi ?? ''}`, ageBand);
-    });
+    const mistakeList = listMistakes()
+      .filter((m) => /[\u4e00-\u9fff]/.test(m.hanzi))
+      .map((m) => {
+        const matched = stageWordById.get(m.id) ?? stageWordIndex.get(m.hanzi.trim());
+        return {
+          ...m,
+          audio: m.audio || matched?.audio,
+          pinyin: m.pinyin || matched?.pinyin || '',
+        };
+      })
+      .filter((m) => {
+        if (ageBand === 'adult') return true;
+        if (/^w-bc-/i.test(m.id)) return false;
+        if (typeof m.topicId === 'number' && !isUnitAllowedForAgeBand('zh', resolveStageForTopic(m.topicId), m.topicId, ageBand)) return false;
+        return !evaluateTextAgeGate(`${m.hanzi} ${m.meaningVi} ${m.exampleHanzi ?? ''} ${m.exampleVi ?? ''}`, ageBand);
+      });
     const taughtIds = getTaughtSet({
       prereqNodes: zhPrereqNodes,
       track,
@@ -481,8 +505,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     });
     for (const m of mistakeList) taughtIds.add(m.id);
     const allowedPool = resolveTaughtWordPool(stageWordsPool, taughtIds);
+    const mistakeLookupPool = allowedPool.length > 0 ? [...allowedPool, ...stageWordsPool] : stageWordsPool;
     questions = mistakeList.length > 0 && allowedPool.length > 0
-      ? buildVariedMistakeSession(mistakeList, allowedPool, allowedPool)
+      ? buildVariedMistakeSession(mistakeList, mistakeLookupPool, allowedPool)
       : [];
   } else if (opts.mode === 'recover-heart') {
     titleLabel = resolvePracticeSessionMode(opts.mode).labelVi;

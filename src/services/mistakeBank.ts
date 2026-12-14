@@ -85,10 +85,19 @@ function duoUnitsKey(): string {
   return DUO_UNITS_BASE;
 }
 
+/** Chặn các bản ghi ghi chú tổng hợp từ AI (vd "Phát âm / Thanh điệu") không phải từ vựng Hán tự làm hỏng Phòng Sửa Lỗi & mất âm. */
+export function isValidZhVocabMistake(item: Pick<MistakeItem, 'id' | 'hanzi' | 'meaningVi'> | null | undefined): boolean {
+  if (!item || typeof item.id !== 'string' || typeof item.hanzi !== 'string') return false;
+  const h = item.hanzi.trim();
+  if (!h || !/[\u4e00-\u9fff]/.test(h)) return false;
+  if (item.meaningVi === 'Ghi chú sửa phát âm từ Yubao') return false;
+  return true;
+}
+
 /** Sắp xếp ưu tiên chẩn đoán thống nhất (số lần sai giảm dần -> độ mới giảm dần) rồi cắt trần (DT2-079). */
 export function sortAndCapZhMistakes(items: MistakeItem[], cap = MAX_MISTAKES): MistakeItem[] {
   return [...items]
-    .filter((x): x is MistakeItem => Boolean(x && typeof x.id === 'string' && typeof x.hanzi === 'string'))
+    .filter((x): x is MistakeItem => isValidZhVocabMistake(x))
     .sort((a, b) => (b.misses - a.misses) || (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))
     .slice(0, cap);
 }
@@ -155,7 +164,9 @@ export function recordMistake(input: {
     return listMistakes();
   }
   const cleanHanzi = input.hanzi.trim();
-  if (!cleanHanzi) return listMistakes();
+  if (!cleanHanzi || !/[\u4e00-\u9fff]/.test(cleanHanzi) || input.meaningVi === 'Ghi chú sửa phát âm từ Yubao') {
+    return listMistakes();
+  }
   const list = listMistakes();
   const key = input.id || cleanHanzi;
   const now = getTrustedNowIso();

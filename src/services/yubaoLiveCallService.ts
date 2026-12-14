@@ -430,8 +430,16 @@ export async function saveLiveCallSummaryToReview(
 
   for (let i = 0; i < summary.corrections.length; i++) {
     const c = summary.corrections[i];
+    // Không đẩy ghi chú chung ("Phát âm / Thanh điệu", "Ghi chú sửa phát âm từ Yubao") vào Phòng Sửa Lỗi từ vựng
+    if (
+      c.meaningVi === 'Ghi chú sửa phát âm từ Yubao' ||
+      /^(?:Phát âm\s*\/\s*(?:Thanh điệu|Mora)|Phát âm IPA)$/i.test(c.term.trim())
+    ) {
+      continue;
+    }
     const slug = c.term.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff\u3040-\u30ff]/gi, '').slice(0, 24) || `item-${i}`;
     if (summary.lang === 'zh') {
+      if (!/[\u4e00-\u9fff]/.test(c.term)) continue;
       recordMistake({
         id: `live-zh-${slug}`,
         topicId: 1,

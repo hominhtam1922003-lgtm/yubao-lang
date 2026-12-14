@@ -1225,8 +1225,21 @@ export function markSongCompleted(songId: string): string[] {
 export function listSongsForLanguage(lang: ActiveLanguage, ageBand: AgeBand): SongLessonItem[] {
   if (ageBand === '4-6') return [];
   const curated = CURATED_SONGS.filter((s) => s.lang === lang && s.ageAllowed.includes(ageBand));
+  // Với tiếng Trung: đưa các siêu hit TikTok/Douyin 2024–2026 lên đầu danh sách, đẩy nhạc kinh điển/cổ xuống cuối
+  const ordered =
+    lang === 'zh'
+      ? [...curated].sort((a, b) => {
+          const rank = (s: SongLessonItem): number => {
+            if (/2025|2024|Hot TikTok/i.test(s.trendBadge)) return 0;
+            if (/Hot Douyin|Viral|Triệu view/i.test(s.trendBadge)) return 1;
+            if (/Kinh điển|Bất hủ|Cổ điển|199/i.test(s.trendBadge)) return 3;
+            return 2;
+          };
+          return rank(a) - rank(b);
+        })
+      : curated;
   const custom = loadCustomSongs(lang);
-  return [...custom, ...curated];
+  return [...custom, ...ordered];
 }
 
 export function findSongById(songId: string, lang: ActiveLanguage, ageBand: AgeBand): SongLessonItem | undefined {

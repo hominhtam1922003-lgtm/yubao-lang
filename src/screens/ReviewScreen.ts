@@ -122,6 +122,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   let commuteActive = false;
   let commutePhase: 'slow' | 'meaning' | 'normal' | 'recall' = 'slow';
   let commuteTimer: number | null = null;
+  let showFrontPhonetic = settings.pinyinMode !== 'off';
   let cleanupAdvisorCard: (() => void) | null = null;
   let advisorHostEl: HTMLDivElement | null = null;
   let mountedAdvisorLang: 'zh' | 'en' | 'ja' | null = null;
@@ -403,7 +404,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     const headerHtml = `
       <div style="margin-bottom:16px;">
         <h1 style="margin:0 0 4px;font-size:23px;font-weight:800;color:var(--ac-ink);">Ôn tập Thông minh</h1>
-        <div style="font-size:14px;color:var(--ac-muted);">Tự động nhắc ôn đúng lúc cho cả 3 ngôn ngữ Trung · Anh · Nhật. Phím tắt: <strong>Space</strong> lật · <strong>1–4</strong> chấm · <strong>R</strong> nghe lại.</div>
+        <div style="font-size:14px;color:var(--ac-muted);">Tự động nhắc ôn đúng lúc cho cả 3 ngôn ngữ Trung · Anh · Nhật. Phím tắt: <strong>Space</strong> lật · <strong>1–4</strong> chấm · <strong>R</strong> nghe lại · <strong>P</strong> bật/tắt Pinyin.</div>
       </div>
       ${weeklyPassBannerHtml}
       ${passRenewNotice ? `<div data-rv-pass-notice role="status" style="margin-bottom:12px;padding:9px 12px;border-radius:10px;background:${passRenewErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};border:1px solid ${passRenewErr ? 'var(--ac-err)' : 'var(--ac-brand)'};font-size:12.5px;font-weight:700;color:${passRenewErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(passRenewNotice)}</div>` : ''}
@@ -679,14 +680,28 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;">
           ${renderConceptVisualBadgeHtml(cur.meaningVi, cur.hanzi, 54)}
           <div lang="${cl === 'zh' ? 'zh-Hans' : cl}" class="${cl === 'zh' ? 'hanzi' : cl === 'ja' ? 'ja-text' : ''}" style="font-size:44px;font-weight:800;color:var(--ac-ink);">${
-            cl === 'ja' && flipped && /[\u4E00-\u9FFF]/.test(cur.hanzi)
+            cl === 'ja' && (flipped || showFrontPhonetic) && /[\u4E00-\u9FFF]/.test(cur.hanzi)
               ? renderJapaneseRubyHtml(cur.hanzi, cur.pinyin.split(' · ')[0] ?? cur.pinyin)
               : escapeHtml(displayFront)
           }</div>
         </div>
+        ${
+          showFrontPhonetic && cur.pinyin
+            ? `<div data-rv-front-phonetic class="${cl === 'zh' ? 'pinyin' : cl === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:20px;font-weight:700;color:var(--ac-brand-text);margin-top:-4px;">${
+                cl === 'zh'
+                  ? colorizeTonePinyin(cur.pinyin)
+                  : escapeHtml(
+                      cl === 'ja' && cur.pinyin.includes(' · ')
+                        ? cur.pinyin.split(' · ').slice(1).join(' · ')
+                        : cur.pinyin,
+                    )
+              }</div>`
+            : ''
+        }
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
           <button type="button" class="btn btn-sm btn-listen" data-rv-play="default">Nghe phát âm (R)</button>
           <button type="button" class="btn btn-sm btn-soft" data-rv-play="0.72">Nghe chậm</button>
+          ${cur.pinyin ? `<button type="button" class="btn btn-sm ${showFrontPhonetic ? 'btn-comm' : 'btn-soft'}" data-rv-toggle-phonetic aria-pressed="${showFrontPhonetic ? 'true' : 'false'}">${cl === 'zh' ? 'Pinyin' : cl === 'en' ? 'IPA' : 'Phiên âm'}: ${showFrontPhonetic ? 'Bật' : 'Tắt'}</button>` : ''}
           <button type="button" class="btn btn-sm ${isCardBookmarked(cur.key) ? 'btn-comm' : 'btn-soft'}" data-rv-bookmark aria-pressed="${isCardBookmarked(cur.key) ? 'true' : 'false'}">${isCardBookmarked(cur.key) ? '★ Đã đánh dấu' : '☆ Đánh dấu'}</button>
         </div>
 
@@ -748,6 +763,11 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         const raw = b.dataset.rvPlay;
         playCard(raw === 'default' ? undefined : Number(raw) || undefined);
       });
+    });
+    body.querySelector('[data-rv-toggle-phonetic]')?.addEventListener('click', () => {
+      showFrontPhonetic = !showFrontPhonetic;
+      audioService.playSfx('toggle');
+      render();
     });
     body.querySelector('[data-rv-bookmark]')?.addEventListener('click', () => {
       if (!cur) return;
@@ -843,6 +863,12 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     if (e.key === 'r' || e.key === 'R') {
       e.preventDefault();
       playCard(0.96);
+      return;
+    }
+    if (e.key === 'p' || e.key === 'P') {
+      e.preventDefault();
+      showFrontPhonetic = !showFrontPhonetic;
+      render();
       return;
     }
     if (!flipped && (e.key === ' ' || e.key === 'Enter')) {

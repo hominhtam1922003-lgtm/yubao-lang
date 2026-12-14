@@ -1696,13 +1696,26 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     }
   }
 
-  // BẬC 3 (Câu 9): Khung Mẫu Câu Ngữ Pháp — lọc sạch lựa chọn trùng, xác nhận đáp án VÀ CẢ câu ví dụ lẫn lựa chọn thuộc `zhLexicon`!
+  // BẬC 3 (Câu 9): Khung Mẫu Câu Ngữ Pháp — lọc sạch lựa chọn trùng, xác nhận đáp án, khung câu, câu ví dụ VÀ lựa chọn đều thuộc `zhLexicon`!
+  const focusHanziSet = new Set(focusWords.map((w) => w.hanzi.trim()));
+  const allowedHanziSet = new Set(effectiveAllowedPool.map((w) => w.hanzi.trim()));
   const validPatterns = patterns.filter((p) => {
     const cs = p.slots?.choices ?? [];
     const ans = p.slots?.answerHanzi?.trim() ?? '';
     if (cs.length < 2 || !ans) return false;
+    // Khóa cứng: đáp án mẫu câu PHẢI thực sự đã có trong tập từ đã dạy (`allowedHanziSet`) hoặc được cấu tạo hoàn toàn từ từ đã dạy (không lọt từ bài sau!)
+    if (!allowedHanziSet.has(ans) && !validateSentenceAgainstTaught('zh', ans, zhLexicon).ok) return false;
     if (!validateSentenceAgainstTaught('zh', ans, zhLexicon).ok) return false;
+    const frameText = String(p.frame ?? '').replace(/[_＿]+/g, '').trim();
+    if (frameText && !validateSentenceAgainstTaught('zh', frameText, zhLexicon).ok) return false;
     if (p.exampleHanzi && !validateSentenceAgainstTaught('zh', p.exampleHanzi, zhLexicon).ok) return false;
+    // Ở các bài đầu (Chặng 1 Chủ đề 1), chỉ đưa mẫu câu liên quan trực tiếp tới từ đang học trong bài (`focusHanziSet`)
+    if (stage === 1 && topicId === 1 && lessonIndex <= 6) {
+      const touchesFocus =
+        focusHanziSet.has(ans) ||
+        Array.from(focusHanziSet).some((fh) => fh && (p.exampleHanzi?.includes(fh) || frameText.includes(fh)));
+      if (!touchesFocus) return false;
+    }
     const taughtChoices = cs.filter((c) => validateSentenceAgainstTaught('zh', c.hanzi.trim(), zhLexicon).ok);
     const uniq = new Set(taughtChoices.map((c) => c.hanzi.trim()));
     return uniq.size >= 2 && uniq.has(ans);
@@ -2013,24 +2026,26 @@ export function buildVariedMistakeSession(
 ): DuoQuestion[] {
   const seed = seedOverride ?? Date.now() % 10000;
   const qs: DuoQuestion[] = [];
-  const slice = mistakes.slice(0, 7);
+  // Lọc bỏ mục ghi chú tổng hợp không phải từ tiếng Trung (vd "Phát âm / Thanh điệu" gây mất âm & vỡ thẻ)
+  const slice = mistakes.filter((m) => /[\u4e00-\u9fff]/.test(m.hanzi)).slice(0, 7);
   const wordById = new Map(fallbackWords.map((w) => [w.id, w]));
   const wordByHanzi = new Map(fallbackWords.map((w) => [w.hanzi.trim(), w]));
 
   slice.forEach((m, i) => {
-    const resolvedPinyin = m.pinyin || wordById.get(m.id)?.pinyin || wordByHanzi.get(m.hanzi.trim())?.pinyin || pinyinForHanzi(m.hanzi) || '';
-    const targetWord: WordItem = wordById.get(m.id) ??
-      wordByHanzi.get(m.hanzi.trim()) ?? {
-        id: m.id,
-        topicId: m.topicId,
-        hanzi: m.hanzi,
-        pinyin: resolvedPinyin,
-        meaningVi: m.meaningVi,
-        radical: '',
-        level: m.stage || 1,
-        audio: m.audio,
-        examples: [],
-      };
+    const matchedWord = wordById.get(m.id) ?? wordByHanzi.get(m.hanzi.trim());
+    const resolvedPinyin = m.pinyin || matchedWord?.pinyin || pinyinForHanzi(m.hanzi) || '';
+    const resolvedAudio = m.audio || matchedWord?.audio || undefined;
+    const targetWord: WordItem = matchedWord ?? {
+      id: m.id,
+      topicId: m.topicId,
+      hanzi: m.hanzi,
+      pinyin: resolvedPinyin,
+      meaningVi: m.meaningVi,
+      radical: '',
+      level: m.stage || 1,
+      audio: resolvedAudio,
+      examples: [],
+    };
     const distractors = pickSmartDistractors(
       targetWord,
       fallbackWords,
@@ -2043,7 +2058,7 @@ export function buildVariedMistakeSession(
     );
     const hasUntaught = distractors.some((d) => Boolean(d.relation.untaught));
 
-    if (i % 2 === 1 && m.audio) {
+    if (i % 2 === 1 && resolvedAudio) {
       // Câu lẻ có audio -> Nghe thuần chọn Hán tự (đã chặn tuyệt đối đồng âm như 他/她/它)!
       const opts = shuffleWithSeed<DuoOption>(
         [
@@ -2068,7 +2083,7 @@ export function buildVariedMistakeSession(
         hanzi: m.hanzi,
         pinyin: resolvedPinyin,
         meaningVi: m.meaningVi,
-        audio: m.audio,
+        audio: resolvedAudio,
         options: opts,
         answer: m.hanzi,
         explainVi: `${m.hanzi} (${resolvedPinyin}) = ${m.meaningVi}`,
@@ -2100,7 +2115,7 @@ export function buildVariedMistakeSession(
         hanzi: m.hanzi,
         pinyin: resolvedPinyin,
         meaningVi: m.meaningVi,
-        audio: m.audio,
+        audio: resolvedAudio,
         options: opts,
         answer: m.id,
         explainVi: `${m.hanzi} (${resolvedPinyin}) = ${m.meaningVi}`,
