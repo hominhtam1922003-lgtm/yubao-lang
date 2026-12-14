@@ -7,6 +7,7 @@
  */
 import type { AgeBand } from './ageBandPolicy';
 import { classifyLiveAiOutputDrift, classifyLiveVoiceUtterance } from './aiGuardrail';
+import { acquireIosRecordAudioSession } from './audioUnlock';
 import { getAuthState, getCurrentFirebaseIdToken, getCurrentUserVipFromClaims } from './authService';
 import type { ActiveLanguage, SrsCardRecord } from './db';
 import { loadLangProgress, recordLangMistake } from './langProgressStore';
@@ -612,6 +613,7 @@ export class YubaoLiveCallController {
   private muted = false;
   private ws: LiveWebSocketLike | null = null;
   private stream: MediaStream | null = null;
+  private releaseIosAudioSession: (() => void) | null = null;
   private audioCtx: LiveAudioContextLike | null = null;
   private processorNode: ScriptProcessorNode | null = null;
   private sourceNode: MediaStreamAudioSourceNode | null = null;
@@ -908,6 +910,8 @@ export class YubaoLiveCallController {
     }
 
     try {
+      this.releaseIosAudioSession?.();
+      this.releaseIosAudioSession = acquireIosRecordAudioSession();
       const acquiredStream = await getUserMediaFn({
         audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
       });
@@ -919,10 +923,14 @@ export class YubaoLiveCallController {
             // ignore
           }
         });
+        this.releaseIosAudioSession?.();
+        this.releaseIosAudioSession = null;
         return { ok: false, errorCode: 'cancelled', errorMessageVi: 'Cuộc gọi đã được hủy.' };
       }
       this.stream = acquiredStream;
     } catch {
+      this.releaseIosAudioSession?.();
+      this.releaseIosAudioSession = null;
       const msg = 'Không mở được micro. Hãy cấp quyền Micro trong cài đặt trình duyệt/thiết bị.';
       this.setState('error', msg);
       opts.onError?.('mic-denied', msg);
@@ -1188,6 +1196,11 @@ export class YubaoLiveCallController {
       await closeCtxFn.call(ctx).catch(() => {});
     } else {
       this.audioCtx = null;
+    }
+    if (this.releaseIosAudioSession) {
+      const rel = this.releaseIosAudioSession;
+      this.releaseIosAudioSession = null;
+      rel();
     }
   }
 

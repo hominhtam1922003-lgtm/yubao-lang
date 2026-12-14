@@ -10,6 +10,7 @@
  */
 import { pinyin } from 'pinyin-pro';
 import { toSimplifiedHanzi } from '../utils/hanziScript';
+import { acquireIosRecordAudioSession } from './audioUnlock';
 
 export type ScoredCharStatus = 'correct' | 'wrong' | 'missing';
 export type SpeakingVerdict = 'passed' | 'unclear';
@@ -549,6 +550,7 @@ export function recognizeOnce(opts: {
     let latestAlts: string[] = [];
     const latestConfidenceMap = new Map<string, number>();
     let stopFallbackTimer: ReturnType<typeof setTimeout> | null = null;
+    const releaseIosSession = acquireIosRecordAudioSession();
 
     const cleanupListeners = () => {
       clearTimeout(timer);
@@ -558,6 +560,7 @@ export function recognizeOnce(opts: {
       }
       opts.signal?.removeEventListener('abort', onAbort);
       opts.stopSignal?.removeEventListener('abort', onGracefulStop);
+      releaseIosSession();
     };
 
     const finish = (fn: () => void) => {
@@ -793,29 +796,60 @@ export function startLiveSpeechCapture(opts: {
   onInterim?: (text: string) => void;
   onAutoEnd?: (result: LiveSpeechCaptureResult) => void;
   continuous?: boolean;
+  /** Thời hạn tối đa của 1 phiên nghe đơn luồng (ms); mặc định 14000ms trên iPadOS/iOS để chống treo vô hạn. */
+  maxDurationMs?: number;
 }): LiveSpeechCaptureHandle | null {
   const Ctor = getSpeechRecognitionCtor();
   if (!Ctor) return null;
 
   const rec = new Ctor();
   rec.lang = opts.lang;
-  rec.continuous = opts.continuous ?? !isAppleTouchDevice();
+  const appleTouch = isAppleTouchDevice();
+  rec.continuous = opts.continuous ?? !appleTouch;
   rec.interimResults = true;
   rec.maxAlternatives = 5;
 
   let ended = false;
   let aborted = false;
   let manualStopRequested = false;
+  let startReturned = false;
+  let autoEndNotified = false;
   let errorKind: RecognizeErrorKind | undefined;
   let bestFinal: Array<{ text: string; confidence: number }> = [];
   let latestInterim: Array<{ text: string; confidence: number }> = [];
   const endWaiters: Array<() => void> = [];
+  let maxDurationTimer: ReturnType<typeof setTimeout> | null = null;
+  const releaseIosSession = acquireIosRecordAudioSession();
+
+  const clearMaxTimer = () => {
+    if (maxDurationTimer) {
+      clearTimeout(maxDurationTimer);
+      maxDurationTimer = null;
+    }
+  };
 
   const resolveEndWaiters = () => {
     ended = true;
+    clearMaxTimer();
+    releaseIosSession();
     while (endWaiters.length > 0) {
       endWaiters.shift()?.();
     }
+  };
+
+  const notifyAutoEndOnce = () => {
+    if (autoEndNotified || aborted || manualStopRequested || !opts.onAutoEnd) return;
+    autoEndNotified = true;
+    const result = buildResult();
+    if (!startReturned) {
+      queueMicrotask(() => {
+        if (!aborted && !manualStopRequested) {
+          opts.onAutoEnd?.(result);
+        }
+      });
+      return;
+    }
+    opts.onAutoEnd(result);
   };
 
   const buildResult = (): LiveSpeechCaptureResult => {
@@ -913,7 +947,13 @@ export function startLiveSpeechCapture(opts: {
 
   rec.onerror = (ev) => {
     const code = String(ev?.error ?? 'unknown');
-    if (code === 'aborted') return;
+    if (code === 'aborted') {
+      // Nếu WebKit iPadOS tự ngắt phiên bất ngờ khi người dùng chưa bấm dừng và chưa nghe được chữ nào -> gắn audio-capture để rơi mềm
+      if (!aborted && !manualStopRequested && !errorKind && bestFinal.length === 0 && latestInterim.length === 0) {
+        errorKind = 'audio-capture';
+      }
+      return;
+    }
     if (code === 'no-speech') {
       if (!errorKind && bestFinal.length === 0 && latestInterim.length === 0) {
         errorKind = 'no-speech';
@@ -925,16 +965,35 @@ export function startLiveSpeechCapture(opts: {
 
   rec.onend = () => {
     resolveEndWaiters();
-    if (!aborted && !manualStopRequested) {
-      opts.onAutoEnd?.(buildResult());
-    }
+    notifyAutoEndOnce();
   };
 
   try {
     rec.start();
   } catch {
+    clearMaxTimer();
+    releaseIosSession();
     return null;
   }
+
+  const effectiveMaxMs = opts.maxDurationMs ?? (!rec.continuous && appleTouch ? 14000 : 0);
+  if (effectiveMaxMs > 0 && !ended) {
+    maxDurationTimer = setTimeout(() => {
+      if (ended || aborted || manualStopRequested) return;
+      if (!errorKind && bestFinal.length === 0 && latestInterim.length === 0) {
+        errorKind = 'timeout';
+      }
+      try {
+        rec.abort();
+      } catch {
+        // ignore
+      }
+      resolveEndWaiters();
+      notifyAutoEndOnce();
+    }, Math.max(1500, effectiveMaxMs));
+  }
+
+  startReturned = true;
 
   return {
     stopAndFlush(timeoutMs = 1100): Promise<LiveSpeechCaptureResult> {

@@ -12,6 +12,7 @@ import { UI_STROKE_ICONS } from '../components/uiFlags';
 import { requestVoiceCloudGate } from '../components/VoiceConsentModal';
 import { isFeatureEnabled } from '../config/featureFlags';
 import { isChildAgeBand, isVoiceCloudAllowedForSettings, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import { audioService } from '../services/audioPlayer';
 import { renderWave24Html } from '../services/audioQualityAnalyzer';
 import { getAuthState, onAuthState } from '../services/authService';
 import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
@@ -595,6 +596,7 @@ export async function renderAiTutorScreen(
           render();
         },
         onAllowed: async () => {
+          audioService.stop();
           stopLangSpeech();
           micAbort?.abort();
           const abortCtrl = new AbortController();

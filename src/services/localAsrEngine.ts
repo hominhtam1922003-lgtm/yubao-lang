@@ -542,8 +542,10 @@ async function runBrowserVoskGrammar(opts: {
         const blobUrl = await fetchModelBlobWithCache(spec, opts.onProgress);
         if (!blobUrl) return null;
         try {
+          opts.onProgress?.(96);
           const created = await createModel(blobUrl);
           if (!created) loadedVoskModels.delete(modKey);
+          else opts.onProgress?.(100);
           return created;
         } catch (err) {
           loadedVoskModels.delete(modKey);
@@ -583,7 +585,7 @@ async function runBrowserVoskGrammar(opts: {
         } catch {}
         resolve(val);
       };
-      const timer = setTimeout(() => done(null), 1500);
+      const timer = setTimeout(() => done(null), 3500);
       rec.on?.('result', (msg) => {
         clearTimeout(timer);
         const text = (msg?.result?.text ?? '').trim();

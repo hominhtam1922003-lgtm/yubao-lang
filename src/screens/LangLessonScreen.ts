@@ -641,6 +641,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let activeAsrStop: AbortController | null = null;
   let activeLiveSpeech: LiveSpeechCaptureHandle | null = null;
   let smartMicUsesRecorder = false;
+  let preferLocalRecorderOnApple = false;
   let liveHeardText = '';
   let isHoldingPtt = false;
   let pttReleasedDuringStart = false;
@@ -2623,14 +2624,28 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           liveRes?.errorKind &&
           (liveRes.errorKind === 'not-allowed' ||
             liveRes.errorKind === 'service-not-allowed' ||
-            liveRes.errorKind === 'audio-capture')
+            liveRes.errorKind === 'audio-capture' ||
+            liveRes.errorKind === 'timeout')
         ) {
           isLoadingAsrModel = false;
           isAnalyzingSpeech = false;
           asrFailedOnce = true;
           speakStatusIsErr = true;
           if (liveRes.errorKind === 'not-allowed') micPermissionDenied = true;
-          speakStatus = `${recognizeErrorMessage(liveRes.errorKind)}${usedRecorder ? ' Bạn có thể thử nói lại hoặc bấm "Nghe lại giọng mình" để tự luyện.' : ''}`;
+          const switchedAppleLocal =
+            !usedRecorder &&
+            isAppleTouchDevice() &&
+            recorder.supported &&
+            (liveRes.errorKind === 'service-not-allowed' ||
+              liveRes.errorKind === 'audio-capture' ||
+              liveRes.errorKind === 'timeout');
+          if (switchedAppleLocal) {
+            preferLocalRecorderOnApple = true;
+            speakStatus =
+              'Safari chưa trả kết quả Đọc chính tả — đã tự chuyển sang chế độ thu âm trực tiếp trên máy; chạm lại nút micro để thu & chấm ngay!';
+          } else {
+            speakStatus = `${recognizeErrorMessage(liveRes.errorKind)}${usedRecorder ? ' Bạn có thể thử nói lại hoặc bấm "Nghe lại giọng mình" để tự luyện.' : ''}`;
+          }
           render();
           return;
         }
@@ -2658,7 +2673,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         let watchdogTimer: ReturnType<typeof setTimeout> | null = null;
         const armScoringWatchdog = (rejectFn: (e: Error) => void) => {
           if (watchdogTimer) clearTimeout(watchdogTimer);
-          watchdogTimer = setTimeout(() => rejectFn(new RecognizeError('timeout')), 4500);
+          // Model WASM lần đầu giải nén mất 7–15 giây trên iPad/di động; giữ watchdog 18 giây tránh cắt ngang giữa chừng
+          watchdogTimer = setTimeout(() => rejectFn(new RecognizeError('timeout')), 18000);
         };
         const recognized = await new Promise<Awaited<ReturnType<typeof recognizeLocalOrFallback>>>((resolveRec, rejectRec) => {
           armScoringWatchdog(rejectRec);
@@ -2669,7 +2685,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             lessonWords,
             pcm16k,
             settings,
-            skipCloudWebSpeech: Boolean(liveHandle),
+            // Đã thu xong PCM cục bộ -> không mở ngược phiên Web Speech mới sau khi người dùng đã dừng nói
+            skipCloudWebSpeech: true,
             onModelProgress: (pct) => {
               if (myToken !== questionToken || disposed) return;
               const prevLoading = isLoadingAsrModel;
@@ -2769,7 +2786,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
 
       // Trên iPadOS/iOS WebKit: chạy ĐƠN LUỒNG webkitSpeechRecognition (continuous=false) đồng bộ ngay trong sự kiện click,
       // không mở song song getUserMedia/recorder.start() để tránh xung đột AVAudioSession!
-      if (appleTouch && cloudAllowed && getSpeechRecognitionCtor()) {
+      // Nếu Apple Dictation bị tắt/treo/lỗi ở lần trước (`preferLocalRecorderOnApple`), tự chuyển xuống thu âm cục bộ + chấm local ASR.
+      if (appleTouch && !preferLocalRecorderOnApple && cloudAllowed && getSpeechRecognitionCtor()) {
         stopAllMicCapture();
         audioService.stop();
         stopLangSpeech();
@@ -2781,6 +2799,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         appleHandle = startLiveSpeechCapture({
           lang: lang === 'en' ? getEnglishAccent() : 'ja-JP',
           continuous: false,
+          maxDurationMs: 14000,
           onInterim: (heard) => {
             if (myToken !== questionToken || !isListeningAsr) return;
             liveHeardText = heard;
@@ -2811,7 +2830,18 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             }
             asrFailedOnce = true;
             const errKind = liveRes.errorKind;
-            if (errKind === 'not-allowed' || errKind === 'service-not-allowed' || errKind === 'audio-capture') {
+            if (
+              recorder.supported &&
+              (errKind === 'service-not-allowed' ||
+                errKind === 'not-supported' ||
+                errKind === 'audio-capture' ||
+                errKind === 'timeout')
+            ) {
+              preferLocalRecorderOnApple = true;
+              speakStatusIsErr = false;
+              speakStatus =
+                'Safari trên iPad chưa trả kết quả Đọc chính tả — đã tự chuyển sang chế độ thu âm trực tiếp trên máy. Chạm lại nút micro để thu & chấm ngay!';
+            } else if (errKind === 'not-allowed' || errKind === 'service-not-allowed' || errKind === 'audio-capture' || errKind === 'timeout') {
               speakStatusIsErr = true;
               if (errKind === 'not-allowed') micPermissionDenied = true;
               speakStatus = recognizeErrorMessage(errKind);
@@ -2836,6 +2866,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       if (recorder.supported) {
         void (async () => {
           stopAllMicCapture();
+          audioService.stop();
           stopLangSpeech();
           stopRecordedPlayback();
           const myToken = questionToken;
@@ -3087,6 +3118,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         return;
       }
       stopAllMicCapture();
+      audioService.stop();
       stopLangSpeech();
       stopRecordedPlayback();
       let ok = false;

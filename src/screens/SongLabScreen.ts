@@ -232,6 +232,7 @@ export async function renderSongLabScreen(
   let isCapturingSpeech = false;
   let liveSpeechHandle: LiveSpeechCaptureHandle | null = null;
   let coachUsesRecorder = false;
+  let preferLocalRecorderOnApple = false;
   let liveHeardText = '';
   let recordedUrl: string | null = null;
   let speechFeedback: { ok: boolean; heard: string; msgVi: string } | null = null;
@@ -1096,16 +1097,25 @@ export async function renderSongLabScreen(
       if (isCapturingSpeech || !curLine) return;
       audioService.stop();
       stopLangSpeech();
+      if (playbackAudio) {
+        try {
+          playbackAudio.pause();
+        } catch {
+          // ignore
+        }
+        playbackAudio = null;
+      }
       speechFeedback = null;
       liveHeardText = '';
       isCapturingSpeech = true;
       const appleTouch = isAppleTouchDevice();
       const cloudAllowed = isVoiceCloudAllowedForSettings(settings);
-      if (cloudAllowed && getSpeechRecognitionCtor()) {
+      if (cloudAllowed && getSpeechRecognitionCtor() && !(appleTouch && preferLocalRecorderOnApple)) {
         let handle: LiveSpeechCaptureHandle | null = null;
         handle = startLiveSpeechCapture({
           lang: lang === 'zh' ? 'zh-CN' : lang === 'en' ? getEnglishAccent() : 'ja-JP',
           continuous: !appleTouch,
+          maxDurationMs: appleTouch ? 14000 : undefined,
           onInterim: (heard) => {
             if (!isCapturingSpeech) return;
             liveHeardText = heard;
@@ -1118,6 +1128,15 @@ export async function renderSongLabScreen(
                 isCapturingSpeech = false;
                 liveSpeechHandle = null;
                 coachUsesRecorder = false;
+                if (
+                  !liveRes.transcript.trim() &&
+                  recorder.supported &&
+                  (liveRes.errorKind === 'service-not-allowed' ||
+                    liveRes.errorKind === 'audio-capture' ||
+                    liveRes.errorKind === 'timeout')
+                ) {
+                  preferLocalRecorderOnApple = true;
+                }
                 applyCoachSpeechResult(liveRes.transcript.trim(), null, liveRes.errorKind ?? 'no-speech');
               }
             : undefined,
@@ -1159,6 +1178,7 @@ export async function renderSongLabScreen(
         }
       }
       playbackAudio = new Audio(recordedUrl);
+      playbackAudio.setAttribute?.('playsinline', '');
       void playbackAudio.play().catch(() => {});
     });
 

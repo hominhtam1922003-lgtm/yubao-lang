@@ -9,12 +9,22 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  configureIosPlaybackAudioSession,
+  installGlobalAudioUnlockHook,
+  isIosAudioCaptureActive,
+  resetIosAudioCaptureStateForTests,
+} from './audioUnlock';
+import {
   createShadowRecorder,
   getRecorderErrorMessage,
   purgeAllRecordedBuffers,
   resetRecorderAudioContextForTests,
 } from './recorder';
-import { recognizeErrorMessage } from './speechScore';
+import {
+  recognizeErrorMessage,
+  startLiveSpeechCapture,
+  type SpeechRecognitionLike,
+} from './speechScore';
 
 const IOS_SAFARI_UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
@@ -23,12 +33,14 @@ describe('YL-012: Vá 6 điểm gãy micro iPhone/iPadOS trong recorder.ts & spe
   beforeEach(() => {
     vi.useRealTimers();
     resetRecorderAudioContextForTests();
+    resetIosAudioCaptureStateForTests();
     Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
   });
 
   afterEach(() => {
     vi.useRealTimers();
     purgeAllRecordedBuffers();
+    resetIosAudioCaptureStateForTests();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -166,5 +178,233 @@ describe('YL-012: Vá 6 điểm gãy micro iPhone/iPadOS trong recorder.ts & spe
 
     const unsupErr = recognizeErrorMessage('not-supported', IOS_SAFARI_UA);
     expect(unsupErr).toContain('Siri & Dictation');
+  });
+
+  it('4. iPadOS 17/18 AudioSession: giữ "play-and-record" suốt lúc thu âm (không bị pointerdown/playback ghi đè), nhả khóa sau stop() và pre-switch khi chạm nút mic', async () => {
+    const audioSessionObj = { type: 'playback' };
+    Object.defineProperty(navigator, 'audioSession', {
+      value: audioSessionObj,
+      configurable: true,
+      writable: true,
+    });
+
+    const detachUnlock = installGlobalAudioUnlockHook(() => []);
+    try {
+      // Chạm nút mic -> hook toàn cục phải pre-switch sang 'play-and-record' trước khi click nổ
+      const micBtn = document.createElement('button');
+      micBtn.setAttribute('data-duo-asr', '');
+      document.body.appendChild(micBtn);
+      micBtn.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      expect(audioSessionObj.type).toBe('play-and-record');
+
+      // Trả về 'playback' như lúc vừa nghe giọng mẫu xong
+      audioSessionObj.type = 'playback';
+
+      const fakeTrack = { stop: vi.fn(), onended: null as (() => void) | null };
+      const fakeStream = {
+        getTracks: () => [fakeTrack],
+        getAudioTracks: () => [fakeTrack],
+      } as unknown as MediaStream;
+
+      const sessionAtGetUserMedia: string[] = [];
+      Object.defineProperty(navigator, 'mediaDevices', {
+        value: {
+          getUserMedia: vi.fn(async () => {
+            sessionAtGetUserMedia.push(audioSessionObj.type);
+            return fakeStream;
+          }),
+        },
+        configurable: true,
+      });
+
+      class MockAudioContext {
+        state: AudioContextState = 'running';
+        sampleRate = 16000;
+        destination = {};
+        resume = vi.fn().mockResolvedValue(undefined);
+        addEventListener = vi.fn();
+        removeEventListener = vi.fn();
+        createMediaStreamSource = vi.fn(() => ({ connect: vi.fn(), disconnect: vi.fn() }));
+        createGain = vi.fn(() => ({ gain: { value: 0 }, connect: vi.fn(), disconnect: vi.fn() }));
+        createScriptProcessor = vi.fn(() => ({
+          onaudioprocess: null,
+          connect: vi.fn(),
+          disconnect: vi.fn(),
+        }));
+      }
+
+      vi.stubGlobal('AudioContext', MockAudioContext);
+      vi.stubGlobal('AudioWorkletNode', undefined);
+
+      const rec = createShadowRecorder();
+      const started = await rec.start();
+      expect(started).toBe(true);
+      expect(sessionAtGetUserMedia).toEqual(['play-and-record']);
+      expect(audioSessionObj.type).toBe('play-and-record');
+      expect(isIosAudioCaptureActive()).toBe(true);
+
+      // Trong khi đang thu, chạm màn hình hoặc gọi configureIosPlaybackAudioSession() KHÔNG được ghi đè thành 'playback'
+      window.dispatchEvent(new Event('pointerdown'));
+      configureIosPlaybackAudioSession();
+      expect(audioSessionObj.type).toBe('play-and-record');
+
+      await rec.stop();
+      expect(isIosAudioCaptureActive()).toBe(false);
+
+      // Sau khi dừng thu, phát lại có thể chuyển về 'playback' bình thường
+      configureIosPlaybackAudioSession();
+      expect(audioSessionObj.type).toBe('playback');
+    } finally {
+      detachUnlock();
+      document.body.innerHTML = '';
+    }
+  });
+
+  it('5. iPadOS webkitSpeechRecognition: giữ play-and-record, không rớt onAutoEnd đồng bộ & có watchdog maxDurationMs chống treo', async () => {
+    vi.useFakeTimers();
+    const audioSessionObj = { type: 'playback' };
+    Object.defineProperty(navigator, 'audioSession', {
+      value: audioSessionObj,
+      configurable: true,
+      writable: true,
+    });
+
+    // 5a) Trường hợp Safari bắn onerror('service-not-allowed') + onend ĐỒNG BỘ ngay trong rec.start()
+    class SyncEndingRec implements SpeechRecognitionLike {
+      lang = '';
+      interimResults = false;
+      continuous = false;
+      maxAlternatives = 1;
+      onresult: SpeechRecognitionLike['onresult'] = null;
+      onerror: SpeechRecognitionLike['onerror'] = null;
+      onend: SpeechRecognitionLike['onend'] = null;
+      start() {
+        expect(audioSessionObj.type).toBe('play-and-record');
+        this.onerror?.({ error: 'service-not-allowed' });
+        this.onend?.();
+      }
+      stop() {}
+      abort() {}
+    }
+
+    vi.stubGlobal('webkitSpeechRecognition', SyncEndingRec);
+    let assignedHandle: ReturnType<typeof startLiveSpeechCapture> = null;
+    let receivedKind: string | undefined;
+    let handleMatchedAtAutoEnd = false;
+
+    assignedHandle = startLiveSpeechCapture({
+      lang: 'zh-CN',
+      continuous: false,
+      onAutoEnd: (res) => {
+        handleMatchedAtAutoEnd = assignedHandle !== null;
+        receivedKind = res.errorKind;
+      },
+    });
+    expect(assignedHandle).not.toBeNull();
+    await Promise.resolve();
+    expect(handleMatchedAtAutoEnd).toBe(true);
+    expect(receivedKind).toBe('service-not-allowed');
+    expect(isIosAudioCaptureActive()).toBe(false);
+
+    // 5b) Trường hợp iPadOS Safari treo im không bắn onend -> maxDurationMs tự cắt và trả timeout + nhả khóa audioSession
+    let aborted = false;
+    class HangingIpadRec implements SpeechRecognitionLike {
+      lang = '';
+      interimResults = false;
+      continuous = false;
+      maxAlternatives = 1;
+      onresult: SpeechRecognitionLike['onresult'] = null;
+      onerror: SpeechRecognitionLike['onerror'] = null;
+      onend: SpeechRecognitionLike['onend'] = null;
+      start() {}
+      stop() {}
+      abort() {
+        aborted = true;
+      }
+    }
+    vi.stubGlobal('webkitSpeechRecognition', HangingIpadRec);
+    let timeoutResult: string | undefined;
+    const h2 = startLiveSpeechCapture({
+      lang: 'en-US',
+      continuous: false,
+      maxDurationMs: 2500,
+      onAutoEnd: (res) => {
+        timeoutResult = res.errorKind;
+      },
+    });
+    expect(h2).not.toBeNull();
+    expect(isIosAudioCaptureActive()).toBe(true);
+    await vi.advanceTimersByTimeAsync(2600);
+    expect(aborted).toBe(true);
+    expect(timeoutResult).toBe('timeout');
+    expect(isIosAudioCaptureActive()).toBe(false);
+  });
+
+  it('6. iPadOS MediaRecorder fallback: giải mã Blob audio/mp4 về PCM 16kHz để getLastPcm16k() vẫn chấm cục bộ được', async () => {
+    const fakeTrack = { stop: vi.fn(), onended: null as (() => void) | null };
+    const fakeStream = {
+      getTracks: () => [fakeTrack],
+      getAudioTracks: () => [fakeTrack],
+    } as unknown as MediaStream;
+
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: { getUserMedia: vi.fn().mockResolvedValue(fakeStream) },
+      configurable: true,
+    });
+
+    const decodedSamples = new Float32Array(16000);
+    for (let i = 0; i < decodedSamples.length; i++) {
+      decodedSamples[i] = 0.25 * Math.sin((2 * Math.PI * 220 * i) / 16000);
+    }
+
+    class MrOnlyAudioContext {
+      state: AudioContextState = 'running';
+      sampleRate = 16000;
+      destination = {};
+      resume = vi.fn().mockResolvedValue(undefined);
+      addEventListener = vi.fn();
+      removeEventListener = vi.fn();
+      decodeAudioData = vi.fn(async () => ({
+        length: decodedSamples.length,
+        sampleRate: 16000,
+        getChannelData: () => decodedSamples,
+      }));
+    }
+
+    class MockMp4Recorder {
+      state = 'inactive';
+      mimeType = 'audio/mp4';
+      ondataavailable: ((ev: { data: Blob }) => void) | null = null;
+      onstop: (() => void) | null = null;
+      start() {
+        this.state = 'recording';
+      }
+      requestData() {
+        this.ondataavailable?.({ data: new Blob([new Uint8Array([1, 2, 3, 4, 5, 6])], { type: 'audio/mp4' }) });
+      }
+      stop() {
+        this.state = 'inactive';
+        this.onstop?.();
+      }
+      static isTypeSupported() {
+        return true;
+      }
+    }
+
+    vi.stubGlobal('AudioContext', MrOnlyAudioContext);
+    vi.stubGlobal('AudioWorkletNode', undefined);
+    vi.stubGlobal('MediaRecorder', MockMp4Recorder);
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:ipad-mp4-fallback');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+
+    const rec = createShadowRecorder();
+    expect(await rec.start()).toBe(true);
+    expect(rec.activePipeline).toBe('media-recorder');
+
+    const url = await rec.stop();
+    expect(url).toBe('blob:ipad-mp4-fallback');
+    const pcm16k = rec.getLastPcm16k?.();
+    expect(pcm16k).toBeInstanceOf(Float32Array);
+    expect(pcm16k!.length).toBeGreaterThan(1000);
   });
 });

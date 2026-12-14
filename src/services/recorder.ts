@@ -6,7 +6,11 @@ import {
   MIC_WAVE_BAR_COUNT,
   type RecordingQualityReport,
 } from './audioQualityAnalyzer';
-import { configureIosPlaybackAudioSession, ensureAudioContextRunning } from './audioUnlock';
+import {
+  acquireIosRecordAudioSession,
+  configureIosPlaybackAudioSession,
+  ensureAudioContextRunning,
+} from './audioUnlock';
 import { detectInAppBrowser, detectPlatformEnv } from './platformEnv';
 import { downsampleTo16kHz } from './toneF0Core';
 import { escapeHtml } from '../utils/html';
@@ -719,6 +723,7 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
   let activePipeline: RecorderPipelineKind = 'none';
   let watchedCtx: AudioContext | null = null;
   let onCtxStateChange: (() => void) | null = null;
+  let releaseIosAudioSession: (() => void) | null = null;
   let earlyZeroTimerId: ReturnType<typeof setTimeout> | null = null;
   let levelPollTimerId: ReturnType<typeof setInterval> | null = null;
   let lastLevelEmitMs = 0;
@@ -943,6 +948,11 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
       stream.getTracks().forEach((t) => t.stop());
       stream = null;
     }
+    if (releaseIosAudioSession) {
+      const rel = releaseIosAudioSession;
+      releaseIosAudioSession = null;
+      rel();
+    }
   };
 
   const ingestPcmChunk = (input: Float32Array, maxSamples: number) => {
@@ -981,7 +991,12 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
       }
     }
 
-    const earlyMs = Math.max(50, options?.earlyZeroTimeoutMs ?? 400);
+    const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+    const isAppleTouch =
+      /iPhone|iPad|iPod/i.test(ua) ||
+      (/Macintosh/i.test(ua) && (typeof navigator !== 'undefined' ? navigator.maxTouchPoints ?? 0 : 0) > 1);
+    const defaultEarlyMs = isAppleTouch ? 900 : 400;
+    const earlyMs = Math.max(50, options?.earlyZeroTimeoutMs ?? defaultEarlyMs);
     earlyZeroTimerId = setTimeout(() => {
       earlyZeroTimerId = null;
       if (!usingPcm) return;
@@ -1073,8 +1088,55 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
           return;
         }
         const url = URL.createObjectURL(blob);
-        registerLiveRecording(url, null);
-        resolve({ url, samples: null, sampleRate: pcmSampleRate });
+        const ctx = getAudioContext();
+        const finalizeMr = (decodedBuf: AudioBuffer | null) => {
+          let pcmOut: Float32Array | null = null;
+          let outSr = pcmSampleRate;
+          if (decodedBuf && decodedBuf.length > 0 && typeof decodedBuf.getChannelData === 'function') {
+            try {
+              const ch0 = decodedBuf.getChannelData(0);
+              outSr = decodedBuf.sampleRate || pcmSampleRate;
+              const quality = assessPcmRecordingQuality(ch0, outSr);
+              lastQualityReport = quality;
+              zeroLastPcm16k();
+              if (quality.verdict !== 'silent-zero-stream') {
+                lastPcm16k = downsampleTo16kHz(ch0, outSr);
+              }
+              if (keepPcmCopy) pcmOut = new Float32Array(ch0);
+            } catch {
+              // bỏ qua lỗi phân tích PCM từ Blob fallback
+            }
+          }
+          registerLiveRecording(url, decodedBuf);
+          resolve({ url, samples: pcmOut, sampleRate: outSr });
+        };
+
+        // Trên iPadOS/iOS khi rơi sang MediaRecorder (audio/mp4), giải mã Blob về PCM 16kHz để bộ chấm cục bộ & thanh điệu F0 vẫn chạy trọn vẹn
+        if (ctx && typeof ctx.decodeAudioData === 'function' && typeof blob.arrayBuffer === 'function') {
+          let decodeDone = false;
+          const decodeGuard = setTimeout(() => {
+            if (decodeDone) return;
+            decodeDone = true;
+            finalizeMr(null);
+          }, 1200);
+          void blob
+            .arrayBuffer()
+            .then((arr) => (arr.byteLength > 0 ? ctx.decodeAudioData(arr.slice(0)) : null))
+            .then((ab) => {
+              if (decodeDone) return;
+              decodeDone = true;
+              clearTimeout(decodeGuard);
+              finalizeMr(ab);
+            })
+            .catch(() => {
+              if (decodeDone) return;
+              decodeDone = true;
+              clearTimeout(decodeGuard);
+              finalizeMr(null);
+            });
+          return;
+        }
+        finalizeMr(null);
       };
       try {
         if (typeof rec.requestData === 'function' && rec.state === 'recording') {
@@ -1133,9 +1195,12 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
       recorder = null;
       usingPcm = false;
 
+      // Chuyển kênh iOS/iPadOS sang 'play-and-record' TRƯỚC khi mở AudioContext/getUserMedia để không bị 'playback' khóa micro!
+      releaseIosAudioSession = acquireIosRecordAudioSession();
+
       // Mở khóa AudioContext (xử lý cả 'suspended' và 'interrupted' — YL-064 / YL-012) ngay trong cử chỉ chạm đầu tiên
       const ctx = getAudioContext();
-      await ensureAudioContextRunning(ctx);
+      await ensureAudioContextRunning(ctx, { forRecording: true });
 
       const isToneF0 = options?.captureMode === 'tone-f0';
       const getUserMediaWithTimeout = (constraints: MediaStreamConstraints): Promise<MediaStream> =>
@@ -1184,6 +1249,7 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
         try {
           stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         } catch (err2) {
+          cleanupStream();
           lastError = classifyGetUserMediaError(err2 ?? err1);
           return false;
         }
@@ -1203,7 +1269,7 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
       }
 
       // Đảm bảo AudioContext đã thực sự `running` SAU khi hộp thoại xin quyền micro đóng lại (YL-064 / YL-012)
-      await ensureAudioContextRunning(ctx);
+      await ensureAudioContextRunning(ctx, { forRecording: true });
 
       // Lắng nghe iOS AudioContext `interrupted` trong khi đang thu (cuộc gọi / Siri chen ngang — YL-012)
       if (ctx) {
