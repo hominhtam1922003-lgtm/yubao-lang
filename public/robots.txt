@@ -26,3 +26,5 @@ User-agent: *
 Disallow: /content/
 Disallow: /audio/
 Disallow: /strokes/
+
+Sitemap: https://yubao.online/sitemap.xml
