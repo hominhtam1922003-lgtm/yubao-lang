@@ -118,6 +118,9 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   let queueGeneration = 0;
   let ratingBusy = false;
   let disposed = false;
+  let commuteActive = false;
+  let commutePhase: 'slow' | 'meaning' | 'normal' | 'recall' = 'slow';
+  let commuteTimer: number | null = null;
   let cleanupAdvisorCard: (() => void) | null = null;
   let advisorHostEl: HTMLDivElement | null = null;
   let mountedAdvisorLang: 'zh' | 'en' | 'ja' | null = null;
@@ -125,7 +128,68 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   const getLangFiltered = () =>
     langFilter === 'all' ? allCards : allCards.filter((c) => cardLang(c) === langFilter);
 
+  const stopCommuteMode = () => {
+    commuteActive = false;
+    commutePhase = 'slow';
+    if (commuteTimer !== null) {
+      window.clearTimeout(commuteTimer);
+      commuteTimer = null;
+    }
+  };
+
+  const runCommuteStep = () => {
+    if (disposed || !commuteActive || queue.length === 0) {
+      stopCommuteMode();
+      return;
+    }
+    if (idx >= queue.length) idx = 0;
+    if (commuteTimer !== null) {
+      window.clearTimeout(commuteTimer);
+      commuteTimer = null;
+    }
+    if (commutePhase === 'slow') {
+      flipped = false;
+      render();
+      playCard(0.76);
+      commuteTimer = window.setTimeout(() => {
+        commutePhase = 'meaning';
+        runCommuteStep();
+      }, 2400);
+    } else if (commutePhase === 'meaning') {
+      flipped = true;
+      render();
+      commuteTimer = window.setTimeout(() => {
+        commutePhase = 'normal';
+        runCommuteStep();
+      }, 1400);
+    } else if (commutePhase === 'normal') {
+      render();
+      playCard(0.98);
+      commuteTimer = window.setTimeout(() => {
+        commutePhase = 'recall';
+        runCommuteStep();
+      }, 2400);
+    } else {
+      render();
+      commuteTimer = window.setTimeout(() => {
+        if (disposed || !commuteActive || queue.length === 0) return;
+        idx = (idx + 1) % queue.length;
+        commutePhase = 'slow';
+        runCommuteStep();
+      }, 2600);
+    }
+  };
+
+  const startCommuteMode = () => {
+    if (queue.length === 0) return;
+    stopCommuteMode();
+    commuteActive = true;
+    commutePhase = 'slow';
+    runCommuteStep();
+  };
+
   const rebuildQueue = (allowAutoQuickReview = false) => {
+    stopCommuteMode();
     const scoped = getLangFiltered();
     queue = filterDueCards(scoped, filter);
     // Nếu vừa học xong chưa có thẻ đến hạn, tự động chuyển sang ôn nhanh các thẻ đã học thay vì hiện màn hình trống!
@@ -163,6 +227,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   };
 
   const rateCurrent = async (rating: ReviewRating) => {
+    stopCommuteMode();
     const cur = queue[idx];
     if (!cur || !flipped || ratingBusy) return;
     ratingBusy = true;
@@ -372,6 +437,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         <button type="button" class="btn btn-sm ${filter === 'due' ? 'btn-listen' : 'btn-soft'}" data-rv-f="due">Đến hạn (${dueCount})</button>
         <button type="button" class="btn btn-sm ${filter === 'weak' ? 'btn-listen' : 'btn-soft'}" data-rv-f="weak">Thẻ yếu (${weakCount})</button>
         <button type="button" class="btn btn-sm ${filter === 'all' ? 'btn-listen' : 'btn-soft'}" data-rv-f="all">Tất cả trong phạm vi (${langScoped.length})</button>
+        ${queue.length > 0 ? `<button type="button" class="btn btn-sm ${commuteActive ? 'btn-comm' : 'btn-soft'}" data-rv-commute-btn>${commuteActive ? '⏹ Dừng nghe rảnh tay' : '🎧 Nghe rảnh tay'}</button>` : ''}
         ${lastUndo ? `<button type="button" class="btn btn-sm btn-soft" data-rv-undo style="margin-left:auto;">↩ Hoàn tác thẻ vừa chấm</button>` : ''}
       </div>
       <div data-rv-advisor-slot></div>
@@ -398,6 +464,17 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       });
       body.querySelector('[data-rv-undo]')?.addEventListener('click', () => {
         void undoLastRating();
+      });
+      body.querySelector('[data-rv-commute-btn]')?.addEventListener('click', () => {
+        audioService.playSfx('toggle');
+        if (commuteActive) {
+          stopCommuteMode();
+          audioService.stop();
+          stopLangSpeech();
+          render();
+        } else {
+          startCommuteMode();
+        }
       });
       body.querySelectorAll('[data-rv-renew-pass]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -552,14 +629,35 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     const displayFront = cl === 'zh' ? formatHanziForDisplay(cur.hanzi) : cur.hanzi;
     const langTag = cl === 'zh' ? '中 Hoa Ngữ' : cl === 'en' ? 'EN Anh Ngữ' : '日 Nhật Ngữ';
 
+    const commutePhaseLabel =
+      commutePhase === 'slow'
+        ? '1/4 · Đang đọc chậm 0.76× để nghe rõ âm'
+        : commutePhase === 'meaning'
+          ? '2/4 · Hiện nghĩa tiếng Việt'
+          : commutePhase === 'normal'
+            ? '3/4 · Đọc tốc độ tự nhiên 0.98×'
+            : '4/4 · Nghỉ 2.6 giây để bạn đọc nhẩm theo…';
+
     body.innerHTML = `
       ${headerHtml}
-      <section class="clay-card" style="padding:32px 24px;text-align:center;min-height:310px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;">
+      <section class="clay-card" data-rv-card style="padding:32px 24px;text-align:center;min-height:310px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;touch-action:pan-y;transition:transform 140ms ease,border-color 140ms ease;position:relative;">
         <div style="width:100%;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--ac-muted);margin-bottom:6px;">
           <span data-rv-queue-counter>${filter === 'due' ? `Thẻ ${idx + 1}/${queue.length} (còn ${Math.max(0, queue.length - idx)} đến hạn)` : `Thẻ ${idx + 1}/${queue.length}`}</span>
           <span class="yw-room-pill" style="padding:2px 9px;font-size:11px;">${langTag}</span>
           <span data-rv-reviewed-counter>Đã ôn: ${totalReviewedInVisit}</span>
         </div>
+        ${
+          commuteActive
+            ? `<div data-rv-commute-banner style="width:100%;max-width:540px;padding:9px 12px;border-radius:12px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;text-align:left;">
+                 <div style="font-size:12.5px;font-weight:800;color:var(--ac-brand-text);">🎧 Nghe rảnh tay · ${escapeHtml(commutePhaseLabel)}</div>
+                 <div style="display:flex;gap:6px;">
+                   <button type="button" class="btn btn-sm btn-soft" data-rv-commute-next style="padding:3px 9px;font-size:11.5px;">Câu tiếp →</button>
+                   <button type="button" class="btn btn-sm btn-soft" data-rv-commute-stop style="padding:3px 9px;font-size:11.5px;">Dừng</button>
+                 </div>
+               </div>`
+            : ''
+        }
+        <div data-rv-swipe-hint hidden style="position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;pointer-events:none;"></div>
         ${
           !isCurDue && filter === 'all'
             ? `<div data-rv-early-practice-note style="width:100%;max-width:520px;padding:8px 12px;border-radius:11px;background:var(--ac-gold-soft);border:1px solid var(--ac-gold);color:var(--ac-ink);font-size:12.5px;font-weight:700;">
@@ -614,17 +712,31 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
                  `,
                    )
                    .join('')}
-               </div>`
+                </div>
+                <div style="font-size:11.5px;color:var(--ac-muted);margin-top:2px;">Mẹo chạm/quẹt: vuốt phải = Nhớ tốt · vuốt trái = Quên (ôn lại)</div>`
             : `<button type="button" class="btn btn-comm" data-rv-flip style="min-width:220px;margin-top:12px;">Lật xem đáp án (Space)</button>`
         }
       </section>
     `;
 
     bindFilters();
+    body.querySelector('[data-rv-commute-next]')?.addEventListener('click', () => {
+      if (!commuteActive || queue.length === 0) return;
+      idx = (idx + 1) % queue.length;
+      commutePhase = 'slow';
+      runCommuteStep();
+    });
+    body.querySelector('[data-rv-commute-stop]')?.addEventListener('click', () => {
+      stopCommuteMode();
+      audioService.stop();
+      stopLangSpeech();
+      render();
+    });
     body.querySelectorAll<HTMLElement>('[data-rv-play]').forEach((b) => {
       b.addEventListener('click', () => playCard(Number(b.dataset.rvPlay) || 0.96));
     });
     body.querySelector('[data-rv-flip]')?.addEventListener('click', () => {
+      stopCommuteMode();
       flipped = true;
       playCard(0.96);
       render();
@@ -632,6 +744,70 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     body.querySelectorAll<HTMLElement>('[data-rv-rate]').forEach((b) => {
       b.addEventListener('click', () => void rateCurrent(b.dataset.rvRate as ReviewRating));
     });
+
+    // Chế độ Quẹt nhanh Flashcard (vuốt phải = Nhớ tốt, vuốt trái = Quên; chưa lật thì vuốt nhẹ để lật)
+    const cardEl = body.querySelector<HTMLElement>('[data-rv-card]');
+    const swipeHintEl = body.querySelector<HTMLElement>('[data-rv-swipe-hint]');
+    if (cardEl) {
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let dragging = false;
+      let lastDx = 0;
+      cardEl.addEventListener('pointerdown', (ev) => {
+        if ((ev.target as HTMLElement)?.closest('button, a, input, textarea')) return;
+        dragging = true;
+        dragStartX = ev.clientX;
+        dragStartY = ev.clientY;
+        lastDx = 0;
+        cardEl.style.transition = 'none';
+      });
+      cardEl.addEventListener('pointermove', (ev) => {
+        if (!dragging) return;
+        const dx = ev.clientX - dragStartX;
+        const dy = ev.clientY - dragStartY;
+        if (Math.abs(dy) > Math.abs(dx) + 18 && Math.abs(dx) < 25) return;
+        lastDx = dx;
+        const clamped = Math.max(-110, Math.min(110, dx));
+        cardEl.style.transform = `translateX(${clamped * 0.45}px) rotate(${(clamped / 110) * 2.2}deg)`;
+        if (swipeHintEl && Math.abs(dx) > 28) {
+          swipeHintEl.hidden = false;
+          if (!flipped) {
+            swipeHintEl.textContent = 'Thả tay để lật đáp án';
+            swipeHintEl.style.background = 'var(--ac-brand-soft)';
+            swipeHintEl.style.color = 'var(--ac-brand-text)';
+          } else if (dx > 0) {
+            swipeHintEl.textContent = '→ Quẹt phải: Nhớ tốt';
+            swipeHintEl.style.background = 'var(--ac-brand-soft)';
+            swipeHintEl.style.color = 'var(--ac-brand-text)';
+          } else {
+            swipeHintEl.textContent = '← Quẹt trái: Quên (Ôn lại)';
+            swipeHintEl.style.background = 'var(--ac-err-soft)';
+            swipeHintEl.style.color = 'var(--ac-err-deep)';
+          }
+        }
+      });
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        cardEl.style.transition = 'transform 140ms ease, border-color 140ms ease';
+        cardEl.style.transform = '';
+        if (swipeHintEl) swipeHintEl.hidden = true;
+        if (!flipped && Math.abs(lastDx) >= 58) {
+          stopCommuteMode();
+          flipped = true;
+          playCard(0.96);
+          render();
+        } else if (flipped && lastDx >= 78) {
+          void rateCurrent('Good');
+        } else if (flipped && lastDx <= -78) {
+          void rateCurrent('Again');
+        }
+        lastDx = 0;
+      };
+      cardEl.addEventListener('pointerup', endDrag);
+      cardEl.addEventListener('pointercancel', endDrag);
+      cardEl.addEventListener('pointerleave', endDrag);
+    }
 
     mountAdvisorSlot();
   };
@@ -673,6 +849,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   render();
   return () => {
     disposed = true;
+    stopCommuteMode();
     cleanupAdvisorCard?.();
     if (noticeExpireTimer !== null) {
       window.clearTimeout(noticeExpireTimer);

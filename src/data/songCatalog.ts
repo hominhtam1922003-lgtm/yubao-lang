@@ -11,6 +11,7 @@
 import { pinyin as pinyinPro } from 'pinyin-pro';
 import type { ActiveLanguage, AgeBand } from '../services/db';
 import { safeScopedGetItem, safeScopedSetItem } from '../services/storageGuard';
+import { EXTRA_ZH_HOT_SONGS } from './zhHotSongsExtra';
 
 export interface SongLyricToken {
   text: string;
@@ -407,6 +408,8 @@ export const CURATED_SONGS: readonly SongLessonItem[] = [
       },
     ],
   },
+
+  ...EXTRA_ZH_HOT_SONGS,
 
   // =========================================================================
   // TIẾNG ANH (4 BÀI ACOUSTIC / LYRIC ĐÃ KIỂM CHỨNG NHÚNG PHÁT TRỰC TIẾP)

@@ -183,17 +183,19 @@ export function renderAppInstallBannerHtml(opts?: {
   if (isAppInstallDismissed()) return '';
 
   return `
-    <div class="ac-rail-card" data-app-install-banner style="background:var(--ac-brand-soft);border-color:var(--ac-brand);">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
-        <img src="icons/icon-192.png" alt="Biểu tượng Yubao Lang" width="36" height="36" style="border-radius:10px;flex:none;" />
-        <div>
-          <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);line-height:1.25;">Cài ứng dụng Yubao Lang</div>
-          <div style="font-size:11.5px;color:var(--ac-muted);font-weight:600;">Mở toàn màn hình, vào bài nhanh &amp; học mượt hơn</div>
+    <div class="ac-rail-card" data-app-install-banner style="background:var(--ac-brand-soft);border-color:var(--ac-brand);padding:9px 12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 200px;">
+          <img src="icons/icon-192.png" alt="Biểu tượng Yubao Lang" width="28" height="28" style="border-radius:8px;flex:none;" />
+          <div style="min-width:0;">
+            <div style="font-size:13px;font-weight:800;color:var(--ac-ink);line-height:1.25;">Cài ứng dụng Yubao Lang</div>
+            <div style="font-size:11px;color:var(--ac-muted);font-weight:600;">Mở toàn màn hình, vào bài nhanh &amp; học mượt hơn</div>
+          </div>
         </div>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-sm btn-comm" data-install-app-btn style="flex:1;">Cài ứng dụng</button>
-        <button type="button" class="btn btn-sm btn-soft" data-install-dismiss-btn>Để sau</button>
+        <div style="display:flex;gap:6px;align-items:center;flex:none;">
+          <button type="button" class="btn btn-sm btn-comm" data-install-app-btn style="padding:6px 14px;font-size:12px;">Cài ứng dụng</button>
+          <button type="button" class="btn btn-sm btn-soft" data-install-dismiss-btn style="padding:6px 10px;font-size:12px;">Để sau</button>
+        </div>
       </div>
       <div data-install-feedback style="display:none;margin-top:6px;font-size:11.5px;font-weight:700;color:var(--ac-brand-text);"></div>
     </div>

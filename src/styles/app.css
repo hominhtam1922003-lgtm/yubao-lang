@@ -3246,6 +3246,13 @@ html[data-backdrop='night'] .feedback-bar-xp-pill {
   background: rgba(255, 255, 255, 0.10);
 }
 
+/* Đẩy nút nổi Yubao AI lên trên thanh phản hồi đáy trên màn hình nhỏ để không bao giờ che nút "Tiếp tục" */
+@media (max-width: 768px) {
+  body:has(.feedback-bar) .yb-assistive-orb {
+    margin-top: -92px;
+  }
+}
+
 html[data-backdrop='night'] .btn-soft,
 html[data-backdrop='night'] .yw-study-stage .btn-soft,
 html[data-backdrop='night'] .yw-guidebook-modal .btn-soft,
