@@ -668,10 +668,10 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
               <div>
                 <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);display:flex;align-items:center;gap:6px;">${UI_STROKE_ICONS.palette}<span>Nền không gian học dịu mắt</span></div>
-                <div style="font-size:12px;color:var(--ac-muted);">Chỉ đổi nền không khí (<strong data-active-backdrop-label>${escapeHtml(activeBackdropMeta.labelVi)}</strong>) — thẻ học và nút điều khiển luôn trắng sạch, rõ chữ.</div>
+                <div style="font-size:12px;color:var(--ac-muted);">Chọn nền sáng nhẹ hoặc <strong>Đêm dịu</strong> than chì êm mắt (<strong data-active-backdrop-label>${escapeHtml(activeBackdropMeta.labelVi)}</strong>) — chữ rõ, không chói.</div>
               </div>
             </div>
-            <div class="ac-backdrop-grid" role="group" aria-label="Chọn 8 nền giao diện">
+            <div class="ac-backdrop-grid" role="group" aria-label="Chọn nền giao diện">
               ${BACKDROP_OPTIONS.map(
                 (bd) => `
                   <button type="button" class="ac-backdrop-swatch ${bd.id === activeBackdrop ? 'is-active' : ''}" data-backdrop-pick="${bd.id}" aria-pressed="${bd.id === activeBackdrop ? 'true' : 'false'}">

@@ -89,10 +89,11 @@
     </script>
     <script>
       try {
-        var validBackdrops = ['default', 'mist', 'forest', 'dusk', 'sand', 'sakura', 'dawn', 'jade'];
+        var validBackdrops = ['default', 'mist', 'forest', 'dusk', 'sand', 'sakura', 'dawn', 'jade', 'night'];
         var savedBd = localStorage.getItem('yubao-lang-backdrop');
         document.documentElement.dataset.theme = 'light';
         document.documentElement.dataset.backdrop = validBackdrops.indexOf(savedBd) >= 0 ? savedBd : 'mist';
+        if (savedBd === 'night') document.documentElement.style.colorScheme = 'dark';
       } catch (e) {}
     </script>
     <style>
@@ -111,6 +112,12 @@
       }
       [data-app-splash] .splash-title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: #0F172A; }
       [data-app-splash] .splash-sub { font-size: 13.5px; font-weight: 600; color: #64748B; }
+      html[data-backdrop='night'] [data-app-splash] {
+        background: linear-gradient(135deg, #16191F 0%, #1C212A 54%, #151920 100%);
+        color: #D9DEE7;
+      }
+      html[data-backdrop='night'] [data-app-splash] .splash-title { color: #D9DEE7; }
+      html[data-backdrop='night'] [data-app-splash] .splash-sub { color: #828C9E; }
     </style>
   </head>
   <body>

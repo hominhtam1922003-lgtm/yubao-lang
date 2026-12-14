@@ -18,7 +18,8 @@ export type BackdropId =
   | 'sand'
   | 'sakura'
   | 'dawn'
-  | 'jade';
+  | 'jade'
+  | 'night';
 
 export interface BackdropOption {
   id: BackdropId;
@@ -85,6 +86,13 @@ export const BACKDROP_OPTIONS: readonly BackdropOption[] = [
     swatchCss: 'linear-gradient(135deg, #99F6E4 0%, #E8FAF6 52%, #BAE6FD 100%)',
     dotCss: 'linear-gradient(135deg, #5EEAD4, #93C5FD)',
   },
+  {
+    id: 'night',
+    labelVi: 'Đêm dịu',
+    descVi: 'Than chì êm mắt, dịu nhẹ không chói',
+    swatchCss: 'linear-gradient(135deg, #191D24 0%, #232934 54%, #182028 100%)',
+    dotCss: 'linear-gradient(135deg, #333C4B, #1A1E26)',
+  },
 ] as const;
 
 const VALID_BACKDROPS = new Set<string>(BACKDROP_OPTIONS.map((b) => b.id));
@@ -139,7 +147,7 @@ export function applyBackdropEverywhere(next: BackdropId, source = 'themeSync'):
     html.dataset.backdrop = safeId;
     html.dataset.theme = 'light';
     html.classList.remove('theme-dark');
-    html.style.colorScheme = 'light';
+    html.style.colorScheme = safeId === 'night' ? 'dark' : 'light';
     if (document.body) {
       document.body.dataset.theme = 'light';
       document.body.dataset.backdrop = safeId;

@@ -72,6 +72,7 @@ describe('Wave 17 — 12 Remaining Bugs + Approved Mockup System + UI Audit Gate
     expect(css).toContain('--ac-bg: #F6F8FB;');
     expect(css).toContain('--ac-brand: #0E8A72;');
     expect(css).toContain("html[data-backdrop='mist']");
+    expect(css).toContain("html[data-backdrop='night']");
     expect(css).toContain('.yw-guidebook-modal .btn');
     expect(css).toContain('[data-sw-update-banner] .btn');
     expect(css).toContain('.yw-guidebook-modal .btn-danger');
@@ -135,11 +136,17 @@ describe('Wave 17 — 12 Remaining Bugs + Approved Mockup System + UI Audit Gate
       expect(document.documentElement.dataset.backdrop).toBe('sakura');
       expect(sideSakuraDot().getAttribute('aria-pressed')).toBe('true');
 
-      // External applyBackdropEverywhere keeps both controls synced
+      // External applyBackdropEverywhere keeps both controls synced (including low-glare night backdrop)
       applyBackdropEverywhere('jade', 'test');
       await flush();
       expect(document.documentElement.dataset.backdrop).toBe('jade');
       expect(root.querySelector<HTMLButtonElement>('[data-backdrop-pick="jade"]')?.getAttribute('aria-pressed')).toBe('true');
+
+      root.querySelector<HTMLButtonElement>('.ac-backdrop-dots [data-backdrop-pick="night"]')?.click();
+      await flush();
+      expect(document.documentElement.dataset.backdrop).toBe('night');
+      expect(document.documentElement.style.colorScheme).toBe('dark');
+      expect(getActiveBackdrop()).toBe('night');
     } finally {
       cleanup();
     }

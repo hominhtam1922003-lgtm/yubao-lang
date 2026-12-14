@@ -464,7 +464,7 @@ export function renderAppShell(opts: {
               <span data-rail-profile-pill style="white-space:nowrap;">${escapeHtml(agePolicy.shortLabelVi)}${isChildProfile ? ` · ${sessionLimitMin}p` : ''}</span>
               <a href="#/parents" style="color:var(--ac-brand-text);font-weight:800;text-decoration:none;font-size:11px;white-space:nowrap;">Phụ huynh&nbsp;→</a>
             </div>
-            <div class="ac-backdrop-dots-row" aria-label="Chọn 8 nền giao diện dịu mắt">
+            <div class="ac-backdrop-dots-row" aria-label="Chọn nền giao diện dịu mắt">
               <span style="font-size:11px;font-weight:800;color:var(--ac-muted);" data-active-backdrop-label>${escapeHtml(activeBackdropMeta.labelVi)}</span>
               <div class="ac-backdrop-dots">
                 ${BACKDROP_OPTIONS.map(

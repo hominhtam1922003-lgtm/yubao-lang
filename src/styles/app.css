@@ -164,6 +164,66 @@ html[data-backdrop='jade'] {
   --ac-nav-active-fg: #0F766E;
 }
 
+/* Nền Đêm Dịu — Than chì lì êm mắt, tuyệt đối không đen kịt (#000) và không trắng chói (#FFF) */
+html[data-backdrop='night'] {
+  --ac-bg: #171B21;
+  --ac-bg-soft: #1E232B;
+  --ac-surface: #21262F;
+  --ac-surface-soft: #272D38;
+  --ac-border: rgba(217, 222, 231, 0.085);
+  --ac-border-strong: rgba(217, 222, 231, 0.15);
+  --ac-ink: #D9DEE7;
+  --ac-ink-2: #AEB7C6;
+  --ac-muted: #848FA2;
+
+  --ac-brand: #1E7E6B;
+  --ac-brand-top: #26927D;
+  --ac-brand-deep: #145B4D;
+  --ac-brand-text: #6EC7B5;
+  --ac-brand-soft: rgba(38, 146, 125, 0.16);
+  --ac-brand-ring: rgba(110, 199, 181, 0.24);
+
+  --ac-sky: #2B79A8;
+  --ac-sky-top: #3C8EBF;
+  --ac-sky-deep: #1E577A;
+  --ac-sky-soft: rgba(60, 142, 191, 0.16);
+  --ac-sky-ring: rgba(90, 168, 214, 0.24);
+
+  --ac-gold: #B67B2B;
+  --ac-gold-top: #C98E3C;
+  --ac-gold-deep: #85581B;
+  --ac-gold-soft: rgba(201, 142, 60, 0.15);
+
+  --ac-purple: #846DC2;
+  --ac-purple-deep: #624D9C;
+  --ac-purple-soft: rgba(132, 109, 194, 0.16);
+
+  --ac-accent: #5FAAD4;
+  --ac-accent-deep: #3E83AB;
+  --ac-accent-soft: rgba(95, 170, 212, 0.15);
+
+  --ac-warn: #D29E52;
+  --ac-warn-soft: rgba(210, 158, 82, 0.15);
+
+  --ac-err: #BE475D;
+  --ac-err-top: #CF5B70;
+  --ac-err-deep: #8E2D40;
+  --ac-err-soft: rgba(190, 71, 93, 0.16);
+
+  --ac-stage-bg:
+    radial-gradient(64% 56% at 16% 12%, rgba(45, 165, 145, 0.065), transparent 72%),
+    radial-gradient(58% 54% at 86% 20%, rgba(99, 125, 185, 0.06), transparent 70%),
+    linear-gradient(145deg, #16191F 0%, #1A1E25 52%, #14171D 100%);
+  --ac-sidebar-bg: rgba(25, 29, 36, 0.88);
+  --ac-sidebar-border: rgba(217, 222, 231, 0.08);
+  --ac-nav-active-bg: rgba(38, 146, 125, 0.18);
+  --ac-nav-active-fg: #82D3C2;
+  --ac-card-bg: rgba(33, 38, 47, 0.94);
+  --ac-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.22), 0 12px 28px -14px rgba(0, 0, 0, 0.36);
+  --ac-pill-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.18);
+  --ac-soft-ledge: #13161C;
+}
+
 /* --- Typography & Phonetics --- */
 .ipa-text {
   font-family: var(--ac-font-ipa);
@@ -598,12 +658,12 @@ body {
   gap: 7px;
 }
 
-/* 8 chấm đổi nền nhanh ở chân Sidebar */
+/* 9 chấm đổi nền nhanh ở chân Sidebar */
 .ac-backdrop-dots-row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
   padding: 6px 8px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.62);
@@ -613,14 +673,16 @@ body {
 .ac-backdrop-dots {
   display: flex;
   align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: nowrap;
 }
 
 .ac-backdrop-dot {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   padding: 0;
+  flex-shrink: 0;
   border-radius: 999px;
   border: 1.5px solid rgba(15, 23, 42, 0.16);
   cursor: pointer;
@@ -2961,4 +3023,180 @@ html.ac-font-large .clay-card { line-height: 1.55; }
     transition: none;
     animation: none;
   }
+}
+
+/* ==========================================================================
+ * NỀN ĐÊM DỊU (`html[data-backdrop='night']`) — Bề mặt than chì lì, không chói, độ tương phản êm mắt
+ * ========================================================================== */
+html[data-backdrop='night'] .ac-sidebar,
+html[data-backdrop='night'] .ac-mobile-header {
+  background: rgba(24, 28, 35, 0.90);
+  border-color: var(--ac-border);
+}
+
+html[data-backdrop='night'] .ac-mobile-tools-strip {
+  background: rgba(24, 28, 35, 0.80);
+  border-color: var(--ac-border);
+}
+
+html[data-backdrop='night'] .ac-mobile-langs,
+html[data-backdrop='night'] .yb-school-switcher,
+html[data-backdrop='night'] .ac-backdrop-dots-row,
+html[data-backdrop='night'] .ac-segment {
+  background: rgba(34, 40, 50, 0.86);
+  border-color: var(--ac-border);
+}
+
+html[data-backdrop='night'] .yb-school-pill:hover,
+html[data-backdrop='night'] .ac-nav-item:hover {
+  background: rgba(48, 56, 70, 0.65);
+}
+
+html[data-backdrop='night'] .yb-school-pill.is-active,
+html[data-backdrop='night'] .ac-segment-btn.is-active,
+html[data-backdrop='night'] .ac-mobile-tool-pill,
+html[data-backdrop='night'] .ac-backdrop-swatch,
+html[data-backdrop='night'] .ac-back-city,
+html[data-backdrop='night'] .ac-rail-toggle-btn,
+html[data-backdrop='night'] .ac-rail-card,
+html[data-backdrop='night'] .ac-stage-bar,
+html[data-backdrop='night'] .ac-search-input,
+html[data-backdrop='night'] .yw-hearts-pill,
+html[data-backdrop='night'] .yw-transcript-box,
+html[data-backdrop='night'] .yw-study-stage .focus-topbar,
+html[data-backdrop='night'] .ac-exit-btn,
+html[data-backdrop='night'] .ac-peek-popover,
+html[data-backdrop='night'] .yb-milestone-card,
+html[data-backdrop='night'] .yb-milestone-card.is-current,
+html[data-backdrop='night'] .yw-match-card,
+html[data-backdrop='night'] .yw-tone-card,
+html[data-backdrop='night'] .yw-guidebook-dialog,
+html[data-backdrop='night'] .feedback-bar,
+html[data-backdrop='night'] .yb-assistive-sheet,
+html[data-backdrop='night'] .yb-assistive-round-btn {
+  background: var(--ac-surface);
+  border-color: var(--ac-border);
+  color: var(--ac-ink);
+}
+
+html[data-backdrop='night'] .ac-back-city:hover,
+html[data-backdrop='night'] .yb-assistive-round-btn:hover,
+html[data-backdrop='night'] .yw-match-card:hover:not(:disabled),
+html[data-backdrop='night'] .yw-tone-card:hover:not(:disabled),
+html[data-backdrop='night'] .yb-milestone-card:hover:not(:disabled) {
+  background: var(--ac-surface-soft);
+  border-color: var(--ac-border-strong);
+}
+
+html[data-backdrop='night'] .yw-path-unit-header.is-locked-unit,
+html[data-backdrop='night'] .yb-milestone-card.is-locked,
+html[data-backdrop='night'] .yb-milestone-card:disabled {
+  background: var(--ac-bg-soft) !important;
+  border-color: var(--ac-border);
+  color: var(--ac-muted);
+}
+
+html[data-backdrop='night'] .yw-path-unit-header.is-locked-unit .ac-guidebook-btn {
+  background: var(--ac-surface);
+  color: var(--ac-ink-2);
+  border-color: var(--ac-border);
+}
+
+html[data-backdrop='night'] .ac-rail-stat-flame {
+  background: var(--ac-gold-soft);
+  border-color: rgba(201, 142, 60, 0.28);
+}
+
+html[data-backdrop='night'] .btn-soft,
+html[data-backdrop='night'] .yw-study-stage .btn-soft,
+html[data-backdrop='night'] .yw-guidebook-modal .btn-soft,
+html[data-backdrop='night'] .feedback-bar .btn-soft,
+html[data-backdrop='night'] .yb-assistive-sheet .btn-soft,
+html[data-backdrop='night'] [data-sw-update-banner] .btn-soft {
+  --btn-top: #2B323E;
+  --btn-bot: #232933;
+  --btn-ledge: #13171E;
+  --btn-border: rgba(217, 222, 231, 0.12);
+  --btn-fg: #D9DEE7;
+}
+
+html[data-backdrop='night'] .btn-comm,
+html[data-backdrop='night'] .btn-read,
+html[data-backdrop='night'] .btn-listen,
+html[data-backdrop='night'] .btn-write,
+html[data-backdrop='night'] .btn-danger {
+  --btn-fg: #ECF1F7;
+  --btn-border: rgba(255, 255, 255, 0.10);
+}
+
+html[data-backdrop='night'] .btn:disabled,
+html[data-backdrop='night'] .yw-study-stage .btn:disabled,
+html[data-backdrop='night'] .yw-guidebook-modal .btn:disabled,
+html[data-backdrop='night'] .feedback-bar .btn:disabled,
+html[data-backdrop='night'] .yb-assistive-sheet .btn:disabled,
+html[data-backdrop='night'] [data-sw-update-banner] .btn:disabled {
+  background: #1C212A;
+  color: #6B7588;
+  border-color: rgba(217, 222, 231, 0.07);
+}
+
+html[data-backdrop='night'] .ac-backdrop-dot {
+  border-color: rgba(217, 222, 231, 0.24);
+}
+
+html[data-backdrop='night'] .ac-backdrop-dot.is-active,
+html[data-backdrop='night'] .ac-backdrop-swatch.is-active {
+  border-color: #6EC7B5;
+  box-shadow: 0 0 0 2.5px rgba(110, 199, 181, 0.25);
+}
+
+html[data-backdrop='night'] .ac-stat-chip[data-cycle-backdrop],
+html[data-backdrop='night'] .ac-stat-chip[data-toggle-sfx] {
+  background: var(--ac-surface) !important;
+  color: var(--ac-ink) !important;
+  border-color: var(--ac-border) !important;
+}
+
+html[data-backdrop='night'] .yb-assistive-sheet input,
+html[data-backdrop='night'] .yb-assistive-sheet [data-assistive-live-caption],
+html[data-backdrop='night'] .yb-assistive-sheet [data-assistive-summary],
+html[data-backdrop='night'] .yb-assistive-sheet .yb-live-wave,
+html[data-backdrop='night'] .yb-assistive-sheet [data-assistive-vip-locked] > div {
+  background: var(--ac-bg-soft) !important;
+  border-color: var(--ac-border) !important;
+  color: var(--ac-ink) !important;
+}
+
+html[data-backdrop='night'] .yb-assistive-sheet [data-assistive-screen-preview] {
+  background: rgba(38, 146, 125, 0.14) !important;
+  border-color: rgba(110, 199, 181, 0.26) !important;
+  color: #8FD6C7 !important;
+}
+
+html[data-backdrop='night'] .yb-assistive-sheet [data-assistive-call-timer] {
+  background: rgba(60, 142, 191, 0.18) !important;
+  color: #8AC4E8 !important;
+}
+
+html[data-backdrop='night'] .yb-assistive-round-btn.is-muted {
+  background: var(--ac-gold-soft);
+  color: #DDB068;
+  border-color: rgba(201, 142, 60, 0.34);
+}
+
+html[data-backdrop='night'] input,
+html[data-backdrop='night'] select,
+html[data-backdrop='night'] textarea {
+  color: var(--ac-ink);
+}
+
+html[data-backdrop='night'] input::placeholder,
+html[data-backdrop='night'] textarea::placeholder {
+  color: var(--ac-muted);
+}
+
+/* Giảm nhẹ độ gắt trên các banner tiêu đề màu đậm để tổng thể đêm thật dịu mắt */
+html[data-backdrop='night'] .yw-path-unit-header:not(.is-locked-unit),
+html[data-backdrop='night'] .yb-pwa-banner {
+  filter: brightness(0.86) saturate(0.84);
 }
