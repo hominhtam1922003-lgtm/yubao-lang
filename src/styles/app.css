@@ -3033,9 +3033,34 @@ html.ac-font-large .clay-card { line-height: 1.55; }
 /* ==========================================================================
  * NỀN ĐÊM DỊU (`html[data-backdrop='night']`) — Bề mặt than chì lì, không chói, độ tương phản êm mắt
  * ========================================================================== */
+/* Ghi đè thẳng biến inline trên .yw-study-stage để mọi thẻ dùng --ac-brand-soft / --ac-brand-text chuyển êm tức thì khi bật Đêm dịu */
+html[data-backdrop='night'] .yw-study-stage {
+  --ac-brand: #1E7E6B !important;
+  --ac-brand-top: #26927D !important;
+  --ac-brand-deep: #145B4D !important;
+  --ac-brand-soft: rgba(38, 146, 125, 0.14) !important;
+  --ac-brand-text: #7CD1BF !important;
+}
+
+html[data-backdrop='night'] .yw-study-stage[data-active-lang='en'] {
+  --ac-brand: #2A74A5 !important;
+  --ac-brand-top: #3888BC !important;
+  --ac-brand-deep: #1B5277 !important;
+  --ac-brand-soft: rgba(56, 136, 188, 0.15) !important;
+  --ac-brand-text: #85C6EC !important;
+}
+
+html[data-backdrop='night'] .yw-study-stage[data-active-lang='ja'] {
+  --ac-brand: #A8546F !important;
+  --ac-brand-top: #BE6682 !important;
+  --ac-brand-deep: #7A374D !important;
+  --ac-brand-soft: rgba(190, 102, 130, 0.15) !important;
+  --ac-brand-text: #E5A0B6 !important;
+}
+
 html[data-backdrop='night'] .ac-sidebar,
 html[data-backdrop='night'] .ac-mobile-header {
-  background: rgba(24, 28, 35, 0.90);
+  background: rgba(24, 28, 35, 0.92);
   border-color: var(--ac-border);
 }
 
@@ -3108,8 +3133,117 @@ html[data-backdrop='night'] .yw-path-unit-header.is-locked-unit .ac-guidebook-bt
 }
 
 html[data-backdrop='night'] .ac-rail-stat-flame {
-  background: var(--ac-gold-soft);
+  background: rgba(201, 142, 60, 0.14);
+  color: #E5B974;
   border-color: rgba(201, 142, 60, 0.28);
+}
+
+html[data-backdrop='night'] .ac-rail-stat-freeze {
+  background: rgba(60, 142, 191, 0.15);
+  color: #88C5E8;
+  border-color: rgba(60, 142, 191, 0.28);
+}
+
+html[data-backdrop='night'] .ac-rail-stat-gem {
+  background: rgba(38, 146, 125, 0.15);
+  color: #7FD4C3;
+  border-color: rgba(110, 199, 181, 0.26);
+}
+
+html[data-backdrop='night'] .ac-rail-goal-pill,
+html[data-backdrop='night'] .ac-rail-profile-chip {
+  background: var(--ac-bg-soft);
+  border-color: var(--ac-border);
+  color: var(--ac-ink);
+}
+
+html[data-backdrop='night'] [data-app-install-banner] {
+  background: #202731 !important;
+  border-color: rgba(110, 199, 181, 0.28) !important;
+}
+
+html[data-backdrop='night'] [data-shell-age-badge] {
+  background: rgba(38, 146, 125, 0.15) !important;
+  border-color: rgba(110, 199, 181, 0.30) !important;
+  color: #82D4C3 !important;
+}
+
+html[data-backdrop='night'] [data-pr-sync-indicator],
+html[data-backdrop='night'] [data-shell-sync-indicator] {
+  background: rgba(38, 146, 125, 0.13) !important;
+  border-color: rgba(110, 199, 181, 0.28) !important;
+}
+
+html[data-backdrop='night'] .yw-room-pill {
+  background: rgba(38, 146, 125, 0.15);
+  color: #85D6C5;
+  border-color: rgba(110, 199, 181, 0.26);
+}
+
+html[data-backdrop='night'] .yw-room-pill.is-sky {
+  background: rgba(60, 142, 191, 0.17);
+  color: #8ECBF0;
+  border-color: rgba(95, 170, 212, 0.30);
+}
+
+html[data-backdrop='night'] .yw-room-pill.is-legendary {
+  background: rgba(132, 109, 194, 0.18);
+  color: #C4B5EC;
+  border-color: rgba(167, 139, 250, 0.30);
+}
+
+html[data-backdrop='night'] .ac-week-dot.is-frozen {
+  color: #8ECBF0;
+}
+
+html[data-backdrop='night'] .ac-rail-card [data-pr-lang-progress],
+html[data-backdrop='night'] [data-pr-lang-progress] {
+  background: #1B212A !important;
+  border-color: rgba(110, 199, 181, 0.24) !important;
+}
+
+html[data-backdrop='night'] .progress-track {
+  background: rgba(217, 222, 231, 0.12);
+}
+
+html[data-backdrop='night'] .clay-card {
+  background: var(--ac-card-bg);
+  border-color: var(--ac-border);
+}
+
+html[data-backdrop='night'] .yw-match-card.is-selected {
+  background: rgba(60, 142, 191, 0.18);
+  border-color: #4EA3D4;
+  color: #B4DDF5;
+}
+
+html[data-backdrop='night'] .yw-match-card.is-correct {
+  background: rgba(30, 126, 107, 0.22);
+  border-color: #2FA18A;
+  color: #9EE2D3;
+  box-shadow: 0 3.5px 0 #145B4D, 0 0 0 3px rgba(47, 161, 138, 0.18);
+}
+
+html[data-backdrop='night'] .yw-match-card.is-wrong {
+  background: rgba(190, 71, 93, 0.20);
+  border-color: #CF5B70;
+  color: #F0ABB7;
+}
+
+html[data-backdrop='night'] .feedback-bar.is-ok {
+  background: linear-gradient(180deg, rgba(22, 39, 36, 0.97) 0%, rgba(19, 34, 32, 0.99) 100%);
+  border-top-color: rgba(47, 161, 138, 0.45);
+  color: #B8EAE0;
+}
+
+html[data-backdrop='night'] .feedback-bar.is-err {
+  background: linear-gradient(180deg, rgba(44, 24, 30, 0.97) 0%, rgba(38, 20, 25, 0.99) 100%);
+  border-top-color: rgba(207, 91, 112, 0.45);
+  color: #F2B5C0;
+}
+
+html[data-backdrop='night'] .feedback-bar-xp-pill {
+  background: rgba(255, 255, 255, 0.10);
 }
 
 html[data-backdrop='night'] .btn-soft,
