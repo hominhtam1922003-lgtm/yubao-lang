@@ -278,6 +278,7 @@ interface AssistiveRuntime {
   allCards: SrsCardRecord[];
   vipEntitlement: LiveVipEntitlement;
   vipLoadedForAuthKey: string | null;
+  vipRechecking: boolean;
   selectedTopicId: string;
   focusTarget: string;
   liveState: LiveCallState;
@@ -501,7 +502,7 @@ function renderSheet(rt: AssistiveRuntime): void {
         ${
           !isSignedIn
             ? `<button type="button" class="btn btn-sm btn-comm" data-assistive-open-signin style="width:100%;justify-content:center;">Đăng nhập tài khoản VIP</button>`
-            : ''
+            : `<button type="button" class="btn btn-sm btn-soft" data-assistive-recheck-vip ${rt.vipRechecking ? 'disabled' : ''} style="width:100%;justify-content:center;">${rt.vipRechecking ? 'Đang kiểm tra quyền VIP…' : 'Kiểm tra lại quyền VIP'}</button>`
         }
         ${
           rt.liveErrorText
@@ -587,6 +588,26 @@ function renderSheet(rt: AssistiveRuntime): void {
       titleVi: 'Đăng nhập để gọi trực tiếp Yubao AI',
       subtitleVi: 'Đăng nhập tài khoản VIP giúp bảo vệ hạn mức và đồng bộ từ vựng ôn tập.',
     });
+  });
+
+  rt.sheetEl.querySelector('[data-assistive-recheck-vip]')?.addEventListener('click', async () => {
+    if (rt.vipRechecking) return;
+    audioService.playSfx('tap');
+    rt.vipRechecking = true;
+    rt.liveErrorText = '';
+    rt.vipLoadedForAuthKey = null;
+    renderSheet(rt);
+    try {
+      await refreshEntitlementAndCards(rt);
+      if (!rt.vipEntitlement.isVip) {
+        rt.liveErrorText = rt.vipEntitlement.checkedServer
+          ? 'Tài khoản này chưa có quyền VIP trên máy chủ.'
+          : 'Không kết nối được máy chủ kiểm tra VIP — kiểm tra mạng rồi thử lại nhé.';
+      }
+    } finally {
+      rt.vipRechecking = false;
+      if (activeRuntime === rt && rt.isOpen) renderSheet(rt);
+    }
   });
 
   rt.sheetEl.querySelectorAll<HTMLButtonElement>('[data-assistive-topic-id]').forEach((btn) => {
@@ -837,6 +858,7 @@ export function installYubaoAssistiveCallButton(deps?: YubaoLiveControllerDeps):
     allCards: [],
     vipEntitlement: { isVip: false, source: 'none', checkedServer: false },
     vipLoadedForAuthKey: null,
+    vipRechecking: false,
     selectedTopicId: 'pronunciation-tones',
     focusTarget: '',
     liveState: 'idle',

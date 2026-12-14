@@ -58,6 +58,7 @@ import {
   importBackupSafely,
   onAuthState,
   resetAllProgressAndCloud,
+  setOrChangeAccountPassword,
   syncCloudProgress,
 } from '../services/authService';
 import { loadLangProgress } from '../services/langProgressStore';
@@ -131,6 +132,13 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   }
   let nameNotice = '';
   let nameNoticeIsErr = false;
+  let showPasswordPanel = false;
+  let pwCurrent = '';
+  let pwNew = '';
+  let pwConfirm = '';
+  let pwBusy = false;
+  let pwNotice = '';
+  let pwNoticeIsErr = false;
   let activeRetUnitKey: string | null = null;
   let activeRetQuestions: Retention14DayQuestion[] = [];
   let activeRetIdx = 0;
@@ -334,7 +342,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
               <div data-pr-account-sub style="font-size:13px;color:var(--ac-muted);">
                 ${
                   curAuth.kind === 'signed-in'
-                    ? `${curAuth.user.email ? `${escapeHtml(curAuth.user.email)} · ` : ''}Đã kết nối qua ${curAuth.user.provider === 'google' ? 'Google' : 'Email'}${curAuth.lastSyncAt ? ` · Đồng bộ gần nhất: ${new Date(curAuth.lastSyncAt).toLocaleString('vi-VN')}` : ''}`
+                    ? `${curAuth.user.email ? `${escapeHtml(curAuth.user.email)} · ` : ''}Đã kết nối qua ${curAuth.user.provider === 'google' ? 'Google' : 'Email'}${curAuth.user.email ? (curAuth.user.hasPasswordProvider ? ' · Đã có mật khẩu' : curAuth.user.provider === 'google' ? ' · Chưa đặt mật khẩu' : '') : ''}${curAuth.lastSyncAt ? ` · Đồng bộ gần nhất: ${new Date(curAuth.lastSyncAt).toLocaleString('vi-VN')}` : ''}`
                     : 'Chế độ Khách · Tiến độ lưu tạm trên trình duyệt này (có thể mất nếu xóa dữ liệu web hoặc đổi máy). Đăng nhập để đồng bộ & giữ toàn bộ bài đã học.'
                 }
               </div>
@@ -344,12 +352,56 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             ${
               isSignedIn
                 ? `<button type="button" class="btn btn-sm btn-comm" data-pr-sync>Đồng bộ ngay</button>
+                   ${
+                     curAuth.kind === 'signed-in' && curAuth.user.email
+                       ? `<button type="button" class="btn btn-sm btn-soft" data-pr-password-toggle>${curAuth.user.hasPasswordProvider ? 'Đổi mật khẩu' : 'Đặt mật khẩu'}</button>`
+                       : ''
+                   }
                    <button type="button" class="btn btn-sm btn-soft" data-pr-logout>Đăng xuất</button>
                    <button type="button" class="btn btn-sm btn-soft" style="color:#FFFFFF;background:#DC2626;border-color:#B91C1C;font-weight:800;" data-pr-delete-account>Xoá tài khoản</button>`
                 : `<button type="button" class="btn btn-sm btn-comm" data-pr-auth="google" data-pr-account-signin>Đăng nhập / Tạo tài khoản</button>`
             }
           </div>
         </div>
+        ${
+          isSignedIn && curAuth.kind === 'signed-in' && curAuth.user.email && showPasswordPanel
+            ? (() => {
+                const hasPw = Boolean(curAuth.user.hasPasswordProvider);
+                return `
+                  <form data-pr-password-form style="margin:0 0 12px;padding:14px 16px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-brand);display:grid;gap:10px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                      <strong style="font-size:14px;color:var(--ac-ink);">${hasPw ? 'Đổi mật khẩu đăng nhập' : 'Đặt mật khẩu đăng nhập cho tài khoản Google'}</strong>
+                      <button type="button" class="btn btn-sm btn-soft" data-pr-password-cancel style="padding:3px 9px;font-size:11.5px;">Đóng</button>
+                    </div>
+                    <div style="font-size:12.5px;color:var(--ac-muted);line-height:1.45;">
+                      ${
+                        hasPw
+                          ? `Cập nhật mật khẩu mới cho tài khoản <strong>${escapeHtml(curAuth.user.email)}</strong> (tối thiểu 6 ký tự).`
+                          : `Tài khoản Google <strong>${escapeHtml(curAuth.user.email)}</strong> hiện chưa có mật khẩu. Đặt mật khẩu để bạn có thể đăng nhập bằng Email + Mật khẩu ở mọi thiết bị (vẫn giữ nguyên đăng nhập Google).`
+                      }
+                    </div>
+                    ${
+                      hasPw
+                        ? `<input type="password" autocomplete="current-password" data-pr-pw-current value="${escapeHtml(pwCurrent)}" placeholder="Mật khẩu hiện tại" style="padding:9px 12px;border-radius:10px;border:1.5px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;" />`
+                        : ''
+                    }
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;">
+                      <input type="password" autocomplete="new-password" required minlength="6" maxlength="128" data-pr-pw-new value="${escapeHtml(pwNew)}" placeholder="Mật khẩu mới (tối thiểu 6 ký tự)" style="padding:9px 12px;border-radius:10px;border:1.5px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;" />
+                      <input type="password" autocomplete="new-password" required minlength="6" maxlength="128" data-pr-pw-confirm value="${escapeHtml(pwConfirm)}" placeholder="Nhập lại mật khẩu mới" style="padding:9px 12px;border-radius:10px;border:1.5px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;" />
+                    </div>
+                    ${
+                      pwNotice
+                        ? `<div data-pr-pw-msg role="status" style="font-size:12.5px;font-weight:700;color:${pwNoticeIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(pwNotice)}</div>`
+                        : ''
+                    }
+                    <div style="display:flex;justify-content:flex-end;gap:8px;">
+                      <button type="submit" class="btn btn-sm btn-comm" data-pr-pw-submit ${pwBusy ? 'disabled' : ''}>${pwBusy ? 'Đang lưu…' : hasPw ? 'Cập nhật mật khẩu' : 'Lưu mật khẩu đăng nhập'}</button>
+                    </div>
+                  </form>
+                `;
+              })()
+            : ''
+        }
         ${isSignedIn ? renderCloudSyncIndicatorHtml(getCloudSyncStatusSnapshot(), { variant: 'profile' }) : ''}
         ${
           curAuth.kind === 'signed-in' && curAuth.lastSyncError
@@ -932,6 +984,72 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
           });
         },
       });
+    });
+    body.querySelector('[data-pr-password-toggle]')?.addEventListener('click', () => {
+      showPasswordPanel = !showPasswordPanel;
+      pwNotice = '';
+      pwNoticeIsErr = false;
+      render();
+    });
+    body.querySelector('[data-pr-password-cancel]')?.addEventListener('click', () => {
+      showPasswordPanel = false;
+      pwCurrent = '';
+      pwNew = '';
+      pwConfirm = '';
+      pwNotice = '';
+      pwNoticeIsErr = false;
+      render();
+    });
+    body.querySelector<HTMLInputElement>('[data-pr-pw-current]')?.addEventListener('input', (ev) => {
+      pwCurrent = (ev.target as HTMLInputElement).value;
+    });
+    body.querySelector<HTMLInputElement>('[data-pr-pw-new]')?.addEventListener('input', (ev) => {
+      pwNew = (ev.target as HTMLInputElement).value;
+    });
+    body.querySelector<HTMLInputElement>('[data-pr-pw-confirm]')?.addEventListener('input', (ev) => {
+      pwConfirm = (ev.target as HTMLInputElement).value;
+    });
+    body.querySelector<HTMLFormElement>('[data-pr-password-form]')?.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (pwBusy) return;
+      pwCurrent = body.querySelector<HTMLInputElement>('[data-pr-pw-current]')?.value ?? pwCurrent;
+      pwNew = body.querySelector<HTMLInputElement>('[data-pr-pw-new]')?.value ?? pwNew;
+      pwConfirm = body.querySelector<HTMLInputElement>('[data-pr-pw-confirm]')?.value ?? pwConfirm;
+      if (pwNew.length < 6) {
+        pwNotice = 'Mật khẩu mới cần tối thiểu 6 ký tự.';
+        pwNoticeIsErr = true;
+        render();
+        return;
+      }
+      if (pwNew !== pwConfirm) {
+        pwNotice = 'Hai lần nhập mật khẩu mới chưa khớp nhau.';
+        pwNoticeIsErr = true;
+        render();
+        return;
+      }
+      pwBusy = true;
+      pwNotice = '';
+      pwNoticeIsErr = false;
+      render();
+      const res = await setOrChangeAccountPassword({
+        newPassword: pwNew,
+        currentPassword: pwCurrent || undefined,
+      });
+      pwBusy = false;
+      if (res.ok) {
+        pwCurrent = '';
+        pwNew = '';
+        pwConfirm = '';
+        showPasswordPanel = false;
+        syncNotice =
+          res.mode === 'linked'
+            ? 'Đã cài đặt mật khẩu thành công! Từ giờ bạn có thể đăng nhập bằng cả Google lẫn Email + Mật khẩu.'
+            : 'Đã cập nhật mật khẩu đăng nhập mới thành công!';
+      } else {
+        pwNotice = res.error ?? 'Chưa cập nhật được mật khẩu lúc này — bạn thử lại nhé.';
+        pwNoticeIsErr = true;
+      }
+      render();
     });
     body.querySelector('[data-pr-delete-account]')?.addEventListener('click', () => {
       requestDeleteAccountFlow({

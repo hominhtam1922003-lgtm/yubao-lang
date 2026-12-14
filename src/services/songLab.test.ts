@@ -55,7 +55,7 @@ describe('Yubao SingLab — Học ngoại ngữ qua lời bài hát hot Douyin /
     vi.restoreAllMocks();
   });
 
-  it('1. Curated catalog covers ZH/EN/JA (12 hooks) and hides completely for preschool 4-6', () => {
+  it('1. Curated catalog covers ZH/EN/JA (12 hooks), has verified YT IDs + BPM + Pinyin/IPA/Romaji + sing guides, and hides for 4-6', () => {
     expect(CURATED_SONGS.length).toBe(12);
     expect(listSongsForLanguage('zh', 'adult').length).toBe(4);
     expect(listSongsForLanguage('en', 'adult').length).toBe(4);
@@ -63,6 +63,17 @@ describe('Yubao SingLab — Học ngoại ngữ qua lời bài hát hot Douyin /
     expect(listSongsForLanguage('zh', '4-6')).toEqual([]);
     expect(listSongsForLanguage('en', '4-6')).toEqual([]);
     expect(listSongsForLanguage('ja', '4-6')).toEqual([]);
+    for (const song of CURATED_SONGS) {
+      expect(song.youtubeVideoId).toMatch(/^[A-Za-z0-9_-]{11}$/);
+      expect(song.bpm).toBeGreaterThanOrEqual(55);
+      expect(song.lines.length).toBeGreaterThanOrEqual(4);
+      for (const line of song.lines) {
+        expect(line.singGuideVi && line.singGuideVi.length > 10).toBe(true);
+        for (const tok of line.tokens) {
+          expect(tok.phonetic.trim().length).toBeGreaterThan(0);
+        }
+      }
+    }
   });
 
   it('2. extractYoutubeVideoId safely parses watch/shorts/youtu.be URLs and rejects invalid input', () => {
@@ -118,10 +129,18 @@ describe('Yubao SingLab — Học ngoại ngữ qua lời bài hát hot Douyin /
       const cards = await getAllCards();
       expect(cards.some((c) => c.hanzi === '笑容')).toBe(true);
 
+      // Persistent YT host stays mounted across karaoke -> coach switch
+      const ytHostBefore = root.querySelector('[data-song-yt-host]');
+      expect(ytHostBefore).not.toBeNull();
+      expect(root.querySelector('[data-song-metronome]')).not.toBeNull();
+
       // Switch to Tab 2 (Coach)
       root.querySelector<HTMLButtonElement>('[data-song-tab="coach"]')?.click();
       expect(root.querySelector('[data-song-coach-card]')).not.toBeNull();
+      expect(root.querySelector('[data-song-sing-guide]')).not.toBeNull();
+      expect(root.querySelector('[data-coach-step-words]')).not.toBeNull();
       expect(root.querySelector('[data-song-ptt]')).not.toBeNull();
+      expect(root.querySelector('[data-song-yt-host]')).toBe(ytHostBefore);
 
       // Switch to Tab 3 (LingoClip Fill) & answer Round 1
       root.querySelector<HTMLButtonElement>('[data-song-tab="fill"]')?.click();

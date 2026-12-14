@@ -119,6 +119,8 @@ export type AuthDiagnosticFlow =
   | 'email-otp-send'
   | 'email-otp-verify'
   | 'password-reset'
+  | 'password-link'
+  | 'password-update'
   | 'cloud-sync'
   | 'cloud-reset'
   | 'account-delete'
@@ -372,6 +374,8 @@ export interface AuthUserView {
   phoneNumber: string | null;
   photoURL: string | null;
   provider: 'google' | 'email';
+  providerIds?: string[];
+  hasPasswordProvider?: boolean;
 }
 
 export type AuthState =
@@ -816,8 +820,10 @@ async function deleteCloudBackupDocViaGate(
 }
 
 function toUserView(u: import('firebase/auth').User): AuthUserView {
-  const pid = u.providerData[0]?.providerId ?? '';
-  const provider: AuthUserView['provider'] = pid.includes('google') ? 'google' : 'email';
+  const providerIds = (u.providerData ?? []).map((p) => p?.providerId ?? '').filter(Boolean);
+  const hasPasswordProvider = providerIds.includes('password');
+  const hasGoogle = providerIds.some((pid) => pid.includes('google'));
+  const provider: AuthUserView['provider'] = hasGoogle ? 'google' : 'email';
   return {
     uid: u.uid,
     displayName: u.displayName,
@@ -825,6 +831,8 @@ function toUserView(u: import('firebase/auth').User): AuthUserView {
     phoneNumber: u.phoneNumber,
     photoURL: u.photoURL,
     provider,
+    providerIds,
+    hasPasswordProvider,
   };
 }
 
@@ -2451,6 +2459,156 @@ export async function sendPasswordReset(email: string): Promise<{ ok: boolean; e
       code: rawCode,
       rawMessage: extractRawErrorMessage(err),
     });
+    return { ok: false, code: rawCode, error: mapFirebaseError(err) };
+  }
+}
+
+export interface PasswordActionDriver {
+  linkPassword: (email: string, newPassword: string) => Promise<void>;
+  updatePassword: (email: string, newPassword: string, currentPassword?: string) => Promise<void>;
+}
+
+let testPasswordActionDriver: PasswordActionDriver | null = null;
+
+export function setPasswordActionDriverForTests(driver: PasswordActionDriver | null): void {
+  testPasswordActionDriver = driver;
+}
+
+/**
+ * Đặt mật khẩu đăng nhập cho tài khoản đăng nhập bằng Google (chưa có mật khẩu)
+ * hoặc đổi mật khẩu cho tài khoản đã liên kết Email + Mật khẩu.
+ */
+export async function setOrChangeAccountPassword(opts: {
+  newPassword: string;
+  currentPassword?: string;
+}): Promise<{ ok: boolean; mode?: 'linked' | 'updated'; error?: string; code?: string }> {
+  const newPassword = String(opts.newPassword ?? '');
+  const currentPassword = typeof opts.currentPassword === 'string' ? opts.currentPassword : '';
+  if (newPassword.length < 6) {
+    return { ok: false, code: 'auth/weak-password', error: 'Mật khẩu mới cần tối thiểu 6 ký tự.' };
+  }
+  if (newPassword.length > 128) {
+    return { ok: false, code: 'auth/weak-password', error: 'Mật khẩu mới quá dài (tối đa 128 ký tự).' };
+  }
+  if (state.kind !== 'signed-in') {
+    return { ok: false, code: 'auth/user-not-found', error: 'Bạn cần đăng nhập trước khi cài đặt mật khẩu.' };
+  }
+  const curEmail = state.user.email?.trim() ?? '';
+  if (!curEmail) {
+    return { ok: false, code: 'auth/invalid-email', error: 'Tài khoản hiện tại không có địa chỉ email để gắn mật khẩu.' };
+  }
+
+  const alreadyHasPassword =
+    state.user.hasPasswordProvider ?? (state.user.provider === 'email' && !(state.user.providerIds ?? []).includes('google.com'));
+
+  if (testPasswordActionDriver) {
+    try {
+      if (alreadyHasPassword) {
+        await testPasswordActionDriver.updatePassword(curEmail, newPassword, currentPassword || undefined);
+        recordAuthDiagnostic({ flow: 'password-update', outcome: 'ok', code: 'ok' });
+        return { ok: true, mode: 'updated' };
+      }
+      await testPasswordActionDriver.linkPassword(curEmail, newPassword);
+      const nextProviderIds = Array.from(new Set([...(state.user.providerIds ?? ['google.com']), 'password']));
+      notifySignedIn({ ...state.user, providerIds: nextProviderIds, hasPasswordProvider: true });
+      recordAuthDiagnostic({ flow: 'password-link', outcome: 'ok', code: 'ok' });
+      return { ok: true, mode: 'linked' };
+    } catch (err) {
+      const rawCode = extractRawFirebaseErrorCode(err);
+      recordAuthDiagnostic({
+        flow: alreadyHasPassword ? 'password-update' : 'password-link',
+        outcome: 'error',
+        code: rawCode,
+        rawMessage: extractRawErrorMessage(err),
+      });
+      return {
+        ok: false,
+        code: rawCode,
+        error:
+          rawCode === 'auth/requires-recent-login'
+            ? 'Phiên đăng nhập đã lâu — bạn hãy đăng xuất rồi đăng nhập lại, sau đó đặt mật khẩu nhé.'
+            : rawCode === 'auth/wrong-password' || rawCode === 'auth/invalid-credential'
+              ? 'Mật khẩu hiện tại chưa chính xác.'
+              : mapFirebaseError(err),
+      };
+    }
+  }
+
+  try {
+    const { auth } = await ensureFirebase();
+    const authMod = fbAuthMod ?? (await import('firebase/auth'));
+    fbAuthMod = authMod;
+    const user = auth.currentUser;
+    if (!user || !user.email) {
+      return { ok: false, code: 'auth/user-not-found', error: 'Phiên đăng nhập chưa sẵn sàng — bạn tải lại trang rồi thử lại nhé.' };
+    }
+    const providerIds = (user.providerData ?? []).map((p) => p?.providerId ?? '').filter(Boolean);
+    const hasPw = providerIds.includes('password');
+    const hasGoogle = providerIds.includes('google.com');
+
+    if (!hasPw) {
+      const cred = authMod.EmailAuthProvider.credential(user.email, newPassword);
+      try {
+        await authMod.linkWithCredential(user, cred);
+      } catch (linkErr) {
+        const linkCode = extractRawFirebaseErrorCode(linkErr);
+        if (linkCode === 'auth/requires-recent-login' && hasGoogle) {
+          const gProvider = new authMod.GoogleAuthProvider();
+          gProvider.setCustomParameters({ login_hint: user.email });
+          await authMod.reauthenticateWithPopup(user, gProvider);
+          await authMod.linkWithCredential(user, cred);
+        } else {
+          throw linkErr;
+        }
+      }
+      await user.reload().catch(() => {});
+      notifySignedIn(toUserView(auth.currentUser ?? user));
+      recordAuthDiagnostic({ flow: 'password-link', outcome: 'ok', code: 'ok' });
+      return { ok: true, mode: 'linked' };
+    }
+
+    if (currentPassword) {
+      const curCred = authMod.EmailAuthProvider.credential(user.email, currentPassword);
+      await authMod.reauthenticateWithCredential(user, curCred);
+    }
+    try {
+      await authMod.updatePassword(user, newPassword);
+    } catch (updErr) {
+      const updCode = extractRawFirebaseErrorCode(updErr);
+      if (updCode === 'auth/requires-recent-login' && !currentPassword && hasGoogle) {
+        const gProvider = new authMod.GoogleAuthProvider();
+        gProvider.setCustomParameters({ login_hint: user.email });
+        await authMod.reauthenticateWithPopup(user, gProvider);
+        await authMod.updatePassword(user, newPassword);
+      } else {
+        throw updErr;
+      }
+    }
+    await user.reload().catch(() => {});
+    notifySignedIn(toUserView(auth.currentUser ?? user));
+    recordAuthDiagnostic({ flow: 'password-update', outcome: 'ok', code: 'ok' });
+    return { ok: true, mode: 'updated' };
+  } catch (err) {
+    const rawCode = extractRawFirebaseErrorCode(err);
+    recordAuthDiagnostic({
+      flow: alreadyHasPassword ? 'password-update' : 'password-link',
+      outcome: 'error',
+      code: rawCode,
+      rawMessage: extractRawErrorMessage(err),
+    });
+    if (rawCode === 'auth/requires-recent-login') {
+      return {
+        ok: false,
+        code: rawCode,
+        error: 'Để bảo vệ tài khoản, bạn hãy nhập đúng mật khẩu hiện tại hoặc đăng nhập lại rồi thử cập nhật mật khẩu nhé.',
+      };
+    }
+    if (rawCode === 'auth/wrong-password' || rawCode === 'auth/invalid-credential') {
+      return { ok: false, code: rawCode, error: 'Mật khẩu hiện tại chưa chính xác.' };
+    }
+    if (rawCode === 'auth/provider-already-linked') {
+      return { ok: false, code: rawCode, error: 'Tài khoản này đã có mật khẩu rồi — bạn tải lại trang để dùng mục Đổi mật khẩu nhé.' };
+    }
     return { ok: false, code: rawCode, error: mapFirebaseError(err) };
   }
 }
