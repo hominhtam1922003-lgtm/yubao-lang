@@ -3282,6 +3282,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       const evaluated = evaluatePhoneticPronunciation({
         lang: 'zh',
         expected: q.hanzi ?? '',
+        expectedReading: q.pinyin,
         transcript: res.transcript,
         alternatives: res.alternatives,
         confidence: res.confidence,

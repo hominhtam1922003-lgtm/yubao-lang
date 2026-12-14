@@ -32,12 +32,17 @@ import {
   speakLangText,
   stopLangSpeech,
 } from '../services/langSpeech';
+import { recognizeLocalOrFallback } from '../services/localAsrEngine';
+import {
+  evaluatePhoneticPronunciation,
+  renderPhoneticFeedbackHtml,
+  type WeightedPhoneticScore,
+} from '../services/phoneticScoringEngine';
 import { createShadowRecorder, revokeRecordedAudio } from '../services/recorder';
 import {
   getSpeechRecognitionCtor,
   isAppleTouchDevice,
   recognizeErrorMessage,
-  scorePronunciation,
   startLiveSpeechCapture,
   type LiveSpeechCaptureHandle,
 } from '../services/speechScore';
@@ -235,7 +240,7 @@ export async function renderSongLabScreen(
   let preferLocalRecorderOnApple = false;
   let liveHeardText = '';
   let recordedUrl: string | null = null;
-  let speechFeedback: { ok: boolean; heard: string; msgVi: string } | null = null;
+  let speechFeedback: { ok: boolean; heard: string; msgVi: string; phoneticScore?: WeightedPhoneticScore | null } | null = null;
   let playbackAudio: HTMLAudioElement | null = null;
 
   // Chế độ Điền từ LingoClip (Tab 3)
@@ -744,10 +749,12 @@ export async function renderSongLabScreen(
               }
               ${
                 speechFeedback
-                  ? `<div data-song-speech-feedback style="padding:10px 12px;border-radius:12px;background:${speechFeedback.ok ? 'var(--ac-brand-soft)' : 'var(--ac-gold-soft)'};border:1.5px solid ${speechFeedback.ok ? 'var(--ac-brand)' : '#D97706'};font-size:13px;font-weight:700;color:var(--ac-ink);">
-                      <div>${escapeHtml(speechFeedback.msgVi)}</div>
-                      ${speechFeedback.heard ? `<div style="font-size:12px;color:var(--ac-muted);margin-top:3px;">Máy nghe được: “${escapeHtml(speechFeedback.heard)}”</div>` : ''}
-                    </div>`
+                  ? speechFeedback.phoneticScore
+                    ? `<div data-song-speech-feedback>${renderPhoneticFeedbackHtml(speechFeedback.phoneticScore, lang)}</div>`
+                    : `<div data-song-speech-feedback style="padding:10px 12px;border-radius:12px;background:${speechFeedback.ok ? 'var(--ac-brand-soft)' : 'var(--ac-gold-soft)'};border:1.5px solid ${speechFeedback.ok ? 'var(--ac-brand)' : '#D97706'};font-size:13px;font-weight:700;color:var(--ac-ink);">
+                        <div>${escapeHtml(speechFeedback.msgVi)}</div>
+                        ${speechFeedback.heard ? `<div style="font-size:12px;color:var(--ac-muted);margin-top:3px;">Máy nghe được: “${escapeHtml(speechFeedback.heard)}”</div>` : ''}
+                      </div>`
                   : ''
               }
             </div>
@@ -1022,40 +1029,49 @@ export async function renderSongLabScreen(
       void mountYoutubeEmbedIfNeeded();
     });
 
-    const applyCoachSpeechResult = (heard: string, recUrl: string | null, errKind?: Parameters<typeof recognizeErrorMessage>[0]) => {
+    const buildLineExpectedReading = (line: SongLyricLine): string | undefined => {
+      if (lang === 'zh') {
+        const py = line.tokens.map((t) => t.phonetic).filter(Boolean).join(' ').trim();
+        return py || undefined;
+      }
+      if (lang === 'ja') {
+        const rd = line.tokens.map((t) => (t.reading || t.text || '').trim()).join('').trim();
+        return rd || undefined;
+      }
+      return undefined;
+    };
+
+    const applyCoachSpeechResult = (
+      heard: string,
+      recUrl: string | null,
+      errKind?: Parameters<typeof recognizeErrorMessage>[0],
+      extra?: {
+        alternatives?: Array<{ text: string; confidence?: number }>;
+        confidence?: number;
+        hadUnknownToken?: boolean;
+        pcm16k?: Float32Array;
+      },
+    ) => {
       if (!curLine) return;
       if (heard) {
-        const expected = curLine.text;
-        let ok = false;
-        let verdictPrefix = 'Tốt lắm';
-        if (lang === 'zh') {
-          const scoreRes = scorePronunciation(expected, heard);
-          ok = scoreRes.verdict === 'passed';
-          verdictPrefix = scoreRes.verdictLabelVi;
-        } else {
-          const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9\u3040-\u30ff\u4e00-\u9fff\s]/g, '').trim();
-          const expNorm = norm(expected);
-          const heardNorm = norm(heard);
-          if (lang === 'en') {
-            const expWords = expNorm.split(/\s+/).filter(Boolean);
-            const heardSet = new Set(heardNorm.split(/\s+/).filter(Boolean));
-            const hits = expWords.filter((w) => heardSet.has(w)).length;
-            ok = expWords.length > 0 && hits / expWords.length >= 0.5;
-          } else {
-            const expChars = Array.from(expNorm.replace(/\s+/g, ''));
-            const heardChars = new Set(Array.from(heardNorm.replace(/\s+/g, '')));
-            const hits = expChars.filter((c) => heardChars.has(c)).length;
-            ok = expChars.length > 0 && hits / expChars.length >= 0.45;
-          }
-          verdictPrefix = ok ? 'Đọc rất rõ nhịp' : 'Gần đạt rồi';
-        }
+        const evaluated = evaluatePhoneticPronunciation({
+          lang,
+          expected: curLine.text,
+          expectedReading: buildLineExpectedReading(curLine),
+          transcript: heard,
+          alternatives: extra?.alternatives,
+          confidence: extra?.confidence,
+          hadUnknownToken: extra?.hadUnknownToken,
+          ageBand: settings.ageBand,
+          pcm16k: extra?.pcm16k,
+        });
+        const ok = evaluated.verdict === 'passed';
         audioService.playSfx(ok ? 'ok' : 'err');
         speechFeedback = {
           ok,
-          heard,
-          msgVi: ok
-            ? `${verdictPrefix} — bạn bắt nhịp và phát âm câu hát này rất rõ!`
-            : 'Khá ổn rồi — thử nghe lại chậm 0.72× rồi đọc/hát lại rõ từng chữ nhé!',
+          heard: evaluated.heardTranscript || heard,
+          msgVi: evaluated.reasonVi,
+          phoneticScore: evaluated,
         };
       } else {
         speechFeedback = {
@@ -1066,6 +1082,7 @@ export async function renderSongLabScreen(
             : errKind
               ? recognizeErrorMessage(errKind)
               : 'Chưa thu được âm thanh rõ — bạn kiểm tra micro rồi thử lại nhé.',
+          phoneticScore: null,
         };
       }
       render();
@@ -1090,7 +1107,43 @@ export async function renderSongLabScreen(
         if (recordedUrl) revokeRecordedAudio(recordedUrl);
         recordedUrl = recUrl;
       }
-      applyCoachSpeechResult(liveRes?.transcript?.trim() ?? '', recUrl, liveRes?.errorKind);
+      const pcm16k = usedRec ? recorder.getLastPcm16k?.() ?? undefined : undefined;
+      const liveTranscript = liveRes?.transcript?.trim() ?? '';
+      if (liveTranscript) {
+        applyCoachSpeechResult(liveTranscript, recUrl, liveRes?.errorKind, {
+          alternatives: liveRes?.alternatives,
+          confidence: liveRes?.alternatives[0]?.confidence ?? 0.72,
+          pcm16k,
+        });
+        return;
+      }
+      // Nếu Web Speech không có chữ (vd iPad tắt Dictation hoặc trẻ em tắt cloud) nhưng đã thu được PCM -> chấm cục bộ Vosk/Whisper!
+      if (pcm16k && pcm16k.length >= 320) {
+        try {
+          const localRes = await recognizeLocalOrFallback({
+            lang,
+            target: curLine.text,
+            targetReading: buildLineExpectedReading(curLine),
+            lessonWords: song.lines.map((l) => l.text),
+            pcm16k,
+            settings,
+            skipCloudWebSpeech: true,
+          });
+          if (disposed) return;
+          if (localRes.transcript.trim()) {
+            applyCoachSpeechResult(localRes.transcript.trim(), recUrl, undefined, {
+              alternatives: localRes.alternatives,
+              confidence: localRes.confidence,
+              hadUnknownToken: localRes.hadUnknownToken,
+              pcm16k,
+            });
+            return;
+          }
+        } catch {
+          // rơi mềm về hiển thị bản thu tự nghe
+        }
+      }
+      applyCoachSpeechResult('', recUrl, liveRes?.errorKind);
     };
 
     const startCoachCapture = async () => {

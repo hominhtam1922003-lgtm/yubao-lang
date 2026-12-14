@@ -509,4 +509,127 @@ describe('Đợt 21: P0 Chunk Recovery & Hệ Mic/Chấm Phát Âm NC-MIC-01/02/
     });
     expect(pureUnk.verdict).toBe('machine-uncertain');
   });
+
+  it('7) Chẩn đoán lỗi phát âm chi tiết 3 ngôn ngữ (EN nuốt âm cuối/nguyên âm/DP câu · ZH thanh mẫu/vận mẫu/đa âm bài học/F0 từng chữ · JA DP mora/trường âm/âm ngắt/âm đục) & UI hiển thị rõ', () => {
+    // EN: nuốt phụ âm cuối & cặp nguyên âm ngoài danh sách 3 từ cứng
+    const enFinalDrop = evaluatePhoneticPronunciation({
+      lang: 'en',
+      expected: 'good',
+      transcript: 'goo',
+      confidence: 0.9,
+      ageBand: 'adult',
+    });
+    expect(enFinalDrop.diagnostics.some((d) => d.category === 'en-final-consonant')).toBe(true);
+    expect(enFinalDrop.diagnostics[0]?.adviceVi).toContain('/d/');
+
+    const enVowelPair = evaluatePhoneticPronunciation({
+      lang: 'en',
+      expected: 'sit',
+      transcript: 'seat',
+      confidence: 0.9,
+      ageBand: 'adult',
+    });
+    expect(enVowelPair.verdict).toBe('try-again');
+    expect(enVowelPair.diagnostics[0]?.category).toBe('en-vowel-length');
+    expect(enVowelPair.diagnostics[0]?.adviceVi).toContain('/ɪ/');
+
+    // EN DP câu nhiều từ: bỏ sót 1 từ giữa câu KHÔNG làm lệch đỏ các từ phía sau
+    const enSentenceSkip = evaluatePhoneticPronunciation({
+      lang: 'en',
+      expected: 'good morning my friend',
+      transcript: 'good my friend',
+      confidence: 0.9,
+      ageBand: 'adult',
+    });
+    expect(enSentenceSkip.tokens.find((t) => t.token === 'morning')?.status).toBe('miss');
+    expect(enSentenceSkip.tokens.find((t) => t.token === 'my')?.status).toBe('hit');
+    expect(enSentenceSkip.tokens.find((t) => t.token === 'friend')?.status).toBe('hit');
+
+    // ZH: chỉ đích danh lỗi cong lưỡi sh/s, âm mũi -ng/-n, dùng Pinyin đa âm của bài & chỉ đích danh chữ sai F0
+    const zhRetroflex = evaluatePhoneticPronunciation({
+      lang: 'zh',
+      expected: '十',
+      expectedReading: 'shí',
+      transcript: '四',
+      confidence: 0.9,
+      ageBand: 'adult',
+    });
+    expect(zhRetroflex.verdict).toBe('try-again');
+    expect(zhRetroflex.diagnostics[0]?.category).toBe('zh-initial');
+    expect(zhRetroflex.diagnostics[0]?.adviceVi).toContain('sh');
+
+    const zhBackNasal = evaluatePhoneticPronunciation({
+      lang: 'zh',
+      expected: '请',
+      expectedReading: 'qǐng',
+      transcript: '亲',
+      confidence: 0.9,
+      ageBand: 'adult',
+    });
+    expect(zhBackNasal.diagnostics[0]?.category).toBe('zh-final');
+    expect(zhBackNasal.diagnostics[0]?.adviceVi).toContain('-ing');
+
+    const fallingPcm = makeSweepPcm16k(260, 160, 0.55);
+    const zhToneErr = evaluatePhoneticPronunciation({
+      lang: 'zh',
+      expected: '国',
+      expectedReading: 'guó',
+      transcript: '国',
+      confidence: 0.95,
+      ageBand: 'adult',
+      pcm16k: fallingPcm,
+      sampleRate: 16000,
+    });
+    expect(zhToneErr.diagnostics.some((d) => d.category === 'zh-tone-f0' && d.target === '国')).toBe(true);
+    expect(zhToneErr.diagnostics.find((d) => d.category === 'zh-tone-f0')?.adviceVi).toContain('thanh 2');
+
+    // JA: DP căn gióng mora (thiếu trường âm đầu KHÔNG làm đỏ dây chuyền ひ và ー sau), bắt sokuon & dakuten
+    const jaLongSkip = evaluatePhoneticPronunciation({
+      lang: 'ja',
+      expected: 'コーヒー',
+      expectedReading: 'こーひー',
+      transcript: 'こひー',
+      confidence: 0.9,
+      ageBand: 'adult',
+    });
+    expect(jaLongSkip.tokens.map((t) => `${t.token}:${t.status}`)).toEqual(['こ:hit', 'ー:miss', 'ひ:hit', 'ー:hit']);
+    expect(jaLongSkip.diagnostics[0]?.category).toBe('ja-long-vowel');
+
+    const jaSokuon = evaluatePhoneticPronunciation({
+      lang: 'ja',
+      expected: 'がっこう',
+      expectedReading: 'がっこう',
+      transcript: 'がこう',
+      confidence: 0.9,
+      ageBand: 'adult',
+    });
+    expect(jaSokuon.diagnostics[0]?.category).toBe('ja-sokuon');
+
+    const jaDakuten = evaluatePhoneticPronunciation({
+      lang: 'ja',
+      expected: 'がっこう',
+      expectedReading: 'がっこう',
+      transcript: 'かっこう',
+      confidence: 0.9,
+      ageBand: 'adult',
+    });
+    expect(jaDakuten.diagnostics[0]?.category).toBe('ja-dakuten');
+
+    // UI hiển thị "Máy nghe được" + mũi tên lệch trên try-again, KHÔNG hiện % giả và KHÔNG đổ lỗi trên machine-uncertain
+    const errHtml = renderPhoneticFeedbackHtml(enVowelPair, 'en');
+    expect(errHtml).toContain('data-pron-heard');
+    expect(errHtml).toContain('seat');
+    expect(errHtml).not.toContain('%');
+
+    const uncertain = evaluatePhoneticPronunciation({
+      lang: 'en',
+      expected: 'from',
+      transcript: 'add',
+      confidence: 0.4,
+      ageBand: 'adult',
+    });
+    const uncHtml = renderPhoneticFeedbackHtml(uncertain, 'en');
+    expect(uncHtml).not.toContain('data-pron-heard');
+    expect(uncHtml).not.toContain('data-pron-diagnostics');
+  });
 });

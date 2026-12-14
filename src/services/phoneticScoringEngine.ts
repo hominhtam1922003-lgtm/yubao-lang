@@ -26,6 +26,29 @@ export interface PhoneticTokenFeedback {
   heard?: string;
 }
 
+export type PronunciationDiagnosticCategory =
+  | 'en-final-consonant'
+  | 'en-vowel-length'
+  | 'en-th-dental'
+  | 'en-sibilant'
+  | 'en-r-l'
+  | 'en-word-miss'
+  | 'zh-initial'
+  | 'zh-final'
+  | 'zh-tone-f0'
+  | 'zh-syllable-miss'
+  | 'ja-long-vowel'
+  | 'ja-sokuon'
+  | 'ja-dakuten'
+  | 'ja-mora-miss';
+
+export interface PronunciationDiagnosticItem {
+  target: string;
+  heard?: string;
+  category: PronunciationDiagnosticCategory;
+  adviceVi: string;
+}
+
 export interface AgeEvaluationThresholds {
   ageBand: AgeBand;
   passScore: number;
@@ -50,6 +73,7 @@ export interface WeightedPhoneticScore {
   isMachineUncertain: boolean;
   reasonVi: string;
   tipVi: string;
+  diagnostics: PronunciationDiagnosticItem[];
   tokens: PhoneticTokenFeedback[];
   heardTranscript: string;
   showNumericScore: boolean;
@@ -380,6 +404,218 @@ function weightedEditDistance(
   return dp[n][m];
 }
 
+interface SequenceAlignmentOp<T> {
+  kind: 'match' | 'sub' | 'del' | 'ins';
+  expected?: T;
+  heard?: T;
+  expectedIdx?: number;
+  heardIdx?: number;
+  cost: number;
+}
+
+/**
+ * Căn gióng chuỗi bằng Quy hoạch động + truy vết (Needleman-Wunsch / Levenshtein backtrace):
+ * Tránh lệch chỉ số dây chuyền khi người học bỏ sót hoặc chèn thêm 1 âm tiết/từ/mora giữa câu.
+ */
+function alignWeightedSequence<T>(
+  a: readonly T[],
+  b: readonly T[],
+  subCost: (x: T, y: T) => number,
+  delCost = 1.0,
+  insCost = 1.0,
+): { distance: number; ops: SequenceAlignmentOp<T>[] } {
+  const n = a.length;
+  const m = b.length;
+  const dp: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  const bt: Uint8Array[] = Array.from({ length: n + 1 }, () => new Uint8Array(m + 1)); // 1=diag, 2=up(del), 3=left(ins)
+  for (let i = 1; i <= n; i++) {
+    dp[i][0] = i * delCost;
+    bt[i][0] = 2;
+  }
+  for (let j = 1; j <= m; j++) {
+    dp[0][j] = j * insCost;
+    bt[0][j] = 3;
+  }
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      const sc = subCost(a[i - 1], b[j - 1]);
+      const s = dp[i - 1][j - 1] + sc;
+      const d = dp[i - 1][j] + delCost;
+      const ins = dp[i][j - 1] + insCost;
+      if (s <= d && s <= ins) {
+        dp[i][j] = s;
+        bt[i][j] = 1;
+      } else if (d <= ins) {
+        dp[i][j] = d;
+        bt[i][j] = 2;
+      } else {
+        dp[i][j] = ins;
+        bt[i][j] = 3;
+      }
+    }
+  }
+  const ops: SequenceAlignmentOp<T>[] = [];
+  let i = n;
+  let j = m;
+  while (i > 0 || j > 0) {
+    const move = bt[i][j];
+    if (move === 1 && i > 0 && j > 0) {
+      const c = subCost(a[i - 1], b[j - 1]);
+      ops.push({
+        kind: c === 0 ? 'match' : 'sub',
+        expected: a[i - 1],
+        heard: b[j - 1],
+        expectedIdx: i - 1,
+        heardIdx: j - 1,
+        cost: c,
+      });
+      i -= 1;
+      j -= 1;
+    } else if (move === 2 && i > 0) {
+      ops.push({ kind: 'del', expected: a[i - 1], expectedIdx: i - 1, cost: delCost });
+      i -= 1;
+    } else {
+      ops.push({ kind: 'ins', heard: b[j - 1], heardIdx: j - 1, cost: insCost });
+      j -= 1;
+    }
+  }
+  ops.reverse();
+  return { distance: dp[n][m], ops };
+}
+
+const EN_FINAL_CONSONANT_LABEL: Record<string, string> = {
+  T: '/t/',
+  D: '/d/',
+  K: '/k/',
+  G: '/g/',
+  P: '/p/',
+  B: '/b/',
+  S: '/s/',
+  Z: '/z/',
+  F: '/f/',
+  V: '/v/',
+  SH: '/ʃ/',
+  CH: '/tʃ/',
+  TH: '/θ/',
+  DH: '/ð/',
+  N: '/n/',
+  NG: '/ŋ/',
+  L: '/l/',
+};
+
+function diagnoseEnglishWordPhonemes(
+  expWord: string,
+  gotWord: string,
+  expPh: readonly string[],
+  gotPh: readonly string[],
+): PronunciationDiagnosticItem | null {
+  if (!expWord || expWord === gotWord) return null;
+  if (!gotWord) {
+    return {
+      target: expWord,
+      category: 'en-word-miss',
+      adviceVi: `Bỏ sót từ “${expWord}” — hãy đọc rõ đủ từ này trong câu.`,
+    };
+  }
+  const { ops } = alignWeightedSequence(expPh, gotPh, enPhonemeSubCost);
+
+  // 1) Nuốt phụ âm cuối (lỗi phổ biến nhất của người học Việt Nam — ưu tiên bắt trước khi so lệch nguyên âm)
+  const lastOp = ops[ops.length - 1];
+  const lastExp = expPh[expPh.length - 1];
+  const lastGot = gotPh[gotPh.length - 1];
+  const droppedFinal =
+    Boolean(lastExp && EN_FINAL_CONSONANT_LABEL[lastExp]) &&
+    ((lastOp?.kind === 'del' && lastOp.expected === lastExp) ||
+      (expPh.length > gotPh.length && lastGot !== lastExp && expWord.startsWith(gotWord)));
+  if (droppedFinal && lastExp) {
+    return {
+      target: expWord,
+      heard: gotWord,
+      category: 'en-final-consonant',
+      adviceVi: `Từ “${expWord}” (nghe như “${gotWord}”): bị nuốt âm cuối ${EN_FINAL_CONSONANT_LABEL[lastExp]} — bật rõ hơi cuối từ nhé.`,
+    };
+  }
+
+  // 2) Kiểm tra cặp nguyên âm tối thiểu & phụ âm đặc trưng tiếng Anh
+  for (const op of ops) {
+    if (op.kind === 'sub' && op.expected && op.heard) {
+      const pair = [op.expected, op.heard].sort().join('|');
+      if (pair === 'IH|IY') {
+        return {
+          target: expWord,
+          heard: gotWord,
+          category: 'en-vowel-length',
+          adviceVi: `Từ “${expWord}” (nghe như “${gotWord}”): chú ý phân biệt nguyên âm ngắn /ɪ/ và nguyên âm dài /iː/.`,
+        };
+      }
+      if (pair === 'UH|UW') {
+        return {
+          target: expWord,
+          heard: gotWord,
+          category: 'en-vowel-length',
+          adviceVi: `Từ “${expWord}” (nghe như “${gotWord}”): phân biệt nguyên âm ngắn /ʊ/ và nguyên âm tròn môi dài /uː/.`,
+        };
+      }
+      if (pair === 'AE|AH') {
+        return {
+          target: expWord,
+          heard: gotWord,
+          category: 'en-vowel-length',
+          adviceVi: `Từ “${expWord}” (nghe như “${gotWord}”): mở rộng miệng hơn cho /æ/ và thả lỏng ngắn gọn cho /ʌ/.`,
+        };
+      }
+      if (pair === 'AE|EH') {
+        return {
+          target: expWord,
+          heard: gotWord,
+          category: 'en-vowel-length',
+          adviceVi: `Từ “${expWord}” (nghe như “${gotWord}”): hạ hàm rộng hơn cho /æ/ so với /e/.`,
+        };
+      }
+      if (op.expected === 'TH' || op.expected === 'DH') {
+        return {
+          target: expWord,
+          heard: gotWord,
+          category: 'en-th-dental',
+          adviceVi: `Với âm “th” trong “${expWord}” (nghe như “${gotWord}”), đặt nhẹ đầu lưỡi giữa hai răng trước khi thổi hơi.`,
+        };
+      }
+      if ((op.expected === 'SH' || op.expected === 'CH') && (op.heard === 'S' || op.heard === 'T' || op.heard === 'Z')) {
+        return {
+          target: expWord,
+          heard: gotWord,
+          category: 'en-sibilant',
+          adviceVi: `Từ “${expWord}” (nghe như “${gotWord}”): chu nhẹ môi đẩy hơi rộng cho âm ${op.expected === 'SH' ? '/ʃ/' : '/tʃ/'}, tránh đọc bẹt thành /s/.`,
+        };
+      }
+      if (pair === 'L|R') {
+        return {
+          target: expWord,
+          heard: gotWord,
+          category: 'en-r-l',
+          adviceVi: `Từ “${expWord}” (nghe như “${gotWord}”): phân biệt /r/ (cuộn lưỡi không chạm vòm) và /l/ (đầu lưỡi chạm chân răng trên).`,
+        };
+      }
+    }
+  }
+
+  // 3) Còn lại: chỉ rõ từ mẫu vs từ máy nghe được
+  if (expWord.includes('th')) {
+    return {
+      target: expWord,
+      heard: gotWord,
+      category: 'en-th-dental',
+      adviceVi: `Từ “${expWord}” (nghe như “${gotWord}”): đặt nhẹ đầu lưỡi giữa hai răng cho âm “th” (/θ/ hoặc /ð/).`,
+    };
+  }
+  return {
+    target: expWord,
+    heard: gotWord,
+    category: 'en-word-miss',
+    adviceVi: `Từ “${expWord}” máy nghe giống “${gotWord}” — nghe lại mẫu và nhấn rõ âm đầu + âm cuối nhé.`,
+  };
+}
+
 function normalizeEnTokens(text: string): string[] {
   return (text ?? '')
     .toLowerCase()
@@ -393,17 +629,18 @@ function scoreEnglishUtterance(
   expected: string,
   transcript: string,
   expectedIpa?: string,
-): { score01: number; tokens: PhoneticTokenFeedback[]; tipVi: string } {
+): { score01: number; tokens: PhoneticTokenFeedback[]; tipVi: string; diagnostics: PronunciationDiagnosticItem[] } {
   const expWords = normalizeEnTokens(expected);
   const gotWords = normalizeEnTokens(transcript);
   if (expWords.length === 0) {
-    return { score01: 1, tokens: [], tipVi: 'Phát âm rõ ràng.' };
+    return { score01: 1, tokens: [], tipVi: 'Phát âm rõ ràng.', diagnostics: [] };
   }
   if (gotWords.length === 0) {
     return {
       score01: 0,
       tokens: expWords.map((w) => ({ token: w, status: 'miss' as const })),
       tipVi: 'Máy chưa nghe rõ tiếng nói — hãy đưa mic gần hơn và đọc to rõ nhé.',
+      diagnostics: [],
     };
   }
 
@@ -414,6 +651,7 @@ function scoreEnglishUtterance(
         score01: 1,
         tokens: [{ token: expWords[0], status: 'hit', heard: gotWords[0] }],
         tipVi: 'Phát âm rõ ràng và khớp từ mẫu.',
+        diagnostics: [],
       };
     }
     const gotSingle = gotWords.length === 1 ? gotWords[0] : '';
@@ -424,63 +662,62 @@ function scoreEnglishUtterance(
     const denom = Math.max(expPh.length, gotPh.length, 1);
     const score01 = Math.max(0, Math.min(1, 1 - dist / denom));
     const status = score01 >= 0.75 ? 'hit' : score01 >= 0.45 ? 'near' : 'miss';
-    let tipVi = 'Phát âm rõ ràng và khớp từ mẫu.';
-    if (status !== 'hit') {
-      const expStr = expWords[0];
-      const gotStr = gotWords.join(' ');
-      if ((expStr === 'ship' && gotStr === 'sheep') || (expStr === 'sheep' && gotStr === 'ship')) {
-        tipVi = 'Chú ý phân biệt nguyên âm ngắn /ɪ/ (ship) và nguyên âm dài /iː/ (sheep).';
-      } else if ((expStr === 'three' && gotStr === 'tree') || (expStr === 'tree' && gotStr === 'three')) {
-        tipVi = 'Với âm "th" (/θ/), đặt nhẹ đầu lưỡi giữa hai răng trước khi thổi hơi ra nhẹ.';
-      } else if ((expStr === 'cat' && gotStr === 'cut') || (expStr === 'cut' && gotStr === 'cat')) {
-        tipVi = 'Mở rộng miệng hơn cho /æ/ (cat) và thả lỏng ngắn gọn cho /ʌ/ (cut).';
-      } else if (expStr.includes('th')) {
-        tipVi = 'Đặt nhẹ đầu lưỡi giữa hai răng cho âm "th" (/θ/ hoặc /ð/).';
-      } else {
-        tipVi = 'Nghe lại giọng mẫu và nhấn rõ âm đầu + âm cuối của từ nhé.';
-      }
-    }
+    const diag = status !== 'hit' ? diagnoseEnglishWordPhonemes(expWords[0], gotWords.join(' '), expPh, gotPh) : null;
+    const diagnostics = diag ? [diag] : [];
+    const tipVi = status === 'hit' ? 'Phát âm rõ ràng và khớp từ mẫu.' : diag?.adviceVi ?? 'Nghe lại giọng mẫu và nhấn rõ âm đầu + âm cuối của từ nhé.';
     return {
       score01,
       tokens: [{ token: expWords[0], status, heard: gotWords.join(' ') }],
       tipVi,
+      diagnostics,
     };
   }
 
-  // Câu nhiều từ: ghép từng từ với cửa sổ lân cận bằng độ tương đồng âm vị
+  // Câu nhiều từ: căn gióng chuỗi bằng DP theo độ tương đồng âm vị để không lệch dây chuyền khi rớt 1 từ giữa câu
+  const expPhList = expWords.map((w) => englishWordToPhonemes(w));
+  const gotPhList = gotWords.map((w) => englishWordToPhonemes(w));
+  const wordSubCost = (ei: number, gi: number): number => {
+    if (expWords[ei] === gotWords[gi]) return 0;
+    const ePh = expPhList[ei];
+    const gPh = gotPhList[gi];
+    const d = weightedEditDistance(ePh, gPh, enPhonemeSubCost);
+    return Math.min(1.0, d / Math.max(ePh.length, gPh.length, 1));
+  };
+  const expIdxArr = expWords.map((_, idx) => idx);
+  const gotIdxArr = gotWords.map((_, idx) => idx);
+  const { ops } = alignWeightedSequence(expIdxArr, gotIdxArr, wordSubCost, 0.95, 0.95);
+
   let total = 0;
-  const used = new Set<number>();
   const tokens: PhoneticTokenFeedback[] = [];
-  for (let i = 0; i < expWords.length; i++) {
-    const ew = expWords[i];
-    const ePh = englishWordToPhonemes(ew);
-    let bestWordScore = 0;
-    let bestGotIdx = -1;
-    for (let j = 0; j < gotWords.length; j++) {
-      if (used.has(j) || Math.abs(j - i) > 2) continue;
-      if (gotWords[j] === ew) {
-        bestWordScore = 1;
-        bestGotIdx = j;
-        break;
-      }
-      const gPh = englishWordToPhonemes(gotWords[j]);
-      const dist = weightedEditDistance(ePh, gPh, enPhonemeSubCost);
-      const s = Math.max(0, 1 - dist / Math.max(ePh.length, gPh.length, 1));
-      if (s > bestWordScore) {
-        bestWordScore = s;
-        bestGotIdx = j;
-      }
-    }
-    if (bestGotIdx >= 0 && bestWordScore >= 0.45) {
-      used.add(bestGotIdx);
-      total += bestWordScore;
-      tokens.push({
-        token: ew,
-        status: bestWordScore >= 0.78 ? 'hit' : 'near',
-        heard: gotWords[bestGotIdx],
-      });
-    } else {
+  const diagnostics: PronunciationDiagnosticItem[] = [];
+  for (const op of ops) {
+    if (op.kind === 'ins' || op.expected === undefined) continue;
+    const ei = op.expected;
+    const ew = expWords[ei];
+    if (op.kind === 'del' || op.heard === undefined) {
       tokens.push({ token: ew, status: 'miss' });
+      diagnostics.push({
+        target: ew,
+        category: 'en-word-miss',
+        adviceVi: `Bỏ sót từ “${ew}” — hãy đọc đủ từ này trong câu.`,
+      });
+      continue;
+    }
+    const gi = op.heard;
+    const gw = gotWords[gi];
+    const wordScore = Math.max(0, 1 - op.cost);
+    if (wordScore >= 0.45) {
+      total += wordScore;
+      const status = wordScore >= 0.78 ? 'hit' : 'near';
+      tokens.push({ token: ew, status, heard: gw });
+      if (status !== 'hit') {
+        const d = diagnoseEnglishWordPhonemes(ew, gw, expPhList[ei], gotPhList[gi]);
+        if (d) diagnostics.push(d);
+      }
+    } else {
+      tokens.push({ token: ew, status: 'miss', heard: gw });
+      const d = diagnoseEnglishWordPhonemes(ew, gw, expPhList[ei], gotPhList[gi]);
+      if (d) diagnostics.push(d);
     }
   }
   const extraPenalty = Math.max(0, gotWords.length - expWords.length) * 0.25;
@@ -489,10 +726,8 @@ function scoreEnglishUtterance(
   const tipVi =
     missed.length === 0
       ? 'Máy nghe rõ và khớp nhịp câu mẫu.'
-      : missed.some((w) => w.includes('th'))
-        ? 'Chú ý âm "th" ở các từ đánh dấu và nối câu tự nhiên.'
-        : `Hãy đọc rõ lại ở: ${missed.slice(0, 3).join(', ')}.`;
-  return { score01, tokens, tipVi };
+      : diagnostics[0]?.adviceVi ?? `Hãy đọc rõ lại ở: ${missed.slice(0, 3).join(', ')}.`;
+  return { score01, tokens, tipVi, diagnostics: diagnostics.slice(0, 3) };
 }
 
 // ===========================================================================
@@ -527,9 +762,10 @@ function zhSyllableSegmentSimilarity(sylA: string, sylB: string): number {
     iniScore = 1;
   } else {
     const pair = [a.initial, b.initial].sort().join('|');
-    if (pair === 'z|zh' || pair === 'c|ch' || pair === 's|sh') iniScore = 0.6;
-    else if (pair === 'l|n') iniScore = 0.55;
-    else if (pair === 'l|r' || pair === 'h|f') iniScore = 0.45;
+    // Phân biệt âm cong lưỡi (zh/ch/sh) vs thẳng lưỡi (z/c/s) đủ chặt cho người lớn (>=0.75) nhưng vẫn khoan dung cho trẻ em
+    if (pair === 'z|zh' || pair === 'c|ch' || pair === 's|sh') iniScore = 0.4;
+    else if (pair === 'l|n') iniScore = 0.4;
+    else if (pair === 'l|r' || pair === 'h|f') iniScore = 0.35;
   }
 
   let finScore = 0;
@@ -537,8 +773,8 @@ function zhSyllableSegmentSimilarity(sylA: string, sylB: string): number {
     finScore = 1;
   } else {
     const pair = [a.final, b.final].sort().join('|');
-    if (pair === 'in|ing' || pair === 'en|eng' || pair === 'an|ang') finScore = 0.65;
-    else if (pair === 'u|v' || pair === 'uo|o') finScore = 0.55;
+    if (pair === 'in|ing' || pair === 'en|eng' || pair === 'an|ang') finScore = 0.5;
+    else if (pair === 'u|v' || pair === 'uo|o') finScore = 0.45;
   }
 
   return 0.45 * iniScore + 0.55 * finScore;
@@ -593,8 +829,56 @@ function scoreSingleToneAgainstF0(
   return 0.85;
 }
 
-function getMandarinTargetTones(hanziChars: string[]): Array<{ tone: number; halfThird: boolean }> {
-  const raw = pinyin(hanziChars.join(''), { toneType: 'num', type: 'array', nonZh: 'removed' });
+const PINYIN_DIACRITIC_MAP: Record<string, [string, number]> = {
+  ā: ['a', 1], á: ['a', 2], ǎ: ['a', 3], à: ['a', 4],
+  ē: ['e', 1], é: ['e', 2], ě: ['e', 3], è: ['e', 4],
+  ī: ['i', 1], í: ['i', 2], ǐ: ['i', 3], ì: ['i', 4],
+  ō: ['o', 1], ó: ['o', 2], ǒ: ['o', 3], ò: ['o', 4],
+  ū: ['u', 1], ú: ['u', 2], ǔ: ['u', 3], ù: ['u', 4],
+  ǖ: ['v', 1], ǘ: ['v', 2], ǚ: ['v', 3], ǜ: ['v', 4],
+};
+
+/** Chuyển Pinyin có dấu thanh của bài học (vd "nǐ hǎo" / "cháng jiāng") thành mảng Pinyin số chuẩn hoá từng âm tiết. */
+function parseLessonPinyinToNumArray(rawPinyin?: string): string[] {
+  if (!rawPinyin || !rawPinyin.trim()) return [];
+  const tokens = rawPinyin
+    .toLowerCase()
+    .replace(/[.,!?;:。，！？、；：“”‘’"'()（）\[\]—–-]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  const out: string[] = [];
+  for (const tok of tokens) {
+    let tone = 5;
+    let plain = '';
+    for (const ch of tok) {
+      const mapped = PINYIN_DIACRITIC_MAP[ch];
+      if (mapped) {
+        plain += mapped[0];
+        tone = mapped[1];
+      } else if (ch === 'ü') {
+        plain += 'v';
+      } else if (/[a-z1-5]/.test(ch)) {
+        plain += ch;
+      }
+    }
+    if (!plain) continue;
+    if (/[1-5]$/.test(plain)) {
+      out.push(plain);
+    } else if (/^[a-z]+$/.test(plain)) {
+      out.push(`${plain}${tone}`);
+    }
+  }
+  return out;
+}
+
+function getMandarinTargetTones(
+  hanziChars: string[],
+  resolvedNumPinyin?: readonly string[],
+): Array<{ tone: number; halfThird: boolean }> {
+  const raw =
+    resolvedNumPinyin && resolvedNumPinyin.length === hanziChars.length
+      ? resolvedNumPinyin
+      : pinyin(hanziChars.join(''), { toneType: 'num', type: 'array', nonZh: 'removed' });
   const tones = raw.map((syl, idx) => {
     const ch = hanziChars[idx];
     let t = splitPinyinSyllable(syl).tone;
@@ -614,11 +898,134 @@ function getMandarinTargetTones(hanziChars: string[]): Array<{ tone: number; hal
   });
 }
 
+function diagnoseChineseSegmentError(
+  hanzi: string,
+  expSylNum: string,
+  gotHanzi: string | undefined,
+  gotSylNum: string | undefined,
+): PronunciationDiagnosticItem {
+  const exp = splitPinyinSyllable(expSylNum);
+  const expPlain = `${exp.initial}${exp.final.replace(/v/g, 'ü')}`;
+  if (!gotHanzi || !gotSylNum) {
+    return {
+      target: hanzi,
+      category: 'zh-syllable-miss',
+      adviceVi: `Bỏ sót chữ “${hanzi}” (${expPlain}) — đọc chậm rõ đủ từng âm tiết nhé.`,
+    };
+  }
+  const got = splitPinyinSyllable(gotSylNum);
+  const gotPlain = `${got.initial}${got.final.replace(/v/g, 'ü')}`;
+
+  if (exp.initial !== got.initial) {
+    const pair = [exp.initial, got.initial].sort().join('|');
+    if (pair === 'z|zh' || pair === 'c|ch' || pair === 's|sh') {
+      const needsCurl = exp.initial.endsWith('h');
+      return {
+        target: hanzi,
+        heard: gotHanzi,
+        category: 'zh-initial',
+        adviceVi: needsCurl
+          ? `Chữ “${hanzi}” (${expPlain}, nghe như “${gotPlain}”): cong đầu lưỡi lên vòm cứng cho âm “${exp.initial}”, tránh đọc bẹt thành “${got.initial}”.`
+          : `Chữ “${hanzi}” (${expPlain}, nghe như “${gotPlain}”): thẳng đầu lưỡi áp mặt sau răng cho âm “${exp.initial}”, không uốn lưỡi.`,
+      };
+    }
+    if (pair === 'l|n') {
+      return {
+        target: hanzi,
+        heard: gotHanzi,
+        category: 'zh-initial',
+        adviceVi: `Chữ “${hanzi}” (${expPlain}, nghe như “${gotPlain}”): phân biệt thanh mẫu mũi “n” và thanh mẫu “l”.`,
+      };
+    }
+    if (pair === 'b|p' || pair === 'd|t' || pair === 'g|k' || pair === 'j|q' || pair === 'z|c' || pair === 'zh|ch') {
+      const aspirated = ['p', 't', 'k', 'q', 'c', 'ch'].includes(exp.initial);
+      return {
+        target: hanzi,
+        heard: gotHanzi,
+        category: 'zh-initial',
+        adviceVi: aspirated
+          ? `Chữ “${hanzi}” (${expPlain}, nghe như “${gotPlain}”): cần bật luồng hơi mạnh cho âm “${exp.initial}”.`
+          : `Chữ “${hanzi}” (${expPlain}, nghe như “${gotPlain}”): giữ nhẹ, không bật hơi mạnh ở âm “${exp.initial}”.`,
+      };
+    }
+    if (exp.initial === 'j' || exp.initial === 'q' || exp.initial === 'x') {
+      return {
+        target: hanzi,
+        heard: gotHanzi,
+        category: 'zh-initial',
+        adviceVi: `Chữ “${hanzi}” (${expPlain}, nghe như “${gotPlain}”): áp mặt lưỡi sát vòm trước cho âm “${exp.initial}”.`,
+      };
+    }
+  }
+
+  if (exp.final !== got.final) {
+    const fPair = [exp.final, got.final].sort().join('|');
+    if (fPair === 'in|ing' || fPair === 'en|eng' || fPair === 'an|ang') {
+      const backNasal = exp.final.endsWith('ng');
+      return {
+        target: hanzi,
+        heard: gotHanzi,
+        category: 'zh-final',
+        adviceVi: backNasal
+          ? `Chữ “${hanzi}” (${expPlain}, nghe như “${gotPlain}”): ngân vang âm mũi sau “-${exp.final}” ở cuống lưỡi, tránh gọn thành “-${got.final}”.`
+          : `Chữ “${hanzi}” (${expPlain}, nghe như “${gotPlain}”): khép đầu lưỡi gọn cho vần mũi trước “-${exp.final}”.`,
+      };
+    }
+    if (fPair === 'u|v') {
+      return {
+        target: hanzi,
+        heard: gotHanzi,
+        category: 'zh-final',
+        adviceVi: `Chữ “${hanzi}” (${expPlain}, nghe như “${gotPlain}”): chúm tròn môi chặt hơn cho vần “ü”.`,
+      };
+    }
+  }
+
+  return {
+    target: hanzi,
+    heard: gotHanzi,
+    category: 'zh-syllable-miss',
+    adviceVi: `Chữ “${hanzi}” (${expPlain}) máy nghe gần “${gotPlain}” — nghe mẫu và đọc rõ thanh mẫu + vận mẫu nhé.`,
+  };
+}
+
+function diagnoseChineseToneF0Error(hanzi: string, tone: number, halfThird: boolean): PronunciationDiagnosticItem {
+  if (tone === 1) {
+    return {
+      target: hanzi,
+      category: 'zh-tone-f0',
+      adviceVi: `Thanh điệu chữ “${hanzi}” (thanh 1): giữ cao độ thật phẳng và cao (55), tránh trượt giọng xuống.`,
+    };
+  }
+  if (tone === 2) {
+    return {
+      target: hanzi,
+      category: 'zh-tone-f0',
+      adviceVi: `Thanh điệu chữ “${hanzi}” (thanh 2): kéo cao độ đi lên rõ rệt từ giữa lên cao (35).`,
+    };
+  }
+  if (tone === 3) {
+    return {
+      target: hanzi,
+      category: 'zh-tone-f0',
+      adviceVi: halfThird
+        ? `Thanh điệu chữ “${hanzi}” (nửa thanh 3): hạ giọng xuống trầm ngắn gọn (21) trước chữ kế tiếp.`
+        : `Thanh điệu chữ “${hanzi}” (thanh 3): hạ giọng xuống thật trầm rồi mới hơi nhấc lên (214).`,
+    };
+  }
+  return {
+    target: hanzi,
+    category: 'zh-tone-f0',
+    adviceVi: `Thanh điệu chữ “${hanzi}” (thanh 4): rơi giọng nhanh và dứt khoát từ cao xuống thấp (51).`,
+  };
+}
+
 function scoreChineseUtterance(
   expected: string,
   transcript: string,
   pcm16k?: Float32Array,
   sampleRate = 16000,
+  expectedPinyin?: string,
 ): {
   segmentScore01: number;
   toneScore01: number | null;
@@ -626,6 +1033,7 @@ function scoreChineseUtterance(
   score01: number;
   tokens: PhoneticTokenFeedback[];
   tipVi: string;
+  diagnostics: PronunciationDiagnosticItem[];
 } {
   const expHanzi = [...toSimplifiedHanzi(expected)].filter((ch) => /[\u4e00-\u9fff]/.test(ch));
   const gotHanzi = [...toSimplifiedHanzi(transcript)].filter((ch) => /[\u4e00-\u9fff]/.test(ch));
@@ -637,31 +1045,51 @@ function scoreChineseUtterance(
       score01: 1,
       tokens: [],
       tipVi: 'Phát âm rõ ràng.',
+      diagnostics: [],
     };
   }
 
-  const expPinyin = pinyin(expHanzi.join(''), { toneType: 'num', type: 'array', nonZh: 'removed' });
+  const lessonPinyinNum = parseLessonPinyinToNumArray(expectedPinyin);
+  const expPinyin =
+    lessonPinyinNum.length === expHanzi.length
+      ? lessonPinyinNum
+      : pinyin(expHanzi.join(''), { toneType: 'num', type: 'array', nonZh: 'removed' });
   const gotPinyin = pinyin(gotHanzi.join(''), { toneType: 'num', type: 'array', nonZh: 'removed' });
+
+  const expIdxArr = expHanzi.map((_, idx) => idx);
+  const gotIdxArr = gotHanzi.map((_, idx) => idx);
+  const { ops } = alignWeightedSequence(
+    expIdxArr,
+    gotIdxArr,
+    (ei, gi) => 1 - zhSyllableSegmentSimilarity(expPinyin[ei] ?? '', gotPinyin[gi] ?? ''),
+    0.95,
+    0.95,
+  );
 
   let segSum = 0;
   const tokens: PhoneticTokenFeedback[] = [];
-  for (let i = 0; i < expHanzi.length; i++) {
-    const ep = expPinyin[i] ?? '';
-    let best = 0;
-    let bestHeard: string | undefined;
-    for (let j = Math.max(0, i - 1); j <= Math.min(gotPinyin.length - 1, i + 1); j++) {
-      const s = zhSyllableSegmentSimilarity(ep, gotPinyin[j] ?? '');
-      if (s > best) {
-        best = s;
-        bestHeard = gotHanzi[j];
-      }
+  const diagnostics: PronunciationDiagnosticItem[] = [];
+  for (const op of ops) {
+    if (op.kind === 'ins' || op.expected === undefined) continue;
+    const ei = op.expected;
+    const hz = expHanzi[ei];
+    if (op.kind === 'del' || op.heard === undefined) {
+      tokens.push({ token: hz, status: 'miss' });
+      diagnostics.push(diagnoseChineseSegmentError(hz, expPinyin[ei] ?? '', undefined, undefined));
+      continue;
     }
-    segSum += best;
+    const gi = op.heard;
+    const sim = Math.max(0, 1 - op.cost);
+    segSum += sim;
+    const status = sim >= 0.8 ? 'hit' : sim >= 0.45 ? 'near' : 'miss';
     tokens.push({
-      token: expHanzi[i],
-      status: best >= 0.8 ? 'hit' : best >= 0.45 ? 'near' : 'miss',
-      heard: bestHeard,
+      token: hz,
+      status,
+      heard: gotHanzi[gi],
     });
+    if (status !== 'hit') {
+      diagnostics.push(diagnoseChineseSegmentError(hz, expPinyin[ei] ?? '', gotHanzi[gi], gotPinyin[gi]));
+    }
   }
   const extraPenalty = Math.max(0, gotHanzi.length - expHanzi.length) * 0.25;
   const segmentScore01 = Math.max(0, Math.min(1, segSum / (expHanzi.length + extraPenalty)));
@@ -669,20 +1097,25 @@ function scoreChineseUtterance(
   // 40% thanh điệu từ F0 âm học thật (tuyệt đối KHÔNG suy thanh điệu từ chữ ASR — YL-013)
   let f0Contour: NormalizedF0Contour | null = null;
   let toneScore01: number | null = null;
+  const toneDiagnostics: PronunciationDiagnosticItem[] = [];
   if (pcm16k && pcm16k.length >= 320) {
     f0Contour = extractNormalizedF0Contour(pcm16k, sampleRate, { syllableCount: expHanzi.length });
     if (f0Contour.status === 'ok' && f0Contour.points.length >= 4) {
-      const targetTones = getMandarinTargetTones(expHanzi);
+      const targetTones = getMandarinTargetTones(expHanzi, expPinyin);
       const pts = f0Contour.points;
       let tSum = 0;
       for (let k = 0; k < targetTones.length; k++) {
         const startIdx = Math.floor((k / targetTones.length) * pts.length);
         const endIdx = Math.max(startIdx + 1, Math.floor(((k + 1) / targetTones.length) * pts.length));
-        tSum += scoreSingleToneAgainstF0(
+        const sylToneScore = scoreSingleToneAgainstF0(
           targetTones[k].tone,
           targetTones[k].halfThird,
           pts.slice(startIdx, endIdx),
         );
+        tSum += sylToneScore;
+        if (sylToneScore < 0.62 && targetTones[k].tone >= 1 && targetTones[k].tone <= 4) {
+          toneDiagnostics.push(diagnoseChineseToneF0Error(expHanzi[k], targetTones[k].tone, targetTones[k].halfThird));
+        }
       }
       toneScore01 = Number((tSum / targetTones.length).toFixed(4));
     }
@@ -693,15 +1126,24 @@ function scoreChineseUtterance(
       ? Number((0.6 * segmentScore01 + 0.4 * toneScore01).toFixed(4))
       : segmentScore01;
 
+  const combinedDiagnostics =
+    toneScore01 !== null && toneScore01 < 0.65 && segmentScore01 >= 0.7
+      ? [...toneDiagnostics, ...diagnostics].slice(0, 3)
+      : [...diagnostics, ...toneDiagnostics].slice(0, 3);
+
   const missed = tokens.filter((t) => t.status !== 'hit').map((t) => t.token);
   let tipVi = 'Phát âm và độ cao thanh điệu rất tốt.';
   if (toneScore01 !== null && toneScore01 < 0.65 && segmentScore01 >= 0.7) {
-    tipVi = 'Âm tiết rõ rồi — thử giữ độ cao lên/xuống của thanh điệu rõ nét hơn theo đường cao độ nhé.';
+    tipVi =
+      toneDiagnostics[0]?.adviceVi ??
+      'Âm tiết rõ rồi — thử giữ độ cao lên/xuống của thanh điệu rõ nét hơn theo đường cao độ nhé.';
   } else if (missed.length > 0) {
-    tipVi = `Hãy nghe mẫu và đọc rõ lại phần âm đầu/vần của: ${missed.slice(0, 3).join(' · ')}.`;
+    tipVi =
+      diagnostics[0]?.adviceVi ??
+      `Hãy nghe mẫu và đọc rõ lại phần âm đầu/vần của: ${missed.slice(0, 3).join(' · ')}.`;
   }
 
-  return { segmentScore01, toneScore01, f0Contour, score01, tokens, tipVi };
+  return { segmentScore01, toneScore01, f0Contour, score01, tokens, tipVi, diagnostics: combinedDiagnostics };
 }
 
 // ===========================================================================
@@ -800,41 +1242,108 @@ function scoreJapaneseUtterance(
   expected: string,
   transcript: string,
   expectedReading?: string,
-): { score01: number; tokens: PhoneticTokenFeedback[]; tipVi: string } {
+): { score01: number; tokens: PhoneticTokenFeedback[]; tipVi: string; diagnostics: PronunciationDiagnosticItem[] } {
   const targetKana = expectedReading && expectedReading.trim() ? expectedReading : expected;
   const expMora = splitJapaneseMora(targetKana);
   const mappedTranscript = applyJaExpectedReadingToTranscript(expected, transcript, expectedReading);
   const gotMora = splitJapaneseMora(mappedTranscript);
   if (expMora.length === 0) {
-    return { score01: 1, tokens: [], tipVi: 'Phát âm rõ ràng.' };
+    return { score01: 1, tokens: [], tipVi: 'Phát âm rõ ràng.', diagnostics: [] };
   }
   if (gotMora.length === 0) {
     return {
       score01: 0,
       tokens: expMora.map((m) => ({ token: m, status: 'miss' as const })),
       tipVi: 'Máy chưa nghe rõ tiếng — hãy đọc đều từng nhịp (mora) nhé.',
+      diagnostics: [],
     };
   }
-  const dist = weightedEditDistance(expMora, gotMora, jaMoraSubCost, 0.9, 0.9);
+  const { distance: dist, ops } = alignWeightedSequence(expMora, gotMora, jaMoraSubCost, 0.9, 0.9);
   const denom = Math.max(expMora.length, gotMora.length, 1);
   const score01 = Math.max(0, Math.min(1, 1 - dist / denom));
 
-  const tokens: PhoneticTokenFeedback[] = expMora.map((m, i) => {
-    const g = gotMora[i];
-    if (g === m) return { token: m, status: 'hit', heard: g };
-    if (g && jaMoraSubCost(m, g) <= 0.5) return { token: m, status: 'near', heard: g };
-    return { token: m, status: gotMora.includes(m) ? 'near' : 'miss', heard: g };
-  });
+  const tokens: PhoneticTokenFeedback[] = [];
+  const diagnostics: PronunciationDiagnosticItem[] = [];
+  let prevMora = '';
+  for (const op of ops) {
+    if (op.kind === 'ins' || !op.expected) continue;
+    const m = op.expected;
+    if (op.kind === 'match') {
+      tokens.push({ token: m, status: 'hit', heard: op.heard });
+    } else if (op.kind === 'del') {
+      tokens.push({ token: m, status: 'miss' });
+      if (m === PROLONGED_MARK) {
+        diagnostics.push({
+          target: m,
+          category: 'ja-long-vowel',
+          adviceVi: prevMora
+            ? `Thiếu trường âm “ー” sau “${prevMora}” — kéo dài gấp đôi 1 nhịp mora nhé.`
+            : 'Thiếu trường âm “ー” — giữ nguyên âm dài đủ 2 nhịp mora nhé.',
+        });
+      } else if (m === 'っ') {
+        diagnostics.push({
+          target: m,
+          category: 'ja-sokuon',
+          adviceVi: 'Thiếu âm ngắt “っ” — dừng nín hơi đúng 1 nhịp mora trước khi bật âm kế tiếp.',
+        });
+      } else {
+        diagnostics.push({
+          target: m,
+          category: 'ja-mora-miss',
+          adviceVi: `Bỏ sót nhịp mora “${m}” — đọc đều từng nhịp không nuốt âm nhé.`,
+        });
+      }
+    } else {
+      const g = op.heard;
+      const isNear = Boolean(g && jaMoraSubCost(m, g) <= 0.5);
+      tokens.push({ token: m, status: isNear ? 'near' : 'miss', heard: g });
+      if (isNear && g) {
+        diagnostics.push({
+          target: m,
+          heard: g,
+          category: 'ja-dakuten',
+          adviceVi: `Nhầm âm đục/tròn ở mora “${m}” (nghe như “${g}”) — chú ý bật/rung dây thanh rõ hơn.`,
+        });
+      } else if (m === PROLONGED_MARK) {
+        diagnostics.push({
+          target: m,
+          heard: g,
+          category: 'ja-long-vowel',
+          adviceVi: prevMora
+            ? `Lệch trường âm “ー” sau “${prevMora}” — kéo dài đều đúng 2 nhịp mora nhé.`
+            : 'Lệch trường âm “ー” — giữ nguyên âm dài đủ 2 nhịp mora nhé.',
+        });
+      } else if (m === 'っ') {
+        diagnostics.push({
+          target: m,
+          heard: g,
+          category: 'ja-sokuon',
+          adviceVi: 'Chưa rõ âm ngắt “っ” — nín hơi 1 nhịp mora rõ ràng trước phụ âm sau.',
+        });
+      } else {
+        diagnostics.push({
+          target: m,
+          heard: g,
+          category: 'ja-mora-miss',
+          adviceVi: g
+            ? `Mora “${m}” nghe giống “${g}” — nghe mẫu và đọc rõ từng nhịp mora nhé.`
+            : `Đọc rõ lại nhịp mora “${m}” nhé.`,
+        });
+      }
+    }
+    prevMora = m;
+  }
 
   const hasLengthOrSokuon = expMora.some((m) => m === PROLONGED_MARK || m === 'っ');
   const tipVi =
     score01 >= 0.75
       ? 'Nhịp âm tiết (mora) tự nhiên và rõ ràng.'
-      : hasLengthOrSokuon
-        ? 'Giữ đều nhịp từng mora, chú ý kéo đủ trường âm (ー) và ngắt nhịp rõ ở âm ngắt (っ).'
-        : 'Đọc đều từng âm tiết (mora), phát âm rõ âm đục và trợ từ nhé.';
+      : diagnostics[0]?.adviceVi ??
+        (hasLengthOrSokuon
+          ? 'Giữ đều nhịp từng mora, chú ý kéo đủ trường âm (ー) và ngắt nhịp rõ ở âm ngắt (っ).'
+          : 'Đọc đều từng âm tiết (mora), phát âm rõ âm đục và trợ từ nhé.');
 
-  return { score01, tokens, tipVi };
+  return { score01, tokens, tipVi, diagnostics: diagnostics.slice(0, 3) };
 }
 
 // ===========================================================================
@@ -861,6 +1370,7 @@ export function evaluatePhoneticPronunciation(input: EvaluatePhoneticInput): Wei
   let bestTone01: number | null = null;
   let bestF0: NormalizedF0Contour | null = null;
   let bestTokens: PhoneticTokenFeedback[] = [];
+  let bestDiagnostics: PronunciationDiagnosticItem[] = [];
   let bestTip = '';
   let bestTranscript = input.transcript;
   let bestConf = input.confidence ?? 0.8;
@@ -880,26 +1390,30 @@ export function evaluatePhoneticPronunciation(input: EvaluatePhoneticInput): Wei
       let f0: NormalizedF0Contour | null = null;
       let s = 0;
       let toks: PhoneticTokenFeedback[] = [];
+      let diags: PronunciationDiagnosticItem[] = [];
       let tip = '';
       if (input.lang === 'en') {
         const res = scoreEnglishUtterance(input.expected, cand.text, input.expectedIpa);
         seg = res.score01;
         s = res.score01;
         toks = res.tokens;
+        diags = res.diagnostics;
         tip = res.tipVi;
       } else if (input.lang === 'zh') {
-        const res = scoreChineseUtterance(input.expected, cand.text, input.pcm16k, input.sampleRate);
+        const res = scoreChineseUtterance(input.expected, cand.text, input.pcm16k, input.sampleRate, input.expectedReading);
         seg = res.segmentScore01;
         tone = res.toneScore01;
         f0 = res.f0Contour;
         s = res.score01;
         toks = res.tokens;
+        diags = res.diagnostics;
         tip = res.tipVi;
       } else {
         const res = scoreJapaneseUtterance(input.expected, cand.text, input.expectedReading);
         seg = res.score01;
         s = res.score01;
         toks = res.tokens;
+        diags = res.diagnostics;
         tip = res.tipVi;
       }
 
@@ -909,6 +1423,7 @@ export function evaluatePhoneticPronunciation(input: EvaluatePhoneticInput): Wei
         bestTone01 = tone;
         bestF0 = f0;
         bestTokens = toks;
+        bestDiagnostics = diags;
         bestTip = tip;
         bestTranscript = cand.text;
         bestConf = cand.confidence;
@@ -972,6 +1487,7 @@ export function evaluatePhoneticPronunciation(input: EvaluatePhoneticInput): Wei
     isMachineUncertain,
     reasonVi,
     tipVi: bestTip,
+    diagnostics: isMachineUncertain ? [] : bestDiagnostics,
     tokens: bestTokens,
     heardTranscript: bestTranscript,
     showNumericScore: thresholds.showNumericScore,
@@ -1065,9 +1581,36 @@ export function renderPhoneticFeedbackHtml(
           : t.status === 'near'
             ? 'background:var(--ac-gold-soft);color:var(--ac-gold-deep);border:1px solid var(--ac-gold);'
             : 'background:var(--ac-err-soft);color:var(--ac-err-deep);border:1px solid var(--ac-err);';
-      return `<span style="display:inline-block;padding:3px 8px;border-radius:8px;font-size:14px;font-weight:800;${style}">${escapeHtml(t.token)}</span>`;
+      const showHeardDrift =
+        !res.isMachineUncertain &&
+        t.status !== 'hit' &&
+        Boolean(t.heard) &&
+        t.heard!.toLowerCase() !== t.token.toLowerCase();
+      const heardBadge = showHeardDrift
+        ? `<span style="font-size:11px;font-weight:700;opacity:0.85;margin-left:4px;">→ ${escapeHtml(t.heard!)}</span>`
+        : '';
+      return `<span data-pron-token="${t.status}" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:8px;font-size:14px;font-weight:800;${style}">${escapeHtml(t.token)}${heardBadge}</span>`;
     })
     .join(lang === 'en' ? ' ' : '');
+
+  const heardLine =
+    !res.isMachineUncertain && res.heardTranscript.trim()
+      ? `<div data-pron-heard style="font-size:12px;color:var(--ac-muted);font-weight:700;margin:4px 0;">Máy nghe được: “${escapeHtml(res.heardTranscript.trim())}”</div>`
+      : '';
+
+  const extraDiagnostics =
+    !res.isMachineUncertain && res.diagnostics && res.verdict !== 'passed'
+      ? res.diagnostics.filter((d) => d.adviceVi !== res.reasonVi).slice(0, 3)
+      : [];
+
+  const diagnosticsHtml =
+    extraDiagnostics.length > 0
+      ? `<ul data-pron-diagnostics style="margin:6px 0 2px;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ac-ink-2);font-weight:600;line-height:1.45;">
+          ${extraDiagnostics
+            .map((d) => `<li data-pron-diag="${d.category}">${escapeHtml(d.adviceVi)}</li>`)
+            .join('')}
+        </ul>`
+      : '';
 
   const scoreTag = res.showNumericScore
     ? `<span data-pron-score-10 style="font-size:12px;font-weight:800;color:var(--ac-ink);padding:2px 8px;border-radius:999px;background:var(--ac-surface);border:1px solid var(--ac-border);">${res.scoreOutOf10.toFixed(1).replace('.', ',')} / 10</span>`
@@ -1090,7 +1633,9 @@ export function renderPhoneticFeedbackHtml(
       </div>
       ${meterHtml}
       ${pillsHtml ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;">${pillsHtml}</div>` : ''}
+      ${heardLine}
       <div style="font-size:12.5px;color:var(--ac-ink-2);font-weight:600;line-height:1.45;">${escapeHtml(res.reasonVi)}</div>
+      ${diagnosticsHtml}
       ${toneNote}
       ${pityLine}
     </div>
