@@ -90,11 +90,13 @@ describe('YL-154 (b/c/d): Retention 14d UI, ShadowingWaveformOverlay & EN/JA L1 
 
     // Thu âm & vẽ 64 cột sóng giọng người học
     host.querySelector<HTMLButtonElement>('[data-wf-rec-btn]')!.click();
-    await new Promise((r) => setTimeout(r, 15));
+    await vi.waitFor(() => {
+      expect(host.querySelector<HTMLButtonElement>('[data-wf-rec-btn]')?.textContent).toBeTruthy();
+    }, { timeout: 2000, interval: 15 });
     host.querySelector<HTMLButtonElement>('[data-wf-rec-btn]')!.click();
-    await new Promise((r) => setTimeout(r, 25));
-
-    expect(host.querySelectorAll('[data-wf-learner-bar]').length).toBe(64);
+    await vi.waitFor(() => {
+      expect(host.querySelectorAll('[data-wf-learner-bar]').length).toBe(64);
+    }, { timeout: 2000, interval: 15 });
     expect(host.querySelector('[data-wf-play-seq]')).toBeTruthy();
     expect(host.querySelector('[data-wf-play-sync]')).toBeTruthy();
     // 0 điểm % giả (chỉ có "0 điểm % giả" và "30% cuối từ", không có điểm chấm kiểu "85%" / "92%")
@@ -117,9 +119,10 @@ describe('YL-154 (b/c/d): Retention 14d UI, ShadowingWaveformOverlay & EN/JA L1 
       const startBtn = root.querySelector<HTMLButtonElement>('[data-pr-start-retention-check="en:u1"]');
       expect(startBtn).toBeTruthy();
       startBtn!.click();
-      await new Promise((r) => setTimeout(r, 60));
+      await vi.waitFor(() => {
+        expect(root.querySelector('[data-pr-retention-runner]')).toBeTruthy();
+      }, { timeout: 4000, interval: 20 });
 
-      expect(root.querySelector('[data-pr-retention-runner]')).toBeTruthy();
       for (let i = 0; i < 5; i++) {
         const pick = root.querySelector<HTMLButtonElement>('[data-pr-ret-pick]');
         if (pick) {
@@ -132,10 +135,16 @@ describe('YL-154 (b/c/d): Retention 14d UI, ShadowingWaveformOverlay & EN/JA L1 
           }
           root.querySelector<HTMLButtonElement>('[data-pr-ret-submit]')!.click();
         }
-        await new Promise((r) => setTimeout(r, 30));
+        if (i < 4) {
+          await vi.waitFor(() => {
+            expect(root.querySelector('[data-pr-retention-runner]')?.textContent).toContain(`Câu ${i + 2}/`);
+          }, { timeout: 2000, interval: 15 });
+        }
       }
 
-      expect(root.querySelector('[data-pr-retention-done]')).toBeTruthy();
+      await vi.waitFor(() => {
+        expect(root.querySelector('[data-pr-retention-done]')).toBeTruthy();
+      }, { timeout: 4000, interval: 20 });
       const valText = root.querySelector('[data-pr-delayed-retention-value]')?.textContent ?? '';
       expect(valText).toMatch(/\d+%/);
       expect(valText).toContain('1 chủ đề đã kiểm chứng');
