@@ -150,13 +150,19 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
       qDone = false;
     };
 
-    // YL-154(d): Drill "Giữ âm cuối" (5 họ phụ âm cuối EN + waveform phóng to 30% cuối từ)
+    // YL-154(d): Drill "Giữ âm cuối" — chỉ dựng khi người học bấm sang tab 'final-consonants' để mở #/en/phonics tức thì
     let fcFamily: EnFinalConsonantFamily | 'all' = 'all';
-    let fcQuestions: EnFinalConsonantDrillQuestion[] = buildEnFinalConsonantDrill({
-      words: enAllWords,
-      questionCount: 6,
-      seed: 154,
-    });
+    let fcQuestions: EnFinalConsonantDrillQuestion[] = [];
+    let fcInitialized = false;
+    const ensureEnFcDrillInitialized = () => {
+      if (fcInitialized) return;
+      fcInitialized = true;
+      fcQuestions = buildEnFinalConsonantDrill({
+        words: enAllWords,
+        questionCount: 6,
+        seed: 154,
+      });
+    };
     let fcIdx = 0;
     let fcScore = 0;
     let fcAns: { wordId: string; ok: boolean } | null = null;
@@ -524,6 +530,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
       body.querySelectorAll<HTMLElement>('[data-ipa-tab]').forEach((b) => {
         b.addEventListener('click', () => {
           tab = b.dataset.ipaTab as typeof tab;
+          if (tab === 'final-consonants') ensureEnFcDrillInitialized();
           renderEn();
         });
       });
@@ -696,14 +703,20 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
     let qRetryHint = '';
     let qDone = false;
 
-    // YL-154(d): Drill "Độ dài là nghĩa" (trường âm ー & âm ngắt っ + mora rhythm + Shadowing waveform)
+    // YL-154(d): Drill "Độ dài là nghĩa" — chỉ dựng khi bấm sang tab 'duration' để mở #/ja/kana tức thì
     let durFocus: 'all' | 'long-vowel' | 'geminate' = 'all';
-    let durQuestions: JaDurationDrillQuestion[] = buildJaDurationDrill({
-      words: jaAllWords,
-      focus: 'all',
-      questionCount: 6,
-      seed: 154,
-    });
+    let durQuestions: JaDurationDrillQuestion[] = [];
+    let durInitialized = false;
+    const ensureJaDurDrillInitialized = () => {
+      if (durInitialized) return;
+      durInitialized = true;
+      durQuestions = buildJaDurationDrill({
+        words: jaAllWords,
+        focus: 'all',
+        questionCount: 6,
+        seed: 154,
+      });
+    };
     let durIdx = 0;
     let durScore = 0;
     let durAns: { wordId: string; ok: boolean } | null = null;
@@ -1058,6 +1071,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
       body.querySelectorAll<HTMLElement>('[data-k-tab]').forEach((b) => {
         b.addEventListener('click', () => {
           tab = b.dataset.kTab as typeof tab;
+          if (tab === 'duration') ensureJaDurDrillInitialized();
           if (tab === 'katakana' && HIRAGANA_46.includes(selectedKana)) selectedKana = KATAKANA_46[0];
           if (tab === 'hiragana' && KATAKANA_46.includes(selectedKana)) selectedKana = HIRAGANA_46[0];
           renderKana();

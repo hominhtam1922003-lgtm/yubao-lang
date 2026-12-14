@@ -244,30 +244,39 @@ function extractIpaLastVowel(phonetic?: string): string {
   return m ? m[1] : '';
 }
 
+interface EnClassified {
+  word: LangVocabItem;
+  family: EnFinalConsonantFamily;
+  finalPhoneme: string;
+  audio?: string;
+  syllables: number;
+  cleanText: string;
+  ipaBody: string;
+  lastVowel: string;
+}
+
 /** Chấm độ tương đồng cặp tối thiểu (ưu tiên trùng thân IPA / trùng nguyên âm + cùng số âm tiết). */
 function minimalPairScore(
-  target: { word: LangVocabItem; finalPhoneme: string; family: EnFinalConsonantFamily },
-  cand: { word: LangVocabItem; finalPhoneme: string; family: EnFinalConsonantFamily },
+  target: EnClassified,
+  cand: EnClassified,
   sameFamilyMode: boolean,
 ): number {
-  const sa = target.word.text.trim().toLowerCase().replace(/[^a-z]/g, '');
-  const sb = cand.word.text.trim().toLowerCase().replace(/[^a-z]/g, '');
+  const sa = target.cleanText;
+  const sb = cand.cleanText;
   if (!sa || !sb || sa === sb) return -999;
 
   let score = 0;
-  const bodyA = extractIpaBodyBeforeFinal(target.word.phonetic);
-  const bodyB = extractIpaBodyBeforeFinal(cand.word.phonetic);
-  const sylA = estimateEnSyllables(target.word.text, target.word.phonetic);
-  const sylB = estimateEnSyllables(cand.word.text, cand.word.phonetic);
+  const bodyA = target.ipaBody;
+  const bodyB = cand.ipaBody;
+  const sylA = target.syllables;
+  const sylB = cand.syllables;
 
   // 1. Cặp tối thiểu thật (trùng 100% phần thân IPA, chỉ khác phụ âm cuối! vd right/ride/rice, nice/night, like/light)
   if (bodyA && bodyB && bodyA === bodyB) {
     score += 120;
   } else {
     // 2. Cùng nguyên âm hạt nhân (vd sleep/cheap/keep, cup/club, hat/cat)
-    const vA = extractIpaLastVowel(target.word.phonetic);
-    const vB = extractIpaLastVowel(cand.word.phonetic);
-    if (vA && vB && vA === vB) score += 36;
+    if (target.lastVowel && cand.lastVowel && target.lastVowel === cand.lastVowel) score += 36;
 
     // 3. Trùng tiền tố mặt chữ hoặc âm đầu
     let prefix = 0;
@@ -317,14 +326,6 @@ export function buildEnFinalConsonantDrill(opts: {
   const desired = Math.max(3, Math.min(10, Math.round(opts.questionCount ?? 6)));
   const seed = opts.seed ?? 20261209;
 
-  interface EnClassified {
-    word: LangVocabItem;
-    family: EnFinalConsonantFamily;
-    finalPhoneme: string;
-    audio?: string;
-    syllables: number;
-  }
-
   const classified: EnClassified[] = [];
   const conceptDedupedWords = deduplicateEnWordsByConcept(opts.words);
   for (const w of conceptDedupedWords) {
@@ -334,12 +335,16 @@ export function buildEnFinalConsonantDrill(opts: {
     if (!cls) continue;
     const resolvedAudio = w.audio || lookupManifestMp3(w.text, opts.audioManifest);
     if (opts.audioManifest && !resolvedAudio) continue;
+    const ipaBody = extractIpaBodyBeforeFinal(w.phonetic);
     classified.push({
       word: w,
       family: cls.family,
       finalPhoneme: cls.finalPhoneme,
       audio: resolvedAudio,
       syllables: estimateEnSyllables(w.text, w.phonetic),
+      cleanText: w.text.trim().toLowerCase().replace(/[^a-z]/g, ''),
+      ipaBody,
+      lastVowel: extractIpaLastVowel(w.phonetic),
     });
   }
 
@@ -352,12 +357,11 @@ export function buildEnFinalConsonantDrill(opts: {
   // tuyệt đối không rơi về `classified` (khác họ) làm lộ đáp án qua mặt chữ cuối!
   const distractorUniverse = sameFamilyMode ? targetPool : classified;
   const scoredTargets = seededShuffle(targetPool, seed).map((t) => {
-    const others = distractorUniverse.filter(
-      (o) => o.word.id !== t.word.id && o.word.text.toLowerCase() !== t.word.text.toLowerCase(),
-    );
     let bestPair = -999;
     let secondPair = -999;
-    for (const o of others) {
+    for (let j = 0; j < distractorUniverse.length; j++) {
+      const o = distractorUniverse[j];
+      if (o.word.id === t.word.id || o.cleanText === t.cleanText) continue;
       const sc = minimalPairScore(t, o, sameFamilyMode);
       if (sc > bestPair) {
         secondPair = bestPair;

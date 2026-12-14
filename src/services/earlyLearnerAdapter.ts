@@ -64,7 +64,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     labelVi: 'Câu hỏi',
     bg: '#EEF2FF',
     color: '#4F46E5',
-    matchVi: /(?:không\?|phải không|có phải không|trợ từ nghi vấn|thế còn|\?|câu hỏi|xin hỏi|vấn đề|(?<![\p{L}\p{M}0-9])(?:hỏi|cái gì|gì|ai|ở đâu|đâu|bao nhiêu|mấy|tại sao|vì sao|thế nào|nào)(?![\p{L}\p{M}0-9]))/iu,
+    matchVi: /(?:không\?|phải không|có phải không|trợ từ nghi vấn|thế còn|\?|câu hỏi|xin hỏi|vấn đề|(?<![a-zA-Z0-9\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F])(?:hỏi|cái gì|gì|ai|ở đâu|đâu|bao nhiêu|mấy|tại sao|vì sao|thế nào|nào)(?![a-zA-Z0-9\u00C0-\u024F\u1E00-\u1EFF\u0300-\u036F]))/i,
     excludeVi: viWordRe('không có gì|không sao đâu|nơi nào đó|bất kỳ|thế nào cũng được|chào hỏi'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18"/><path d="M19 18.5a5.2 5.2 0 0 1 10.1 1.7c0 3.2-4.6 4.2-5.1 6.8"/><circle cx="24" cy="33.5" r="1.4" fill="currentColor"/></svg>',
   },

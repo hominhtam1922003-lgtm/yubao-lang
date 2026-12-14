@@ -17,10 +17,11 @@ export interface ConceptVisualRule {
   excludeVi?: RegExp;
 }
 
-const VI_WORD_CHAR_CLASS = '[\\p{L}\\p{M}0-9]';
+// Dùng dải Latin + toàn bộ tiếng Việt + dấu tổ hợp (BMP) thay \p{L}\p{M} + cờ /u để tránh V8 biên dịch bảng Unicode 140k ký tự (~800ms lag!)
+const VI_WORD_CHAR_CLASS = '[a-zA-Z0-9\\u00C0-\\u024F\\u1E00-\\u1EFF\\u0300-\\u036F]';
 
 export function viWordRe(pattern: string): RegExp {
-  return new RegExp(`(?<!${VI_WORD_CHAR_CLASS})(?:${pattern})(?!${VI_WORD_CHAR_CLASS})`, 'iu');
+  return new RegExp(`(?<!${VI_WORD_CHAR_CLASS})(?:${pattern})(?!${VI_WORD_CHAR_CLASS})`, 'i');
 }
 
 function wrapSvg(body: string, sw = 2.5): string {
