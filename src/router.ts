@@ -127,7 +127,7 @@ function showRouteLoadingIndicator(root?: HTMLElement): () => void {
   if (typeof document === 'undefined' || !document.body) return () => {};
   let bar: HTMLElement | null = null;
   let card: HTMLElement | null = null;
-  const timer = window.setTimeout(() => {
+  const barTimer = window.setTimeout(() => {
     if (!document.querySelector('[data-route-loading-bar]')) {
       bar = document.createElement('div');
       bar.className = 'yb-route-loading-bar';
@@ -136,7 +136,9 @@ function showRouteLoadingIndicator(root?: HTMLElement): () => void {
       bar.setAttribute('aria-label', 'Đang tải màn hình');
       document.body.appendChild(bar);
     }
-    // Item #10 + Audit P7: Hiển thị trạng thái tải tại chỗ trên khung chính để không trắng trang hoặc để nội dung cũ gây hiểu nhầm
+  }, 160);
+  const cardTimer = window.setTimeout(() => {
+    // Chỉ thay nội dung khung chính khi màn kế tiếp thực sự tải lâu (>360ms), tránh chớp giật khi chuyển màn nhanh
     const mainSlot = root?.querySelector<HTMLElement>('[data-shell-body]');
     if (mainSlot && !mainSlot.querySelector('[data-route-loading-card]')) {
       card = document.createElement('div');
@@ -150,9 +152,10 @@ function showRouteLoadingIndicator(root?: HTMLElement): () => void {
         '<div style="font-size:15px;font-weight:800;color:var(--ac-brand-text);margin-bottom:4px;">Đang mở nội dung…</div><div style="font-size:12.5px;color:var(--ac-muted);">Vui lòng chờ trong giây lát.</div>';
       mainSlot.replaceChildren(card);
     }
-  }, 40);
+  }, 360);
   return () => {
-    window.clearTimeout(timer);
+    window.clearTimeout(barTimer);
+    window.clearTimeout(cardTimer);
     if (bar) {
       bar.remove();
       bar = null;
@@ -1019,22 +1022,24 @@ export async function startRouter(root: HTMLElement): Promise<void> {
 
   const onLinkIntent = (ev: Event) => {
     const target = ev.target as HTMLElement | null;
-    const anchor = target?.closest?.('a[href^="#/"]') as HTMLAnchorElement | null;
-    const href = anchor?.getAttribute('href');
-    if (href) prefetchRouteModule(href);
+    if (!target || typeof target.closest !== 'function') return;
+    const anchor = target.tagName === 'A' ? (target as HTMLAnchorElement) : (target.closest('a[href^="#/"]') as HTMLAnchorElement | null);
+    if (!anchor) return;
+    const href = anchor.getAttribute('href');
+    if (href && href.startsWith('#/')) prefetchRouteModule(href);
   };
 
   window.addEventListener('hashchange', onHashChange);
   window.addEventListener('popstate', onHashChange);
   document.addEventListener('click', onSameHashClick);
-  document.addEventListener('pointerenter', onLinkIntent, true);
+  document.addEventListener('mouseover', onLinkIntent, { passive: true });
   document.addEventListener('focusin', onLinkIntent, true);
   teardownActiveRouter = () => {
     teardownAssistive();
     window.removeEventListener('hashchange', onHashChange);
     window.removeEventListener('popstate', onHashChange);
     document.removeEventListener('click', onSameHashClick);
-    document.removeEventListener('pointerenter', onLinkIntent, true);
+    document.removeEventListener('mouseover', onLinkIntent);
     document.removeEventListener('focusin', onLinkIntent, true);
   };
   await navigate();

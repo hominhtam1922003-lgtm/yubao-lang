@@ -2,6 +2,7 @@ import { createEmptyCard, fsrs, generatorParameters, Rating, State, type Grade }
 import type { CardFacet, ExampleSentence, ReviewRating } from '../types/curriculum';
 import {
   getDb,
+  invalidateDbReadCache,
   type ActiveLanguage,
   type CurrencyLedger,
   type FsrsReviewLogRecord,
@@ -311,6 +312,7 @@ async function readOrInitProgressUnlocked(): Promise<{
   db: Awaited<ReturnType<typeof getDb>>;
   rec: ProgressRecord;
 }> {
+  invalidateDbReadCache('progress');
   const db = await getDb();
   let rec = await db.get('progress', 'main');
   if (!rec) {
@@ -334,6 +336,7 @@ async function readOrInitSettingsUnlocked(): Promise<{
   db: Awaited<ReturnType<typeof getDb>>;
   rec: SettingsRecord;
 }> {
+  invalidateDbReadCache('settings');
   const db = await getDb();
   let rec = await db.get('settings', 'user');
   if (!rec) {
@@ -355,6 +358,11 @@ async function readOrInitSettingsUnlocked(): Promise<{
 }
 
 export async function ensureProgress(): Promise<ProgressRecord> {
+  const db = await getDb();
+  const existing = await db.get('progress', 'main');
+  if (existing && existing.weeklyResetKey && !(currentWeekKey() > existing.weeklyResetKey)) {
+    return existing;
+  }
   return withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
     const { rec } = await readOrInitProgressUnlocked();
     return rec;
@@ -362,6 +370,21 @@ export async function ensureProgress(): Promise<ProgressRecord> {
 }
 
 export async function ensureSettings(): Promise<SettingsRecord> {
+  const db = await getDb();
+  const existing = await db.get('settings', 'user');
+  if (existing) {
+    setActiveAntiGuessingAgeBand(resolveEffectiveAgeBand(existing));
+    const scope = getActiveAccountScope();
+    if (hydratedFsrsWeightsScope !== scope) {
+      hydratedFsrsWeightsScope = scope;
+      if (isValidFsrsWeightVector(existing.customFsrsWeights)) {
+        applyOptimizedFsrsWeights(existing.customFsrsWeights);
+      } else {
+        applyOptimizedFsrsWeights(null);
+      }
+    }
+    return existing;
+  }
   return withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
     const { rec } = await readOrInitSettingsUnlocked();
     return rec;
@@ -393,6 +416,7 @@ export async function saveSettings(
   opts?: { isNavigation?: boolean },
 ): Promise<SettingsRecord> {
   return withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
+    invalidateDbReadCache('settings');
     const { db, rec: cur } = await readOrInitSettingsUnlocked();
     const nowIso = getTrustedNowIso();
     const nextFieldUpdatedAt: Partial<Record<SettingsFieldKey, string>> = { ...(cur.fieldUpdatedAt ?? {}) };

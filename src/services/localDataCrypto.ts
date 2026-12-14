@@ -49,6 +49,15 @@ let aesKeyPromise: Promise<CryptoKey | null> | null = null;
 let keystoreDbPromise: Promise<IDBPDatabase | null> | null = null;
 let cachedSyncKeyBytes: Uint8Array | null = null;
 let cachedSyncKeySalt: string | null = null;
+let legacyVaultKeyCleaned = false;
+let syncCryptoEpoch = 1;
+
+const sharedTextEncoder = new TextEncoder();
+const sharedTextDecoder = new TextDecoder();
+
+export function getSyncCryptoEpoch(): number {
+  return syncCryptoEpoch;
+}
 
 export function isSensitiveStorageKey(key: string): boolean {
   if (!key || EXEMPT_META_KEYS.has(key)) return false;
@@ -68,12 +77,21 @@ function fillRandomBytes(out: Uint8Array): Uint8Array {
 }
 
 function bytesToBase64Url(bytes: Uint8Array): string {
-  let bin = '';
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  const b64 =
-    typeof btoa === 'function'
-      ? btoa(bin)
-      : Buffer.from(bytes).toString('base64');
+  let b64: string;
+  if (typeof btoa === 'function') {
+    const CHUNK = 8192;
+    if (bytes.length <= CHUNK) {
+      b64 = btoa(String.fromCharCode(...bytes));
+    } else {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += CHUNK) {
+        bin += String.fromCharCode(...bytes.subarray(i, Math.min(i + CHUNK, bytes.length)));
+      }
+      b64 = btoa(bin);
+    }
+  } else {
+    b64 = Buffer.from(bytes).toString('base64');
+  }
   return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
@@ -107,7 +125,7 @@ function rotl32(v: number, r: number): number {
 }
 
 function deriveSyncKeyForSalt(deviceSalt: string): Uint8Array {
-  const seed = new TextEncoder().encode(`yb-sync-kdf-v2|${getOriginTag()}|${deviceSalt}|yubao-lang-local-shield`);
+  const seed = sharedTextEncoder.encode(`yb-sync-kdf-v2|${getOriginTag()}|${deviceSalt}|yubao-lang-local-shield`);
   const out = new Uint8Array(32);
   let s0 = 0x6a09e667;
   let s1 = 0xbb67ae85;
@@ -142,9 +160,12 @@ function deriveSyncKeyBytes(): { keyBytes: Uint8Array; deviceSalt: string } {
   let deviceSalt = 'dev-fallback';
   try {
     if (typeof localStorage !== 'undefined') {
-      // Dọn khoá plaintext cũ nếu còn sót từ bản nháp trước
-      if (localStorage.getItem('yubao-vault-material-v1') !== null) {
-        localStorage.removeItem('yubao-vault-material-v1');
+      // Dọn khoá plaintext cũ nếu còn sót từ bản nháp trước (chỉ cần chạy 1 lần mỗi phiên)
+      if (!legacyVaultKeyCleaned) {
+        legacyVaultKeyCleaned = true;
+        if (localStorage.getItem('yubao-vault-material-v1') !== null) {
+          localStorage.removeItem('yubao-vault-material-v1');
+        }
       }
       let existingDev = localStorage.getItem('yubao-device-id-v1');
       if (!existingDev || !/^[a-zA-Z0-9_-]{6,48}$/.test(existingDev)) {
@@ -179,6 +200,8 @@ export function resetLocalCryptoKeyForTests(): void {
   keystoreDbPromise = null;
   cachedSyncKeyBytes = null;
   cachedSyncKeySalt = null;
+  legacyVaultKeyCleaned = false;
+  syncCryptoEpoch += 1;
 }
 
 /**
@@ -249,9 +272,8 @@ export function isSealedLocalValue(raw: string | null): boolean {
 
 export function sealLocalStorageValue(storageKey: string, plaintext: string): string {
   const { keyBytes } = deriveSyncKeyBytes();
-  const encoder = new TextEncoder();
-  const plainBytes = encoder.encode(plaintext);
-  const ctxBytes = encoder.encode(`${getOriginTag()}|${storageKey}`);
+  const plainBytes = sharedTextEncoder.encode(plaintext);
+  const ctxBytes = sharedTextEncoder.encode(`${getOriginTag()}|${storageKey}`);
   const nonce = fillRandomBytes(new Uint8Array(8));
   const stream = deriveKeystream(keyBytes, ctxBytes, nonce, plainBytes.length);
   const cipher = new Uint8Array(plainBytes.length);
@@ -288,8 +310,7 @@ export function unsealLocalStorageValue(storageKey: string, stored: string | nul
   const cipher = packed.subarray(8, packed.length - 8);
   const mac = packed.subarray(packed.length - 8);
   const { keyBytes, deviceSalt } = deriveSyncKeyBytes();
-  const encoder = new TextEncoder();
-  const ctxBytes = encoder.encode(`${getOriginTag()}|${storageKey}`);
+  const ctxBytes = sharedTextEncoder.encode(`${getOriginTag()}|${storageKey}`);
 
   const tryOpenWithKey = (candidateKey: Uint8Array): string | null => {
     const expectedMac = computeEnvelopeMac(candidateKey, ctxBytes, nonce, cipher);
@@ -301,7 +322,7 @@ export function unsealLocalStorageValue(storageKey: string, stored: string | nul
     for (let i = 0; i < cipher.length; i++) {
       plain[i] = cipher[i] ^ stream[i];
     }
-    return new TextDecoder().decode(plain);
+    return sharedTextDecoder.decode(plain);
   };
 
   const direct = tryOpenWithKey(keyBytes);
@@ -428,8 +449,8 @@ export async function encryptSensitiveRecordAesGcm<T>(recordNamespace: string, p
     return sealLocalStorageValue(recordNamespace, json);
   }
   const iv = fillRandomBytes(new Uint8Array(12));
-  const aad = new TextEncoder().encode(`${getOriginTag()}|${recordNamespace}`);
-  const plainBytes = new TextEncoder().encode(json);
+  const aad = sharedTextEncoder.encode(`${getOriginTag()}|${recordNamespace}`);
+  const plainBytes = sharedTextEncoder.encode(json);
   const cipherBuf = await subtle.encrypt(
     { name: 'AES-GCM', iv: iv as BufferSource, additionalData: aad as BufferSource },
     cryptoKey,
@@ -464,14 +485,14 @@ export async function decryptSensitiveRecordAesGcm<T>(
     }
     const iv = packed.subarray(0, 12);
     const cipherBytes = packed.subarray(12);
-    const aad = new TextEncoder().encode(`${getOriginTag()}|${recordNamespace}`);
+    const aad = sharedTextEncoder.encode(`${getOriginTag()}|${recordNamespace}`);
     try {
       const plainBuf = await subtle.decrypt(
         { name: 'AES-GCM', iv: iv as BufferSource, additionalData: aad as BufferSource },
         cryptoKey,
         cipherBytes as BufferSource,
       );
-      const parsed = JSON.parse(new TextDecoder().decode(plainBuf)) as T;
+      const parsed = JSON.parse(sharedTextDecoder.decode(plainBuf)) as T;
       return { ok: true, data: parsed, migratedFromLegacy: false, tampered: false };
     } catch {
       return { ok: false, data: null, migratedFromLegacy: false, tampered: true };

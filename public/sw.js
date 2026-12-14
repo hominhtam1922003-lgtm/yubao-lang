@@ -28,9 +28,21 @@ async function estimateCachedResponseBytes(res) {
   return 16 * 1024;
 }
 
+const lastTouchAt = new Map();
+const lastTrimAt = new Map();
+const TOUCH_THROTTLE_MS = 60_000;
+const TRIM_THROTTLE_MS = 20_000;
+
 async function touchCacheEntry(cache, req, hit) {
   try {
     if (!hit || typeof hit.clone !== 'function') return;
+    const key = typeof req === 'string' ? req : req?.url || '';
+    const now = Date.now();
+    if (key && now - (lastTouchAt.get(key) || 0) < TOUCH_THROTTLE_MS) return;
+    if (key) {
+      lastTouchAt.set(key, now);
+      if (lastTouchAt.size > 400) lastTouchAt.clear();
+    }
     const copy = hit.clone();
     await cache.delete(req);
     await cache.put(req, copy);
@@ -39,11 +51,15 @@ async function touchCacheEntry(cache, req, hit) {
   }
 }
 
-async function trimCacheLru(cacheName, budget) {
+async function trimCacheLru(cacheName, budget, force = false) {
   try {
+    const now = Date.now();
+    if (!force && now - (lastTrimAt.get(cacheName) || 0) < TRIM_THROTTLE_MS) return;
+    lastTrimAt.set(cacheName, now);
     const cache = await caches.open(cacheName);
     const keys = await cache.keys();
     if (!Array.isArray(keys) || keys.length === 0) return;
+    if (!force && keys.length <= Math.floor(budget.maxEntries * 0.85)) return;
     const sizes = [];
     let totalBytes = 0;
     for (const req of keys) {
@@ -109,9 +125,9 @@ self.addEventListener('message', (event) => {
   } else if (event?.data?.type === 'YUBAO_ENFORCE_CACHE_BUDGET') {
     event.waitUntil(
       Promise.all([
-        trimCacheLru(AUDIO_CACHE, CACHE_BUDGET.audio),
-        trimCacheLru(STROKES_CACHE, CACHE_BUDGET.strokes),
-        trimCacheLru(CACHE_NAME, CACHE_BUDGET.shell),
+        trimCacheLru(AUDIO_CACHE, CACHE_BUDGET.audio, true),
+        trimCacheLru(STROKES_CACHE, CACHE_BUDGET.strokes, true),
+        trimCacheLru(CACHE_NAME, CACHE_BUDGET.shell, true),
       ]),
     );
   } else if (event?.data?.type === 'YUBAO_PURGE_MEDIA_CACHES') {
@@ -149,25 +165,29 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Tài nguyên tĩnh có hash nội dung trong /assets/ (.js, .css, .woff2): cache-first để chuyển màn/mở lại tức thì 0ms
-  if (
-    url.pathname.includes('/assets/') &&
-    (url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || url.pathname.endsWith('.woff2'))
-  ) {
+  // Tài nguyên tĩnh có hash nội dung trong /assets/ (.js, .css, .woff2),
+  // tệp nội dung niêm phong có gắn phiên bản (.ybc?v=...) và gói minh hoạ tĩnh Fluent:
+  // cache-first để chuyển màn/mở bài tức thì 0ms không chờ mạng.
+  const isImmutableAsset =
+    (url.pathname.includes('/assets/') &&
+      (url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || url.pathname.endsWith('.woff2'))) ||
+    (url.pathname.endsWith('.ybc') && url.searchParams.has('v')) ||
+    (url.pathname.includes('/illustrations/fluent/pack-') && url.pathname.endsWith('.json'));
+  if (isImmutableAsset) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
         cache.match(req).then((hit) => {
           if (hit) {
-            void touchCacheEntry(cache, req, hit);
             return hit;
           }
           return fetch(req).then((res) => {
             const ct = (res.headers && res.headers.get('content-type')) || '';
             const isHtmlFallback = /text\/html/i.test(ct);
             if (res.ok && res.status === 200 && !isHtmlFallback) {
-              cache
+              const bgWrite = cache
                 .put(req, res.clone())
                 .then(() => trimCacheLru(CACHE_NAME, CACHE_BUDGET.shell));
+              if (typeof event.waitUntil === 'function') event.waitUntil(bgWrite);
             }
             return res;
           });

@@ -805,7 +805,10 @@ const ABSTRACT_NO_EMOJI_TARGETS = new Set([
   '恐れ入ります', 'さきほど', 'ご指摘', 'ご足労', '要約', '読解力', '語感',
 ]);
 
-export function getVisualCueForMeaning(meaningVi: string, targetText = ''): VisualCue {
+const visualCueMemo = new Map<string, VisualCue>();
+const MAX_VISUAL_CUE_MEMO = 2000;
+
+function computeVisualCueForMeaning(meaningVi: string, targetText: string): VisualCue {
   const normTarget = String(targetText ?? '').trim().toLowerCase().replace(/[.!?。！？]+$/g, '');
   if (normTarget) {
     if (ABSTRACT_NO_EMOJI_TARGETS.has(normTarget)) {
@@ -842,6 +845,18 @@ export function getVisualCueForMeaning(meaningVi: string, targetText = ''): Visu
     if (genFull) return genFull;
   }
   return NEUTRAL_WORD_CUE;
+}
+
+export function getVisualCueForMeaning(meaningVi: string, targetText = ''): VisualCue {
+  const key = `${meaningVi}\u0000${targetText}`;
+  const hit = visualCueMemo.get(key);
+  if (hit) return hit;
+  const res = computeVisualCueForMeaning(meaningVi, targetText);
+  if (visualCueMemo.size >= MAX_VISUAL_CUE_MEMO) {
+    visualCueMemo.clear();
+  }
+  visualCueMemo.set(key, res);
+  return res;
 }
 
 function renderVisualSvgPayload(cue: VisualCue): { innerSvg: string; packAttr: string; loadedAttr: string; cls: string } {

@@ -9,6 +9,7 @@
  *   và migration trong suốt không mất dữ liệu plaintext cũ khi đọc lần đầu.
  */
 import {
+  getSyncCryptoEpoch,
   isSensitiveStorageKey,
   sealLocalStorageValue,
   unsealLocalStorageValue,
@@ -37,6 +38,7 @@ export interface StorageDiagnostics {
 const ramBuffer = new Map<string, string>();
 const dirtyRamKeys = new Set<string>();
 const sessionRamBuffer = new Map<string, string>();
+const sealedReadCache = new Map<string, { raw: string; plain: string; epoch: number; devId: string | null }>();
 let writeFailureCount = 0;
 let idbWriteFailureCount = 0;
 let suspectedPrivateMode = false;
@@ -170,6 +172,7 @@ export function resetStorageDiagnosticsForTests(): void {
   ramBuffer.clear();
   dirtyRamKeys.clear();
   sessionRamBuffer.clear();
+  sealedReadCache.clear();
   writeFailureCount = 0;
   idbWriteFailureCount = 0;
   suspectedPrivateMode = false;
@@ -181,11 +184,13 @@ export function clearRamStorageKeys(keys?: readonly string[]): void {
   if (!keys) {
     ramBuffer.clear();
     dirtyRamKeys.clear();
+    sealedReadCache.clear();
     return;
   }
   for (const k of keys) {
     ramBuffer.delete(k);
     dirtyRamKeys.delete(k);
+    sealedReadCache.delete(k);
   }
 }
 
@@ -255,19 +260,32 @@ export function safeStorageGetItem(key: string): string | null {
     const raw = ls.getItem(key);
     if (raw !== null) {
       if (isSensitiveStorageKey(key)) {
+        const epoch = getSyncCryptoEpoch();
+        const curDevId = ls.getItem(DEVICE_ID_STORAGE_KEY);
+        const cached = sealedReadCache.get(key);
+        if (cached && cached.raw === raw && cached.epoch === epoch && cached.devId === curDevId) {
+          ramBuffer.set(key, cached.plain);
+          return cached.plain;
+        }
         const opened = unsealLocalStorageValue(key, raw);
         if (!opened.ok || opened.value === null) {
           ramBuffer.delete(key);
+          sealedReadCache.delete(key);
           return null;
         }
         // YL-133: Tự động migration plaintext cũ sang phong bì bảo vệ mà không làm mất dữ liệu
+        let effectiveRaw = raw;
         if (opened.legacyPlaintext) {
           try {
-            ls.setItem(key, sealLocalStorageValue(key, opened.value));
+            const sealed = sealLocalStorageValue(key, opened.value);
+            ls.setItem(key, sealed);
+            effectiveRaw = sealed;
           } catch {
             // Không chặn luồng đọc nếu storage tạm chỉ-đọc
           }
         }
+        const postDevId = ls.getItem(DEVICE_ID_STORAGE_KEY);
+        sealedReadCache.set(key, { raw: effectiveRaw, plain: opened.value, epoch, devId: postDevId });
         ramBuffer.set(key, opened.value);
         return opened.value;
       }
@@ -276,6 +294,7 @@ export function safeStorageGetItem(key: string): string | null {
     }
     // localStorage hoạt động bình thường nhưng khóa đã bị xóa/chưa tồn tại -> không trả bản cũ trong RAM
     ramBuffer.delete(key);
+    sealedReadCache.delete(key);
     return null;
   } catch {
     return ramBuffer.has(key) ? (ramBuffer.get(key) ?? null) : null;
@@ -305,6 +324,14 @@ export function safeStorageSetItem(key: string, value: string, context: string):
       return false;
     }
     dirtyRamKeys.delete(key);
+    if (isSensitiveStorageKey(key)) {
+      sealedReadCache.set(key, {
+        raw: storedPayload,
+        plain: value,
+        epoch: getSyncCryptoEpoch(),
+        devId: ls.getItem(DEVICE_ID_STORAGE_KEY),
+      });
+    }
     if (dirtyRamKeys.size > 0) {
       flushRamBufferToStorage();
     }
@@ -320,6 +347,7 @@ export function safeStorageSetItem(key: string, value: string, context: string):
 export function safeStorageRemoveItem(key: string, context: string): boolean {
   ramBuffer.delete(key);
   dirtyRamKeys.delete(key);
+  sealedReadCache.delete(key);
   try {
     const ls = getSafeLocalStorage();
     if (!ls) return true;

@@ -572,27 +572,11 @@ class AudioService {
     if (this.sfxMaster) return this.sfxMaster;
     try {
       const master = ctx.createGain();
-      master.gain.value = 0.78;
+      master.gain.value = 0.84;
       master.connect(ctx.destination);
-      if (typeof ctx.createConvolver === 'function' && typeof ctx.createBuffer === 'function') {
+      if (typeof ctx.createBuffer === 'function') {
         const sr = ctx.sampleRate || 44100;
-        const irLen = Math.max(256, Math.floor(sr * 0.42));
-        const ir = ctx.createBuffer(2, irLen, sr);
-        for (let ch = 0; ch < 2; ch += 1) {
-          const data = ir.getChannelData(ch);
-          for (let i = 0; i < irLen; i += 1) {
-            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / irLen, 2.8) * 0.30;
-          }
-        }
-        const conv = ctx.createConvolver();
-        conv.buffer = ir;
-        const wet = ctx.createGain();
-        wet.gain.value = 0.22;
-        master.connect(conv);
-        conv.connect(wet);
-        wet.connect(ctx.destination);
-
-        const nLen = Math.max(128, Math.floor(sr * 0.06));
+        const nLen = Math.max(128, Math.min(1024, Math.floor(sr * 0.02)));
         const nb = ctx.createBuffer(1, nLen, sr);
         const nd = nb.getChannelData(0);
         for (let i = 0; i < nLen; i += 1) nd[i] = Math.random() * 2 - 1;

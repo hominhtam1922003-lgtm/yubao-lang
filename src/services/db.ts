@@ -334,6 +334,72 @@ function createMemoryFallbackDb(): IDBPDatabase<YubaoLangDb> {
 
 const ENCRYPTED_IDB_STORES = new Set<StoreName>(['settings', 'progress']);
 
+const dbSingletonCache = new Map<string, { val: unknown; rev: string }>();
+let dbCardsAllCache: SrsCardRecord[] | null = null;
+let idbRevCounter = 0;
+
+function getSharedFallbackRevMap(): Map<string, string> {
+  const g = globalThis as unknown as { __yubaoIdbRevMap?: Map<string, string> };
+  if (!g.__yubaoIdbRevMap) g.__yubaoIdbRevMap = new Map();
+  return g.__yubaoIdbRevMap;
+}
+
+function readCrossTabStoreRev(store: StoreName): string {
+  try {
+    if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
+      const val = localStorage.getItem(`yubao-idb-rev:${store}`);
+      if (val !== null) return val;
+    }
+  } catch {
+    // ignore restricted storage
+  }
+  return getSharedFallbackRevMap().get(store) ?? '0';
+}
+
+function bumpCrossTabStoreRev(store: StoreName): string {
+  idbRevCounter += 1;
+  const rev = `${Date.now().toString(36)}-${idbRevCounter.toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+  getSharedFallbackRevMap().set(store, rev);
+  try {
+    if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') {
+      localStorage.setItem(`yubao-idb-rev:${store}`, rev);
+    }
+  } catch {
+    // ignore restricted storage
+  }
+  return rev;
+}
+
+function cloneCachedValue<T>(val: T): T {
+  if (val === null || val === undefined || typeof val !== 'object') return val;
+  if (typeof structuredClone === 'function') {
+    try {
+      return structuredClone(val);
+    } catch {
+      // fall through
+    }
+  }
+  return JSON.parse(JSON.stringify(val)) as T;
+}
+
+export function invalidateDbReadCache(store?: StoreName): void {
+  if (!store) {
+    dbSingletonCache.clear();
+    dbCardsAllCache = null;
+    return;
+  }
+  if (store === 'cards') {
+    dbCardsAllCache = null;
+    return;
+  }
+  if (ENCRYPTED_IDB_STORES.has(store)) {
+    const prefix = `${store}:`;
+    for (const k of Array.from(dbSingletonCache.keys())) {
+      if (k.startsWith(prefix)) dbSingletonCache.delete(k);
+    }
+  }
+}
+
 interface EncryptedIdbEnvelope {
   id: string;
   __enc: string;
@@ -419,14 +485,37 @@ function wrapEncryptedDb(rawDb: IDBPDatabase<YubaoLangDb>): IDBPDatabase<YubaoLa
       return currentRawDb.objectStoreNames;
     },
     async get(store: StoreName, key: string) {
+      if (ENCRYPTED_IDB_STORES.has(store)) {
+        const cacheKey = `${store}:${key}`;
+        const curRev = readCrossTabStoreRev(store);
+        const hit = dbSingletonCache.get(cacheKey);
+        if (hit && hit.rev === curRev) {
+          return cloneCachedValue(hit.val);
+        }
+        const resolved = await withReconnectRetry(async (dbRef) => {
+          const raw = await dbRef.get(store, key as never);
+          return await unsealIdbRecordIfSensitive(dbRef, store, raw);
+        });
+        if (resolved !== undefined) {
+          dbSingletonCache.set(cacheKey, { val: cloneCachedValue(resolved), rev: readCrossTabStoreRev(store) });
+        }
+        return resolved;
+      }
       return await withReconnectRetry(async (dbRef) => {
         const raw = await dbRef.get(store, key as never);
         return await unsealIdbRecordIfSensitive(dbRef, store, raw);
       });
     },
     async getAll(store: StoreName) {
+      if (store === 'cards' && dbCardsAllCache !== null) {
+        return dbCardsAllCache.map((c) => ({ ...c, tags: [...c.tags], card: { ...c.card } }));
+      }
       return await withReconnectRetry(async (dbRef) => {
         const all = await dbRef.getAll(store);
+        if (store === 'cards') {
+          dbCardsAllCache = (all as SrsCardRecord[]).map((c) => ({ ...c, tags: [...c.tags], card: { ...c.card } }));
+          return all;
+        }
         if (!ENCRYPTED_IDB_STORES.has(store)) return all;
         const out: unknown[] = [];
         for (const item of all) {
@@ -438,19 +527,50 @@ function wrapEncryptedDb(rawDb: IDBPDatabase<YubaoLangDb>): IDBPDatabase<YubaoLa
     },
     async put(store: StoreName, val: Record<string, unknown>) {
       const toWrite = await sealIdbRecordIfSensitive(store, val);
-      return await withReconnectRetry((dbRef) => dbRef.put(store, toWrite as never));
+      const res = await withReconnectRetry((dbRef) => dbRef.put(store, toWrite as never));
+      if (ENCRYPTED_IDB_STORES.has(store)) {
+        const id = String(val.id ?? (store === 'settings' ? 'user' : 'main'));
+        const nextRev = bumpCrossTabStoreRev(store);
+        if (isEncryptedIdbEnvelope(val)) {
+          dbSingletonCache.delete(`${store}:${id}`);
+        } else {
+          dbSingletonCache.set(`${store}:${id}`, { val: cloneCachedValue(val), rev: nextRev });
+        }
+      } else if (store === 'cards') {
+        dbCardsAllCache = null;
+      }
+      return res;
     },
     async delete(store: StoreName, key: string) {
-      return await withReconnectRetry((dbRef) => dbRef.delete(store, key as never));
+      const res = await withReconnectRetry((dbRef) => dbRef.delete(store, key as never));
+      if (ENCRYPTED_IDB_STORES.has(store)) {
+        bumpCrossTabStoreRev(store);
+        dbSingletonCache.delete(`${store}:${key}`);
+      } else if (store === 'cards') {
+        dbCardsAllCache = null;
+      }
+      return res;
     },
     async clear(store: StoreName) {
-      return await withReconnectRetry((dbRef) => dbRef.clear(store));
+      const res = await withReconnectRetry((dbRef) => dbRef.clear(store));
+      if (ENCRYPTED_IDB_STORES.has(store)) bumpCrossTabStoreRev(store);
+      invalidateDbReadCache(store);
+      return res;
     },
     transaction(names: StoreName | StoreName[], mode?: IDBTransactionMode) {
       const list = Array.isArray(names) ? names : [names];
       const hasEncrypted = list.some((n) => ENCRYPTED_IDB_STORES.has(n));
       if (!hasEncrypted) {
-        return currentRawDb.transaction(names as never, mode as never);
+        if (list.includes('cards') && mode === 'readwrite') {
+          dbCardsAllCache = null;
+        }
+        const tx = currentRawDb.transaction(names as never, mode as never);
+        if (list.includes('cards') && mode === 'readwrite' && tx?.done) {
+          void tx.done.finally(() => {
+            dbCardsAllCache = null;
+          });
+        }
+        return tx;
       }
       // Khi giao dịch có chứa store mã hoá AES-256-GCM (`settings`/`progress`), thực thi từng thao tác
       // qua `withReconnectRetry` và đợi hoàn tất trong `tx.done` để tránh `TransactionInactiveError` trên Safari/fake-indexeddb
@@ -463,31 +583,31 @@ function wrapEncryptedDb(rawDb: IDBPDatabase<YubaoLangDb>): IDBPDatabase<YubaoLa
             put(val: Record<string, unknown>) {
               const op = (async () => {
                 const toWrite = await sealIdbRecordIfSensitive(store, val);
-                return await withReconnectRetry((dbRef) => dbRef.put(store, toWrite as never));
+                const res = await withReconnectRetry((dbRef) => dbRef.put(store, toWrite as never));
+                if (ENCRYPTED_IDB_STORES.has(store)) {
+                  const id = String(val.id ?? (store === 'settings' ? 'user' : 'main'));
+                  const nextRev = bumpCrossTabStoreRev(store);
+                  if (isEncryptedIdbEnvelope(val)) {
+                    dbSingletonCache.delete(`${store}:${id}`);
+                  } else {
+                    dbSingletonCache.set(`${store}:${id}`, { val: cloneCachedValue(val), rev: nextRev });
+                  }
+                } else if (store === 'cards') {
+                  dbCardsAllCache = null;
+                }
+                return res;
               })();
               pendingOps.push(op);
               return op;
             },
             get(key: string) {
-              return withReconnectRetry(async (dbRef) => {
-                const raw = await dbRef.get(store, key as never);
-                return await unsealIdbRecordIfSensitive(dbRef, store, raw);
-              });
+              return wrapper.get(store, key);
             },
             getAll() {
-              return withReconnectRetry(async (dbRef) => {
-                const all = await dbRef.getAll(store);
-                if (!ENCRYPTED_IDB_STORES.has(store)) return all;
-                const out: unknown[] = [];
-                for (const item of all) {
-                  const plain = await unsealIdbRecordIfSensitive(dbRef, store, item);
-                  if (plain !== undefined) out.push(plain);
-                }
-                return out;
-              });
+              return wrapper.getAll(store);
             },
             clear() {
-              const op = withReconnectRetry((dbRef) => dbRef.clear(store));
+              const op = wrapper.clear(store);
               pendingOps.push(op);
               return op;
             },
@@ -615,6 +735,7 @@ export async function readRawIdbRecord(store: StoreName, key: string): Promise<u
 export async function writeRawIdbRecordForTests(store: StoreName, val: Record<string, unknown>): Promise<void> {
   const rawDb = await getRawDb();
   await rawDb.put(store, val as never);
+  invalidateDbReadCache(store);
 }
 
 const dbClearedListeners = new Set<() => void>();
@@ -642,6 +763,7 @@ export function resetDbHandle(): void {
   dbPromise = null;
   activeDbBackend = 'indexeddb';
   memoryFallbackReason = null;
+  invalidateDbReadCache();
   notifyDbCleared();
 }
 
@@ -651,5 +773,6 @@ export async function clearAllDbStores(): Promise<void> {
   const presentStores = ALL_STORE_NAMES.filter((name) => !db.objectStoreNames || db.objectStoreNames.contains(name));
   // Xóa từng store qua `db.clear(name)` để tương thích tuyệt đối cả store mã hoá (YL-133) lẫn store thường, không bị IDB auto-commit giữa chừng
   await Promise.all(presentStores.map((name) => db.clear(name)));
+  invalidateDbReadCache();
   notifyDbCleared();
 }

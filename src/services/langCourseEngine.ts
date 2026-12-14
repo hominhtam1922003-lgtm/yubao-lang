@@ -139,7 +139,28 @@ const PRESCHOOL_PRIORITY_WORDS: Readonly<Record<string, readonly string[]>> = {
   'en:4': ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'red', 'blue', 'green', 'yellow', 'white', 'black', 'pink', 'purple', 'brown', 'color'],
 };
 
+const langMicroLessonsMemo = new WeakMap<LangUnit, Map<string, LangMicroLesson[]>>();
+
 export function buildLangMicroLessons(
+  unit: LangUnit,
+  stageExtra: LangVocabItem[] = [],
+  lang?: LangCode,
+  opts?: { ageBand?: string },
+): LangMicroLesson[] {
+  const key = `${stageExtra.length}:${stageExtra[0]?.id ?? ''}:${lang ?? ''}:${opts?.ageBand ?? ''}`;
+  let byKey = langMicroLessonsMemo.get(unit);
+  const hit = byKey?.get(key);
+  if (hit) return hit;
+  const computed = buildLangMicroLessonsUncached(unit, stageExtra, lang, opts);
+  if (!byKey) {
+    byKey = new Map();
+    langMicroLessonsMemo.set(unit, byKey);
+  }
+  byKey.set(key, computed);
+  return computed;
+}
+
+function buildLangMicroLessonsUncached(
   unit: LangUnit,
   stageExtra: LangVocabItem[] = [],
   lang?: LangCode,

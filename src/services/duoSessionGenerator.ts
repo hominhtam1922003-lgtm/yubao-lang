@@ -146,7 +146,28 @@ export interface TopicMicroLesson {
  * các Bài học siêu nhỏ chuẩn Duolingo / HelloChinese (5–6 từ mới/bài, tối đa 7 từ)
  * để KHÔNG BAO GIỜ nhồi 24 từ vào 1 bài và KHÔNG bỏ sót bất kỳ từ nào trong 1.315 từ!
  */
+const microLessonsMemoByWords = new WeakMap<WordItem[], Map<string, TopicMicroLesson[]>>();
+
 export function buildTopicMicroLessons(
+  topicId: number,
+  stageTopics: { id: number }[],
+  stageWords: WordItem[],
+  stageLessons: LessonItem[],
+): TopicMicroLesson[] {
+  let byKey = microLessonsMemoByWords.get(stageWords);
+  const memoKey = `${topicId}:${stageTopics.length}:${stageLessons.length}:${stageLessons[0]?.id ?? ''}`;
+  const cached = byKey?.get(memoKey);
+  if (cached) return cached;
+  const computed = buildTopicMicroLessonsUncached(topicId, stageTopics, stageWords, stageLessons);
+  if (!byKey) {
+    byKey = new Map();
+    microLessonsMemoByWords.set(stageWords, byKey);
+  }
+  byKey.set(memoKey, computed);
+  return computed;
+}
+
+function buildTopicMicroLessonsUncached(
   topicId: number,
   stageTopics: { id: number }[],
   stageWords: WordItem[],

@@ -374,8 +374,21 @@ export function auditZhWordsForAgeBand(
   return { allowed, blocked, strippedExamplesCount };
 }
 
+const zhAgeFilterMemo = new WeakMap<WordItem[], Map<AgeBand, WordItem[]>>();
+const langAgeFilterMemo = new WeakMap<LangVocabItem[], Map<AgeBand, LangVocabItem[]>>();
+
 export function filterZhWordsForAgeBand(words: WordItem[], band: AgeBand): WordItem[] {
-  return auditZhWordsForAgeBand(words, band).allowed;
+  if (band === 'adult' || words.length === 0) return words;
+  let byBand = zhAgeFilterMemo.get(words);
+  const hit = byBand?.get(band);
+  if (hit) return hit;
+  const res = auditZhWordsForAgeBand(words, band).allowed;
+  if (!byBand) {
+    byBand = new Map();
+    zhAgeFilterMemo.set(words, byBand);
+  }
+  byBand.set(band, res);
+  return res;
 }
 
 export function auditLangWordsForAgeBand(
@@ -441,7 +454,17 @@ export function auditLangWordsForAgeBand(
 }
 
 export function filterLangWordsForAgeBand(words: LangVocabItem[], band: AgeBand): LangVocabItem[] {
-  return auditLangWordsForAgeBand(words, band).allowed;
+  if (band === 'adult' || words.length === 0) return words;
+  let byBand = langAgeFilterMemo.get(words);
+  const hit = byBand?.get(band);
+  if (hit) return hit;
+  const res = auditLangWordsForAgeBand(words, band).allowed;
+  if (!byBand) {
+    byBand = new Map();
+    langAgeFilterMemo.set(words, byBand);
+  }
+  byBand.set(band, res);
+  return res;
 }
 
 export function filterDuoQuestionsForAgeBand<T extends DuoQuestion>(questions: T[], band: AgeBand): T[] {

@@ -445,16 +445,27 @@ export default defineConfig(({ command }) => {
             if (norm.includes('/node_modules/pinyin-pro/')) {
               return 'vendor-pinyin';
             }
-            if (norm.includes('/node_modules/hanzi-writer/')) {
+            if (
+              norm.includes('/node_modules/hanzi-writer/') ||
+              norm.includes('/src/utils/hanziWriterHelper')
+            ) {
               return 'vendor-hanzi';
             }
-            if (norm.includes('/src/data/lang/english') || norm.includes('/src/data/lang/enSentence')) {
+            if (
+              norm.includes('/src/data/lang/englishCourse') ||
+              norm.includes('/src/data/lang/enSentence') ||
+              norm.includes('/src/utils/langPhoneticLookup')
+            ) {
               return 'lang-en-data';
             }
-            if (norm.includes('/src/data/lang/japanese') || norm.includes('/src/data/lang/jaSingle')) {
+            if (
+              norm.includes('/src/data/lang/japanese') ||
+              norm.includes('/src/data/lang/jaSingle') ||
+              norm.includes('/src/utils/japaneseFurigana')
+            ) {
               return 'lang-ja-data';
             }
-            // Tách rõ phần lõi khởi động nhỏ nhẹ để Rollup không hút code chung vào `screens-leaf` (giữ LCP thấp).
+            // Tách rõ phần lõi khởi động nhỏ nhẹ (0 phụ thuộc vòng với shared-study / vendor-pinyin / lang-en / lang-ja).
             if (
               norm.includes('/src/config/') ||
               norm.includes('/src/router.ts') ||
@@ -481,16 +492,133 @@ export default defineConfig(({ command }) => {
               norm.includes('/src/services/nativeShell.ts') ||
               norm.includes('/src/services/nativeUpdater.ts') ||
               norm.includes('/src/services/yubaoScore.ts') ||
+              norm.includes('/src/services/yubaoBrain.ts') ||
+              norm.includes('/src/services/yubaoLiveCallService.ts') ||
+              norm.includes('/src/services/themeSync.ts') ||
+              norm.includes('/src/services/streakDisplayService.ts') ||
+              norm.includes('/src/services/safariItpGuard.ts') ||
+              norm.includes('/src/services/cdnResilience.ts') ||
+              norm.includes('/src/services/cjkFontPolicy.ts') ||
+              norm.includes('/src/services/learningPenaltyPolicy.ts') ||
+              norm.includes('/src/services/hintPreferenceStore.ts') ||
+              norm.includes('/src/services/studyWellnessService.ts') ||
+              norm.includes('/src/services/firebaseConfig.ts') ||
+              norm.includes('/src/services/securityGuard.ts') ||
+              norm.includes('/src/services/localDataCrypto.ts') ||
+              norm.includes('/src/services/privacyConsent.ts') ||
+              norm.includes('/src/services/fsrsOptimizer.ts') ||
+              norm.includes('/src/services/attemptLogCompactor.ts') ||
+              norm.includes('/src/services/screenProtection.ts') ||
+              norm.includes('/src/services/chunkRecovery.ts') ||
+              norm.includes('/src/services/stageUnlockPolicy') ||
+              norm.includes('/src/services/parentProfileStore') ||
+              norm.includes('/src/services/ageContentGate') ||
+              norm.includes('/src/services/contentVault') ||
+              norm.includes('/src/services/antiGuessingGuard') ||
+              norm.includes('/src/services/weaknessProfile') ||
+              norm.includes('/src/services/errorClassifier') ||
+              norm.includes('/src/services/distractorDiagnostics') ||
+              norm.includes('/src/services/translationGrader') ||
+              norm.includes('/src/services/audioQualityAnalyzer') ||
+              norm.includes('/src/services/toneF0Core') ||
+              norm.includes('/src/services/sessionDraft') ||
+              norm.includes('/src/services/geminiKeyPool') ||
               norm.includes('/src/components/AppShell.ts') ||
+              norm.includes('/src/components/LangShell.ts') ||
               norm.includes('/src/components/AuthModal.ts') ||
               norm.includes('/src/components/BrandMark.ts') ||
               norm.includes('/src/components/CloudSyncIndicator.ts') ||
+              norm.includes('/src/components/SchoolSwitcher.ts') ||
+              norm.includes('/src/components/AppInstallPrompt.ts') ||
+              norm.includes('/src/components/YubaoAssistiveCallButton.ts') ||
+              norm.includes('/src/components/uiFlags.ts') ||
+              norm.includes('/src/components/ParentGateModal') ||
+              norm.includes('/src/components/WellnessBreakModal') ||
+              norm.includes('/src/components/VoiceConsentModal') ||
+              norm.includes('/src/utils/hanziScript') ||
+              norm.includes('/src/utils/haptics.ts') ||
               norm.includes('/src/utils/uiIcons.ts') ||
               norm.includes('/src/utils/html.ts')
             ) {
               return 'app-boot';
             }
-            // Gom nhóm các màn lá (leaf screens) & tiện ích nhỏ để giữ dist/ cách xa trần 20.000 file Cloudflare Pages Free
+            // Tách rõ lõi học tập dùng chung khỏi các màn phụ để Path/Lesson KHÔNG kéo các màn phụ (Song/Mock/Profile/Labs)
+            if (
+              norm.includes('/src/components/WeaknessAdvisorCard') ||
+              norm.includes('/src/components/ConfirmActionModal') ||
+              norm.includes('/src/components/FreeProductionCard') ||
+              norm.includes('/src/components/ListeningCycle4Step') ||
+              norm.includes('/src/components/SpeakingMicPanel') ||
+              norm.includes('/src/components/SentenceToneBreakdown') ||
+              norm.includes('/src/components/SessionDiagnosticSummary') ||
+              norm.includes('/src/components/ToneContourSvg') ||
+              norm.includes('/src/utils/tileDiff') ||
+              norm.includes('/src/utils/vietnameseSearch') ||
+              norm.includes('/src/utils/pinyinLookup') ||
+              norm.includes('/src/utils/shuffle') ||
+              norm.includes('/src/utils/safeConfetti') ||
+              norm.includes('/src/data/foundationCourse') ||
+              norm.includes('/src/data/vocabConceptSvgs') ||
+              norm.includes('/src/data/fluentEmojiIndex') ||
+              norm.includes('/src/data/viUiAudioManifest') ||
+              norm.includes('/src/data/zhTone3Catalog') ||
+              norm.includes('/src/data/lang/englishIpaData') ||
+              norm.includes('/src/services/contentLoader') ||
+              norm.includes('/src/services/stageChunkLoader') ||
+              norm.includes('/src/services/earlyLearnerAdapter') ||
+              norm.includes('/src/services/fluentVisualLoader') ||
+              norm.includes('/src/services/duoSessionGenerator') ||
+              norm.includes('/src/services/langCourseEngine') ||
+              norm.includes('/src/services/learningAdvisor') ||
+              norm.includes('/src/services/prereqGraph') ||
+              norm.includes('/src/services/distractorBalance') ||
+              norm.includes('/src/services/sentenceCurriculumGate') ||
+              norm.includes('/src/services/toneBreakdown') ||
+              norm.includes('/src/services/hanziEngine') ||
+              norm.includes('/src/services/nearSynonymEngine') ||
+              norm.includes('/src/services/enConceptCrossRef') ||
+              norm.includes('/src/services/readingCoverage') ||
+              norm.includes('/src/services/retentionCheck14Day') ||
+              norm.includes('/src/services/promptFirstFeedback') ||
+              norm.includes('/src/services/attemptLogService') ||
+              norm.includes('/src/services/childCopyAdapter') ||
+              norm.includes('/src/services/foundationProgress') ||
+              norm.includes('/src/services/sessionTimerService') ||
+              norm.includes('/src/services/speechScore') ||
+              norm.includes('/src/services/phoneticScoringEngine') ||
+              norm.includes('/src/services/aiTutorService') ||
+              norm.includes('/src/services/parentWorksheet') ||
+              norm.includes('/src/services/pinyinEngine') ||
+              norm.includes('/src/services/referencePeaksLoader') ||
+              norm.includes('/src/services/extensiveListeningCoverage') ||
+              norm.includes('/src/services/prebakedTraps')
+            ) {
+              return 'shared-study';
+            }
+            // Chia 3 nhóm màn phụ tải lười thuần UI (0 phụ thuộc vòng chéo, giữ dist/ < 20.000 file Cloudflare Pages Free)
+            if (
+              norm.includes('/src/screens/StoriesScreen') ||
+              norm.includes('/src/screens/LangStoriesScreen') ||
+              norm.includes('/src/screens/RadioScreen') ||
+              norm.includes('/src/screens/LangRadioScreen') ||
+              norm.includes('/src/screens/SongLabScreen') ||
+              norm.includes('/src/data/songCatalog')
+            ) {
+              return 'screens-media';
+            }
+            if (
+              norm.includes('/src/screens/HanziLabScreen') ||
+              norm.includes('/src/screens/PinyinLabScreen') ||
+              norm.includes('/src/screens/FoundationLessonScreen') ||
+              norm.includes('/src/screens/MockTestScreen') ||
+              norm.includes('/src/screens/AiTutorScreen') ||
+              norm.includes('/src/screens/MatchMadnessScreen') ||
+              norm.includes('/src/screens/LangMatchMadnessScreen') ||
+              norm.includes('/src/screens/ReviewScreen') ||
+              norm.includes('/src/services/mockExamGenerator')
+            ) {
+              return 'screens-labs';
+            }
             if (
               norm.includes('/src/screens/PrivacyScreen') ||
               norm.includes('/src/screens/TermsScreen') ||
@@ -500,33 +628,10 @@ export default defineConfig(({ command }) => {
               norm.includes('/src/screens/DownloadAppScreen') ||
               norm.includes('/src/screens/NativeAuthBridgeScreen') ||
               norm.includes('/src/screens/LeaderboardScreen') ||
-              norm.includes('/src/screens/AiTutorScreen') ||
-              norm.includes('/src/screens/MockTestScreen') ||
-              norm.includes('/src/screens/MatchMadnessScreen') ||
-              norm.includes('/src/screens/LangMatchMadnessScreen') ||
-              norm.includes('/src/screens/LangStoriesScreen') ||
-              norm.includes('/src/screens/LangRadioScreen') ||
-              norm.includes('/src/screens/StoriesScreen') ||
-              norm.includes('/src/screens/RadioScreen') ||
-              norm.includes('/src/screens/SongLabScreen') ||
-              norm.includes('/src/data/songCatalog') ||
-              norm.includes('/src/screens/HanziLabScreen') ||
-              norm.includes('/src/screens/PinyinLabScreen') ||
-              norm.includes('/src/screens/FoundationLessonScreen') ||
-              norm.includes('/src/screens/ReviewScreen') ||
               norm.includes('/src/screens/ProfileScreen') ||
-              norm.includes('/src/screens/OnboardingScreen') ||
-              norm.includes('/src/components/WeaknessAdvisorCard') ||
-              norm.includes('/src/utils/tileDiff') ||
-              norm.includes('/src/utils/vietnameseSearch') ||
-              norm.includes('/src/services/retentionCheck14Day') ||
-              norm.includes('/src/services/promptFirstFeedback') ||
-              norm.includes('/src/services/attemptLogService') ||
-              norm.includes('/src/services/hanziWriterHelper') ||
-              norm.includes('/src/services/childCopyAdapter') ||
-              norm.includes('/src/services/foundationProgress')
+              norm.includes('/src/screens/OnboardingScreen')
             ) {
-              return 'screens-leaf';
+              return 'screens-account';
             }
             return undefined;
           },

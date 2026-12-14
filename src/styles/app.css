@@ -296,23 +296,33 @@ body {
   font-family: var(--ac-font-ui);
 }
 
-/* --- Study Stage & Ambient Canvas --- */
+/* --- Study Stage & Ambient Canvas (GPU-composited fixed layer, zero scroll repaint) --- */
 .yw-study-stage,
 .ob-landing-stage {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--ac-stage-bg, linear-gradient(135deg, #DDF0FC 0%, #EDF4FE 52%, #DCE3FA 100%));
-  background-attachment: fixed;
+  background: transparent;
   color: var(--ac-ink);
   font-family: var(--ac-font-ui);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  transition: background 280ms ease;
+}
+
+.yw-study-stage::before,
+.ob-landing-stage::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--ac-stage-bg, linear-gradient(135deg, #DDF0FC 0%, #EDF4FE 52%, #DCE3FA 100%));
+  transform: translateZ(0);
 }
 
 .yw-study-stage.is-focus-bg {
-  background: var(--ac-stage-bg, linear-gradient(135deg, #DDF0FC 0%, #EDF4FE 52%, #DCE3FA 100%));
-  background-attachment: fixed;
+  background: transparent;
 }
 
 .yw-study-stage .hanzi {
@@ -369,9 +379,7 @@ body {
   height: 100vh;
   max-height: 100vh;
   border-right: 1px solid var(--ac-sidebar-border);
-  background: var(--ac-sidebar-bg);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  background: rgba(255, 255, 255, 0.80);
   padding: 14px 12px 12px;
   display: flex;
   flex-direction: column;
@@ -1065,10 +1073,8 @@ body {
 }
 
 .ac-rail-card {
-  background: var(--ac-card-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.88);
   border-radius: 18px;
   padding: 12px 15px;
   box-shadow: var(--ac-card-shadow);
@@ -1539,10 +1545,8 @@ body {
   gap: 4px;
   padding: 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   box-shadow: var(--ac-pill-shadow);
 }
 
@@ -1727,10 +1731,8 @@ body {
 }
 
 .yw-study-stage .focus-topbar {
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   border-radius: 999px;
   box-shadow: var(--ac-pill-shadow);
   padding: 8px 14px;
@@ -1857,6 +1859,9 @@ body {
   background: var(--ac-card-bg);
   border: 1px solid rgba(255, 255, 255, 0.88);
   box-shadow: var(--ac-card-shadow);
+  contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
 }
 
 .yw-path-unit-header {
@@ -2054,9 +2059,8 @@ body {
   min-height: 38px;
   padding: 7px 15px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.44);
+  background: rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.48);
   color: #FFFFFF;
   font-family: var(--ac-font-ui);
   font-size: 13px;
@@ -2216,9 +2220,7 @@ body {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px));
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  background: rgba(255, 255, 255, 0.97);
   border-top: 1.5px solid var(--ac-border);
   box-shadow: 0 -12px 34px rgba(15, 23, 42, 0.12);
   animation: ybFeedbackSlideUp 240ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
@@ -2325,9 +2327,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 9800;
-  background: rgba(15, 23, 42, 0.42);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(15, 23, 42, 0.48);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2409,10 +2409,8 @@ body {
     justify-content: space-between;
     gap: 6px;
     padding: 9px 12px;
-    background: rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.94);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
   }
   .ac-mobile-tools-strip {
     display: flex;
@@ -2421,9 +2419,8 @@ body {
     overflow-x: auto;
     scrollbar-width: none;
     padding: 8px 12px;
-    background: rgba(255, 255, 255, 0.42);
-    backdrop-filter: blur(14px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.56);
+    background: rgba(255, 255, 255, 0.78);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
     -webkit-overflow-scrolling: touch;
   }
   .ac-mobile-tools-strip::-webkit-scrollbar { display: none; }
@@ -2543,11 +2540,9 @@ body {
     height: auto;
     max-height: none;
     z-index: 90;
-    border: 1px solid rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(15, 23, 42, 0.08);
     border-radius: 22px;
-    background: rgba(255, 255, 255, 0.84);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
+    background: rgba(255, 255, 255, 0.96);
     box-shadow: 0 12px 32px -6px rgba(15, 23, 42, 0.16);
     padding: 6px 6px;
     flex-direction: row;
@@ -2781,9 +2776,7 @@ html.ac-font-large .clay-card { line-height: 1.55; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(15, 23, 42, 0.68);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  background: rgba(15, 23, 42, 0.82);
   border: 1.5px solid rgba(255, 255, 255, 0.34);
   box-shadow:
     0 10px 26px rgba(15, 23, 42, 0.24),
@@ -2827,10 +2820,10 @@ html.ac-font-large .clay-card { line-height: 1.55; }
 
 @keyframes ybAssistivePulse {
   0%, 100% {
-    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.24), 0 10px 24px rgba(2, 132, 199, 0.32);
+    opacity: 1;
   }
   50% {
-    box-shadow: 0 0 0 10px rgba(14, 165, 233, 0.08), 0 12px 30px rgba(2, 132, 199, 0.42);
+    opacity: 0.86;
   }
 }
 
@@ -2901,10 +2894,8 @@ html.ac-font-large .clay-card { line-height: 1.55; }
   border-radius: 22px;
   padding: 14px;
   pointer-events: auto;
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(26px) saturate(170%);
-  -webkit-backdrop-filter: blur(26px) saturate(170%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 23, 42, 0.08);
   box-shadow:
     0 20px 48px -12px rgba(15, 23, 42, 0.20),
     inset 0 1px 0 rgba(255, 255, 255, 0.7);

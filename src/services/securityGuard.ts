@@ -86,6 +86,13 @@ export function safeJsonParse<T>(raw: string, maxChars = MAX_BACKUP_BYTES): T | 
   if (typeof raw !== 'string' || raw.length === 0 || raw.length > maxChars) return null;
   try {
     const parsed = JSON.parse(raw) as T;
+    if (
+      !raw.includes('__proto__') &&
+      !raw.includes('"constructor"') &&
+      !raw.includes('"prototype"')
+    ) {
+      return parsed;
+    }
     return stripDangerousKeys(parsed);
   } catch {
     return null;

@@ -361,7 +361,7 @@ export function renderAppShell(opts: {
     .filter((g) => g.items.length > 0);
   const mobileToolItems = navItems.filter((n) => !n.mobileCore);
 
-  const yScore = getYubaoScore(lang);
+  const yScore = langScore;
 
   const accentStyle = `--ac-brand:${theme.brand};--ac-brand-deep:${theme.deep};--ac-brand-soft:${theme.soft};--ac-brand-text:${theme.text};`;
   const scriptMode = getHanziScriptMode();
@@ -1349,8 +1349,14 @@ export function renderAppShell(opts: {
         // ignore transient refresh error
       }
     };
+    let railRefreshScheduled = false;
     const unsubRailProgress = onProgressMutated(() => {
-      void refreshRailInPlace();
+      if (railRefreshScheduled) return;
+      railRefreshScheduled = true;
+      queueMicrotask(() => {
+        railRefreshScheduled = false;
+        void refreshRailInPlace();
+      });
     });
   }
 
