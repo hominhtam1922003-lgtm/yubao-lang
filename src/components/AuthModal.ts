@@ -311,7 +311,7 @@ export function openAuthModal(opts?: AuthModalOptions): void {
 
         <label data-auth-consent-wrap style="display:flex;align-items:flex-start;gap:9px;margin-bottom:${requiresParentalConsent ? '10px' : '14px'};padding:10px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid ${consentChecked ? 'var(--ac-brand)' : 'var(--ac-border-strong)'};font-size:12px;color:var(--ac-ink-2);line-height:1.5;cursor:pointer;">
           <input type="checkbox" data-auth-consent-checkbox ${consentChecked ? 'checked' : ''} style="margin-top:2px;width:16px;height:16px;flex-shrink:0;" />
-          <span>Tôi đã đọc và đồng ý với <a href="#/privacy" target="_blank" rel="noopener noreferrer" data-auth-privacy-link style="font-weight:800;color:var(--ac-brand-text);text-decoration:underline;">Chính sách Bảo vệ Dữ liệu Cá nhân</a> (bao gồm việc lưu bản sao lưu tiến độ trên máy chủ Google Firebase ngoài Việt Nam). Nếu người học dưới 16 tuổi, thao tác này do cha/mẹ hoặc người giám hộ thực hiện.</span>
+          <span>Tôi đã đọc và đồng ý với <a href="#/privacy" data-auth-privacy-link style="font-weight:800;color:var(--ac-brand-text);text-decoration:underline;">Chính sách Bảo vệ Dữ liệu Cá nhân</a> (bao gồm việc lưu bản sao lưu tiến độ trên máy chủ Google Firebase ngoài Việt Nam). Nếu người học dưới 16 tuổi, thao tác này do cha/mẹ hoặc người giám hộ thực hiện.</span>
         </label>
 
         ${
@@ -448,6 +448,9 @@ export function openAuthModal(opts?: AuthModalOptions): void {
     `;
 
     backdrop.querySelector('[data-auth-close]')?.addEventListener('click', closeThisModal);
+    backdrop.querySelector('[data-auth-privacy-link]')?.addEventListener('click', () => {
+      closeThisModal();
+    });
     backdrop.querySelectorAll<HTMLInputElement>('[data-guest-sync-choice]').forEach((radio) => {
       radio.addEventListener('change', () => {
         if (!radio.checked) return;

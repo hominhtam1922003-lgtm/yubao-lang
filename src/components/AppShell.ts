@@ -212,6 +212,7 @@ export function renderAppShell(opts: {
     hash.startsWith('#/pinyin-lab') ||
     hash.startsWith('#/stories') ||
     hash.startsWith('#/radio') ||
+    hash.startsWith('#/songs') ||
     hash.startsWith('#/match-madness') ||
     hash.startsWith('#/duo') ||
     hash.startsWith('#/mock-test') ||
@@ -875,11 +876,22 @@ export function renderAppShell(opts: {
   opts.root.querySelectorAll('[data-open-auth]').forEach((el) => {
     el.addEventListener('click', () => openAuthModalWithComplianceGate(opts.settings));
   });
+  const resolveSchoolSwitchTargetHref = (curHash: string, nextLang: ActiveLanguage): string => {
+    const clean = (curHash || '#/path').split('?')[0];
+    const prefix = nextLang === 'zh' ? '#' : `#/${nextLang}`;
+    if (/^#\/(?:(?:en|ja)\/)?songs(\/|$)/.test(clean)) return `${prefix}/songs`;
+    if (/^#\/(?:(?:en|ja)\/)?stories(\/|$)/.test(clean)) return `${prefix}/stories`;
+    if (/^#\/(?:(?:en|ja)\/)?radio(\/|$)/.test(clean)) return `${prefix}/radio`;
+    if (/^#\/(?:(?:en|ja)\/)?mock-test(\/|$)/.test(clean)) return `${prefix}/mock-test`;
+    if (/^#\/(?:(?:en|ja)\/)?ai-tutor(\/|$)/.test(clean)) return `${prefix}/ai-tutor`;
+    if (/^#\/(review|leaderboard|profile)(\/|$)/.test(clean)) return clean;
+    return `${prefix}/path`;
+  };
   opts.root.querySelectorAll<HTMLAnchorElement>('[data-school-lang]').forEach((link) => {
     link.addEventListener('click', async (e) => {
       const nextLang = link.dataset.schoolLang as ActiveLanguage | undefined;
       if (!nextLang) return;
-      const targetHref = nextLang === 'zh' ? '#/path' : `#/${nextLang}/path`;
+      const targetHref = resolveSchoolSwitchTargetHref(window.location.hash, nextLang);
       if (nextLang === lang && window.location.hash === targetHref) return;
       e.preventDefault();
       safeSessionSetItem('yubao-explicit-school-switch', '1');
