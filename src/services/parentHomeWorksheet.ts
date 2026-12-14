@@ -774,6 +774,10 @@ export function renderPrintableWorksheetHtml(ws: ParentHomeWorksheet): string {
     </section>
 
     ${sentenceSection}
+    <footer style="margin-top:20px;padding-top:10px;border-top:1px solid #CBD5E1;font-size:11.5px;color:#475569;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <span>Tạo miễn phí từ <strong>Yubao Lang (https://yubao.online)</strong> — Tự học Tiếng Trung · Anh · Nhật an toàn cho bé, 0 quảng cáo.</span>
+      <span>yubao.online</span>
+    </footer>
   </main>
 
   <section class="ws-answer-page" data-worksheet-answer-page="1">
@@ -785,6 +789,9 @@ export function renderPrintableWorksheetHtml(ws: ParentHomeWorksheet): string {
       <div style="font-size:13px;font-weight:700;">${ws.items.length} mục</div>
     </div>
     ${answerSectionsHtml}
+    <footer style="margin-top:20px;padding-top:10px;border-top:1px solid #CBD5E1;font-size:11.5px;color:#475569;">
+      Yubao Lang (https://yubao.online) · Miễn phí 100%, không quảng cáo.
+    </footer>
   </section>
 </body>
 </html>`;

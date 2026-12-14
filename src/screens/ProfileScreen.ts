@@ -8,6 +8,10 @@ import {
   getBackdropMeta,
   type BackdropId,
 } from '../services/themeSync';
+import {
+  buildReferralShareText,
+  shareOrDownloadAchievementCard,
+} from '../services/shareCardGenerator';
 import { renderCloudSyncIndicatorHtml } from '../components/CloudSyncIndicator';
 import {
   bindAppInstallControls,
@@ -416,7 +420,11 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       <section class="clay-card" style="padding:20px;margin-bottom:18px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
           <h2 style="margin:0;font-size:16.5px;color:var(--ac-ink);">Tiến độ học tập</h2>
-          <button type="button" class="btn btn-sm btn-soft" data-pr-copy-cert>Sao chép Tóm tắt Tiến độ</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-comm" data-pr-share-card>Tải ảnh khoe thành tích</button>
+            <button type="button" class="btn btn-sm btn-soft" data-pr-copy-invite>Mời bạn học miễn phí</button>
+            <button type="button" class="btn btn-sm btn-soft" data-pr-copy-cert>Sao chép Tóm tắt Tiến độ</button>
+          </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
           ${([
@@ -914,6 +922,54 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       void submitRetentionAnswer(retInputEl?.value ?? activeRetInput);
     });
 
+    body.querySelector('[data-pr-share-card]')?.addEventListener('click', async () => {
+      const auth = getAuthState();
+      const refCode = auth.kind === 'signed-in' ? auth.user.uid.slice(0, 8) : undefined;
+      const res = await shareOrDownloadAchievementCard({
+        learnerName: settings.learnerName || 'Học viên Yubao',
+        streakDays: progress.streak,
+        totalXp: progress.xp,
+        zhPct: zhScore.coverage.coveragePct,
+        enPct: enScore.coverage.coveragePct,
+        jaPct: jaScore.coverage.coveragePct,
+        zhWords: zhScore.coverage.symbolsMastered,
+        enSymbols: enScore.coverage.symbolsMastered,
+        jaSymbols: jaScore.coverage.symbolsMastered,
+        refCode,
+      });
+      syncNotice = res.messageVi;
+      render();
+    });
+    body.querySelector('[data-pr-copy-invite]')?.addEventListener('click', async () => {
+      const auth = getAuthState();
+      const refCode = auth.kind === 'signed-in' ? auth.user.uid.slice(0, 8) : undefined;
+      const invite = buildReferralShareText({
+        learnerName: settings.learnerName || 'Mình',
+        streakDays: progress.streak,
+        refCode,
+      });
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+          await navigator.share({
+            title: 'Yubao Lang — Tự học Trung · Anh · Nhật miễn phí 100%',
+            text: invite.text,
+            url: invite.url,
+          });
+          syncNotice = 'Đã chia sẻ link học miễn phí Yubao Lang!';
+          render();
+          return;
+        }
+      } catch {
+        // Fallback sang copy clipboard
+      }
+      try {
+        await navigator.clipboard.writeText(invite.text);
+        syncNotice = 'Đã sao chép lời mời & link yubao.online — dán vào Zalo / Messenger để rủ bạn cùng học nhé!';
+      } catch {
+        syncNotice = invite.url;
+      }
+      render();
+    });
     body.querySelector('[data-pr-copy-cert]')?.addEventListener('click', async () => {
       const txt = `Yubao Lang — Tóm tắt tiến độ học của ${settings.learnerName}: Tiếng Trung (Đã học ${zhScore.coverage.coveragePct}% · Kiểm tra ${zhScore.verified.mockBestPct}% · Mục tiêu giao tiếp ${zhScore.canDo.unlockedCount}/4) · Tiếng Anh (Đã học ${enScore.coverage.coveragePct}% · Kiểm tra ${enScore.verified.mockBestPct}% · Mục tiêu giao tiếp ${enScore.canDo.unlockedCount}/4) · Tiếng Nhật (Đã học ${jaScore.coverage.coveragePct}% · Kiểm tra ${jaScore.verified.mockBestPct}% · Mục tiêu giao tiếp ${jaScore.canDo.unlockedCount}/4). (Thống kê tiến độ tự học trong ứng dụng Yubao Lang, không phải chứng chỉ khảo thí HSK/CEFR/JLPT.)`;
       try {
