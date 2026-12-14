@@ -32,7 +32,7 @@ export const PARITY_FIELDS = [
 
 export const STRICT_PARITY_FIELDS = ['commitSha', 'bundleDigest', 'swSha256', 'indexSha256'];
 
-export async function verifyMirrorParity({
+export async function verifyMirrorParityOnce({
   primaryUrl = 'https://yubao.online',
   mirrorUrl,
   requireExactSha = false,
@@ -206,17 +206,48 @@ export async function verifyMirrorParity({
   };
 }
 
+export async function verifyMirrorParity({
+  primaryUrl = 'https://yubao.online',
+  mirrorUrl,
+  requireExactSha = false,
+  fetchImpl = globalThis.fetch,
+  retries = 1,
+  delayMs = 5_000,
+}) {
+  const maxAttempts = Math.max(1, Number(retries) || 1);
+  let lastResult = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    lastResult = await verifyMirrorParityOnce({
+      primaryUrl,
+      mirrorUrl,
+      requireExactSha,
+      fetchImpl,
+    });
+    lastResult.attempt = attempt;
+    lastResult.maxAttempts = maxAttempts;
+    if (lastResult.ok) return lastResult;
+    if (attempt < maxAttempts && delayMs > 0) {
+      await new Promise((r) => setTimeout(r, delayMs));
+    }
+  }
+  return lastResult;
+}
+
 function parseArgs(argv) {
   const args = {
     primary: process.env.PRIMARY_URL || 'https://yubao.online',
     mirror: process.env.MIRROR_URL || '',
     strictSha: false,
+    retries: 1,
+    delayMs: 5_000,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--primary' && argv[i + 1]) args.primary = argv[++i];
     else if (a === '--mirror' && argv[i + 1]) args.mirror = argv[++i];
     else if (a === '--strict-sha') args.strictSha = true;
+    else if (a === '--retries' && argv[i + 1]) args.retries = Number(argv[++i]) || 1;
+    else if (a === '--delay-ms' && argv[i + 1]) args.delayMs = Number(argv[++i]) || 5_000;
   }
   return args;
 }
@@ -227,6 +258,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
     primaryUrl: cli.primary,
     mirrorUrl: cli.mirror,
     requireExactSha: cli.strictSha,
+    retries: cli.retries,
+    delayMs: cli.delayMs,
   })
     .then((res) => {
       console.log(JSON.stringify(res, null, 2));
@@ -234,7 +267,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
         console.error(`[verify-mirror-parity] FAIL (${res.issues.map((x) => x.code).join(', ')})`);
         process.exit(1);
       }
-      console.log(`[verify-mirror-parity] PASS — bản gương ${res.mirrorUrl} khớp bản chính ${res.primaryUrl}.`);
+      console.log(`[verify-mirror-parity] PASS — bản gương ${res.mirrorUrl} khớp bản chính ${res.primaryUrl} (attempt ${res.attempt}/${res.maxAttempts}).`);
     })
     .catch((err) => {
       console.error(err);

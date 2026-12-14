@@ -189,6 +189,6 @@ jobs:
         run: |
           set -euo pipefail
           MIRROR_URL="https://${CF_PAGES_PROJECT}.pages.dev"
-          node scripts/verify-live-deploy.mjs --url "${MIRROR_URL}" --expected-sha "${EXPECTED_SHA}" --retries 10 --delay-ms 6000
-          node scripts/verify-mirror-parity.mjs --primary "${LIVE_URL}" --mirror "${MIRROR_URL}" --strict-sha
+          node scripts/verify-live-deploy.mjs --url "${MIRROR_URL}" --expected-sha "${EXPECTED_SHA}" --retries 12 --delay-ms 6000
+          node scripts/verify-mirror-parity.mjs --primary "${LIVE_URL}" --mirror "${MIRROR_URL}" --strict-sha --retries 8 --delay-ms 5000
           echo "- Verified Cloudflare Mirror (\`--strict-sha\`): \`${MIRROR_URL}\` == \`${EXPECTED_SHA}\`" >> "$GITHUB_STEP_SUMMARY"
