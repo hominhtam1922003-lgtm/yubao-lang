@@ -162,21 +162,116 @@ export function computeAssistiveSheetPosition(
   };
 }
 
-function detectActiveLessonTargetFromDom(): string {
-  if (typeof document === 'undefined') return '';
-  const selectors = [
-    '[data-lesson-target]',
-    '.duo-prompt-word',
-    '.duo-hanzi',
-    '.ls-hero-word',
-    '.found-hero-char',
-  ];
-  for (const sel of selectors) {
-    const el = document.querySelector<HTMLElement>(sel);
-    const txt = (el?.dataset?.lessonTarget || el?.textContent || '').replace(/\s+/g, ' ').trim();
-    if (txt && txt.length <= 42) return txt;
+export interface VisibleScreenContext {
+  focusTarget: string;
+  screenSummary: string;
+  shortPreview: string;
+}
+
+function cleanScreenPiece(raw: string | null | undefined, maxLen: number): string {
+  return String(raw ?? '')
+    .replace(/[<>{}[\]|`\\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+}
+
+function isInsideIgnoredUi(el: Element | null): boolean {
+  if (!el) return true;
+  return Boolean(
+    el.closest(
+      '.yb-assistive-root, .yw-sidebar, .yw-topbar, .yw-bottom-nav, .yb-pwa-banner, nav, header, footer, [aria-hidden="true"]',
+    ),
+  );
+}
+
+/** Đọc nội dung bài học/câu hỏi thật sự đang hiển thị trên màn hình để Yubao AI nhìn thấy & hướng dẫn chính xác. */
+export function extractVisibleScreenContext(): VisibleScreenContext {
+  if (typeof document === 'undefined') {
+    return { focusTarget: '', screenSummary: '', shortPreview: '' };
   }
-  return '';
+
+  const container =
+    document.querySelector<HTMLElement>('.yw-study-card') ||
+    document.querySelector<HTMLElement>('[data-focus-body]') ||
+    document.querySelector<HTMLElement>('.yw-main') ||
+    document.querySelector<HTMLElement>('[data-shell-body]') ||
+    document.querySelector<HTMLElement>('#app') ||
+    document.body;
+
+  const pickFirst = (selectors: string[], maxLen: number): string => {
+    for (const sel of selectors) {
+      const nodes = container.querySelectorAll<HTMLElement>(sel);
+      for (const el of Array.from(nodes)) {
+        if (isInsideIgnoredUi(el)) continue;
+        const txt = cleanScreenPiece(el.dataset?.lessonTarget || el.textContent, maxLen);
+        if (txt) return txt;
+      }
+    }
+    return '';
+  };
+
+  const badge = pickFirst(['.yw-room-pill', '.duo-badge', '.ls-badge'], 42);
+  const prompt = pickFirst(
+    ['[data-screen-prompt]', '.duo-q-title', '.ls-question-title', 'h2', 'h1', 'h3'],
+    130,
+  );
+  const hero = pickFirst(
+    [
+      '[data-lesson-target]',
+      '.duo-prompt-word',
+      '.duo-hanzi',
+      '.ls-hero-word',
+      '.found-hero-char',
+      '.ipa-text',
+      '.romaji-text',
+    ],
+    48,
+  );
+  const sub = pickFirst(['[data-screen-sub]', '.duo-pinyin', '.ls-sub'], 70);
+
+  const optionEls = Array.from(
+    container.querySelectorAll<HTMLElement>('.yw-match-card, .duo-opt, .ls-opt, [data-f0-opt]'),
+  ).filter((el) => !isInsideIgnoredUi(el));
+  const options: string[] = [];
+  for (const el of optionEls) {
+    const label = cleanScreenPiece(el.textContent, 56);
+    if (label && !options.includes(label)) {
+      options.push(label);
+    }
+    if (options.length >= 3) break;
+  }
+
+  const feedbackEl = document.querySelector<HTMLElement>('.feedback-bar-body');
+  const feedbackTxt = feedbackEl && !isInsideIgnoredUi(feedbackEl) ? cleanScreenPiece(feedbackEl.textContent, 90) : '';
+
+  const parts: string[] = [];
+  if (badge && badge !== prompt) parts.push(badge);
+  if (prompt) parts.push(`Câu hỏi: ${prompt}`);
+  if (hero && !prompt.includes(hero)) parts.push(`Trọng tâm: ${hero}`);
+  if (sub && !prompt.includes(sub)) parts.push(sub);
+  if (options.length > 0) parts.push(`Đáp án: ${options.join('; ')}`);
+  if (feedbackTxt) parts.push(`Phản hồi: ${feedbackTxt}`);
+
+  const screenSummary = cleanScreenPiece(parts.join(' · '), 340);
+
+  let focusTarget = '';
+  if (hero && sub) {
+    focusTarget = cleanScreenPiece(`${hero} (${sub.replace(/^Ví dụ:\s*/i, '')})`, 60);
+  } else if (hero) {
+    focusTarget = cleanScreenPiece(hero, 60);
+  } else if (prompt) {
+    focusTarget = cleanScreenPiece(prompt, 60);
+  }
+
+  const shortPreview = cleanScreenPiece(
+    hero && prompt
+      ? `${hero} — ${prompt}`
+      : prompt || hero || badge || '',
+    76,
+  );
+
+  return { focusTarget, screenSummary, shortPreview };
 }
 
 function loadSavedPosState(): AssistivePosState {
@@ -281,6 +376,10 @@ interface AssistiveRuntime {
   vipRechecking: boolean;
   selectedTopicId: string;
   focusTarget: string;
+  screenSummary: string;
+  screenPreview: string;
+  screenObserver: MutationObserver | null;
+  screenSyncTimer: ReturnType<typeof setTimeout> | null;
   liveState: LiveCallState;
   liveStatusText: string;
   liveErrorText: string;
@@ -308,6 +407,59 @@ function isRuntimeCallActive(rt: AssistiveRuntime): boolean {
     rt.liveState === 'listening' ||
     rt.liveState === 'ending'
   );
+}
+
+function stopScreenContextWatcher(rt: AssistiveRuntime): void {
+  if (rt.screenSyncTimer !== null) {
+    clearTimeout(rt.screenSyncTimer);
+    rt.screenSyncTimer = null;
+  }
+  if (rt.screenObserver) {
+    try {
+      rt.screenObserver.disconnect();
+    } catch {
+      // ignore
+    }
+    rt.screenObserver = null;
+  }
+}
+
+function syncCurrentScreenIntoLiveCall(rt: AssistiveRuntime): void {
+  const ctx = extractVisibleScreenContext();
+  rt.screenSummary = ctx.screenSummary;
+  rt.screenPreview = ctx.shortPreview;
+  if (!rt.userEditedFocus && ctx.focusTarget) {
+    rt.focusTarget = ctx.focusTarget;
+  }
+  const previewEl = rt.sheetEl.querySelector<HTMLElement>('[data-assistive-screen-preview]');
+  if (previewEl) {
+    previewEl.textContent = ctx.shortPreview ? `Đang xem: ${ctx.shortPreview}` : 'Đang theo dõi màn hình học';
+  }
+  if (isRuntimeCallActive(rt) && rt.liveController && ctx.screenSummary) {
+    rt.liveController.sendLiveScreenUpdate(ctx.screenSummary);
+  }
+}
+
+function startScreenContextWatcher(rt: AssistiveRuntime): void {
+  stopScreenContextWatcher(rt);
+  if (typeof MutationObserver === 'undefined' || typeof document === 'undefined') return;
+  const target = document.querySelector<HTMLElement>('#app') || document.body;
+  if (!target) return;
+  rt.screenObserver = new MutationObserver((mutations) => {
+    const onlyAssistive = mutations.every((m) => {
+      const n = m.target as Element | null;
+      return Boolean(n && typeof n.closest === 'function' && n.closest('.yb-assistive-root'));
+    });
+    if (onlyAssistive) return;
+    if (rt.screenSyncTimer !== null) clearTimeout(rt.screenSyncTimer);
+    rt.screenSyncTimer = setTimeout(() => {
+      rt.screenSyncTimer = null;
+      if (activeRuntime === rt && isRuntimeCallActive(rt)) {
+        syncCurrentScreenIntoLiveCall(rt);
+      }
+    }, 350);
+  });
+  rt.screenObserver.observe(target, { childList: true, subtree: true, characterData: true });
 }
 
 function getViewportSize(): { w: number; h: number } {
@@ -369,6 +521,7 @@ function armIdleFade(rt: AssistiveRuntime): void {
     clearTimeout(rt.idleTimer);
     rt.idleTimer = null;
   }
+  stopScreenContextWatcher(rt);
   rt.orbBtn.classList.remove('is-idle');
   if (rt.isOpen || rt.isDragging || isRuntimeCallActive(rt)) return;
   rt.idleTimer = setTimeout(() => {
@@ -425,14 +578,20 @@ function renderSheet(rt: AssistiveRuntime): void {
   const safeBand = effectiveBand === '4-6' ? '7-11' : effectiveBand;
   const presetTopics = getPresetLiveTopics(lang, safeBand, rt.allCards);
 
+  const liveScreen = extractVisibleScreenContext();
+  rt.screenSummary = liveScreen.screenSummary;
+  rt.screenPreview = liveScreen.shortPreview;
   if (!presetTopics.some((t) => t.id === rt.selectedTopicId)) {
     rt.selectedTopicId = presetTopics[0]?.id ?? 'learned-vocab-review';
     if (!rt.userEditedFocus) {
-      rt.focusTarget = detectActiveLessonTargetFromDom() || presetTopics[0]?.defaultFocusTarget || '';
+      rt.focusTarget = liveScreen.focusTarget || presetTopics[0]?.defaultFocusTarget || '';
     }
   } else if (!rt.userEditedFocus) {
-    const detected = detectActiveLessonTargetFromDom();
-    if (detected) rt.focusTarget = detected;
+    if (liveScreen.focusTarget) {
+      rt.focusTarget = liveScreen.focusTarget;
+    } else if (!rt.focusTarget) {
+      rt.focusTarget = presetTopics[0]?.defaultFocusTarget || '';
+    }
   }
   const activeTopic = presetTopics.find((t) => t.id === rt.selectedTopicId) ?? presetTopics[0];
   const calling = isRuntimeCallActive(rt);
@@ -456,14 +615,24 @@ function renderSheet(rt: AssistiveRuntime): void {
 
   let bodyHtml = '';
   if (calling) {
+    const lastYubaoTurn = [...rt.liveTranscript].reverse().find((t) => t.speaker === 'yubao');
     bodyHtml = `
       <div data-assistive-call-active style="display:grid;gap:8px;text-align:center;">
         <div class="yb-assistive-voice-orb" aria-hidden="true">${ASSISTIVE_ORB_ICON_SVG}</div>
         <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
           <span data-assistive-call-timer style="font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;padding:2px 9px;border-radius:999px;background:rgba(14,165,233,0.12);color:#0369A1;">${formatTimerMMSS(rt.liveRemainingSec)}</span>
         </div>
+        ${
+          rt.screenPreview
+            ? `<div data-assistive-screen-preview style="padding:5px 8px;border-radius:10px;background:rgba(14,165,233,0.08);border:1px solid rgba(14,165,233,0.2);color:#0369A1;font-size:11px;font-weight:700;line-height:1.3;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Đang xem: ${escapeHtml(rt.screenPreview)}</div>`
+            : `<div data-assistive-screen-preview style="display:none;"></div>`
+        }
         <div data-assistive-call-status style="font-size:12px;font-weight:700;color:var(--ac-ink-2);line-height:1.35;min-height:16px;">${escapeHtml(rt.liveStatusText || 'Đang kết nối Yubao…')}</div>
         <div data-assistive-call-waveform>${renderBarsHtml(rt.liveBars)}</div>
+        <div data-assistive-live-caption style="font-size:11.5px;color:var(--ac-muted);line-height:1.35;text-align:left;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,0.68);border:1px solid rgba(15,23,42,0.07);display:${lastYubaoTurn ? 'block' : 'none'};max-height:54px;overflow:hidden;">${lastYubaoTurn ? escapeHtml(lastYubaoTurn.text) : ''}</div>
+        <button type="button" class="btn btn-sm btn-comm" data-assistive-ask-screen style="width:100%;justify-content:center;font-size:12px;padding:7px 10px;">
+          Đọc mẫu &amp; giải thích câu này
+        </button>
         ${
           rt.guardrailWarning
             ? `<div data-assistive-guardrail-warn style="padding:6px 9px;border-radius:10px;background:rgba(254,243,199,0.85);border:1px solid rgba(217,119,6,0.28);color:#92400E;font-size:11px;font-weight:700;line-height:1.35;text-align:left;">${escapeHtml(rt.guardrailWarning)}</div>`
@@ -514,6 +683,11 @@ function renderSheet(rt: AssistiveRuntime): void {
   } else {
     bodyHtml = `
       <div data-assistive-call-panel style="display:grid;gap:8px;">
+        ${
+          rt.screenPreview
+            ? `<div data-assistive-screen-preview style="padding:6px 9px;border-radius:10px;background:rgba(14,165,233,0.09);border:1px solid rgba(14,165,233,0.22);color:#0369A1;font-size:11px;font-weight:700;line-height:1.35;">Đang xem: ${escapeHtml(rt.screenPreview)}</div>`
+            : ''
+        }
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
           ${presetTopics
             .slice(0, 4)
@@ -629,6 +803,20 @@ function renderSheet(rt: AssistiveRuntime): void {
     rt.focusTarget = (ev.target as HTMLInputElement).value;
   });
 
+  rt.sheetEl.querySelector('[data-assistive-ask-screen]')?.addEventListener('click', () => {
+    if (!rt.liveController) return;
+    audioService.playSfx('tap');
+    const latest = extractVisibleScreenContext();
+    rt.screenSummary = latest.screenSummary;
+    rt.screenPreview = latest.shortPreview;
+    const previewEl = rt.sheetEl.querySelector<HTMLElement>('[data-assistive-screen-preview]');
+    if (previewEl && latest.shortPreview) {
+      previewEl.style.display = 'block';
+      previewEl.textContent = `Đang xem: ${latest.shortPreview}`;
+    }
+    rt.liveController.askAboutCurrentScreen(latest.screenSummary);
+  });
+
   rt.sheetEl.querySelector('[data-assistive-call-mute]')?.addEventListener('click', () => {
     if (!rt.liveController) return;
     audioService.playSfx('toggle');
@@ -719,8 +907,12 @@ async function startQuickCallFromAssistive(rt: AssistiveRuntime, settings: Setti
   const skillLabel: Record<string, string> = { listen: 'Nghe', read: 'Đọc', write: 'Viết', speak: 'Nói' };
   const curriculumContext = `${langLabel} · ${completedSteps} chặng/bài đã xong · ${langCardCount} từ đang ôn · cần bù kỹ năng ${skillLabel[brain.weakestSkill] ?? 'Nghe'}`;
 
+  const liveScreen = extractVisibleScreenContext();
+  rt.screenSummary = liveScreen.screenSummary;
+  rt.screenPreview = liveScreen.shortPreview;
   const focusInput = rt.sheetEl.querySelector<HTMLInputElement>('[data-assistive-focus-input]');
   if (focusInput) rt.focusTarget = focusInput.value.trim();
+  if (!rt.focusTarget && liveScreen.focusTarget) rt.focusTarget = liveScreen.focusTarget;
 
   const ctrl = new YubaoLiveCallController(rt.deps);
   rt.liveController = ctrl;
@@ -733,7 +925,9 @@ async function startQuickCallFromAssistive(rt: AssistiveRuntime, settings: Setti
     ageBand: safeBand,
     topicId: rt.selectedTopicId,
     curriculumContext,
+    screenContext: rt.screenSummary,
     focusTarget: rt.focusTarget,
+    autoGreetOnConnect: true,
     parentalGatePassed: isChildAgeBand(effectiveBand) ? isVoiceCloudAllowedForSettings(settings) : true,
     voiceCloudAllowed: isVoiceCloudAllowedForSettings(settings),
     onStateChange: (nextState, textVi) => {
@@ -754,6 +948,12 @@ async function startQuickCallFromAssistive(rt: AssistiveRuntime, settings: Setti
     },
     onTranscript: (entries) => {
       rt.liveTranscript = entries;
+      const latestYubao = [...entries].reverse().find((t) => t.speaker === 'yubao');
+      const capEl = rt.sheetEl.querySelector<HTMLElement>('[data-assistive-live-caption]');
+      if (capEl && latestYubao) {
+        capEl.style.display = 'block';
+        capEl.textContent = latestYubao.text;
+      }
     },
     onGuardrailWarning: (info) => {
       rt.guardrailWarning = info.messageVi;
@@ -778,6 +978,7 @@ async function startQuickCallFromAssistive(rt: AssistiveRuntime, settings: Setti
       renderSheet(rt);
     },
     onEnded: (summary) => {
+      stopScreenContextWatcher(rt);
       rt.lastSummary = summary;
       rt.liveController = null;
       rt.liveState = 'ended';
@@ -786,6 +987,7 @@ async function startQuickCallFromAssistive(rt: AssistiveRuntime, settings: Setti
     },
   });
 
+  startScreenContextWatcher(rt);
   renderSheet(rt);
   await startPromise;
 }
@@ -861,6 +1063,10 @@ export function installYubaoAssistiveCallButton(deps?: YubaoLiveControllerDeps):
     vipRechecking: false,
     selectedTopicId: 'pronunciation-tones',
     focusTarget: '',
+    screenSummary: '',
+    screenPreview: '',
+    screenObserver: null,
+    screenSyncTimer: null,
     liveState: 'idle',
     liveStatusText: '',
     liveErrorText: '',
@@ -1080,6 +1286,10 @@ export async function syncYubaoAssistiveCallButton(opts?: {
   applyOrbVisualState(rt);
   armIdleFade(rt);
 
+  if (isRuntimeCallActive(rt)) {
+    syncCurrentScreenIntoLiveCall(rt);
+  }
+
   if (rt.isOpen) {
     if (rt.vipLoadedForAuthKey !== authKey) {
       await refreshEntitlementAndCards(rt);
@@ -1102,6 +1312,7 @@ export function resetYubaoAssistiveCallButtonForTests(): void {
     clearTimeout(rt.idleTimer);
     rt.idleTimer = null;
   }
+  stopScreenContextWatcher(rt);
   try {
     rt.unsubAuth?.();
   } catch {

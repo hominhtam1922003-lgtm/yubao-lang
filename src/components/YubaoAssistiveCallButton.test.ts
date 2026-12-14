@@ -30,6 +30,7 @@ import {
   ASSISTIVE_POS_STORAGE_KEY,
   computeAssistiveSheetPosition,
   computeAssistiveSnapPosition,
+  extractVisibleScreenContext,
   installYubaoAssistiveCallButton,
   resetYubaoAssistiveCallButtonForTests,
   resolveAssistiveCoordsFromState,
@@ -359,5 +360,137 @@ describe('YubaoAssistiveCallButton — Nút Gọi Yubao Nổi Kiểu AssistiveTo
     const codeLeak = classifyLiveAiOutputDrift('```python\ndef hack(): pass\n```');
     expect(codeLeak.flagged).toBe(true);
     expect(codeLeak.severe).toBe(true);
+  });
+
+  it('Đọc chính xác màn hình bài học (vd nguyên âm ü / 女 nǚ), gửi screenContext vào /live/token, tự chào & nút 1 chạm "Đọc mẫu & giải thích câu này"', async () => {
+    const settings = await saveSettings({ activeLang: 'zh', ageBand: 'adult', onboardingDone: true, onboardingVersion: 3 });
+    setAuthUserForTests({
+      uid: 'uid-vip-screen',
+      displayName: 'Tam',
+      email: 'hominhtam19021991@gmail.com',
+      phoneNumber: null,
+      photoURL: null,
+      provider: 'google',
+    });
+    setFirebaseIdTokenProviderForTests(async () => 'vip-screen-jwt');
+
+    // Dựng DOM đúng cấu trúc FoundationLessonScreen câu ü / 女 (nǚ)
+    const appDiv = document.createElement('div');
+    appDiv.id = 'app';
+    appDiv.innerHTML = `
+      <section class="yw-study-card">
+        <span class="yw-room-pill">KHẨU HÌNH ÂM ĐẶC BIỆT</span>
+        <h2 data-screen-prompt>Làm thế nào để phát âm chuẩn nguyên âm "ü" (có 2 chấm trên đầu, như trong 女 nǚ)?</h2>
+        <div data-lesson-target="ü">ü</div>
+        <div data-screen-sub>Ví dụ: 女 (nǚ — nữ)</div>
+        <button type="button" class="yw-match-card" data-f0-opt="a">Chu tròn môi như chữ "u", nhưng phát ra tiếng "i"</button>
+        <button type="button" class="yw-match-card" data-f0-opt="b">Đọc là "u" kéo dài</button>
+      </section>
+    `;
+    document.body.appendChild(appDiv);
+
+    const extracted = extractVisibleScreenContext();
+    expect(extracted.focusTarget).toContain('ü');
+    expect(extracted.screenSummary).toContain('KHẨU HÌNH ÂM ĐẶC BIỆT');
+    expect(extracted.screenSummary).toContain('nguyên âm "ü"');
+    expect(extracted.screenSummary).toContain('女 (nǚ — nữ)');
+
+    const sentWsPayloads: string[] = [];
+    const capturedTokenBodies: Array<Record<string, unknown>> = [];
+    let wsInstance: LiveWebSocketLike | null = null;
+    const fakeStream = {
+      getTracks: () => [{ stop: vi.fn() }],
+      getAudioTracks: () => [{ enabled: true, stop: vi.fn() }],
+    } as unknown as MediaStream;
+    const fakeCtx = {
+      sampleRate: 48000,
+      state: 'running',
+      currentTime: 0,
+      destination: {},
+      resume: async () => {},
+      close: async () => {},
+      createGain: () => ({ gain: { value: 1 }, connect: vi.fn(), disconnect: vi.fn() }),
+      createMediaStreamSource: () => ({ connect: vi.fn(), disconnect: vi.fn() }),
+      createScriptProcessor: () => ({ onaudioprocess: null, connect: vi.fn(), disconnect: vi.fn() }),
+      createBuffer: (_c: number, len: number, sr: number) => ({
+        duration: len / sr,
+        getChannelData: () => new Float32Array(len),
+      }),
+      createBufferSource: () => ({
+        buffer: null,
+        onended: null,
+        connect: vi.fn(),
+        start: vi.fn(),
+        stop: vi.fn(),
+      }),
+    } as unknown as LiveAudioContextLike;
+
+    const teardown = installYubaoAssistiveCallButton({
+      fetchImpl: (async (url: string, init?: RequestInit) => {
+        if (url.endsWith('/live/entitlement')) {
+          return new Response(JSON.stringify({ ok: true, isVip: true, source: 'allowlist' }), { status: 200 });
+        }
+        if (url.endsWith('/live/token')) {
+          capturedTokenBodies.push(JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>);
+          return new Response(
+            JSON.stringify({
+              ok: true,
+              token: 'auth_tokens/screen-tok',
+              wsUrl: 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained',
+              model: 'gemini-2.5-flash-native-audio-preview-12-2025',
+              sessionId: 'sess-screen-1',
+              maxDurationSec: 180,
+              expireTime: new Date(Date.now() + 180_000).toISOString(),
+            }),
+            { status: 200 },
+          );
+        }
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }) as unknown as typeof fetch,
+      getUserMedia: async () => fakeStream,
+      createAudioContext: () => fakeCtx,
+      getIdToken: async () => 'vip-screen-jwt',
+      proxyBaseUrl: 'https://yubao-gemini-proxy.yubao-app.workers.dev',
+      webSocketFactory: () => {
+        const sock: LiveWebSocketLike = {
+          readyState: 1,
+          onopen: null,
+          onmessage: null,
+          onerror: null,
+          onclose: null,
+          send: (data: string) => {
+            sentWsPayloads.push(data);
+          },
+          close: vi.fn(),
+        };
+        wsInstance = sock;
+        return sock;
+      },
+    });
+
+    await syncYubaoAssistiveCallButton({ hash: '#/duo/foundation/1', settings });
+    document.querySelector<HTMLButtonElement>('[data-yubao-assistive-orb]')!.click();
+    await vi.waitFor(() => expect(document.querySelector('[data-assistive-call-start]')).not.toBeNull());
+
+    // Sheet hiện badge "Đang xem: ..." đúng câu ü
+    expect(document.querySelector('[data-assistive-screen-preview]')?.textContent).toContain('ü');
+
+    document.querySelector<HTMLButtonElement>('[data-assistive-call-start]')!.click();
+    await vi.waitFor(() => expect(wsInstance).not.toBeNull());
+    expect(String(capturedTokenBodies[0]?.screenContext ?? '')).toContain('nguyên âm "ü"');
+
+    wsInstance!.onopen?.(new Event('open'));
+    wsInstance!.onmessage?.(new MessageEvent('message', { data: JSON.stringify({ setupComplete: {} }) }));
+
+    // Ngay khi setupComplete -> gửi lời chào mở đầu gắn liền màn hình ü
+    expect(sentWsPayloads.some((p) => p.includes('nguyên âm') && p.includes('"turnComplete":true'))).toBe(true);
+
+    // Bấm nút 1 chạm "Đọc mẫu & giải thích câu này" -> gửi yêu cầu dạy trước không ép đọc mù
+    const countBefore = sentWsPayloads.length;
+    document.querySelector<HTMLButtonElement>('[data-assistive-ask-screen]')!.click();
+    expect(sentWsPayloads.length).toBeGreaterThan(countBefore);
+    expect(sentWsPayloads[sentWsPayloads.length - 1]).toContain('đừng bắt mình tự đọc trước');
+
+    teardown();
   });
 });

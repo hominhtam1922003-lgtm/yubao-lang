@@ -611,8 +611,8 @@ export async function renderFoundationLessonScreen(
         ${
           q.displayBig || hasAudio
             ? `<div style="padding:18px 20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:14px 0 20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;">
-                ${q.displayBig ? `<div class="${lang === 'en' ? 'ipa-text' : lang === 'ja' ? 'romaji-text' : ''}" style="font-size:30px;font-weight:800;color:var(--ac-ink);letter-spacing:-0.01em;">${escapeHtml(q.displayBig)}</div>` : ''}
-                ${q.displaySub ? `<div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(q.displaySub)}</div>` : ''}
+                ${q.displayBig ? `<div data-lesson-target="${escapeHtml(q.displayBig)}" class="${lang === 'en' ? 'ipa-text' : lang === 'ja' ? 'romaji-text' : ''}" style="font-size:30px;font-weight:800;color:var(--ac-ink);letter-spacing:-0.01em;">${escapeHtml(q.displayBig)}</div>` : ''}
+                ${q.displaySub ? `<div data-screen-sub style="font-size:13.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(q.displaySub)}</div>` : ''}
                 ${
                   hasAudio
                     ? `<div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -755,7 +755,7 @@ export async function renderFoundationLessonScreen(
             ? `<div style="padding:9px 13px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.4);font-size:13px;font-weight:700;color:var(--ac-gold-deep);margin-bottom:12px;">Ôn lại câu vừa nhầm để nhớ chắc hơn nhé.</div>`
             : ''
         }
-        <h2 style="margin:0 0 6px;font-size:19.5px;font-weight:800;color:var(--ac-ink);line-height:1.4;">${escapeHtml(q.promptVi)}</h2>
+        <h2 data-screen-prompt style="margin:0 0 6px;font-size:19.5px;font-weight:800;color:var(--ac-ink);line-height:1.4;">${escapeHtml(q.promptVi)}</h2>
         ${bodyHtml}
       </section>
     `;

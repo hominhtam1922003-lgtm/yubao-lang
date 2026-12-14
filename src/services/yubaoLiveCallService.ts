@@ -517,6 +517,7 @@ export interface LiveAudioContextLike {
   resume?: () => Promise<void>;
   close?: () => Promise<void>;
   createMediaStreamSource: (stream: MediaStream) => MediaStreamAudioSourceNode;
+  createGain?: () => GainNode;
   createScriptProcessor?: (
     bufferSize: number,
     inChannels: number,
@@ -592,7 +593,9 @@ export interface StartLiveCallOptions {
   ageBand: AgeBand;
   topicId: string;
   curriculumContext?: string;
+  screenContext?: string;
   focusTarget?: string;
+  autoGreetOnConnect?: boolean;
   parentalGatePassed: boolean;
   voiceCloudAllowed: boolean;
   onStateChange?: (state: LiveCallState, statusTextVi: string) => void;
@@ -617,6 +620,8 @@ export class YubaoLiveCallController {
   private audioCtx: LiveAudioContextLike | null = null;
   private processorNode: ScriptProcessorNode | null = null;
   private sourceNode: MediaStreamAudioSourceNode | null = null;
+  private silentGainNode: GainNode | null = null;
+  private lastSentScreenContext = '';
   private activeSources = new Set<AudioBufferSourceNode>();
   private nextPlaybackTime = 0;
   private countdownTimer: ReturnType<typeof setInterval> | null = null;
@@ -666,6 +671,63 @@ export class YubaoLiveCallController {
       });
     }
     return this.muted;
+  }
+
+  /** Cập nhật ngầm nội dung màn hình mới vào phiên gọi đang mở (không ngắt lời người học). */
+  sendLiveScreenUpdate(screenContext: string): boolean {
+    const clean = sanitizePromptToken(screenContext, 360);
+    if (!clean || clean === this.lastSentScreenContext) return false;
+    if (!this.ws || this.ws.readyState !== 1 || !this.setupCompleted) return false;
+    this.lastSentScreenContext = clean;
+    try {
+      this.ws.send(
+        JSON.stringify({
+          clientContent: {
+            turns: [
+              {
+                role: 'user',
+                parts: [{ text: `[CẬP NHẬT MÀN HÌNH HIỆN TẠI]: ${clean}` }],
+              },
+            ],
+            turnComplete: false,
+          },
+        }),
+      );
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Kích hoạt Yubao giải thích & đọc mẫu ngay nội dung đang hiển thị trên màn hình (1 chạm, không cần tự đọc trước). */
+  askAboutCurrentScreen(screenContext?: string): boolean {
+    if (!this.ws || this.ws.readyState !== 1 || !this.setupCompleted) return false;
+    const clean = sanitizePromptToken(screenContext ?? this.lastSentScreenContext, 360);
+    if (clean) this.lastSentScreenContext = clean;
+    this.lastVoiceActivityMs = Date.now();
+    this.stopAudioPlaybackQueue();
+    this.setState('connected', 'Yubao đang xem câu trên màn hình và hướng dẫn ngay…');
+    const promptText = clean
+      ? `Màn hình mình đang học hiện tại: ${clean}. Hãy đọc mẫu chậm rồi đọc chuẩn và giải thích thật ngắn gọn dễ hiểu giúp mình ngay nhé, đừng bắt mình tự đọc trước.`
+      : 'Hãy đọc mẫu chậm rồi đọc chuẩn và giải thích ngắn gọn nội dung mình đang học nhé, đừng bắt mình tự đọc trước.';
+    try {
+      this.ws.send(
+        JSON.stringify({
+          clientContent: {
+            turns: [
+              {
+                role: 'user',
+                parts: [{ text: promptText }],
+              },
+            ],
+            turnComplete: true,
+          },
+        }),
+      );
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private setState(next: LiveCallState, textVi: string): void {
@@ -807,7 +869,34 @@ export class YubaoLiveCallController {
       if (msg.setupComplete) {
         this.setupCompleted = true;
         this.lastVoiceActivityMs = Date.now();
-        this.setState('listening', 'Đã kết nối Yubao — hãy nói câu đầu tiên nhé!');
+        const hasContext = Boolean(this.lastSentScreenContext || this.activeOpts?.focusTarget);
+        if (this.activeOpts?.autoGreetOnConnect !== false && this.ws && this.ws.readyState === 1) {
+          const introText = this.lastSentScreenContext
+            ? `Mình vừa kết nối và đang mở màn hình này: ${this.lastSentScreenContext}. Hãy chào 1 câu thật ngắn xác nhận đúng nội dung trên màn hình rồi đọc mẫu & giải thích ngắn gọn ngay giúp mình nhé.`
+            : this.activeOpts?.focusTarget
+              ? `Mình vừa kết nối để học mục "${sanitizePromptToken(this.activeOpts.focusTarget, 60)}". Hãy chào 1 câu thật ngắn rồi đọc mẫu và hướng dẫn luôn nhé.`
+              : '';
+          if (introText) {
+            this.setState('listening', 'Yubao đã thấy màn hình — đang hướng dẫn ngay…');
+            try {
+              this.ws.send(
+                JSON.stringify({
+                  clientContent: {
+                    turns: [{ role: 'user', parts: [{ text: introText }] }],
+                    turnComplete: true,
+                  },
+                }),
+              );
+            } catch {
+              // ignore send error
+            }
+            return;
+          }
+        }
+        this.setState(
+          'listening',
+          hasContext ? 'Đã kết nối Yubao — hỏi ngay câu trên màn hình nhé!' : 'Đã kết nối Yubao — hãy nói câu đầu tiên nhé!',
+        );
         return;
       }
       const sc = msg.serverContent;
@@ -874,6 +963,7 @@ export class YubaoLiveCallController {
     this.setupCompleted = false;
     this.abortedBeforeReady = false;
     this.lastVoiceActivityMs = Date.now();
+    this.lastSentScreenContext = sanitizePromptToken(opts.screenContext ?? '', 360);
     this.endedReason = 'user';
 
     // Phản hồi tức thì ngay khi bấm nút gọi
@@ -913,7 +1003,7 @@ export class YubaoLiveCallController {
       this.releaseIosAudioSession?.();
       this.releaseIosAudioSession = acquireIosRecordAudioSession();
       const acquiredStream = await getUserMediaFn({
-        audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
       });
       if (this.abortedBeforeReady) {
         acquiredStream.getTracks().forEach((tr) => {
@@ -959,6 +1049,7 @@ export class YubaoLiveCallController {
           ageBand: opts.ageBand,
           topicId: opts.topicId,
           curriculumContext: sanitizePromptToken(opts.curriculumContext ?? '', 120),
+          screenContext: this.lastSentScreenContext,
           learnedWords,
           weakWords,
           focusTarget: sanitizePromptToken(opts.focusTarget ?? '', 60),
@@ -1079,7 +1170,8 @@ export class YubaoLiveCallController {
     if (!this.audioCtx || !this.stream || !this.audioCtx.createScriptProcessor) return;
     try {
       this.sourceNode = this.audioCtx.createMediaStreamSource(this.stream);
-      this.processorNode = this.audioCtx.createScriptProcessor(4096, 1, 1);
+      // Buffer 2048 giảm một nửa độ trễ khung âm (~42ms @48kHz) so với 4096
+      this.processorNode = this.audioCtx.createScriptProcessor(2048, 1, 1);
       const inputRate = this.audioCtx.sampleRate || 48000;
       this.processorNode.onaudioprocess = (ev: AudioProcessingEvent) => {
         if (this.muted || !this.ws || this.ws.readyState !== 1) {
@@ -1093,6 +1185,7 @@ export class YubaoLiveCallController {
         }
         this.phase += 0.45;
         this.activeOpts?.onWaveform?.(buildBarsFromLevel(rms * 4.5, this.phase));
+        if (!this.setupCompleted) return;
         this.ws.send(
           JSON.stringify({
             realtimeInput: {
@@ -1107,7 +1200,16 @@ export class YubaoLiveCallController {
         );
       };
       this.sourceNode.connect(this.processorNode);
-      this.processorNode.connect(this.audioCtx.destination);
+      // Đi qua GainNode(0) để vừa giữ onaudioprocess chạy trên Chrome/Safari/iPad vừa tuyệt đối KHÔNG vọng mic ra loa gây nhiễu VAD
+      if (typeof this.audioCtx.createGain === 'function') {
+        const silent = this.audioCtx.createGain();
+        silent.gain.value = 0;
+        this.silentGainNode = silent;
+        this.processorNode.connect(silent);
+        silent.connect(this.audioCtx.destination);
+      } else {
+        this.processorNode.connect(this.audioCtx.destination);
+      }
     } catch {
       // ignore audio capture node error in constrained test environments
     }
@@ -1160,11 +1262,17 @@ export class YubaoLiveCallController {
       // ignore
     }
     try {
+      this.silentGainNode?.disconnect();
+    } catch {
+      // ignore
+    }
+    try {
       this.sourceNode?.disconnect();
     } catch {
       // ignore
     }
     this.processorNode = null;
+    this.silentGainNode = null;
     this.sourceNode = null;
     if (this.stream) {
       this.stream.getTracks().forEach((tr) => {
