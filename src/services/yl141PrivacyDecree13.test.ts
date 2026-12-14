@@ -176,8 +176,12 @@ describe('YL-141: Tuân thủ kỹ thuật Nghị định 13/2023/NĐ-CP', () =>
     expect(unlockedGoogleBtn.disabled).toBe(false);
     unlockedGoogleBtn.click();
 
-    await new Promise((r) => setTimeout(r, 15));
-    expect(authMocks.signInWithGoogle).toHaveBeenCalledTimes(1);
+    await vi.waitFor(async () => {
+      expect(authMocks.signInWithGoogle).toHaveBeenCalledTimes(1);
+      const persistedSettings = await ensureSettings();
+      expect(persistedSettings.privacyPolicyVersion).toBe(CURRENT_PRIVACY_POLICY_VERSION);
+      expect(persistedSettings.privacyConsentAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    }, { timeout: 2000, interval: 15 });
 
     const saved = getLatestPrivacyConsent();
     expect(saved).not.toBeNull();
@@ -185,11 +189,6 @@ describe('YL-141: Tuân thủ kỹ thuật Nghị định 13/2023/NĐ-CP', () =>
     expect(saved?.channel).toBe('google');
     expect(saved?.consentedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(hasRecordedPrivacyConsent()).toBe(true);
-
-    // Xác nhận bằng chứng đồng ý cũng đã ghi bền vào SettingsRecord (IndexedDB / đồng bộ cloud)
-    const persistedSettings = await ensureSettings();
-    expect(persistedSettings.privacyPolicyVersion).toBe(CURRENT_PRIVACY_POLICY_VERSION);
-    expect(persistedSettings.privacyConsentAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
 
     // Kiểm chứng thêm luồng Email signup sau khi tick -> ghi privacyPolicyVersion & privacyConsentAt vào SettingsRecord
     clearPrivacyConsentForTests();
@@ -201,11 +200,12 @@ describe('YL-141: Tuân thủ kỹ thuật Nghị định 13/2023/NĐ-CP', () =>
     document.querySelector<HTMLInputElement>('[data-em-email]')!.value = 'test-nd13@example.com';
     document.querySelector<HTMLInputElement>('[data-em-pass]')!.value = 'Yubao2026!';
     document.querySelector<HTMLButtonElement>('[data-em-submit]')!.click();
-    await new Promise((r) => setTimeout(r, 25));
-    expect(authMocks.signUpWithEmail).toHaveBeenCalledTimes(1);
-    const emSettings = await ensureSettings();
-    expect(emSettings.privacyPolicyVersion).toBe(CURRENT_PRIVACY_POLICY_VERSION);
-    expect(emSettings.privacyConsentAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    await vi.waitFor(async () => {
+      expect(authMocks.signUpWithEmail).toHaveBeenCalledTimes(1);
+      const emSettings = await ensureSettings();
+      expect(emSettings.privacyPolicyVersion).toBe(CURRENT_PRIVACY_POLICY_VERSION);
+      expect(emSettings.privacyConsentAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    }, { timeout: 2000, interval: 15 });
   });
 
   it('3. Vòng đời bản thu giọng (D-13 / YL-135): purgeAllRecordedBuffers() xoá sạch RAM & gọi revokeObjectURL; màn học gọi trong unmount cleanup', () => {
