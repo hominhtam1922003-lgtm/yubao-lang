@@ -103,6 +103,7 @@ import {
   getBackdropMeta,
   syncBackdropControlsInDom,
 } from '../services/themeSync';
+import { recordManualBackdropChoice, syncAutoNightBackdropIfEnabled } from '../services/studyPrefs';
 import { audioService } from '../services/audioPlayer';
 
 const SHELL_SFX_CHANGE_EVENT = 'yubao:sfx-change';
@@ -243,6 +244,7 @@ export function renderAppShell(opts: {
   const weekCal = buildSevenDayStreakCalendar(opts.progress.activeDates ?? [], streakPreview.effectiveFrozenDates);
   const speakingMuted = isSpeakingMuted();
   const dailyQuests = getDailyAcademyQuests(todayXp, dailyGoal);
+  syncAutoNightBackdropIfEnabled();
   const activeBackdrop = getActiveBackdrop();
   const activeBackdropMeta = getBackdropMeta(activeBackdrop);
   const sfxEnabled = typeof audioService.isSfxEnabled === 'function' ? audioService.isSfxEnabled() : true;
@@ -400,10 +402,13 @@ export function renderAppShell(opts: {
                  <span class="ac-stat-chip" style="padding:4px 6px;font-size:12.5px;" title="Ngọc · ${escapeHtml(profileContextLabel)}">${NAV_ICONS.gem}<span data-shell-gem-count>${gems.toLocaleString('en-US')}</span></span>`
               : `<span class="ac-stat-chip" style="padding:4px 6px;font-size:12px;">Mầm non</span>`
           }
-          <button type="button" class="ac-stat-chip" data-cycle-backdrop title="Nền hiện tại: ${escapeHtml(activeBackdropMeta.labelVi)} · Chạm để đổi nền" aria-label="Đổi màu nền giao diện" style="background:rgba(255,255,255,0.85);border:1px solid var(--ac-border);cursor:pointer;padding:5px 7px;">
+          <button type="button" class="ac-stat-chip" data-open-quick-search title="Tìm nhanh toàn app (Ctrl+K)" aria-label="Tìm nhanh bài học, bài hát, cài đặt" style="background:var(--ac-surface);color:var(--ac-ink);border:1px solid var(--ac-border);cursor:pointer;padding:5px 7px;font-weight:800;">
+            ⌕
+          </button>
+          <button type="button" class="ac-stat-chip" data-cycle-backdrop title="Nền hiện tại: ${escapeHtml(activeBackdropMeta.labelVi)} · Chạm để đổi nền" aria-label="Đổi màu nền giao diện" style="background:var(--ac-surface);color:var(--ac-ink);border:1px solid var(--ac-border);cursor:pointer;padding:5px 7px;">
             ${UI_STROKE_ICONS.palette}
           </button>
-          <button type="button" class="ac-stat-chip" data-toggle-sfx aria-pressed="${sfxEnabled}" title="${sfxEnabled ? 'Âm thanh hiệu ứng: Đang bật' : 'Âm thanh hiệu ứng: Đang tắt'}" aria-label="Bật hoặc tắt âm thanh hiệu ứng" style="background:rgba(255,255,255,0.85);border:1px solid var(--ac-border);cursor:pointer;padding:5px 7px;">
+          <button type="button" class="ac-stat-chip" data-toggle-sfx aria-pressed="${sfxEnabled}" title="${sfxEnabled ? 'Âm thanh hiệu ứng: Đang bật' : 'Âm thanh hiệu ứng: Đang tắt'}" aria-label="Bật hoặc tắt âm thanh hiệu ứng" style="background:var(--ac-surface);color:var(--ac-ink);border:1px solid var(--ac-border);cursor:pointer;padding:5px 7px;">
             ${sfxEnabled ? UI_STROKE_ICONS.soundOn : UI_STROKE_ICONS.soundOff}
           </button>
         </div>
@@ -435,6 +440,11 @@ export function renderAppShell(opts: {
           </a>
 
           ${renderSchoolSwitcherHtml(lang)}
+
+          <button type="button" class="ac-back-city" data-open-quick-search style="margin:0 4px 8px;justify-content:space-between;padding:7px 11px;font-size:12.5px;color:var(--ac-muted);" title="Tìm nhanh bài học, bài hát Douyin, cài đặt (Ctrl+K)">
+            <span>⌕ Tìm nhanh…</span>
+            <kbd style="font-size:10.5px;font-weight:800;padding:1px 5px;border-radius:5px;border:1px solid var(--ac-border);background:var(--ac-bg-soft);color:var(--ac-muted);">Ctrl K</kbd>
+          </button>
 
           <nav class="ac-nav-scroll" aria-label="Danh mục học">
             ${navGroups
@@ -910,11 +920,18 @@ export function renderAppShell(opts: {
       }
     });
   });
+  opts.root.querySelectorAll<HTMLButtonElement>('[data-open-quick-search]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      audioService.playSfx('tap');
+      void import('./QuickJumpModal').then((m) => m.openQuickJumpModal(lang));
+    });
+  });
   opts.root.querySelectorAll<HTMLButtonElement>('[data-backdrop-pick]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const nextBd = btn.dataset.backdropPick;
       if (!nextBd) return;
       applyBackdropEverywhere(nextBd as Parameters<typeof applyBackdropEverywhere>[0], 'AppShell:backdrop');
+      recordManualBackdropChoice(getActiveBackdrop());
       syncBackdropControlsInDom(getActiveBackdrop(), opts.root);
       audioService.playSfx('toggle');
     });
@@ -922,6 +939,7 @@ export function renderAppShell(opts: {
   opts.root.querySelectorAll<HTMLButtonElement>('[data-cycle-backdrop]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const nextBd = cycleNextBackdrop('AppShell:cycleBackdrop');
+      recordManualBackdropChoice(nextBd);
       btn.setAttribute('title', `Nền hiện tại: ${getBackdropMeta(nextBd).labelVi} · Chạm để đổi nền`);
       audioService.playSfx('toggle');
     });
@@ -942,6 +960,17 @@ export function renderAppShell(opts: {
     }
     syncSfxButtons();
   };
+  const onQuickJumpKey = (ev: KeyboardEvent) => {
+    if (!boundStageEl || !boundStageEl.isConnected) {
+      window.removeEventListener('keydown', onQuickJumpKey);
+      return;
+    }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') {
+      ev.preventDefault();
+      void import('./QuickJumpModal').then((m) => m.openQuickJumpModal(lang));
+    }
+  };
+  window.addEventListener('keydown', onQuickJumpKey);
   window.addEventListener(SHELL_SFX_CHANGE_EVENT, onExternalSfxChange);
   opts.root.querySelectorAll<HTMLButtonElement>('[data-toggle-sfx]').forEach((btn) => {
     btn.addEventListener('click', () => {

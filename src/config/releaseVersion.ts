@@ -3,13 +3,13 @@
  * Mọi lần phát hành mới chỉ cần tăng `RELEASE_NUM` và đồng bộ khớp với 3 hằng đầu `public/sw.js`
  * (được kiểm cứng tự động trong `vite.config.ts` và test `blockKReleaseGates.test.ts`).
  */
-export const RELEASE_NUM = 16;
-export const RELEASE_DATE_TAG = '20261212';
+export const RELEASE_NUM = 17;
+export const RELEASE_DATE_TAG = '20261214';
 
 export const SW_CACHE_NAME = `yubao-lang-v${RELEASE_NUM}`;
 export const SW_STROKES_CACHE_NAME = `yubao-lang-strokes-v${RELEASE_NUM}`;
-// Nâng v3 -> v4 sau khi Gaia đóng YL-048 + YL-073 ở Lượt 11 (xả sạch cache MP3 cũ trên máy người học)
-export const SW_AUDIO_CACHE_NAME = 'yubao-lang-audio-v4';
+// Nâng v4 -> v5 cho tầng audio Cloudflare R2 + LRU byte-budget nhẹ (không gọi arrayBuffer() toàn cache)
+export const SW_AUDIO_CACHE_NAME = 'yubao-lang-audio-v5';
 
 export const CONTENT_VAULT_VER = `${RELEASE_DATE_TAG}-v${RELEASE_NUM}`;
 

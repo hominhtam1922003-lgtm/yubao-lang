@@ -100,6 +100,14 @@ import { getYubaoScore } from '../services/yubaoScore';
 import { getHanziScriptMode, setHanziScriptMode } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
 import { checkLiveVipEntitlement, type LiveVipEntitlementStatus } from '../services/yubaoLiveCallService';
+import {
+  downloadDailyReminderIcs,
+  getStudyPrefs,
+  recordManualBackdropChoice,
+  syncAutoNightBackdropIfEnabled,
+  updateStudyPrefs,
+  type DefaultAudioRate,
+} from '../services/studyPrefs';
 
 export async function renderProfileScreen(root: HTMLElement): Promise<() => void> {
   let [progress, settings, micPermState, allCardsInit] = await Promise.all([
@@ -149,6 +157,8 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   let activeRetOutcomes: Retention14DayAttemptOutcome[] = [];
   let activeRetInput = '';
   let activeRetDoneMsg = '';
+  let activeSettingsTab: 'all' | 'account' | 'progress' | 'study' | 'system' = 'all';
+  let settingsSearchQuery = '';
   let cleanupAdvisorCard: (() => void) | null = null;
 
   const startDue14DayRetentionCheck = async (unitKey: string) => {
@@ -317,17 +327,45 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     const activeBackdrop = getActiveBackdrop();
     const activeBackdropMeta = getBackdropMeta(activeBackdrop);
     const sfxOn = typeof audioService.isSfxEnabled === 'function' ? audioService.isSfxEnabled() : true;
+    const studyPrefs = getStudyPrefs();
     settings.theme = 'light';
     const nameCharCount = (settings.learnerName ?? '').length;
     const envDiag = getAudioEnvironmentDiagnostics();
+    const isZoneHidden = (zone: 'account' | 'progress' | 'study' | 'system') =>
+      activeSettingsTab !== 'all' && activeSettingsTab !== zone;
+    const vipTierKind = vipStatus.tier === 'svip' ? 'svip' : vipStatus.isVip ? 'vip' : 'free';
+    const vipBadgeLabel = vipTierKind === 'svip' ? 'SVIP · Yubao AI' : 'VIP · Yubao AI';
 
     body.innerHTML = `
-      <div style="margin-bottom:18px;">
+      <div style="margin-bottom:14px;">
         <h1 style="margin:0 0 4px;font-size:23px;font-weight:800;color:var(--ac-ink);">Hồ sơ &amp; Cài đặt</h1>
-        <div style="font-size:14px;color:var(--ac-muted);">Quản lý tài khoản, tiến độ học, giọng đọc và cài đặt hiển thị.</div>
+        <div style="font-size:14px;color:var(--ac-muted);">Gọn 4 phân khu: Tài khoản &amp; AI, Tiến độ, Học tập &amp; Giao diện, Phụ huynh &amp; Hệ thống.</div>
       </div>
 
-      <!-- Khối Tài khoản duy nhất (PHẦN 5) -->
+      <!-- Thanh lọc nhanh 4 phân khu & tìm cài đặt (luôn giữ nguyên DOM để tương thích test & tìm nhanh) -->
+      <section class="clay-card" data-pr-nav-bar style="padding:12px 14px;margin-bottom:16px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;" role="tablist" aria-label="Phân khu Hồ sơ & Cài đặt">
+          ${(
+            [
+              ['all', 'Tất cả'],
+              ['account', 'Tài khoản & AI'],
+              ['progress', 'Tiến độ'],
+              ['study', 'Học tập & Giao diện'],
+              ['system', 'Phụ huynh & Hệ thống'],
+            ] as const
+          )
+            .map(
+              ([id, label]) => `
+            <button type="button" role="tab" aria-selected="${activeSettingsTab === id ? 'true' : 'false'}" class="btn btn-sm ${activeSettingsTab === id ? 'btn-comm' : 'btn-soft'}" data-pr-zone-tab="${id}">${label}</button>
+          `,
+            )
+            .join('')}
+        </div>
+        <input type="search" data-pr-settings-search value="${escapeHtml(settingsSearchQuery)}" placeholder="Tìm nhanh cài đặt (vd: mật khẩu, đêm dịu, tốc độ, nhắc học, sao lưu, xóa)..." style="width:100%;padding:8px 12px;border-radius:10px;border:1.5px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:13px;font-weight:600;" />
+      </section>
+
+      <!-- PHÂN KHU 1: Tài khoản & Gói AI VIP/SVIP -->
+      <div data-pr-zone="account" ${isZoneHidden('account') ? 'hidden' : ''}>
       <section class="clay-card" data-pr-account-card style="padding:22px;margin-bottom:18px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;${isSignedIn ? 'margin-bottom:14px;' : ''}">
           <div style="display:flex;align-items:center;gap:14px;">
@@ -339,7 +377,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                 <span>${escapeHtml(userLabel)}</span>
                 ${
                   isSignedIn && vipStatus.isVip
-                    ? `<span data-pr-vip-badge style="display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:linear-gradient(135deg,#F59E0B,#D97706);color:#FFFFFF;font-size:11px;font-weight:800;letter-spacing:0.03em;box-shadow:0 2px 6px rgba(217,119,6,0.28);">VIP · Yubao AI</span>`
+                    ? `<span data-pr-vip-badge style="display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:${vipTierKind === 'svip' ? 'linear-gradient(135deg,#7C3AED,#DB2777)' : 'linear-gradient(135deg,#F59E0B,#D97706)'};color:#FFFFFF;font-size:11px;font-weight:800;letter-spacing:0.03em;box-shadow:0 2px 6px rgba(217,119,6,0.28);">${vipBadgeLabel}</span>`
                     : ''
                 }
               </div>
@@ -413,9 +451,29 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             : ''
         }
         ${syncNotice ? `<div style="padding:10px 12px;border-radius:11px;background:var(--ac-brand-soft);color:var(--ac-brand-text);font-size:13px;font-weight:700;">${escapeHtml(syncNotice)}</div>` : ''}
+        <div data-pr-ai-plan-card style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">
+              Gói Trợ lý Gọi thoại Yubao AI:
+              <strong style="color:var(--ac-brand-text);">${vipTierKind === 'svip' ? 'SVIP Vĩnh viễn' : vipTierKind === 'vip' ? 'VIP' : 'Miễn phí (chưa mở gọi thoại AI)'}</strong>
+            </div>
+            <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">
+              ${
+                vipTierKind === 'svip'
+                  ? 'Không giới hạn số cuộc & chủ đề hỏi đáp trực tiếp · Tối đa 60 phút/ngày.'
+                  : vipTierKind === 'vip'
+                    ? 'Tối đa 3 phút/cuộc · 20 cuộc/ngày (60 phút/ngày) cùng gia sư Yubao AI.'
+                    : 'Toàn bộ lộ trình, SingLab, Ôn tập & Viết nét đều miễn phí 100%. Gọi thoại trực tiếp AI dành cho tài khoản VIP/SVIP.'
+              }
+            </div>
+          </div>
+          <span class="yw-room-pill" style="font-size:11px;">${vipTierKind === 'svip' ? 'SVIP · 60p/ngày' : vipTierKind === 'vip' ? 'VIP · 20 cuộc/ngày' : 'Bản Miễn Phí'}</span>
+        </div>
       </section>
+      </div>
 
-      <!-- Thống kê 3 ngôn ngữ tách 3 lớp độc lập (YL-042) -->
+      <!-- PHÂN KHU 2: Tiến độ & Thành tích -->
+      <div data-pr-zone="progress" ${isZoneHidden('progress') ? 'hidden' : ''}>
       <div data-pr-advisor-slot></div>
       <section class="clay-card" style="padding:20px;margin-bottom:18px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
@@ -633,6 +691,81 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             .join('')}
         </div>
       </section>
+      </div>
+
+      <!-- PHÂN KHU 3: Học tập, Trải nghiệm, Giọng đọc & Giao diện -->
+      <div data-pr-zone="study" ${isZoneHidden('study') ? 'hidden' : ''}>
+      <section class="clay-card" data-pr-study-prefs-card style="padding:20px;margin-bottom:18px;">
+        <h2 style="margin:0 0 12px;font-size:16.5px;color:var(--ac-ink);">Trải nghiệm học tập &amp; Nhắc lịch mỗi ngày</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+            <div>
+              <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Tốc độ đọc mẫu mặc định</div>
+              <div style="font-size:12px;color:var(--ac-muted);">Áp dụng khi nghe câu mới &amp; ôn tập (giữ nguyên cao độ 4 thanh điệu).</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${(
+                [
+                  [0.8, '0.8× Chậm'],
+                  [0.92, '0.92× Vừa'],
+                  [1, '1.0× Tự nhiên'],
+                ] as const
+              )
+                .map(
+                  ([rate, lbl]) => `
+                <button type="button" class="btn btn-sm ${studyPrefs.defaultAudioRate === rate ? 'btn-comm' : 'btn-soft'}" data-pr-pref-rate="${rate}">${lbl}</button>
+              `,
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+              <div>
+                <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Tự phát âm khi sang câu</div>
+                <div style="font-size:11.5px;color:var(--ac-muted);">Tắt nếu học nơi yên tĩnh.</div>
+              </div>
+              <button type="button" class="btn btn-sm ${studyPrefs.autoPlayQuestionAudio ? 'btn-comm' : 'btn-soft'}" data-pr-pref-autoplay aria-pressed="${studyPrefs.autoPlayQuestionAudio ? 'true' : 'false'}">${studyPrefs.autoPlayQuestionAudio ? 'Bật' : 'Tắt'}</button>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+              <div>
+                <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Rung phản hồi (Haptics)</div>
+                <div style="font-size:11.5px;color:var(--ac-muted);">Rung nhẹ khi chạm/trả lời trên điện thoại.</div>
+              </div>
+              <button type="button" class="btn btn-sm ${studyPrefs.hapticsEnabled ? 'btn-comm' : 'btn-soft'}" data-pr-pref-haptics aria-pressed="${studyPrefs.hapticsEnabled ? 'true' : 'false'}">${studyPrefs.hapticsEnabled ? 'Bật' : 'Tắt'}</button>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+              <div>
+                <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Nút nổi Trợ lý Yubao AI</div>
+                <div style="font-size:11.5px;color:var(--ac-muted);">Ẩn để màn hình tối giản khi làm đề.</div>
+              </div>
+              <button type="button" class="btn btn-sm ${studyPrefs.showFloatingAiOrb ? 'btn-comm' : 'btn-soft'}" data-pr-pref-ai-orb aria-pressed="${studyPrefs.showFloatingAiOrb ? 'true' : 'false'}">${studyPrefs.showFloatingAiOrb ? 'Đang hiện' : 'Đang ẩn'}</button>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+              <div>
+                <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Tự động Đêm dịu (20:00–06:00)</div>
+                <div style="font-size:11.5px;color:var(--ac-muted);">Tôn trọng nền bạn chọn tay trong ngày.</div>
+              </div>
+              <button type="button" class="btn btn-sm ${studyPrefs.autoNightMode ? 'btn-comm' : 'btn-soft'}" data-pr-pref-auto-night aria-pressed="${studyPrefs.autoNightMode ? 'true' : 'false'}">${studyPrefs.autoNightMode ? 'Đang bật' : 'Đang tắt'}</button>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+            <div style="flex:1;min-width:200px;">
+              <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Lịch nhắc học mỗi ngày (Apple / Google Calendar)</div>
+              <div style="font-size:12px;color:var(--ac-muted);">Tải tệp lịch <code>.ics</code> rồi mở ra để thêm vào ứng dụng Lịch trên iPhone/Android/PC (chạy bền không cần thông báo web).</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input type="time" data-pr-reminder-time value="${escapeHtml(studyPrefs.reminderTimeHHMM)}" aria-label="Giờ nhắc học mỗi ngày" style="padding:6px 10px;border-radius:10px;border:1.5px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:13px;font-weight:700;" />
+              <button type="button" class="btn btn-sm btn-comm" data-pr-download-ics>Tải lịch nhắc (.ics)</button>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <!-- Phòng Giọng đọc Neural & Hiển thị -->
       <section class="clay-card" style="padding:20px;margin-bottom:18px;">
@@ -707,65 +840,14 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
               </div>
             </div>`;
           })()}
-
-          <div style="padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
-            <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">Kiểm tra Môi trường Micro & Âm thanh trên thiết bị này</div>
-            ${(() => {
-              const itp = evaluateSafariItpGuard({
-                isSignedIn: getAuthState().kind === 'signed-in',
-                progress,
-              });
-              const storageTierText =
-                itp.tier === 'cloud-protected'
-                  ? '☁ Đã sao lưu đám mây'
-                  : itp.tier === 'pwa-standalone'
-                    ? '✓ Đã cài Màn hình chính (an toàn)'
-                    : itp.tier === 'persisted-granted'
-                      ? '✓ Lưu bền trình duyệt'
-                      : itp.tier === 'at-risk-safari-tab'
-                        ? '⚠ Tab Safari (dễ mất sau 7 ngày nghỉ)'
-                        : 'Lưu cục bộ trên thiết bị';
-              return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:${envDiag.warningsVi.length ? '8px' : '0'};">
-                <span class="chip" data-pr-storage-tier="${itp.tier}">Lưu bền tiến độ: ${storageTierText}</span>
-                <span class="chip">Kết nối an toàn: ${envDiag.isSecureContext ? '✓' : '✕'}</span>
-                <span class="chip">Micro thu âm: ${envDiag.hasMicrophoneApi ? '✓' : '✕'}</span>
-                <span class="chip" data-pr-mic-perm="${currentMicPerm}">Quyền Micro: ${currentMicPerm === 'granted' ? 'Đã cấp ✓' : currentMicPerm === 'denied' ? 'Đang bị chặn ✕' : 'Sẽ hỏi khi học'}</span>
-                <span class="chip">Nhận dạng giọng nói: ${envDiag.hasSpeechRecognition ? '✓' : 'Thu âm tự nghe'}</span>
-                <span class="chip">Đọc mẫu giọng nói: ${envDiag.hasSpeechSynthesis ? '✓' : '✕'}</span>
-              </div>
-              ${(() => {
-                const persistDiag = getStoragePersistenceDiagnostics();
-                const quotaBytes = persistDiag.estimate?.quotaBytes ?? null;
-                const usageBytes = persistDiag.estimate?.usageBytes ?? 0;
-                const quotaText =
-                  quotaBytes && quotaBytes > 0
-                    ? `Bộ nhớ trình duyệt: ${(usageBytes / (1024 * 1024)).toFixed(1)} MB / ${(quotaBytes / (1024 * 1024)).toFixed(0)} MB (${Math.round((usageBytes / quotaBytes) * 100)}%)`
-                    : 'Bộ nhớ đệm âm thanh & nét chữ có thể giải phóng bất cứ lúc nào mà không mất bài đã học.';
-                return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--ac-border);">
-                  <span data-pr-storage-quota style="font-size:12px;color:var(--ac-muted);font-weight:600;">${escapeHtml(quotaText)}</span>
-                  <button type="button" class="btn btn-sm btn-soft" data-pr-purge-media-cache>Giải phóng đệm âm thanh &amp; nét chữ (giữ nguyên tiến độ)</button>
-                </div>`;
-              })()}`;
-            })()}
-            ${
-              currentMicPerm === 'denied'
-                ? (() => {
-                    const guide = getMicPermissionRecoveryGuide();
-                    return `<div data-pr-mic-guide style="margin-top:8px;padding:9px 11px;border-radius:10px;background:var(--ac-gold-soft);border:1px solid rgba(245,158,11,0.45);font-size:12px;color:var(--ac-ink-2);line-height:1.5;">
-                      <strong style="color:var(--ac-ink);">${escapeHtml(guide.headlineVi)}</strong>
-                      <div>${guide.stepsVi.slice(0, 2).map((s, idx) => `${idx + 1}. ${escapeHtml(s)}`).join(' · ')}</div>
-                    </div>`;
-                  })()
-                : ''
-            }
-            ${envDiag.warningsVi.map((w) => `<div style="font-size:12px;color:var(--ac-warn);font-weight:600;margin-top:3px;">• ${escapeHtml(w)}</div>`).join('')}
-          </div>
         </div>
       </section>
+      </div>
 
-      <!-- Cài đặt mục tiêu & sao lưu -->
+      <!-- PHÂN KHU 4: Phụ huynh, Hồ sơ, Sao lưu & Hệ thống -->
+      <div data-pr-zone="system" ${isZoneHidden('system') ? 'hidden' : ''}>
       <section class="clay-card" style="padding:20px;margin-bottom:18px;">
-        <h2 style="margin:0 0 12px;font-size:16.5px;color:var(--ac-ink);">Cài đặt học tập & Sao lưu</h2>
+        <h2 style="margin:0 0 12px;font-size:16.5px;color:var(--ac-ink);">Hồ sơ học tập, Phụ huynh &amp; Hệ thống</h2>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:${nameNotice ? '6px' : '14px'};">
           <div style="flex:1;min-width:200px;position:relative;display:flex;align-items:center;">
             <input type="text" maxlength="40" data-pr-name value="${escapeHtml(settings.learnerName)}" placeholder="Tên hiển thị (tối đa 40 ký tự)" style="width:100%;padding:10px 54px 10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:700;" />
@@ -824,22 +906,177 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             )
             .join('')}
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1.5px solid var(--ac-border);">
-          <a href="#/parents" class="btn btn-sm btn-comm" data-pr-parent-area>Khu vực phụ huynh</a>
-          <a href="#/for-parents" class="btn btn-sm btn-soft" data-pr-for-parents>Dành cho phụ huynh</a>
-          <a href="#/privacy" class="btn btn-sm btn-soft" data-pr-privacy-link>Chính sách bảo mật</a>
-          <a href="#/terms" class="btn btn-sm btn-soft" data-pr-terms-link>Điều khoản &amp; Hoàn tiền</a>
-          <button type="button" class="btn btn-sm btn-soft" data-pr-re-onboard>Chạy lại chọn nhóm tuổi &amp; ngôn ngữ</button>
-          <button type="button" class="btn btn-sm btn-soft" data-pr-reset-brain>Đặt lại độ khó bài học</button>
-          <button type="button" class="btn btn-sm btn-soft" data-pr-export>Tải bản sao lưu</button>
-          <button type="button" class="btn btn-sm btn-soft" data-pr-import-btn>Nhập bản sao lưu</button>
-          <input type="file" accept=".json" data-pr-import style="display:none;" />
-          <button type="button" class="btn btn-sm btn-soft" style="color:var(--ac-err);" data-pr-reset-all>Xóa toàn bộ tiến độ</button>
+        <div style="display:grid;gap:10px;padding-top:12px;border-top:1.5px solid var(--ac-border);">
+          <details data-pr-details-diag style="padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+            <summary style="cursor:pointer;font-size:13.5px;font-weight:800;color:var(--ac-ink);">Chẩn đoán Micro, Thiết bị &amp; Bộ nhớ đệm</summary>
+            <div style="margin-top:10px;">
+              ${(() => {
+                const itp = evaluateSafariItpGuard({
+                  isSignedIn: getAuthState().kind === 'signed-in',
+                  progress,
+                });
+                const storageTierText =
+                  itp.tier === 'cloud-protected'
+                    ? '☁ Đã sao lưu đám mây'
+                    : itp.tier === 'pwa-standalone'
+                      ? '✓ Đã cài Màn hình chính (an toàn)'
+                      : itp.tier === 'persisted-granted'
+                        ? '✓ Lưu bền trình duyệt'
+                        : itp.tier === 'at-risk-safari-tab'
+                          ? '⚠ Tab Safari (dễ mất sau 7 ngày nghỉ)'
+                          : 'Lưu cục bộ trên thiết bị';
+                return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:${envDiag.warningsVi.length ? '8px' : '0'};">
+                  <span class="chip" data-pr-storage-tier="${itp.tier}">Lưu bền tiến độ: ${storageTierText}</span>
+                  <span class="chip">Kết nối an toàn: ${envDiag.isSecureContext ? '✓' : '✕'}</span>
+                  <span class="chip">Micro thu âm: ${envDiag.hasMicrophoneApi ? '✓' : '✕'}</span>
+                  <span class="chip" data-pr-mic-perm="${currentMicPerm}">Quyền Micro: ${currentMicPerm === 'granted' ? 'Đã cấp ✓' : currentMicPerm === 'denied' ? 'Đang bị chặn ✕' : 'Sẽ hỏi khi học'}</span>
+                  <span class="chip">Nhận dạng giọng nói: ${envDiag.hasSpeechRecognition ? '✓' : 'Thu âm tự nghe'}</span>
+                  <span class="chip">Đọc mẫu giọng nói: ${envDiag.hasSpeechSynthesis ? '✓' : '✕'}</span>
+                </div>
+                ${(() => {
+                  const persistDiag = getStoragePersistenceDiagnostics();
+                  const quotaBytes = persistDiag.estimate?.quotaBytes ?? null;
+                  const usageBytes = persistDiag.estimate?.usageBytes ?? 0;
+                  const quotaText =
+                    quotaBytes && quotaBytes > 0
+                      ? `Bộ nhớ trình duyệt: ${(usageBytes / (1024 * 1024)).toFixed(1)} MB / ${(quotaBytes / (1024 * 1024)).toFixed(0)} MB (${Math.round((usageBytes / quotaBytes) * 100)}%)`
+                      : 'Bộ nhớ đệm âm thanh & nét chữ có thể giải phóng bất cứ lúc nào mà không mất bài đã học.';
+                  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--ac-border);">
+                    <span data-pr-storage-quota style="font-size:12px;color:var(--ac-muted);font-weight:600;">${escapeHtml(quotaText)}</span>
+                    <button type="button" class="btn btn-sm btn-soft" data-pr-purge-media-cache>Giải phóng đệm âm thanh &amp; nét chữ (giữ nguyên tiến độ)</button>
+                  </div>`;
+                })()}`;
+              })()}
+              ${
+                currentMicPerm === 'denied'
+                  ? (() => {
+                      const guide = getMicPermissionRecoveryGuide();
+                      return `<div data-pr-mic-guide style="margin-top:8px;padding:9px 11px;border-radius:10px;background:var(--ac-gold-soft);border:1px solid rgba(245,158,11,0.45);font-size:12px;color:var(--ac-ink-2);line-height:1.5;">
+                        <strong style="color:var(--ac-ink);">${escapeHtml(guide.headlineVi)}</strong>
+                        <div>${guide.stepsVi.slice(0, 2).map((s, idx) => `${idx + 1}. ${escapeHtml(s)}`).join(' · ')}</div>
+                      </div>`;
+                    })()
+                  : ''
+              }
+              ${envDiag.warningsVi.map((w) => `<div style="font-size:12px;color:var(--ac-warn);font-weight:600;margin-top:3px;">• ${escapeHtml(w)}</div>`).join('')}
+            </div>
+          </details>
+
+          <details data-pr-details-backup open style="padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+            <summary style="cursor:pointer;font-size:13.5px;font-weight:800;color:var(--ac-ink);">Phụ huynh, Sao lưu JSON &amp; Chính sách</summary>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <a href="#/parents" class="btn btn-sm btn-comm" data-pr-parent-area>Khu vực phụ huynh</a>
+              <a href="#/for-parents" class="btn btn-sm btn-soft" data-pr-for-parents>Dành cho phụ huynh</a>
+              <button type="button" class="btn btn-sm btn-soft" data-pr-export>Tải bản sao lưu</button>
+              <button type="button" class="btn btn-sm btn-soft" data-pr-import-btn>Nhập bản sao lưu</button>
+              <input type="file" accept=".json" data-pr-import style="display:none;" />
+              <a href="#/privacy" class="btn btn-sm btn-soft" data-pr-privacy-link>Chính sách bảo mật</a>
+              <a href="#/terms" class="btn btn-sm btn-soft" data-pr-terms-link>Điều khoản &amp; Hoàn tiền</a>
+            </div>
+          </details>
+
+          <details data-pr-details-danger style="padding:11px 13px;border-radius:12px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);">
+            <summary style="cursor:pointer;font-size:13.5px;font-weight:800;color:var(--ac-err-deep);">Vùng nguy hiểm — Đặt lại &amp; Xóa dữ liệu</summary>
+            <div style="font-size:12px;color:var(--ac-ink-2);margin-top:6px;line-height:1.45;">
+              Tách riêng khỏi nút thông thường để tránh bấm nhầm. Các thao tác đặt lại/xóa đều yêu cầu xác nhận qua Cổng phụ huynh.
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <button type="button" class="btn btn-sm btn-soft" data-pr-re-onboard>Chạy lại chọn nhóm tuổi &amp; ngôn ngữ</button>
+              <button type="button" class="btn btn-sm btn-soft" data-pr-reset-brain>Đặt lại độ khó bài học</button>
+              <button type="button" class="btn btn-sm btn-soft" style="color:var(--ac-err-deep);border-color:var(--ac-err);font-weight:800;" data-pr-reset-all>Xóa toàn bộ tiến độ</button>
+            </div>
+          </details>
         </div>
       </section>
+      </div>
     `;
 
     bindAppInstallControls(body, () => render());
+    body.querySelectorAll<HTMLButtonElement>('[data-pr-zone-tab]').forEach((tabBtn) => {
+      tabBtn.addEventListener('click', () => {
+        const nextTab = tabBtn.dataset.prZoneTab as typeof activeSettingsTab | undefined;
+        if (!nextTab) return;
+        activeSettingsTab = nextTab;
+        audioService.playSfx('tap');
+        body.querySelectorAll<HTMLButtonElement>('[data-pr-zone-tab]').forEach((b) => {
+          const isAct = b.dataset.prZoneTab === activeSettingsTab;
+          b.className = `btn btn-sm ${isAct ? 'btn-comm' : 'btn-soft'}`;
+          b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        });
+        body.querySelectorAll<HTMLElement>('[data-pr-zone]').forEach((z) => {
+          const zName = z.dataset.prZone;
+          z.hidden = activeSettingsTab !== 'all' && zName !== activeSettingsTab;
+        });
+      });
+    });
+    const settingsSearchEl = body.querySelector<HTMLInputElement>('[data-pr-settings-search]');
+    settingsSearchEl?.addEventListener('input', () => {
+      settingsSearchQuery = settingsSearchEl.value;
+      const q = settingsSearchQuery.trim().toLowerCase();
+      body.querySelectorAll<HTMLElement>('[data-pr-zone]').forEach((z) => {
+        if (!q) {
+          const zName = z.dataset.prZone;
+          z.hidden = activeSettingsTab !== 'all' && zName !== activeSettingsTab;
+          return;
+        }
+        const matched = (z.textContent ?? '').toLowerCase().includes(q);
+        z.hidden = !matched;
+        if (matched) {
+          z.querySelectorAll<HTMLDetailsElement>('details').forEach((d) => {
+            if ((d.textContent ?? '').toLowerCase().includes(q)) d.open = true;
+          });
+        }
+      });
+    });
+    body.querySelectorAll<HTMLButtonElement>('[data-pr-pref-rate]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const r = Number(btn.dataset.prPrefRate) as DefaultAudioRate;
+        updateStudyPrefs({ defaultAudioRate: r });
+        audioService.playSfx('toggle');
+        render();
+      });
+    });
+    body.querySelector('[data-pr-pref-autoplay]')?.addEventListener('click', () => {
+      const cur = getStudyPrefs();
+      updateStudyPrefs({ autoPlayQuestionAudio: !cur.autoPlayQuestionAudio });
+      audioService.playSfx('toggle');
+      render();
+    });
+    body.querySelector('[data-pr-pref-haptics]')?.addEventListener('click', () => {
+      const cur = getStudyPrefs();
+      updateStudyPrefs({ hapticsEnabled: !cur.hapticsEnabled });
+      audioService.playSfx('toggle');
+      render();
+    });
+    body.querySelector('[data-pr-pref-ai-orb]')?.addEventListener('click', () => {
+      const cur = getStudyPrefs();
+      updateStudyPrefs({ showFloatingAiOrb: !cur.showFloatingAiOrb });
+      audioService.playSfx('toggle');
+      render();
+    });
+    body.querySelector('[data-pr-pref-auto-night]')?.addEventListener('click', () => {
+      const cur = getStudyPrefs();
+      const nextOn = !cur.autoNightMode;
+      updateStudyPrefs({ autoNightMode: nextOn, manualBackdropOverrideDate: '' });
+      if (nextOn) syncAutoNightBackdropIfEnabled();
+      audioService.playSfx('toggle');
+      render();
+    });
+    body.querySelector<HTMLInputElement>('[data-pr-reminder-time]')?.addEventListener('change', (ev) => {
+      const val = (ev.target as HTMLInputElement).value;
+      if (val) updateStudyPrefs({ reminderTimeHHMM: val });
+    });
+    body.querySelector('[data-pr-download-ics]')?.addEventListener('click', () => {
+      const hhmm =
+        body.querySelector<HTMLInputElement>('[data-pr-reminder-time]')?.value || getStudyPrefs().reminderTimeHHMM;
+      updateStudyPrefs({ reminderTimeHHMM: hhmm });
+      const ok = downloadDailyReminderIcs(hhmm, settings.learnerName);
+      syncNotice = ok
+        ? `Đã tải tệp lịch nhắc học lúc ${hhmm} (.ics) — mở tệp vừa tải để thêm vào Apple Calendar / Google Calendar nhé!`
+        : 'Trình duyệt hiện chưa hỗ trợ tải tệp lịch .ics trực tiếp.';
+      audioService.playSfx('ok');
+      render();
+    });
     body.querySelectorAll<HTMLElement>('[data-pr-auth]').forEach((b) => {
       b.addEventListener('click', () => {
         openAuthModalWithComplianceGate(settings, {
@@ -1234,6 +1471,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         const nextBd = btn.dataset.backdropPick as BackdropId | undefined;
         if (!nextBd) return;
         applyBackdropEverywhere(nextBd, 'ProfileScreen:backdrop');
+        recordManualBackdropChoice(nextBd);
         audioService.playSfx('toggle');
         render();
       });

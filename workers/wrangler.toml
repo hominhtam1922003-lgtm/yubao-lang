@@ -6,7 +6,7 @@ compatibility_date = "2026-04-01"
 # Nạp key trực tiếp lên kho bí mật mã hóa của Cloudflare bằng lệnh:
 #   npx wrangler secret put GEMINI_API_KEYS -c workers/wrangler.toml
 [vars]
-ALLOWED_ORIGIN = "https://yubao.online,https://yubao-lang.pages.dev,http://localhost:5173"
+ALLOWED_ORIGIN = "https://yubao.online,https://yubao-lang.pages.dev,http://localhost:5173,https://localhost,capacitor://localhost,http://tauri.localhost,tauri://localhost"
 # Model text nhẹ (cho endpoint POST / hiện có)
 GEMINI_LIVE_MODEL = "gemini-3.5-flash-lite"
 GEMINI_LIVE_THINKING = "OFF"
@@ -37,11 +37,9 @@ SVIP_UIDS = ""
 SVIP_EMAILS = ""
 SVIP_EMAIL_HASHES = ""
 
-# Khuyến nghị bind Cloudflare KV để lưu quota/trần chi/cờ tắt khẩn dùng chung giữa các isolate:
-# [[kv_namespaces]]
-# binding = "LIVE_QUOTA_KV"
-# id = "<KV_NAMESPACE_ID>"
-#
-# [[kv_namespaces]]
-# binding = "EXPLAIN_CACHE"
-# id = "<KV_NAMESPACE_ID>"
+# Cloudflare KV dùng chung cho cache câu giải thích AI (có ngưỡng ghi mềm + fail-soft RAM để bảo vệ quỹ 1.000 writes/ngày Free)
+[[kv_namespaces]]
+binding = "EXPLAIN_CACHE"
+id = "7a6f1252c8be4d45b683082dd929b4dd"
+
+# Lưu ý: Quota VIP/SVIP chính xác tuyệt đối nên dùng Durable Objects nếu nâng gói Paid; trên gói Free không ép KV làm bộ đếm nguyên tử.

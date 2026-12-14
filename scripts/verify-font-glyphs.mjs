@@ -308,7 +308,7 @@ function collectLiveCorpusCodepoints(root) {
   const allSrcData = walkFiles(path.join(root, 'src', 'data'), ['.ts', '.json']);
   const zhData = allSrcData.filter((f) => {
     const norm = f.replace(/\\/g, '/');
-    return !norm.includes('/lang/') && !norm.endsWith('/songCatalog.ts');
+    return !norm.includes('/lang/') && !norm.endsWith('/songCatalog.ts') && !norm.endsWith('/zhHotSongsExtra.ts');
   });
   const hanziScript = path.join(root, 'src', 'utils', 'hanziScript.ts');
   if (fs.existsSync(hanziScript)) zhData.push(hanziScript);

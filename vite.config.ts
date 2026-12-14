@@ -372,6 +372,32 @@ function contentStaticPlugin(base: string): Plugin {
         'utf8',
       );
 
+      // Đợt 0 (Cloudflare R2 Audio Offload): loại bỏ 18.264 file .mp3 khỏi dist/audio/ (chỉ giữ manifest.json & f0-contours)
+      // để kéo dist/ từ 19.993 xuống ~1.730 file (< 9% trần Cloudflare Pages Free).
+      // Rollback khẩn về gói cục bộ chỉ cần đặt VITE_AUDIO_CDN_OFFLOAD=false & VITE_AUDIO_CDN_ORIGIN=local.
+      const offloadAudioToR2 = process.env.VITE_AUDIO_CDN_OFFLOAD !== 'false';
+      const audioCdnOrigin = offloadAudioToR2
+        ? (process.env.VITE_AUDIO_CDN_ORIGIN || 'https://pub-f60deff3353b453b89413d9d226392b1.r2.dev').replace(/\/+$/, '')
+        : '';
+      let offloadedMp3Count = 0;
+      if (offloadAudioToR2) {
+        const stripMp3Recursive = (dir: string) => {
+          if (!fs.existsSync(dir)) return;
+          for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+            const p = path.join(dir, e.name);
+            if (e.isDirectory()) stripMp3Recursive(p);
+            else if (e.name.endsWith('.mp3')) {
+              fs.unlinkSync(p);
+              offloadedMp3Count += 1;
+            }
+          }
+        };
+        stripMp3Recursive(path.join(outDir, 'audio'));
+        console.log(
+          `[Yubao R2 Audio Offload] Stripped ${offloadedMp3Count} .mp3 files from dist/audio/ -> served via ${audioCdnOrigin}`,
+        );
+      }
+
       const releaseMeta = {
         schemaVersion: 1,
         releaseId,
@@ -388,7 +414,8 @@ function contentStaticPlugin(base: string): Plugin {
         indexSha256,
         contentYbcCount: countFilesWithExt(targetContent, '.ybc'),
         strokeFilesCount: countFilesWithExt(distStrokes, '.json'),
-        audioFilesCount: countFilesWithExt(path.join(outDir, 'audio'), '.mp3'),
+        audioFilesCount: offloadAudioToR2 ? offloadedMp3Count : countFilesWithExt(path.join(outDir, 'audio'), '.mp3'),
+        audioCdnOrigin: audioCdnOrigin || null,
         audioManifestCount: Object.keys(audioManifests).length,
       };
       fs.writeFileSync(path.join(outDir, 'release-meta.json'), `${JSON.stringify(releaseMeta, null, 2)}\n`, 'utf8');
@@ -439,8 +466,14 @@ export default defineConfig(({ command }) => {
         output: {
           manualChunks(id) {
             const norm = id.replace(/\\/g, '/');
+            if (
+              norm.includes('/node_modules/firebase/firestore') ||
+              norm.includes('/node_modules/@firebase/firestore')
+            ) {
+              return 'vendor-firebase-firestore';
+            }
             if (norm.includes('/node_modules/firebase/') || norm.includes('/node_modules/@firebase/')) {
-              return 'vendor-firebase';
+              return 'vendor-firebase-auth';
             }
             if (norm.includes('/node_modules/pinyin-pro/')) {
               return 'vendor-pinyin';
@@ -522,6 +555,7 @@ export default defineConfig(({ command }) => {
               norm.includes('/src/services/audioQualityAnalyzer') ||
               norm.includes('/src/services/toneF0Core') ||
               norm.includes('/src/services/sessionDraft') ||
+              norm.includes('/src/services/studyPrefs') ||
               norm.includes('/src/services/geminiKeyPool') ||
               norm.includes('/src/components/AppShell.ts') ||
               norm.includes('/src/components/LangShell.ts') ||

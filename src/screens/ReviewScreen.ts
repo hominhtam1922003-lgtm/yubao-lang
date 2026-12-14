@@ -14,6 +14,7 @@ import type { SrsCardRecord } from '../services/db';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { emitProgressMutated, safeScopedGetItem, safeScopedSetItem } from '../services/storageGuard';
+import { getBookmarkedCardKeys, getStudyPrefs, isCardBookmarked, toggleBookmarkedCard } from '../services/studyPrefs';
 import { getTrustedIsoDate } from '../services/trustedClock';
 import {
   buyPracticePassWithGems,
@@ -95,7 +96,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   }
   const hasCardsForActive = allCards.some((c) => cardLang(c) === activeLang);
   let langFilter: 'all' | 'zh' | 'en' | 'ja' = hasCardsForActive ? activeLang : 'all';
-  let filter: 'due' | 'weak' | 'all' = 'due';
+  let filter: 'due' | 'weak' | 'bookmarked' | 'all' = 'due';
   let queue: SrsCardRecord[] = [];
   let idx = 0;
   let flipped = false;
@@ -191,7 +192,12 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   const rebuildQueue = (allowAutoQuickReview = false) => {
     stopCommuteMode();
     const scoped = getLangFiltered();
-    queue = filterDueCards(scoped, filter);
+    if (filter === 'bookmarked') {
+      const bmSet = new Set(getBookmarkedCardKeys());
+      queue = scoped.filter((c) => bmSet.has(c.key));
+    } else {
+      queue = filterDueCards(scoped, filter);
+    }
     // Nếu vừa học xong chưa có thẻ đến hạn, tự động chuyển sang ôn nhanh các thẻ đã học thay vì hiện màn hình trống!
     if (allowAutoQuickReview && filter === 'due' && queue.length === 0 && scoped.length > 0) {
       filter = 'all';
@@ -207,22 +213,23 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   };
   rebuildQueue(true);
 
-  const playCard = (rate = 0.96) => {
+  const playCard = (rate?: number) => {
     const cur = queue[idx];
     if (!cur) return;
+    const effRate = rate ?? getStudyPrefs().defaultAudioRate;
     stopLangSpeech();
     const cl = cardLang(cur);
     if (cur.audio) {
-      void audioService.play(cur.audio, rate).then((ok) => {
+      void audioService.play(cur.audio, effRate).then((ok) => {
         if (!ok) {
-          if (cl === 'zh') speakChineseTts(cur.hanzi, rate);
-          else speakLangText(cl, cur.hanzi, rate);
+          if (cl === 'zh') speakChineseTts(cur.hanzi, effRate);
+          else speakLangText(cl, cur.hanzi, effRate);
         }
       });
     } else if (cl === 'en' || cl === 'ja') {
-      speakLangText(cl, cur.hanzi, rate);
+      speakLangText(cl, cur.hanzi, effRate);
     } else {
-      speakChineseTts(cur.hanzi, rate);
+      speakChineseTts(cur.hanzi, effRate);
     }
   };
 
@@ -360,6 +367,8 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     const langScoped = getLangFiltered();
     const dueCount = filterDueCards(langScoped, 'due').length;
     const weakCount = filterDueCards(langScoped, 'weak').length;
+    const bmKeySet = new Set(getBookmarkedCardKeys());
+    const bookmarkedCount = langScoped.filter((c) => bmKeySet.has(c.key)).length;
     const zhCount = allCards.filter((c) => cardLang(c) === 'zh').length;
     const enCount = allCards.filter((c) => cardLang(c) === 'en').length;
     const jaCount = allCards.filter((c) => cardLang(c) === 'ja').length;
@@ -436,6 +445,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         <span data-rv-status-label style="font-size:12px;font-weight:800;color:var(--ac-muted);margin-right:2px;">Trạng thái (${langFilter === 'all' ? 'cả 3 ngôn ngữ' : langFilter === 'zh' ? 'Tiếng Trung' : langFilter === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'}):</span>
         <button type="button" class="btn btn-sm ${filter === 'due' ? 'btn-listen' : 'btn-soft'}" data-rv-f="due">Đến hạn (${dueCount})</button>
         <button type="button" class="btn btn-sm ${filter === 'weak' ? 'btn-listen' : 'btn-soft'}" data-rv-f="weak">Thẻ yếu (${weakCount})</button>
+        <button type="button" class="btn btn-sm ${filter === 'bookmarked' ? 'btn-listen' : 'btn-soft'}" data-rv-f="bookmarked">Đánh dấu ★ (${bookmarkedCount})</button>
         <button type="button" class="btn btn-sm ${filter === 'all' ? 'btn-listen' : 'btn-soft'}" data-rv-f="all">Tất cả trong phạm vi (${langScoped.length})</button>
         ${queue.length > 0 ? `<button type="button" class="btn btn-sm ${commuteActive ? 'btn-comm' : 'btn-soft'}" data-rv-commute-btn>${commuteActive ? '⏹ Dừng nghe rảnh tay' : '🎧 Nghe rảnh tay'}</button>` : ''}
         ${lastUndo ? `<button type="button" class="btn btn-sm btn-soft" data-rv-undo style="margin-left:auto;">↩ Hoàn tác thẻ vừa chấm</button>` : ''}
@@ -675,8 +685,9 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
           }</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-          <button type="button" class="btn btn-sm btn-listen" data-rv-play="0.96">Nghe phát âm (R)</button>
+          <button type="button" class="btn btn-sm btn-listen" data-rv-play="default">Nghe phát âm (R)</button>
           <button type="button" class="btn btn-sm btn-soft" data-rv-play="0.72">Nghe chậm</button>
+          <button type="button" class="btn btn-sm ${isCardBookmarked(cur.key) ? 'btn-comm' : 'btn-soft'}" data-rv-bookmark aria-pressed="${isCardBookmarked(cur.key) ? 'true' : 'false'}">${isCardBookmarked(cur.key) ? '★ Đã đánh dấu' : '☆ Đánh dấu'}</button>
         </div>
 
         ${
@@ -733,7 +744,20 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       render();
     });
     body.querySelectorAll<HTMLElement>('[data-rv-play]').forEach((b) => {
-      b.addEventListener('click', () => playCard(Number(b.dataset.rvPlay) || 0.96));
+      b.addEventListener('click', () => {
+        const raw = b.dataset.rvPlay;
+        playCard(raw === 'default' ? undefined : Number(raw) || undefined);
+      });
+    });
+    body.querySelector('[data-rv-bookmark]')?.addEventListener('click', () => {
+      if (!cur) return;
+      toggleBookmarkedCard(cur.key);
+      audioService.playSfx('toggle');
+      if (filter === 'bookmarked' && !isCardBookmarked(cur.key)) {
+        queue.splice(idx, 1);
+        if (idx >= queue.length) idx = Math.max(0, queue.length - 1);
+      }
+      render();
     });
     body.querySelector('[data-rv-flip]')?.addEventListener('click', () => {
       stopCommuteMode();

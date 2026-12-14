@@ -53,6 +53,14 @@ export function prefetchRouteModule(hash: string): void {
     void import('./screens/StoriesScreen').catch(noop);
   } else if (p0 === 'radio') {
     void import('./screens/RadioScreen').catch(noop);
+  } else if (p0 === 'songs') {
+    void import('./screens/SongLabScreen').catch(noop);
+  } else if (p0 === 'mock-test') {
+    void import('./screens/MockTestScreen').catch(noop);
+  } else if (p0 === 'leaderboard') {
+    void import('./screens/LeaderboardScreen').catch(noop);
+  } else if (p0 === 'ai-tutor') {
+    void import('./screens/AiTutorScreen').catch(noop);
   } else if (p0 === 'review') {
     void import('./screens/ReviewScreen').catch(noop);
   } else if (p0 === 'profile') {
@@ -71,6 +79,12 @@ export function prefetchRouteModule(hash: string): void {
       void import('./screens/LangStoriesScreen').catch(noop);
     } else if (p1 === 'radio') {
       void import('./screens/LangRadioScreen').catch(noop);
+    } else if (p1 === 'songs') {
+      void import('./screens/SongLabScreen').catch(noop);
+    } else if (p1 === 'mock-test') {
+      void import('./screens/MockTestScreen').catch(noop);
+    } else if (p1 === 'ai-tutor') {
+      void import('./screens/AiTutorScreen').catch(noop);
     } else {
       void import('./screens/LangPathScreen').catch(noop);
     }

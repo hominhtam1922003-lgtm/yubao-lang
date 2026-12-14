@@ -168,7 +168,11 @@ export async function verifyMirrorParity({
             : Object.values(man || {}).find((v) => typeof v === 'string' && v.endsWith('.mp3'));
       if (firstFile) {
         const mp3Path = firstFile.startsWith('/') ? firstFile : firstFile.startsWith('audio/') ? `/${firstFile}` : `/audio/zh/${firstFile}`;
-        const mp3Res = await fetchImpl(`${mirrorBase}${mp3Path}?t=${ts}`, { cache: 'no-store' });
+        const audioBase =
+          typeof mirrorMeta?.audioCdnOrigin === 'string' && /^https?:\/\//i.test(mirrorMeta.audioCdnOrigin)
+            ? mirrorMeta.audioCdnOrigin.replace(/\/+$/, '')
+            : mirrorBase;
+        const mp3Res = await fetchImpl(`${audioBase}${mp3Path}?t=${ts}`, { cache: 'no-store' });
         checks.sampleAudioMp3Path = mp3Path;
         checks.sampleAudioMp3Status = mp3Res.status;
         if (mp3Res.status !== 200) {

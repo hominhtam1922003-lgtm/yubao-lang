@@ -248,6 +248,9 @@ interface IpBucket {
 const isolateRotator = new ServerGeminiKeyRotator();
 const ipBuckets = new Map<string, IpBucket>();
 const isolateExplainCache = new Map<string, string>();
+let isolateExplainKvWriteDay = '';
+let isolateExplainKvWriteCount = 0;
+const MAX_EXPLAIN_KV_WRITES_PER_ISOLATE_DAY = 350;
 const liveKvFallback = new Map<string, string>();
 let globalRecentReqs: number[] = [];
 
@@ -1902,10 +1905,18 @@ export default {
               if (isolateExplainCache.size > 400) isolateExplainCache.clear();
               isolateExplainCache.set(explainCacheKey, sanitized);
               if (env.EXPLAIN_CACHE) {
-                try {
-                  await env.EXPLAIN_CACHE.put(explainCacheKey, sanitized, { expirationTtl: 30 * 86400 });
-                } catch {
-                  // ignore KV write failure
+                const todayKey = new Date().toISOString().slice(0, 10);
+                if (isolateExplainKvWriteDay !== todayKey) {
+                  isolateExplainKvWriteDay = todayKey;
+                  isolateExplainKvWriteCount = 0;
+                }
+                if (isolateExplainKvWriteCount < MAX_EXPLAIN_KV_WRITES_PER_ISOLATE_DAY) {
+                  isolateExplainKvWriteCount += 1;
+                  try {
+                    await env.EXPLAIN_CACHE.put(explainCacheKey, sanitized, { expirationTtl: 30 * 86400 });
+                  } catch {
+                    // fail-soft: chạm trần KV Free vẫn giữ đệm RAM isolate & trả lời người học bình thường
+                  }
                 }
               }
             }

@@ -16,6 +16,7 @@ import { loadLangProgress } from '../services/langProgressStore';
 import { stopLangSpeech } from '../services/langSpeech';
 import { getDuoCompletedNodeKeys } from '../services/mistakeBank';
 import { ensureSettings, getAllCards } from '../services/srsEngine';
+import { getStudyPrefs, onStudyPrefsChange } from '../services/studyPrefs';
 import { safeStorageGetItem, safeStorageSetItem } from '../services/storageGuard';
 import { getAdaptiveSessionPlan } from '../services/yubaoBrain';
 import {
@@ -1295,7 +1296,14 @@ export function installYubaoAssistiveCallButton(deps?: YubaoLiveControllerDeps):
     }
   });
 
+  const unsubStudyPrefs = onStudyPrefsChange(() => {
+    if (activeRuntime === rt) {
+      void syncYubaoAssistiveCallButton();
+    }
+  });
+
   rt.teardownListeners = () => {
+    unsubStudyPrefs();
     orbBtn.removeEventListener('pointerdown', onPointerDown);
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', finishDrag);
@@ -1338,11 +1346,15 @@ export async function syncYubaoAssistiveCallButton(opts?: {
   rt.currentHash = hash;
   rt.currentLang = resolveAssistiveLang(hash, settings);
 
-  const visible = shouldShowAssistiveCallButton({
-    hash,
-    settings,
-    isCallActive: isRuntimeCallActive(rt),
-  });
+  const callActive = isRuntimeCallActive(rt);
+  const prefAllowOrb = getStudyPrefs().showFloatingAiOrb;
+  const visible =
+    (prefAllowOrb || callActive) &&
+    shouldShowAssistiveCallButton({
+      hash,
+      settings,
+      isCallActive: callActive,
+    });
   rt.isVisible = visible;
   rt.rootEl.hidden = !visible;
 

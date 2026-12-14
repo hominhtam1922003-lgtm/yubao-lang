@@ -10,6 +10,7 @@ import { installAuthModalRedirectBridge } from '../components/AuthModal';
 import { startRouter } from '../router';
 import {
   getAuthState,
+  hasPossibleSavedAuthSession,
   initAuthService,
   isIncomingEmailOtpLink,
   PENDING_GOOGLE_REDIRECT_KEY,
@@ -97,10 +98,25 @@ export async function bootstrapAppAuthAndRouter(
       }
     }
     await startRouter(root);
-    // PHẦN 3: Trên lượt mở app bình thường (không có redirect Google / Email OTP đang chờ), khởi chạy Firebase Auth
-    // SAU khi màn hình đầu đã sơn xong để gói SDK xác thực không tranh băng thông 4G với LCP.
+    // PHẦN 3: Trên lượt mở app bình thường (không có redirect Google / Email OTP đang chờ):
+    // - Nếu máy có dấu hiệu phiên đăng nhập cũ (hoặc không thể kiểm tra IndexedDB trên Safari cũ),
+    //   khởi chạy `initAuthService()` ngay để khôi phục tài khoản & merge tiến độ an toàn.
+    // - Nếu chắc chắn là Khách mới 100%, bỏ qua tải Firebase SDK lúc mở trang (0 KB Firebase cho Khách!).
     if (!pending && !incomingEmailOtp) {
-      void initAuthService();
+      const scheduleIdle = (cb: () => void, fallbackMs: number) => {
+        if (typeof window !== 'undefined' && typeof (window as unknown as { requestIdleCallback?: (fn: () => void, o?: { timeout: number }) => void }).requestIdleCallback === 'function') {
+          (window as unknown as { requestIdleCallback: (fn: () => void, o?: { timeout: number }) => void }).requestIdleCallback(cb, { timeout: fallbackMs });
+        } else {
+          setTimeout(cb, Math.min(fallbackMs, 150));
+        }
+      };
+      void hasPossibleSavedAuthSession().then((maybeSignedIn) => {
+        if (maybeSignedIn) {
+          scheduleIdle(() => {
+            void initAuthService();
+          }, 800);
+        }
+      });
     }
   } catch (err) {
     console.warn('[Yubao Bootstrap] Fallback an toàn khi khởi động:', err);

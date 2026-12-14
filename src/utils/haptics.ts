@@ -14,8 +14,11 @@ const PATTERNS: Record<HapticKind, number | number[]> = {
   milestone: [16, 26, 16, 26, 42],
 };
 
+import { getStudyPrefs } from '../services/studyPrefs';
+
 export function triggerHaptic(kind: HapticKind): void {
   try {
+    if (!getStudyPrefs().hapticsEnabled) return;
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       navigator.vibrate(PATTERNS[kind]);
     }

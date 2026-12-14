@@ -3,6 +3,7 @@
  * 1. Nếu có file MP3 đóng gói (`public/audio/<lang>/manifest.json` hoặc `audioPath`), phát MP3 thật ngay.
  * 2. Nếu chưa có MP3 đóng gói, tự động rơi về Web Speech API của thiết bị và báo rõ nguồn phát cho UI (DT2-051).
  */
+import { CONTENT_VAULT_VER } from '../config/releaseVersion';
 import type { LangCode } from '../data/lang/langTypes';
 import { audioService } from './audioPlayer';
 
@@ -243,7 +244,7 @@ async function ensureMp3Manifest(lang: string): Promise<Record<string, string> |
   const p = (async () => {
     try {
       const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/').replace(/\/?$/, '/');
-      const res = await fetch(`${base}audio/${lang}/manifest.json`, { cache: 'no-cache' });
+      const res = await fetch(`${base}audio/${lang}/manifest.json?v=${encodeURIComponent(CONTENT_VAULT_VER)}`);
       if (!res.ok) {
         mp3ManifestCache.set(lang, null);
         return null;

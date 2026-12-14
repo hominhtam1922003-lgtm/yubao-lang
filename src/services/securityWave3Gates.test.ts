@@ -15,7 +15,7 @@ import {
   resetVaultFetchThrottle,
   sealContentJsonToBytes,
 } from './contentVault';
-import { SW_CACHE_NAME } from '../config/releaseVersion';
+import { SW_AUDIO_CACHE_NAME, SW_CACHE_NAME } from '../config/releaseVersion';
 import { isFirebaseConfigured, resolveFirebaseConfig } from './firebaseConfig';
 import {
   escapeAttr,
@@ -478,7 +478,7 @@ describe('Block K Wave 3 — An ninh & Chịu lỗi (YL-134, YL-133, YL-136, YL-
         releaseNum: 12,
         swCacheName: SW_CACHE_NAME,
         strokesCacheName: 'yubao-lang-strokes-v12',
-        audioCacheName: 'yubao-lang-audio-v4',
+        audioCacheName: SW_AUDIO_CACHE_NAME,
         contentVaultVer: '20261209-v12',
         swSha256: swHash,
         indexSha256: 'idx-abc',

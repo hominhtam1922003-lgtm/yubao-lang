@@ -412,13 +412,15 @@ export interface LangCloudBackup {
 let state: AuthState = { kind: 'guest' };
 const listeners = new Set<(s: AuthState) => void>();
 let fbRuntime: {
+  app: import('firebase/app').FirebaseApp;
   auth: import('firebase/auth').Auth;
-  db: import('firebase/firestore').Firestore;
+  db: import('firebase/firestore/lite').Firestore | null;
 } | null = null;
 let fbAuthMod: typeof import('firebase/auth') | null = null;
 let fbInitPromise: Promise<{
+  app: import('firebase/app').FirebaseApp;
   auth: import('firebase/auth').Auth;
-  db: import('firebase/firestore').Firestore;
+  db: import('firebase/firestore/lite').Firestore | null;
 }> | null = null;
 let authStateUnsubscribe: (() => void) | null = null;
 let googleAuthInFlight = false;
@@ -706,10 +708,9 @@ export async function ensureFirebase() {
   if (fbRuntime) return fbRuntime;
   if (fbInitPromise) return fbInitPromise;
   fbInitPromise = (async () => {
-    const [{ initializeApp, getApps }, authMod, { getFirestore }] = await Promise.all([
+    const [{ initializeApp, getApps }, authMod] = await Promise.all([
       import('firebase/app'),
       import('firebase/auth'),
-      import('firebase/firestore'),
     ]);
     fbAuthMod = authMod;
     const app = getApps()[0] ?? initializeApp(FIREBASE_CONFIG);
@@ -727,13 +728,56 @@ export async function ensureFirebase() {
     } catch {
       auth = authMod.getAuth(app);
     }
-    fbRuntime = { auth, db: getFirestore(app) };
+    fbRuntime = { app, auth, db: null };
     return fbRuntime;
   })();
   try {
     return await fbInitPromise;
   } finally {
     fbInitPromise = null;
+  }
+}
+
+async function ensureFirestoreLite(): Promise<{
+  db: import('firebase/firestore/lite').Firestore;
+  fsMod: typeof import('firebase/firestore/lite');
+}> {
+  const rt = await ensureFirebase();
+  const fsMod = await import('firebase/firestore/lite');
+  if (!rt.db) {
+    rt.db = fsMod.getFirestore(rt.app);
+  }
+  return { db: rt.db, fsMod };
+}
+
+/**
+ * Kiểm tra bảo thủ xem thiết bị có thể đang giữ phiên Firebase Auth cũ hay không (để tránh tải SDK Firebase
+ * ngay lúc khởi động với Khách hoàn toàn mới, nhưng TUYỆT ĐỐI không bỏ sót người dùng đã từng đăng nhập).
+ * Nếu trình duyệt không hỗ trợ `indexedDB.databases()` (vd Safari/Firefox cũ), trả `true` an toàn.
+ */
+export async function hasPossibleSavedAuthSession(): Promise<boolean> {
+  if (!isFirebaseConfigured()) return false;
+  if (state.kind === 'signed-in' || fbRuntime?.auth?.currentUser) return true;
+  if (safeStorageGetItem(LOCAL_OWNER_UID_KEY)) return true;
+  try {
+    if (typeof localStorage !== 'undefined') {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('firebase:authUser:')) return true;
+      }
+    }
+  } catch {
+    return true;
+  }
+  try {
+    if (typeof indexedDB === 'undefined' || typeof indexedDB.databases !== 'function') {
+      return true;
+    }
+    const dbs = await indexedDB.databases();
+    if (!Array.isArray(dbs)) return true;
+    return dbs.some((d) => d?.name === 'firebaseLocalStorageDb');
+  } catch {
+    return true;
   }
 }
 
@@ -758,8 +802,7 @@ async function readCloudBackupDocViaGate(
   if (testCloudTransport) {
     return testCloudTransport.readDoc(uid, CLOUD_BACKUP_DOC_ID);
   }
-  const { db } = await ensureFirebase();
-  const { doc, getDoc } = await import('firebase/firestore');
+  const { db, fsMod: { doc, getDoc } } = await ensureFirestoreLite();
   const ref = doc(db, 'users', uid, 'yubao_lang', CLOUD_BACKUP_DOC_ID);
   const snap = await getDoc(ref);
   const snapData = snap.exists() ? snap.data() : undefined;
@@ -788,8 +831,7 @@ async function writeCloudBackupDocViaGate(
     await testCloudTransport.writeDoc(uid, CLOUD_BACKUP_DOC_ID, strictDocPayload);
     return;
   }
-  const { db } = await ensureFirebase();
-  const { doc, setDoc } = await import('firebase/firestore');
+  const { db, fsMod: { doc, setDoc } } = await ensureFirestoreLite();
   const ref = doc(db, 'users', uid, 'yubao_lang', CLOUD_BACKUP_DOC_ID);
   await setDoc(ref, strictDocPayload, { merge: opts?.merge ?? true });
 }
@@ -805,8 +847,7 @@ async function deleteCloudBackupDocViaGate(
       }
       return;
     }
-    const { db } = await ensureFirebase();
-    const { deleteDoc, doc } = await import('firebase/firestore');
+    const { db, fsMod: { deleteDoc, doc } } = await ensureFirestoreLite();
     const ref = doc(db, 'users', uid, 'yubao_lang', CLOUD_BACKUP_DOC_ID);
     await deleteDoc(ref);
   } catch (err) {

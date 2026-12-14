@@ -1,7 +1,11 @@
-const CACHE_NAME = 'yubao-lang-v16';
-const STROKES_CACHE = 'yubao-lang-strokes-v16';
-const AUDIO_CACHE = 'yubao-lang-audio-v4';
+const CACHE_NAME = 'yubao-lang-v17';
+const STROKES_CACHE = 'yubao-lang-strokes-v17';
+const AUDIO_CACHE = 'yubao-lang-audio-v5';
 const ACTIVE_CACHES = new Set([CACHE_NAME, STROKES_CACHE, AUDIO_CACHE]);
+const TRUSTED_AUDIO_CDN_ORIGINS = new Set([
+  'https://pub-f60deff3353b453b89413d9d226392b1.r2.dev',
+  'https://audio.yubao.online',
+]);
 
 // Đồng bộ cứng với `CACHE_BUDGET_CONFIG` trong `src/config/releaseVersion.ts` (DT2-019)
 const CACHE_BUDGET = {
@@ -18,14 +22,10 @@ async function estimateCachedResponseBytes(res) {
       const n = Number(cl);
       if (Number.isFinite(n) && n > 0) return n;
     }
-    if (typeof res.clone === 'function' && typeof res.arrayBuffer === 'function') {
-      const buf = await res.clone().arrayBuffer();
-      return buf.byteLength;
-    }
   } catch {
-    // Fallback ước lượng an toàn khi phản hồi opaque hoặc môi trường test giả lập
+    // Fallback ước lượng bảo thủ an toàn (không bao giờ gọi arrayBuffer() toàn cache gây khựng GC trên iPad)
   }
-  return 16 * 1024;
+  return 24 * 1024;
 }
 
 const lastTouchAt = new Map();
@@ -143,7 +143,32 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  const isTrustedAudioCdn = TRUSTED_AUDIO_CDN_ORIGINS.has(url.origin);
+  if (url.origin !== self.location.origin && !isTrustedAudioCdn) return;
+
+  // Khi audio MP3 đi qua Cloudflare R2 CDN (cross-origin đáng tin cậy), áp dụng cache-first trong AUDIO_CACHE (giữ nguyên Content-Length)
+  if (isTrustedAudioCdn) {
+    if (!url.pathname.includes('/audio/') || !url.pathname.endsWith('.mp3')) return;
+    event.respondWith(
+      caches.open(AUDIO_CACHE).then((cache) =>
+        cache.match(req).then((hit) => {
+          if (hit) {
+            void touchCacheEntry(cache, req, hit);
+            return hit;
+          }
+          return fetch(req).then((res) => {
+            if (res.ok && res.status === 200) {
+              cache
+                .put(req, res.clone())
+                .then(() => trimCacheLru(AUDIO_CACHE, CACHE_BUDGET.audio));
+            }
+            return res;
+          });
+        }),
+      ),
+    );
+    return;
+  }
 
   // Khi dùng authDomain cùng miền yubao.online (/__/auth/* & /__/firebase/*), bypass hoàn toàn SW để 302 OAuth / iframe đi thẳng mạng
   if (
@@ -172,6 +197,7 @@ self.addEventListener('fetch', (event) => {
     (url.pathname.includes('/assets/') &&
       (url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || url.pathname.endsWith('.woff2'))) ||
     (url.pathname.endsWith('.ybc') && url.searchParams.has('v')) ||
+    (url.pathname.includes('/audio/') && url.pathname.endsWith('/manifest.json') && url.searchParams.has('v')) ||
     (url.pathname.includes('/illustrations/fluent/pack-') && url.pathname.endsWith('.json'));
   if (isImmutableAsset) {
     event.respondWith(

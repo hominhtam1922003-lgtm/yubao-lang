@@ -6,6 +6,7 @@ import {
   type AudioPlayResult,
 } from './audioUnlock';
 import { isSafeInternalAssetPath } from './securityGuard';
+import { getAudioCdnOrigin } from '../config/audioCdn';
 import { getNativeRemoteAssetOrigin, isNativeAppRuntime } from './nativeShell';
 
 import { getAccessibilityPrefs } from './accessibilityPrefs';
@@ -121,8 +122,14 @@ class AudioService {
 
   resolveUrl(relPath: string): string {
     const clean = relPath.replace(/^\//, '');
-    if (isNativeAppRuntime() && /^audio\/.+\.mp3(?:[?#].*)?$/i.test(clean)) {
-      return `${getNativeRemoteAssetOrigin()}/${clean}`;
+    if (/^audio\/.+\.mp3(?:[?#].*)?$/i.test(clean)) {
+      const cdnOrigin = getAudioCdnOrigin();
+      if (cdnOrigin) {
+        return `${cdnOrigin}/${clean}`;
+      }
+      if (isNativeAppRuntime()) {
+        return `${getNativeRemoteAssetOrigin()}/${clean}`;
+      }
     }
     return `${base}${clean}`;
   }
@@ -141,11 +148,24 @@ class AudioService {
           return { url: objUrl, objectUrl: objUrl };
         }
       }
-      // Chưa có trong CacheStorage: phát thẳng URL từ CDN/web gốc và âm thầm lưu cache cho lần nghe offline sau
+      // Chưa có trong CacheStorage: phát thẳng URL từ R2 CDN/web gốc và âm thầm lưu cache kèm Content-Length rõ ràng
       void fetch(remoteUrl)
-        .then((res) => {
-          if (res.ok) return cache.put(remoteUrl, res);
-          return undefined;
+        .then(async (res) => {
+          if (!res.ok) return undefined;
+          const cl = res.headers.get('content-length');
+          if (cl) return cache.put(remoteUrl, res);
+          const blob = await res.blob();
+          return cache.put(
+            remoteUrl,
+            new Response(blob, {
+              status: 200,
+              headers: {
+                'Content-Type': 'audio/mpeg',
+                'Content-Length': String(blob.size),
+                'Cache-Control': 'public, max-age=31536000, immutable',
+              },
+            }),
+          );
         })
         .catch(() => {});
     } catch {

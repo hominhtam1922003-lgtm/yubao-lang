@@ -90,7 +90,10 @@ const jaContentFiles = allContentJson.filter((f) => {
 });
 
 const allSrcDataFiles = walkFiles(path.join(ROOT, 'src', 'data'), ['.ts', '.json']);
-const zhDataFiles = allSrcDataFiles.filter((f) => !f.replace(/\\/g, '/').includes('/lang/'));
+const zhDataFiles = allSrcDataFiles.filter((f) => {
+  const norm = f.replace(/\\/g, '/');
+  return !norm.includes('/lang/') && !norm.endsWith('/songCatalog.ts') && !norm.endsWith('/zhHotSongsExtra.ts');
+});
 const hanziScriptFile = path.join(ROOT, 'src', 'utils', 'hanziScript.ts');
 if (fs.existsSync(hanziScriptFile)) zhDataFiles.push(hanziScriptFile);
 const jaDataFiles = allSrcDataFiles.filter((f) => /japanese/i.test(path.basename(f)));
