@@ -21,3 +21,6 @@ android/.gradle/
 android/local.properties
 *.sig
 tauri-signing.key
+staging/
+__pycache__/
+*.pyc
