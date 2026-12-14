@@ -17,22 +17,25 @@ GEMINI_LIVE_VOICE_MODEL = "gemini-2.5-flash-native-audio-preview-12-2025"
 LIVE_CALL_ENABLED = "true"
 LIVE_KILL_SWITCH = "false"
 LIVE_MAX_SESSION_SECONDS = "180"
-LIVE_MAX_MINUTES_PER_USER_DAY = "10"
-LIVE_MAX_MINUTES_PER_IP_DAY = "15"
-LIVE_MAX_CALLS_PER_USER_DAY = "6"
-LIVE_MAX_CALLS_PER_IP_DAY = "10"
-LIVE_DAILY_BUDGET_USD = "2.0"
+LIVE_MAX_MINUTES_PER_USER_DAY = "60"
+LIVE_MAX_MINUTES_PER_IP_DAY = "120"
+LIVE_MAX_CALLS_PER_USER_DAY = "20"
+LIVE_MAX_CALLS_PER_IP_DAY = "40"
+LIVE_SVIP_MAX_MINUTES_PER_DAY = "60"
+LIVE_DAILY_BUDGET_USD = "5.0"
 LIVE_ESTIMATED_USD_PER_MIN = "0.03"
 # Bắt buộc điền đúng Firebase Project ID (không phải secret) để Worker xác thực chữ ký RS256 Firebase ID Token:
 FIREBASE_PROJECT_ID = "baobao-b23ad"
 
-# Quyền VIP cho Gọi trực tiếp Yubao AI được Worker kiểm định phía server qua 3 nguồn (fail-closed):
-# 1) Firebase Custom Claims đã ký RS256 (vip: true / tier: "vip" / plan: "vip" / vipUntil)
-# 2) Cloudflare KV LIVE_QUOTA_KV khóa `live:vip:uid:<uid>` hoặc `live:vip:email:<email>`
-# 3) Secret / Var allowlist: `wrangler secret put VIP_UIDS`, `VIP_EMAILS` hoặc `VIP_EMAIL_HASHES` (SHA-256, cách nhau bởi dấu phẩy/xuống dòng)
+# Quyền VIP / SVIP cho Gọi trực tiếp Yubao AI được Worker kiểm định phía server qua 3 nguồn (fail-closed):
+# - VIP: tối đa 3 phút/cuộc, 20 cuộc/ngày (60 phút/ngày)
+# - SVIP: không giới hạn cuộc & không giới hạn chủ đề hỏi đáp, tối đa 1 tiếng (60 phút)/ngày
 VIP_UIDS = ""
 VIP_EMAILS = ""
 VIP_EMAIL_HASHES = ""
+SVIP_UIDS = ""
+SVIP_EMAILS = ""
+SVIP_EMAIL_HASHES = ""
 
 # Khuyến nghị bind Cloudflare KV để lưu quota/trần chi/cờ tắt khẩn dùng chung giữa các isolate:
 # [[kv_namespaces]]

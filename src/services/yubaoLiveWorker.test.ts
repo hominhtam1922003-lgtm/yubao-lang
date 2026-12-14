@@ -5,8 +5,10 @@
 import crypto from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import workerProxy, {
+  checkServerLiveTierEntitlement,
   checkServerVipEntitlement,
   GEMINI_LIVE_WS_CONSTRAINED_URL,
+  PERMANENT_SVIP_EMAIL_SHA256,
   PERMANENT_VIP_EMAIL_SHA256,
   resetWorkerStateForTests,
   setFirebaseVerifierForTests,
@@ -476,8 +478,8 @@ describe('1. Worker Gateway /live/token & Bảo mật VIP Gemini Live', () => {
       realtimeInputConfig?: { automaticActivityDetection?: { silenceDurationMs?: number } };
     };
     expect(firstSetup.generationConfig.thinkingConfig?.thinkingBudget).toBe(0);
-    expect(firstSetup.realtimeInputConfig?.automaticActivityDetection?.silenceDurationMs).toBe(450);
-    expect(firstSetup.systemInstruction.parts[0].text).toContain('MÀN HÌNH HIỆN TẠI');
+    expect(firstSetup.realtimeInputConfig?.automaticActivityDetection?.silenceDurationMs).toBe(850);
+    expect(firstSetup.systemInstruction.parts[0].text).toContain('MÀN HÌNH NGƯỜI HỌC ĐANG MỞ');
     expect(firstSetup.systemInstruction.parts[0].text).toContain('nguyên âm "ü"');
     expect(firstSetup.systemInstruction.parts[0].text).toContain('DẠY TRƯỚC, KHÔNG ÉP ĐỌC MÙ');
 
@@ -505,5 +507,135 @@ describe('1. Worker Gateway /live/token & Bảo mật VIP Gemini Live', () => {
       env,
     );
     expect(badRes.status).toBe(400);
+  });
+
+  it('Phân tách gói VIP (3p/cuộc · 20 cuộc/ngày) và SVIP (không giới hạn cuộc & chủ đề, 0s cooldown, tối đa 1 tiếng/ngày)', async () => {
+    expect(PERMANENT_SVIP_EMAIL_SHA256).toContain('8db72f1ae6a47572e51dd5436e261fb9d4e635d2989daf20b5a8e8c26b66966e');
+
+    const capturedSetups: Array<Record<string, unknown>> = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        capturedSetups.push(JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>);
+        return new Response(JSON.stringify({ name: 'auth_tokens/tier-tok' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }),
+    );
+
+    const env = makeEnv({
+      LIVE_MAX_SESSION_SECONDS: '180',
+      LIVE_MAX_MINUTES_PER_USER_DAY: '60',
+      LIVE_MAX_CALLS_PER_USER_DAY: '20',
+      LIVE_SVIP_MAX_MINUTES_PER_DAY: '60',
+      LIVE_DAILY_BUDGET_USD: '10.0',
+    });
+
+    setFirebaseVerifierForTests(async (tok) => {
+      if (tok === 'svip-token') {
+        return { ok: true, user: { uid: 'uid-svip-1', email: 'boss@yubao.online', emailVerified: true, svip: true } };
+      }
+      return { ok: true, user: { uid: 'uid-vip-20', email: 'vip20@yubao.online', emailVerified: true, vip: true } };
+    });
+
+    // 1. VIP: 3p/lần, 20 cuộc/ngày, 60p/ngày
+    const vipEnt = await workerProxy.fetch(
+      makeLiveReq('/live/entitlement', undefined, { method: 'GET', token: 'vip-token' }),
+      env,
+    );
+    expect(await vipEnt.json()).toMatchObject({
+      ok: true,
+      isVip: true,
+      isSvip: false,
+      tier: 'vip',
+      limits: { maxSessionSec: 180, maxCallsPerDay: 20, maxMinutesPerDay: 60, unrestricted: false },
+    });
+
+    const vipTok = await workerProxy.fetch(
+      makeLiveReq('/live/token', { lang: 'zh', ageBand: 'adult', topicId: 'pronunciation-tones' }, { token: 'vip-token' }),
+      env,
+    );
+    expect(vipTok.status).toBe(200);
+    expect(await vipTok.json()).toMatchObject({
+      ok: true,
+      tier: 'vip',
+      isSvip: false,
+      unrestricted: false,
+      maxDurationSec: 180,
+      maxCallsPerDay: 20,
+      dailyLimitSec: 3600,
+    });
+
+    // 2. SVIP: không giới hạn cuộc, không giới hạn chủ đề, 0 cooldown, tối đa 1 tiếng (3600s)/ngày
+    const svipCheck = await checkServerLiveTierEntitlement(env, {
+      uid: 'uid-svip-1',
+      email: 'boss@yubao.online',
+      emailVerified: true,
+      svip: true,
+    });
+    expect(svipCheck).toEqual({ tier: 'svip', isVip: true, isSvip: true, source: 'claim' });
+
+    const svipEnt = await workerProxy.fetch(
+      makeLiveReq('/live/entitlement', undefined, { method: 'GET', token: 'svip-token' }),
+      env,
+    );
+    expect(await svipEnt.json()).toMatchObject({
+      ok: true,
+      isVip: true,
+      isSvip: true,
+      tier: 'svip',
+      limits: { maxSessionSec: 3600, maxCallsPerDay: null, maxMinutesPerDay: 60, unrestricted: true },
+    });
+
+    const svipTok1 = await workerProxy.fetch(
+      makeLiveReq(
+        '/live/token',
+        {
+          lang: 'zh',
+          ageBand: 'adult',
+          topicId: 'any-free-topic',
+          screenContext: 'Đang ở: Chặng 0 Tiếng Trung · Bài 0.1 · Nguyên âm ü',
+          focusTarget: 'Hỏi bất cứ điều gì kể cả kiến thức ngoài bài',
+        },
+        { token: 'svip-token', ip: '198.51.100.77' },
+      ),
+      env,
+    );
+    expect(svipTok1.status).toBe(200);
+    const svipJson1 = (await svipTok1.json()) as {
+      tier: string;
+      isSvip: boolean;
+      unrestricted: boolean;
+      maxDurationSec: number;
+      maxCallsPerDay: number | null;
+      sessionId: string;
+    };
+    expect(svipJson1).toMatchObject({
+      tier: 'svip',
+      isSvip: true,
+      unrestricted: true,
+      maxDurationSec: 3600,
+      maxCallsPerDay: null,
+    });
+    const svipPrompt = (
+      capturedSetups[capturedSetups.length - 1].bidiGenerateContentSetup as {
+        systemInstruction: { parts: Array<{ text: string }> };
+      }
+    ).systemInstruction.parts[0].text;
+    expect(svipPrompt).toContain('SVIP KHÔNG GIỚI HẠN');
+    expect(svipPrompt).toContain('Đang ở: Chặng 0 Tiếng Trung · Bài 0.1');
+
+    // Hoàn trả thời lượng chưa dùng (chỉ gọi 60s) rồi gọi lại NGAY LẬP TỨC -> SVIP 0s cooldown vẫn 200 OK!
+    await workerProxy.fetch(
+      makeLiveReq('/live/usage', { sessionId: svipJson1.sessionId, actualDurationSec: 60 }, { token: 'svip-token', ip: '198.51.100.77' }),
+      env,
+    );
+    const svipTok2 = await workerProxy.fetch(
+      makeLiveReq('/live/token', { lang: 'en', ageBand: 'adult', topicId: 'free-qa' }, { token: 'svip-token', ip: '198.51.100.77' }),
+      env,
+    );
+    expect(svipTok2.status).toBe(200);
+    expect(((await svipTok2.json()) as { maxDurationSec: number }).maxDurationSec).toBe(3540);
   });
 });

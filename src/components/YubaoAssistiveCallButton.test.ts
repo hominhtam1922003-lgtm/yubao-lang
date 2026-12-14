@@ -389,8 +389,10 @@ describe('YubaoAssistiveCallButton — Nút Gọi Yubao Nổi Kiểu AssistiveTo
     `;
     document.body.appendChild(appDiv);
 
+    window.location.hash = '#/duo/foundation/1';
     const extracted = extractVisibleScreenContext();
     expect(extracted.focusTarget).toContain('ü');
+    expect(extracted.screenSummary).toContain('Bài 0.1');
     expect(extracted.screenSummary).toContain('KHẨU HÌNH ÂM ĐẶC BIỆT');
     expect(extracted.screenSummary).toContain('nguyên âm "ü"');
     expect(extracted.screenSummary).toContain('女 (nǚ — nữ)');

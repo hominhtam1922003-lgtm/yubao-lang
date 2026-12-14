@@ -85,7 +85,12 @@ export interface LiveTokenResponse {
   wsUrl: string;
   model: string;
   sessionId: string;
+  tier?: 'free' | 'vip' | 'svip';
+  isSvip?: boolean;
+  unrestricted?: boolean;
   maxDurationSec: number;
+  maxCallsPerDay?: number | null;
+  dailyLimitSec?: number;
   expireTime: string;
   remainingUserSecToday?: number;
   topicLabelVi?: string;
@@ -538,8 +543,16 @@ export interface YubaoLiveControllerDeps {
 
 export interface LiveVipEntitlementStatus {
   isVip: boolean;
+  isSvip?: boolean;
+  tier?: 'free' | 'vip' | 'svip';
   source: 'claim' | 'kv' | 'allowlist' | 'none' | 'guest';
   checkedServer: boolean;
+  limits?: {
+    maxSessionSec: number;
+    maxCallsPerDay: number | null;
+    maxMinutesPerDay: number;
+    unrestricted: boolean;
+  };
 }
 
 export async function checkLiveVipEntitlement(
@@ -573,12 +586,26 @@ export async function checkLiveVipEntitlement(
       const data = (await res.json()) as {
         ok?: boolean;
         isVip?: boolean;
+        isSvip?: boolean;
+        tier?: 'free' | 'vip' | 'svip';
         source?: 'claim' | 'kv' | 'allowlist' | 'none';
+        limits?: {
+          maxSessionSec: number;
+          maxCallsPerDay: number | null;
+          maxMinutesPerDay: number;
+          unrestricted: boolean;
+        };
       };
+      const isSvip = Boolean(data.isSvip || data.tier === 'svip');
+      const isVip = Boolean(data.isVip || isSvip);
+      const tier: 'free' | 'vip' | 'svip' = isSvip ? 'svip' : isVip ? 'vip' : 'free';
       return {
-        isVip: Boolean(data.isVip),
-        source: data.source ?? (data.isVip ? 'allowlist' : 'none'),
+        isVip,
+        isSvip,
+        tier,
+        source: data.source ?? (isVip ? 'allowlist' : 'none'),
         checkedServer: true,
+        ...(data.limits ? { limits: data.limits } : {}),
       };
     }
   } catch {
@@ -608,7 +635,8 @@ export interface StartLiveCallOptions {
 }
 
 const LIVE_MAX_ABUSE_STRIKES = 3;
-const LIVE_IDLE_SILENCE_CUTOFF_MS = 25_000;
+const LIVE_IDLE_SILENCE_CUTOFF_VIP_MS = 60_000;
+const LIVE_IDLE_SILENCE_CUTOFF_SVIP_MS = 300_000;
 
 export class YubaoLiveCallController {
   private deps: YubaoLiveControllerDeps;
@@ -622,6 +650,7 @@ export class YubaoLiveCallController {
   private sourceNode: MediaStreamAudioSourceNode | null = null;
   private silentGainNode: GainNode | null = null;
   private lastSentScreenContext = '';
+  private unrestrictedSession = false;
   private activeSources = new Set<AudioBufferSourceNode>();
   private nextPlaybackTime = 0;
   private countdownTimer: ReturnType<typeof setInterval> | null = null;
@@ -673,9 +702,9 @@ export class YubaoLiveCallController {
     return this.muted;
   }
 
-  /** Cập nhật ngầm nội dung màn hình mới vào phiên gọi đang mở (không ngắt lời người học). */
+  /** Cập nhật ngầm nội dung màn hình mới trực tiếp vào ngữ cảnh hội thoại (cặp user+model để Gemini ghi nhớ ngay mà không nói chen). */
   sendLiveScreenUpdate(screenContext: string): boolean {
-    const clean = sanitizePromptToken(screenContext, 360);
+    const clean = sanitizePromptToken(screenContext, 1200);
     if (!clean || clean === this.lastSentScreenContext) return false;
     if (!this.ws || this.ws.readyState !== 1 || !this.setupCompleted) return false;
     this.lastSentScreenContext = clean;
@@ -686,7 +715,11 @@ export class YubaoLiveCallController {
             turns: [
               {
                 role: 'user',
-                parts: [{ text: `[CẬP NHẬT MÀN HÌNH HIỆN TẠI]: ${clean}` }],
+                parts: [{ text: `[CẬP NHẬT MÀN HÌNH ĐANG HỌC NGAY LÚC NÀY]: ${clean}` }],
+              },
+              {
+                role: 'model',
+                parts: [{ text: 'Đã ghi nhận nội dung màn hình bài học mới.' }],
               },
             ],
             turnComplete: false,
@@ -702,14 +735,14 @@ export class YubaoLiveCallController {
   /** Kích hoạt Yubao giải thích & đọc mẫu ngay nội dung đang hiển thị trên màn hình (1 chạm, không cần tự đọc trước). */
   askAboutCurrentScreen(screenContext?: string): boolean {
     if (!this.ws || this.ws.readyState !== 1 || !this.setupCompleted) return false;
-    const clean = sanitizePromptToken(screenContext ?? this.lastSentScreenContext, 360);
+    const clean = sanitizePromptToken(screenContext ?? this.lastSentScreenContext, 1200);
     if (clean) this.lastSentScreenContext = clean;
     this.lastVoiceActivityMs = Date.now();
     this.stopAudioPlaybackQueue();
-    this.setState('connected', 'Yubao đang xem câu trên màn hình và hướng dẫn ngay…');
+    this.setState('connected', 'Yubao đang xem màn hình và trả lời ngay…');
     const promptText = clean
-      ? `Màn hình mình đang học hiện tại: ${clean}. Hãy đọc mẫu chậm rồi đọc chuẩn và giải thích thật ngắn gọn dễ hiểu giúp mình ngay nhé, đừng bắt mình tự đọc trước.`
-      : 'Hãy đọc mẫu chậm rồi đọc chuẩn và giải thích ngắn gọn nội dung mình đang học nhé, đừng bắt mình tự đọc trước.';
+      ? `Màn hình mình đang mở hiện tại là: ${clean}. Hãy đọc mẫu chậm rồi đọc chuẩn và giải thích đi thẳng vào trọng tâm giúp mình, nói trọn vẹn hết ý và đừng bắt mình tự đọc trước.`
+      : 'Hãy đọc mẫu chậm rồi đọc chuẩn và giải thích đi thẳng vào trọng tâm phần mình đang học, đừng bắt mình tự đọc trước.';
     try {
       this.ws.send(
         JSON.stringify({
@@ -814,6 +847,7 @@ export class YubaoLiveCallController {
   }
 
   private inspectTurnWithWatchdog(entry: LiveTranscriptEntry): boolean {
+    if (this.unrestrictedSession) return false;
     if (this.flaggedSevereTurnIds.has(entry.id)) return false;
     const verdict =
       entry.speaker === 'user'
@@ -872,12 +906,12 @@ export class YubaoLiveCallController {
         const hasContext = Boolean(this.lastSentScreenContext || this.activeOpts?.focusTarget);
         if (this.activeOpts?.autoGreetOnConnect !== false && this.ws && this.ws.readyState === 1) {
           const introText = this.lastSentScreenContext
-            ? `Mình vừa kết nối và đang mở màn hình này: ${this.lastSentScreenContext}. Hãy chào 1 câu thật ngắn xác nhận đúng nội dung trên màn hình rồi đọc mẫu & giải thích ngắn gọn ngay giúp mình nhé.`
+            ? `Mình vừa nối máy và màn hình hiện tại của mình là: ${this.lastSentScreenContext}. Hãy xác nhận đúng tên bài hoặc câu đang hiện trên màn hình trong đúng 1 câu ngắn và hỏi mình muốn nghe đọc mẫu hay giải thích chỗ nào (không nói thừa).`
             : this.activeOpts?.focusTarget
-              ? `Mình vừa kết nối để học mục "${sanitizePromptToken(this.activeOpts.focusTarget, 60)}". Hãy chào 1 câu thật ngắn rồi đọc mẫu và hướng dẫn luôn nhé.`
+              ? `Mình vừa nối máy cho mục "${sanitizePromptToken(this.activeOpts.focusTarget, 80)}". Hãy chào 1 câu ngắn gọn và hỏi mình cần hỗ trợ gì nhé.`
               : '';
           if (introText) {
-            this.setState('listening', 'Yubao đã thấy màn hình — đang hướng dẫn ngay…');
+            this.setState('listening', 'Yubao đã thấy màn hình — sẵn sàng hỗ trợ!');
             try {
               this.ws.send(
                 JSON.stringify({
@@ -895,7 +929,7 @@ export class YubaoLiveCallController {
         }
         this.setState(
           'listening',
-          hasContext ? 'Đã kết nối Yubao — hỏi ngay câu trên màn hình nhé!' : 'Đã kết nối Yubao — hãy nói câu đầu tiên nhé!',
+          hasContext ? 'Đã kết nối Yubao — hỏi ngay câu trên màn hình nhé!' : 'Đã kết nối Yubao — hãy nói điều bạn muốn hỏi!',
         );
         return;
       }
@@ -962,8 +996,9 @@ export class YubaoLiveCallController {
     this.flaggedSevereTurnIds.clear();
     this.setupCompleted = false;
     this.abortedBeforeReady = false;
+    this.unrestrictedSession = false;
     this.lastVoiceActivityMs = Date.now();
-    this.lastSentScreenContext = sanitizePromptToken(opts.screenContext ?? '', 360);
+    this.lastSentScreenContext = sanitizePromptToken(opts.screenContext ?? '', 1200);
     this.endedReason = 'user';
 
     // Phản hồi tức thì ngay khi bấm nút gọi
@@ -1075,7 +1110,8 @@ export class YubaoLiveCallController {
       }
 
       this.sessionId = payload.sessionId;
-      this.maxDurationSec = Math.max(15, payload.maxDurationSec || 180);
+      this.unrestrictedSession = Boolean(payload.unrestricted || payload.isSvip || payload.tier === 'svip');
+      this.maxDurationSec = Math.max(15, payload.maxDurationSec || (this.unrestrictedSession ? 3600 : 180));
       this.topicLabelVi = payload.topicLabelVi || opts.topicId;
       this.startedAtMs = Date.now();
       this.startedAtIso = new Date(this.startedAtMs).toISOString();
@@ -1228,18 +1264,21 @@ export class YubaoLiveCallController {
         void this.end();
         return;
       }
-      // Tầng 5 — Tự ngắt khi im lặng > 25 giây sau khi đã nối máy (tránh bỏ quên treo mic đốt quota)
+      // Tự ngắt khi im lặng quá lâu để tránh bỏ quên treo mic (VIP: 60s · SVIP: 5 phút)
+      const idleCutoffMs = this.unrestrictedSession ? LIVE_IDLE_SILENCE_CUTOFF_SVIP_MS : LIVE_IDLE_SILENCE_CUTOFF_VIP_MS;
       if (
         this.setupCompleted &&
         this.state === 'listening' &&
         this.activeSources.size === 0 &&
         this.lastVoiceActivityMs > 0 &&
-        now - this.lastVoiceActivityMs >= LIVE_IDLE_SILENCE_CUTOFF_MS
+        now - this.lastVoiceActivityMs >= idleCutoffMs
       ) {
         this.endedReason = 'idle-silence';
         this.activeOpts?.onError?.(
           'idle-silence',
-          'Không phát hiện giọng nói sau 25 giây — Yubao đã tự ngắt để tiết kiệm phút gọi cho bạn.',
+          this.unrestrictedSession
+            ? 'Không phát hiện giọng nói sau 5 phút — Yubao SVIP đã tạm ngắt để tiết kiệm thời lượng hôm nay.'
+            : 'Không phát hiện giọng nói sau 60 giây — Yubao đã tự ngắt để tiết kiệm phút gọi cho bạn.',
         );
         void this.end();
       }

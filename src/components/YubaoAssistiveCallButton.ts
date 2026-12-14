@@ -180,22 +180,75 @@ function isInsideIgnoredUi(el: Element | null): boolean {
   if (!el) return true;
   return Boolean(
     el.closest(
-      '.yb-assistive-root, .yw-sidebar, .yw-topbar, .yw-bottom-nav, .yb-pwa-banner, nav, header, footer, [aria-hidden="true"]',
+      '.yb-assistive-root, .ac-sidebar, .yw-sidebar, .yw-topbar, .ac-mobile-header, .ac-mobile-tools-strip, .yw-bottom-nav, .yb-pwa-banner, nav, header, footer, [aria-hidden="true"]',
     ),
   );
 }
 
-/** Đọc nội dung bài học/câu hỏi thật sự đang hiển thị trên màn hình để Yubao AI nhìn thấy & hướng dẫn chính xác. */
+function describeRouteFromHash(hash: string): string {
+  const clean = String(hash ?? '').split('?')[0].toLowerCase();
+  const fMatch = /^#\/(duo|en|ja)\/foundation\/(\d+)/.exec(clean);
+  if (fMatch) {
+    const langTag = fMatch[1] === 'en' ? 'Tiếng Anh' : fMatch[1] === 'ja' ? 'Tiếng Nhật' : 'Tiếng Trung';
+    return `Chặng 0 ${langTag} · Bài 0.${fMatch[2]}`;
+  }
+  if (clean.startsWith('#/duo/')) return 'Bài học thực hành Tiếng Trung';
+  if (clean.startsWith('#/en/lesson')) return 'Bài học thực hành Tiếng Anh';
+  if (clean.startsWith('#/ja/lesson')) return 'Bài học thực hành Tiếng Nhật';
+  if (clean.startsWith('#/songs')) return 'Phòng Học qua Nhạc (SingLab)';
+  if (clean.startsWith('#/pinyin-lab')) return 'Phòng Pinyin & Thanh điệu Tiếng Trung';
+  if (clean.startsWith('#/hanzi')) return 'Phòng Tập viết Hán tự & Bộ thủ';
+  if (clean.startsWith('#/en/lab')) return 'Phòng 44 âm IPA Tiếng Anh';
+  if (clean.startsWith('#/ja/lab')) return 'Phòng Kana & Kanji Tiếng Nhật';
+  if (clean.startsWith('#/review') || clean.includes('/review')) return 'Phòng Ôn tập thông minh FSRS';
+  if (clean.startsWith('#/mock-test') || clean.includes('/mock-test')) return 'Kiểm tra tổng hợp';
+  if (clean.startsWith('#/stories') || clean.includes('/stories')) return 'Truyện tương tác';
+  if (clean.startsWith('#/radio') || clean.includes('/radio')) return 'Radio & Nhập vai hội thoại';
+  if (clean.startsWith('#/en/path')) return 'Lộ trình học Tiếng Anh';
+  if (clean.startsWith('#/ja/path')) return 'Lộ trình học Tiếng Nhật';
+  if (clean.startsWith('#/path')) return 'Lộ trình học Tiếng Trung';
+  if (clean.startsWith('#/profile')) return 'Hồ sơ & Cài đặt';
+  return '';
+}
+
+function collectCleanTextSnippet(container: HTMLElement, maxLen: number): string {
+  const noiseBtnRe = /^(nghe mẫu|nghe chậm|xem lại lý thuyết|bỏ qua|tiếp tục|kiểm tra|cài ứng dụng|để sau|đăng nhập|đăng xuất|đồng bộ ngay|xóa ghép lại)$/i;
+  const seen = new Set<string>();
+  const chunks: string[] = [];
+  let total = 0;
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  let node: Node | null;
+  while ((node = walker.nextNode()) !== null) {
+    const parent = node.parentElement;
+    if (!parent || isInsideIgnoredUi(parent)) continue;
+    if (parent.closest('script, style, svg, .yb-assistive-root')) continue;
+    const txt = cleanScreenPiece(node.textContent, 160);
+    if (!txt || txt.length < 2 || noiseBtnRe.test(txt)) continue;
+    const low = txt.toLowerCase();
+    if (seen.has(low)) continue;
+    seen.add(low);
+    chunks.push(txt);
+    total += txt.length + 3;
+    if (total >= maxLen) break;
+  }
+  return cleanScreenPiece(chunks.join(' · '), maxLen);
+}
+
+/** Đọc đầy đủ nội dung bài học/câu hỏi/slide thật sự đang hiển thị trên màn hình để Yubao AI luôn biết chính xác đang học bài gì. */
 export function extractVisibleScreenContext(): VisibleScreenContext {
   if (typeof document === 'undefined') {
     return { focusTarget: '', screenSummary: '', shortPreview: '' };
   }
 
+  const hash = typeof window !== 'undefined' ? window.location.hash || '#/' : '#/';
+  const routeLabel = describeRouteFromHash(hash);
+
   const container =
     document.querySelector<HTMLElement>('.yw-study-card') ||
     document.querySelector<HTMLElement>('[data-focus-body]') ||
-    document.querySelector<HTMLElement>('.yw-main') ||
-    document.querySelector<HTMLElement>('[data-shell-body]') ||
+    document.querySelector<HTMLElement>('.focus-body') ||
+    document.querySelector<HTMLElement>('#main-content') ||
+    document.querySelector<HTMLElement>('.ac-main') ||
     document.querySelector<HTMLElement>('#app') ||
     document.body;
 
@@ -211,10 +264,12 @@ export function extractVisibleScreenContext(): VisibleScreenContext {
     return '';
   };
 
-  const badge = pickFirst(['.yw-room-pill', '.duo-badge', '.ls-badge'], 42);
+  const progressEl = document.querySelector<HTMLElement>('.focus-progress-label, [data-focus-progress-label]');
+  const progressTxt = progressEl ? cleanScreenPiece(progressEl.textContent, 24) : '';
+  const badge = pickFirst(['.yw-room-pill', '.duo-badge', '.ls-badge'], 50);
   const prompt = pickFirst(
-    ['[data-screen-prompt]', '.duo-q-title', '.ls-question-title', 'h2', 'h1', 'h3'],
-    130,
+    ['[data-screen-prompt]', '.duo-q-title', '.ls-question-title', 'h1', 'h2', 'h3'],
+    160,
   );
   const hero = pickFirst(
     [
@@ -226,34 +281,42 @@ export function extractVisibleScreenContext(): VisibleScreenContext {
       '.ipa-text',
       '.romaji-text',
     ],
-    48,
+    60,
   );
-  const sub = pickFirst(['[data-screen-sub]', '.duo-pinyin', '.ls-sub'], 70);
+  const sub = pickFirst(['[data-screen-sub]', '.duo-pinyin', '.ls-sub'], 90);
 
   const optionEls = Array.from(
     container.querySelectorAll<HTMLElement>('.yw-match-card, .duo-opt, .ls-opt, [data-f0-opt]'),
   ).filter((el) => !isInsideIgnoredUi(el));
   const options: string[] = [];
   for (const el of optionEls) {
-    const label = cleanScreenPiece(el.textContent, 56);
+    const label = cleanScreenPiece(el.textContent, 80);
     if (label && !options.includes(label)) {
       options.push(label);
     }
-    if (options.length >= 3) break;
+    if (options.length >= 4) break;
   }
 
   const feedbackEl = document.querySelector<HTMLElement>('.feedback-bar-body');
-  const feedbackTxt = feedbackEl && !isInsideIgnoredUi(feedbackEl) ? cleanScreenPiece(feedbackEl.textContent, 90) : '';
+  const feedbackTxt = feedbackEl && !isInsideIgnoredUi(feedbackEl) ? cleanScreenPiece(feedbackEl.textContent, 120) : '';
 
   const parts: string[] = [];
+  if (routeLabel) parts.push(`Đang ở: ${routeLabel}${progressTxt ? ` (${progressTxt})` : ''}`);
   if (badge && badge !== prompt) parts.push(badge);
-  if (prompt) parts.push(`Câu hỏi: ${prompt}`);
+  if (prompt) parts.push(`Tiêu đề/Câu hỏi: ${prompt}`);
   if (hero && !prompt.includes(hero)) parts.push(`Trọng tâm: ${hero}`);
   if (sub && !prompt.includes(sub)) parts.push(sub);
-  if (options.length > 0) parts.push(`Đáp án: ${options.join('; ')}`);
+  if (options.length > 0) parts.push(`Các lựa chọn: ${options.join('; ')}`);
   if (feedbackTxt) parts.push(`Phản hồi: ${feedbackTxt}`);
 
-  const screenSummary = cleanScreenPiece(parts.join(' · '), 340);
+  let structured = cleanScreenPiece(parts.join(' · '), 950);
+  // Bổ sung nội dung chữ đang hiển thị trên màn hình (slide lý thuyết, lời bài hát, bảng âm...) để không bao giờ bỏ sót bài đang học
+  const bodySnippet = collectCleanTextSnippet(container, 550);
+  if (bodySnippet && structured.length < 450) {
+    structured = cleanScreenPiece(`${structured} · Nội dung hiển thị: ${bodySnippet}`, 1100);
+  }
+
+  const screenSummary = structured || bodySnippet;
 
   let focusTarget = '';
   if (hero && sub) {
@@ -262,13 +325,17 @@ export function extractVisibleScreenContext(): VisibleScreenContext {
     focusTarget = cleanScreenPiece(hero, 60);
   } else if (prompt) {
     focusTarget = cleanScreenPiece(prompt, 60);
+  } else if (routeLabel) {
+    focusTarget = cleanScreenPiece(routeLabel, 60);
   }
 
   const shortPreview = cleanScreenPiece(
     hero && prompt
       ? `${hero} — ${prompt}`
-      : prompt || hero || badge || '',
-    76,
+      : routeLabel && prompt
+        ? `${routeLabel}: ${prompt}`
+        : prompt || hero || routeLabel || badge || '',
+    80,
   );
 
   return { focusTarget, screenSummary, shortPreview };
@@ -485,6 +552,9 @@ function applyOrbVisualState(rt: AssistiveRuntime): void {
   if (calling) {
     rt.badgeEl.className = 'yb-assistive-badge is-timer';
     rt.badgeEl.textContent = formatTimerMMSS(rt.liveRemainingSec);
+  } else if (rt.vipEntitlement.isSvip || rt.vipEntitlement.tier === 'svip') {
+    rt.badgeEl.className = 'yb-assistive-badge is-svip';
+    rt.badgeEl.textContent = 'SVIP';
   } else if (rt.vipEntitlement.isVip) {
     rt.badgeEl.className = 'yb-assistive-badge is-vip';
     rt.badgeEl.textContent = 'VIP';
@@ -596,7 +666,8 @@ function renderSheet(rt: AssistiveRuntime): void {
   const activeTopic = presetTopics.find((t) => t.id === rt.selectedTopicId) ?? presetTopics[0];
   const calling = isRuntimeCallActive(rt);
   const isSignedIn = getAuthState().kind === 'signed-in' || Boolean(rt.deps?.getIdToken);
-  const isVip = rt.vipEntitlement.isVip;
+  const isSvip = Boolean(rt.vipEntitlement.isSvip || rt.vipEntitlement.tier === 'svip');
+  const isVip = rt.vipEntitlement.isVip || isSvip;
   const liveEnabled = isFeatureEnabled('aiTutor') && isFeatureEnabled('liveVoiceCall');
 
   const headerHtml = `
@@ -604,9 +675,11 @@ function renderSheet(rt: AssistiveRuntime): void {
       <div style="display:flex;align-items:center;gap:6px;min-width:0;">
         <strong style="font-size:13.5px;font-weight:800;color:var(--ac-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Yubao AI · ${escapeHtml(langLabel)}</strong>
         ${
-          isVip
-            ? `<span class="yw-room-pill" data-assistive-vip-badge style="font-size:10px;padding:1px 7px;background:rgba(245,158,11,0.16);color:#B45309;border:1px solid rgba(245,158,11,0.3);">VIP</span>`
-            : `<span class="yw-room-pill" data-assistive-vip-badge style="font-size:10px;padding:1px 7px;background:rgba(15,23,42,0.06);color:var(--ac-muted);">VIP</span>`
+          isSvip
+            ? `<span class="yw-room-pill" data-assistive-vip-badge style="font-size:10px;padding:1px 7px;background:linear-gradient(135deg,rgba(124,58,237,0.22),rgba(245,158,11,0.24));color:#7C3AED;border:1px solid rgba(124,58,237,0.38);font-weight:900;">SVIP</span>`
+            : isVip
+              ? `<span class="yw-room-pill" data-assistive-vip-badge style="font-size:10px;padding:1px 7px;background:rgba(245,158,11,0.16);color:#B45309;border:1px solid rgba(245,158,11,0.3);">VIP</span>`
+              : `<span class="yw-room-pill" data-assistive-vip-badge style="font-size:10px;padding:1px 7px;background:rgba(15,23,42,0.06);color:var(--ac-muted);">VIP</span>`
         }
       </div>
       <button type="button" class="yb-assistive-round-btn" data-assistive-close aria-label="Thu gọn bảng gọi Yubao AI" style="width:28px;height:28px;font-size:12px;">✕</button>
@@ -683,32 +756,43 @@ function renderSheet(rt: AssistiveRuntime): void {
   } else {
     bodyHtml = `
       <div data-assistive-call-panel style="display:grid;gap:8px;">
+        <div data-assistive-tier-info style="font-size:11px;font-weight:700;color:var(--ac-muted);line-height:1.35;">
+          ${
+            isSvip
+              ? 'Gói SVIP: Gọi &amp; hỏi đáp tự do không giới hạn chủ đề · tối đa 60 phút/ngày.'
+              : 'Gói VIP: Tối đa 3 phút/lần · 20 cuộc/ngày.'
+          }
+        </div>
         ${
           rt.screenPreview
             ? `<div data-assistive-screen-preview style="padding:6px 9px;border-radius:10px;background:rgba(14,165,233,0.09);border:1px solid rgba(14,165,233,0.22);color:#0369A1;font-size:11px;font-weight:700;line-height:1.35;">Đang xem: ${escapeHtml(rt.screenPreview)}</div>`
             : ''
         }
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
-          ${presetTopics
-            .slice(0, 4)
-            .map((t) => {
-              const active = t.id === rt.selectedTopicId;
-              return `<button type="button" class="btn btn-sm ${active ? 'btn-comm' : 'btn-soft'}" data-assistive-topic-id="${escapeHtml(t.id)}" style="text-align:left;justify-content:flex-start;height:auto;padding:6px 8px;font-size:11.5px;line-height:1.25;">${escapeHtml(t.titleVi)}</button>`;
-            })
-            .join('')}
-        </div>
+        ${
+          isSvip
+            ? ''
+            : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+                ${presetTopics
+                  .slice(0, 4)
+                  .map((t) => {
+                    const active = t.id === rt.selectedTopicId;
+                    return `<button type="button" class="btn btn-sm ${active ? 'btn-comm' : 'btn-soft'}" data-assistive-topic-id="${escapeHtml(t.id)}" style="text-align:left;justify-content:flex-start;height:auto;padding:6px 8px;font-size:11.5px;line-height:1.25;">${escapeHtml(t.titleVi)}</button>`;
+                  })
+                  .join('')}
+              </div>`
+        }
         <input
           id="yb-assistive-focus-input"
           data-assistive-focus-input
           type="text"
-          maxlength="60"
+          maxlength="80"
           aria-label="Từ hoặc câu muốn hỏi Yubao AI"
           value="${escapeHtml(rt.focusTarget)}"
-          placeholder="${escapeHtml(activeTopic?.defaultFocusTarget || 'Từ / câu đang học…')}"
+          placeholder="${escapeHtml(isSvip ? 'Hỏi bất cứ điều gì hoặc bài đang mở…' : activeTopic?.defaultFocusTarget || 'Từ / câu đang học…')}"
           style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:12px;border:1px solid rgba(15,23,42,0.12);background:rgba(255,255,255,0.78);color:var(--ac-ink);font-size:12.5px;font-weight:700;"
         />
         <button type="button" class="btn btn-comm" data-assistive-call-start style="width:100%;justify-content:center;">
-          ${UI_STROKE_ICONS.mic} <span>Gọi thoại Yubao AI</span>
+          ${UI_STROKE_ICONS.mic} <span>${isSvip ? 'Gọi Yubao AI SVIP' : 'Gọi thoại Yubao AI'}</span>
         </button>
         ${
           rt.liveErrorText
