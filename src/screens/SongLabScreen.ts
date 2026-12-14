@@ -457,6 +457,24 @@ export async function renderSongLabScreen(
     });
   };
 
+  const mountDirectYoutubeIframeFallback = (hostEl: HTMLElement, song: SongLessonItem) => {
+    if (!song.youtubeVideoId) return;
+    const vid = encodeURIComponent(song.youtubeVideoId);
+    const startSec = Math.max(0, Math.floor(song.hookStartSec));
+    hostEl.innerHTML = `<iframe
+      data-song-yt-direct-iframe
+      src="https://www.youtube.com/embed/${vid}?start=${startSec}&rel=0&playsinline=1"
+      title="${escapeHtml(song.title)}"
+      width="100%"
+      height="100%"
+      frameborder="0"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allowfullscreen
+      style="width:100%;height:100%;border:0;display:block;"
+    ></iframe>`;
+  };
+
   const mountYoutubeEmbedIfNeeded = async (song: SongLessonItem) => {
     if (!song.youtubeVideoId) return;
     if (ytMountedForSongId === song.id && ytPlayer) return;
@@ -467,17 +485,21 @@ export async function renderSongLabScreen(
     const yt = await loadYoutubeIframeApi();
     if (disposed || ytMountedForSongId !== song.id || !hostEl.isConnected) return;
     if (!yt?.Player) {
-      videoError = 'Không tải được trình phát YouTube lúc này — bạn vẫn học trọn vẹn bằng giọng đọc chuẩn & máy gõ nhịp bên dưới!';
-      const errSlot = body.querySelector<HTMLElement>('[data-song-yt-error]');
-      if (errSlot) {
-        errSlot.textContent = videoError;
-        errSlot.hidden = false;
+      // Fallback sang iframe nhúng trực tiếp để video vẫn xem & phát được ngay cả khi trình duyệt chặn script iframe_api
+      mountDirectYoutubeIframeFallback(hostEl, song);
+      const statusEl = body.querySelector<HTMLElement>('[data-song-yt-status]');
+      if (statusEl) {
+        statusEl.textContent = `Đang dùng trình phát nhúng trực tiếp (${formatSecMMSS(song.hookStartSec)} – ${formatSecMMSS(song.hookEndSec)})`;
       }
       return;
     }
 
     hostEl.innerHTML = '<div data-song-yt-inner style="width:100%;height:100%;"></div>';
     const inner = hostEl.querySelector<HTMLElement>('[data-song-yt-inner]')!;
+    const pageOrigin =
+      typeof window !== 'undefined' && /^https?:\/\//i.test(window.location.origin)
+        ? window.location.origin
+        : '';
     ytPlayer = new yt.Player(inner, {
       videoId: song.youtubeVideoId,
       width: '100%',
@@ -489,6 +511,7 @@ export async function renderSongLabScreen(
         modestbranding: 1,
         playsinline: 1,
         enablejsapi: 1,
+        ...(pageOrigin ? { origin: pageOrigin } : {}),
       },
       events: {
         onReady: (ev) => {
@@ -521,7 +544,9 @@ export async function renderSongLabScreen(
         },
         onError: () => {
           if (disposed) return;
-          videoError = 'Video đang tạm giới hạn nhúng ở mạng này — bấm "Mở YouTube ↗" hoặc dùng giọng đọc chuẩn + gõ nhịp bên dưới nhé!';
+          // Thử fallback sang iframe youtube.com trực tiếp trước khi báo lỗi
+          mountDirectYoutubeIframeFallback(hostEl, song);
+          videoError = 'Đã chuyển sang trình phát nhúng dự phòng — nếu vẫn bị chặn ở mạng này, hãy bấm "Mở YouTube ↗" hoặc dùng giọng đọc chuẩn + gõ nhịp bên dưới!';
           const errSlot = body.querySelector<HTMLElement>('[data-song-yt-error]');
           if (errSlot) {
             errSlot.textContent = videoError;
