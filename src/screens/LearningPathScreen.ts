@@ -49,7 +49,6 @@ import { safeSessionSetItem } from '../services/storageGuard';
 import { buildTopicMicroLessons, type TopicMicroLesson } from '../services/duoSessionGenerator';
 import {
   activateXpBoost,
-  getClaimedPathChests,
   getDuoCompletedNodeKeys,
   getDuoCompletedUnitIds,
   getDuoLegendaryKeys,
@@ -515,7 +514,6 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
     const doneLessonSet = new Set(progress.completedLessons);
     const doneNodeSet = new Set(getDuoCompletedNodeKeys());
     const legendarySet = new Set(getDuoLegendaryKeys());
-    const claimedChestSet = new Set(getClaimedPathChests());
     const microByTopic = new Map<number, TopicMicroLesson[]>();
     eligibleChestKeys.clear();
     // Wave 15+16 (#19): Một nguồn sự thật duy nhất — mỗi từ trong Chặng chỉ gán vào đúng 1 chủ đề đầu tiên chứa nó
@@ -770,32 +768,26 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
           }
         }
         const guestBanner =
-          isGuestMode() && activeBand !== '4-6'
-            ? `<div data-path-guest-warning style="margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--ac-gold-soft);border:1px solid rgba(217,119,6,0.38);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--ac-ink);">
-                <span><strong>Chế độ Khách:</strong> Tiến độ chỉ lưu tạm trên máy này và có thể mất khi xóa dữ liệu trình duyệt. Đăng nhập để đồng bộ an toàn.</span>
-                <button type="button" class="btn btn-sm btn-soft" data-path-guest-login style="white-space:nowrap;border-color:var(--ac-brand);color:var(--ac-brand-text);">Đăng nhập &amp; giữ tiến độ</button>
+          isGuestMode() && hasAnyProgress && activeBand !== '4-6'
+            ? `<div data-path-guest-warning style="margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.8);border:1px solid #A7F3D0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--ac-ink-2);">
+                <span>Đang học chế độ Khách — đăng nhập để đồng bộ tiến độ giữa Điện thoại, iPad &amp; PC.</span>
+                <button type="button" class="btn btn-sm btn-soft" data-path-guest-login style="white-space:nowrap;border-color:var(--ac-brand);color:var(--ac-brand-text);padding:4px 10px;min-height:28px;">Đăng nhập</button>
               </div>`
             : '';
-        return `<section class="clay-card" data-path-next-action-card style="padding:16px 18px;margin-bottom:16px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        return `<section class="clay-card yc-hero-card" data-path-next-action-card>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
             <div style="flex:1;min-width:210px;">
-              <div style="font-size:11.5px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;letter-spacing:0.04em;">${hasAnyProgress ? 'Tiếp tục lộ trình của bạn' : 'Điểm bắt đầu đề xuất cho bạn'}</div>
-              <div style="font-size:16px;font-weight:800;color:var(--ac-ink);margin-top:2px;">${escapeHtml(nextTitle)}</div>
+              <div style="font-size:11.5px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;letter-spacing:0.04em;">${hasAnyProgress ? 'Tiếp tục lộ trình' : 'Bắt đầu ngay'}</div>
+              <div style="font-size:16.5px;font-weight:800;color:var(--ac-ink);margin-top:2px;">${escapeHtml(nextTitle)}</div>
               <div style="font-size:12.5px;color:var(--ac-muted);margin-top:2px;">${escapeHtml(nextSub)}</div>
             </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <a href="${escapeHtml(nextHref)}" class="btn btn-sm btn-comm" data-path-resume-cta>${hasAnyProgress ? 'Tiếp tục học →' : 'Bắt đầu ngay →'}</a>
-              <a href="#/profile" class="btn btn-sm btn-soft">Đổi nền &amp; cài đặt</a>
-            </div>
+            <a href="${escapeHtml(nextHref)}" class="btn btn-comm" data-path-resume-cta style="padding:10px 20px;font-size:14px;">${hasAnyProgress ? 'Tiếp tục học →' : 'Bắt đầu học →'}</a>
           </div>
           ${guestBanner}
         </section>`;
       })()}
 
-      <!-- Góc Điểm Yếu & Gợi Ý Hôm Nay (Weakness Advisor) -->
-      <div data-weakness-advisor-slot></div>
-
-      <!-- Đường Path 3D Xúc giác + Vòng tròn tiến độ chuẩn Duolingo -->
+      <!-- Lộ trình học Calm Studio -->
       <div>
         ${activeBand === '4-6' ? '' : f0SectionHtml}
         ${visibleTopicEntries
@@ -882,23 +874,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
               done: doneNodeSet.has(radioKey),
             });
 
-            // Wave 15 (#12): Một luật mở Rương thống nhất cả 3 ngôn ngữ — hoàn thành chặng từ nền tảng (core) của chủ đề là mở rương
             if (activeBand !== '4-6') {
-              const coreGroupDone = nodes.some((n) => n.key === `${track}:t${t.id}:grp:core` && n.done);
-              const chestKey = `${track}:t${t.id}:chest`;
-              const chestClaimed = claimedChestSet.has(chestKey);
-              const chestEligible = coreGroupDone && !chestClaimed;
-              if (chestEligible) eligibleChestKeys.add(chestKey);
-              nodes.push({
-                key: chestKey,
-                iconSvg: NODE_SVG.chest,
-                label: chestClaimed ? 'Đã nhận thưởng' : 'Rương Ngọc & Boost ×2',
-                sub: chestClaimed ? '+25 Ngọc' : 'Mở sau bài nền tảng',
-                chestKey,
-                chestUnlocked: chestEligible,
-                done: chestClaimed,
-              });
-
               const legKey = `${track}:t${t.id}`;
               nodes.push({
                 key: `leg-${t.id}`,

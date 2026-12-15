@@ -109,7 +109,7 @@ export const THEME_MOON_SVG =
 
 export function normalizeBackdropId(raw: string | null | undefined): BackdropId {
   if (raw && VALID_BACKDROPS.has(raw)) return raw as BackdropId;
-  return 'mist';
+  return 'default';
 }
 
 export function getActiveBackdrop(): BackdropId {
@@ -121,7 +121,7 @@ export function getActiveBackdrop(): BackdropId {
 }
 
 export function getBackdropMeta(id: BackdropId): BackdropOption {
-  return BACKDROP_OPTIONS.find((b) => b.id === id) ?? BACKDROP_OPTIONS[1];
+  return BACKDROP_OPTIONS.find((b) => b.id === id) ?? BACKDROP_OPTIONS[0];
 }
 
 export function syncBackdropControlsInDom(next: BackdropId, root: ParentNode = document): void {

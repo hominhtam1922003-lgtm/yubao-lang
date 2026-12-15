@@ -74,15 +74,15 @@
 /* ==========================================================================
  * 8 NỀN KHÔNG KHÍ DỊU MẮT (Ambient Backdrops — chỉ đổi nền & kính mờ, giữ thẻ trắng sạch)
  * ========================================================================== */
+html,
 html[data-backdrop='default'] {
-  --ac-stage-bg: linear-gradient(145deg, #F8FAFC 0%, #F4F6FA 55%, #F1F5F9 100%);
-  --ac-sidebar-bg: rgba(255, 255, 255, 0.84);
-  --ac-sidebar-border: rgba(15, 23, 42, 0.06);
-  --ac-nav-active-bg: #EBF4FF;
-  --ac-nav-active-fg: #0284C7;
+  --ac-stage-bg: #F7F9FA;
+  --ac-sidebar-bg: #FFFFFF;
+  --ac-sidebar-border: #E2E8F0;
+  --ac-nav-active-bg: #ECFDF5;
+  --ac-nav-active-fg: #0F766E;
 }
 
-html,
 html[data-backdrop='mist'] {
   --ac-stage-bg:
     radial-gradient(65% 58% at 15% 10%, rgba(186, 230, 253, 0.78), transparent 72%),
@@ -3345,4 +3345,577 @@ html[data-backdrop='night'] textarea::placeholder {
 html[data-backdrop='night'] .yw-path-unit-header:not(.is-locked-unit),
 html[data-backdrop='night'] .yb-pwa-banner {
   filter: brightness(0.86) saturate(0.84);
+}
+
+
+/* ==========================================================================
+ * YUBAO CALM STUDIO v21 — ĐẠI TU GIAO DIỆN THANH THOÁT & ĐỒNG BỘ 4 THIẾT BỊ
+ * (Phone <720px · iPad Dọc 720–959px · iPad Ngang 960–1179px · Laptop 1180–1535px · PC 2K >=1536px)
+ * ========================================================================== */
+
+:root {
+  --ac-brand: #0F766E;
+  --ac-brand-top: #14B8A6;
+  --ac-brand-deep: #115E59;
+  --ac-brand-text: #0F766E;
+  --ac-brand-soft: #ECFDF5;
+  --ac-border: #E2E8F0;
+  --ac-card-bg: #FFFFFF;
+  --ac-card-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 14px -6px rgba(15, 23, 42, 0.06);
+}
+
+.yw-study-stage,
+.ac-layout {
+  min-height: 100dvh;
+}
+
+.clay-card,
+.yw-path-unit {
+  background: var(--ac-card-bg);
+  border: 1px solid var(--ac-border);
+  box-shadow: var(--ac-card-shadow);
+  border-radius: 18px;
+}
+
+/* Sidebar tối giản chuẩn Apple HIG / Linear (4 mục chính + thẻ Hồ sơ ở đáy) */
+.ac-sidebar {
+  background: var(--ac-sidebar-bg) !important;
+  border-right: 1px solid var(--ac-sidebar-border) !important;
+  padding: 20px 14px 16px;
+  gap: 8px;
+  height: 100dvh;
+  max-height: 100dvh;
+}
+
+.ac-brand-title {
+  font-size: 18.5px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--ac-ink);
+}
+
+.ac-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ac-ink-2);
+  border: 1px solid transparent;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.ac-nav-item-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.ac-nav-item.is-active {
+  background: var(--ac-nav-active-bg);
+  color: var(--ac-nav-active-fg);
+  font-weight: 800;
+  box-shadow: none;
+}
+
+.yc-nav-count {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: #475569;
+  flex: none;
+}
+
+.ac-nav-item.is-active .yc-nav-count {
+  background: #CCFBF1;
+  color: #0F766E;
+}
+
+.yc-nav-profile-mobile-only {
+  display: none;
+}
+
+.ac-sidebar-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid #F1F5F9;
+}
+
+.yc-sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 13px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  text-decoration: none;
+  color: var(--ac-ink);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.yc-sidebar-user:hover,
+.yc-sidebar-user.is-active {
+  background: #ECFDF5;
+  border-color: #0F766E;
+}
+
+.yc-sidebar-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: #0F766E;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 13.5px;
+  flex: none;
+}
+
+.yc-sidebar-user-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.yc-sidebar-user-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ac-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yc-sidebar-user-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ac-muted);
+}
+
+/* Minimal Top Status Strip (thay thế hoàn toàn rail Nhiệm vụ & Ngọc cũ) */
+.ac-rail {
+  max-width: 1120px;
+  padding: 14px 28px 0;
+}
+
+.ac-main {
+  max-width: 1120px;
+  padding: 12px 28px 80px;
+}
+
+.yc-status-strip {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+}
+
+.yc-status-strip-left,
+.yc-status-strip-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.yc-pill-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #FEF3C7;
+  color: #B45309;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.yc-pill-mistake {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #FEE2E2;
+  color: #B91C1C;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.yc-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.yc-icon-btn:hover {
+  border-color: #0F766E;
+  color: #0F766E;
+}
+
+/* Calm Studio Hub Sub-Tabs (dùng chung cho Từ điển+Pinyin, Ôn tập+Kiểm tra, Nghe&Đọc, Hồ sơ) */
+.yc-hub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.yc-seg-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #E2E8F0;
+  background: rgba(15, 23, 42, 0.06);
+  padding: 4px;
+  border-radius: 12px;
+  flex-wrap: wrap;
+}
+
+.yc-seg-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.yc-seg-tab.is-active {
+  background: #FFFFFF;
+  color: #0F766E;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+  font-weight: 800;
+}
+
+/* Calm Studio Stage Underline Tabs (khớp mockup duyệt) */
+.ac-stage-bar {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  display: flex !important;
+  gap: 6px !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ac-stage-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.ac-stage-tab {
+  flex: 0 0 auto !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 2.5px solid transparent !important;
+  border-radius: 0 !important;
+  padding: 10px 14px 11px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: #64748B !important;
+  white-space: nowrap;
+  box-shadow: none !important;
+}
+
+.ac-stage-tab.is-active {
+  color: #0F766E !important;
+  border-bottom-color: #0F766E !important;
+  background: transparent !important;
+  font-weight: 800 !important;
+}
+
+/* Emerald-tinted Hero Card chuẩn mockup duyệt */
+.yc-hero-card {
+  background: #ECFDF5 !important;
+  border: 1px solid #A7F3D0 !important;
+  box-shadow: none !important;
+  border-radius: 18px !important;
+  padding: 18px 22px !important;
+  margin-bottom: 18px !important;
+}
+
+/* Calm Studio Path Unit Cards */
+.yw-path-unit {
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.yw-path-unit-header {
+  background: #FFFFFF !important;
+  color: var(--ac-ink) !important;
+  border: none !important;
+  border-bottom: 1px solid #F1F5F9 !important;
+  border-radius: 0 !important;
+  padding: 0 0 14px !important;
+  margin-bottom: 14px !important;
+  box-shadow: none !important;
+}
+
+.yw-path-unit-header h2 {
+  color: var(--ac-ink) !important;
+  font-size: 19px !important;
+}
+
+.yw-path-unit-header .ac-guidebook-btn {
+  background: #F8FAFC !important;
+  color: #0F766E !important;
+  border: 1px solid #CBD5E1 !important;
+  box-shadow: none !important;
+}
+
+/* ==========================================================================
+ * 4-TIER ADAPTIVE RESPONSIVE GRID (PC 2K · Laptop · iPad · Điện thoại)
+ * ========================================================================== */
+
+/* 4. PC Màn hình lớn / 2K (>= 1536px): 3 cột thẻ + container 1280px */
+@media (min-width: 1536px) {
+  .ac-layout {
+    grid-template-columns: 252px minmax(0, 1fr);
+  }
+  .ac-main,
+  .ac-rail {
+    max-width: 1280px;
+    padding-left: 36px;
+    padding-right: 36px;
+  }
+  .yb-milestone-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* 3. Laptop (1180px – 1535px): Sidebar 236px, 2 cột cân đối 1366×768 */
+@media (min-width: 1180px) and (max-width: 1535px) {
+  .ac-layout {
+    grid-template-columns: 236px minmax(0, 1fr);
+  }
+  .ac-main,
+  .ac-rail {
+    max-width: 1120px;
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+}
+
+/* 2B. iPad Ngang (960px – 1179px): Sidebar 216px gọn */
+@media (min-width: 960px) and (max-width: 1179px) {
+  .ac-layout {
+    grid-template-columns: 216px minmax(0, 1fr);
+  }
+  .ac-sidebar {
+    padding: 16px 10px 14px;
+  }
+  .ac-main,
+  .ac-rail {
+    max-width: 100%;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+/* 2A. iPad Dọc (720px – 959px): Navigation Rail 76px (icon + nhãn ngắn) mở rộng vùng học ~700px! */
+@media (min-width: 720px) and (max-width: 959px) {
+  .ac-mobile-header {
+    display: none !important;
+  }
+  .ac-layout {
+    grid-template-columns: 78px minmax(0, 1fr) !important;
+    grid-template-rows: auto 1fr !important;
+  }
+  .ac-sidebar {
+    position: sticky !important;
+    top: 0 !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    border: none !important;
+    border-right: 1px solid #E2E8F0 !important;
+    box-shadow: none !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    padding: 14px 6px !important;
+    align-items: center;
+  }
+  .ac-brand {
+    justify-content: center;
+    padding: 2px 0 10px !important;
+  }
+  .ac-brand-copy,
+  .ac-nav-label-full,
+  .yc-nav-count,
+  .yc-sidebar-user-meta,
+  .yc-nav-profile-mobile-only {
+    display: none !important;
+  }
+  .ac-nav-label-short {
+    display: block !important;
+    font-size: 10.5px;
+    text-align: center;
+  }
+  .ac-sidebar .yb-school-switcher {
+    display: flex !important;
+    flex-direction: column;
+    gap: 3px;
+    width: 100%;
+    padding: 3px;
+  }
+  .ac-sidebar .yb-school-switcher a {
+    font-size: 10.5px;
+    padding: 4px 2px;
+    justify-content: center;
+  }
+  .ac-nav-scroll {
+    display: flex !important;
+    flex-direction: column;
+    width: 100%;
+    gap: 6px;
+  }
+  .ac-nav-item {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 4px !important;
+    gap: 4px !important;
+  }
+  .ac-nav-item-lead {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ac-sidebar-foot {
+    display: flex !important;
+    width: 100%;
+    justify-content: center;
+  }
+  .yc-sidebar-user {
+    padding: 6px;
+    justify-content: center;
+  }
+  .ac-rail {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    padding: 12px 18px 0 !important;
+    flex-direction: row !important;
+  }
+  .ac-main {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    padding: 10px 18px 64px !important;
+  }
+}
+
+/* 1. Điện thoại (< 720px): Topbar 48px gọn + Bottom Tab Bar đúng 5 tab, 0 strip phụ, 100dvh */
+@media (max-width: 719px) {
+  .ac-mobile-header {
+    display: flex !important;
+    height: 50px;
+    padding: 6px 12px !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+  }
+  .ac-mobile-tools-strip {
+    display: none !important;
+  }
+  .ac-rail .yc-status-strip {
+    display: none !important;
+  }
+  .ac-rail {
+    padding: 8px 12px 0 !important;
+  }
+  .ac-main {
+    padding: 10px 12px calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .yc-nav-profile-mobile-only {
+    display: flex !important;
+  }
+  .yc-nav-count {
+    display: none !important;
+  }
+  .ac-sidebar {
+    position: fixed !important;
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+    border: none !important;
+    border-top: 1px solid #E2E8F0 !important;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06) !important;
+    flex-direction: row !important;
+    justify-content: space-around !important;
+  }
+  .ac-nav-scroll {
+    display: contents !important;
+  }
+  .ac-nav-item {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 6px 2px !important;
+    border-radius: 12px;
+    min-height: 46px;
+  }
+  .ac-nav-item-lead {
+    flex-direction: column;
+    gap: 3px;
+  }
+  .ac-nav-label-full {
+    display: none !important;
+  }
+  .ac-nav-label-short {
+    display: inline !important;
+    font-size: 10.5px;
+  }
+  .ac-brand,
+  .ac-sidebar-foot,
+  .ac-sidebar .yb-school-switcher {
+    display: none !important;
+  }
+  .yc-hub-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .yc-seg-tabs {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
 }

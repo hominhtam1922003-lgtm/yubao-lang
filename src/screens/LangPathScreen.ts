@@ -440,7 +440,6 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
     const lp = loadLangProgress(lang);
     const doneSet = new Set(lp.completedSteps);
     const legSet = new Set(lp.legendaryUnits);
-    const chestSet = new Set(lp.claimedChests);
     const stageUnlock = getStageUnlockStatus(lang, settings, progress);
     // Wave 14 (GỐC 5): Kẹp activeStage TRƯỚC khi lọc stageUnits/stageAllWords để tab đang chọn luôn khớp 100% nội dung bên dưới!
     if (activeBand === '4-6') activeStage = 1;
@@ -702,29 +701,24 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
           }
         }
         const guestBanner =
-          isGuestMode() && activeBand !== '4-6'
-            ? `<div data-path-guest-warning style="margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--ac-gold-soft);border:1px solid rgba(217,119,6,0.38);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--ac-ink);">
-                <span><strong>Chế độ Khách:</strong> Tiến độ chỉ lưu tạm trên máy này và có thể mất khi xóa dữ liệu trình duyệt. Đăng nhập để đồng bộ an toàn.</span>
-                <button type="button" class="btn btn-sm btn-soft" data-path-guest-login style="white-space:nowrap;border-color:var(--ac-brand);color:var(--ac-brand-text);">Đăng nhập &amp; giữ tiến độ</button>
+          isGuestMode() && hasAnyProgress && activeBand !== '4-6'
+            ? `<div data-path-guest-warning style="margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.8);border:1px solid #A7F3D0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--ac-ink-2);">
+                <span>Đang học chế độ Khách — đăng nhập để đồng bộ tiến độ giữa Điện thoại, iPad &amp; PC.</span>
+                <button type="button" class="btn btn-sm btn-soft" data-path-guest-login style="white-space:nowrap;border-color:var(--ac-brand);color:var(--ac-brand-text);padding:4px 10px;min-height:28px;">Đăng nhập</button>
               </div>`
             : '';
-        return `<section class="clay-card" data-path-next-action-card style="padding:16px 18px;margin-bottom:16px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        return `<section class="clay-card yc-hero-card" data-path-next-action-card>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
             <div style="flex:1;min-width:210px;">
-              <div style="font-size:11.5px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;letter-spacing:0.04em;">${hasAnyProgress ? 'Tiếp tục lộ trình của bạn' : 'Điểm bắt đầu đề xuất cho bạn'}</div>
-              <div style="font-size:16px;font-weight:800;color:var(--ac-ink);margin-top:2px;">${escapeHtml(nextTitle)}</div>
+              <div style="font-size:11.5px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;letter-spacing:0.04em;">${hasAnyProgress ? 'Tiếp tục lộ trình' : 'Bắt đầu ngay'}</div>
+              <div style="font-size:16.5px;font-weight:800;color:var(--ac-ink);margin-top:2px;">${escapeHtml(nextTitle)}</div>
               <div style="font-size:12.5px;color:var(--ac-muted);margin-top:2px;">${escapeHtml(nextSub)}</div>
             </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <a href="${escapeHtml(nextHref)}" class="btn btn-sm btn-comm" data-path-resume-cta>${hasAnyProgress ? 'Tiếp tục học →' : 'Bắt đầu ngay →'}</a>
-              <a href="#/profile" class="btn btn-sm btn-soft">Đổi nền &amp; cài đặt</a>
-            </div>
+            <a href="${escapeHtml(nextHref)}" class="btn btn-comm" data-path-resume-cta style="padding:10px 20px;font-size:14px;">${hasAnyProgress ? 'Tiếp tục học →' : 'Bắt đầu học →'}</a>
           </div>
           ${guestBanner}
         </section>`;
       })()}
-
-      <div data-weakness-advisor-slot></div>
 
       <div>
         ${f0SectionHtml}
@@ -739,9 +733,6 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
             const displayUnitSub = displayMeta.subtitle;
             const displayUnitSeq = activeBand === '4-6' || activeBand === '7-11' ? unitIdx + 1 : u.id;
             const groups = groupLangMicroLessons(micros);
-            const coreGroupDone = groups[0]
-              ? groups[0].lessons.every((m) => doneSet.has(`u${u.id}:s${m.stepIndex}`))
-              : false;
 
             const lessonNodes = groups.map((grp, grpIdx) => {
               const gDone = grp.lessons.filter((m) => doneSet.has(`u${u.id}:s${m.stepIndex}`)).length;
@@ -831,30 +822,17 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                 : []),
               ...(activeBand === '4-6'
                 ? []
-                : (() => {
-                    const chestEligible = coreGroupDone && !chestSet.has(u.id);
-                    if (chestEligible) eligibleLangChestUnitIds.add(u.id);
-                    return [
-                      {
-                        key: `u${u.id}:chest`,
-                        iconSvg: NODE_SVG.chest,
-                        label: chestSet.has(u.id) ? 'Đã nhận thưởng' : 'Rương Ngọc & Boost ×2',
-                        sub: chestSet.has(u.id) ? '+25 Ngọc' : 'Mở sau bài nền tảng',
-                        chestUnitId: u.id,
-                        chestUnlocked: chestEligible,
-                        done: chestSet.has(u.id),
-                      },
-                      {
-                        key: `u${u.id}:leg`,
-                        iconSvg: NODE_SVG.crown,
-                        label: 'Huyền Thoại',
-                        sub: lang === 'en' ? 'Ẩn phiên âm IPA' : 'Ẩn Furigana & Romaji',
-                        href: `#/${lang}/legendary/${u.id}`,
-                        done: legSet.has(u.id),
-                        isLegendary: true,
-                      },
-                    ];
-                  })()),
+                : [
+                    {
+                      key: `u${u.id}:leg`,
+                      iconSvg: NODE_SVG.crown,
+                      label: 'Huyền Thoại',
+                      sub: lang === 'en' ? 'Ẩn phiên âm IPA' : 'Ẩn Furigana & Romaji',
+                      href: `#/${lang}/legendary/${u.id}`,
+                      done: legSet.has(u.id),
+                      isLegendary: true,
+                    },
+                  ]),
             ];
 
             const doneCount = nodes.filter((n) => n.done).length;

@@ -13,52 +13,22 @@ import {
   type ProgressRecord,
   type SettingsRecord,
 } from '../services/db';
-import { isFeatureEnabled } from '../config/featureFlags';
 import { startStudyWellnessMonitor } from './WellnessBreakModal';
 import { getAuthState, triggerBackgroundSync } from '../services/authService';
 import { getContentVaultDiagnostics } from '../services/contentVault';
-import { setLangHintsPreference } from '../services/hintPreferenceStore';
 import {
   checkQuotaAndPurgeMediaCaches,
   getStorageDiagnostics,
   onProgressMutated,
   safeSessionSetItem,
 } from '../services/storageGuard';
+import { loadLangProgress } from '../services/langProgressStore';
+import { getMistakeCount } from '../services/mistakeBank';
 import {
-  buildSevenDayStreakCalendar,
-  DAILY_QUEST_REWARDS,
-  getDailyAcademyQuests,
-  loadLangProgress,
-  markDailyQuestClaimed,
-} from '../services/langProgressStore';
-import {
-  getEnglishAccent,
-  getJapaneseFuriganaEnabled,
-  setEnglishAccent,
-  setJapaneseFuriganaEnabled,
-} from '../services/langSpeech';
-import {
-  activateXpBoost,
-  getMistakeCount,
-  getXpBoostRemainingSec,
-} from '../services/mistakeBank';
-import {
-  buyPracticePassWithGems,
-  buyXpBoostWithGems,
-  currentWeekKey,
   ECONOMY_CONFIG,
-  earnGems,
   ensureProgress,
   ensureSettings,
-  getGems,
-  getTodayXp,
-  getWeeklyPracticePassStatus,
-  hasActiveWeeklyPracticePass,
-  MAX_STREAK_FREEZES,
-  PRACTICE_PASS_GEM_PRICE,
   saveSettings,
-  todayIsoDate,
-  XP_BOOST_GEM_PRICE,
 } from '../services/srsEngine';
 import { applyAccessibilityDocumentClasses } from '../services/accessibilityPrefs';
 import {
@@ -77,16 +47,12 @@ import {
   previewStreakFreezeOnOpen,
   reconcileStreakFreezeOnOpen,
 } from '../services/streakDisplayService';
-import { getHanziScriptMode, setHanziScriptMode } from '../utils/hanziScript';
 import { getFocusBackHref } from '../router';
 import { escapeHtml, safeHref } from '../utils/html';
-import { getYubaoScore } from '../services/yubaoScore';
-import { getStageUnlockStatus } from '../services/stageUnlockPolicy';
 import { getTrustedNowMs } from '../services/trustedClock';
 import { getCdnStatus } from '../services/cdnResilience';
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
-import { resolvePracticeSessionMode } from '../services/learningPenaltyPolicy';
 import { flushCloudSyncQueueNow, getCloudSyncStatusSnapshot } from '../services/cloudSyncQueue';
 import { renderCloudSyncIndicatorHtml } from './CloudSyncIndicator';
 import {
@@ -95,18 +61,9 @@ import {
   subscribeAppInstallChange,
 } from './AppInstallPrompt';
 import { renderSchoolSwitcherHtml } from './SchoolSwitcher';
-import {
-  applyBackdropEverywhere,
-  BACKDROP_OPTIONS,
-  cycleNextBackdrop,
-  getActiveBackdrop,
-  getBackdropMeta,
-  syncBackdropControlsInDom,
-} from '../services/themeSync';
-import { recordManualBackdropChoice, syncAutoNightBackdropIfEnabled } from '../services/studyPrefs';
+import { getActiveBackdrop } from '../services/themeSync';
+import { syncAutoNightBackdropIfEnabled } from '../services/studyPrefs';
 import { audioService } from '../services/audioPlayer';
-
-const SHELL_SFX_CHANGE_EVENT = 'yubao:sfx-change';
 import { BRAND_MARK_SVG, renderLangFlagSvg, UI_STROKE_ICONS } from './uiFlags';
 import { loadFamilyRoster } from '../services/parentProfileStore';
 
@@ -235,21 +192,11 @@ export function renderAppShell(opts: {
   const vaultDiag = getContentVaultDiagnostics();
   const storageDiag = getStorageDiagnostics();
   const cdnStatus = getCdnStatus();
-  const gems = getGems(opts.progress);
-  const todayXp = getTodayXp(opts.progress);
-  const dailyGoal = Math.max(25, (opts.settings.dailyGoalMinutes ?? 10) * 5);
-  const goalPct = Math.min(100, Math.round((todayXp / Math.max(1, dailyGoal)) * 100));
-  const boostSec = getXpBoostRemainingSec();
   const streakPreview = previewStreakFreezeOnOpen(opts.progress);
   const effectiveStreak = streakPreview.effectiveStreak;
-  const effectiveFreezesLeft = streakPreview.effectiveFreezesLeft;
-  const weekCal = buildSevenDayStreakCalendar(opts.progress.activeDates ?? [], streakPreview.effectiveFrozenDates);
   const speakingMuted = isSpeakingMuted();
-  const dailyQuests = getDailyAcademyQuests(todayXp, dailyGoal);
   syncAutoNightBackdropIfEnabled();
   const activeBackdrop = getActiveBackdrop();
-  const activeBackdropMeta = getBackdropMeta(activeBackdrop);
-  const sfxEnabled = typeof audioService.isSfxEnabled === 'function' ? audioService.isSfxEnabled() : true;
   if (typeof document !== 'undefined') {
     document.documentElement.dataset.theme = 'light';
     document.documentElement.classList.remove('theme-dark');
@@ -258,10 +205,7 @@ export function renderAppShell(opts: {
 
   const zhMistakes = getMistakeCount();
   const langProg = lang === 'zh' ? null : loadLangProgress(lang);
-  const langScore = getYubaoScore(lang);
   const mistakeCount = lang === 'zh' ? zhMistakes : (langProg?.mistakes.length ?? 0);
-  const completedCount = langScore.coverage.completedSteps;
-  const masteredCount = langScore.coverage.symbolsMastered;
 
   const activeAgeBand = resolveEffectiveAgeBand(opts.settings);
   applyAccessibilityDocumentClasses();
@@ -278,106 +222,69 @@ export function renderAppShell(opts: {
     active: boolean;
     mobileCore: boolean;
     group: NavGroupKey;
+    badge?: string;
   }
+  const isDictOrPhoneticsZh =
+    hash.startsWith('#/dictionary') || hash.startsWith('#/pinyin-lab') || hash.startsWith('#/hanzi-lab');
+  const isReviewOrTest =
+    hash.startsWith('#/review') ||
+    hash.startsWith('#/mock-test') ||
+    hash.startsWith('#/en/mock-test') ||
+    hash.startsWith('#/ja/mock-test') ||
+    hash.startsWith('#/match-madness') ||
+    hash.startsWith('#/en/match-madness') ||
+    hash.startsWith('#/ja/match-madness') ||
+    hash.startsWith('#/duo/mistakes') ||
+    hash.startsWith('#/en/mistakes') ||
+    hash.startsWith('#/ja/mistakes');
+  const isMediaZh =
+    hash.startsWith('#/stories') || hash.startsWith('#/radio') || hash.startsWith('#/songs');
+  const isMediaEn =
+    hash.startsWith('#/en/stories') || hash.startsWith('#/en/radio') || hash.startsWith('#/en/songs');
+  const isMediaJa =
+    hash.startsWith('#/ja/stories') || hash.startsWith('#/ja/radio') || hash.startsWith('#/ja/songs');
+
+  // Kiến trúc điều hướng tối giản v21 (đúng 4 mục chính + Hồ sơ ở đáy = 5 tab chuẩn điện thoại & iPad)
   const allNavItems: ShellNavItem[] =
     lang === 'zh'
       ? [
           { href: '#/path', label: 'Lộ trình học', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/path'), mobileCore: true, group: 'core' },
-          { href: '#/dictionary', label: 'Từ điển Trung–Việt', short: 'Từ điển', icon: NAV_ICONS.dictionary, active: hash.startsWith('#/dictionary'), mobileCore: true, group: 'core' },
-          { href: '#/hanzi-lab', label: 'Hán tự & Bộ thủ', short: 'Hán tự', icon: NAV_ICONS.hanzi, active: hash.startsWith('#/hanzi-lab'), mobileCore: false, group: 'core' },
-          { href: '#/pinyin-lab', label: 'Pinyin & Thanh điệu', short: 'Pinyin', icon: NAV_ICONS.sound, active: hash.startsWith('#/pinyin-lab'), mobileCore: false, group: 'core' },
-          { href: '#/review', label: 'Ôn tập thông minh', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true, group: 'core' },
-          { href: '#/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/mock-test'), mobileCore: true, group: 'core' },
-          { href: '#/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/stories'), mobileCore: false, group: 'practice' },
-          { href: '#/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/radio'), mobileCore: false, group: 'practice' },
-          { href: '#/songs', label: 'Học qua Nhạc', short: 'Nhạc', icon: NAV_ICONS.songs, active: hash.startsWith('#/songs'), mobileCore: false, group: 'practice' },
-          { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true, group: 'personal' },
-          { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true, group: 'personal' },
+          { href: '#/dictionary', label: 'Từ điển & Pinyin', short: 'Từ điển', icon: NAV_ICONS.dictionary, active: isDictOrPhoneticsZh, mobileCore: true, group: 'core', badge: '6.331' },
+          { href: '#/review', label: 'Ôn tập & Kiểm tra', short: 'Ôn tập', icon: NAV_ICONS.review, active: isReviewOrTest, mobileCore: true, group: 'core' },
+          { href: '#/stories', label: 'Nghe & Đọc', short: 'Nghe', icon: NAV_ICONS.stories, active: isMediaZh, mobileCore: true, group: 'core' },
+          { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile') || hash.startsWith('#/leaderboard'), mobileCore: true, group: 'personal' },
         ]
       : lang === 'en'
         ? [
             { href: '#/en/path', label: 'Lộ trình học', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/en/path'), mobileCore: true, group: 'core' },
-            { href: '#/en/phonics', label: '44 Âm IPA & Thì', short: 'IPA', icon: NAV_ICONS.sound, active: hash.startsWith('#/en/phonics'), mobileCore: false, group: 'core' },
-            { href: '#/review', label: 'Ôn tập thông minh', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true, group: 'core' },
-            { href: '#/en/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/en/mock-test'), mobileCore: true, group: 'core' },
-            { href: '#/en/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/en/stories'), mobileCore: false, group: 'practice' },
-            { href: '#/en/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/en/radio'), mobileCore: false, group: 'practice' },
-            { href: '#/en/songs', label: 'Học qua Nhạc', short: 'Nhạc', icon: NAV_ICONS.songs, active: hash.startsWith('#/en/songs'), mobileCore: false, group: 'practice' },
-            { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true, group: 'personal' },
-            { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true, group: 'personal' },
+            { href: '#/en/phonics', label: '44 Âm IPA & Thì', short: 'IPA', icon: NAV_ICONS.sound, active: hash.startsWith('#/en/phonics'), mobileCore: true, group: 'core' },
+            { href: '#/review', label: 'Ôn tập & Kiểm tra', short: 'Ôn tập', icon: NAV_ICONS.review, active: isReviewOrTest, mobileCore: true, group: 'core' },
+            { href: '#/en/stories', label: 'Nghe & Đọc', short: 'Nghe', icon: NAV_ICONS.stories, active: isMediaEn, mobileCore: true, group: 'core' },
+            { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile') || hash.startsWith('#/leaderboard'), mobileCore: true, group: 'personal' },
           ]
         : [
             { href: '#/ja/path', label: 'Lộ trình học', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/ja/path'), mobileCore: true, group: 'core' },
-            { href: '#/ja/kana', label: 'Kana & Chia thể', short: 'Kana', icon: NAV_ICONS.sound, active: hash.startsWith('#/ja/kana'), mobileCore: false, group: 'core' },
-            { href: '#/ja/kanji', label: '100 Kanji Hán–Việt', short: 'Kanji', icon: NAV_ICONS.hanzi, active: hash.startsWith('#/ja/kanji'), mobileCore: false, group: 'core' },
-            { href: '#/review', label: 'Ôn tập thông minh', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true, group: 'core' },
-            { href: '#/ja/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/ja/mock-test'), mobileCore: true, group: 'core' },
-            { href: '#/ja/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/ja/stories'), mobileCore: false, group: 'practice' },
-            { href: '#/ja/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/ja/radio'), mobileCore: false, group: 'practice' },
-            { href: '#/ja/songs', label: 'Học qua Nhạc', short: 'Nhạc', icon: NAV_ICONS.songs, active: hash.startsWith('#/ja/songs'), mobileCore: false, group: 'practice' },
-            { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true, group: 'personal' },
-            { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true, group: 'personal' },
+            { href: '#/ja/kana', label: 'Kana & Kanji', short: 'Kana', icon: NAV_ICONS.sound, active: hash.startsWith('#/ja/kana') || hash.startsWith('#/ja/kanji'), mobileCore: true, group: 'core' },
+            { href: '#/review', label: 'Ôn tập & Kiểm tra', short: 'Ôn tập', icon: NAV_ICONS.review, active: isReviewOrTest, mobileCore: true, group: 'core' },
+            { href: '#/ja/stories', label: 'Nghe & Đọc', short: 'Nghe', icon: NAV_ICONS.stories, active: isMediaJa, mobileCore: true, group: 'core' },
+            { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile') || hash.startsWith('#/leaderboard'), mobileCore: true, group: 'personal' },
           ];
   const showShopAndStats = allowShopAndStatsForAgeBand(activeAgeBand);
   const navItems = allNavItems.filter((n) => {
-    if (!agePolicy.allowLeaderboard && n.href === '#/leaderboard') return false;
-    // Lỗi 3 & 4 + GỐC 2: Khoá/ẩn phòng lý thuyết & nội dung nâng cao khỏi mầm non 4–6
     if (
       !agePolicy.allowTheoryLabs &&
-      (n.href === '#/en/phonics' ||
-        n.href === '#/pinyin-lab' ||
-        n.href === '#/hanzi-lab' ||
-        n.href === '#/ja/kana' ||
-        n.href === '#/ja/kanji')
-    ) {
-      return false;
-    }
-    if (
-      activeAgeBand === '4-6' &&
-      (n.href === '#/mock-test' ||
-        n.href === '#/en/mock-test' ||
-        n.href === '#/ja/mock-test' ||
-        n.href === '#/songs' ||
-        n.href === '#/en/songs' ||
-        n.href === '#/ja/songs')
-    ) {
-      return false;
-    }
-    if (
-      (n.href === '#/ai-tutor' || n.href === '#/en/ai-tutor' || n.href === '#/ja/ai-tutor') &&
-      (activeAgeBand === '4-6' || !isFeatureEnabled('aiTutor') || !isFeatureEnabled('liveVoiceCall'))
+      (n.href === '#/en/phonics' || n.href === '#/ja/kana')
     ) {
       return false;
     }
     return true;
   });
 
-  const navGroups: Array<{ key: NavGroupKey; title: string; items: ShellNavItem[] }> = (
-    [
-      { key: 'core', title: 'Học chính' },
-      { key: 'practice', title: 'Phòng luyện' },
-      { key: 'personal', title: 'Cá nhân' },
-    ] as const
-  )
-    .map((g) => ({
-      key: g.key,
-      title: g.title,
-      items: navItems.filter((n) => n.group === g.key),
-    }))
-    .filter((g) => g.items.length > 0);
-  const mobileToolItems = navItems.filter((n) => !n.mobileCore);
-
-  const yScore = langScore;
+  const primaryNavItems = navItems.filter((n) => n.group === 'core');
+  const profileNavItem = navItems.find((n) => n.href === '#/profile');
 
   const accentStyle = `--ac-brand:${theme.brand};--ac-brand-deep:${theme.deep};--ac-brand-soft:${theme.soft};--ac-brand-text:${theme.text};`;
-  const scriptMode = getHanziScriptMode();
-  const enAccent = getEnglishAccent();
-  const jaFuri = getJapaneseFuriganaEnabled();
-
   const mistakesHref = lang === 'zh' ? '#/duo/mistakes' : `#/${lang}/mistakes`;
-  const matchHref = lang === 'zh' ? '#/match-madness' : `#/${lang}/match-madness`;
-  const placementHref = lang === 'zh' ? '#/duo/placement' : `#/${lang}/placement`;
-  const healHref = lang === 'zh' ? '#/duo/recover-heart' : `#/${lang}/recover-heart`;
 
   const targetDomLang = resolveDomLangForActiveLanguage(lang);
   const rosterSnap = loadFamilyRoster();
@@ -401,110 +308,66 @@ export function renderAppShell(opts: {
         <div class="ac-mobile-stats">
           ${
             showShopAndStats
-              ? `<span class="ac-stat-chip" data-streak-chip="mobile" style="padding:4px 6px;font-size:12.5px;" title="Chuỗi ngày · ${escapeHtml(profileContextLabel)}">${NAV_ICONS.flame}<span data-streak-value="mobile">${effectiveStreak}</span></span>
-                 <span class="ac-stat-chip" style="padding:4px 6px;font-size:12.5px;" title="Ngọc · ${escapeHtml(profileContextLabel)}">${NAV_ICONS.gem}<span data-shell-gem-count>${gems.toLocaleString('en-US')}</span></span>`
-              : `<span class="ac-stat-chip" style="padding:4px 6px;font-size:12px;">Mầm non</span>`
+              ? `<span class="yc-pill-streak" data-streak-chip="mobile" title="Chuỗi ngày · ${escapeHtml(profileContextLabel)}">${NAV_ICONS.flame}<span data-streak-value="mobile">${effectiveStreak}</span></span>`
+              : `<span class="ac-stat-chip" style="padding:4px 8px;font-size:12px;">Mầm non</span>`
           }
-          <button type="button" class="ac-stat-chip" data-open-quick-search title="Tìm nhanh toàn app (Ctrl+K)" aria-label="Tìm nhanh bài học, bài hát, cài đặt" style="background:var(--ac-surface);color:var(--ac-ink);border:1px solid var(--ac-border);cursor:pointer;padding:5px 7px;font-weight:800;">
-            ⌕
-          </button>
-          <button type="button" class="ac-stat-chip" data-cycle-backdrop title="Nền hiện tại: ${escapeHtml(activeBackdropMeta.labelVi)} · Chạm để đổi nền" aria-label="Đổi màu nền giao diện" style="background:var(--ac-surface);color:var(--ac-ink);border:1px solid var(--ac-border);cursor:pointer;padding:5px 7px;">
-            ${UI_STROKE_ICONS.palette}
-          </button>
-          <button type="button" class="ac-stat-chip" data-toggle-sfx aria-pressed="${sfxEnabled}" title="${sfxEnabled ? 'Âm thanh hiệu ứng: Đang bật' : 'Âm thanh hiệu ứng: Đang tắt'}" aria-label="Bật hoặc tắt âm thanh hiệu ứng" style="background:var(--ac-surface);color:var(--ac-ink);border:1px solid var(--ac-border);cursor:pointer;padding:5px 7px;">
-            ${sfxEnabled ? UI_STROKE_ICONS.soundOn : UI_STROKE_ICONS.soundOff}
+          ${
+            mistakeCount > 0
+              ? `<a href="${safeHref(mistakesHref)}" class="yc-pill-mistake" title="${mistakeCount} lỗi cần ôn">${mistakeCount} lỗi</a>`
+              : ''
+          }
+          <button type="button" class="yc-icon-btn" data-open-quick-search title="Tìm nhanh toàn app (Ctrl+K)" aria-label="Tìm nhanh bài học, từ vựng, cài đặt">
+            ${UI_STROKE_ICONS.search}
           </button>
         </div>
       </header>
-      ${
-        mobileToolItems.length > 0
-          ? `<nav class="ac-mobile-tools-strip" data-mobile-tools-strip aria-label="Công cụ học nhanh">
-              ${mobileToolItems
-                .map(
-                  (n) => `
-                  <a href="${safeHref(n.href)}" class="ac-mobile-tool-pill ${n.active ? 'is-active' : ''}" ${n.active ? 'aria-current="page"' : ''}>
-                    ${n.icon}
-                    <span>${escapeHtml(n.short)}</span>
-                  </a>
-                `,
-                )
-                .join('')}
-            </nav>`
-          : ''
-      }
       <div class="ac-layout">
         <aside class="ac-sidebar" aria-label="Điều hướng chính">
-          <a href="${lang === 'zh' ? '#/path' : `#/${lang}/path`}" class="ac-brand" style="flex-shrink:0;padding:4px 8px 12px;margin-bottom:2px;">
+          <a href="${lang === 'zh' ? '#/path' : `#/${lang}/path`}" class="ac-brand" style="flex-shrink:0;padding:4px 8px 14px;margin-bottom:2px;">
             <span class="ac-brand-mark" lang="${targetDomLang}">${BRAND_MARK_SVG}</span>
-            <div>
-              <div class="ac-brand-title">${escapeHtml(theme.name)}</div>
-              <div class="ac-brand-sub">${escapeHtml(theme.sub)}</div>
+            <div class="ac-brand-copy">
+              <div class="ac-brand-title">Yubao Lang</div>
             </div>
           </a>
 
           ${renderSchoolSwitcherHtml(lang)}
 
-          <button type="button" class="ac-back-city" data-open-quick-search style="margin:0 4px 8px;justify-content:space-between;padding:7px 11px;font-size:12.5px;color:var(--ac-muted);" title="Tìm nhanh bài học, bài hát Douyin, cài đặt (Ctrl+K)">
-            <span>⌕ Tìm nhanh…</span>
-            <kbd style="font-size:10.5px;font-weight:800;padding:1px 5px;border-radius:5px;border:1px solid var(--ac-border);background:var(--ac-bg-soft);color:var(--ac-muted);">Ctrl K</kbd>
-          </button>
-
           <nav class="ac-nav-scroll" aria-label="Danh mục học">
-            ${navGroups
+            ${primaryNavItems
               .map(
-                (group) => `
-                <div class="ac-nav-group" data-nav-group="${group.key}">
-                  <div class="ac-nav-group-label" aria-hidden="true">${escapeHtml(group.title)}</div>
-                  ${group.items
-                    .map(
-                      (n) => `
-                      <a href="${safeHref(n.href)}" class="ac-nav-item ${n.active ? 'is-active' : ''} ${n.mobileCore ? 'is-mobile-core' : ''}" ${n.active ? 'aria-current="page"' : ''}>
-                        ${n.icon}
-                        <span class="ac-nav-label-full">${escapeHtml(n.label)}</span>
-                        <span class="ac-nav-label-short">${escapeHtml(n.short)}</span>
-                      </a>
-                    `,
-                    )
-                    .join('')}
-                </div>
+                (n) => `
+                <a href="${safeHref(n.href)}" class="ac-nav-item ${n.active ? 'is-active' : ''} ${n.mobileCore ? 'is-mobile-core' : ''}" ${n.active ? 'aria-current="page"' : ''}>
+                  <span class="ac-nav-item-lead">
+                    ${n.icon}
+                    <span class="ac-nav-label-full">${escapeHtml(n.label)}</span>
+                    <span class="ac-nav-label-short">${escapeHtml(n.short)}</span>
+                  </span>
+                  ${n.badge ? `<span class="yc-nav-count">${escapeHtml(n.badge)}</span>` : ''}
+                </a>
               `,
               )
               .join('')}
+            ${
+              profileNavItem
+                ? `<a href="#/profile" class="ac-nav-item yc-nav-profile-mobile-only ${profileNavItem.active ? 'is-active' : ''} is-mobile-core" ${profileNavItem.active ? 'aria-current="page"' : ''}>
+                    <span class="ac-nav-item-lead">
+                      ${profileNavItem.icon}
+                      <span class="ac-nav-label-full">Hồ sơ</span>
+                      <span class="ac-nav-label-short">Hồ sơ</span>
+                    </span>
+                  </a>`
+                : ''
+            }
           </nav>
 
           <div class="ac-sidebar-foot">
-            <div data-shell-age-badge style="font-size:11.5px;font-weight:700;color:var(--ac-brand-text);background:var(--ac-brand-soft);border:1px solid var(--ac-brand);border-radius:10px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-              <span data-rail-profile-pill style="white-space:nowrap;">${escapeHtml(agePolicy.shortLabelVi)}${isChildProfile ? ` · ${sessionLimitMin}p` : ''}</span>
-              <a href="#/parents" style="color:var(--ac-brand-text);font-weight:800;text-decoration:none;font-size:11px;white-space:nowrap;">Phụ huynh&nbsp;→</a>
-            </div>
-            <div class="ac-backdrop-dots-row" aria-label="Chọn nền giao diện dịu mắt">
-              <span style="font-size:11px;font-weight:800;color:var(--ac-muted);" data-active-backdrop-label>${escapeHtml(activeBackdropMeta.labelVi)}</span>
-              <div class="ac-backdrop-dots">
-                ${BACKDROP_OPTIONS.map(
-                  (bd) =>
-                    `<button type="button" class="ac-backdrop-dot ${bd.id === activeBackdrop ? 'is-active' : ''}" data-backdrop-pick="${bd.id}" title="${escapeHtml(bd.labelVi)} · ${escapeHtml(bd.descVi)}" aria-label="Chọn nền ${escapeHtml(bd.labelVi)}" aria-pressed="${bd.id === activeBackdrop}" style="background:${bd.dotCss};"></button>`,
-                ).join('')}
-              </div>
-            </div>
-            <div style="display:flex;gap:6px;align-items:center;">
-              ${
-                lang === 'zh'
-                  ? `<button type="button" class="ac-back-city" data-toggle-script>
-                      <span class="hanzi" data-toggle-script-glyph style="font-size:15px;">${scriptMode === 'traditional' ? '繁' : '简'}</span>
-                      <span data-toggle-script-label>${scriptMode === 'traditional' ? 'Phồn thể' : 'Giản thể'}</span>
-                    </button>`
-                  : lang === 'en'
-                    ? `<button type="button" class="ac-back-city" data-toggle-en-accent>
-                        <span>${enAccent === 'en-GB' ? 'Giọng UK' : 'Giọng US'}</span>
-                      </button>`
-                    : `<button type="button" class="ac-back-city" data-toggle-ja-furi>
-                        <span>Furigana: ${jaFuri ? 'Bật' : 'Tắt'}</span>
-                      </button>`
-              }
-              <button type="button" class="ac-back-city" data-toggle-sfx aria-pressed="${sfxEnabled}" title="${sfxEnabled ? 'Âm thanh hiệu ứng: Đang bật' : 'Âm thanh hiệu ứng: Đang tắt'}" aria-label="Bật hoặc tắt âm thanh hiệu ứng" style="flex:none;width:40px;padding:6px 0;">
-                ${sfxEnabled ? UI_STROKE_ICONS.soundOn : UI_STROKE_ICONS.soundOff}
-              </button>
-            </div>
+            <a href="#/profile" class="yc-sidebar-user ${profileNavItem?.active ? 'is-active' : ''}" data-shell-age-badge title="Hồ sơ &amp; Cài đặt · ${escapeHtml(profileContextLabel)}">
+              <span class="yc-sidebar-avatar" aria-hidden="true">${escapeHtml((activeProfileDisplayName || 'H')[0].toUpperCase())}</span>
+              <span class="yc-sidebar-user-meta" data-rail-profile-pill>
+                <span class="yc-sidebar-user-name" data-rail-profile-name>${escapeHtml(activeProfileDisplayName)}</span>
+                <span class="yc-sidebar-user-sub">${escapeHtml(agePolicy.shortLabelVi)}${isChildProfile ? ` · ${sessionLimitMin}p` : ''}</span>
+              </span>
+            </a>
           </div>
         </aside>
 
@@ -641,224 +504,38 @@ export function renderAppShell(opts: {
 
           ${
             showShopAndStats
-              ? `<div class="ac-rail-card ac-rail-collapsible-card" data-rail-block="progress">
-            <div class="ac-rail-bar-head">
-              <div class="ac-rail-profile-row">
-                <div data-rail-active-profile-label class="ac-rail-profile-chip">
-                  <span style="display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${UI_STROKE_ICONS.userBadge}<span data-rail-profile-name>${escapeHtml(profileContextLabel)}</span></span>
-                  <a href="#/profile" style="color:var(--ac-brand-text);font-weight:800;text-decoration:none;white-space:nowrap;flex:none;">Đổi</a>
-                </div>
-                <button type="button" class="ac-rail-toggle-btn" data-rail-toggle="progress" aria-expanded="false">
-                  <span>Nhiệm vụ &amp; Ngọc</span>
-                  <span class="ac-rail-chevron">${UI_STROKE_ICONS.chevronDown}</span>
-                </button>
-              </div>
-              <div class="ac-rail-metrics-row">
-                <div class="ac-stats-bar ac-rail-compact-stats">
-                  <span class="ac-stat-chip ac-rail-stat-flame" data-streak-chip="rail" title="Chuỗi ngày học liên tiếp">${NAV_ICONS.flame}<span data-streak-value="rail">${effectiveStreak}</span></span>
-                  <span class="ac-stat-chip ac-rail-stat-freeze" data-freeze-chip title="${escapeHtml(streakPreview.freezeTooltipVi)}">${NAV_ICONS.freeze}<span data-freeze-count>${effectiveFreezesLeft}</span></span>
-                  <span class="ac-stat-chip ac-rail-stat-gem" title="Ngọc học tập · ${escapeHtml(profileContextLabel)}">${NAV_ICONS.gem}<span data-gem-shop-balance>${gems.toLocaleString('en-US')} Ngọc</span></span>
-                </div>
-                <div class="ac-rail-goal-pill">
-                  <span data-rail-today-xp style="font-size:12px;font-weight:800;color:var(--ac-brand-text);white-space:nowrap;">${escapeHtml(formatDailyGoalXpLabel(todayXp, dailyGoal))}</span>
-                  <div class="progress-track" style="height:6px;width:36px;min-width:36px;">
-                    <div data-rail-goal-fill class="progress-fill" style="--p:${goalPct / 100};background:var(--ac-brand);"></div>
+              ? `<div class="yc-status-strip" data-rail-block="progress">
+                  <div class="yc-status-strip-left">
+                    ${
+                      auth.kind === 'signed-in'
+                        ? renderCloudSyncIndicatorHtml(syncSnap, { variant: 'shell' })
+                        : ''
+                    }
+                    ${
+                      auth.kind === 'signed-in' && auth.lastSyncError
+                        ? `<a href="#/profile" data-shell-sync-error style="font-size:12px;font-weight:700;color:var(--ac-err-deep);text-decoration:none;">⚠ Lỗi đồng bộ · Thử lại</a>`
+                        : ''
+                    }
                   </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="ac-rail-drawer-body is-collapsed" data-rail-drawer-body="progress">
-              <div class="ac-rail-drawer-grid">
-                <div>
-                  <div style="font-size:12px;color:var(--ac-muted);display:flex;justify-content:space-between;gap:8px;margin-bottom:10px;">
-                    <span data-rail-stage-summary>Chặng ${Math.max(yScore.coverage.currentStage, getStageUnlockStatus(lang, opts.settings, opts.progress).maxUnlockedStage)} · ${yScore.coverage.coveragePct}%</span>
-                    <span data-rail-boost-slot>${boostSec > 0 ? `<strong style="color:var(--ac-gold-deep);">XP ×2 · ${Math.ceil(boostSec / 60)}p</strong>` : `<span data-streak-value="goal">${effectiveStreak} ngày liên tiếp</span>`}</span>
+                  <div class="yc-status-strip-right">
+                    <button type="button" class="yc-icon-btn" data-open-quick-search title="Tìm nhanh bài học, từ vựng (Ctrl+K)" aria-label="Tìm nhanh (Ctrl+K)">
+                      ${UI_STROKE_ICONS.search}
+                    </button>
+                    <span class="yc-pill-streak" data-streak-chip="rail" title="Chuỗi ngày học liên tiếp · ${escapeHtml(streakPreview.freezeTooltipVi)}">
+                      ${NAV_ICONS.flame}
+                      <span data-streak-value="rail">${effectiveStreak}</span><span> ngày</span>
+                    </span>
+                    ${
+                      mistakeCount > 0
+                        ? `<a href="${safeHref(mistakesHref)}" class="yc-pill-mistake" data-rail-mistakes-pill>${mistakeCount} lỗi cần ôn</a>`
+                        : ''
+                    }
                   </div>
-
-                  <div class="ac-week-cal">
-                    ${weekCal
-                      .map(
-                        (d) => `
-                      <div style="text-align:center;" title="${escapeHtml(d.dateKey)}">
-                        <div style="font-size:10px;font-weight:700;color:var(--ac-muted);margin-bottom:3px;">${d.dayLabel}</div>
-                        <div class="ac-week-dot ${
-                          d.status === 'active'
-                            ? 'is-active'
-                            : d.status === 'frozen'
-                              ? 'is-frozen'
-                              : d.status === 'today'
-                                ? 'is-today'
-                                : ''
-                        }">${d.status === 'active' ? UI_STROKE_ICONS.check : d.status === 'frozen' ? `${UI_STROKE_ICONS.snowflake}<span class="yb-sr-only">❄</span>` : '·'}</div>
-                      </div>
-                    `,
-                      )
-                      .join('')}
-                  </div>
-
-                  <div class="ac-rail-kpi-grid">
-                    <div class="ac-rail-kpi-box">
-                      <div class="ac-rail-kpi-label">Bài đã xong</div>
-                      <div data-rail-completed-count class="ac-rail-kpi-val">${completedCount}</div>
-                    </div>
-                    <div class="ac-rail-kpi-box">
-                      <div class="ac-rail-kpi-label">${lang === 'zh' ? 'Chữ Hán viết' : lang === 'en' ? 'Âm IPA' : 'Kana/Kanji'}</div>
-                      <div data-rail-mastered-count class="ac-rail-kpi-val">${masteredCount}</div>
-                    </div>
-                  </div>
-
-                  <div data-rail-quests-section style="padding-top:11px;border-top:1.5px solid var(--ac-border);">
-                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;color:var(--ac-ink);margin-bottom:8px;">
-                      <span>Nhiệm vụ hôm nay</span>
-                      <span data-rail-quests-count style="font-size:11.5px;color:var(--ac-muted);">${dailyQuests.filter((q) => q.completed).length}/3</span>
-                    </div>
-                    <div data-rail-quests-list style="display:flex;flex-direction:column;gap:8px;">
-                      ${dailyQuests
-                        .map((q) => {
-                          const p = Math.min(100, Math.round((q.current / Math.max(1, q.target)) * 100));
-                          return `
-                          <div style="font-size:12px;">
-                            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">
-                              <span style="font-weight:700;color:var(--ac-ink-2);">${escapeHtml(q.titleVi)}</span>
-                              ${
-                                q.claimed
-                                  ? `<span class="yb-nowrap" style="font-size:11px;font-weight:800;color:var(--ac-brand-text);">Đã&nbsp;nhận</span>`
-                                  : q.completed
-                                    ? `<button type="button" class="btn btn-sm btn-comm yb-nowrap" data-claim-dq="${q.id}" data-dq-gem="${q.rewardXu}" style="padding:4px 10px;font-size:11px;min-height:30px;">+${q.rewardXu}&nbsp;Ngọc</button>`
-                                    : `<span class="yb-nowrap" style="font-size:11px;font-weight:700;color:var(--ac-muted);">${q.current}/${q.target}</span>`
-                              }
-                            </div>
-                            <div class="progress-track" style="height:6px;">
-                              <div class="progress-fill" style="--p:${p / 100};background:${q.completed ? 'var(--ac-gold)' : 'var(--ac-brand)'};"></div>
-                            </div>
-                          </div>
-                        `;
-                        })
-                        .join('')}
-                    </div>
-                  </div>
-                </div>
-
-                <div data-gem-shop>
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
-                    <span style="font-size:12.5px;font-weight:800;color:var(--ac-ink);">Cửa hàng Ngọc</span>
-                    <span class="yb-nowrap" style="font-size:11px;font-weight:700;color:var(--ac-muted);">${escapeHtml(activeProfileDisplayName)}</span>
-                  </div>
-                  <div data-free-streak-cushion style="font-size:11.5px;color:var(--ac-ink-2);font-weight:600;padding:7px 9px;border-radius:10px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);line-height:1.4;">
-                    Bảo vệ chuỗi miễn&nbsp;phí: <strong>${effectiveFreezesLeft}/${MAX_STREAK_FREEZES}</strong> lượt (0 Ngọc).
-                  </div>
-                  <div class="yb-shop-grid">
-                    <div class="yb-shop-item" data-shop-item="xp-boost">
-                      <div class="yb-shop-item-head">
-                        <span style="font-size:12px;font-weight:800;color:var(--ac-ink);">XP Boost ×2 · 15p</span>
-                        <span class="yb-shop-price-pill">${XP_BOOST_GEM_PRICE}&nbsp;Ngọc</span>
-                      </div>
-                      <div style="font-size:11px;color:var(--ac-muted);line-height:1.35;">Nhân đôi XP trong 15 phút (1 lượt/ngày).</div>
-                      ${
-                        boostSec > 0
-                          ? `<div data-xp-boost-active style="font-size:11px;color:var(--ac-brand-text);font-weight:800;display:inline-flex;align-items:center;gap:5px;">${UI_STROKE_ICONS.check}<span>Đang bật · còn ${Math.ceil(boostSec / 60)}p</span></div>`
-                          : opts.progress.lastBoostShopDate !== todayIsoDate()
-                            ? `<button type="button" class="btn btn-sm ${gems >= XP_BOOST_GEM_PRICE ? 'btn-comm' : 'btn-soft'}" data-buy-boost style="width:100%;">Mua (${XP_BOOST_GEM_PRICE})</button>`
-                            : `<div data-xp-boost-expired style="font-size:11px;color:var(--ac-muted);font-weight:700;">Hôm nay đã dùng</div>`
-                      }
-                    </div>
-                    ${(() => {
-                      const passStatus = getWeeklyPracticePassStatus(opts.progress);
-                      if (passStatus.state === 'active') {
-                        return `<div class="yb-shop-item" data-practice-pass-active style="background:var(--ac-brand-soft);border-color:var(--ac-brand);color:var(--ac-ink);">
-                             <div class="yb-shop-item-head">
-                               <span style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Gói Tuần đang mở</span>
-                               <span class="yb-shop-price-pill">+50%&nbsp;XP</span>
-                             </div>
-                             <div style="font-size:11px;color:var(--ac-ink-2);line-height:1.35;">+50% XP ôn tập · Hạn: ${escapeHtml(passStatus.expiryDateIso)}.</div>
-                             <a href="#/review?pass=weekly" class="btn btn-sm btn-comm yb-nowrap" data-open-weekly-pass style="width:100%;box-sizing:border-box;text-align:center;">Vào ôn&nbsp;→</a>
-                           </div>`;
-                      }
-                      if (passStatus.state === 'expired') {
-                        return `<div class="yb-shop-item" data-practice-pass-expired style="background:var(--ac-err-soft);border-color:var(--ac-err);color:var(--ac-ink);">
-                             <div class="yb-shop-item-head">
-                               <span style="font-size:12px;font-weight:800;color:var(--ac-err-deep);">Gói Tuần hết hạn</span>
-                               <span class="yb-shop-price-pill">${PRACTICE_PASS_GEM_PRICE}&nbsp;Ngọc</span>
-                             </div>
-                             <div style="font-size:11px;color:var(--ac-ink-2);line-height:1.35;">Hết hạn ${escapeHtml(passStatus.lastExpiredDateIso ?? '')}. Gia hạn đến ${escapeHtml(passStatus.expiryDateIso)}.</div>
-                             <button type="button" class="btn btn-sm btn-comm" data-buy-pass style="width:100%;">Gia hạn (${PRACTICE_PASS_GEM_PRICE})</button>
-                           </div>`;
-                      }
-                      return `<div class="yb-shop-item" data-shop-item="weekly-pass">
-                        <div class="yb-shop-item-head">
-                          <span style="font-size:12px;font-weight:800;color:var(--ac-ink);">Gói Luyện Tuần</span>
-                          <span class="yb-shop-price-pill">${PRACTICE_PASS_GEM_PRICE}&nbsp;Ngọc</span>
-                        </div>
-                        <div style="font-size:11px;color:var(--ac-muted);line-height:1.35;">+50% XP ôn tập đến CN (${escapeHtml(passStatus.expiryDateIso)}).</div>
-                        <button type="button" class="btn btn-sm ${gems >= PRACTICE_PASS_GEM_PRICE ? 'btn-comm' : 'btn-soft'}" data-buy-pass style="width:100%;">Mở (${PRACTICE_PASS_GEM_PRICE})</button>
-                      </div>`;
-                    })()}
-                  </div>
-                  <div data-freeze-msg data-gem-shop-msg role="status" aria-live="polite" style="font-size:12px;font-weight:700;display:none;margin-top:8px;padding:7px 9px;border-radius:9px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);"></div>
-                  <div style="margin-top:8px;font-size:11px;color:var(--ac-muted);line-height:1.4;">
-                    Ngọc thưởng miễn&nbsp;phí 0 đồng · <a href="#/terms" data-shop-terms-link style="color:var(--ac-brand-text);font-weight:700;text-decoration:underline;">Điều khoản &amp; Hoàn tiền</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>`
-              : `<div class="ac-rail-card ac-rail-collapsible-card" data-rail-block="preschool-calm">
-                   <div class="ac-rail-bar-head">
-                     <span style="font-size:13px;font-weight:800;color:var(--ac-brand-text);">Góc học Mầm non 4–6 · tối đa ${sessionLimitMin}p/phiên</span>
-                   </div>
-                 </div>`
+                </div>`
+              : `<div class="yc-status-strip" data-rail-block="preschool-calm">
+                  <span style="font-size:13px;font-weight:800;color:var(--ac-brand-text);">Góc học Mầm non 4–6 · tối đa ${sessionLimitMin}p/phiên</span>
+                </div>`
           }
-
-          <!-- Khối 2/2 cột phải: Luyện tập nhanh (thu gọn) -->
-          <div class="ac-rail-card ac-rail-collapsible-card ac-rail-practice-pill" data-rail-block="practice-and-account">
-            <div class="ac-rail-bar-head">
-              <button type="button" class="ac-rail-toggle-btn ac-rail-toggle-full" data-rail-toggle="practice" aria-expanded="false">
-                <span style="display:inline-flex;align-items:center;gap:6px;">${UI_STROKE_ICONS.zap}<span>Luyện nhanh</span></span>
-                ${mistakeCount > 0 ? `<span class="ac-rail-badge">${mistakeCount} lỗi</span>` : ''}
-                <span class="ac-rail-chevron">${UI_STROKE_ICONS.chevronDown}</span>
-              </button>
-            </div>
-            <div class="ac-rail-drawer-body is-collapsed" data-rail-drawer-body="practice">
-              <div class="ac-rail-quick-grid">
-                <a href="${safeHref(mistakesHref)}" class="ac-rail-link">
-                  <span>Sửa lỗi sai</span>
-                  <span class="ac-rail-sub" style="${mistakeCount > 0 ? 'color:var(--ac-err);' : ''}">${mistakeCount > 0 ? `${mistakeCount} từ` : 'Trống'}</span>
-                </a>
-                ${
-                  activeAgeBand !== '4-6'
-                    ? `<a href="${safeHref(matchHref)}" class="ac-rail-link">
-                         <span>Ghép cặp 60 giây</span>
-                         <span class="ac-rail-sub">Phản xạ</span>
-                       </a>
-                       <a href="${safeHref(placementHref)}" class="ac-rail-link">
-                         <span>Kiểm tra xếp cấp</span>
-                         <span class="ac-rail-sub">Nhảy cấp</span>
-                       </a>`
-                    : ''
-                }
-                <a href="${safeHref(healHref)}" class="ac-rail-link" data-free-review-link>
-                  <span>${escapeHtml(resolvePracticeSessionMode('recover-heart').labelVi)}</span>
-                  <span class="ac-rail-sub yb-nowrap" style="color:var(--ac-brand-text);">Miễn&nbsp;phí</span>
-                </a>
-              </div>
-              ${
-                auth.kind === 'signed-in'
-                  ? `<div style="margin-top:12px;padding-top:12px;border-top:1.5px solid var(--ac-border);">
-                       ${renderCloudSyncIndicatorHtml(syncSnap, { variant: 'shell' })}
-                       ${
-                         auth.lastSyncError
-                           ? `<div data-shell-sync-error style="margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--ac-err-soft);border:1px solid var(--ac-err);font-size:11.5px;color:var(--ac-err-deep);">
-                                <div style="display:flex;align-items:center;gap:5px;font-weight:800;">${UI_STROKE_ICONS.warn}<span>Đồng bộ gặp lỗi:</span></div> ${escapeHtml(auth.lastSyncError)}
-                                <div style="margin-top:6px;"><a href="#/profile" class="btn btn-sm btn-soft" style="width:100%;text-align:center;">Kiểm tra &amp; Thử lại</a></div>
-                              </div>`
-                           : ''
-                       }
-                     </div>`
-                  : ''
-              }
-            </div>
-          </div>
         </aside>
       </div>
     </div>
@@ -929,40 +606,7 @@ export function renderAppShell(opts: {
       void import('./QuickJumpModal').then((m) => m.openQuickJumpModal(lang));
     });
   });
-  opts.root.querySelectorAll<HTMLButtonElement>('[data-backdrop-pick]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const nextBd = btn.dataset.backdropPick;
-      if (!nextBd) return;
-      applyBackdropEverywhere(nextBd as Parameters<typeof applyBackdropEverywhere>[0], 'AppShell:backdrop');
-      recordManualBackdropChoice(getActiveBackdrop());
-      syncBackdropControlsInDom(getActiveBackdrop(), opts.root);
-      audioService.playSfx('toggle');
-    });
-  });
-  opts.root.querySelectorAll<HTMLButtonElement>('[data-cycle-backdrop]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const nextBd = cycleNextBackdrop('AppShell:cycleBackdrop');
-      recordManualBackdropChoice(nextBd);
-      btn.setAttribute('title', `Nền hiện tại: ${getBackdropMeta(nextBd).labelVi} · Chạm để đổi nền`);
-      audioService.playSfx('toggle');
-    });
-  });
-  const syncSfxButtons = () => {
-    const on = typeof audioService.isSfxEnabled === 'function' ? audioService.isSfxEnabled() : true;
-    opts.root.querySelectorAll<HTMLButtonElement>('[data-toggle-sfx]').forEach((b) => {
-      b.innerHTML = on ? UI_STROKE_ICONS.soundOn : UI_STROKE_ICONS.soundOff;
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.setAttribute('title', on ? 'Âm thanh hiệu ứng: Đang bật' : 'Âm thanh hiệu ứng: Đang tắt');
-    });
-  };
   const boundStageEl = opts.root.querySelector<HTMLElement>('.yw-study-stage');
-  const onExternalSfxChange = () => {
-    if (!boundStageEl || !boundStageEl.isConnected) {
-      window.removeEventListener(SHELL_SFX_CHANGE_EVENT, onExternalSfxChange);
-      return;
-    }
-    syncSfxButtons();
-  };
   const onQuickJumpKey = (ev: KeyboardEvent) => {
     if (!boundStageEl || !boundStageEl.isConnected) {
       window.removeEventListener('keydown', onQuickJumpKey);
@@ -974,261 +618,6 @@ export function renderAppShell(opts: {
     }
   };
   window.addEventListener('keydown', onQuickJumpKey);
-  window.addEventListener(SHELL_SFX_CHANGE_EVENT, onExternalSfxChange);
-  opts.root.querySelectorAll<HTMLButtonElement>('[data-toggle-sfx]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const cur = typeof audioService.isSfxEnabled === 'function' ? audioService.isSfxEnabled() : true;
-      const next = !cur;
-      audioService.setSfxEnabled?.(next);
-      syncSfxButtons();
-      if (next) audioService.playSfx?.('toggle');
-    });
-  });
-  opts.root.querySelector('[data-toggle-script]')?.addEventListener('click', () => {
-    audioService.playSfx('toggle');
-    const nextMode = getHanziScriptMode() === 'traditional' ? 'simplified' : 'traditional';
-    setHanziScriptMode(nextMode);
-    // Cụm L (73): Cho phép màn hình đang làm bài (vd HanziLab Luyện ghép bộ) tự render tại chỗ giữ nguyên tiến trình thay vì reload route
-    const ev = new CustomEvent('yubao-hanzi-script-changed', { cancelable: true, detail: { mode: nextMode } });
-    window.dispatchEvent(ev);
-    const glyphSpan = opts.root.querySelector<HTMLElement>('[data-toggle-script-glyph]');
-    const labelSpan = opts.root.querySelector<HTMLElement>('[data-toggle-script-label]');
-    if (glyphSpan) glyphSpan.textContent = nextMode === 'traditional' ? '繁' : '简';
-    if (labelSpan) labelSpan.textContent = nextMode === 'traditional' ? 'Phồn thể' : 'Giản thể';
-    if (!ev.defaultPrevented) {
-      window.dispatchEvent(new HashChangeEvent('hashchange'));
-    }
-  });
-  opts.root.querySelector('[data-toggle-en-accent]')?.addEventListener('click', () => {
-    audioService.playSfx('toggle');
-    setEnglishAccent(getEnglishAccent() === 'en-GB' ? 'en-US' : 'en-GB');
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
-  });
-  opts.root.querySelector('[data-toggle-ja-furi]')?.addEventListener('click', () => {
-    audioService.playSfx('toggle');
-    const nextFuri = !getJapaneseFuriganaEnabled();
-    setJapaneseFuriganaEnabled(nextFuri);
-    setLangHintsPreference('ja', nextFuri);
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
-  });
-  const syncShopBalanceUi = (gemsVal?: number) => {
-    if (typeof gemsVal !== 'number') return;
-    const formatted = gemsVal.toLocaleString('en-US');
-    opts.root.querySelectorAll<HTMLElement>('[data-gem-shop-balance]').forEach((balEl) => {
-      balEl.textContent = `${formatted} Ngọc`;
-    });
-    opts.root.querySelectorAll<HTMLElement>('[data-shell-gem-count]').forEach((cntEl) => {
-      cntEl.textContent = formatted;
-    });
-  };
-  // Lỗi 14 + GỐC 1: Kiểm tra hạn Gói Luyện Tuần từ dữ liệu mới nhất tại thời điểm bấm nút
-  opts.root.querySelector<HTMLAnchorElement>('[data-open-weekly-pass]')?.addEventListener('click', (ev) => {
-    const activeCard = opts.root.querySelector<HTMLElement>('[data-practice-pass-active]');
-    if (!hasActiveWeeklyPracticePass(opts.progress)) {
-      ev.preventDefault();
-      if (activeCard) {
-        const st = getWeeklyPracticePassStatus(opts.progress);
-        activeCard.outerHTML = `<div data-practice-pass-expired style="margin-top:6px;padding:9px 10px;border-radius:11px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);font-size:11.5px;color:var(--ac-ink);line-height:1.45;">
-          <div style="font-weight:800;color:var(--ac-err-deep);">Gói Luyện Tuần đã hết hạn (${escapeHtml(st.lastExpiredDateIso ?? '')})</div>
-          <div style="color:var(--ac-ink-2);margin-top:2px;">Hãy tải lại hoặc bấm Gia hạn trong Cửa hàng Ngọc để mở tuần mới.</div>
-        </div>`;
-      }
-      return;
-    }
-    try {
-      if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.setItem('yubao-review-focus', 'weekly-pass');
-      }
-    } catch {
-      // ignore private mode
-    }
-    if (window.location.hash === '#/review' || window.location.hash.startsWith('#/review?')) {
-      ev.preventDefault();
-      const targetSec = document.getElementById('weekly-pass-section') ?? document.querySelector<HTMLElement>('[data-shell-body]');
-      const shopMsg = opts.root.querySelector<HTMLElement>('[data-freeze-msg]');
-      if (shopMsg) {
-        shopMsg.style.display = 'block';
-        shopMsg.style.color = 'var(--ac-brand-text)';
-        shopMsg.textContent = 'Bạn đang ở khu vực Ôn tập Gói Luyện Tuần (+50% XP ôn tập đang áp dụng).';
-      }
-      if (targetSec) {
-        targetSec.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
-        targetSec.style.outline = '2.5px solid var(--ac-brand)';
-        targetSec.style.outlineOffset = '4px';
-        window.setTimeout(() => {
-          targetSec.style.outline = '';
-          targetSec.style.outlineOffset = '';
-        }, 2200);
-      }
-      return;
-    }
-    void ensureProgress().then((liveP) => {
-      if (!hasActiveWeeklyPracticePass(liveP)) {
-        window.location.hash = '#/review?pass=weekly';
-      }
-    });
-  });
-  const openGemShopConfirmModal = (cfg: {
-    itemKey: 'xp-boost' | 'weekly-pass';
-    titleVi: string;
-    price: number;
-    currentGems: number;
-    benefitVi: string;
-    onConfirm: () => Promise<void>;
-  }) => {
-    document.querySelector('[data-gem-shop-confirm-modal]')?.remove();
-    const afterGems = Math.max(0, cfg.currentGems - cfg.price);
-    const modal = document.createElement('div');
-    modal.className = 'yw-guidebook-modal';
-    modal.setAttribute('data-gem-shop-confirm-modal', cfg.itemKey);
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-modal', 'true');
-    modal.innerHTML = `
-      <div class="yw-guidebook-dialog" style="max-width:440px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-          <h3 style="margin:0;font-size:17px;font-weight:800;color:var(--ac-ink);">${escapeHtml(cfg.titleVi)}</h3>
-          <button type="button" class="btn btn-sm btn-soft" data-gem-confirm-cancel aria-label="Đóng">✕</button>
-        </div>
-        <div style="padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:12px;font-size:13.5px;line-height:1.55;color:var(--ac-ink);">
-          <div style="font-weight:800;margin-bottom:4px;">Bạn nhận được gì:</div>
-          <div>${escapeHtml(cfg.benefitVi)}</div>
-        </div>
-        <div data-gem-confirm-price style="display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:800;color:var(--ac-ink);padding:8px 12px;border-radius:10px;background:var(--ac-gold-soft);margin-bottom:14px;">
-          <span>Giá: ${cfg.price} Ngọc</span>
-          <span>Số dư: ${cfg.currentGems} → ${afterGems} Ngọc</span>
-        </div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm btn-soft" data-gem-confirm-cancel>Huỷ</button>
-          <button type="button" class="btn btn-sm btn-comm" data-gem-confirm-ok>Xác nhận mua (-${cfg.price} Ngọc)</button>
-        </div>
-      </div>
-    `;
-    const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const close = () => {
-      document.removeEventListener('keydown', onEsc);
-      modal.remove();
-      prevFocus?.focus?.();
-    };
-    const onEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
-    };
-    document.addEventListener('keydown', onEsc);
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) close();
-    });
-    modal.querySelectorAll('[data-gem-confirm-cancel]').forEach((el) => el.addEventListener('click', close));
-    modal.querySelector<HTMLButtonElement>('[data-gem-confirm-ok]')?.addEventListener('click', async (ev) => {
-      const okBtn = ev.currentTarget as HTMLButtonElement | null;
-      if (okBtn) okBtn.disabled = true;
-      close();
-      await cfg.onConfirm();
-    });
-    document.body.appendChild(modal);
-  };
-  opts.root.querySelector<HTMLButtonElement>('[data-buy-boost]')?.addEventListener('click', async (ev) => {
-    const btn = ev.currentTarget as HTMLButtonElement | null;
-    const latest = await ensureProgress();
-    const curGems = getGems(latest);
-    const el = opts.root.querySelector<HTMLElement>('[data-freeze-msg]');
-    if (curGems < XP_BOOST_GEM_PRICE) {
-      if (el) {
-        el.style.display = 'block';
-        el.style.color = 'var(--ac-err)';
-        el.textContent = `Cần ${XP_BOOST_GEM_PRICE} Ngọc để mua XP Boost ×2 (bạn hiện có ${curGems} Ngọc).`;
-      }
-      return;
-    }
-    openGemShopConfirmModal({
-      itemKey: 'xp-boost',
-      titleVi: 'Xác nhận mua XP Boost ×2 · 15 phút',
-      price: XP_BOOST_GEM_PRICE,
-      currentGems: curGems,
-      benefitVi: 'Nhân đôi (×2) toàn bộ XP bạn kiếm được trong 15 phút tới ở bài học, luyện nghe, đọc truyện và ôn tập (tối đa 1 lượt mỗi ngày).',
-      onConfirm: async () => {
-        const res = await buyXpBoostWithGems(15);
-        if (el) {
-          el.style.display = 'block';
-          el.style.color = res.ok ? 'var(--ac-brand-text)' : 'var(--ac-err)';
-          el.textContent = res.ok ? 'Đã kích hoạt XP Boost ×2 trong 15 phút!' : (res.error ?? '');
-        }
-        if (res.ok) {
-          audioService.playSfx('coin');
-          syncShopBalanceUi(res.progress?.gems);
-          if (btn) {
-            btn.disabled = true;
-            btn.dataset.xpBoostActive = '1';
-            btn.textContent = '✓ Đã kích hoạt XP Boost ×2 · 15p';
-          }
-          void triggerBackgroundSync('Shop:buyXpBoost');
-          window.setTimeout(() => {
-            if (typeof window !== 'undefined') window.dispatchEvent(new HashChangeEvent('hashchange'));
-          }, 500);
-        }
-      },
-    });
-  });
-  opts.root.querySelector<HTMLButtonElement>('[data-buy-pass]')?.addEventListener('click', async (ev) => {
-    const btn = ev.currentTarget as HTMLButtonElement | null;
-    const latest = await ensureProgress();
-    const curGems = getGems(latest);
-    const el = opts.root.querySelector<HTMLElement>('[data-freeze-msg]');
-    if (curGems < PRACTICE_PASS_GEM_PRICE) {
-      if (el) {
-        el.style.display = 'block';
-        el.style.color = 'var(--ac-err)';
-        el.textContent = `Cần ${PRACTICE_PASS_GEM_PRICE} Ngọc để mở Gói Luyện Tuần (bạn hiện có ${curGems} Ngọc).`;
-      }
-      return;
-    }
-    const passPreview = getWeeklyPracticePassStatus(latest);
-    openGemShopConfirmModal({
-      itemKey: 'weekly-pass',
-      titleVi: 'Xác nhận mở Gói Luyện Tuần',
-      price: PRACTICE_PASS_GEM_PRICE,
-      currentGems: curGems,
-      benefitVi: `Cộng thêm +50% XP (+3 XP/thẻ, từ 6 lên 9 XP) cho mọi thẻ ôn tập đến hạn ở cả 3 ngôn ngữ Hoa–Anh–Nhật. Hạn dùng: hết Chủ nhật (${passPreview.expiryDateIso}).`,
-      onConfirm: async () => {
-        const passId = `weekly-drill:${currentWeekKey()}`;
-        const res = await buyPracticePassWithGems(passId, PRACTICE_PASS_GEM_PRICE);
-        if (el) {
-          el.style.display = 'block';
-          el.style.color = res.ok ? 'var(--ac-brand-text)' : 'var(--ac-err)';
-          el.textContent = res.ok ? 'Đã mở Gói Luyện Tuần (+50% XP ôn tập tuần này)!' : (res.error ?? '');
-        }
-        if (res.ok) {
-          audioService.playSfx('coin');
-          syncShopBalanceUi(res.progress?.gems);
-          if (btn) {
-            btn.disabled = true;
-            btn.dataset.practicePassActive = '1';
-            btn.textContent = '✓ Gói Luyện Tuần đang bật (+50% XP ôn tập tuần này)';
-          }
-          void triggerBackgroundSync('Shop:buyPracticePass');
-          window.setTimeout(() => {
-            if (typeof window !== 'undefined') window.dispatchEvent(new HashChangeEvent('hashchange'));
-          }, 500);
-        }
-      },
-    });
-  });
-  opts.root.querySelectorAll<HTMLElement>('[data-claim-dq]').forEach((b) => {
-    b.addEventListener('click', async () => {
-      const id = b.dataset.claimDq as 'xp' | 'lesson' | 'mastery';
-      if (id !== 'xp' && id !== 'lesson' && id !== 'mastery') return;
-      const [latestProgress, latestSettings] = await Promise.all([ensureProgress(), ensureSettings()]);
-      const liveTodayXp = getTodayXp(latestProgress);
-      const liveGoal = Math.max(25, (latestSettings.dailyGoalMinutes ?? 10) * 5);
-      const liveQuest = getDailyAcademyQuests(liveTodayXp, liveGoal).find((q) => q.id === id);
-      if (!liveQuest || !liveQuest.completed || liveQuest.claimed) return;
-      if (markDailyQuestClaimed(id, { todayXp: liveTodayXp, dailyGoalXp: liveGoal })) {
-        audioService.playSfx('coin');
-        await earnGems(DAILY_QUEST_REWARDS[id]);
-        if (id === 'mastery') activateXpBoost(15, { source: 'legendary' });
-        void triggerBackgroundSync('DailyQuest:claim');
-        window.dispatchEvent(new HashChangeEvent('hashchange'));
-      }
-    });
-  });
 
   bindInAppBrowserBanner(opts.root);
   opts.root.querySelector('[data-itp-open-auth]')?.addEventListener('click', () => {
@@ -1291,28 +680,9 @@ export function renderAppShell(opts: {
     void reconcileStreakFreezeOnOpen();
   }
 
-  // Cụm I (50): Cập nhật tại chỗ XP / Mục tiêu / Ngọc / Nhiệm vụ cột phải ngay khi có biến động mà không cần chuyển màn
+  // Cập nhật tại chỗ chuỗi ngày & thẻ hồ sơ khi có biến động tiến độ
   const railProgressEl = opts.root.querySelector<HTMLElement>('[data-rail-block="progress"]');
   if (railProgressEl) {
-    const bindClaimButtons = (container: ParentNode) => {
-      container.querySelectorAll<HTMLElement>('[data-claim-dq]').forEach((b) => {
-        b.addEventListener('click', async () => {
-          const id = b.dataset.claimDq as 'xp' | 'lesson' | 'mastery';
-          if (id !== 'xp' && id !== 'lesson' && id !== 'mastery') return;
-          const [latestProgress, latestSettings] = await Promise.all([ensureProgress(), ensureSettings()]);
-          const liveTodayXp = getTodayXp(latestProgress);
-          const liveGoal = Math.max(25, (latestSettings.dailyGoalMinutes ?? 10) * 5);
-          const liveQuest = getDailyAcademyQuests(liveTodayXp, liveGoal).find((q) => q.id === id);
-          if (!liveQuest || !liveQuest.completed || liveQuest.claimed) return;
-          if (markDailyQuestClaimed(id, { todayXp: liveTodayXp, dailyGoalXp: liveGoal })) {
-            await earnGems(DAILY_QUEST_REWARDS[id]);
-            if (id === 'mastery') activateXpBoost(15, { source: 'legendary' });
-            void triggerBackgroundSync('DailyQuest:claim');
-            void refreshRailInPlace();
-          }
-        });
-      });
-    };
     const refreshRailInPlace = async () => {
       if (!railProgressEl.isConnected) {
         unsubRailProgress();
@@ -1321,74 +691,25 @@ export function renderAppShell(opts: {
       try {
         const [freshProg, freshSett] = await Promise.all([ensureProgress(), ensureSettings()]);
         if (!railProgressEl.isConnected) return;
-        const fGems = getGems(freshProg);
         const fBand = resolveEffectiveAgeBand(freshSett);
         const fAgePolicy = getAgeBandPolicy(fBand);
         const fLimitMin = getEffectiveSessionLimitMinutes(freshSett);
         const fIsChild = isChildAgeBand(fBand);
-        opts.root.querySelectorAll<HTMLElement>('[data-rail-profile-pill]').forEach((el) => {
+        const fName =
+          (freshSett.learnerName && freshSett.learnerName.trim()) ||
+          activeRosterProfile?.name ||
+          'Khách';
+        opts.root.querySelectorAll<HTMLElement>('[data-rail-profile-name]').forEach((el) => {
+          el.textContent = fName;
+        });
+        opts.root.querySelectorAll<HTMLElement>('.yc-sidebar-user-sub').forEach((el) => {
           el.textContent = `${fAgePolicy.shortLabelVi}${fIsChild ? ` · ${fLimitMin}p` : ''}`;
         });
-        const fTodayXp = getTodayXp(freshProg);
-        const fGoal = Math.max(25, (freshSett.dailyGoalMinutes ?? 10) * 5);
-        const fGoalPct = Math.min(100, Math.round((fTodayXp / Math.max(1, fGoal)) * 100));
-        const fScore = getYubaoScore(lang);
-        const fQuests = getDailyAcademyQuests(fTodayXp, fGoal);
-        syncShopBalanceUi(fGems);
         const fStreakPreview = previewStreakFreezeOnOpen(freshProg);
         const fEffectiveStreak = fStreakPreview.effectiveStreak;
         opts.root.querySelectorAll<HTMLElement>('[data-streak-value="mobile"], [data-streak-value="rail"]').forEach((el) => {
           el.textContent = String(fEffectiveStreak);
         });
-        opts.root.querySelectorAll<HTMLElement>('[data-freeze-count]').forEach((el) => {
-          el.textContent = String(fStreakPreview.effectiveFreezesLeft);
-        });
-        const fBoostSec = getXpBoostRemainingSec();
-        const boostSlot = railProgressEl.querySelector<HTMLElement>('[data-rail-boost-slot]');
-        if (boostSlot) {
-          boostSlot.innerHTML =
-            fBoostSec > 0
-              ? `<strong style="color:var(--ac-gold-deep);">XP ×2 · ${Math.ceil(fBoostSec / 60)}p</strong>`
-              : `<span data-streak-value="goal">${fEffectiveStreak} ngày liên tiếp</span>`;
-        }
-        opts.root.querySelectorAll<HTMLElement>('[data-rail-today-xp]').forEach((el) => {
-          el.textContent = formatDailyGoalXpLabel(fTodayXp, fGoal);
-        });
-        opts.root.querySelectorAll<HTMLElement>('[data-rail-goal-fill]').forEach((el) => {
-          el.style.setProperty('--p', String(fGoalPct / 100));
-        });
-        const compEl = railProgressEl.querySelector<HTMLElement>('[data-rail-completed-count]');
-        if (compEl) compEl.textContent = String(fScore.coverage.completedSteps);
-        const mastEl = railProgressEl.querySelector<HTMLElement>('[data-rail-mastered-count]');
-        if (mastEl) mastEl.textContent = String(fScore.coverage.symbolsMastered);
-        const qCountEl = railProgressEl.querySelector<HTMLElement>('[data-rail-quests-count]');
-        if (qCountEl) qCountEl.textContent = `${fQuests.filter((q) => q.completed).length}/3`;
-        const qListEl = railProgressEl.querySelector<HTMLElement>('[data-rail-quests-list]');
-        if (qListEl) {
-          qListEl.innerHTML = fQuests
-            .map((q) => {
-              const p = Math.min(100, Math.round((q.current / Math.max(1, q.target)) * 100));
-              return `
-                <div style="font-size:12px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">
-                    <span style="font-weight:700;color:var(--ac-ink-2);">${escapeHtml(q.titleVi)}</span>
-                    ${
-                      q.claimed
-                        ? `<span style="font-size:11px;font-weight:800;color:var(--ac-brand-text);">Đã nhận</span>`
-                        : q.completed
-                          ? `<button type="button" class="btn btn-sm btn-comm" data-claim-dq="${q.id}" data-dq-gem="${q.rewardXu}" style="padding:3px 9px;font-size:11px;">+${q.rewardXu} Ngọc</button>`
-                          : `<span style="font-size:11px;font-weight:700;color:var(--ac-muted);">${q.current}/${q.target}</span>`
-                    }
-                  </div>
-                  <div class="progress-track" style="height:6px;">
-                    <div class="progress-fill" style="--p:${p / 100};background:${q.completed ? 'var(--ac-gold)' : 'var(--ac-brand)'};"></div>
-                  </div>
-                </div>
-              `;
-            })
-            .join('');
-          bindClaimButtons(qListEl);
-        }
       } catch {
         // ignore transient refresh error
       }
