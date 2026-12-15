@@ -1,5 +1,6 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderAppShell } from '../components/AppShell';
+import { renderZhDictHubNavHtml } from '../components/HubNav';
 import { UI_STROKE_ICONS } from '../components/uiFlags';
 import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { filterZhWordsForAgeBand } from '../services/ageContentGate';
@@ -673,10 +674,10 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
     }
 
     body.innerHTML = `
-      <div style="margin-bottom:16px;">
-        <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Hán Tự & Bộ Thủ</h1>
-        <div style="font-size:14px;color:var(--ac-muted);">223 bộ thủ · 698 chữ hình thanh · Tập viết đủ ${totalUniqueChars} chữ Hán trong giáo trình (${masteredSet.size} chữ đã viết).</div>
-      </div>
+      ${renderZhDictHubNavHtml('hanzi', {
+        allowTheoryLabs: !isPreschool,
+        rightHtml: `<span class="yw-room-pill">Đã viết ${masteredSet.size}/${totalUniqueChars} chữ</span>`,
+      })}
       ${renderContentLoadErrorBanner(loadErrors, 'Lỗi tải từ vựng cho Hán tự & Bộ thủ')}
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">

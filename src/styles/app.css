@@ -3919,3 +3919,196 @@ html[data-backdrop='night'] .yb-pwa-banner {
     flex-wrap: nowrap;
   }
 }
+
+/* ==========================================================================
+ * YUBAO CALM STUDIO v21 — Responsive Grids cho Từ điển, Hồ sơ, Ôn tập & Nhạc
+ * ========================================================================== */
+.yc-dict-grid {
+  display: grid;
+  grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.yc-dict-list {
+  max-height: 70vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+@media (max-width: 959px) {
+  .yc-dict-grid {
+    grid-template-columns: 1fr;
+  }
+  .yc-dict-list {
+    max-height: 36vh;
+  }
+}
+
+.yc-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 959px) {
+  .yc-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.yc-rhythm-dots {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.yc-rhythm-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.yc-rhythm-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  border: 1.5px solid #E2E8F0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 900;
+  color: #64748B;
+}
+.yc-rhythm-day.is-done .yc-rhythm-dot {
+  background: var(--ac-brand, #0E7C66);
+  border-color: var(--ac-brand, #0E7C66);
+  color: #FFFFFF;
+}
+.yc-rhythm-day.is-frozen .yc-rhythm-dot {
+  background: #E0F2FE;
+  border-color: #38BDF8;
+  color: #0284C7;
+}
+.yc-rhythm-day.is-today .yc-rhythm-dot {
+  box-shadow: 0 0 0 3px rgba(14, 124, 102, 0.18);
+}
+.yc-rhythm-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ac-muted);
+}
+
+/* SongLab Apple Music Sing × Migaku 2-Column Lyric Theater */
+.yc-song-theater {
+  display: grid;
+  grid-template-columns: minmax(290px, 39%) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.yc-song-player-col {
+  position: sticky;
+  top: 16px;
+}
+.yc-song-lyrics-col {
+  background: var(--ac-surface, #FFFFFF);
+  border: 1px solid var(--ac-border, #E2E8F0);
+  border-radius: 18px;
+  padding: 18px;
+  max-height: calc(100dvh - 180px);
+  overflow-y: auto;
+}
+.yc-lyric-line {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+  margin-bottom: 6px;
+}
+.yc-lyric-line:hover {
+  background: #F8FAFC;
+}
+.yc-lyric-line.is-active {
+  background: #ECFDF5;
+  border-color: var(--ac-brand, #0E7C66);
+}
+.yc-lyric-word-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 4px;
+  margin: 0 1px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.yc-lyric-word-btn:hover,
+.yc-lyric-word-btn.is-selected {
+  background: rgba(14, 124, 102, 0.12);
+  border-color: rgba(14, 124, 102, 0.35);
+}
+@media (max-width: 959px) {
+  .yc-song-theater {
+    grid-template-columns: 1fr;
+  }
+  .yc-song-player-col {
+    position: static;
+  }
+  .yc-song-lyrics-col {
+    max-height: none;
+  }
+}
+
+/* MockTest Question Navigator Pill Bar */
+.yc-qnav-bar {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--ac-surface, #FFFFFF);
+  border: 1px solid var(--ac-border, #E2E8F0);
+}
+.yc-qnav-pill {
+  min-width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1.5px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #64748B;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.12s ease;
+}
+.yc-qnav-pill.is-answered {
+  background: #E9F5F2;
+  border-color: rgba(14, 124, 102, 0.35);
+  color: #0A6351;
+}
+.yc-qnav-pill.is-current {
+  background: #0E7C66;
+  border-color: #0E7C66;
+  color: #FFFFFF;
+}
+
+html[data-backdrop='night'] .yc-song-lyrics-col,
+html[data-backdrop='night'] .yc-qnav-bar {
+  background: var(--ac-surface);
+  border-color: var(--ac-border);
+}
+html[data-backdrop='night'] .yc-lyric-line.is-active {
+  background: rgba(38, 146, 125, 0.18);
+  border-color: var(--ac-brand);
+}
+html[data-backdrop='night'] .yc-rhythm-dot {
+  background: rgba(34, 40, 50, 0.86);
+  border-color: var(--ac-border);
+  color: var(--ac-muted);
+}

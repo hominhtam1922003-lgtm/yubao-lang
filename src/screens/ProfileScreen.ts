@@ -42,7 +42,6 @@ import { setLangHintsPreference } from '../services/hintPreferenceStore';
 import { requestDeleteAccountFlow } from '../components/DeleteAccountModal';
 import { openParentGateModal } from '../components/ParentGateModal';
 import { openConfirmActionModal } from '../components/ConfirmActionModal';
-import { mountWeaknessAdvisorCard } from '../components/WeaknessAdvisorCard';
 import { openSignOutConfirmModal } from '../components/SignOutConfirmModal';
 import { loadFamilyRoster, switchAgeBandSafely, syncActiveProfileMetaFromSettings } from '../services/parentProfileStore';
 import { getStageUnlockStatus } from '../services/stageUnlockPolicy';
@@ -65,7 +64,8 @@ import {
   setOrChangeAccountPassword,
   syncCloudProgress,
 } from '../services/authService';
-import { loadLangProgress } from '../services/langProgressStore';
+import { buildSevenDayStreakCalendar, loadLangProgress } from '../services/langProgressStore';
+import { previewStreakFreezeOnOpen } from '../services/streakDisplayService';
 import { audioService } from '../services/audioPlayer';
 import {
   getActiveVoiceLabel,
@@ -157,9 +157,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   let activeRetOutcomes: Retention14DayAttemptOutcome[] = [];
   let activeRetInput = '';
   let activeRetDoneMsg = '';
-  let activeSettingsTab: 'all' | 'account' | 'progress' | 'study' | 'system' = 'all';
-  let settingsSearchQuery = '';
-  let cleanupAdvisorCard: (() => void) | null = null;
+  let activeSettingsTab: 'overview' | 'study' | 'system' = 'overview';
 
   const startDue14DayRetentionCheck = async (unitKey: string) => {
     activeRetDoneMsg = '';
@@ -221,8 +219,6 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   // YL-146 (D-05): Tự nén sự kiện thô quá 90 ngày lúc mở Hồ sơ (không chặn render)
   void compactOldAttemptLogs().catch(() => {});
 
-  let expandedBadgeId: string | null = null;
-
   const refreshAllProfileData = async () => {
     const [freshP, freshS, freshCards, freshTelemetry, freshVip] = await Promise.all([
       ensureProgress(),
@@ -236,7 +232,6 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     if (disposed) return;
     progress = freshP;
     settings = freshS;
-    allCardsInit = freshCards;
     totalSrsCardsCount = freshCards.length;
     fsrsTelemetry = freshTelemetry;
     vipStatus = freshVip;
@@ -252,68 +247,12 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     const jaScore = getYubaoScore('ja');
     const zhDone = zhScore.coverage.completedSteps;
     const zhHanzi = zhScore.coverage.symbolsMastered;
-    const zhLegs = zhScore.coverage.legendaries;
-    const langsActive =
-      (zhDone > 0 ? 1 : 0) + (enP.completedSteps.length > 0 ? 1 : 0) + (jaP.completedSteps.length > 0 ? 1 : 0);
+    const totalDoneLessons = zhDone + enP.completedSteps.length + jaP.completedSteps.length;
     const totalSymbols = zhHanzi + enP.masteredSymbols.length + jaP.masteredSymbols.length;
-    const totalLegendaries = zhLegs + enP.legendaryUnits.length + jaP.legendaryUnits.length;
-    const bestMatch = Math.max(enP.matchBestScore ?? 0, jaP.matchBestScore ?? 0);
-    const achievements = [
-      {
-        id: 'streak',
-        title: 'Ngọn lửa kiên trì',
-        desc: 'Đạt chuỗi 7 ngày học liên tiếp',
-        cur: progress.bestStreak,
-        target: 7,
-        color: '#F59E0B',
-        iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4.4 0 7-3.2 7-7.2 0-3.3-2-5.9-3.6-7.7-.4 1.6-1.4 2.5-2.6 2.8C13.6 7 12.8 4 10.6 2 10.2 5.4 7 7.6 5.8 11c-.5 1.3-.8 2.5-.8 3.8C5 18.8 7.6 22 12 22z"/></svg>',
-      },
-      {
-        id: 'polyglot',
-        title: 'Học giả Đa ngôn ngữ',
-        desc: 'Hoàn thành bài học ở cả 3 ngôn ngữ Trung · Anh · Nhật',
-        cur: langsActive,
-        target: 3,
-        color: '#10B981',
-        iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>',
-      },
-      {
-        id: 'symbols',
-        title: 'Bậc thầy Ký tự & Phát âm',
-        desc: 'Luyện 30 Hán tự / Âm IPA / Kana & Kanji',
-        cur: totalSymbols,
-        target: 30,
-        color: '#2563EB',
-        iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h10M9 3v2M6 5c0 4.5 2.5 8 7 10M12 5c-1 4-4 7.5-8 10"/><path d="M14 19l3.5-9 3.5 9M15.2 16h4.6"/></svg>',
-      },
-      {
-        id: 'xp',
-        title: 'Cột mốc 1.000 XP',
-        desc: 'Tích lũy 1.000 XP học tập trên toàn hệ thống',
-        cur: progress.xp,
-        target: 1000,
-        color: '#0EA5E9',
-        iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
-      },
-      {
-        id: 'legendary',
-        title: 'Huy chương Huyền Thoại',
-        desc: 'Vượt qua 3 thử thách Huyền Thoại ẩn phiên âm',
-        cur: totalLegendaries,
-        target: 3,
-        color: '#8B5CF6',
-        iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18l-2-10-4.5 4L12 5l-2.5 7L5 8l-2 10z"/></svg>',
-      },
-      {
-        id: 'match',
-        title: 'Xạ thủ Ghép cặp 60s',
-        desc: 'Ghi từ 200 điểm trở lên ở Match Madness',
-        cur: bestMatch,
-        target: 200,
-        color: '#E11D48',
-        iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
-      },
-    ];
+    const streakPreview = previewStreakFreezeOnOpen(progress);
+    const effectiveStreak = streakPreview.effectiveStreak;
+    const weekCal = buildSevenDayStreakCalendar(progress.activeDates ?? [], streakPreview.effectiveFrozenDates);
+    const activeWeekDays = weekCal.filter((d) => d.status === 'active').length;
 
     const curAuth = getAuthState();
     const isSignedIn = curAuth.kind === 'signed-in';
@@ -331,61 +270,167 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     settings.theme = 'light';
     const nameCharCount = (settings.learnerName ?? '').length;
     const envDiag = getAudioEnvironmentDiagnostics();
-    const isZoneHidden = (zone: 'account' | 'progress' | 'study' | 'system') =>
-      activeSettingsTab !== 'all' && activeSettingsTab !== zone;
+    const isZoneHidden = (zone: 'overview' | 'study' | 'system') => activeSettingsTab !== zone;
     const vipTierKind = vipStatus.tier === 'svip' ? 'svip' : vipStatus.isVip ? 'vip' : 'free';
     const vipBadgeLabel = vipTierKind === 'svip' ? 'SVIP · Yubao AI' : 'VIP · Yubao AI';
+    const delayedStats = computeDelayedRetentionStats(progress);
+    const dueUnits = getDue14DayRetentionUnits(progress);
+    const curRetQ = activeRetUnitKey ? activeRetQuestions[activeRetIdx] : null;
+    const retentionBlockHtml = `
+      <div data-pr-delayed-retention style="margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Kiểm tra trí nhớ trì hoãn sau 14 ngày</div>
+            <div data-pr-delayed-retention-value style="font-size:12.5px;color:var(--ac-ink-2);margin-top:2px;">
+              ${
+                delayedStats.delayedRetentionPct !== null
+                  ? `Tỉ lệ nhớ bền sau 14 ngày: <strong style="color:var(--ac-brand-text);">${delayedStats.delayedRetentionPct}%</strong> (${delayedStats.totalCorrect}/${delayedStats.totalQuestions} câu · ${delayedStats.completedChecks} chủ đề)`
+                  : 'Hệ thống tự nhắc sau ≥ 14 ngày kể từ khi hoàn thành mỗi chủ đề.'
+              }
+            </div>
+          </div>
+          ${
+            dueUnits.length > 0 && !activeRetUnitKey
+              ? `<button type="button" class="btn btn-sm btn-comm" data-pr-start-retention-check="${escapeHtml(dueUnits[0].unitKey)}">Làm bài ôn 14 ngày (${dueUnits[0].daysElapsed} ngày) →</button>`
+              : ''
+          }
+        </div>
+        ${
+          dueUnits.length > 0 && !activeRetUnitKey
+            ? `<div data-pr-due-retention-banner style="margin-top:6px;font-size:12px;color:var(--ac-gold-deep, #B45309);font-weight:700;">Có ${dueUnits.length} chủ đề đã đến mốc kiểm tra trí nhớ 14 ngày (5–6 câu, không bật gợi ý trước khi trả lời).</div>`
+            : ''
+        }
+        ${activeRetDoneMsg ? `<div data-pr-retention-done style="margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--ac-brand-soft);color:var(--ac-brand-text);font-size:12.5px;font-weight:700;">${escapeHtml(activeRetDoneMsg)}</div>` : ''}
+        ${
+          curRetQ
+            ? `<div data-pr-retention-runner style="margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--ac-surface);border:1.5px solid var(--ac-brand);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                  <span class="yw-room-pill">Trì hoãn 14 ngày · Câu ${activeRetIdx + 1}/${activeRetQuestions.length}</span>
+                  <button type="button" class="btn btn-sm btn-soft" data-pr-ret-cancel style="padding:3px 9px;font-size:11.5px;">Đóng</button>
+                </div>
+                <div style="font-size:14px;font-weight:800;color:var(--ac-ink);margin-bottom:8px;">${escapeHtml(curRetQ.promptVi)}</div>
+                ${
+                  curRetQ.kind === 'listen-recall' && curRetQ.options
+                    ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+                        <button type="button" class="btn btn-sm btn-listen" data-pr-ret-play="1">${UI_STROKE_ICONS.speaker}<span>Nghe mẫu</span></button>
+                        <button type="button" class="btn btn-sm btn-soft" data-pr-ret-play="0.72">Nghe chậm</button>
+                      </div>
+                      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">
+                        ${curRetQ.options
+                          .map(
+                            (opt) =>
+                              `<button type="button" class="yw-match-card" data-pr-ret-pick="${escapeHtml(opt)}" style="padding:9px 10px;">${escapeHtml(opt)}</button>`,
+                          )
+                          .join('')}
+                      </div>`
+                    : `<div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <input type="text" data-pr-ret-input value="${escapeHtml(activeRetInput)}" placeholder="Nhập đáp án từ trí nhớ..." style="flex:1;min-width:180px;padding:8px 11px;border-radius:10px;border:1.5px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:14px;" />
+                        <button type="button" class="btn btn-sm btn-comm" data-pr-ret-submit>Nộp câu</button>
+                      </div>`
+                }
+              </div>`
+            : ''
+        }
+      </div>
+    `;
+    const fsrsTelemetryHtml = fsrsTelemetry
+      ? (() => {
+          const isCalibrated = fsrsTelemetry.mode !== 'default';
+          const corePct = Math.round(fsrsTelemetry.coreRequestRetention * 100);
+          const suppPct = Math.round(fsrsTelemetry.supplementalRequestRetention * 100);
+          const predPct =
+            fsrsTelemetry.predictedRetention !== null ? `${Math.round(fsrsTelemetry.predictedRetention * 100)}%` : '—';
+          const obsPct =
+            fsrsTelemetry.observedRetention !== null ? `${Math.round(fsrsTelemetry.observedRetention * 100)}%` : '—';
+          const gapText =
+            fsrsTelemetry.predictedVsObservedGap !== null
+              ? `${fsrsTelemetry.predictedVsObservedGap >= 0 ? '+' : ''}${(fsrsTelemetry.predictedVsObservedGap * 100).toFixed(1)}%`
+              : '—';
+          return `
+            <div data-pr-fsrs-telemetry data-fsrs-mode="${escapeHtml(fsrsTelemetry.mode)}" style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--ac-surface);border:1px solid var(--ac-border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Lịch ôn thông minh (Cá nhân hoá tốc độ nhớ)</div>
+                <span class="yw-room-pill" data-pr-fsrs-mode-badge>${isCalibrated ? 'Đã hiệu chỉnh theo nhịp nhớ' : 'Lịch ôn chuẩn'}</span>
+              </div>
+              <div data-pr-fsrs-status style="font-size:12px;color:var(--ac-ink-2);line-height:1.5;margin-bottom:8px;">
+                ${escapeHtml(fsrsTelemetry.statusTextVi.replace(/\bFSRS\b/g, 'Lịch ôn thông minh'))}
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-size:12px;">
+                <div style="padding:8px 10px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+                  <div style="color:var(--ac-muted);font-weight:600;">Mẫu ôn sạch</div>
+                  <strong data-pr-fsrs-samples style="color:var(--ac-ink);font-size:13.5px;">${fsrsTelemetry.cleanSampleCount} / ${fsrsTelemetry.minSamplesRequired}</strong>
+                  ${fsrsTelemetry.totalCleanReviews > fsrsTelemetry.cleanSampleCount ? `<div data-pr-fsrs-total-reviews style="font-size:11px;color:var(--ac-muted);margin-top:2px;">Tổng lượt ôn đã ghi: ${fsrsTelemetry.totalCleanReviews}</div>` : ''}
+                </div>
+                <div style="padding:8px 10px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+                  <div style="color:var(--ac-muted);font-weight:600;">Tổng thẻ ôn · Ngày ôn</div>
+                  <strong data-pr-total-cards style="color:var(--ac-ink);font-size:13.5px;">${totalSrsCardsCount} thẻ · ${fsrsTelemetry.historyDays} ngày</strong>
+                </div>
+                <div style="padding:8px 10px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+                  <div style="color:var(--ac-muted);font-weight:600;">Mục tiêu nhớ</div>
+                  <strong data-pr-fsrs-target style="color:var(--ac-ink);font-size:13.5px;">${corePct}% / ${suppPct}%</strong>
+                </div>
+                <div style="padding:8px 10px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+                  <div style="color:var(--ac-muted);font-weight:600;">Dự báo vs Thực tế</div>
+                  <strong data-pr-fsrs-calibration-value style="color:var(--ac-ink);font-size:13.5px;">${
+                    fsrsTelemetry.cleanSampleCount < 10
+                      ? `Chưa đủ mẫu (${fsrsTelemetry.cleanSampleCount}/10)`
+                      : `${predPct} / ${obsPct} (${gapText})`
+                  }</strong>
+                  <div data-pr-fsrs-calibration-note style="font-size:11px;color:var(--ac-muted);margin-top:2px;">
+                    ${fsrsTelemetry.cleanSampleCount < 10 ? 'Cần ≥ 10 lượt ôn thực tế.' : 'So với tỉ lệ nhớ thật.'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        })()
+      : '';
 
     body.innerHTML = `
-      <div style="margin-bottom:14px;">
-        <h1 style="margin:0 0 4px;font-size:23px;font-weight:800;color:var(--ac-ink);">Hồ sơ &amp; Cài đặt</h1>
-        <div style="font-size:14px;color:var(--ac-muted);">Gọn 4 phân khu: Tài khoản &amp; AI, Tiến độ, Học tập &amp; Giao diện, Phụ huynh &amp; Hệ thống.</div>
-      </div>
-
-      <!-- Thanh lọc nhanh 4 phân khu & tìm cài đặt (luôn giữ nguyên DOM để tương thích test & tìm nhanh) -->
-      <section class="clay-card" data-pr-nav-bar style="padding:12px 14px;margin-bottom:16px;display:flex;flex-direction:column;gap:10px;">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;" role="tablist" aria-label="Phân khu Hồ sơ & Cài đặt">
+      <div class="yc-hub-header">
+        <div style="margin-bottom:10px;">
+          <h1 class="yc-hub-title">Hồ sơ &amp; Cài đặt</h1>
+          <p class="yc-hub-sub">Tài khoản, nhịp học 7 ngày, tuỳ chỉnh giọng đọc &amp; an toàn gia đình.</p>
+        </div>
+        <div class="yc-seg-tabs" data-pr-nav-bar role="tablist" aria-label="Phân khu Hồ sơ & Cài đặt">
           ${(
             [
-              ['all', 'Tất cả'],
-              ['account', 'Tài khoản & AI'],
-              ['progress', 'Tiến độ'],
+              ['overview', 'Tổng quan'],
               ['study', 'Học tập & Giao diện'],
-              ['system', 'Phụ huynh & Hệ thống'],
+              ['system', 'Gia đình & Hệ thống'],
             ] as const
           )
             .map(
               ([id, label]) => `
-            <button type="button" role="tab" aria-selected="${activeSettingsTab === id ? 'true' : 'false'}" class="btn btn-sm ${activeSettingsTab === id ? 'btn-comm' : 'btn-soft'}" data-pr-zone-tab="${id}">${label}</button>
+            <button type="button" role="tab" aria-selected="${activeSettingsTab === id ? 'true' : 'false'}" class="yc-seg-tab ${activeSettingsTab === id ? 'is-active' : ''}" data-pr-zone-tab="${id}">${label}</button>
           `,
             )
             .join('')}
         </div>
-        <input type="search" data-pr-settings-search value="${escapeHtml(settingsSearchQuery)}" placeholder="Tìm nhanh cài đặt (vd: mật khẩu, đêm dịu, tốc độ, nhắc học, sao lưu, xóa)..." style="width:100%;padding:8px 12px;border-radius:10px;border:1.5px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:13px;font-weight:600;" />
-      </section>
+      </div>
 
-      <!-- PHÂN KHU 1: Tài khoản & Gói AI VIP/SVIP -->
-      <div data-pr-zone="account" ${isZoneHidden('account') ? 'hidden' : ''}>
-      <section class="clay-card" data-pr-account-card style="padding:22px;margin-bottom:18px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;${isSignedIn ? 'margin-bottom:14px;' : ''}">
+      <!-- TAB 1: TỔNG QUAN (Tài khoản + Nhịp học 7 ngày + Tiến độ 3 ngôn ngữ) -->
+      <div data-pr-zone="overview" ${isZoneHidden('overview') ? 'hidden' : ''}>
+      <section class="clay-card" data-pr-account-card style="padding:20px;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;${isSignedIn ? 'margin-bottom:12px;' : ''}">
           <div style="display:flex;align-items:center;gap:14px;">
-            <div style="width:56px;height:56px;border-radius:18px;background:var(--ac-brand);color:#FFF;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;">
+            <div style="width:52px;height:52px;border-radius:16px;background:var(--ac-brand);color:#FFF;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;flex-shrink:0;">
               ${escapeHtml((settings.learnerName || 'B')[0].toUpperCase())}
             </div>
             <div>
-              <div data-pr-account-name style="font-size:18px;font-weight:800;color:var(--ac-ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div data-pr-account-name style="font-size:17.5px;font-weight:800;color:var(--ac-ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <span>${escapeHtml(userLabel)}</span>
                 ${
                   isSignedIn && vipStatus.isVip
-                    ? `<span data-pr-vip-badge style="display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:${vipTierKind === 'svip' ? 'linear-gradient(135deg,#7C3AED,#DB2777)' : 'linear-gradient(135deg,#F59E0B,#D97706)'};color:#FFFFFF;font-size:11px;font-weight:800;letter-spacing:0.03em;box-shadow:0 2px 6px rgba(217,119,6,0.28);">${vipBadgeLabel}</span>`
+                    ? `<span data-pr-vip-badge style="display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:${vipTierKind === 'svip' ? 'linear-gradient(135deg,#7C3AED,#DB2777)' : 'linear-gradient(135deg,#F59E0B,#D97706)'};color:#FFFFFF;font-size:11px;font-weight:800;">${vipBadgeLabel}</span>`
                     : ''
                 }
               </div>
-              <div data-pr-account-sub style="font-size:13px;color:var(--ac-muted);">
+              <div data-pr-account-sub style="font-size:12.5px;color:var(--ac-muted);margin-top:2px;">
                 ${
                   curAuth.kind === 'signed-in'
-                    ? `${curAuth.user.email ? `${escapeHtml(curAuth.user.email)} · ` : ''}Đã kết nối qua ${curAuth.user.provider === 'google' ? 'Google' : 'Email'}${curAuth.user.email ? (curAuth.user.hasPasswordProvider ? ' · Đã có mật khẩu' : curAuth.user.provider === 'google' ? ' · Chưa đặt mật khẩu' : '') : ''}${curAuth.lastSyncAt ? ` · Đồng bộ gần nhất: ${new Date(curAuth.lastSyncAt).toLocaleString('vi-VN')}` : ''}`
-                    : 'Chế độ Khách · Tiến độ lưu tạm trên trình duyệt này (có thể mất nếu xóa dữ liệu web hoặc đổi máy). Đăng nhập để đồng bộ & giữ toàn bộ bài đã học.'
+                    ? `${curAuth.user.email ? `${escapeHtml(curAuth.user.email)} · ` : ''}Đã kết nối qua ${curAuth.user.provider === 'google' ? 'Google' : 'Email'}${curAuth.lastSyncAt ? ` · Đồng bộ: ${new Date(curAuth.lastSyncAt).toLocaleString('vi-VN')}` : ''}`
+                    : 'Chế độ Khách · Đăng nhập miễn phí để đồng bộ tiến độ giữa Điện thoại, iPad & PC.'
                 }
               </div>
             </div>
@@ -399,8 +444,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                        ? `<button type="button" class="btn btn-sm btn-soft" data-pr-password-toggle>${curAuth.user.hasPasswordProvider ? 'Đổi mật khẩu' : 'Đặt mật khẩu'}</button>`
                        : ''
                    }
-                   <button type="button" class="btn btn-sm btn-soft" data-pr-logout>Đăng xuất</button>
-                   <button type="button" class="btn btn-sm btn-soft" style="color:#FFFFFF;background:#DC2626;border-color:#B91C1C;font-weight:800;" data-pr-delete-account>Xoá tài khoản</button>`
+                   <button type="button" class="btn btn-sm btn-soft" data-pr-logout>Đăng xuất</button>`
                 : `<button type="button" class="btn btn-sm btn-comm" data-pr-auth="google" data-pr-account-signin>Đăng nhập / Tạo tài khoản</button>`
             }
           </div>
@@ -419,7 +463,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                       ${
                         hasPw
                           ? `Cập nhật mật khẩu mới cho tài khoản <strong>${escapeHtml(curAuth.user.email)}</strong> (tối thiểu 6 ký tự).`
-                          : `Tài khoản Google <strong>${escapeHtml(curAuth.user.email)}</strong> hiện chưa có mật khẩu. Đặt mật khẩu để bạn có thể đăng nhập bằng Email + Mật khẩu ở mọi thiết bị (vẫn giữ nguyên đăng nhập Google).`
+                          : `Đặt mật khẩu cho <strong>${escapeHtml(curAuth.user.email)}</strong> để đăng nhập bằng Email + Mật khẩu ở mọi thiết bị.`
                       }
                     </div>
                     ${
@@ -447,48 +491,64 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         ${isSignedIn ? renderCloudSyncIndicatorHtml(getCloudSyncStatusSnapshot(), { variant: 'profile' }) : ''}
         ${
           curAuth.kind === 'signed-in' && curAuth.lastSyncError
-            ? `<div data-pr-sync-error style="padding:10px 12px;margin-bottom:8px;border-radius:11px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:13px;font-weight:700;">⚠ Chưa đồng bộ được lúc này: ${escapeHtml(curAuth.lastSyncError)} (bài học trên máy vẫn an toàn).</div>`
+            ? `<div data-pr-sync-error style="padding:10px 12px;margin-top:8px;border-radius:11px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:13px;font-weight:700;">⚠ Chưa đồng bộ được lúc này: ${escapeHtml(curAuth.lastSyncError)} (bài học trên máy vẫn an toàn).</div>`
             : ''
         }
-        ${syncNotice ? `<div style="padding:10px 12px;border-radius:11px;background:var(--ac-brand-soft);color:var(--ac-brand-text);font-size:13px;font-weight:700;">${escapeHtml(syncNotice)}</div>` : ''}
-        <div data-pr-ai-plan-card style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <div>
-            <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">
-              Gói Trợ lý Gọi thoại Yubao AI:
-              <strong style="color:var(--ac-brand-text);">${vipTierKind === 'svip' ? 'SVIP Vĩnh viễn' : vipTierKind === 'vip' ? 'VIP' : 'Miễn phí (chưa mở gọi thoại AI)'}</strong>
-            </div>
-            <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">
-              ${
-                vipTierKind === 'svip'
-                  ? 'Không giới hạn số cuộc & chủ đề hỏi đáp trực tiếp · Tối đa 60 phút/ngày.'
-                  : vipTierKind === 'vip'
-                    ? 'Tối đa 3 phút/cuộc · 20 cuộc/ngày (60 phút/ngày) cùng gia sư Yubao AI.'
-                    : 'Toàn bộ lộ trình, SingLab, Ôn tập & Viết nét đều miễn phí 100%. Gọi thoại trực tiếp AI dành cho tài khoản VIP/SVIP.'
-              }
+        ${syncNotice ? `<div style="margin-top:8px;padding:10px 12px;border-radius:11px;background:var(--ac-brand-soft);color:var(--ac-brand-text);font-size:13px;font-weight:700;">${escapeHtml(syncNotice)}</div>` : ''}
+      </section>
+
+      <!-- Nhịp học 7 ngày (thay thế Bảng xếp hạng tuần) + KPI cốt lõi -->
+      <div class="yc-kpi-grid" style="margin-bottom:16px;">
+        <section class="clay-card" data-pr-rhythm-card style="padding:16px 18px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+            <span style="font-size:12px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;letter-spacing:0.04em;">Nhịp học 7 ngày</span>
+            <span style="font-size:12.5px;font-weight:800;color:var(--ac-brand-text);">${activeWeekDays}/7 ngày</span>
+          </div>
+          <div style="font-size:22px;font-weight:900;color:var(--ac-ink);margin-bottom:10px;">
+            🔥 ${effectiveStreak} ngày liên tiếp
+          </div>
+          <div class="yc-rhythm-dots" aria-label="Lịch học 7 ngày gần nhất">
+            ${weekCal
+              .map(
+                (d) => `
+              <div class="yc-rhythm-day ${d.status === 'active' ? 'is-done' : d.status === 'frozen' ? 'is-frozen' : ''} ${d.status === 'today' ? 'is-today' : ''}" title="${escapeHtml(d.dateKey)}">
+                <span class="yc-rhythm-dot">${d.status === 'active' ? '✓' : d.status === 'frozen' ? '❄' : ''}</span>
+                <span class="yc-rhythm-lbl">${escapeHtml(d.dayLabel)}</span>
+              </div>
+            `,
+              )
+              .join('')}
+          </div>
+        </section>
+
+        <section class="clay-card" style="padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="font-size:12px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;letter-spacing:0.04em;">Tổng tích luỹ</div>
+          <div style="margin:8px 0;">
+            <div style="font-size:24px;font-weight:900;color:var(--ac-ink);">${totalDoneLessons} bài học</div>
+            <div style="font-size:13px;color:var(--ac-muted);margin-top:2px;">${totalSymbols} ký tự &amp; từ trọng tâm · ${progress.xp.toLocaleString('vi-VN')} XP</div>
+          </div>
+          <div style="font-size:12px;color:var(--ac-brand-text);font-weight:700;">Mục tiêu: ${settings.dailyGoalMinutes ?? 10} phút/ngày</div>
+        </section>
+
+        <section class="clay-card" style="padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+          <div style="font-size:12px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;letter-spacing:0.04em;">Chia sẻ &amp; Đồng hành</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button type="button" class="btn btn-sm btn-comm" data-pr-share-card style="width:100%;">Tải ảnh khoe thành tích</button>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm btn-soft" data-pr-copy-invite style="flex:1;">Mời bạn học</button>
+              <button type="button" class="btn btn-sm btn-soft" data-pr-copy-cert style="flex:1;">Tóm tắt tiến độ</button>
             </div>
           </div>
-          <span class="yw-room-pill" style="font-size:11px;">${vipTierKind === 'svip' ? 'SVIP · 60p/ngày' : vipTierKind === 'vip' ? 'VIP · 20 cuộc/ngày' : 'Bản Miễn Phí'}</span>
-        </div>
-      </section>
+        </section>
       </div>
 
-      <!-- PHÂN KHU 2: Tiến độ & Thành tích -->
-      <div data-pr-zone="progress" ${isZoneHidden('progress') ? 'hidden' : ''}>
-      <div data-pr-advisor-slot></div>
-      <section class="clay-card" style="padding:20px;margin-bottom:18px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-          <h2 style="margin:0;font-size:16.5px;color:var(--ac-ink);">Tiến độ học tập</h2>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm btn-comm" data-pr-share-card>Tải ảnh khoe thành tích</button>
-            <button type="button" class="btn btn-sm btn-soft" data-pr-copy-invite>Mời bạn học miễn phí</button>
-            <button type="button" class="btn btn-sm btn-soft" data-pr-copy-cert>Sao chép Tóm tắt Tiến độ</button>
-          </div>
-        </div>
+      <section class="clay-card" style="padding:18px 20px;margin-bottom:16px;">
+        <h2 style="margin:0 0 12px;font-size:16px;font-weight:800;color:var(--ac-ink);">Tiến độ 3 ngôn ngữ</h2>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
           ${([
-            { langCode: 'zh' as const, label: 'TIẾNG TRUNG', color: 'var(--ac-brand-text)', bg: 'var(--ac-brand-soft)', border: 'var(--ac-brand)', symUnit: 'Hán tự', s: zhScore },
-            { langCode: 'en' as const, label: 'TIẾNG ANH', color: 'var(--ac-brand-text)', bg: 'var(--ac-brand-soft)', border: 'var(--ac-brand)', symUnit: 'IPA', s: enScore },
-            { langCode: 'ja' as const, label: 'TIẾNG NHẬT', color: 'var(--ac-brand-text)', bg: 'var(--ac-brand-soft)', border: 'var(--ac-brand)', symUnit: 'Kana/Kanji', s: jaScore },
+            { langCode: 'zh' as const, label: 'TIẾNG TRUNG', symUnit: 'Hán tự', s: zhScore },
+            { langCode: 'en' as const, label: 'TIẾNG ANH', symUnit: 'IPA', s: enScore },
+            { langCode: 'ja' as const, label: 'TIẾNG NHẬT', symUnit: 'Kana/Kanji', s: jaScore },
           ] as const)
             .map((item) => {
               const unlockInfo = getStageUnlockStatus(item.langCode, settings, progress);
@@ -497,21 +557,21 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                 .replace(/Kiểm tra nội bộ/gi, 'Kiểm tra')
                 .replace(/Chặng\s*\d+/i, `Chặng ${unifiedStage}`);
               return `
-            <div data-pr-lang-progress="${item.langCode}" data-pr-stage="${unifiedStage}" style="padding:14px;border-radius:14px;background:${item.bg};border:1.5px solid ${item.border};display:flex;flex-direction:column;gap:7px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:${item.color};">
+            <div data-pr-lang-progress="${item.langCode}" data-pr-stage="${unifiedStage}" style="padding:14px;border-radius:14px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);display:flex;flex-direction:column;gap:7px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:var(--ac-brand-text);">
                 <span>${item.label}</span>
                 <span style="opacity:0.85;">${escapeHtml(cleanBand)}</span>
               </div>
               <div data-progress-layer="coverage" style="padding:7px 9px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);font-size:12px;">
-                <div style="font-weight:800;color:var(--ac-ink);">1. Đã học qua: ${item.s.coverage.coveragePct}%</div>
+                <div style="font-weight:800;color:var(--ac-ink);">Đã học: ${item.s.coverage.coveragePct}%</div>
                 <div style="color:var(--ac-muted);">${item.s.coverage.completedSteps}/${item.s.coverage.targetSteps} bài · ${item.s.coverage.symbolsMastered}/${item.s.coverage.targetSymbols} ${item.symUnit}</div>
               </div>
               <div data-progress-layer="verified" style="padding:7px 9px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);font-size:12px;">
-                <div style="font-weight:800;color:var(--ac-ink);">2. Điểm bài kiểm tra: ${item.s.verified.hasVerifiedAttempt ? `${item.s.verified.mockBestPct}%${item.s.verified.verifiedStage ? ` (Chặng ${item.s.verified.verifiedStage}/4)` : ''}` : 'Chưa làm bài kiểm tra'}</div>
+                <div style="font-weight:800;color:var(--ac-ink);">Kiểm tra: ${item.s.verified.hasVerifiedAttempt ? `${item.s.verified.mockBestPct}% (Chặng ${item.s.verified.verifiedStage ?? unifiedStage}/4)` : 'Chưa làm'}</div>
                 <div style="color:${item.s.verified.passedInternalBenchmark ? 'var(--ac-brand-text)' : 'var(--ac-muted)'};">${escapeHtml(item.s.verified.statusLabelVi.replace(/nội bộ/gi, 'tự đánh giá'))}</div>
               </div>
               <div data-progress-layer="cando" style="padding:7px 9px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);font-size:12px;">
-                <div style="font-weight:800;color:var(--ac-ink);">3. Mục tiêu giao tiếp: ${item.s.canDo.unlockedCount}/${item.s.canDo.totalCount} mốc</div>
+                <div style="font-weight:800;color:var(--ac-ink);">Giao tiếp: ${item.s.canDo.unlockedCount}/${item.s.canDo.totalCount} mốc</div>
                 <div style="color:var(--ac-ink-2);line-height:1.4;">${escapeHtml(item.s.canDo.currentCanDoVi.replace(/Can-do/gi, 'giao tiếp'))}</div>
               </div>
             </div>
@@ -522,178 +582,11 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         <div data-pr-internal-disclaimer style="margin-top:10px;font-size:12px;color:var(--ac-muted);font-weight:600;">
           Đây là thống kê tiến độ tự học trong ứng dụng Yubao Lang, không phải chứng chỉ khảo thí chính thức (HSK / CEFR / JLPT).
         </div>
-        ${(() => {
-          const delayedStats = computeDelayedRetentionStats(progress);
-          const dueUnits = getDue14DayRetentionUnits(progress);
-          const curRetQ = activeRetUnitKey ? activeRetQuestions[activeRetIdx] : null;
-          return `
-            <div data-pr-delayed-retention style="margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                <div>
-                  <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Kiểm tra trí nhớ trì hoãn sau 14 ngày (tách biệt bài mới)</div>
-                  <div data-pr-delayed-retention-value style="font-size:12.5px;color:var(--ac-ink-2);margin-top:2px;">
-                    ${
-                      delayedStats.delayedRetentionPct !== null
-                        ? `Tỉ lệ nhớ bền sau 14 ngày: <strong style="color:var(--ac-brand-text);">${delayedStats.delayedRetentionPct}%</strong> (${delayedStats.totalCorrect}/${delayedStats.totalQuestions} câu · ${delayedStats.completedChecks} chủ đề đã kiểm chứng)`
-                        : 'Chưa có đợt kiểm tra trì hoãn nào — hệ thống tự nhắc sau ≥ 14 ngày kể từ khi hoàn thành mỗi chủ đề.'
-                    }
-                  </div>
-                </div>
-                ${
-                  dueUnits.length > 0 && !activeRetUnitKey
-                    ? `<button type="button" class="btn btn-sm btn-comm" data-pr-start-retention-check="${escapeHtml(dueUnits[0].unitKey)}">Làm bài ôn sau 14 ngày (${dueUnits[0].daysElapsed} ngày) →</button>`
-                    : ''
-                }
-              </div>
-              ${
-                dueUnits.length > 0 && !activeRetUnitKey
-                  ? `<div data-pr-due-retention-banner style="margin-top:6px;font-size:12px;color:var(--ac-gold-deep, #B45309);font-weight:700;">Có ${dueUnits.length} chủ đề đã đến mốc kiểm tra trí nhớ 14 ngày (5–6 câu, không bật gợi ý trước khi trả lời).</div>`
-                  : ''
-              }
-              ${activeRetDoneMsg ? `<div data-pr-retention-done style="margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--ac-brand-soft);color:var(--ac-brand-text);font-size:12.5px;font-weight:700;">${escapeHtml(activeRetDoneMsg)}</div>` : ''}
-              ${
-                curRetQ
-                  ? `<div data-pr-retention-runner style="margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--ac-surface);border:1.5px solid var(--ac-brand);">
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-                        <span class="yw-room-pill">Trì hoãn 14 ngày · Câu ${activeRetIdx + 1}/${activeRetQuestions.length} (Không gợi ý)</span>
-                        <button type="button" class="btn btn-sm btn-soft" data-pr-ret-cancel style="padding:3px 9px;font-size:11.5px;">Đóng</button>
-                      </div>
-                      <div style="font-size:14px;font-weight:800;color:var(--ac-ink);margin-bottom:8px;">${escapeHtml(curRetQ.promptVi)}</div>
-                      ${
-                        curRetQ.kind === 'listen-recall' && curRetQ.options
-                          ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
-                              <button type="button" class="btn btn-sm btn-listen" data-pr-ret-play="1">${UI_STROKE_ICONS.speaker}<span>Nghe mẫu</span></button>
-                              <button type="button" class="btn btn-sm btn-soft" data-pr-ret-play="0.72">Nghe chậm</button>
-                            </div>
-                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">
-                              ${curRetQ.options
-                                .map(
-                                  (opt) =>
-                                    `<button type="button" class="yw-match-card" data-pr-ret-pick="${escapeHtml(opt)}" style="padding:9px 10px;">${escapeHtml(opt)}</button>`,
-                                )
-                                .join('')}
-                            </div>`
-                          : `<div style="display:flex;gap:8px;flex-wrap:wrap;">
-                              <input type="text" data-pr-ret-input value="${escapeHtml(activeRetInput)}" placeholder="Nhập đáp án từ trí nhớ (không gợi ý)..." style="flex:1;min-width:180px;padding:8px 11px;border-radius:10px;border:1.5px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:14px;" />
-                              <button type="button" class="btn btn-sm btn-comm" data-pr-ret-submit>Nộp câu</button>
-                            </div>`
-                      }
-                    </div>`
-                  : ''
-              }
-            </div>
-          `;
-        })()}
-        ${
-          fsrsTelemetry
-            ? (() => {
-                const isCalibrated = fsrsTelemetry.mode !== 'default';
-                const corePct = Math.round(fsrsTelemetry.coreRequestRetention * 100);
-                const suppPct = Math.round(fsrsTelemetry.supplementalRequestRetention * 100);
-                const predPct =
-                  fsrsTelemetry.predictedRetention !== null ? `${Math.round(fsrsTelemetry.predictedRetention * 100)}%` : '—';
-                const obsPct =
-                  fsrsTelemetry.observedRetention !== null ? `${Math.round(fsrsTelemetry.observedRetention * 100)}%` : '—';
-                const gapText =
-                  fsrsTelemetry.predictedVsObservedGap !== null
-                    ? `${fsrsTelemetry.predictedVsObservedGap >= 0 ? '+' : ''}${(fsrsTelemetry.predictedVsObservedGap * 100).toFixed(1)}%`
-                    : '—';
-                return `
-                  <div data-pr-fsrs-telemetry data-fsrs-mode="${escapeHtml(fsrsTelemetry.mode)}" style="margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-                      <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Lịch ôn thông minh (Cá nhân hoá tốc độ nhớ)</div>
-                      <span class="yw-room-pill" data-pr-fsrs-mode-badge>${isCalibrated ? 'Đã hiệu chỉnh theo nhịp nhớ' : 'Lịch ôn chuẩn'}</span>
-                    </div>
-                    <div data-pr-fsrs-status style="font-size:12.5px;color:var(--ac-ink-2);line-height:1.5;margin-bottom:8px;">
-                      ${escapeHtml(fsrsTelemetry.statusTextVi.replace(/\bFSRS\b/g, 'Lịch ôn thông minh'))}
-                    </div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;font-size:12px;">
-                      <div style="padding:8px 10px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);">
-                        <div style="color:var(--ac-muted);font-weight:600;">Mẫu ôn sạch</div>
-                        <strong data-pr-fsrs-samples style="color:var(--ac-ink);font-size:13.5px;">${fsrsTelemetry.cleanSampleCount} / ${fsrsTelemetry.minSamplesRequired}</strong>
-                ${fsrsTelemetry.totalCleanReviews > fsrsTelemetry.cleanSampleCount ? `<div data-pr-fsrs-total-reviews style="font-size:11px;color:var(--ac-muted);margin-top:2px;">Tổng lượt ôn đã ghi: ${fsrsTelemetry.totalCleanReviews}</div>` : ''}
-                      </div>
-                      <div style="padding:8px 10px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);">
-                        <div style="color:var(--ac-muted);font-weight:600;">Tổng thẻ ôn · Ngày ôn</div>
-                        <strong data-pr-total-cards style="color:var(--ac-ink);font-size:13.5px;">${totalSrsCardsCount} thẻ · ${fsrsTelemetry.historyDays} ngày</strong>
-                        ${fsrsTelemetry.distinctCards !== totalSrsCardsCount ? `<div style="font-size:11px;color:var(--ac-muted);margin-top:2px;">${fsrsTelemetry.distinctCards} thẻ đã có lịch sử ôn</div>` : ''}
-                      </div>
-                      <div style="padding:8px 10px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);">
-                        <div style="color:var(--ac-muted);font-weight:600;">Mục tiêu nhớ (Lõi / Mở rộng)</div>
-                        <strong data-pr-fsrs-target style="color:var(--ac-ink);font-size:13.5px;">${corePct}% / ${suppPct}%</strong>
-                      </div>
-                      <div style="padding:8px 10px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);">
-                        <div style="color:var(--ac-muted);font-weight:600;">Dự báo vs Thực tế</div>
-                        <strong data-pr-fsrs-calibration-value style="color:var(--ac-ink);font-size:13.5px;">${
-                          fsrsTelemetry.cleanSampleCount < 10
-                            ? `Chưa đủ mẫu (${fsrsTelemetry.cleanSampleCount}/10)`
-                            : `${predPct} / ${obsPct} (${gapText})`
-                        }</strong>
-                        <div data-pr-fsrs-calibration-note style="font-size:11px;color:var(--ac-muted);margin-top:2px;line-height:1.35;">
-                          ${
-                            fsrsTelemetry.cleanSampleCount < 10
-                              ? 'Cần ít nhất 10 lượt ôn thực tế để so xác suất nhớ dự báo với tỉ lệ bạn nhớ thật.'
-                              : 'So sánh tỉ lệ nhớ ước tính với tỉ lệ trả lời đúng thực tế của bạn.'
-                          }
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                `;
-              })()
-            : ''
-        }
-      </section>
-
-      <!-- Huy hiệu Thành tích (tương tác mở chi tiết + nhãn hồ sơ rõ ràng) -->
-      <section class="clay-card" style="padding:20px;margin-bottom:18px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-          <div>
-            <h2 style="margin:0;font-size:16.5px;color:var(--ac-ink);">Huy hiệu Thành tích</h2>
-            <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">Hồ sơ: <strong>${escapeHtml(settings.learnerName)}</strong> · ${escapeHtml(getAgeBandPolicy(resolveEffectiveAgeBand(settings)).shortLabelVi)} · Chạm huy hiệu để xem cách mở khoá</div>
-          </div>
-          <span class="yw-room-pill">${achievements.filter((a) => a.cur >= a.target).length}/${achievements.length} đã mở</span>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
-          ${achievements
-            .map((a) => {
-              const pct = Math.min(100, Math.round((a.cur / Math.max(1, a.target)) * 100));
-              const unlocked = a.cur >= a.target;
-              const isExpanded = expandedBadgeId === a.id;
-              const remaining = Math.max(0, a.target - a.cur);
-              return `
-              <button type="button" class="yb-badge-card" data-pr-badge="${a.id}" aria-expanded="${isExpanded ? 'true' : 'false'}" style="padding:13px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid ${unlocked ? 'var(--ac-brand)' : 'var(--ac-border)'};font-family:inherit;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-                  <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-                    <span data-pr-badge-icon style="width:32px;height:32px;border-radius:10px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:${unlocked ? 'var(--ac-brand)' : 'var(--ac-surface)'};color:${unlocked ? '#FFFFFF' : 'var(--ac-brand-text)'};border:1.5px solid var(--ac-brand);">${a.iconSvg}</span>
-                    <strong style="font-size:14px;color:var(--ac-ink);">${escapeHtml(a.title)}</strong>
-                  </div>
-                  <span class="yb-nowrap" style="font-size:11.5px;font-weight:800;flex-shrink:0;color:${unlocked ? 'var(--ac-brand-text)' : 'var(--ac-muted)'};">${unlocked ? '✓ Đạt' : `${Math.min(a.cur, a.target)}/${a.target}`}</span>
-                </div>
-                <div style="font-size:12px;color:var(--ac-muted);margin-bottom:8px;">${escapeHtml(a.desc)}</div>
-                <div class="progress-track" style="height:7px;">
-                  <div class="progress-fill" style="--p:${pct / 100};background:var(--ac-brand);"></div>
-                </div>
-                ${
-                  isExpanded
-                    ? `<div data-pr-badge-detail="${a.id}" style="margin-top:9px;padding-top:8px;border-top:1px dashed var(--ac-border-strong);font-size:12px;color:var(--ac-ink-2);line-height:1.45;">
-                         ${
-                           unlocked
-                             ? `<strong style="color:var(--ac-brand-text);">Đã hoàn thành trên hồ sơ ${escapeHtml(settings.learnerName)}!</strong> Bạn đã đạt ${a.cur}/${a.target}.`
-                             : `Tiến độ hiện tại: <strong>${a.cur}/${a.target}</strong> (${pct}%). Còn thiếu <strong>${remaining}</strong> nữa để mở khoá huy hiệu này.`
-                         }
-                       </div>`
-                    : ''
-                }
-              </button>
-            `;
-            })
-            .join('')}
-        </div>
+        ${dueUnits.length > 0 || activeRetUnitKey || activeRetDoneMsg ? retentionBlockHtml : ''}
       </section>
       </div>
 
-      <!-- PHÂN KHU 3: Học tập, Trải nghiệm, Giọng đọc & Giao diện -->
+      <!-- TAB 2: HỌC TẬP & GIAO DIỆN -->
       <div data-pr-zone="study" ${isZoneHidden('study') ? 'hidden' : ''}>
       <section class="clay-card" data-pr-study-prefs-card style="padding:20px;margin-bottom:18px;">
         <h2 style="margin:0 0 12px;font-size:16.5px;color:var(--ac-ink);">Trải nghiệm học tập &amp; Nhắc lịch mỗi ngày</h2>
@@ -959,6 +852,8 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                   : ''
               }
               ${envDiag.warningsVi.map((w) => `<div style="font-size:12px;color:var(--ac-warn);font-weight:600;margin-top:3px;">• ${escapeHtml(w)}</div>`).join('')}
+              ${fsrsTelemetryHtml}
+              ${dueUnits.length === 0 && !activeRetUnitKey && !activeRetDoneMsg ? retentionBlockHtml : ''}
             </div>
           </details>
 
@@ -984,6 +879,11 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
               <button type="button" class="btn btn-sm btn-soft" data-pr-re-onboard>Chạy lại chọn nhóm tuổi &amp; ngôn ngữ</button>
               <button type="button" class="btn btn-sm btn-soft" data-pr-reset-brain>Đặt lại độ khó bài học</button>
               <button type="button" class="btn btn-sm btn-soft" style="color:var(--ac-err-deep);border-color:var(--ac-err);font-weight:800;" data-pr-reset-all>Xóa toàn bộ tiến độ</button>
+              ${
+                isSignedIn
+                  ? `<button type="button" class="btn btn-sm btn-soft" style="color:#FFFFFF;background:#DC2626;border-color:#B91C1C;font-weight:800;" data-pr-delete-account>Xoá tài khoản</button>`
+                  : ''
+              }
             </div>
           </details>
         </div>
@@ -1000,32 +900,12 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         audioService.playSfx('tap');
         body.querySelectorAll<HTMLButtonElement>('[data-pr-zone-tab]').forEach((b) => {
           const isAct = b.dataset.prZoneTab === activeSettingsTab;
-          b.className = `btn btn-sm ${isAct ? 'btn-comm' : 'btn-soft'}`;
+          b.classList.toggle('is-active', isAct);
           b.setAttribute('aria-selected', isAct ? 'true' : 'false');
         });
         body.querySelectorAll<HTMLElement>('[data-pr-zone]').forEach((z) => {
-          const zName = z.dataset.prZone;
-          z.hidden = activeSettingsTab !== 'all' && zName !== activeSettingsTab;
+          z.hidden = z.dataset.prZone !== activeSettingsTab;
         });
-      });
-    });
-    const settingsSearchEl = body.querySelector<HTMLInputElement>('[data-pr-settings-search]');
-    settingsSearchEl?.addEventListener('input', () => {
-      settingsSearchQuery = settingsSearchEl.value;
-      const q = settingsSearchQuery.trim().toLowerCase();
-      body.querySelectorAll<HTMLElement>('[data-pr-zone]').forEach((z) => {
-        if (!q) {
-          const zName = z.dataset.prZone;
-          z.hidden = activeSettingsTab !== 'all' && zName !== activeSettingsTab;
-          return;
-        }
-        const matched = (z.textContent ?? '').toLowerCase().includes(q);
-        z.hidden = !matched;
-        if (matched) {
-          z.querySelectorAll<HTMLDetailsElement>('details').forEach((d) => {
-            if ((d.textContent ?? '').toLowerCase().includes(q)) d.open = true;
-          });
-        }
       });
     });
     body.querySelectorAll<HTMLButtonElement>('[data-pr-pref-rate]').forEach((btn) => {
@@ -1399,13 +1279,6 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         openConfirm();
       }
     });
-    body.querySelectorAll<HTMLButtonElement>('[data-pr-badge]').forEach((badgeBtn) => {
-      badgeBtn.addEventListener('click', () => {
-        const id = badgeBtn.dataset.prBadge ?? null;
-        expandedBadgeId = expandedBadgeId === id ? null : id;
-        render();
-      });
-    });
     const nameInputEl = body.querySelector<HTMLInputElement>('[data-pr-name]');
     const nameCountEl = body.querySelector<HTMLElement>('[data-pr-name-count]');
     nameInputEl?.addEventListener('input', () => {
@@ -1653,49 +1526,6 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       }
     });
 
-    cleanupAdvisorCard?.();
-    cleanupAdvisorCard = null;
-    const prAdvSlot = body.querySelector<HTMLElement>('[data-pr-advisor-slot]');
-    const prBand = resolveEffectiveAgeBand(settings);
-    if (prAdvSlot && prBand !== '4-6') {
-      const advisorLang = settings.activeLang ?? 'zh';
-      const studiedForLang = allCardsInit.filter((c) => {
-        if (advisorLang === 'en') return c.tags.some((t) => t.startsWith('en-'));
-        if (advisorLang === 'ja') return c.tags.some((t) => t.startsWith('ja-'));
-        return !c.tags.some((t) => t.startsWith('en-') || t.startsWith('ja-'));
-      });
-      cleanupAdvisorCard = mountWeaknessAdvisorCard(prAdvSlot, {
-        lang: advisorLang,
-        ageBand: prBand,
-        variant: 'compact',
-        taughtZhWords:
-          advisorLang === 'zh'
-            ? studiedForLang.map((c) => ({
-                id: c.itemId,
-                hanzi: c.hanzi,
-                pinyin: c.pinyin,
-                meaningVi: c.meaningVi,
-                radical: '',
-                level: 1,
-                audio: c.audio,
-                examples: c.example ? [c.example] : [],
-              }))
-            : [],
-        taughtLangWords:
-          advisorLang !== 'zh'
-            ? studiedForLang.map((c) => ({
-                id: c.itemId,
-                unitId: 1,
-                text: c.hanzi,
-                phonetic: c.pinyin,
-                meaningVi: c.meaningVi,
-                example: c.example
-                  ? { target: c.example.hanzi, reading: c.example.pinyin, vi: c.example.vi }
-                  : { target: c.hanzi, vi: c.meaningVi },
-              }))
-            : [],
-      });
-    }
   };
 
   let disposed = false;
@@ -1722,7 +1552,6 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   render();
   return () => {
     disposed = true;
-    cleanupAdvisorCard?.();
     unsubAuth();
     unsubInstall();
     window.removeEventListener(BACKDROP_CHANGE_EVENT, onBackdropChanged);

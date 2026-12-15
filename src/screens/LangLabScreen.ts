@@ -1,5 +1,6 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderLangAppShell } from '../components/LangShell';
+import { renderJaLabHubNavHtml } from '../components/HubNav';
 import { mountShadowingWaveformOverlay } from '../components/ShadowingWaveformOverlay';
 import {
   buildUnambiguousIpaQuizOptions,
@@ -1035,10 +1036,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
       }
 
       body.innerHTML = `
-        <div style="margin-bottom:16px;">
-          <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Bảng Chữ Tiếng Nhật (Hiragana & Katakana)</h1>
-          <div style="font-size:14px;color:var(--ac-muted);">Trọn bộ 46 Hiragana · 46 Katakana · Biến âm · Chia thể & Độ dài trường âm/âm ngắt.</div>
-        </div>
+        ${renderJaLabHubNavHtml('kana')}
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
           <button type="button" class="btn btn-sm ${tab === 'hiragana' ? 'btn-comm' : 'btn-soft'}" data-k-tab="hiragana">1. 46 Hiragana (あ)</button>
           <button type="button" class="btn btn-sm ${tab === 'katakana' ? 'btn-comm' : 'btn-soft'}" data-k-tab="katakana">2. 46 Katakana (ア)</button>
@@ -1273,16 +1271,13 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
     });
 
     const topHeader = `
-      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-        <div>
-          <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Phòng 100 Kanji & Âm Hán–Việt (Chặng 1–3)</h1>
-          <div style="font-size:14px;color:var(--ac-muted);">Học Kanji nhanh gấp 3 lần bằng âm Hán–Việt kết hợp Onyomi, Kunyomi, ô Mễ Tự Cách và kiểm tra phản xạ.</div>
+      ${renderJaLabHubNavHtml('kanji')}
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm ${kanjiMode === 'study' ? 'btn-comm' : 'btn-soft'}" data-kj-mode="study">1. Học & Viết 100 chữ</button>
+          <button type="button" class="btn btn-sm ${kanjiMode === 'quiz' ? 'btn-comm' : 'btn-soft'}" data-kj-mode="quiz">2. Kiểm tra Kanji – Hán Việt (10 câu)</button>
         </div>
         <span class="yw-room-pill">Đã nắm ${masteredKanjiCount}/${JAPANESE_KANJI_CARDS.length} chữ</span>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-        <button type="button" class="btn btn-sm ${kanjiMode === 'study' ? 'btn-comm' : 'btn-soft'}" data-kj-mode="study">1. Học & Viết 100 chữ</button>
-        <button type="button" class="btn btn-sm ${kanjiMode === 'quiz' ? 'btn-comm' : 'btn-soft'}" data-kj-mode="quiz">2. Kiểm tra Kanji – Hán Việt (10 câu)</button>
       </div>
     `;
 

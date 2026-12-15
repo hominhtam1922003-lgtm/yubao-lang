@@ -1,5 +1,6 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderAppShell } from '../components/AppShell';
+import { renderZhDictHubNavHtml } from '../components/HubNav';
 import { mountSentenceToneBreakdown } from '../components/SentenceToneBreakdown';
 import { renderToneContourSvg } from '../components/ToneContourSvg';
 import { audioService } from '../services/audioPlayer';
@@ -934,13 +935,10 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
 
     body.innerHTML = `
       ${renderContentLoadErrorBanner(loadErrors, 'Lỗi tải dữ liệu mẫu âm Pinyin')}
-      <div style="margin-bottom:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-        <div>
-          <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Pinyin, Thanh Điệu & Biến Điệu</h1>
-          <div style="font-size:14px;color:var(--ac-muted);">21 thanh mẫu · 35 vận mẫu · 5 thanh điệu · 4 quy tắc biến điệu (gồm nửa thanh 3) & bóc câu theo đường cao độ.</div>
-        </div>
-        <a href="#/duo/foundation/1" class="btn btn-sm btn-comm" style="white-space:nowrap;">Học Chặng 0 Pinyin tương tác (4 bài) →</a>
-      </div>
+      ${renderZhDictHubNavHtml('pinyin', {
+        allowTheoryLabs: agePolicy.allowTheoryLabs,
+        rightHtml: `<a href="#/duo/foundation/1" class="btn btn-sm btn-comm" style="white-space:nowrap;">Học Chặng 0 Pinyin (4 bài) →</a>`,
+      })}
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
         <button type="button" class="btn btn-sm ${tab === 'tones' ? 'btn-comm' : 'btn-soft'}" data-py-tab="tones">1. 5 Thanh & 4 Biến điệu</button>

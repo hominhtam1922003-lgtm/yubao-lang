@@ -8,13 +8,14 @@
  *   phân tích bộ thủ (`radicals.json`), từ ghép liên quan và Sổ tay từ đã lưu.
  */
 import { renderAppShell } from '../components/AppShell';
+import { renderZhDictHubNavHtml } from '../components/HubNav';
 import {
   closeSentenceToneBreakdownModal,
   openSentenceToneBreakdownModal,
 } from '../components/SentenceToneBreakdown';
 import { UI_STROKE_ICONS } from '../components/uiFlags';
 import { CONTENT_VAULT_VER } from '../config/releaseVersion';
-import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import { getAgeBandPolicy, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { evaluateTextAgeGate } from '../services/ageContentGate';
 import { audioService } from '../services/audioPlayer';
 import { loadRadicals } from '../services/contentLoader';
@@ -39,6 +40,11 @@ export interface ZhDictionaryExample {
   a?: string;
 }
 
+export interface ZhDictionaryAltReading {
+  p: string;
+  v: string;
+}
+
 export interface ZhDictionaryEntry {
   h: string;
   t?: string;
@@ -46,6 +52,7 @@ export interface ZhDictionaryEntry {
   v: string;
   en?: string;
   hv: string;
+  alt?: ZhDictionaryAltReading[];
   pos?: string;
   lvl: string;
   hsk?: string;
@@ -466,7 +473,20 @@ export async function renderDictionaryScreen(root: HTMLElement, initialQuery = '
 
         <div style="margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
           ${w.v ? `<div style="font-size:17px;font-weight:800;color:var(--ac-ink);margin-bottom:4px;">${escapeHtml(w.v)}</div>` : ''}
-          ${w.en ? `<div style="font-size:13.5px;color:${w.v ? 'var(--ac-muted)' : 'var(--ac-ink)'};font-weight:${w.v ? '600' : '700'};">${w.v ? 'Nghĩa quốc tế: ' : 'Nghĩa (EN): '}${escapeHtml(w.en)}</div>` : ''}
+          ${
+            w.alt && w.alt.length > 0
+              ? `<div style="display:flex;flex-direction:column;gap:4px;margin:6px 0 8px;padding:8px 10px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);">
+                  <div style="font-size:11px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;letter-spacing:0.04em;">Cách đọc khác (đa âm)</div>
+                  ${w.alt
+                    .slice(0, 4)
+                    .map(
+                      (a) => `<div style="font-size:13px;color:var(--ac-ink-2);"><span class="pinyin" style="font-weight:800;margin-right:6px;">${colorizeTonePinyin(a.p)}</span>${escapeHtml(a.v)}</div>`,
+                    )
+                    .join('')}
+                </div>`
+              : ''
+          }
+          ${w.en ? `<div style="font-size:13px;color:var(--ac-muted);font-weight:600;">Nghĩa tham khảo (EN): ${escapeHtml(w.en)}</div>` : ''}
           <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--ac-ink-2);">
             ${w.hv ? `<span><strong>Âm Hán–Việt:</strong> <span style="color:var(--ac-brand-text);font-weight:800;">${escapeHtml(w.hv)}</span></span>` : ''}
             ${w.r ? `<span><strong>Bộ thủ chính:</strong> ${escapeHtml(safeRadicalGlyph(w.r))}</span>` : ''}
@@ -735,19 +755,11 @@ export async function renderDictionaryScreen(root: HTMLElement, initialQuery = '
     { key: 'saved', label: '★ Sổ tay đã lưu' },
   ];
 
+  const allowTheoryLabs = getAgeBandPolicy(activeBand).allowTheoryLabs;
   body.innerHTML = `
     <div data-dictionary-screen style="max-width:1120px;margin:0 auto;">
-      <section class="clay-card" style="padding:18px 20px;margin-bottom:14px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
-          <div>
-            <h1 style="margin:0;font-size:21px;font-weight:900;color:var(--ac-ink);">Từ điển Trung–Việt Yubao</h1>
-            <div style="font-size:13px;color:var(--ac-muted);margin-top:2px;">
-              ${payload.stats.totalWords.toLocaleString('vi-VN')} từ vựng phổ thông (Giáo trình + Mở rộng Bậc 1–6) · ${payload.stats.hanVietChars.toLocaleString('vi-VN')} chữ Hán–Việt · Phát âm chuẩn &amp; Bóc thanh điệu
-            </div>
-          </div>
-          <a href="#/path" class="btn btn-sm btn-soft">← Về Lộ trình học</a>
-        </div>
-
+      ${renderZhDictHubNavHtml('dictionary', { allowTheoryLabs })}
+      <section class="clay-card" style="padding:16px 18px;margin-bottom:14px;">
         <div class="ac-search-wrap" style="max-width:100%;">
           <span class="ac-search-icon" aria-hidden="true">${UI_STROKE_ICONS.search}</span>
           <input type="search" data-dict-input class="ac-search-input" value="${escapeHtml(query)}" placeholder="Tra chữ Hán (你好 / 學習), Pinyin (nihao / ni3), nghĩa Việt (xin chào) hoặc Hán–Việt (hảo)…" autofocus />
@@ -762,8 +774,8 @@ export async function renderDictionaryScreen(root: HTMLElement, initialQuery = '
         <div data-dict-count style="font-size:12px;font-weight:700;color:var(--ac-muted);margin-top:8px;"></div>
       </section>
 
-      <div style="display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:14px;align-items:start;">
-        <div data-dict-list style="max-height:70vh;overflow-y:auto;padding-right:4px;"></div>
+      <div class="yc-dict-grid">
+        <div data-dict-list class="yc-dict-list"></div>
         <div data-dict-detail-host></div>
       </div>
     </div>
