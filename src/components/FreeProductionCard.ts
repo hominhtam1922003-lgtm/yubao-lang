@@ -130,7 +130,7 @@ export function mountFreeProductionCard(
     container.innerHTML = `
       <section data-free-production-card="${escapeHtml(opts.prompt.id)}" data-fp-passed="${passed ? '1' : '0'}" style="margin-top:16px;padding:18px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid ${passed ? 'var(--ac-brand)' : 'var(--ac-border)'};text-align:left;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <span class="yw-room-pill" style="font-size:11.5px;">Tự tạo câu · Free Production</span>
+          <span class="yw-room-pill" style="font-size:11.5px;">Luyện tự đặt câu</span>
           <span style="font-size:12px;font-weight:700;color:var(--ac-muted);">
             Từ đích: <strong style="color:var(--ac-ink);">${escapeHtml(opts.prompt.targetWord)}</strong>
             ${opts.prompt.targetPinyinOrReading ? ` (${escapeHtml(opts.prompt.targetPinyinOrReading)})` : ''}

@@ -16,6 +16,7 @@ import { requestVoiceCloudGate } from '../components/VoiceConsentModal';
 import { parseHashRoute } from '../router';
 import { getDisplayUnitMeta } from './LangPathScreen';
 import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
+import { getStudyPrefs } from '../services/studyPrefs';
 import type { LangCode, LangUnit, LangVocabItem } from '../data/lang/langTypes';
 import { formatEnIpaForAccent } from '../data/lang/englishIpaData';
 import {
@@ -419,11 +420,21 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     questions = allowedPool.length > 0 ? buildLangHeartRecoverySession(course, allowedPool) : [];
   } else {
     const lp = langProg;
-    const safeMistakes = lp.mistakes.filter((m) => {
-      if (ageBand === 'adult') return true;
-      if (m.unitId && !allowedUnitIds.has(m.unitId)) return false;
-      return !evaluateTextAgeGate(`${m.text} ${m.meaningVi}`, ageBand);
-    });
+    const safeMistakes = lp.mistakes
+      .map((m) => {
+        const matched = allWords.find((w) => w.id === m.id || w.text.trim().toLowerCase() === m.text.trim().toLowerCase());
+        const resolvedMeaning =
+          matched?.meaningVi && matched.meaningVi.trim().toLowerCase() !== m.text.trim().toLowerCase()
+            ? matched.meaningVi
+            : m.meaningVi;
+        return { ...m, meaningVi: resolvedMeaning };
+      })
+      .filter((m) => {
+        if (!m.meaningVi || m.meaningVi.trim().toLowerCase() === m.text.trim().toLowerCase()) return false;
+        if (ageBand === 'adult') return true;
+        if (m.unitId && !allowedUnitIds.has(m.unitId)) return false;
+        return !evaluateTextAgeGate(`${m.text} ${m.meaningVi}`, ageBand);
+      });
     const mistakeWords: LangVocabItem[] = safeMistakes.map(
       (m) =>
         allWords.find((w) => w.id === m.id) ?? {
@@ -1245,10 +1256,15 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     const nq = queue[qIdx];
     const speakSample = nq?.sentenceTarget ?? nq?.targetText;
     const scheduledTok = questionToken;
-    if (speakSample && (nq.kind === 'listen-meaning' || nq.kind === 'listen-target' || nq.kind === 'listen-tap')) {
+    const studyPrefsNow = getStudyPrefs();
+    if (
+      studyPrefsNow.autoPlayQuestionAudio !== false &&
+      speakSample &&
+      (nq.kind === 'listen-meaning' || nq.kind === 'listen-target' || nq.kind === 'listen-tap')
+    ) {
       autoPlayTimerId = window.setTimeout(() => {
         autoPlayTimerId = null;
-        if (!disposed && scheduledTok === questionToken) speakLangText(lang, speakSample, 0.96);
+        if (!disposed && scheduledTok === questionToken) speakLangText(lang, speakSample, studyPrefsNow.defaultAudioRate ?? 0.96);
       }, 200);
     }
   };
@@ -2261,7 +2277,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                         ? 'Thử nghe lại nhé!'
                         : 'Xem lại đáp án nhé'
               }</strong>
-              ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span data-feedback-xp class="feedback-bar-xp-pill">${lastQuestionXp > 0 ? `+${lastQuestionXp} XP` : 'Đã chạm trần ngày'}</span>` : ''}
+              ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span data-feedback-xp class="feedback-bar-xp-pill">${lastQuestionXp > 0 ? `+${lastQuestionXp} XP` : 'Đủ mốc XP hôm nay'}</span>` : ''}
             </div>
             <div data-feedback-msg style="font-size:14px;font-weight:600;line-height:1.45;">${escapeHtml(adaptedFeedbackMsg.simpleVi)}</div>
             ${

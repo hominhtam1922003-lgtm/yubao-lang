@@ -10,6 +10,7 @@ import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
 import { openConfirmActionModal } from '../components/ConfirmActionModal';
 import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
+import { getStudyPrefs } from '../services/studyPrefs';
 import { getTrustedNowMs } from '../services/trustedClock';
 import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { filterLangWordsForAgeBand, filterZhWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
@@ -843,7 +844,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       qIdx = Math.min(questions.length - 1, qIdx + 1);
       persistMockDraft();
       render();
-      if (questions[qIdx]?.section === 'Nghe hiểu') playStimulus(questions[qIdx]);
+      if (questions[qIdx]?.section === 'Nghe hiểu' && getStudyPrefs().autoPlayQuestionAudio !== false) playStimulus(questions[qIdx]);
     });
     shell.body.querySelector<HTMLButtonElement>('[data-mt-submit]')?.addEventListener('click', (e) => {
       if (submittingExam) return;

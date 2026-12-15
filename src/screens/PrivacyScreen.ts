@@ -143,21 +143,21 @@ export async function renderPrivacyScreen(root: HTMLElement): Promise<() => void
         <section class="clay-card" data-privacy-sec="terms-refund" style="padding:20px 22px;">
           <h2 style="margin:0 0 8px;font-size:17.5px;font-weight:800;color:var(--ac-ink);">8. Điều khoản sử dụng &amp; Chính sách hoàn tiền (Miễn phí 0 đồng)</h2>
           <ul style="margin:0;padding-left:20px;display:grid;gap:7px;font-size:13.5px;color:var(--ac-ink-2);line-height:1.6;">
-            <li><strong>Hoàn toàn miễn phí (0 đồng):</strong> Toàn bộ bài học, kho âm thanh, phiếu ôn và tính năng trên Yubao Lang đều miễn phí. Không thu phí thuê bao, không bán gói nạp và không yêu cầu thẻ ngân hàng.</li>
-            <li><strong>Cửa hàng Ngọc không dùng tiền thật:</strong> Ngọc thưởng trong ứng dụng chỉ kiếm được thông qua việc hoàn thành bài học và ôn tập hằng ngày (riêng nhóm mầm non 4–6 tuổi được ẩn cửa hàng Ngọc). Ngọc không có giá trị quy đổi tiền mặt và không thể mua bằng tiền thật.</li>
+            <li><strong>Hoàn toàn miễn phí (0 đồng):</strong> Toàn bộ lộ trình học, kho âm thanh, từ điển, phiếu ôn và tính năng cốt lõi trên Yubao Lang đều miễn phí 0 đồng. Không thu phí thuê bao, không bán gói nạp và không yêu cầu thẻ ngân hàng.</li>
+            <li><strong>Không mua bán bằng tiền thật:</strong> Điểm thưởng học tập và lượt bảo vệ chuỗi học chỉ tặng tự động qua quá trình học (nhóm mầm non 4–6 tuổi được ẩn thống kê điểm số). Quyền gọi thoại AI trực tiếp (VIP thử nghiệm) chỉ cấp nội bộ miễn phí theo hạn mức máy chủ.</li>
             <li><strong>Chính sách hoàn tiền &amp; Hỗ trợ:</strong> Vì ứng dụng không phát sinh bất kỳ giao dịch thu tiền nào, người học và phụ huynh sẽ không bao giờ bị trừ tiền. Nếu phát hiện lỗi kỹ thuật, mất tiến độ hoặc cần hỗ trợ về tài khoản, bạn có thể gửi thư tới ${emailLinkHtml('data-privacy-terms-contact')} để được phản hồi trong vòng 72 giờ. Xem đầy đủ tại <a href="#/terms" style="font-weight:700;text-decoration:underline;">Trang Điều khoản &amp; Hoàn tiền</a>.</li>
           </ul>
         </section>
 
         <!-- MỤC 9: BẢO VỆ NỘI DUNG & GIỚI HẠN CHỐNG CHỤP / QUAY MÀN HÌNH -->
-        <section class="clay-card" data-privacy-sec="screen-protection" style="padding:20px 22px;">
-          <h2 style="margin:0 0 8px;font-size:17.5px;font-weight:800;color:var(--ac-ink);">9. Bảo vệ học liệu &amp; Giới hạn chống chụp / quay màn hình theo nền tảng</h2>
-          <ul style="margin:0;padding-left:20px;display:grid;gap:7px;font-size:13.5px;color:var(--ac-ink-2);line-height:1.6;">
+        <details class="clay-card" data-privacy-sec="screen-protection" style="padding:16px 22px;">
+          <summary style="cursor:pointer;font-size:15.5px;font-weight:800;color:var(--ac-ink);">9. Chi tiết kỹ thuật: Bảo vệ học liệu &amp; Giới hạn chống chụp / quay màn hình</summary>
+          <ul style="margin:10px 0 0;padding-left:20px;display:grid;gap:7px;font-size:13.5px;color:var(--ac-ink-2);line-height:1.6;">
             <li><strong>Android (.apk):</strong> Ứng dụng bật cờ <code>FLAG_SECURE</code> ở tầng hệ điều hành để chặn chụp ảnh màn hình và quay màn hình nội bộ thiết bị.</li>
             <li><strong>Windows (.exe):</strong> Ứng dụng bật khóa bảo vệ cửa sổ hệ điều hành (<code>SetWindowDisplayAffinity</code>) để công cụ chụp/quay màn hình chỉ thu được khung đen.</li>
             <li><strong>Web / PWA trên trình duyệt:</strong> Hệ thống áp dụng mức hạn chế tối đa phía trình duyệt (tạm che màn khi nhấn PrintScreen, chặn in trang mặc định ngoài Phiếu ôn tập phụ huynh, chặn kéo/lưu nhanh hình minh hoạ). Tuy nhiên, do giới hạn của mọi trình duyệt web, phiên bản Web <strong>không thể ngăn hoàn toàn</strong> công cụ chụp/quay màn hình cấp hệ điều hành hoặc thiết bị ghi hình từ bên ngoài.</li>
           </ul>
-        </section>
+        </details>
       </div>
     </div>
   `;

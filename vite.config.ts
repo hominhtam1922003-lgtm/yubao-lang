@@ -160,6 +160,16 @@ function contentStaticPlugin(base: string): Plugin {
       }
       sealContentDirSync(contentRoot, targetContent, 'content');
 
+      // YB-P0-SEC-02: Đóng gói từ điển Trung 6.331 từ sang nhị phân .ybc và xoá file JSON thuần khỏi dist/data/
+      const plainDictPath = path.join(outDir, 'data', 'zh-dictionary.json');
+      if (fs.existsSync(plainDictPath)) {
+        const dictJson = fs.readFileSync(plainDictPath, 'utf8');
+        const sealedDict = sealJsonFileToYbc('data/zh-dictionary.json', dictJson);
+        fs.writeFileSync(path.join(outDir, 'data', 'zh-dictionary.ybc'), sealedDict);
+        fs.unlinkSync(plainDictPath);
+        console.log('[Yubao Vault] Sealed dist/data/zh-dictionary.json -> zh-dictionary.ybc (plaintext removed)');
+      }
+
       // Kiểm định tự động chống rò rỉ Gemini API key / hardcoded Google API key vào bundle client (YL-134)
       const assetsDir = path.join(outDir, 'assets');
       if (fs.existsSync(assetsDir)) {

@@ -62,6 +62,10 @@ export async function renderDownloadAppScreen(root: HTMLElement): Promise<() => 
             : ''
         }
 
+        <div data-dl-release-status class="clay-card" style="padding:13px 16px;background:var(--ac-sky-soft, #E0F2FE);border-color:rgba(2,132,199,0.35);font-size:13px;color:var(--ac-ink);line-height:1.55;">
+          <strong>Lưu ý phát hành thực tế:</strong> Bản <strong>Web / PWA</strong> đang hoạt động đầy đủ 100% trên Điện thoại, iPad và Máy tính (có thể cài ngay từ trình duyệt để học toàn màn hình). Bộ cài gói <code>.exe</code> và <code>.apk</code> chỉ tải được khi bản phát hành trên GitHub Releases đã hoàn tất đính kèm tệp — nếu bấm gặp trang trống/404, hãy bấm <strong>Mở trang Releases</strong> bên dưới để xem trạng thái bản dựng mới nhất hoặc dùng trực tiếp bản Web/PWA.
+        </div>
+
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;">
           <section class="clay-card" data-download-card-windows style="padding:22px 20px;display:flex;flex-direction:column;gap:12px;">
             <div style="display:flex;align-items:center;gap:10px;">
@@ -122,14 +126,14 @@ export async function renderDownloadAppScreen(root: HTMLElement): Promise<() => 
           </div>
         </section>
 
-        <section class="clay-card" data-screen-protection-disclosure style="padding:16px 20px;">
-          <div style="font-size:14px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">${SHIELD_SVG} Bảo vệ chống chụp / quay màn hình theo từng nền tảng</div>
-          <ul style="margin:0;padding-left:18px;font-size:12.5px;color:var(--ac-ink-2);line-height:1.6;">
+        <details class="clay-card" data-screen-protection-disclosure style="padding:14px 20px;">
+          <summary style="cursor:pointer;font-size:13.5px;font-weight:800;color:var(--ac-ink);">${SHIELD_SVG} Chi tiết kỹ thuật: Bảo vệ chống chụp / quay màn hình theo từng nền tảng</summary>
+          <ul style="margin:10px 0 0;padding-left:18px;font-size:12.5px;color:var(--ac-ink-2);line-height:1.6;">
             <li><strong>Android (.apk):</strong> Bật cờ bảo mật hệ điều hành (<code>FLAG_SECURE</code>) chặn chụp ảnh màn hình và quay màn hình ứng dụng.</li>
             <li><strong>Windows (.exe):</strong> Bật khóa bảo vệ cửa sổ hệ điều hành (<code>SetWindowDisplayAffinity</code>) để công cụ chụp/quay màn hình chỉ thấy khung đen.</li>
             <li><strong>Trình duyệt Web / PWA:</strong> Áp dụng lớp hạn chế tối đa trong phạm vi trình duyệt (che màn khi nhấn PrintScreen, chặn in/lưu nhanh và kéo thả ảnh). Do giới hạn kiến trúc trình duyệt, Web <strong>không thể ngăn hoàn toàn</strong> phần mềm quay màn hình cấp hệ điều hành hoặc chụp bằng thiết bị ngoài — nên dùng bản <strong>.apk</strong> / <strong>.exe</strong> khi cần bảo vệ chặt hơn.</li>
           </ul>
-        </section>
+        </details>
       </div>
     </div>
   `;

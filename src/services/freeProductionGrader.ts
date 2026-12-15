@@ -259,7 +259,7 @@ export function gradeFreeProductionLocal(
     reasons.push('too-short');
   }
 
-  // Cụm J (55) + B4: Chống spam lặp & chuỗi vô nghĩa (vd "hello hello", "あいうえおこんにちは", "かきくけこ", "あばあばあば")
+  // Cụm J (55) + B4 + YB-P0-LEARN-03: Chống spam lặp & chuỗi vô nghĩa cho cả 3 ngôn ngữ (ZH / EN / JA)
   if (prompt.lang === 'en' || zhPinyinMode) {
     const words = stripPinyinTonesToAscii(raw)
       .split(/\s+/)
@@ -268,12 +268,41 @@ export function gradeFreeProductionLocal(
     if (words.length >= 3 && uniqueWords.size < Math.min(3, minUnits)) {
       reasons.push('repetitive-spam');
     }
+    if (prompt.lang === 'en') {
+      const enLower = raw.toLowerCase();
+      const targetLower = prompt.targetWord.toLowerCase().trim();
+      const restEn = targetLower ? enLower.replace(new RegExp(escapeRegExp(targetLower), 'gi'), ' ') : enLower;
+      const enGibberishRe = /(?:asdf|qwer|zxcv|hjkl|yuio|abcd|1234)|[bcdfghjklmnpqrstvwxyz]{5,}/i;
+      const enAnchorRe =
+        /\b(i|you|he|she|it|we|they|my|your|his|her|our|their|me|him|us|them|this|that|these|those|am|is|are|was|were|be|been|have|has|had|do|does|did|can|could|will|would|should|may|must|like|love|want|need|go|goes|went|come|eat|drink|see|watch|read|write|speak|study|learn|work|live|play|buy|take|make|give|know|think|feel|use|get|meet|visit|stay|a|an|the|in|on|at|to|for|with|from|of|about|and|but|or|because|so|if|when|very|really|always|often|today|tomorrow|yesterday|now|here|there|not|no|yes|please|thank|sorry|hello|good|nice|happy)\b/i;
+      const enWordsNoTarget = restEn.split(/[^a-z']+/).filter((w) => w.length >= 2);
+      const gibberishWordCount = enWordsNoTarget.filter((w) => !/[aeiouy]/i.test(w) || enGibberishRe.test(w)).length;
+      if (enGibberishRe.test(enLower) || (enWordsNoTarget.length >= 2 && gibberishWordCount >= Math.ceil(enWordsNoTarget.length / 2))) {
+        reasons.push('repetitive-spam');
+      } else if (!enAnchorRe.test(restEn)) {
+        reasons.push('grammar-invalid');
+      }
+    }
   } else {
     const normStr = normalizeForComparison(raw, prompt.lang);
     const chars = Array.from(normStr);
     const uniqueChars = new Set(chars);
     if (chars.length >= 4 && uniqueChars.size < 3) {
       reasons.push('repetitive-spam');
+    }
+    if (prompt.lang === 'zh') {
+      const zhTargetNorm = normalizeForComparison(prompt.targetWord, 'zh');
+      const restZh = zhTargetNorm ? normStr.replace(zhTargetNorm, '') : normStr;
+      const zhMashRe = /(?:asdf|qwer|zxcv|hjkl|abcd)|[bcdfghjklmnpqrstvwxyz]{5,}|[0-9]{4,}|(.{1,2})\1{2,}/iu;
+      const zhAnchorRe =
+        /(我|你|您|他|她|它|们|这|那|谁|什|么|哪|几|多|少|是|有|在|的|了|吗|呢|吧|啊|不|没|很|太|真|也|都|还|就|再|和|跟|给|对|从|到|把|被|让|比|为|去|来|回|出|进|上|下|吃|喝|看|听|说|读|写|学|做|想|要|能|会|可|以|喜|欢|爱|知|道|认|识|买|卖|用|开|关|坐|走|住|找|问|叫|请|谢|好|大|小|新|老|高|快|慢|忙|累|冷|热|今|明|昨|现|早|晚|时|候|天|年|月|日|家|人|爸|妈|哥|姐|弟|妹|老|师|学|生|朋|友|同|事|中|国|越|南|北|京|工|作|饭|水|茶|钱|书|车|路|店|院|校)/u;
+      const zhPinyinAnchorRe =
+        /\b(wo|ni|nin|ta|men|shi|you|zai|de|le|ma|ne|ba|bu|mei|hen|ye|dou|he|qu|lai|chi|he|kan|ting|shuo|xue|zuo|xiang|yao|neng|hui|hao|gao|xing|jiao|qing|xie|xi|huan|ai|jin|tian|ming|zuo|peng|you|lao|shi)[1-5]?\b/i;
+      if (zhMashRe.test(raw) || zhMashRe.test(normStr)) {
+        reasons.push('repetitive-spam');
+      } else if (restZh.length > 0 && !zhAnchorRe.test(restZh) && !zhPinyinAnchorRe.test(stripPinyinTonesToAscii(raw))) {
+        reasons.push('grammar-invalid');
+      }
     }
     if (prompt.lang === 'ja') {
       // B4 + GỐC 4: Chặn chuỗi gõ bừa theo hàng bảng chữ cái / lặp vô nghĩa / ký tự Latin-số rác / thiếu cấu trúc câu ngoài từ đích
@@ -347,7 +376,12 @@ export function gradeFreeProductionLocal(
     } else if (reasons.includes('missing-grammar-pattern')) {
       hintVi = `Câu chưa đúng khung cấu trúc cần luyện — hãy kiểm tra lại trật tự thành phần sau "${prompt.targetWord}" nhé!`;
     } else if (reasons.includes('grammar-invalid')) {
-      hintVi = 'Câu cần có cấu trúc ngữ pháp rõ ràng (vd trợ từ は/が/を/に/で hoặc đuôi câu lịch sự です/ます) — không ghép chuỗi ký tự rời rạc nhé!';
+      hintVi =
+        prompt.lang === 'ja'
+          ? 'Câu cần có cấu trúc ngữ pháp rõ ràng (vd trợ từ は/が/を/に/で hoặc đuôi câu lịch sự です/ます) — không ghép chuỗi ký tự rời rạc nhé!'
+          : prompt.lang === 'en'
+            ? 'Câu tiếng Anh cần có chủ ngữ và động từ/ngữ cảnh rõ ràng (vd I/You/We + am/is/like/have...) — không ghép từ rời rạc vô nghĩa nhé!'
+            : 'Câu tiếng Trung cần có chủ ngữ, động từ hoặc trợ từ rõ ràng (vd 我/你/他 + 是/有/在/喜欢/的/了...) — không ghép chữ rời rạc nhé!';
     } else if (reasons.includes('too-short')) {
       const unitLabel = prompt.lang === 'en' ? 'từ' : prompt.lang === 'zh' ? (zhPinyinMode ? 'âm tiết Pinyin' : 'chữ Hán') : 'ký tự tiếng Nhật';
       hintVi = `Câu còn hơi ngắn (${unitCount}/${minUnits} ${unitLabel}) — hãy viết thêm bối cảnh hoặc chủ ngữ để thành câu trọn vẹn nhé!`;

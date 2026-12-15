@@ -104,7 +104,7 @@ const ZH_FOUNDATION: FoundationCourseMeta = {
           badgeVi: 'Kiến thức cốt lõi 1/2',
           titleVi: 'Pinyin là gì và 1 âm tiết ghép như thế nào?',
           summaryVi:
-            'Chữ Hán (như 你, 好) là chữ tượng hình — nhìn nét chữ sẽ không tự đánh vần được như tiếng Việt. Vì vậy người ta tạo ra Pinyin (phiên âm bằng chữ cái Latin) để giúp bạn đọc chuẩn mọi chữ Hán và gõ tiếng Trung trên điện thoại.',
+            'Chữ Hán (như 日, 月, 山, 水 tượng hình hay 你, 好 ghép bộ) không ghép chữ cái để đánh vần trực tiếp như tiếng Việt. Vì vậy người ta tạo ra Pinyin (phiên âm bằng chữ cái Latin) để giúp bạn đọc chuẩn mọi chữ Hán và gõ tiếng Trung trên điện thoại.',
           formulaVi: '1 âm tiết Pinyin = Thanh mẫu (phụ âm đầu) + Vận mẫu (vần) + Thanh điệu (dấu)',
           cards: [
             { symbol: 'n + ǐ → nǐ', reading: '你', meaningVi: 'bạn', tipVi: 'Thanh mẫu n + Vận mẫu i + Thanh 3 (ˇ)', speakText: '你' },

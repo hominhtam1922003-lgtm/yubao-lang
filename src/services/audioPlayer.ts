@@ -49,6 +49,24 @@ class AudioService {
   private osInterruptListeners = new Set<() => void>();
   private recentAutoPlayLog = new Map<string, number[]>();
   private repeatGuardBlockedCount = 0;
+  private prefetchedUrls = new Set<string>();
+
+  /** Tải trước âm thanh câu kế tiếp (Audio Lookahead N+1) ở mức ưu tiên thấp để phát gần như 0ms khi chuyển câu. */
+  prefetch(relPath?: string | null): void {
+    if (!relPath || typeof fetch !== 'function') return;
+    if (!isSafeInternalAssetPath(relPath)) return;
+    const url = this.resolveUrl(relPath);
+    if (!url || this.prefetchedUrls.has(url)) return;
+    if (this.prefetchedUrls.size >= 120) return;
+    this.prefetchedUrls.add(url);
+    try {
+      void fetch(url, { mode: 'cors', credentials: 'omit' }).catch(() => {
+        this.prefetchedUrls.delete(url);
+      });
+    } catch {
+      this.prefetchedUrls.delete(url);
+    }
+  }
 
   getRepeatGuardStats(): { blockedCount: number } {
     return { blockedCount: this.repeatGuardBlockedCount };

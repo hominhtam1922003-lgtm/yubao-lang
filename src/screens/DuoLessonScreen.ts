@@ -23,6 +23,7 @@ import {
 import { requestVoiceCloudGate } from '../components/VoiceConsentModal';
 import { parseHashRoute } from '../router';
 import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
+import { getStudyPrefs } from '../services/studyPrefs';
 import {
   getAgeBandPolicy,
   isChildAgeBand,
@@ -1450,8 +1451,12 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     initQuestionState(queue[qIdx]);
     render();
     const nextQ = queue[qIdx];
+    const lookaheadAudio = queue[qIdx + 1]?.audio;
+    if (lookaheadAudio) audioService.prefetch(lookaheadAudio);
     const scheduledTok = questionToken;
+    const studyPrefsNow = getStudyPrefs();
     if (
+      studyPrefsNow.autoPlayQuestionAudio !== false &&
       (nextQ?.audio || nextQ?.sentenceHanzi || nextQ?.hanzi) &&
       (nextQ.kind === 'listen-hanzi' ||
         nextQ.kind === 'listen-tap' ||
@@ -1465,7 +1470,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         playWordAudio(
           nextQ.sourceWord?.audio && nextQ.audio === nextQ.sourceWord.audio && nextQ.sentenceHanzi && nextQ.sentenceHanzi !== nextQ.sourceWord.hanzi ? undefined : nextQ.audio,
           nextQ.sentenceHanzi ?? nextQ.hanzi,
-          1,
+          studyPrefsNow.defaultAudioRate ?? 1,
           () => {
             if (!disposed && scheduledTok === questionToken && !feedback) {
               autoplayBlockedHint = true;
@@ -2919,7 +2924,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                         ? 'Thử nghe lại nhé!'
                         : 'Xem lại đáp án nhé'
               }</strong>
-              ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span data-feedback-xp class="feedback-bar-xp-pill">${lastQuestionXp > 0 ? `+${lastQuestionXp} XP` : 'Đã chạm trần ngày'}</span>` : ''}
+              ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span data-feedback-xp class="feedback-bar-xp-pill">${lastQuestionXp > 0 ? `+${lastQuestionXp} XP` : 'Đủ mốc XP hôm nay'}</span>` : ''}
             </div>
             <div data-feedback-msg style="font-size:14px;font-weight:600;line-height:1.45;">${escapeHtml(adaptedFeedbackMsg.simpleVi)}</div>
             ${
@@ -4102,7 +4107,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   document.addEventListener('visibilitychange', onVisChange);
   document.addEventListener('keydown', onKey);
   render();
+  const initStudyPrefs = getStudyPrefs();
   if (
+    initStudyPrefs.autoPlayQuestionAudio !== false &&
     !showGrammarIntro &&
     queue[0]?.audio &&
     (queue[0].kind === 'listen-hanzi' ||
@@ -4118,7 +4125,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       playWordAudio(
         queue[0].sourceWord?.audio && queue[0].audio === queue[0].sourceWord.audio && queue[0].sentenceHanzi && queue[0].sentenceHanzi !== queue[0].sourceWord.hanzi ? undefined : queue[0].audio,
         queue[0].sentenceHanzi ?? queue[0].hanzi,
-        1,
+        initStudyPrefs.defaultAudioRate ?? 1,
         () => {
           if (!disposed && initTok === questionToken && !feedback) {
             autoplayBlockedHint = true;

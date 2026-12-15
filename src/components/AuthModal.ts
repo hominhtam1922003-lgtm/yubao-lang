@@ -340,14 +340,14 @@ export function openAuthModal(opts?: AuthModalOptions): void {
                   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
                     <button type="button" class="btn btn-sm ${emailMode === 'signup' ? 'btn-comm' : 'btn-soft'}" data-em-mode="signup" style="padding:8px 6px;font-size:12.5px;">Tạo tài khoản</button>
                     <button type="button" class="btn btn-sm ${emailMode === 'login' ? 'btn-comm' : 'btn-soft'}" data-em-mode="login" style="padding:8px 6px;font-size:12.5px;">Đã có tài khoản</button>
-                    <button type="button" class="btn btn-sm ${emailMode === 'otp' ? 'btn-comm' : 'btn-soft'}" data-em-mode="otp" style="padding:8px 6px;font-size:12.5px;">Email OTP</button>
+                    <button type="button" class="btn btn-sm ${emailMode === 'otp' ? 'btn-comm' : 'btn-soft'}" data-em-mode="otp" style="padding:8px 6px;font-size:12.5px;">Link Email</button>
                   </div>
                   ${
                     emailMode === 'otp'
                       ? `<input type="email" data-em-email value="${escapeHtml(emailDraft)}" placeholder="Địa chỉ email nhận liên kết" style="width:100%;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:600;" />
                          <div data-em-email-hint role="alert" style="display:${emailDraft.trim() && !EMAIL_FORMAT_RE.test(emailDraft.trim()) ? 'block' : 'none'};font-size:12px;font-weight:700;color:var(--ac-err-deep);margin-top:-6px;">Địa chỉ email chưa đúng định dạng (ví dụ: ten@gmail.com).</div>
                          <div data-auth-email-otp-info style="padding:9px 11px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12px;color:var(--ac-ink-2);line-height:1.5;">
-                           <strong>Đăng nhập không cần mật khẩu (Email OTP):</strong> Yubao gửi 1 liên kết xác minh an toàn vào hộp thư của bạn (hết hạn sau <strong>10 phút</strong>). Hoạt động ổn định trên Safari iPad/iPhone mà không cần thay đổi cài đặt bảo vệ của trình duyệt.
+                           <strong>Đăng nhập qua liên kết Email (không cần mật khẩu):</strong> Yubao gửi 1 đường dẫn xác minh 1 chạm vào hộp thư của bạn (hết hạn sau <strong>10 phút</strong> — chỉ cần bấm mở liên kết, không cần nhập mã số). Hoạt động ổn định trên Safari iPad/iPhone mà không cần thay đổi cài đặt bảo vệ của trình duyệt.
                          </div>
                          <button type="button" class="btn btn-comm" data-em-otp-send ${busy || !isAllConsentsSatisfied() || otpCooldownSec > 0 ? 'disabled' : ''} style="width:100%;">
                            ${

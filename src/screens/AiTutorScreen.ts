@@ -346,8 +346,8 @@ export async function renderAiTutorScreen(
             <p style="margin:0 0 12px;font-size:13.5px;color:var(--ac-muted);line-height:1.55;">
               ${
                 isSignedIn
-                  ? 'Tài khoản hiện tại của bạn đang ở gói thường (học trọn lộ trình, ôn FSRS & Radio miễn phí). Để gọi thoại 2 chiều thời gian thực với gia sư Yubao AI, vui lòng nâng cấp lên tài khoản VIP — quyền VIP được kiểm định trực tiếp phía máy chủ mỗi lần mở phiên.'
-                  : 'Hãy đăng nhập bằng tài khoản VIP (hoặc nâng cấp VIP) để mở phòng gọi thoại 2 chiều thời gian thực với gia sư Yubao AI. Toàn bộ lộ trình học, nghe mẫu và ôn tập FSRS vẫn miễn phí bình thường.'
+                  ? 'Tài khoản hiện tại của bạn đang học miễn phí trọn bộ Lộ trình, Từ điển, Ôn tập thông minh & Radio (0 đồng). Phòng Gọi thoại AI trực tiếp 2 chiều hiện mở theo diện cấp quyền thử nghiệm miễn phí (VIP nội bộ theo hạn mức máy chủ, không bán gói thu phí).'
+                  : 'Toàn bộ Lộ trình học, Từ điển, Nghe mẫu và Ôn tập thông minh đều miễn phí 0 đồng. Phòng Gọi thoại AI trực tiếp 2 chiều chỉ mở cho tài khoản được cấp quyền thử nghiệm nội bộ (miễn phí theo hạn mức máy chủ).'
               }
             </p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -364,7 +364,7 @@ export async function renderAiTutorScreen(
               data-live-vip-upgrade-panel
               style="display:${upgradePanelOpen ? 'block' : 'none'};margin-top:12px;padding:13px 14px;border-radius:12px;background:var(--ac-surface);border:1.5px solid rgba(217,119,6,0.45);font-size:13px;color:var(--ac-ink-2);line-height:1.55;"
             >
-              <div style="font-weight:800;color:var(--ac-ink);margin-bottom:4px;">Quyền lợi Gọi trực tiếp Yubao AI (VIP)</div>
+              <div style="font-weight:800;color:var(--ac-ink);margin-bottom:4px;">Quyền lợi Gọi trực tiếp Yubao AI (Cấp thử nghiệm nội bộ · 0 đồng)</div>
               <ul style="margin:0 0 8px;padding-left:18px;">
                 <li>Đối thoại giọng nói 2 chiều thời gian thực bằng đúng ngôn ngữ <strong>${escapeHtml(langLabel)}</strong> và từ đã học của bạn.</li>
                 <li>Đọc mẫu chậm + chuẩn, phân tích thanh điệu &amp; khẩu hình, sửa ngay và tự đưa lỗi + từ mới vào Ôn tập.</li>

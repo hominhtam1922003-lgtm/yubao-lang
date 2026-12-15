@@ -30,8 +30,8 @@ import { colorizeTonePinyin } from '../utils/pinyinLookup';
 import { shuffleWithSeed } from '../utils/shuffle';
 
 function cardLang(c: SrsCardRecord): 'zh' | 'en' | 'ja' {
-  if (c.tags.some((t) => t.startsWith('en-'))) return 'en';
-  if (c.tags.some((t) => t.startsWith('ja-'))) return 'ja';
+  if (c.key.startsWith('en:') || c.tags.includes('en') || c.tags.some((t) => t.startsWith('en-'))) return 'en';
+  if (c.key.startsWith('ja:') || c.tags.includes('ja') || c.tags.some((t) => t.startsWith('ja-'))) return 'ja';
   return 'zh';
 }
 
@@ -86,6 +86,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   const body = renderAppShell({ root, lang: activeLang, progress, settings });
 
   const hasCardsForActive = allCards.some((c) => cardLang(c) === activeLang);
+  const autoFallbackToAll = !hasCardsForActive && allCards.length > 0;
   let langFilter: 'all' | 'zh' | 'en' | 'ja' = hasCardsForActive ? activeLang : 'all';
   let reviewMode: 'flashcard' | 'recall' = 'flashcard';
   let filter: 'due' | 'weak' | 'bookmarked' | 'all' = 'due';
@@ -113,6 +114,41 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   let commutePhase: 'slow' | 'meaning' | 'normal' | 'recall' = 'slow';
   let commuteTimer: number | null = null;
   let showFrontPhonetic = settings.pinyinMode !== 'off';
+
+  const updateNativeBadgesAndMedia = (curCard?: SrsCardRecord | null) => {
+    try {
+      const navAny = navigator as unknown as {
+        setAppBadge?: (n: number) => Promise<void>;
+        clearAppBadge?: () => Promise<void>;
+        mediaSession?: {
+          metadata: unknown;
+          playbackState?: string;
+          setActionHandler?: (action: string, handler: (() => void) | null) => void;
+        };
+      };
+      const dueTotal = filterDueCards(allCards, 'due').length;
+      if (dueTotal > 0 && typeof navAny.setAppBadge === 'function') {
+        void navAny.setAppBadge(dueTotal).catch(() => {});
+      } else if (dueTotal === 0 && typeof navAny.clearAppBadge === 'function') {
+        void navAny.clearAppBadge().catch(() => {});
+      }
+      if (navAny.mediaSession && commuteActive && curCard) {
+        const MediaMetadataCtor = (globalThis as unknown as { MediaMetadata?: new (init: { title: string; artist: string; album: string }) => unknown }).MediaMetadata;
+        if (MediaMetadataCtor) {
+          navAny.mediaSession.metadata = new MediaMetadataCtor({
+            title: `${curCard.hanzi} — ${curCard.meaningVi}`,
+            artist: 'Yubao Lang · Nghe rảnh tay',
+            album: 'Ôn tập thông minh',
+          });
+        }
+        navAny.mediaSession.playbackState = 'playing';
+      } else if (navAny.mediaSession && !commuteActive) {
+        navAny.mediaSession.playbackState = 'none';
+      }
+    } catch {
+      // Trình duyệt không hỗ trợ App Badging hoặc Media Session API
+    }
+  };
 
   // Chế độ Ôn Phản Xạ (Active Recall 6 câu chấm thẳng vào FSRS)
   let recallQuestions: RecallQuestion[] = [];
@@ -691,16 +727,29 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         </div>
         ${
           commuteActive
-            ? `<div data-rv-commute-banner style="width:100%;max-width:520px;padding:9px 12px;border-radius:12px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;text-align:left;">
+            ? (() => {
+                updateNativeBadgesAndMedia(cur);
+                return `<div data-rv-commute-banner style="width:100%;max-width:520px;padding:9px 12px;border-radius:12px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;text-align:left;">
                  <div style="font-size:12.5px;font-weight:800;color:var(--ac-brand-text);">🎧 Nghe rảnh tay · ${escapeHtml(commutePhaseLabel)}</div>
                  <div style="display:flex;gap:6px;">
                    <button type="button" class="btn btn-sm btn-soft" data-rv-commute-next style="padding:3px 9px;font-size:11.5px;">Câu tiếp →</button>
                    <button type="button" class="btn btn-sm btn-soft" data-rv-commute-stop style="padding:3px 9px;font-size:11.5px;">Dừng</button>
                  </div>
+               </div>`;
+              })()
+            : (() => {
+                updateNativeBadgesAndMedia(null);
+                return '';
+              })()
+        }
+        <div data-rv-swipe-hint hidden style="position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;pointer-events:none;"></div>
+        ${
+          autoFallbackToAll && langFilter === 'all'
+            ? `<div data-rv-lang-fallback-note style="width:100%;max-width:520px;padding:7px 12px;border-radius:10px;background:var(--ac-sky-soft,#E0F2FE);border:1px solid rgba(2,132,199,0.35);color:var(--ac-ink);font-size:12px;font-weight:700;">
+                 ${activeLang === 'zh' ? 'Tiếng Trung' : activeLang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'} chưa có thẻ ôn — đang hiển thị tạm thẻ của ngôn ngữ khác bạn đã học.
                </div>`
             : ''
         }
-        <div data-rv-swipe-hint hidden style="position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;pointer-events:none;"></div>
         ${
           !isCurDue && filter === 'all'
             ? `<div data-rv-early-practice-note style="width:100%;max-width:500px;padding:7px 12px;border-radius:10px;background:var(--ac-gold-soft);border:1px solid var(--ac-gold);color:var(--ac-ink);font-size:12px;font-weight:700;">

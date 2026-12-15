@@ -19,6 +19,7 @@ import { getAgeBandPolicy, resolveEffectiveAgeBand } from '../services/ageBandPo
 import { evaluateTextAgeGate } from '../services/ageContentGate';
 import { audioService } from '../services/audioPlayer';
 import { loadRadicals } from '../services/contentLoader';
+import { unsealContentBytesToJson } from '../services/contentVault';
 import {
   preloadLangAudioManifest,
   resolvePackagedAudioPath,
@@ -97,19 +98,39 @@ async function loadZhDictionary(): Promise<ZhDictionaryPayload | null> {
       ? (import.meta as unknown as { env?: { BASE_URL?: string } }).env!.BASE_URL!
       : '/';
   const cleanBase = base.endsWith('/') ? base : `${base}/`;
-  const url = `${cleanBase}data/zh-dictionary.json?v=${encodeURIComponent(CONTENT_VAULT_VER)}`;
-  inflightDictionary = fetch(url)
-    .then(async (res) => {
+  const vQuery = encodeURIComponent(CONTENT_VAULT_VER);
+  const ybcUrl = `${cleanBase}data/zh-dictionary.ybc?v=${vQuery}`;
+  const jsonUrl = `${cleanBase}data/zh-dictionary.json?v=${vQuery}`;
+  inflightDictionary = (async (): Promise<ZhDictionaryPayload | null> => {
+    try {
+      const ybcRes = await fetch(ybcUrl);
+      if (ybcRes.ok) {
+        const bytes = new Uint8Array(await ybcRes.arrayBuffer());
+        const jsonText = unsealContentBytesToJson('data/zh-dictionary.json', bytes);
+        if (jsonText) {
+          const data = JSON.parse(jsonText) as ZhDictionaryPayload;
+          if (data && Array.isArray(data.words)) {
+            cachedDictionary = data;
+            return data;
+          }
+        }
+      }
+    } catch {
+      // fallback sang JSON trong môi trường dev/test
+    }
+    try {
+      const res = await fetch(jsonUrl);
       if (!res.ok) return null;
       const data = (await res.json()) as ZhDictionaryPayload;
       if (!data || !Array.isArray(data.words)) return null;
       cachedDictionary = data;
       return data;
-    })
-    .catch(() => null)
-    .finally(() => {
-      inflightDictionary = null;
-    });
+    } catch {
+      return null;
+    }
+  })().finally(() => {
+    inflightDictionary = null;
+  });
   return inflightDictionary;
 }
 

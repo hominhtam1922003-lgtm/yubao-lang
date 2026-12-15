@@ -26,6 +26,7 @@ import {
 } from '../services/phoneticScoringEngine';
 import { renderMicPermissionRecoveryHtml } from '../services/recorder';
 import { isAppleTouchDevice } from '../services/speechScore';
+import { isFeatureEnabled } from '../config/featureFlags';
 import { escapeHtml } from '../utils/html';
 import { UI_STROKE_ICONS } from './uiFlags';
 
@@ -161,7 +162,8 @@ export function renderSpeakingMicPanelHtml(props: SpeakingMicPanelProps): string
     ? evaluatePityOutcome(props.phoneticScore.verdict, props.attemptCount)
     : undefined;
 
-  const canUseSmartMic = props.canRec || props.hasAsr;
+  const voiceScoringEnabled = isFeatureEnabled('voiceScoring');
+  const canUseSmartMic = voiceScoringEnabled && (props.canRec || props.hasAsr);
   const activeListeningUi = props.isListeningAsr && !props.hasFeedback;
   const isAppleTouch = isAppleTouchDevice();
   const readyBtnLabel = isAppleTouch
@@ -204,7 +206,7 @@ export function renderSpeakingMicPanelHtml(props: SpeakingMicPanelProps): string
                 ? activeListeningUi
                   ? `<button type="button" class="btn btn-write" ${attrAsrStop} data-ptt-active="1" style="min-height:46px;padding:10px 18px;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;">${UI_STROKE_ICONS.stop} <span>${listeningBtnLabel}</span></button>`
                   : `<button type="button" class="btn btn-comm" ${attrAsr} data-ptt-trigger="1" ${props.hasFeedback || props.isRecording || props.state === 'analyzing' ? 'disabled' : ''} style="min-height:46px;padding:10px 20px;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;">${UI_STROKE_ICONS.mic} <span>${readyBtnLabel}</span></button>`
-                : `<button type="button" class="btn btn-soft" ${attrMicUnavail} ${props.hasFeedback ? 'disabled' : ''}>${UI_STROKE_ICONS.micOff} <span>Micro không khả dụng</span></button>`
+                : `<button type="button" class="btn btn-soft" ${attrMicUnavail} ${props.hasFeedback || !voiceScoringEnabled ? 'disabled' : ''}>${UI_STROKE_ICONS.micOff} <span>${voiceScoringEnabled ? 'Micro không khả dụng' : 'Chấm phát âm đang tạm bảo trì'}</span></button>`
             }
             ${
               props.recordedUrl

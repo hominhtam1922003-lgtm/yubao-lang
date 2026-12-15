@@ -34,8 +34,8 @@ export async function renderTermsScreen(root: HTMLElement): Promise<() => void> 
         <section class="clay-card" data-terms-sec="gems-weekly-pass" style="padding:20px 22px;">
           <h2 style="margin:0 0 8px;font-size:17.5px;font-weight:800;color:var(--ac-ink);">1. Ngọc học tập &amp; Gói Luyện Tuần (Hoàn toàn miễn phí 0 đồng)</h2>
           <ul style="margin:0;padding-left:20px;display:grid;gap:7px;font-size:13.5px;color:var(--ac-ink-2);line-height:1.6;">
-            <li><strong>Không dùng tiền thật:</strong> Toàn bộ bài học, âm thanh, phiếu ôn và tính năng trên Yubao Lang đều miễn phí 0 đồng. Ứng dụng không bán gói nạp, không thu phí định kỳ và không bao giờ yêu cầu thẻ ngân hàng.</li>
-            <li><strong>Cách nhận và dùng Ngọc:</strong> Ngọc học tập chỉ được thưởng từ việc hoàn thành bài học, mở rương thưởng và nhiệm vụ hằng ngày. Người học có thể dùng Ngọc trong ứng dụng để đổi nhân đôi điểm thưởng 15 phút hoặc mở <strong>Gói Luyện Tuần</strong> (hạn dùng tới hết Chủ nhật tuần hiện tại, có hộp xác nhận ghi rõ ngày hết hạn trước khi đổi); bảo vệ chuỗi học được tặng miễn phí theo lượt ân hạn tự động, không bán bằng Ngọc.</li>
+            <li><strong>Không dùng tiền thật (0 đồng):</strong> Toàn bộ lộ trình học, từ điển, âm thanh, phiếu ôn và ôn tập thông minh trên Yubao Lang đều miễn phí 0 đồng. Ứng dụng không bán gói nạp, không thu phí định kỳ và không bao giờ yêu cầu thẻ ngân hàng. Quyền gọi thoại AI thử nghiệm (VIP nội bộ) cũng chỉ được cấp miễn phí theo hạn mức máy chủ.</li>
+            <li><strong>Điểm thưởng học tập &amp; Chuỗi học:</strong> Điểm XP và lượt bảo vệ chuỗi học được tặng hoàn toàn tự động từ việc hoàn thành bài học và ôn tập đều đặn (không bán bằng tiền thật, không có cửa hàng mua bán).</li>
             <li><strong>Bảo vệ trẻ mầm non 4–6 tuổi:</strong> Nhóm 4–6 tuổi được ẩn hoàn toàn cửa hàng Ngọc, thống kê điểm số và bảng so sánh để bé học nhẹ nhàng qua âm thanh và hình ảnh.</li>
           </ul>
         </section>

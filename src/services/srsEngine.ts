@@ -1,4 +1,5 @@
 import { createEmptyCard, fsrs, generatorParameters, Rating, State, type Grade } from 'ts-fsrs';
+import { isFeatureEnabled } from '../config/featureFlags';
 import type { CardFacet, ExampleSentence, ReviewRating } from '../types/curriculum';
 import {
   getDb,
@@ -657,6 +658,7 @@ export function hasActiveWeeklyPracticePass(
   progress: Pick<ProgressRecord, 'purchasedPasses'>,
   weekKey = currentWeekKey(),
 ): boolean {
+  if (!isFeatureEnabled('weeklyPracticePass')) return false;
   return (progress.purchasedPasses ?? []).includes(`weekly-drill:${weekKey}`);
 }
 

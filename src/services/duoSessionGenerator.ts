@@ -2017,10 +2017,21 @@ export function buildVariedMistakeSession(
 ): DuoQuestion[] {
   const seed = seedOverride ?? Date.now() % 10000;
   const qs: DuoQuestion[] = [];
-  // Lọc bỏ mục ghi chú tổng hợp không phải từ tiếng Trung (vd "Phát âm / Thanh điệu" gây mất âm & vỡ thẻ)
-  const slice = mistakes.filter((m) => /[\u4e00-\u9fff]/.test(m.hanzi)).slice(0, 7);
+  // Lọc bỏ mục ghi chú tổng hợp không phải từ tiếng Trung hoặc bị lỗi nghĩa trùng mặt chữ (YB-P0-LEARN-02)
   const wordById = new Map(fallbackWords.map((w) => [w.id, w]));
   const wordByHanzi = new Map(fallbackWords.map((w) => [w.hanzi.trim(), w]));
+  const slice = mistakes
+    .filter((m) => /[\u4e00-\u9fff]/.test(m.hanzi))
+    .map((m) => {
+      const matched = wordById.get(m.id) ?? wordByHanzi.get(m.hanzi.trim());
+      const resolvedMeaning =
+        matched?.meaningVi && matched.meaningVi.trim() !== m.hanzi.trim()
+          ? matched.meaningVi
+          : m.meaningVi;
+      return { ...m, meaningVi: resolvedMeaning };
+    })
+    .filter((m) => Boolean(m.meaningVi?.trim()) && m.meaningVi.trim() !== m.hanzi.trim())
+    .slice(0, 7);
 
   slice.forEach((m, i) => {
     const matchedWord = wordById.get(m.id) ?? wordByHanzi.get(m.hanzi.trim());
