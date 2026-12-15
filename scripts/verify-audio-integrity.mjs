@@ -150,6 +150,20 @@ export function collectSpokenDemand(root = DEFAULT_ROOT) {
     }
   }
 
+  // Từ điển Trung-Việt (DictionaryScreen.ts) + các âm tiết Hán tự đơn trong SentenceToneBreakdown.ts
+  const zhDictPath = path.join(root, 'public', 'data', 'zh-dictionary.json');
+  if (fs.existsSync(zhDictPath)) {
+    const dictData = JSON.parse(fs.readFileSync(zhDictPath, 'utf8'));
+    for (const w of dictData.words || []) {
+      if (typeof w?.h === 'string' && w.h.trim()) {
+        addDemandText(demand.zh, w.h);
+        for (const ch of Array.from(w.h.replace(/[^\u4e00-\u9fff]/g, ''))) {
+          addDemandText(demand.zh, ch);
+        }
+      }
+    }
+  }
+
   return demand;
 }
 
