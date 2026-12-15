@@ -605,8 +605,8 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
           <div style="display:flex;flex-direction:column;gap:12px;">
             ${SANDHI_RULES.map(
               (r) => `
-              <div style="padding:14px 16px;border-radius:16px;background:#FFF9F0;border:2px solid #E5D5BE;">
-                <div style="font-weight:900;font-size:15px;color:#9A3412;margin-bottom:4px;">${escapeHtml(r.title)}</div>
+              <div style="padding:14px 16px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border-strong);">
+                <div style="font-weight:900;font-size:15px;color:var(--ac-warn);margin-bottom:4px;">${escapeHtml(r.title)}</div>
                 <div style="font-size:13px;color:var(--ac-muted);margin-bottom:10px;">${escapeHtml(r.ruleVi)}</div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;">
                   ${r.examples
@@ -699,7 +699,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
       const drillHtml =
         mpQuiz.length > 0
           ? mpDone
-            ? `<div style="padding:18px;border-radius:16px;background:#ECFDF5;border:2px solid #16A34A;text-align:center;margin-bottom:16px;">
+            ? `<div style="padding:18px;border-radius:16px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);text-align:center;margin-bottom:16px;">
                 <h3 style="margin:0 0 8px;">Hoàn thành Luyện Cặp Âm Việt! Đúng ${mpScore}/${mpQuiz.length} câu</h3>
                 <button type="button" class="btn btn-sm btn-comm" data-py-start-mp>↻ Luyện lại 8 cặp âm</button>
               </div>`
@@ -707,11 +707,11 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
                 const cur = mpQuiz[mpIdx];
                 const target = cur.pair[cur.pickTarget];
                 return `
-                  <div style="padding:18px;border-radius:18px;background:#FEF3C7;border:2px solid #D97706;margin-bottom:16px;">
+                  <div style="padding:18px;border-radius:18px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);margin-bottom:16px;">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
-                      <span class="yw-room-pill" style="background:#B45309;">CẶP ÂM ${mpIdx + 1}/${mpQuiz.length} · ${escapeHtml(cur.pair.title)}</span>
+                      <span class="yw-room-pill" style="background:var(--ac-gold-deep);color:#FFFFFF;">CẶP ÂM ${mpIdx + 1}/${mpQuiz.length} · ${escapeHtml(cur.pair.title)}</span>
                       <div style="display:flex;align-items:center;gap:10px;">
-                        <span style="font-weight:900;color:#92400E;">Đúng: ${mpScore}</span>
+                        <span style="font-weight:900;color:var(--ac-warn);">Đúng: ${mpScore}</span>
                         <button type="button" class="btn btn-sm btn-soft" data-py-exit-mp>Thoát luyện tai</button>
                       </div>
                     </div>

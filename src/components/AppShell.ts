@@ -541,22 +541,6 @@ export function renderAppShell(opts: {
     </div>
   `;
 
-  opts.root.querySelectorAll<HTMLButtonElement>('[data-rail-toggle]').forEach((toggleBtn) => {
-    toggleBtn.addEventListener('click', () => {
-      audioService.playSfx('tap');
-      const targetKey = toggleBtn.dataset.railToggle;
-      if (!targetKey) return;
-      const bodyEl = opts.root.querySelector<HTMLElement>(`[data-rail-drawer-body="${targetKey}"]`);
-      const cardEl = toggleBtn.closest<HTMLElement>('.ac-rail-collapsible-card');
-      if (!bodyEl) return;
-      const willExpand = bodyEl.classList.contains('is-collapsed');
-      bodyEl.classList.toggle('is-collapsed', !willExpand);
-      bodyEl.classList.remove('is-desktop-collapsed');
-      cardEl?.classList.toggle('is-expanded', willExpand);
-      toggleBtn.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
-    });
-  });
-
   opts.root.querySelectorAll<HTMLAnchorElement>('.ac-nav-item, .ac-mobile-tool-pill').forEach((navLink) => {
     navLink.addEventListener('click', () => {
       audioService.playSfx('tap');

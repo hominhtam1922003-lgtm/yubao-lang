@@ -425,7 +425,7 @@ export async function renderSongLabScreen(
     if (!selectedToken) {
       slot.innerHTML = `
         <div style="padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1px dashed var(--ac-border);font-size:12.5px;color:var(--ac-muted);line-height:1.5;">
-          Chạm vào bất kỳ chữ nào trong lời bài hát bên phải để nghe phát âm chuẩn &amp; lưu ngay vào kho Ôn tập.
+          Chạm vào bất kỳ chữ nào trong lời bài hát để nghe phát âm chuẩn &amp; lưu ngay vào kho Ôn tập.
         </div>
       `;
       return;
@@ -443,7 +443,7 @@ export async function renderSongLabScreen(
             </div>
             ${
               needsCustomVi
-                ? `<input type="text" data-song-custom-meaning value="${escapeHtml(customMeaningDraft)}" placeholder="Nhập nghĩa tiếng Việt ngắn..." style="margin-top:6px;width:100%;padding:6px 10px;border-radius:9px;border:1px solid var(--ac-border-strong);background:#FFF;font-size:13px;" />`
+                ? `<input type="text" data-song-custom-meaning value="${escapeHtml(customMeaningDraft)}" placeholder="Nhập nghĩa tiếng Việt ngắn..." style="margin-top:6px;width:100%;padding:6px 10px;border-radius:9px;border:1px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:13px;" />`
                 : `<div style="font-size:14.5px;font-weight:800;color:var(--ac-ink);margin-top:4px;">${escapeHtml(tok.meaningVi)}</div>`
             }
             ${tok.toneAlert ? `<div style="font-size:12px;color:#92400E;font-weight:700;margin-top:4px;">⚠ ${escapeHtml(tok.toneAlert)}</div>` : ''}

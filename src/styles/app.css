@@ -2460,8 +2460,8 @@ body {
 .ac-mobile-tools-strip { display: none; }
 .ac-nav-label-short { display: none; }
 
-/* Điện thoại (<= 780px): Thanh trên kính mờ gọn + Dải công cụ vuốt ngang + Tab đáy kính mờ nổi */
-@media (max-width: 780px) {
+/* Điện thoại (< 720px): Thanh trên kính mờ gọn + Dải công cụ vuốt ngang + Tab đáy kính mờ nổi */
+@media (max-width: 719px) {
   .ac-mobile-header {
     position: sticky;
     top: 0;
@@ -2569,7 +2569,7 @@ body {
   }
 }
 
-@media (max-width: 780px) {
+@media (max-width: 719px) {
   .ac-layout { grid-template-columns: 1fr; grid-template-rows: auto auto; }
   .ac-rail {
     grid-column: 1 / -1;
@@ -3342,9 +3342,8 @@ html[data-backdrop='night'] textarea::placeholder {
 }
 
 /* Giảm nhẹ độ gắt trên các banner tiêu đề màu đậm để tổng thể đêm thật dịu mắt */
-html[data-backdrop='night'] .yw-path-unit-header:not(.is-locked-unit),
 html[data-backdrop='night'] .yb-pwa-banner {
-  filter: brightness(0.86) saturate(0.84);
+  filter: brightness(0.92) saturate(0.9);
 }
 
 
@@ -3353,7 +3352,8 @@ html[data-backdrop='night'] .yb-pwa-banner {
  * (Phone <720px · iPad Dọc 720–959px · iPad Ngang 960–1179px · Laptop 1180–1535px · PC 2K >=1536px)
  * ========================================================================== */
 
-:root {
+html,
+html[data-backdrop='default'] {
   --ac-brand: #0F766E;
   --ac-brand-top: #14B8A6;
   --ac-brand-deep: #115E59;
@@ -3450,7 +3450,7 @@ html[data-backdrop='night'] .yb-pwa-banner {
 .ac-sidebar-foot {
   margin-top: auto;
   padding-top: 10px;
-  border-top: 1px solid #F1F5F9;
+  border-top: 1px solid var(--ac-border);
 }
 
 .yc-sidebar-user {
@@ -3459,8 +3459,8 @@ html[data-backdrop='night'] .yb-pwa-banner {
   gap: 10px;
   padding: 9px 10px;
   border-radius: 13px;
-  background: #F8FAFC;
-  border: 1px solid #E2E8F0;
+  background: var(--ac-surface-soft);
+  border: 1px solid var(--ac-border);
   text-decoration: none;
   color: var(--ac-ink);
   transition: border-color 0.15s ease, background 0.15s ease;
@@ -3468,8 +3468,8 @@ html[data-backdrop='night'] .yb-pwa-banner {
 
 .yc-sidebar-user:hover,
 .yc-sidebar-user.is-active {
-  background: #ECFDF5;
-  border-color: #0F766E;
+  background: var(--ac-nav-active-bg);
+  border-color: var(--ac-brand);
 }
 
 .yc-sidebar-avatar {
@@ -3681,14 +3681,18 @@ html[data-backdrop='night'] .yb-pwa-banner {
 }
 
 .yw-path-unit-header {
-  background: #FFFFFF !important;
+  background: transparent !important;
   color: var(--ac-ink) !important;
   border: none !important;
-  border-bottom: 1px solid #F1F5F9 !important;
+  border-bottom: 1px solid var(--ac-border) !important;
   border-radius: 0 !important;
   padding: 0 0 14px !important;
   margin-bottom: 14px !important;
   box-shadow: none !important;
+}
+
+.yw-path-unit-header::after {
+  display: none !important;
 }
 
 .yw-path-unit-header h2 {
@@ -3697,9 +3701,9 @@ html[data-backdrop='night'] .yb-pwa-banner {
 }
 
 .yw-path-unit-header .ac-guidebook-btn {
-  background: #F8FAFC !important;
-  color: #0F766E !important;
-  border: 1px solid #CBD5E1 !important;
+  background: var(--ac-surface-soft) !important;
+  color: var(--ac-brand-text) !important;
+  border: 1px solid var(--ac-border-strong) !important;
   box-shadow: none !important;
 }
 
@@ -3820,6 +3824,9 @@ html[data-backdrop='night'] .yb-pwa-banner {
     padding: 8px 4px !important;
     gap: 4px !important;
   }
+  .ac-nav-item.yc-nav-profile-mobile-only {
+    display: none !important;
+  }
   .ac-nav-item-lead {
     flex-direction: column;
     gap: 4px;
@@ -3852,8 +3859,8 @@ html[data-backdrop='night'] .yb-pwa-banner {
     display: flex !important;
     height: 50px;
     padding: 6px 12px !important;
-    background: rgba(255, 255, 255, 0.96) !important;
-    border-bottom: 1px solid #E2E8F0 !important;
+    background: var(--ac-sidebar-bg) !important;
+    border-bottom: 1px solid var(--ac-sidebar-border) !important;
   }
   .ac-mobile-tools-strip {
     display: none !important;
@@ -3883,7 +3890,7 @@ html[data-backdrop='night'] .yb-pwa-banner {
     max-height: none !important;
     border-radius: 0 !important;
     border: none !important;
-    border-top: 1px solid #E2E8F0 !important;
+    border-top: 1px solid var(--ac-sidebar-border) !important;
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
     box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06) !important;
     flex-direction: row !important;
@@ -3923,6 +3930,15 @@ html[data-backdrop='night'] .yb-pwa-banner {
     width: 100%;
     overflow-x: auto;
     flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+  .yc-seg-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .yc-seg-tab {
+    padding: 6px 9px;
+    font-size: 12px;
+    flex: 0 0 auto;
   }
 }
 
@@ -4104,17 +4120,90 @@ html[data-backdrop='night'] .yb-pwa-banner {
   color: #FFFFFF;
 }
 
+html[data-backdrop='night'] .yc-hero-card {
+  background: rgba(30, 126, 107, 0.16) !important;
+  border-color: rgba(110, 199, 181, 0.28) !important;
+  color: var(--ac-ink) !important;
+}
+html[data-backdrop='night'] .ac-stage-bar {
+  border-bottom-color: var(--ac-border) !important;
+}
+html[data-backdrop='night'] .ac-stage-tab {
+  color: var(--ac-muted) !important;
+}
+html[data-backdrop='night'] .ac-stage-tab.is-active {
+  color: var(--ac-brand-text) !important;
+  border-bottom-color: var(--ac-brand-text) !important;
+}
+html[data-backdrop='night'] .yc-seg-tabs {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--ac-border);
+}
+html[data-backdrop='night'] .yc-seg-tab {
+  color: var(--ac-ink-2);
+}
+html[data-backdrop='night'] .yc-seg-tab.is-active {
+  background: var(--ac-surface-soft);
+  color: var(--ac-brand-text);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+html[data-backdrop='night'] .yc-nav-count {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ac-ink-2);
+}
+html[data-backdrop='night'] .ac-nav-item.is-active .yc-nav-count {
+  background: var(--ac-brand);
+  color: #FFFFFF;
+}
+html[data-backdrop='night'] .yc-pill-streak {
+  background: rgba(201, 142, 60, 0.22);
+  color: #FCD34D;
+}
+html[data-backdrop='night'] .yc-pill-mistake {
+  background: rgba(190, 71, 93, 0.24);
+  color: #FDA4AF;
+}
+html[data-backdrop='night'] .yc-icon-btn {
+  background: var(--ac-surface-soft);
+  border-color: var(--ac-border-strong);
+  color: var(--ac-ink-2);
+}
+html[data-backdrop='night'] .yc-icon-btn:hover {
+  border-color: var(--ac-brand-text);
+  color: var(--ac-brand-text);
+}
 html[data-backdrop='night'] .yc-song-lyrics-col,
 html[data-backdrop='night'] .yc-qnav-bar {
   background: var(--ac-surface);
   border-color: var(--ac-border);
 }
+html[data-backdrop='night'] .yc-lyric-line:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
 html[data-backdrop='night'] .yc-lyric-line.is-active {
   background: rgba(38, 146, 125, 0.18);
   border-color: var(--ac-brand);
+}
+html[data-backdrop='night'] .yc-qnav-pill {
+  background: var(--ac-surface-soft);
+  border-color: var(--ac-border-strong);
+  color: var(--ac-ink-2);
+}
+html[data-backdrop='night'] .yc-qnav-pill.is-answered {
+  background: rgba(38, 146, 125, 0.22);
+  border-color: rgba(110, 199, 181, 0.36);
+  color: var(--ac-brand-text);
+}
+html[data-backdrop='night'] .yc-qnav-pill.is-current {
+  background: var(--ac-brand);
+  border-color: var(--ac-brand);
+  color: #FFFFFF;
 }
 html[data-backdrop='night'] .yc-rhythm-dot {
   background: rgba(34, 40, 50, 0.86);
   border-color: var(--ac-border);
   color: var(--ac-muted);
+}
+html[data-backdrop='night'] .ac-sidebar {
+  border-right-color: var(--ac-sidebar-border) !important;
 }

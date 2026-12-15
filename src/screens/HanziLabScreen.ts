@@ -649,12 +649,12 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
           ${LOOKALIKE_GROUPS.map(
             (grp) => `
             <article class="clay-card" style="padding:14px 16px;">
-              <h3 style="margin:0 0 10px;font-size:15px;color:#9A3412;">${escapeHtml(formatHanziForDisplay(grp.titleVi))}</h3>
+              <h3 style="margin:0 0 10px;font-size:15px;color:var(--ac-warn);">${escapeHtml(formatHanziForDisplay(grp.titleVi))}</h3>
               <div style="display:flex;flex-direction:column;gap:8px;">
                 ${grp.chars
                   .map(
                     (c) => `
-                    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#FFF9F0;border:1.5px solid #E5D5BE;">
+                    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border-strong);">
                       <button type="button" class="hanzi btn btn-sm btn-soft" data-hl-speak="${escapeHtml(c.hanzi)}" style="font-size:24px;min-width:46px;">${escapeHtml(formatHanziForDisplay(c.hanzi))}</button>
                       <div style="flex:1;">
                         <div style="font-weight:900;font-size:13.5px;">${settings.pinyinMode !== 'off' ? `<span class="pinyin">${colorizeTonePinyin(c.pinyin)}</span> · ` : ''}${escapeHtml(c.vi)}</div>

@@ -481,8 +481,8 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                 </div>
                 <h2 style="margin:3px 0 3px;font-size:21px;font-weight:800;color:#FFFFFF;">${escapeHtml(f0Course.stageTitleVi)}</h2>
                 <div style="font-size:13.5px;opacity:0.92;">${escapeHtml(f0Course.stageSubtitleVi)}</div>
-                <div style="margin-top:10px;height:7px;max-width:240px;border-radius:999px;background:rgba(255,255,255,0.28);overflow:hidden;">
-                  <div data-f0-progress-bar data-f0-pct="${f0Pct}" style="height:100%;width:${f0Pct}%;background:#FFFFFF;border-radius:999px;"></div>
+                <div style="margin-top:10px;height:7px;max-width:240px;border-radius:999px;background:var(--ac-bg-soft,#E2E8F0);overflow:hidden;">
+                  <div data-f0-progress-bar data-f0-pct="${f0Pct}" style="height:100%;width:${f0Pct}%;background:var(--ac-brand,#0F766E);border-radius:999px;"></div>
                 </div>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -865,8 +865,8 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                     </div>
                     <h2 style="margin:3px 0 3px;font-size:21px;font-weight:800;color:#FFFFFF;">${escapeHtml(displayUnitTitle)}</h2>
                     <div style="font-size:13.5px;opacity:0.94;">${escapeHtml(displayUnitSub)}</div>
-                    <div style="margin-top:10px;height:7px;max-width:240px;border-radius:999px;background:rgba(255,255,255,0.28);overflow:hidden;">
-                      <div style="height:100%;width:${unitPct}%;background:#FFFFFF;border-radius:999px;"></div>
+                    <div style="margin-top:10px;height:7px;max-width:240px;border-radius:999px;background:var(--ac-bg-soft,#E2E8F0);overflow:hidden;">
+                      <div style="height:100%;width:${unitPct}%;background:var(--ac-brand,#0F766E);border-radius:999px;"></div>
                     </div>
                   </div>
                   <button type="button" class="ac-guidebook-btn" data-open-lang-gb="${u.id}" data-open-lang-gb-seq="${displayUnitSeq}">
