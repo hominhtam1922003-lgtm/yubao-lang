@@ -1,6 +1,7 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
 import { renderLangAppShell } from '../components/LangShell';
+import { renderMediaHubNavHtml } from '../components/HubNav';
 import {
   canRevealListeningTranscript,
   getDefaultRadioSpeedForStage,
@@ -96,10 +97,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
       // Lỗi 110: Giữ thứ tự tập tăng dần (1, 2, 3...) thay vì đảo nhảy số
       const units = [...rawUnits].sort((a, b) => a.id - b.id);
       body.innerHTML = `
-        <div style="margin-bottom:16px;">
-          <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Đài Radio & Nhập Vai · ${escapeHtml(course.schoolNameVi)}</h1>
-          <div style="font-size:14px;color:var(--ac-muted);">Nghe hội thoại 2 tốc độ (ẩn phụ đề mặc định) rồi vào tình huống nhập vai đối đáp thực chiến.</div>
-        </div>
+        ${renderMediaHubNavHtml(lang, 'radio', { hideSongs: resolveEffectiveAgeBand(settings) === '4-6' })}
         <div class="ac-stage-bar" style="margin-bottom:18px;">
           ${allowedStages
             .map(

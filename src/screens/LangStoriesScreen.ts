@@ -1,6 +1,7 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
 import { renderLangAppShell } from '../components/LangShell';
+import { renderMediaHubNavHtml } from '../components/HubNav';
 import type { LangCode } from '../data/lang/langTypes';
 import { isTopicAllowedForPreschool, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { filterLangWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
@@ -84,10 +85,7 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
       // Lỗi 110: Giữ nguyên thứ tự chủ đề tăng dần (1, 2, 3...) thay vì đảo nhảy số
       const units = [...rawUnits].sort((a, b) => a.id - b.id);
       body.innerHTML = `
-        <div style="margin-bottom:16px;">
-          <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Truyện Tương Tác · ${escapeHtml(course.schoolNameVi)}</h1>
-          <div style="font-size:14px;color:var(--ac-muted);">Đọc từng lượt thoại kèm âm thanh 2 tốc độ (giọng mẫu chuẩn hoặc giọng thiết bị) và trả lời câu hỏi hiểu ý sau khi đọc xong truyện.</div>
-        </div>
+        ${renderMediaHubNavHtml(lang, 'stories', { hideSongs: resolveEffectiveAgeBand(settings) === '4-6' })}
         <div class="ac-stage-bar" style="margin-bottom:18px;">
           ${allowedStages
             .map(

@@ -1,5 +1,6 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderAppShell, renderFocusShell } from '../components/AppShell';
+import { renderMediaHubNavHtml } from '../components/HubNav';
 import {
   closeSentenceToneBreakdownModal,
   openSentenceToneBreakdownModal,
@@ -184,10 +185,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
       // Lỗi 110: Giữ nguyên thứ tự chủ đề tăng dần (1, 2, 3...) không để bộ xếp đọc rộng làm nhảy số chủ đề
       const list = [...rawList].sort((a, b) => a.topicId - b.topicId);
       body.innerHTML = `
-        <div style="margin-bottom:16px;">
-          <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Truyện Tương Tác</h1>
-          <div style="font-size:14px;color:var(--ac-muted);">Mở từng câu thoại kèm âm thanh thật, chạm bất kỳ chữ Hán nào để tra nghĩa &amp; lưu ôn tập, trả lời câu hỏi đọc hiểu cuối truyện.</div>
-        </div>
+        ${renderMediaHubNavHtml('zh', 'stories', { hideSongs: resolveEffectiveAgeBand(settings) === '4-6' })}
         ${renderContentLoadErrorBanner(loadErrors, 'Lỗi tải nội dung truyện tương tác')}
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">

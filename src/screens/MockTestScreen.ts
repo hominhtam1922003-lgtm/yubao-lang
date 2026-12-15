@@ -259,6 +259,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   let pendingSkipWarn = false;
   let showMockPinyin = stage <= 2;
   let skipWarnAcknowledgedOnce = false;
+  let examMode: 'taught' | 'stage' = 'stage';
 
   const lastResultStorageKey = (st: 1 | 2 | 3 | 4 = stage) => `yubao-mock-last-result-v1:${lang}:st${st}`;
   const loadSavedLastResult = (st: 1 | 2 | 3 | 4 = stage): { scorePct: number; correctCount: number; gradedCount: number; totalQuestions: number; at: string } | null => {
@@ -410,6 +411,15 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   const startExam = async () => {
     examLoadErrors = [];
     const bp = await buildMockBlueprintFromRepo(lang, stage, ageBand, examLoadErrors);
+    if (examMode === 'taught') {
+      const onlyTaught = bp.questions.filter((q) => q.inTaughtSet);
+      if (onlyTaught.length >= 4) {
+        bp.questions = onlyTaught.slice(0, 12);
+        bp.taughtQuestionCount = bp.questions.length;
+        bp.untaughtQuestionCount = 0;
+        bp.durationSec = 300;
+      }
+    }
     activeBlueprint = bp;
     questions = bp.questions;
     if (questions.length === 0 && examLoadErrors.length > 0) {
@@ -472,13 +482,23 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
           ${draftBannerHtml}
           ${lastResultBannerHtml}
           ${renderContentLoadErrorBanner(examLoadErrors, 'Lỗi tải đề kiểm tra')}
-          <div style="margin-bottom:10px;"><span class="yw-room-pill">Bài Kiểm Tra Tổng Hợp · ${lang === 'zh' ? 'Tiếng Trung' : lang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'}</span></div>
-          <h1 style="margin:0 0 8px;font-size:25px;color:var(--ac-ink);">Đề Kiểm Tra 4&nbsp;Kỹ&nbsp;Năng (8 phút)</h1>
-          <p style="margin:0 0 12px;font-size:14.5px;color:var(--ac-muted);line-height:1.55;">
-            16 câu cân bằng 4×4: <strong>Nghe hiểu · Từ vựng · Ngữ pháp · Đọc hiểu</strong>. Đạt từ <strong>70%</strong> trở lên trên các câu thuộc phạm vi đã học để mở khoá chặng tiếp theo (Đã học qua: <strong>${scoreInfo.coverage.coveragePct}%</strong> · Cao nhất: <strong>${scoreInfo.verified.mockBestPct}%</strong>).
+          <div style="margin-bottom:10px;"><span class="yw-room-pill">Kiểm Tra Năng Lực · ${lang === 'zh' ? 'Tiếng Trung' : lang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'}</span></div>
+          <h1 style="margin:0 0 8px;font-size:24px;color:var(--ac-ink);">Kiểm Tra 4&nbsp;Kỹ&nbsp;Năng</h1>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:14px;text-align:left;">
+            <button type="button" class="yw-match-card ${examMode === 'taught' ? 'is-selected' : ''}" data-mt-mode="taught" style="padding:12px 14px;align-items:flex-start;">
+              <div style="font-size:14px;font-weight:800;color:var(--ac-ink);">Ôn kiểm tra bài đã học</div>
+              <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">5 phút · chỉ lấy câu thuộc từ đã học, không dính từ lạ</div>
+            </button>
+            <button type="button" class="yw-match-card ${examMode === 'stage' ? 'is-selected' : ''}" data-mt-mode="stage" style="padding:12px 14px;align-items:flex-start;">
+              <div style="font-size:14px;font-weight:800;color:var(--ac-ink);">Thi vượt Chặng ${stage}</div>
+              <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">8 phút · 16 câu cân bằng 4×4 · đạt ≥70% mở chặng tiếp</div>
+            </button>
+          </div>
+          <p style="margin:0 0 12px;font-size:13.5px;color:var(--ac-muted);line-height:1.5;">
+            Đã học qua: <strong>${scoreInfo.coverage.coveragePct}%</strong> · Điểm cao nhất: <strong>${scoreInfo.verified.mockBestPct}%</strong>
           </p>
-          <div data-mt-disclaimer style="margin:0 0 16px;padding:10px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12.5px;color:var(--ac-ink-2);line-height:1.5;text-align:left;">
-            ${escapeHtml(MOCK_EXAM_DISCLAIMER_VI)} (Bài tự đánh giá trong ứng dụng — không thay thế kỳ thi chứng chỉ quốc tế.)
+          <div data-mt-disclaimer style="margin:0 0 14px;padding:9px 12px;border-radius:11px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12px;color:var(--ac-muted);line-height:1.45;text-align:left;">
+            ${escapeHtml(MOCK_EXAM_DISCLAIMER_VI)}
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-bottom:${stageLockNotice || lockedStages.length > 0 ? '10px' : '20px'};">
             ${([1, 2, 3, 4] as const)
@@ -515,6 +535,12 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
           }
         </section>
       `;
+      shell.body.querySelectorAll<HTMLElement>('[data-mt-mode]').forEach((b) => {
+        b.addEventListener('click', () => {
+          examMode = b.dataset.mtMode === 'taught' ? 'taught' : 'stage';
+          render();
+        });
+      });
       shell.body.querySelectorAll<HTMLElement>('[data-mt-st]').forEach((b) => {
         b.addEventListener('click', () => {
           const nextSt = (Number(b.dataset.mtSt) || 1) as 1 | 2 | 3 | 4;
@@ -621,10 +647,15 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
           }
 
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            ${
+              graded.gradedCount > graded.correctCount
+                ? `<a href="${lang === 'zh' ? '#/duo/mistakes' : `#/${lang}/mistakes`}" class="btn btn-comm" data-mt-drill-mistakes>Luyện ngay ${graded.gradedCount - graded.correctCount} câu vừa sai →</a>`
+                : ''
+            }
             <button type="button" class="btn btn-soft" data-mt-review-answers>
               ${showAnswerReview ? 'Ẩn chi tiết đáp án' : `Xem chi tiết kết quả (${graded.totalQuestions} câu)`}
             </button>
-            <button type="button" class="btn btn-comm" data-mt-retry>Làm đề mới</button>
+            <button type="button" class="btn ${graded.gradedCount > graded.correctCount ? 'btn-soft' : 'btn-comm'}" data-mt-retry>Làm đề mới</button>
             <a href="#/profile" class="btn btn-listen" data-mt-view-profile>Xem Hồ sơ Tiến độ</a>
             <a href="${backHref}" class="btn btn-soft">Về Lộ trình</a>
           </div>
@@ -690,6 +721,15 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
             ? `<div data-deaf-mode-banner style="margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-sky-soft, #E0F2FE);border:1px solid var(--ac-sky, #0284C7);font-size:12.5px;font-weight:700;color:var(--ac-ink);">Chế độ hỗ trợ nghe kém đang bật — câu Nghe hiểu hiển thị sẵn văn bản gợi ý thay cho nghe thuần.</div>`
             : ''
         }
+        <div class="yc-qnav-bar" role="navigation" aria-label="Điều hướng nhanh câu hỏi">
+          ${questions
+            .map((qq, idx) => {
+              const isCur = idx === qIdx;
+              const isAns = answers.has(qq.id);
+              return `<button type="button" class="yc-qnav-pill ${isCur ? 'is-current' : isAns ? 'is-answered' : ''}" data-mt-jump="${idx}" aria-label="Câu ${idx + 1}">${idx + 1}</button>`;
+            })
+            .join('')}
+        </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
           <span class="yw-room-pill">${escapeHtml(q.skillTagVi || q.section)} · Câu ${qIdx + 1}/${questions.length}</span>
           ${q.stimulusPinyin ? `<button type="button" class="btn btn-sm ${showMockPinyin ? 'btn-comm' : 'btn-soft'}" data-mt-toggle-py>Pinyin: ${showMockPinyin ? 'Bật' : 'Tắt'}</button>` : ''}
@@ -756,6 +796,17 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       </div>
     `;
 
+    shell.body.querySelectorAll<HTMLElement>('[data-mt-jump]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const target = Number(b.dataset.mtJump);
+        if (Number.isNaN(target) || target < 0 || target >= questions.length) return;
+        stopLangSpeech();
+        pendingSkipWarn = false;
+        qIdx = target;
+        persistMockDraft();
+        render();
+      });
+    });
     shell.body.querySelector('[data-mt-toggle-py]')?.addEventListener('click', () => {
       showMockPinyin = !showMockPinyin;
       render();

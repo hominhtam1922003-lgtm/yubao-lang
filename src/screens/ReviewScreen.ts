@@ -1,31 +1,23 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { State } from 'ts-fsrs';
 import { renderAppShell } from '../components/AppShell';
-import { renderLangFlagSvg } from '../components/uiFlags';
-import { openConfirmActionModal } from '../components/ConfirmActionModal';
-import { mountWeaknessAdvisorCard } from '../components/WeaknessAdvisorCard';
-import type { LangVocabItem } from '../data/lang/langTypes';
-import type { WordItem } from '../types/curriculum';
+import { renderReviewHubNavHtml } from '../components/HubNav';
 import { audioService } from '../services/audioPlayer';
 import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { evaluateTextAgeGate } from '../services/ageContentGate';
 import { renderConceptVisualBadgeHtml } from '../services/earlyLearnerAdapter';
 import type { SrsCardRecord } from '../services/db';
-import { recordDailyQuestProgress } from '../services/langProgressStore';
-import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { loadLangProgress, recordDailyQuestProgress } from '../services/langProgressStore';
+import { resolvePackagedAudioPath, speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { getMistakeCount } from '../services/mistakeBank';
 import { emitProgressMutated, safeScopedGetItem, safeScopedSetItem } from '../services/storageGuard';
 import { getBookmarkedCardKeys, getStudyPrefs, isCardBookmarked, toggleBookmarkedCard } from '../services/studyPrefs';
 import { getTrustedIsoDate } from '../services/trustedClock';
 import {
-  buyPracticePassWithGems,
-  currentWeekKey,
   ensureProgress,
   ensureSettings,
   filterDueCards,
   getAllCards,
-  getGems,
-  getWeeklyPracticePassStatus,
-  PRACTICE_PASS_GEM_PRICE,
   previewIntervals,
   restoreCardSnapshotForUndo,
   reviewCardAndAward,
@@ -35,6 +27,7 @@ import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
 import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
 import { colorizeTonePinyin } from '../utils/pinyinLookup';
+import { shuffleWithSeed } from '../utils/shuffle';
 
 function cardLang(c: SrsCardRecord): 'zh' | 'en' | 'ja' {
   if (c.tags.some((t) => t.startsWith('en-'))) return 'en';
@@ -66,6 +59,13 @@ function saveReviewedTodayCount(count: number): void {
   );
 }
 
+interface RecallQuestion {
+  card: SrsCardRecord;
+  options: string[];
+  picked: string | null;
+  ok: boolean | null;
+}
+
 export async function renderReviewScreen(root: HTMLElement): Promise<() => void> {
   const [progress, settings, rawAllCards] = await Promise.all([
     ensureProgress(),
@@ -73,7 +73,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     getAllCards(),
   ]);
   const activeBand = resolveEffectiveAgeBand(settings);
-  // B1: Lọc hàng đợi FSRS theo nhóm tuổi để không cho từ doanh nghiệp/BCT/người lớn lọt vào hồ sơ trẻ em
+  // B1: Lọc hàng đợi FSRS theo nhóm tuổi để không cho từ doanh nghiệp/người lớn lọt vào hồ sơ trẻ em
   const allCards =
     activeBand === 'adult'
       ? rawAllCards
@@ -83,29 +83,19 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
           return !evaluateTextAgeGate(probe, activeBand);
         });
   const activeLang = settings.activeLang ?? 'zh';
-  // Wave 15 (#10): Giữ nguyên trường ngôn ngữ đang học khi vào Ôn tập thông minh
   const body = renderAppShell({ root, lang: activeLang, progress, settings });
-  let focusedWeeklyPass = false;
-  try {
-    if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('yubao-review-focus') === 'weekly-pass') {
-      focusedWeeklyPass = true;
-      sessionStorage.removeItem('yubao-review-focus');
-    }
-  } catch {
-    // ignore private mode
-  }
+
   const hasCardsForActive = allCards.some((c) => cardLang(c) === activeLang);
   let langFilter: 'all' | 'zh' | 'en' | 'ja' = hasCardsForActive ? activeLang : 'all';
+  let reviewMode: 'flashcard' | 'recall' = 'flashcard';
   let filter: 'due' | 'weak' | 'bookmarked' | 'all' = 'due';
   let queue: SrsCardRecord[] = [];
   let idx = 0;
   let flipped = false;
   let reviewed = 0;
-  // Cụm M (99): Lưu bền bộ đếm "Đã ôn" theo ngày để tải lại trang không bị reset về 0
   let totalReviewedInVisit = loadReviewedTodayCount();
   let sessionXpEarned = 0;
   let questCreditedForQueue = false;
-  // Lỗi 144: Lưu snapshot thẻ vừa chấm gần nhất để hỗ trợ Hoàn tác (Undo)
   let lastUndo: {
     cardBefore: SrsCardRecord;
     prevIdx: number;
@@ -123,12 +113,36 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   let commutePhase: 'slow' | 'meaning' | 'normal' | 'recall' = 'slow';
   let commuteTimer: number | null = null;
   let showFrontPhonetic = settings.pinyinMode !== 'off';
-  let cleanupAdvisorCard: (() => void) | null = null;
-  let advisorHostEl: HTMLDivElement | null = null;
-  let mountedAdvisorLang: 'zh' | 'en' | 'ja' | null = null;
+
+  // Chế độ Ôn Phản Xạ (Active Recall 6 câu chấm thẳng vào FSRS)
+  let recallQuestions: RecallQuestion[] = [];
+  let recallIdx = 0;
+  let recallDone = false;
+  let recallScore = 0;
 
   const getLangFiltered = () =>
     langFilter === 'all' ? allCards : allCards.filter((c) => cardLang(c) === langFilter);
+
+  const playCardAudio = (card: SrsCardRecord, rate?: number, onDone?: () => void) => {
+    const effRate = rate ?? getStudyPrefs().defaultAudioRate;
+    stopLangSpeech();
+    const cl = cardLang(card);
+    const resolved = card.audio || resolvePackagedAudioPath(cl, card.hanzi);
+    if (resolved) {
+      void audioService.playDetailed(resolved, { rate: effRate, onEnd: onDone }).then((res) => {
+        if (!res.ok && res.reason !== 'superseded') {
+          if (cl === 'zh') speakChineseTts(card.hanzi, effRate, onDone);
+          else speakLangText(cl, card.hanzi, effRate, onDone);
+        }
+      });
+      return;
+    }
+    if (cl === 'en' || cl === 'ja') {
+      speakLangText(cl, card.hanzi, effRate, onDone);
+    } else {
+      speakChineseTts(card.hanzi, effRate, onDone);
+    }
+  };
 
   const stopCommuteMode = () => {
     commuteActive = false;
@@ -145,32 +159,49 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       return;
     }
     if (idx >= queue.length) idx = 0;
+    const curCard = queue[idx];
+    if (!curCard) {
+      stopCommuteMode();
+      return;
+    }
     if (commuteTimer !== null) {
       window.clearTimeout(commuteTimer);
       commuteTimer = null;
     }
+    const advanceAfter = (nextPhase: typeof commutePhase, ms: number) => {
+      if (commuteTimer !== null) window.clearTimeout(commuteTimer);
+      commuteTimer = window.setTimeout(() => {
+        if (disposed || !commuteActive) return;
+        commutePhase = nextPhase;
+        runCommuteStep();
+      }, ms);
+    };
     if (commutePhase === 'slow') {
       flipped = false;
       render();
-      playCard(0.76);
-      commuteTimer = window.setTimeout(() => {
-        commutePhase = 'meaning';
-        runCommuteStep();
-      }, 2400);
+      let settled = false;
+      const done = () => {
+        if (settled || disposed || !commuteActive) return;
+        settled = true;
+        advanceAfter('meaning', 950);
+      };
+      // Chờ đọc xong thật (tối đa 5.5s phòng fallback) thay vì cắt ngang sau 2.4s!
+      commuteTimer = window.setTimeout(done, 5500);
+      playCardAudio(curCard, 0.78, done);
     } else if (commutePhase === 'meaning') {
       flipped = true;
       render();
-      commuteTimer = window.setTimeout(() => {
-        commutePhase = 'normal';
-        runCommuteStep();
-      }, 1400);
+      advanceAfter('normal', 1500);
     } else if (commutePhase === 'normal') {
       render();
-      playCard(0.98);
-      commuteTimer = window.setTimeout(() => {
-        commutePhase = 'recall';
-        runCommuteStep();
-      }, 2400);
+      let settled = false;
+      const done = () => {
+        if (settled || disposed || !commuteActive) return;
+        settled = true;
+        advanceAfter('recall', 950);
+      };
+      commuteTimer = window.setTimeout(done, 4800);
+      playCardAudio(curCard, 0.98, done);
     } else {
       render();
       commuteTimer = window.setTimeout(() => {
@@ -178,7 +209,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         idx = (idx + 1) % queue.length;
         commutePhase = 'slow';
         runCommuteStep();
-      }, 2600);
+      }, 2200);
     }
   };
 
@@ -190,6 +221,38 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     runCommuteStep();
   };
 
+  const buildRecallSession = () => {
+    const scoped = getLangFiltered();
+    const due = filterDueCards(scoped, 'due');
+    const weak = filterDueCards(scoped, 'weak');
+    const seen = new Set<string>();
+    const ordered: SrsCardRecord[] = [];
+    for (const c of [...weak, ...due, ...scoped]) {
+      if (!seen.has(c.key) && c.meaningVi.trim()) {
+        seen.add(c.key);
+        ordered.push(c);
+      }
+      if (ordered.length >= 8) break;
+    }
+    const allMeanings = Array.from(new Set(scoped.map((c) => c.meaningVi.trim()).filter(Boolean)));
+    const seed = Date.now() % 10000;
+    recallQuestions = ordered.map((card, i) => {
+      const distractors = shuffleWithSeed(
+        allMeanings.filter((m) => m !== card.meaningVi.trim()),
+        seed + i * 29,
+      ).slice(0, 3);
+      return {
+        card,
+        options: shuffleWithSeed([card.meaningVi.trim(), ...distractors], seed + i * 41),
+        picked: null,
+        ok: null,
+      };
+    });
+    recallIdx = 0;
+    recallScore = 0;
+    recallDone = recallQuestions.length === 0;
+  };
+
   const rebuildQueue = (allowAutoQuickReview = false) => {
     stopCommuteMode();
     const scoped = getLangFiltered();
@@ -199,7 +262,6 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     } else {
       queue = filterDueCards(scoped, filter);
     }
-    // Nếu vừa học xong chưa có thẻ đến hạn, tự động chuyển sang ôn nhanh các thẻ đã học thay vì hiện màn hình trống!
     if (allowAutoQuickReview && filter === 'due' && queue.length === 0 && scoped.length > 0) {
       filter = 'all';
       queue = filterDueCards(scoped, 'all');
@@ -207,7 +269,6 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     queueGeneration += 1;
     idx = 0;
     flipped = false;
-    // Reset bộ đếm phiên khi đổi bộ lọc/queue (DT2-068 H202: không dồn reviewed từ queue trước)
     reviewed = 0;
     sessionXpEarned = 0;
     questCreditedForQueue = false;
@@ -217,21 +278,20 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   const playCard = (rate?: number) => {
     const cur = queue[idx];
     if (!cur) return;
-    const effRate = rate ?? getStudyPrefs().defaultAudioRate;
-    stopLangSpeech();
-    const cl = cardLang(cur);
-    if (cur.audio) {
-      void audioService.play(cur.audio, effRate).then((ok) => {
-        if (!ok) {
-          if (cl === 'zh') speakChineseTts(cur.hanzi, effRate);
-          else speakLangText(cl, cur.hanzi, effRate);
-        }
-      });
-    } else if (cl === 'en' || cl === 'ja') {
-      speakLangText(cl, cur.hanzi, effRate);
-    } else {
-      speakChineseTts(cur.hanzi, effRate);
-    }
+    playCardAudio(cur, rate);
+  };
+
+  let noticeExpireTimer: number | null = null;
+  const scheduleNoticeExpiry = () => {
+    if (noticeExpireTimer !== null) window.clearTimeout(noticeExpireTimer);
+    noticeExpireTimer = window.setTimeout(() => {
+      noticeExpireTimer = null;
+      if (disposed) return;
+      if (undoNotice) {
+        undoNotice = '';
+        render();
+      }
+    }, 5000);
   };
 
   const rateCurrent = async (rating: ReviewRating) => {
@@ -244,7 +304,6 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       const cardBefore: SrsCardRecord = JSON.parse(JSON.stringify(cur)) as SrsCardRecord;
       const isCardDue = filterDueCards([cur], 'due').length > 0;
       undoNotice = '';
-      // Cụm M (99): Ở lọc "Tất cả", thẻ CHƯA ĐẾN HẠN chỉ cho ôn xem lại nhanh — KHÔNG chấm lại FSRS / KHÔNG cộng XP vô hạn!
       if (!isCardDue && filter === 'all') {
         audioService.playSfx(rating === 'Again' ? 'err' : 'ok');
         if (myGen !== queueGeneration) return;
@@ -260,13 +319,11 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         return;
       }
 
-      // Ghi XP ngay theo từng thẻ cùng giao dịch ôn FSRS (DT2-068: thoát giữa chừng không mất XP, đổi lọc không trả trùng!)
       const res = await reviewCardAndAward(cur, rating, 6);
       const pos = allCards.findIndex((c) => c.key === res.card.key);
       if (pos >= 0) allCards[pos] = res.card;
       audioService.playSfx(rating === 'Again' ? 'err' : 'ok');
 
-      // Nếu người dùng đã đổi bộ lọc trong lúc ghi (bảo vệ thêm tầng generation token — DT2-068 H198)
       if (myGen !== queueGeneration) return;
 
       reviewed += 1;
@@ -275,10 +332,8 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       sessionXpEarned += res.xpAwarded;
       if (!questCreditedForQueue && (res.wasDue || reviewed >= 3)) {
         questCreditedForQueue = true;
-        // Nối phiên ôn FSRS vào Daily Quest Bài học (DT2-067)
         recordDailyQuestProgress({ lessons: 1 });
       }
-      // Cụm M (99): Phát tín hiệu cập nhật XP/mục tiêu/nhiệm vụ ở cột phải tức thì ngay khi chấm thẻ
       emitProgressMutated('review:rate');
       if (filter === 'due') {
         const stillDue = filterDueCards([res.card], 'due').length > 0;
@@ -345,35 +400,14 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     }
   };
 
-  let liveProgress = progress;
-  let passRenewNotice = '';
-  let passRenewErr = false;
-  let noticeExpireTimer: number | null = null;
-  const scheduleNoticeExpiry = () => {
-    if (noticeExpireTimer !== null) window.clearTimeout(noticeExpireTimer);
-    noticeExpireTimer = window.setTimeout(() => {
-      noticeExpireTimer = null;
-      if (disposed) return;
-      if (undoNotice || passRenewNotice) {
-        undoNotice = '';
-        passRenewNotice = '';
-        render();
-      }
-    }, 5000);
-  };
-
   const render = () => {
-    const passStatus = getWeeklyPracticePassStatus(liveProgress);
-    const requestedWeeklyPass = typeof window !== 'undefined' && window.location.hash.includes('pass=weekly');
     const langScoped = getLangFiltered();
     const dueCount = filterDueCards(langScoped, 'due').length;
     const weakCount = filterDueCards(langScoped, 'weak').length;
     const bmKeySet = new Set(getBookmarkedCardKeys());
     const bookmarkedCount = langScoped.filter((c) => bmKeySet.has(c.key)).length;
-    const zhCount = allCards.filter((c) => cardLang(c) === 'zh').length;
-    const enCount = allCards.filter((c) => cardLang(c) === 'en').length;
-    const jaCount = allCards.filter((c) => cardLang(c) === 'ja').length;
-    // Cụm I (53): Chấm Dễ 1 lần (reps === 1) chỉ là "Đang củng cố", cần >= 2 lần ôn đạt & stability >= 7 ngày mới tính "Thành thạo"
+    const mistakeCount = activeLang === 'zh' ? getMistakeCount() : loadLangProgress(activeLang).mistakes.length;
+    const mistakesHref = activeLang === 'zh' ? '#/duo/mistakes' : `#/${activeLang}/mistakes`;
     const masteredCount = langScoped.filter(
       (c) => c.card.state === State.Review && c.card.stability >= 7 && (c.card.reps ?? 0) >= 2,
     ).length;
@@ -384,84 +418,82 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         (c.card.state === State.Review && (c.card.stability < 7 || (c.card.reps ?? 0) < 2)),
     ).length;
     const newCount = Math.max(0, langScoped.length - masteredCount - learningCount);
+    const hasMultiLangCards =
+      new Set(allCards.map((c) => cardLang(c))).size > 1;
     const cur = queue[idx];
 
-    const weeklyPassBannerHtml =
-      passStatus.state === 'active'
-        ? `<div id="weekly-pass-section" data-rv-weekly-pass-section data-rv-pass-active style="margin-bottom:14px;padding:12px 14px;border-radius:12px;background:var(--ac-brand-soft);border:${focusedWeeklyPass ? '2.5px' : '1.5px'} solid var(--ac-brand);font-size:13px;font-weight:700;color:var(--ac-brand-text);${focusedWeeklyPass ? 'box-shadow:0 0 0 3px var(--ac-brand-ring);' : ''}">
-             ✓ Gói Luyện Tuần đang bật (+50% XP mỗi thẻ đến hạn · áp dụng cả 3 ngôn ngữ) · Hạn dùng: hết Chủ nhật (${escapeHtml(passStatus.expiryDateIso)}).
-           </div>`
-        : passStatus.state === 'expired' || requestedWeeklyPass || focusedWeeklyPass
-          ? `<div id="weekly-pass-section" data-rv-weekly-pass-section data-rv-pass-expired style="margin-bottom:14px;padding:12px 14px;border-radius:12px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);font-size:13px;color:var(--ac-ink);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-               <div>
-                 <div style="font-weight:800;color:var(--ac-err-deep);">Gói Luyện Tuần đã hết hạn${passStatus.lastExpiredDateIso ? ` (hết ngày ${escapeHtml(passStatus.lastExpiredDateIso)})` : ''}</div>
-                 <div style="font-size:12.5px;color:var(--ac-ink-2);margin-top:2px;">Quyền lợi +50% XP ôn thẻ đã tạm khoá. Gia hạn cho tuần mới (hạn hết Chủ nhật ${escapeHtml(passStatus.expiryDateIso)}) để tiếp tục nhận thưởng.</div>
-               </div>
-               <button type="button" class="btn btn-sm btn-comm" data-rv-renew-pass>Gia hạn ngay · ${PRACTICE_PASS_GEM_PRICE} Ngọc</button>
-             </div>`
-          : '';
-
     const headerHtml = `
-      <div style="margin-bottom:16px;">
-        <h1 style="margin:0 0 4px;font-size:23px;font-weight:800;color:var(--ac-ink);">Ôn tập Thông minh</h1>
-        <div style="font-size:14px;color:var(--ac-muted);">Tự động nhắc ôn đúng lúc cho cả 3 ngôn ngữ Trung · Anh · Nhật. Phím tắt: <strong>Space</strong> lật · <strong>1–4</strong> chấm · <strong>R</strong> nghe lại · <strong>P</strong> bật/tắt Pinyin.</div>
-      </div>
-      ${weeklyPassBannerHtml}
-      ${passRenewNotice ? `<div data-rv-pass-notice role="status" style="margin-bottom:12px;padding:9px 12px;border-radius:10px;background:${passRenewErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};border:1px solid ${passRenewErr ? 'var(--ac-err)' : 'var(--ac-brand)'};font-size:12.5px;font-weight:700;color:${passRenewErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(passRenewNotice)}</div>` : ''}
+      ${renderReviewHubNavHtml(activeLang, 'review', {
+        rightHtml: mistakeCount > 0
+          ? `<a href="${mistakesHref}" class="btn btn-sm btn-comm">Sửa ${mistakeCount} lỗi sai →</a>`
+          : '',
+      })}
 
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">
+      <div class="yc-kpi-grid" style="margin-bottom:14px;">
         <div class="clay-card" style="padding:12px 14px;">
-          <div style="font-size:11px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;">Thẻ mới</div>
-          <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">${newCount}</div>
+          <div style="font-size:11px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;">Đến hạn hôm nay</div>
+          <div style="font-size:21px;font-weight:900;color:var(--ac-ink);">${dueCount} <span style="font-size:12px;font-weight:700;color:var(--ac-muted);">(${newCount} mới)</span></div>
         </div>
         <div class="clay-card" style="padding:12px 14px;">
           <div style="font-size:11px;font-weight:800;color:var(--ac-gold-deep);text-transform:uppercase;">Đang củng cố</div>
-          <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">${learningCount}</div>
+          <div style="font-size:21px;font-weight:900;color:var(--ac-ink);">${learningCount}</div>
         </div>
         <div class="clay-card" style="padding:12px 14px;">
-          <div style="font-size:11px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;">Thành thạo (≥7 ngày)</div>
-          <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">${masteredCount}</div>
+          <div style="font-size:11px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;">Nhớ chắc (≥7 ngày)</div>
+          <div style="font-size:21px;font-weight:900;color:var(--ac-ink);">${masteredCount}</div>
         </div>
       </div>
 
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-        <span data-rv-scope-label style="font-size:12px;font-weight:800;color:var(--ac-muted);margin-right:2px;">Phạm vi ngôn ngữ:</span>
-        ${(
-          [
-            ['all', `Tất cả 3 ngôn ngữ (${allCards.length})`],
-            ['zh', `${renderLangFlagSvg('zh')}<span>Hoa (${zhCount})</span>`],
-            ['en', `${renderLangFlagSvg('en')}<span>Anh (${enCount})</span>`],
-            ['ja', `${renderLangFlagSvg('ja')}<span>Nhật (${jaCount})</span>`],
-          ] as const
-        )
-          .map(
-            ([id, lbl]) => `
-          <button type="button" class="btn btn-sm ${langFilter === id ? 'btn-comm' : 'btn-soft'}" data-rv-lang="${id}">${lbl}</button>
-        `,
-          )
-          .join('')}
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn btn-sm ${reviewMode === 'flashcard' ? 'btn-comm' : 'btn-soft'}" data-rv-mode="flashcard">Lật thẻ nhanh</button>
+          <button type="button" class="btn btn-sm ${reviewMode === 'recall' ? 'btn-comm' : 'btn-soft'}" data-rv-mode="recall">Ôn phản xạ (Trắc nghiệm)</button>
+          ${
+            hasMultiLangCards
+              ? `<button type="button" class="btn btn-sm ${langFilter === 'all' ? 'btn-listen' : 'btn-soft'}" data-rv-lang="${langFilter === 'all' ? activeLang : 'all'}">${langFilter === 'all' ? 'Đang gộp 3 ngôn ngữ' : 'Gộp cả 3 ngôn ngữ'}</button>`
+              : ''
+          }
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          ${reviewMode === 'flashcard' && queue.length > 0 ? `<button type="button" class="btn btn-sm ${commuteActive ? 'btn-comm' : 'btn-soft'}" data-rv-commute-btn>${commuteActive ? '⏹ Dừng nghe rảnh tay' : '🎧 Nghe rảnh tay'}</button>` : ''}
+          ${lastUndo ? `<button type="button" class="btn btn-sm btn-soft" data-rv-undo>↩ Hoàn tác</button>` : ''}
+        </div>
       </div>
 
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
-        <span data-rv-status-label style="font-size:12px;font-weight:800;color:var(--ac-muted);margin-right:2px;">Trạng thái (${langFilter === 'all' ? 'cả 3 ngôn ngữ' : langFilter === 'zh' ? 'Tiếng Trung' : langFilter === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'}):</span>
-        <button type="button" class="btn btn-sm ${filter === 'due' ? 'btn-listen' : 'btn-soft'}" data-rv-f="due">Đến hạn (${dueCount})</button>
-        <button type="button" class="btn btn-sm ${filter === 'weak' ? 'btn-listen' : 'btn-soft'}" data-rv-f="weak">Thẻ yếu (${weakCount})</button>
-        <button type="button" class="btn btn-sm ${filter === 'bookmarked' ? 'btn-listen' : 'btn-soft'}" data-rv-f="bookmarked">Đánh dấu ★ (${bookmarkedCount})</button>
-        <button type="button" class="btn btn-sm ${filter === 'all' ? 'btn-listen' : 'btn-soft'}" data-rv-f="all">Tất cả trong phạm vi (${langScoped.length})</button>
-        ${queue.length > 0 ? `<button type="button" class="btn btn-sm ${commuteActive ? 'btn-comm' : 'btn-soft'}" data-rv-commute-btn>${commuteActive ? '⏹ Dừng nghe rảnh tay' : '🎧 Nghe rảnh tay'}</button>` : ''}
-        ${lastUndo ? `<button type="button" class="btn btn-sm btn-soft" data-rv-undo style="margin-left:auto;">↩ Hoàn tác thẻ vừa chấm</button>` : ''}
-      </div>
-      <div data-rv-advisor-slot></div>
+      ${
+        reviewMode === 'flashcard'
+          ? `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:16px;">
+              <button type="button" class="btn btn-sm ${filter === 'due' ? 'btn-listen' : 'btn-soft'}" data-rv-f="due">Đến hạn (${dueCount})</button>
+              <button type="button" class="btn btn-sm ${filter === 'weak' ? 'btn-listen' : 'btn-soft'}" data-rv-f="weak">Thẻ yếu (${weakCount})</button>
+              <button type="button" class="btn btn-sm ${filter === 'bookmarked' ? 'btn-listen' : 'btn-soft'}" data-rv-f="bookmarked">Đã lưu ★ (${bookmarkedCount})</button>
+              <button type="button" class="btn btn-sm ${filter === 'all' ? 'btn-listen' : 'btn-soft'}" data-rv-f="all">Tất cả (${langScoped.length})</button>
+            </div>`
+          : ''
+      }
       ${undoNotice ? `<div data-rv-undo-notice role="status" style="margin-bottom:12px;padding:8px 12px;border-radius:10px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);font-size:12.5px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(undoNotice)}</div>` : ''}
     `;
 
     const bindFilters = () => {
+      body.querySelectorAll<HTMLElement>('[data-rv-mode]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const nextMode = b.dataset.rvMode as typeof reviewMode;
+          if (!nextMode || nextMode === reviewMode) return;
+          stopCommuteMode();
+          reviewMode = nextMode;
+          if (reviewMode === 'recall') {
+            buildRecallSession();
+            if (recallQuestions[0]) playCardAudio(recallQuestions[0].card);
+          }
+          render();
+        });
+      });
       body.querySelectorAll<HTMLElement>('[data-rv-lang]').forEach((b) => {
         b.addEventListener('click', () => {
-          if (ratingBusy) return; // Chặn đua đổi bộ lọc khi đang ghi thẻ (DT2-068 H198)
+          if (ratingBusy) return;
           langFilter = b.dataset.rvLang as typeof langFilter;
           filter = 'due';
           rebuildQueue(true);
+          if (reviewMode === 'recall') buildRecallSession();
           render();
         });
       });
@@ -487,113 +519,118 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
           startCommuteMode();
         }
       });
-      body.querySelectorAll('[data-rv-renew-pass]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const curGems = getGems(liveProgress);
-          if (curGems < PRACTICE_PASS_GEM_PRICE) {
-            passRenewErr = true;
-            passRenewNotice = `Cần ${PRACTICE_PASS_GEM_PRICE} Ngọc để mở Gói Luyện Tuần (bạn hiện có ${curGems} Ngọc).`;
-            scheduleNoticeExpiry();
-            render();
-            return;
-          }
-          openConfirmActionModal({
-            modalKey: 'review-renew-practice-pass',
-            titleVi: 'Xác nhận gia hạn Gói Luyện Tuần?',
-            bodyVi: `Bạn sẽ dùng ${PRACTICE_PASS_GEM_PRICE} Ngọc để mở Gói Luyện Tuần (+50% XP ôn thẻ, hạn dùng: hết Chủ nhật ${passStatus.expiryDateIso}).`,
-            confirmLabelVi: `Gia hạn (${PRACTICE_PASS_GEM_PRICE} Ngọc)`,
-            onConfirm: async () => {
-              const res = await buyPracticePassWithGems(`weekly-drill:${currentWeekKey()}`, PRACTICE_PASS_GEM_PRICE);
-              if (res.ok && res.progress) {
-                liveProgress = res.progress;
-                passRenewErr = false;
-                passRenewNotice = 'Đã gia hạn Gói Luyện Tuần thành công (+50% XP ôn thẻ đến hạn)!';
-              } else {
-                passRenewErr = true;
-                passRenewNotice = res.error ?? 'Không thể gia hạn Gói Luyện Tuần lúc này.';
-              }
-              scheduleNoticeExpiry();
-              render();
-            },
-          });
+    };
+
+    // CHẾ ĐỘ 2: ÔN PHẢN XẠ (ACTIVE RECALL)
+    if (reviewMode === 'recall') {
+      if (recallQuestions.length === 0 || recallDone) {
+        body.innerHTML = `
+          ${headerHtml}
+          <section class="clay-card" data-rv-recall-done style="padding:32px 24px;text-align:center;">
+            <h2 style="margin:0 0 8px;font-size:21px;color:var(--ac-ink);">
+              ${recallQuestions.length === 0 ? 'Chưa đủ thẻ để ôn phản xạ' : `Hoàn thành Ôn phản xạ: ${recallScore}/${recallQuestions.length} câu đúng!`}
+            </h2>
+            <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);">
+              ${recallQuestions.length === 0 ? 'Học xong ít nhất 2 bài trên Lộ trình để mở kho ôn phản xạ tự động.' : 'Mỗi câu đúng/sai đã tự động cập nhật lịch nhắc nhớ tiếp theo cho bạn.'}
+            </p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              ${langScoped.length >= 2 ? `<button type="button" class="btn btn-comm" data-rv-recall-restart>Ôn thêm 1 lượt nữa</button>` : ''}
+              <a href="${activeLang === 'zh' ? '#/path' : `#/${activeLang}/path`}" class="btn btn-soft">Về Lộ trình học</a>
+            </div>
+          </section>
+        `;
+        bindFilters();
+        body.querySelector('[data-rv-recall-restart]')?.addEventListener('click', () => {
+          buildRecallSession();
+          if (recallQuestions[0]) playCardAudio(recallQuestions[0].card);
+          render();
         });
-      });
-    };
-
-    const mountAdvisorSlot = () => {
-      const advSlot = body.querySelector<HTMLElement>('[data-rv-advisor-slot]');
-      if (!advSlot || activeBand === '4-6') {
-        cleanupAdvisorCard?.();
-        cleanupAdvisorCard = null;
         return;
       }
-      const advisorLang: 'zh' | 'en' | 'ja' = langFilter === 'all' ? activeLang : langFilter;
-      if (advisorHostEl && mountedAdvisorLang === advisorLang) {
-        advSlot.innerHTML = '';
-        advSlot.appendChild(advisorHostEl);
-        return;
-      }
-      cleanupAdvisorCard?.();
-      cleanupAdvisorCard = null;
-      mountedAdvisorLang = advisorLang;
-      advisorHostEl = document.createElement('div');
-      advSlot.innerHTML = '';
-      advSlot.appendChild(advisorHostEl);
-      const studiedForLang = allCards.filter((c) => cardLang(c) === advisorLang);
-      const taughtZhWords: WordItem[] =
-        advisorLang === 'zh'
-          ? studiedForLang.map((c) => ({
-              id: c.itemId,
-              hanzi: c.hanzi,
-              pinyin: c.pinyin,
-              meaningVi: c.meaningVi,
-              radical: '',
-              level: 1,
-              audio: c.audio,
-              examples: c.example ? [c.example] : [],
-            }))
-          : [];
-      const taughtLangWords: LangVocabItem[] =
-        advisorLang !== 'zh'
-          ? studiedForLang.map((c) => ({
-              id: c.itemId,
-              unitId: 1,
-              text: c.hanzi,
-              phonetic: c.pinyin,
-              meaningVi: c.meaningVi,
-              example: c.example
-                ? { target: c.example.hanzi, reading: c.example.pinyin, vi: c.example.vi }
-                : { target: c.hanzi, vi: c.meaningVi },
-            }))
-          : [];
-      cleanupAdvisorCard = mountWeaknessAdvisorCard(advisorHostEl, {
-        lang: advisorLang,
-        ageBand: activeBand,
-        variant: 'full',
-        taughtZhWords,
-        taughtLangWords,
-      });
-    };
 
-    if (requestedWeeklyPass && passStatus.state !== 'active') {
+      const rq = recallQuestions[recallIdx];
+      const rcl = cardLang(rq.card);
+      const rFront = rcl === 'zh' ? formatHanziForDisplay(rq.card.hanzi) : rq.card.hanzi;
       body.innerHTML = `
         ${headerHtml}
-        <section class="clay-card" data-rv-weekly-pass-locked style="padding:32px 24px;text-align:center;">
-          <h2 style="margin:0 0 8px;font-size:21px;color:var(--ac-ink);">Gói Luyện Tuần đã hết hạn</h2>
-          <p style="margin:0 0 18px;font-size:14.5px;color:var(--ac-muted);">
-            Gói Luyện Tuần của tuần trước đã kết thúc nên không thể tiếp tục vào chế độ thưởng +50% XP. Bạn có thể gia hạn gói tuần mới ở nút phía trên hoặc ôn thẻ thường miễn phí.
-          </p>
-          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-            <button type="button" class="btn btn-comm" data-rv-renew-pass>Gia hạn Gói Luyện Tuần (${PRACTICE_PASS_GEM_PRICE} Ngọc)</button>
-            <a href="#/review" class="btn btn-soft">Mở Ôn tập thường miễn phí</a>
+        <section class="clay-card" data-rv-recall-card style="padding:26px 22px;text-align:center;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--ac-muted);margin-bottom:12px;">
+            <span>Câu ${recallIdx + 1}/${recallQuestions.length}</span>
+            <span>Đúng: ${recallScore}</span>
           </div>
+          <div lang="${rcl === 'zh' ? 'zh-Hans' : rcl}" class="${rcl === 'zh' ? 'hanzi' : rcl === 'ja' ? 'ja-text' : ''}" style="font-size:38px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">
+            ${escapeHtml(rFront)}
+          </div>
+          ${
+            rq.picked && rq.card.pinyin
+              ? `<div class="${rcl === 'zh' ? 'pinyin' : ''}" style="font-size:17px;margin-bottom:8px;">${rcl === 'zh' ? colorizeTonePinyin(rq.card.pinyin) : escapeHtml(rq.card.pinyin)}</div>`
+              : ''
+          }
+          <div style="margin-bottom:16px;">
+            <button type="button" class="btn btn-sm btn-listen" data-rv-recall-play>Nghe phát âm</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;max-width:560px;margin:0 auto;">
+            ${rq.options
+              .map((opt) => {
+                const isRight = opt === rq.card.meaningVi.trim();
+                const isPicked = rq.picked === opt;
+                let extra = '';
+                if (rq.picked) {
+                  if (isRight) extra = 'border-color:var(--ac-brand);background:var(--ac-brand-soft);color:var(--ac-brand-text);';
+                  else if (isPicked) extra = 'border-color:var(--ac-err);background:var(--ac-err-soft);color:var(--ac-err-deep);';
+                }
+                return `<button type="button" class="yw-match-card" data-rv-recall-opt="${escapeHtml(opt)}" ${rq.picked ? 'disabled' : ''} style="padding:12px 14px;font-size:15px;font-weight:700;${extra}">${escapeHtml(opt)}</button>`;
+              })
+              .join('')}
+          </div>
+          ${
+            rq.picked
+              ? `<div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;max-width:560px;margin-inline:auto;padding:10px 14px;border-radius:12px;background:${rq.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};">
+                  <span style="font-size:13.5px;font-weight:800;color:${rq.ok ? 'var(--ac-brand-text)' : 'var(--ac-err-deep)'};">
+                    ${rq.ok ? 'Chính xác!' : `Đáp án đúng: ${escapeHtml(rq.card.meaningVi)}`}
+                  </span>
+                  <button type="button" class="btn btn-sm btn-comm" data-rv-recall-next>${recallIdx + 1 >= recallQuestions.length ? 'Xem kết quả →' : 'Câu tiếp →'}</button>
+                </div>`
+              : ''
+          }
         </section>
       `;
       bindFilters();
-      mountAdvisorSlot();
+      body.querySelector('[data-rv-recall-play]')?.addEventListener('click', () => playCardAudio(rq.card));
+      body.querySelectorAll<HTMLButtonElement>('[data-rv-recall-opt]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (rq.picked) return;
+          const ans = btn.dataset.rvRecallOpt ?? '';
+          const ok = ans === rq.card.meaningVi.trim();
+          rq.picked = ans;
+          rq.ok = ok;
+          if (ok) recallScore += 1;
+          audioService.playSfx(ok ? 'ok' : 'err');
+          const res = await reviewCardAndAward(rq.card, ok ? 'Good' : 'Again', 6).catch(() => null);
+          if (res) {
+            const pos = allCards.findIndex((c) => c.key === res.card.key);
+            if (pos >= 0) allCards[pos] = res.card;
+            totalReviewedInVisit += 1;
+            saveReviewedTodayCount(totalReviewedInVisit);
+            emitProgressMutated('review:recall');
+          }
+          render();
+        });
+      });
+      body.querySelector('[data-rv-recall-next]')?.addEventListener('click', () => {
+        if (recallIdx + 1 >= recallQuestions.length) {
+          recallDone = true;
+          confetti({ particleCount: 55, spread: 70, origin: { y: 0.65 } });
+        } else {
+          recallIdx += 1;
+          if (recallQuestions[recallIdx]) playCardAudio(recallQuestions[recallIdx].card);
+        }
+        render();
+      });
       return;
     }
 
+    // CHẾ ĐỘ 1: LẬT THẺ NHANH (FLASHCARD 3 NÚT)
     if (!cur) {
       const emptyHeading =
         reviewed > 0
@@ -602,30 +639,25 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
             ? 'Chưa có thẻ nào trong mục này'
             : filter === 'weak'
               ? 'Hiện chưa có thẻ yếu nào'
-              : 'Bạn đã hoàn thành toàn bộ thẻ đến hạn!';
+              : filter === 'bookmarked'
+                ? 'Chưa có thẻ đánh dấu ★ nào'
+                : 'Bạn đã hoàn thành toàn bộ thẻ đến hạn!';
       const emptyDesc =
         langScoped.length === 0
-          ? 'Hoàn thành Bài 1 ở bất kỳ ngôn ngữ nào để tự động nạp thẻ vào kho ôn tập.'
-          : filter === 'weak' && reviewed === 0
-            ? 'Tuyệt vời — chưa có thẻ nào bị trả lời sai hoặc đánh dấu khó trong mục này. Chuyển sang "Đến hạn" hoặc "Tất cả" để tiếp tục ôn.'
-            : 'Chuyển sang tab "Tất cả" để ôn sớm hoặc tiếp tục Lộ trình học.';
+          ? 'Hoàn thành Bài 1 trên Lộ trình để tự động nạp thẻ vào kho ôn tập.'
+          : 'Chuyển sang tab "Tất cả" để ôn sớm hoặc làm nhanh 1 bài kiểm tra năng lực.';
       body.innerHTML = `
         ${headerHtml}
-        <section class="clay-card" style="padding:36px 26px;text-align:center;">
-          <h2 style="margin:0 0 8px;font-size:22px;color:var(--ac-ink);" data-rv-empty-heading>
-            ${emptyHeading}
-          </h2>
-          <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);" data-rv-empty-desc>
-            ${emptyDesc}
-          </p>
+        <section class="clay-card" style="padding:32px 24px;text-align:center;">
+          <h2 style="margin:0 0 8px;font-size:21px;color:var(--ac-ink);" data-rv-empty-heading>${emptyHeading}</h2>
+          <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);" data-rv-empty-desc>${emptyDesc}</p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-            ${langScoped.length > 0 ? `<button type="button" class="btn btn-listen" data-rv-quick-all>Ôn nhanh toàn bộ ${langScoped.length} thẻ đã học</button>` : ''}
-            <a href="${settings.activeLang === 'zh' ? '#/path' : `#/${settings.activeLang}/path`}" class="btn btn-comm">Về Lộ trình học →</a>
+            ${langScoped.length > 0 ? `<button type="button" class="btn btn-listen" data-rv-quick-all>Ôn nhanh toàn bộ ${langScoped.length} thẻ</button>` : ''}
+            <a href="${activeLang === 'zh' ? '#/path' : `#/${activeLang}/path`}" class="btn btn-comm">Về Lộ trình học →</a>
           </div>
         </section>
       `;
       bindFilters();
-      mountAdvisorSlot();
       body.querySelector('[data-rv-quick-all]')?.addEventListener('click', () => {
         filter = 'all';
         rebuildQueue(false);
@@ -642,24 +674,24 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
 
     const commutePhaseLabel =
       commutePhase === 'slow'
-        ? '1/4 · Đang đọc chậm 0.76× để nghe rõ âm'
+        ? '1/4 · Đang đọc chậm 0.78×'
         : commutePhase === 'meaning'
           ? '2/4 · Hiện nghĩa tiếng Việt'
           : commutePhase === 'normal'
-            ? '3/4 · Đọc tốc độ tự nhiên 0.98×'
-            : '4/4 · Nghỉ 2.6 giây để bạn đọc nhẩm theo…';
+            ? '3/4 · Đọc tốc độ tự nhiên'
+            : '4/4 · Nghỉ 2 giây để bạn nhẩm theo…';
 
     body.innerHTML = `
       ${headerHtml}
-      <section class="clay-card" data-rv-card style="padding:32px 24px;text-align:center;min-height:310px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;touch-action:pan-y;transition:transform 140ms ease,border-color 140ms ease;position:relative;">
-        <div style="width:100%;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--ac-muted);margin-bottom:6px;">
+      <section class="clay-card" data-rv-card style="padding:28px 22px;text-align:center;min-height:300px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;touch-action:pan-y;transition:transform 140ms ease,border-color 140ms ease;position:relative;">
+        <div style="width:100%;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--ac-muted);margin-bottom:4px;">
           <span data-rv-queue-counter>${filter === 'due' ? `Thẻ ${idx + 1}/${queue.length} (còn ${Math.max(0, queue.length - idx)} đến hạn)` : `Thẻ ${idx + 1}/${queue.length}`}</span>
           <span class="yw-room-pill" style="padding:2px 9px;font-size:11px;">${langTag}</span>
           <span data-rv-reviewed-counter>Đã ôn: ${totalReviewedInVisit}</span>
         </div>
         ${
           commuteActive
-            ? `<div data-rv-commute-banner style="width:100%;max-width:540px;padding:9px 12px;border-radius:12px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;text-align:left;">
+            ? `<div data-rv-commute-banner style="width:100%;max-width:520px;padding:9px 12px;border-radius:12px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;text-align:left;">
                  <div style="font-size:12.5px;font-weight:800;color:var(--ac-brand-text);">🎧 Nghe rảnh tay · ${escapeHtml(commutePhaseLabel)}</div>
                  <div style="display:flex;gap:6px;">
                    <button type="button" class="btn btn-sm btn-soft" data-rv-commute-next style="padding:3px 9px;font-size:11.5px;">Câu tiếp →</button>
@@ -671,14 +703,14 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         <div data-rv-swipe-hint hidden style="position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;pointer-events:none;"></div>
         ${
           !isCurDue && filter === 'all'
-            ? `<div data-rv-early-practice-note style="width:100%;max-width:520px;padding:8px 12px;border-radius:11px;background:var(--ac-gold-soft);border:1px solid var(--ac-gold);color:var(--ac-ink);font-size:12.5px;font-weight:700;">
-                 Thẻ này chưa đến hạn ôn — chế độ xem lại nhanh (0 XP, không làm thay đổi lịch ôn).
+            ? `<div data-rv-early-practice-note style="width:100%;max-width:500px;padding:7px 12px;border-radius:10px;background:var(--ac-gold-soft);border:1px solid var(--ac-gold);color:var(--ac-ink);font-size:12px;font-weight:700;">
+                 Thẻ chưa đến hạn — chế độ xem lại nhanh (0 XP, không đổi lịch ôn).
                </div>`
             : ''
         }
 
         <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;">
-          ${renderConceptVisualBadgeHtml(cur.meaningVi, cur.hanzi, 54)}
+          ${renderConceptVisualBadgeHtml(cur.meaningVi, cur.hanzi, 52)}
           <div lang="${cl === 'zh' ? 'zh-Hans' : cl}" class="${cl === 'zh' ? 'hanzi' : cl === 'ja' ? 'ja-text' : ''}" style="font-size:44px;font-weight:800;color:var(--ac-ink);">${
             cl === 'ja' && (flipped || showFrontPhonetic) && /[\u4E00-\u9FFF]/.test(cur.hanzi)
               ? renderJapaneseRubyHtml(cur.hanzi, cur.pinyin.split(' · ')[0] ?? cur.pinyin)
@@ -687,7 +719,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         </div>
         ${
           showFrontPhonetic && cur.pinyin
-            ? `<div data-rv-front-phonetic class="${cl === 'zh' ? 'pinyin' : cl === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:20px;font-weight:700;color:var(--ac-brand-text);margin-top:-4px;">${
+            ? `<div data-rv-front-phonetic class="${cl === 'zh' ? 'pinyin' : cl === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:19px;font-weight:700;color:var(--ac-brand-text);margin-top:-4px;">${
                 cl === 'zh'
                   ? colorizeTonePinyin(cur.pinyin)
                   : escapeHtml(
@@ -702,12 +734,12 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
           <button type="button" class="btn btn-sm btn-listen" data-rv-play="default">Nghe phát âm (R)</button>
           <button type="button" class="btn btn-sm btn-soft" data-rv-play="0.72">Nghe chậm</button>
           ${cur.pinyin ? `<button type="button" class="btn btn-sm ${showFrontPhonetic ? 'btn-comm' : 'btn-soft'}" data-rv-toggle-phonetic aria-pressed="${showFrontPhonetic ? 'true' : 'false'}">${cl === 'zh' ? 'Pinyin' : cl === 'en' ? 'IPA' : 'Phiên âm'}: ${showFrontPhonetic ? 'Bật' : 'Tắt'}</button>` : ''}
-          <button type="button" class="btn btn-sm ${isCardBookmarked(cur.key) ? 'btn-comm' : 'btn-soft'}" data-rv-bookmark aria-pressed="${isCardBookmarked(cur.key) ? 'true' : 'false'}">${isCardBookmarked(cur.key) ? '★ Đã đánh dấu' : '☆ Đánh dấu'}</button>
+          <button type="button" class="btn btn-sm ${isCardBookmarked(cur.key) ? 'btn-comm' : 'btn-soft'}" data-rv-bookmark aria-pressed="${isCardBookmarked(cur.key) ? 'true' : 'false'}">${isCardBookmarked(cur.key) ? '★ Đã lưu' : '☆ Lưu thẻ'}</button>
         </div>
 
         ${
           flipped
-            ? `<div style="margin-top:8px;padding:16px 20px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);width:100%;max-width:480px;">
+            ? `<div style="margin-top:6px;padding:14px 18px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);width:100%;max-width:480px;">
                  <div class="${cl === 'zh' ? 'pinyin' : cl === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:17px;color:var(--ac-brand-text);margin-bottom:4px;">${
                    cl === 'zh'
                      ? colorizeTonePinyin(cur.pinyin)
@@ -720,13 +752,12 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
                  <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">${escapeHtml(cur.meaningVi)}</div>
                  ${cur.example ? `<div style="font-size:13.5px;color:var(--ac-muted);margin-top:8px;">${escapeHtml(cl === 'zh' ? formatHanziForDisplay(cur.example.hanzi) : cur.example.hanzi)} — ${escapeHtml(cur.example.vi)}</div>` : ''}
                </div>
-               <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:540px;margin-top:12px;">
+               <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:500px;margin-top:10px;">
                  ${(
                    [
                      ['Again', '1 · Quên', 'btn-soft'],
-                     ['Hard', '2 · Khó', 'btn-soft'],
-                     ['Good', '3 · Nhớ tốt', 'btn-comm'],
-                     ['Easy', '4 · Rất dễ', 'btn-listen'],
+                     ['Hard', '2 · Ngập ngừng', 'btn-soft'],
+                     ['Good', '3 · Nhớ chắc', 'btn-comm'],
                    ] as [ReviewRating, string, string][]
                  )
                    .map(
@@ -739,8 +770,8 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
                    )
                    .join('')}
                 </div>
-                <div style="font-size:11.5px;color:var(--ac-muted);margin-top:2px;">Mẹo chạm/quẹt: vuốt phải = Nhớ tốt · vuốt trái = Quên (ôn lại)</div>`
-            : `<button type="button" class="btn btn-comm" data-rv-flip style="min-width:220px;margin-top:12px;">Lật xem đáp án (Space)</button>`
+                <div style="font-size:11.5px;color:var(--ac-muted);margin-top:2px;">Phím tắt: Space lật · 1 Quên · 2 Ngập ngừng · 3 Nhớ chắc · Vuốt phải/trái trên màn hình cảm ứng</div>`
+            : `<button type="button" class="btn btn-comm" data-rv-flip style="min-width:220px;margin-top:10px;">Lật xem đáp án (Space)</button>`
         }
       </section>
     `;
@@ -789,7 +820,6 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       b.addEventListener('click', () => void rateCurrent(b.dataset.rvRate as ReviewRating));
     });
 
-    // Chế độ Quẹt nhanh Flashcard (vuốt phải = Nhớ tốt, vuốt trái = Quên; chưa lật thì vuốt nhẹ để lật)
     const cardEl = body.querySelector<HTMLElement>('[data-rv-card]');
     const swipeHintEl = body.querySelector<HTMLElement>('[data-rv-swipe-hint]');
     if (cardEl) {
@@ -820,7 +850,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
             swipeHintEl.style.background = 'var(--ac-brand-soft)';
             swipeHintEl.style.color = 'var(--ac-brand-text)';
           } else if (dx > 0) {
-            swipeHintEl.textContent = '→ Quẹt phải: Nhớ tốt';
+            swipeHintEl.textContent = '→ Quẹt phải: Nhớ chắc';
             swipeHintEl.style.background = 'var(--ac-brand-soft)';
             swipeHintEl.style.color = 'var(--ac-brand-text)';
           } else {
@@ -852,14 +882,12 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       cardEl.addEventListener('pointercancel', endDrag);
       cardEl.addEventListener('pointerleave', endDrag);
     }
-
-    mountAdvisorSlot();
   };
 
   const onKey = (e: KeyboardEvent) => {
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-    if (!queue[idx]) return;
+    if (reviewMode !== 'flashcard' || !queue[idx]) return;
     if (e.key === 'r' || e.key === 'R') {
       e.preventDefault();
       playCard(0.96);
@@ -885,12 +913,9 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       } else if (e.key === '2') {
         e.preventDefault();
         void rateCurrent('Hard');
-      } else if (e.key === '3') {
+      } else if (e.key === '3' || e.key === '4') {
         e.preventDefault();
         void rateCurrent('Good');
-      } else if (e.key === '4') {
-        e.preventDefault();
-        void rateCurrent('Easy');
       }
     }
   };
@@ -900,7 +925,6 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   return () => {
     disposed = true;
     stopCommuteMode();
-    cleanupAdvisorCard?.();
     if (noticeExpireTimer !== null) {
       window.clearTimeout(noticeExpireTimer);
       noticeExpireTimer = null;
