@@ -82,6 +82,8 @@ def main() -> int:
         config=Config(
             signature_version="s3v4",
             s3={"addressing_style": "path"},
+            request_checksum_calculation="when_required",
+            response_checksum_validation="when_required",
             max_pool_connections=max(64, args.workers * 2),
             retries={"max_attempts": 3, "mode": "standard"},
         ),
