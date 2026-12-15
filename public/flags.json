@@ -10,6 +10,10 @@
     "stories": true,
     "radio": true,
     "matchMadness": true,
-    "mockTest": true
+    "mockTest": true,
+    "brainEventIdempotency": true,
+    "brainBktMastery": true,
+    "brainCandidateRanker": true,
+    "brainFsrs7Shadow": false
   }
 }

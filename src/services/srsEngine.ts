@@ -1,5 +1,6 @@
 import { createEmptyCard, fsrs, generatorParameters, Rating, State, type Grade } from 'ts-fsrs';
 import { isFeatureEnabled } from '../config/featureFlags';
+import { claimLearningEventId } from './learningEventIdempotency';
 import type { CardFacet, ExampleSentence, ReviewRating } from '../types/curriculum';
 import {
   getDb,
@@ -1433,12 +1434,23 @@ export async function reviewCardAndAward(
   rec: SrsCardRecord,
   rating: ReviewRating,
   xpPerDueCard = 6,
-): Promise<{ card: SrsCardRecord; wasDue: boolean; xpAwarded: number; gemsAwarded: number }> {
+  opts?: { eventId?: string },
+): Promise<{ card: SrsCardRecord; wasDue: boolean; xpAwarded: number; gemsAwarded: number; deduplicated?: boolean }> {
   const wasDue = new Date(rec.card.due).getTime() <= getTrustedNowMs();
+  if (opts?.eventId && isFeatureEnabled('brainEventIdempotency')) {
+    if (!claimLearningEventId('review', opts.eventId)) {
+      return { card: rec, wasDue, xpAwarded: 0, gemsAwarded: 0, deduplicated: true };
+    }
+  }
   const before = await ensureProgress();
   const updated = await reviewCard(rec, rating);
   if (!wasDue || xpPerDueCard <= 0) {
     return { card: updated, wasDue, xpAwarded: 0, gemsAwarded: 0 };
+  }
+  if (opts?.eventId && isFeatureEnabled('brainEventIdempotency')) {
+    if (!claimLearningEventId('reward', opts.eventId)) {
+      return { card: updated, wasDue: true, xpAwarded: 0, gemsAwarded: 0, deduplicated: true };
+    }
   }
   const baseEffectiveXp =
     xpPerDueCard + (hasActiveWeeklyPracticePass(before) ? WEEKLY_PASS_REVIEW_BONUS_XP : 0);

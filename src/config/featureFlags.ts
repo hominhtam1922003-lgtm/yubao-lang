@@ -90,6 +90,10 @@ export const REMOTE_FEATURE_FLAG_DEFAULTS = Object.freeze({
   radio: true,
   matchMadness: true,
   mockTest: true,
+  brainEventIdempotency: true,
+  brainBktMastery: true,
+  brainCandidateRanker: true,
+  brainFsrs7Shadow: false,
 });
 
 export type RemoteFeatureFlagKey = keyof typeof REMOTE_FEATURE_FLAG_DEFAULTS;

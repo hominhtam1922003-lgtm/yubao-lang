@@ -8,6 +8,7 @@
  * - Drill đích danh (`buildTargetedDiagnosticDrill`): sinh 5–6 câu hỏi 100% nằm trong `taught_set` (0% rò rỉ từ chưa học!).
  */
 
+import { isFeatureEnabled } from '../config/featureFlags';
 import type { LangVocabItem } from '../data/lang/langTypes';
 import type { WordItem } from '../types/curriculum';
 import {
@@ -16,6 +17,8 @@ import {
   type AttemptConfidenceTier,
   type AttemptLogRecord,
 } from './db';
+import { claimLearningEventId } from './learningEventIdempotency';
+import { recordSkillEvidence } from './skillBktEngine';
 import {
   detectZhLookalike,
   detectZhPhoneticRelation,
@@ -112,6 +115,8 @@ export interface AppendAttemptEventInput {
   predictedP?: number;
   confidenceTier?: AttemptConfidenceTier;
   promptPreview?: string;
+  /** ID sự kiện ổn định (Brain V2 Phase 1) giúp chống ghi trùng khi retry mạng/UI. */
+  eventId?: string;
   /** Tuỳ chọn cho test / replay thời gian xác định. */
   ts?: number;
   dayKey?: string;
@@ -189,9 +194,34 @@ export async function appendAttemptEvent(input: AppendAttemptEventInput): Promis
     promptPreview: input.promptPreview ? String(input.promptPreview).slice(0, 160) : undefined,
   };
 
-  await safeAttemptLogPut(record);
-  if (!hasExplicitTs) {
-    void maybeRunDailyAttemptLogCompaction({ scope, nowMs: ts });
+  const isDuplicateEvent =
+    Boolean(input.eventId) &&
+    isFeatureEnabled('brainEventIdempotency') &&
+    !claimLearningEventId('attempt', input.eventId);
+
+  if (!isDuplicateEvent) {
+    await safeAttemptLogPut(record);
+    if (isFeatureEnabled('brainBktMastery') && isCleanLearnerAttempt(record)) {
+      const bktSkillId = record.diagCode && !record.diagCode.endsWith('.other')
+        ? record.diagCode
+        : `${record.lang}.${record.skill}`;
+      recordSkillEvidence({
+        eventId: input.eventId,
+        languageCode: record.lang,
+        skillId: bktSkillId,
+        answerStatus: record.correct ? 'correct' : 'incorrect',
+        hintUsed: Boolean(record.hintAssisted),
+        isUntaught: record.untaught,
+        isSeenAnswerRetry: record.seenAnswerRetry,
+        isFlaggedContent: record.flaggedContent,
+        expected: record.expected,
+        chosen: record.chosen,
+        occurredAt: new Date(record.ts).toISOString(),
+      });
+    }
+    if (!hasExplicitTs) {
+      void maybeRunDailyAttemptLogCompaction({ scope, nowMs: ts });
+    }
   }
   return record;
 }

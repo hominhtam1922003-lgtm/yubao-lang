@@ -536,6 +536,7 @@ export default defineConfig(({ command }) => {
               norm.includes('/src/services/nativeUpdater.ts') ||
               norm.includes('/src/services/yubaoScore.ts') ||
               norm.includes('/src/services/yubaoBrain.ts') ||
+              norm.includes('/src/services/learningEventIdempotency.ts') ||
               norm.includes('/src/services/yubaoLiveCallService.ts') ||
               norm.includes('/src/services/themeSync.ts') ||
               norm.includes('/src/services/streakDisplayService.ts') ||
@@ -614,6 +615,9 @@ export default defineConfig(({ command }) => {
               norm.includes('/src/services/duoSessionGenerator') ||
               norm.includes('/src/services/langCourseEngine') ||
               norm.includes('/src/services/learningAdvisor') ||
+              norm.includes('/src/services/skillBktEngine') ||
+              norm.includes('/src/services/candidateRanker') ||
+              norm.includes('/src/services/memorySchedulerAdapter') ||
               norm.includes('/src/services/prereqGraph') ||
               norm.includes('/src/services/distractorBalance') ||
               norm.includes('/src/services/sentenceCurriculumGate') ||
