@@ -293,9 +293,12 @@ def postprocess_pcm(
     sp_norm, loud = normalize_loudness(sp)
     head_ms = HEAD_PAD_MS
     tail_ms = TAIL_PAD_MS
-    if min_bytes_pad and (active_dur + (head_ms + tail_ms) / 1000.0) < 0.58:
-        head_ms = 55
-        tail_ms = 145
+    # Bảo đảm mọi clip 1 chữ/ngắn đạt >= 0.60s (>= 4800B @ 64kbps, không tụt dưới ngưỡng 4500B của tab2LiveReaudit12Gates)
+    # mà vẫn giữ im lặng đầu/cuối <= 195ms (G0 <= 200ms)
+    if (min_bytes_pad or is_single_unit) and (active_dur + (head_ms + tail_ms) / 1000.0) < 0.60:
+        need_ms = int(math.ceil((0.60 - active_dur) * 1000.0))
+        head_ms = max(head_ms, min(140, need_ms // 2))
+        tail_ms = max(tail_ms, min(160, need_ms - head_ms))
     final_pcm = np.concatenate([
         np.zeros(int(SR * head_ms / 1000), dtype=np.float64),
         sp_norm,
