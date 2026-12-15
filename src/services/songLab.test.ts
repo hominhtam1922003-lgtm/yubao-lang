@@ -106,45 +106,38 @@ describe('Yubao SingLab — Học ngoại ngữ qua lời bài hát hot Douyin /
     expect(loadCustomSongs('zh').some((s) => s.id === built!.id)).toBe(false);
   });
 
-  it('4. SongLabScreen renders Hub, Karaoke word tap + SRS save, Coach tab, and LingoClip Fill tab', async () => {
+  it('4. SongLabScreen renders Hub, 2-column Karaoke word tap + SRS save, and LingoClip Fill tab', async () => {
     const root = document.createElement('div');
     document.body.appendChild(root);
 
     // Hub view
     const cleanupHub = await renderSongLabScreen(root, 'zh');
-    expect(root.querySelector('[data-song-hub-screen]')).not.toBeNull();
+    expect(root.querySelector('[data-song-hub]')).not.toBeNull();
     expect(root.querySelector('[data-song-card="zh-re-ai-105"]')).not.toBeNull();
     cleanupHub();
 
-    // Studio view for Super Idol
+    // Studio view for Super Idol (Apple Music Sing x Migaku 2-column theater)
     const cleanupStudio = await renderSongLabScreen(root, 'zh', 'zh-re-ai-105');
     try {
-      expect(root.querySelector('[data-song-studio-screen="zh-re-ai-105"]')).not.toBeNull();
+      expect(root.querySelector('[data-song-studio="zh-re-ai-105"]')).not.toBeNull();
 
       // Tap a word token ("笑容") -> opens inspector -> save to SRS FSRS
       root.querySelector<HTMLButtonElement>('[data-song-token="0:2"]')?.click();
-      expect(root.querySelector('[data-song-word-inspector]')).not.toBeNull();
+      expect(root.querySelector('[data-song-token-inspector]')).not.toBeNull();
       root.querySelector<HTMLButtonElement>('[data-song-save-srs]')?.click();
       await new Promise((r) => setTimeout(r, 30));
       const cards = await getAllCards();
       expect(cards.some((c) => c.hanzi === '笑容')).toBe(true);
 
-      // Persistent YT host stays mounted across karaoke -> coach switch
-      const ytHostBefore = root.querySelector('[data-song-yt-host]');
+      // Persistent YT host stays mounted across karaoke -> fill switch; zero BPM metronome
+      const ytHostBefore = root.querySelector('[data-yt-player-host]');
       expect(ytHostBefore).not.toBeNull();
-      expect(root.querySelector('[data-song-metronome]')).not.toBeNull();
+      expect(root.querySelector('[data-song-metronome]')).toBeNull();
 
-      // Switch to Tab 2 (Coach)
-      root.querySelector<HTMLButtonElement>('[data-song-tab="coach"]')?.click();
-      expect(root.querySelector('[data-song-coach-card]')).not.toBeNull();
-      expect(root.querySelector('[data-song-sing-guide]')).not.toBeNull();
-      expect(root.querySelector('[data-coach-step-words]')).not.toBeNull();
-      expect(root.querySelector('[data-song-ptt]')).not.toBeNull();
-      expect(root.querySelector('[data-song-yt-host]')).toBe(ytHostBefore);
-
-      // Switch to Tab 3 (LingoClip Fill) & answer Round 1
+      // Switch to Tab 2 (LingoClip Fill) & answer Round 1
       root.querySelector<HTMLButtonElement>('[data-song-tab="fill"]')?.click();
       expect(root.querySelector('[data-song-fill-card]')).not.toBeNull();
+      expect(root.querySelector('[data-yt-player-host]')).toBe(ytHostBefore);
       const firstOpt = root.querySelector<HTMLButtonElement>('[data-fill-opt]');
       expect(firstOpt).not.toBeNull();
       firstOpt!.click();

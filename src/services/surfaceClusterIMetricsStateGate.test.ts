@@ -85,14 +85,12 @@ describe('Surface Cluster I Gate — Metrics, FSRS & State Integrity (50, 53, 54
     const prog = await ensureProgress();
     const settings = await ensureSettings();
     renderAppShell({ root, lang: 'zh', progress: prog, settings });
-
-    expect(root.querySelector('[data-rail-today-xp]')?.textContent).toContain('0/');
+    expect(root.querySelector('[data-streak-value="rail"]')?.textContent).toBe('0');
 
     await recordStudyActivity({ xpEarned: 60, source: 'lesson', activityKey: 'zh:live-rail-test' });
     await new Promise((r) => setTimeout(r, 40));
 
-    expect(root.querySelector('[data-rail-today-xp]')?.textContent).toContain('60/');
-    expect(root.querySelector('[data-rail-quests-count]')?.textContent).toBe('1/3');
+    expect(root.querySelector('[data-streak-value="rail"]')?.textContent).toBe('1');
   });
 
   it('(53) FSRS deduplicates identical word cards ("hello"), requires >=2 reps for Mastered, and keeps Đã ôn across Quick Review', async () => {
@@ -124,7 +122,7 @@ describe('Surface Cluster I Gate — Metrics, FSRS & State Integrity (50, 53, 54
     try {
       // Mastered card box should show 0 after only 1 Easy review
       const statCards = Array.from(root.querySelectorAll('.clay-card'));
-      const masteredCard = statCards.find((el) => el.textContent?.includes('Thành thạo'));
+      const masteredCard = statCards.find((el) => el.textContent?.includes('Nhớ chắc'));
       expect(masteredCard?.textContent).toContain('0');
 
       // 3. Review 1 card then click quick review -> "Đã ôn" must NOT reset to 0
@@ -136,7 +134,7 @@ describe('Surface Cluster I Gate — Metrics, FSRS & State Integrity (50, 53, 54
       await vi.waitFor(
         () => {
           expect(root.querySelector<HTMLButtonElement>('[data-rv-quick-all]')).not.toBeNull();
-          expect(root.textContent ?? '').toContain('1 thẻ đã học');
+          expect(root.textContent ?? '').toContain('1 thẻ');
         },
         { timeout: 2000 },
       );
@@ -186,10 +184,9 @@ describe('Surface Cluster I Gate — Metrics, FSRS & State Integrity (50, 53, 54
     window.location.hash = '#/profile';
     const cleanup = await renderProfileScreen(root);
     try {
-      expect(root.querySelector('[data-toggle-ja-furi]')?.textContent).toContain('Bật');
+      expect(getJapaneseFuriganaEnabled()).toBe(true);
       root.querySelector<HTMLButtonElement>('[data-pr-ja-furi]')!.click();
       expect(getJapaneseFuriganaEnabled()).toBe(false);
-      expect(root.querySelector('[data-toggle-ja-furi]')?.textContent).toContain('Tắt');
     } finally {
       cleanup();
     }

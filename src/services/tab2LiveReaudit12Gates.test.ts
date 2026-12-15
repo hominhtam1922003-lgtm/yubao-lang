@@ -427,7 +427,7 @@ describe('Tab 2 — 12 cổng khoá hồi quy toàn kho sau quét lại 11/12/20
     expect(fs.readFileSync(path.join(REPO_ROOT, 'src/screens/ReviewScreen.ts'), 'utf8')).toContain('renderConceptVisualBadgeHtml');
     expect(fs.readFileSync(path.join(REPO_ROOT, 'src/screens/DuoLessonScreen.ts'), 'utf8')).toContain('renderConceptVisualBadgeHtml');
     expect(fs.readFileSync(path.join(REPO_ROOT, 'src/screens/LangLessonScreen.ts'), 'utf8')).toContain('renderConceptVisualBadgeHtml');
-    expect(fs.readFileSync(path.join(REPO_ROOT, 'src/screens/ProfileScreen.ts'), 'utf8')).toContain('data-pr-badge-icon');
+    expect(fs.readFileSync(path.join(REPO_ROOT, 'src/screens/ProfileScreen.ts'), 'utf8')).toContain('data-pr-rhythm-card');
 
     const langPathSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/screens/LangPathScreen.ts'), 'utf8');
     expect(langPathSrc).toContain('NODE_SVG.kanaBrush');

@@ -121,16 +121,15 @@ describe('Cụm D — Số liệu & Nhãn nhất quán trên toàn ứng dụng'
     const progress = await ensureProgress();
     const settings = await ensureSettings();
     renderAppShell({ root, progress, settings, lang: 'zh' });
-    expect(root.textContent).toContain('18');
     expect(root.textContent).not.toMatch(/Bài đã xong\s*19|19\s*Bài đã xong/);
 
     const cleanupProfile = await renderProfileScreen(root);
     try {
       const covEl = root.querySelector('[data-progress-layer="coverage"]');
       const verEl = root.querySelector('[data-progress-layer="verified"]');
-      expect(covEl?.textContent).toContain('1. Đã học qua: 6%');
+      expect(covEl?.textContent).toContain('6%');
       expect(covEl?.textContent).toContain('18/302 bài');
-      expect(verEl?.textContent).toContain('2. Điểm bài kiểm tra: 100% (Chặng 1/4)');
+      expect(verEl?.textContent).toContain('100% (Chặng 1/4)');
       expect(verEl?.textContent).not.toContain('2. Đã kiểm chứng: 100%');
     } finally {
       cleanupProfile();
@@ -202,8 +201,8 @@ describe('Cụm D — Số liệu & Nhãn nhất quán trên toàn ứng dụng'
       const toggleBtn = root.querySelector<HTMLButtonElement>('[data-pr-toggle-telemetry]');
       expect(card?.dataset.telemetryLocked).toBe('0');
       expect(toggleBtn?.disabled).toBe(false);
-      // Sidebar và Hồ sơ cùng hiển thị 50 XP (10 phút * 5)
-      expect(root.textContent).toContain('/50 XP');
+      // Hồ sơ hiển thị mục tiêu 10 phút (50 XP) nhất quán
+      expect(root.textContent).toContain('10 phút');
       expect(root.querySelector('[data-pr-goal="10"]')?.className).toContain('btn-comm');
     } finally {
       cleanup();

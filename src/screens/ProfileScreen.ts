@@ -284,7 +284,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             <div data-pr-delayed-retention-value style="font-size:12.5px;color:var(--ac-ink-2);margin-top:2px;">
               ${
                 delayedStats.delayedRetentionPct !== null
-                  ? `Tỉ lệ nhớ bền sau 14 ngày: <strong style="color:var(--ac-brand-text);">${delayedStats.delayedRetentionPct}%</strong> (${delayedStats.totalCorrect}/${delayedStats.totalQuestions} câu · ${delayedStats.completedChecks} chủ đề)`
+                  ? `Tỉ lệ nhớ bền sau 14 ngày: <strong style="color:var(--ac-brand-text);">${delayedStats.delayedRetentionPct}%</strong> (${delayedStats.totalCorrect}/${delayedStats.totalQuestions} câu · ${delayedStats.completedChecks} chủ đề đã kiểm chứng)`
                   : 'Hệ thống tự nhắc sau ≥ 14 ngày kể từ khi hoàn thành mỗi chủ đề.'
               }
             </div>
@@ -377,7 +377,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                       : `${predPct} / ${obsPct} (${gapText})`
                   }</strong>
                   <div data-pr-fsrs-calibration-note style="font-size:11px;color:var(--ac-muted);margin-top:2px;">
-                    ${fsrsTelemetry.cleanSampleCount < 10 ? 'Cần ≥ 10 lượt ôn thực tế.' : 'So với tỉ lệ nhớ thật.'}
+                    ${fsrsTelemetry.cleanSampleCount < 10 ? 'Cần ít nhất 10 lượt ôn thực tế để so xác suất nhớ dự báo với tỉ lệ bạn nhớ thật.' : 'So với tỉ lệ nhớ thật.'}
                   </div>
                 </div>
               </div>

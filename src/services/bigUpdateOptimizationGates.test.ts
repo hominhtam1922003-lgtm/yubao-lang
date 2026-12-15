@@ -60,20 +60,20 @@ describe('Big Update Gates — R2 CDN, studyPrefs, Auto Night, Bookmarks, ICS & 
     expect(def.defaultAudioRate).toBe(1);
     expect(def.autoPlayQuestionAudio).toBe(true);
     expect(def.hapticsEnabled).toBe(true);
-    expect(def.showFloatingAiOrb).toBe(true);
+    expect(def.showFloatingAiOrb).toBe(false);
 
     updateStudyPrefs({
       defaultAudioRate: 0.8,
       autoPlayQuestionAudio: false,
       hapticsEnabled: false,
-      showFloatingAiOrb: false,
+      showFloatingAiOrb: true,
       reminderTimeHHMM: '21:30',
     });
     const updated = getStudyPrefs();
     expect(updated.defaultAudioRate).toBe(0.8);
     expect(updated.autoPlayQuestionAudio).toBe(false);
     expect(updated.hapticsEnabled).toBe(false);
-    expect(updated.showFloatingAiOrb).toBe(false);
+    expect(updated.showFloatingAiOrb).toBe(true);
     expect(updated.reminderTimeHHMM).toBe('21:30');
 
     expect(toggleBookmarkedCard('zh:w1:rec')).toBe(true);
@@ -109,19 +109,22 @@ describe('Big Update Gates — R2 CDN, studyPrefs, Auto Night, Bookmarks, ICS & 
     expect(nextMorning).toBe('mist');
   });
 
-  it('4) ProfileScreen renders 4-zone filter tabs, AI plan card, studyPrefs, and preserves all DOM nodes across tab filters', async () => {
+  it('4) ProfileScreen renders 3 clean Calm Studio tabs (overview/study/system), 7-day rhythm card, and preserves all DOM nodes across tab filters', async () => {
     const root = document.createElement('div');
     document.body.appendChild(root);
     window.location.hash = '#/profile';
     const cleanup = await renderProfileScreen(root);
     try {
-      expect(root.querySelectorAll('[data-pr-zone-tab]').length).toBe(5);
-      expect(root.querySelector('[data-pr-settings-search]')).not.toBeNull();
-      expect(root.querySelector('[data-pr-ai-plan-card]')).not.toBeNull();
+      expect(root.querySelectorAll('[data-pr-zone-tab]').length).toBe(3);
+      expect(root.querySelector('[data-pr-rhythm-card]')).not.toBeNull();
       expect(root.querySelector('[data-pr-study-prefs-card]')).not.toBeNull();
       expect(root.querySelector('[data-pr-details-diag]')).not.toBeNull();
       expect(root.querySelector('[data-pr-details-backup]')).not.toBeNull();
       expect(root.querySelector('[data-pr-details-danger]')).not.toBeNull();
+
+      // Default tab is 'overview'
+      expect(root.querySelector<HTMLElement>('[data-pr-zone="overview"]')?.hidden).toBe(false);
+      expect(root.querySelector<HTMLElement>('[data-pr-zone="study"]')?.hidden).toBe(true);
 
       // Switch to 'study' tab -> hides other zones via `hidden`, keeps DOM selectors intact
       const studyTab = root.querySelector<HTMLButtonElement>('[data-pr-zone-tab="study"]');

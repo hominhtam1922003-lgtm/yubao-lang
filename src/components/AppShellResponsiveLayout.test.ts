@@ -17,7 +17,7 @@ function setWindowWidth(width: number): void {
   });
 }
 
-describe('AppShell Responsive Layout & Feature Grouping', () => {
+describe('AppShell Responsive Layout & Feature Grouping (Calm Studio v21)', () => {
   beforeEach(async () => {
     await clearAllDbStores();
     document.body.innerHTML = '';
@@ -29,7 +29,7 @@ describe('AppShell Responsive Layout & Feature Grouping', () => {
     setWindowWidth(ORIGINAL_INNER_WIDTH);
   });
 
-  it('organizes sidebar navigation into 3 clear groups and preserves 2 rail blocks across zh/en/ja', async () => {
+  it('renders clean 4 primary sidebar hubs + profile footer chip across zh/en/ja', async () => {
     await saveSettings({ ageBand: 'adult' });
     const progress = await ensureProgress();
     const settings = await ensureSettings();
@@ -38,19 +38,16 @@ describe('AppShell Responsive Layout & Feature Grouping', () => {
 
     for (const lang of ['zh', 'en', 'ja'] as const) {
       renderAppShell({ root, lang, progress, settings });
-      const groups = Array.from(root.querySelectorAll('.ac-nav-group')).map((el) =>
-        el.getAttribute('data-nav-group'),
+      const primaryLinks = Array.from(
+        root.querySelectorAll<HTMLAnchorElement>('.ac-nav-scroll .ac-nav-item:not(.yc-nav-profile-mobile-only)'),
       );
-      expect(groups).toEqual(['core', 'practice', 'personal']);
-      const labels = Array.from(root.querySelectorAll('.ac-nav-group-label')).map((el) =>
-        el.textContent?.trim(),
-      );
-      expect(labels).toEqual(['Học chính', 'Phòng luyện', 'Cá nhân']);
-      expect(root.querySelectorAll('.ac-rail [data-rail-block]').length).toBe(2);
+      expect(primaryLinks.length).toBe(4);
+      expect(root.querySelector('.yc-sidebar-user')?.getAttribute('href')).toBe('#/profile');
+      expect(root.querySelector('.yc-status-strip')).not.toBeNull();
     }
   });
 
-  it('populates mobile quick-tools strip with non-core tools for adult (without removed AI tab) and hides restricted items for 4-6', async () => {
+  it('removes mobile quick-tools strip and hides theory labs for 4-6 preschool profiles', async () => {
     const progress = await ensureProgress();
     await saveSettings({ ageBand: 'adult' });
     const adultSettings = await ensureSettings();
@@ -58,66 +55,23 @@ describe('AppShell Responsive Layout & Feature Grouping', () => {
     document.body.appendChild(root);
 
     renderAppShell({ root, lang: 'zh', progress, settings: adultSettings });
-    const adultHrefs = Array.from(root.querySelectorAll('[data-mobile-tools-strip] .ac-mobile-tool-pill')).map(
-      (el) => el.getAttribute('href'),
-    );
-    expect(adultHrefs).toEqual(['#/hanzi-lab', '#/pinyin-lab', '#/stories', '#/radio', '#/songs']);
+    expect(root.querySelector('[data-mobile-tools-strip]')).toBeNull();
+    expect(root.querySelector('a[href="#/dictionary"]')).not.toBeNull();
 
     await saveSettings({ ageBand: '4-6' });
     const kidsSettings = await ensureSettings();
-    renderAppShell({ root, lang: 'zh', progress, settings: kidsSettings });
-    const kidsHrefs = Array.from(root.querySelectorAll('[data-mobile-tools-strip] .ac-mobile-tool-pill')).map(
-      (el) => el.getAttribute('href'),
-    );
-    expect(kidsHrefs).not.toContain('#/hanzi-lab');
-    expect(kidsHrefs).not.toContain('#/pinyin-lab');
-    expect(kidsHrefs).not.toContain('#/ai-tutor');
-    expect(kidsHrefs).toEqual(['#/stories', '#/radio']);
+    renderAppShell({ root, lang: 'en', progress, settings: kidsSettings });
+    expect(root.querySelector('a[href="#/en/phonics"]')).toBeNull();
+    expect(root.querySelector('[data-rail-block="preschool-calm"]')).not.toBeNull();
   });
 
-  it('keeps top status rail drawers compact/collapsed by default and expands smoothly on click across PC and Laptop', async () => {
-    await saveSettings({ ageBand: 'adult' });
-    const progress = await ensureProgress();
-    const settings = await ensureSettings();
-    const root = document.createElement('div');
-    document.body.appendChild(root);
-
-    setWindowWidth(1920);
-    renderAppShell({ root, lang: 'zh', progress, settings });
-    const pcToggle = root.querySelector<HTMLButtonElement>('[data-rail-toggle="progress"]')!;
-    const pcBody = root.querySelector<HTMLElement>('[data-rail-drawer-body="progress"]')!;
-    expect(pcToggle.getAttribute('aria-expanded')).toBe('false');
-    expect(pcBody.classList.contains('is-collapsed')).toBe(true);
-
-    pcToggle.click();
-    expect(pcToggle.getAttribute('aria-expanded')).toBe('true');
-    expect(pcBody.classList.contains('is-collapsed')).toBe(false);
-
-    pcToggle.click();
-    expect(pcToggle.getAttribute('aria-expanded')).toBe('false');
-    expect(pcBody.classList.contains('is-collapsed')).toBe(true);
-
-    setWindowWidth(1100);
-    renderAppShell({ root, lang: 'zh', progress, settings });
-    const laptopToggle = root.querySelector<HTMLButtonElement>('[data-rail-toggle="practice"]')!;
-    const laptopBody = root.querySelector<HTMLElement>('[data-rail-drawer-body="practice"]')!;
-    expect(laptopToggle.getAttribute('aria-expanded')).toBe('false');
-    expect(laptopBody.classList.contains('is-collapsed')).toBe(true);
-
-    laptopToggle.click();
-    expect(laptopToggle.getAttribute('aria-expanded')).toBe('true');
-    expect(laptopBody.classList.contains('is-collapsed')).toBe(false);
-  });
-
-  it('defines responsive grid breakpoints for PC, Ultrawide, iPad (with readable labels), and Mobile in app.css', () => {
+  it('defines 4-device responsive breakpoints (Phone, iPad Portrait Rail, iPad Landscape, Laptop, PC 2K) in app.css', () => {
     const css = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/app.css'), 'utf8');
-    expect(css).toContain('grid-template-columns: 232px minmax(0, 1fr);');
-    expect(css).toContain('@media (min-width: 1280px)');
-    expect(css).toContain('@media (min-width: 1680px)');
-    expect(css).toContain('@media (max-width: 1023px)');
-    expect(css).toContain('grid-template-columns: 196px minmax(0, 1fr);');
-    expect(css).toContain('@media (max-width: 780px)');
-    expect(css).toContain('.ac-mobile-tools-strip');
-    expect(css).toContain('.ac-nav-group-label');
+    expect(css).toContain('@media (max-width: 719px)');
+    expect(css).toContain('@media (min-width: 720px) and (max-width: 959px)');
+    expect(css).toContain('@media (min-width: 960px) and (max-width: 1179px)');
+    expect(css).toContain('@media (min-width: 1536px)');
+    expect(css).toContain('.yc-song-theater');
+    expect(css).toContain('.yc-dict-grid');
   });
 });

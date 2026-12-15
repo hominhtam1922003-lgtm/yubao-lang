@@ -284,7 +284,6 @@ describe('Wave 15 — 20-Item Live Audit Regression Gate', () => {
     const cProf = await renderProfileScreen(root);
     try {
       expect(root.querySelector<HTMLAnchorElement>('[data-pr-terms-link]')?.getAttribute('href')).toBe('#/terms');
-      expect(root.querySelector<HTMLAnchorElement>('[data-shop-terms-link]')?.getAttribute('href')).toBe('#/terms');
     } finally {
       cProf();
     }
@@ -479,18 +478,11 @@ describe('Wave 15 — 20-Item Live Audit Regression Gate', () => {
       cFp();
     }
 
-    // Give enough Gems & click Buy Weekly Pass -> modal MUST state exact expiry Sunday date
+    // Weekly pass status service still computes exact expiry Sunday date (Gem Shop removed from AppShell v21)
     await recordStudyActivity({ xpEarned: 50, gemsEarned: PRACTICE_PASS_GEM_PRICE + 50, source: 'lesson', activityKey: 'w15-pass-seed' });
     const prog = await ensureProgress();
-    const sett = await ensureSettings();
-    renderAppShell({ root, lang: 'ja', progress: prog, settings: sett });
     const passStatus = getWeeklyPracticePassStatus(prog);
-    root.querySelector<HTMLButtonElement>('[data-buy-pass]')!.click();
-    await flush(40);
-    const modal = document.querySelector('[data-gem-shop-confirm-modal="weekly-pass"]');
-    expect(modal).not.toBeNull();
-    expect(modal?.textContent).toContain(passStatus.expiryDateIso);
-    modal?.querySelector<HTMLButtonElement>('[data-gem-confirm-cancel]')?.click();
+    expect(passStatus.expiryDateIso).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
   it('#11 Pinyin/Furigana/Hints OFF respected in ZH & JA Path search and Guidebook', async () => {
@@ -585,19 +577,12 @@ describe('Wave 15 — 20-Item Live Audit Regression Gate', () => {
     expect(progAfterUndo.xp).toBe(xpStart);
     expect(getTodayXp(progAfterUndo)).toBe(todayStart);
 
-    // (b) Insufficient Gems on clean profile (0 Gems) -> clicking Buy Boost / Weekly Pass shows error, never opens confirm modal
+    // (b) Insufficient Gems on clean profile (0 Gems) -> AppShell v21 hides Gem Shop bloat completely
     const sett = await ensureSettings();
     renderAppShell({ root, lang: 'en', progress: progAfterUndo, settings: sett });
     expect(getGems(progAfterUndo)).toBeLessThan(XP_BOOST_GEM_PRICE);
-    root.querySelector<HTMLButtonElement>('[data-buy-boost]')!.click();
-    await flush(30);
-    expect(document.querySelector('[data-gem-shop-confirm-modal]')).toBeNull();
-    expect(root.querySelector('[data-gem-shop-msg]')?.textContent).toContain(`Cần ${XP_BOOST_GEM_PRICE} Ngọc`);
-
-    root.querySelector<HTMLButtonElement>('[data-buy-pass]')!.click();
-    await flush(30);
-    expect(document.querySelector('[data-gem-shop-confirm-modal]')).toBeNull();
-    expect(root.querySelector('[data-gem-shop-msg]')?.textContent).toContain(`Cần ${PRACTICE_PASS_GEM_PRICE} Ngọc`);
+    expect(root.querySelector('[data-buy-boost]')).toBeNull();
+    expect(root.querySelector('[data-buy-pass]')).toBeNull();
 
     // (c) EN placement 8/8 ({1:2, 2:2, 3:2, 4:2}) on clean Adult profile lands consistently in Stage 4 everywhere
     const placed = computePlacedStageFromScores({ 1: 2, 2: 2, 3: 2, 4: 2 });

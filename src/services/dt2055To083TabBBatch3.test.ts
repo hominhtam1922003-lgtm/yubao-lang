@@ -185,16 +185,13 @@ describe('Tab B Đợt 3: DT2-055, DT2-060, DT2-063, DT2-065, DT2-081, DT2-082, 
     expect(reconciledA.progress.frozenDates).toContain(d1);
     expect(reconciledA.effectiveStreak).toBe(3);
 
-    // Kiểm tra giao diện AppShell hiển thị đúng chuỗi 3, số freeze đã trừ & dấu ❄ trên lịch 7 ngày
+    // Kiểm tra giao diện AppShell hiển thị đúng chuỗi 3 ở cả thanh di động & thanh trạng thái
     const shellRootA = document.createElement('div');
     document.body.appendChild(shellRootA);
     const settings = await ensureSettings();
     renderAppShell({ root: shellRootA, progress: reconciledA.progress, settings });
     expect(shellRootA.querySelector('[data-streak-value="mobile"]')?.textContent).toBe('3');
     expect(shellRootA.querySelector('[data-streak-value="rail"]')?.textContent).toBe('3');
-    expect(shellRootA.querySelector('[data-streak-value="goal"]')?.textContent).toContain('3 ngày liên tiếp');
-    expect(shellRootA.querySelector('[data-freeze-count]')?.textContent).toBe(String(freezesBefore - 1));
-    expect(shellRootA.textContent).toContain('❄');
     shellRootA.remove();
 
     // Trường hợp B (DT2-082 + DT2-060 nhánh không có freeze): nghỉ 2 ngày, 0 freeze, trường streak lưu sẵn vẫn là 9!
@@ -213,13 +210,12 @@ describe('Tab B Đợt 3: DT2-055, DT2-060, DT2-063, DT2-065, DT2-081, DT2-082, 
     expect(previewB.effectiveStreak).toBe(0);
     expect(previewB.willConsumeFreeze).toBe(false);
 
-    // Mở AppShell TRƯỚC mọi hoạt động học: cả 3 điểm hiển thị phải hiện 0 ngay lập tức (không hiện 9 cũ!)
+    // Mở AppShell TRƯỚC mọi hoạt động học: cả 2 chip hiển thị phải hiện 0 ngay lập tức (không hiện 9 cũ!)
     const shellRootB = document.createElement('div');
     document.body.appendChild(shellRootB);
     renderAppShell({ root: shellRootB, progress: staleProgress, settings });
     expect(shellRootB.querySelector('[data-streak-value="mobile"]')?.textContent).toBe('0');
     expect(shellRootB.querySelector('[data-streak-value="rail"]')?.textContent).toBe('0');
-    expect(shellRootB.querySelector('[data-streak-value="goal"]')?.textContent).toContain('0 ngày liên tiếp');
     shellRootB.remove();
 
     // Reconcile cũng đồng bộ DB về 0 mà không xóa XP/Ngọc/bestStreak
@@ -243,11 +239,10 @@ describe('Tab B Đợt 3: DT2-055, DT2-060, DT2-063, DT2-065, DT2-081, DT2-082, 
     }
     expect(violations).toEqual([]);
 
-    // Kiểm tra thực tế render nhãn rương trên LearningPathScreen (ZH) và LangPathScreen (EN)
+    // Kiểm tra thực tế màn Lộ trình v21 sạch hẳn Rương XP ×2 và không còn node rương gây nhiễu
     const zhRoot = document.createElement('div');
     document.body.appendChild(zhRoot);
     const cZh = await renderLearningPathScreen(zhRoot);
-    expect(zhRoot.textContent).toContain('Rương Ngọc & Boost ×2');
     expect(zhRoot.textContent).not.toContain('Rương XP ×2');
     cZh();
     zhRoot.remove();
@@ -255,7 +250,6 @@ describe('Tab B Đợt 3: DT2-055, DT2-060, DT2-063, DT2-065, DT2-081, DT2-082, 
     const enRoot = document.createElement('div');
     document.body.appendChild(enRoot);
     const cEn = await renderLangPathScreen(enRoot, 'en');
-    expect(enRoot.textContent).toContain('Rương Ngọc & Boost ×2');
     expect(enRoot.textContent).not.toContain('Rương XP ×2');
     cEn();
     enRoot.remove();

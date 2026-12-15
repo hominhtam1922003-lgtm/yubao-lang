@@ -249,7 +249,7 @@ export function renderAppShell(opts: {
     lang === 'zh'
       ? [
           { href: '#/path', label: 'Lộ trình học', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/path'), mobileCore: true, group: 'core' },
-          { href: '#/dictionary', label: 'Từ điển & Pinyin', short: 'Từ điển', icon: NAV_ICONS.dictionary, active: isDictOrPhoneticsZh, mobileCore: true, group: 'core', badge: '6.331' },
+          { href: '#/dictionary', label: 'Từ điển', short: 'Từ điển', icon: NAV_ICONS.dictionary, active: isDictOrPhoneticsZh, mobileCore: true, group: 'core', badge: '6.331' },
           { href: '#/review', label: 'Ôn tập & Kiểm tra', short: 'Ôn tập', icon: NAV_ICONS.review, active: isReviewOrTest, mobileCore: true, group: 'core' },
           { href: '#/stories', label: 'Nghe & Đọc', short: 'Nghe', icon: NAV_ICONS.stories, active: isMediaZh, mobileCore: true, group: 'core' },
           { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile') || hash.startsWith('#/leaderboard'), mobileCore: true, group: 'personal' },

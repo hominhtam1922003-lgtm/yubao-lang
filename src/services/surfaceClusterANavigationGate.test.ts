@@ -118,7 +118,7 @@ describe('Cụm A (P0) — Điều hướng: đổi ngôn ngữ, vào/ra bài EN
     await waitForRouterIdle();
     expect(window.location.hash).toBe('#/en/path');
     expect(root.querySelector('[data-active-lang="en"]')).not.toBeNull();
-    expect(root.textContent).toContain('Yubao Anh Ngữ');
+    expect(root.querySelector('[data-lang-stage]')).not.toBeNull();
 
     // Vào bài học Tiếng Anh
     window.location.hash = '#/en/lesson/1/1';
@@ -143,11 +143,11 @@ describe('Cụm A (P0) — Điều hướng: đổi ngôn ngữ, vào/ra bài EN
     await waitForRouterIdle();
     expect(window.location.hash).toBe('#/ja/path');
     expect(root.querySelector('[data-active-lang="ja"]')).not.toBeNull();
-    expect(root.textContent).toContain('Yubao Nhật Ngữ');
+    expect(root.querySelector('[data-lang-stage]')).not.toBeNull();
   }, 20000);
 
-  it('A3. Link "Phụ huynh →" (#/parents) mở đúng màn Khu vực phụ huynh, không kẹt ở Lộ trình', async () => {
-    window.location.hash = '#/path';
+  it('A3. Link "Khu vực phụ huynh" (#/parents) từ Hồ sơ mở đúng màn Khu vực phụ huynh, không kẹt ở Lộ trình', async () => {
+    window.location.hash = '#/profile';
     await startRouter(root);
     await waitForRouterIdle();
 

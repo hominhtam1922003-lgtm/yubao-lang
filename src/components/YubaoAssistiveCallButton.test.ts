@@ -21,6 +21,7 @@ import { clearLangLocalData } from '../services/langProgressStore';
 import { clearDuoLocalData } from '../services/mistakeBank';
 import { ensureSettings, saveSettings } from '../services/srsEngine';
 import { clearSessionRamFallbackForTests } from '../services/storageGuard';
+import { updateStudyPrefs } from '../services/studyPrefs';
 import {
   setLiveProxyUrlForTests,
   type LiveAudioContextLike,
@@ -146,6 +147,7 @@ describe('YubaoAssistiveCallButton — Nút Gọi Yubao Nổi Kiểu AssistiveTo
   });
 
   it('Kéo thả > 6px hút dính mép mới & không tự mở bảng; chạm mở bảng VIP khoá cho tài khoản thường', async () => {
+    updateStudyPrefs({ showFloatingAiOrb: true });
     const settings = await saveSettings({ activeLang: 'en', ageBand: 'adult', onboardingDone: true, onboardingVersion: 3 });
     setAuthUserForTests({
       uid: 'uid-normal-assistive',
@@ -168,6 +170,7 @@ describe('YubaoAssistiveCallButton — Nút Gọi Yubao Nổi Kiểu AssistiveTo
       getIdToken: async () => 'normal-jwt',
       proxyBaseUrl: 'https://yubao-gemini-proxy.yubao-app.workers.dev',
     });
+    updateStudyPrefs({ showFloatingAiOrb: true });
     await syncYubaoAssistiveCallButton({ hash: '#/en/path', settings });
 
     const rootEl = document.querySelector<HTMLElement>('[data-yubao-assistive-root]')!;
@@ -196,6 +199,7 @@ describe('YubaoAssistiveCallButton — Nút Gọi Yubao Nổi Kiểu AssistiveTo
   });
 
   it('Tài khoản VIP gọi trực tiếp qua nút nổi, thu gọn giữ nguyên cuộc gọi + đếm ngược, kết thúc hiện tổng kết', async () => {
+    updateStudyPrefs({ showFloatingAiOrb: true });
     const settings = await saveSettings({ activeLang: 'zh', ageBand: 'adult', onboardingDone: true, onboardingVersion: 3 });
     setAuthUserForTests({
       uid: 'uid-vip-lhhyen',
@@ -284,6 +288,7 @@ describe('YubaoAssistiveCallButton — Nút Gọi Yubao Nổi Kiểu AssistiveTo
         return sock;
       },
     });
+    updateStudyPrefs({ showFloatingAiOrb: true });
     await syncYubaoAssistiveCallButton({ hash: '#/path', settings });
 
     const orb = document.querySelector<HTMLButtonElement>('[data-yubao-assistive-orb]')!;
@@ -470,6 +475,8 @@ describe('YubaoAssistiveCallButton — Nút Gọi Yubao Nổi Kiểu AssistiveTo
       },
     });
 
+    await syncYubaoAssistiveCallButton({ hash: '#/duo/foundation/1', settings });
+    updateStudyPrefs({ showFloatingAiOrb: true });
     await syncYubaoAssistiveCallButton({ hash: '#/duo/foundation/1', settings });
     document.querySelector<HTMLButtonElement>('[data-yubao-assistive-orb]')!.click();
     await vi.waitFor(() => expect(document.querySelector('[data-assistive-call-start]')).not.toBeNull());

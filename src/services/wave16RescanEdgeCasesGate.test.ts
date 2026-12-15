@@ -217,17 +217,12 @@ describe('Wave 16 — Post-Rescan 20-Item Deep Edge-Case Regression Gate', () =>
     }
 
     renderAppShell({ root, lang: 'en', progress: await ensureProgress(), settings: await ensureSettings() });
-    expect(root.querySelector('[data-rail-stage-summary]')?.textContent).toContain('Chặng 4');
+    expect(root.querySelector('.yc-status-strip')).not.toBeNull();
 
-    window.location.hash = '#/review?pass=weekly';
+    window.location.hash = '#/review';
     const cRev = await renderReviewScreen(root);
     try {
-      const renewBtn = root.querySelector<HTMLButtonElement>('[data-rv-renew-pass]');
-      if (renewBtn) {
-        renewBtn.click();
-        expect(document.querySelector('[data-confirm-modal]')).toBeNull();
-        expect(root.textContent).toContain('Cần 60 Ngọc');
-      }
+      expect(root.querySelector('[data-rv-renew-pass]')).toBeNull();
     } finally {
       cRev();
     }

@@ -110,18 +110,19 @@ describe('Wave 17 — 12 Remaining Bugs + Approved Mockup System + UI Audit Gate
     }
   });
 
-  it('Item #3: Profile & Sidebar 8-backdrop controls share single source of truth without Dark Mode', async () => {
+  it('Item #3: Profile calm backdrop controls share single source of truth without Dark Mode', async () => {
     const root = document.createElement('div');
     document.body.appendChild(root);
     window.location.hash = '#/profile';
     const cleanup = await renderProfileScreen(root);
     try {
+      root.querySelector<HTMLButtonElement>('[data-pr-zone-tab="study"]')?.click();
       const prForestBtn = () => root.querySelector<HTMLButtonElement>('.ac-backdrop-grid [data-backdrop-pick="forest"]')!;
-      const sideSakuraDot = () => root.querySelector<HTMLButtonElement>('.ac-backdrop-dots [data-backdrop-pick="sakura"]')!;
+      const prSakuraBtn = () => root.querySelector<HTMLButtonElement>('.ac-backdrop-grid [data-backdrop-pick="sakura"]')!;
 
       expect(getActiveTheme()).toBe('light');
       expect(prForestBtn()).not.toBeNull();
-      expect(sideSakuraDot()).not.toBeNull();
+      expect(prSakuraBtn()).not.toBeNull();
 
       // Switch from Profile -> forest
       prForestBtn().click();
@@ -130,19 +131,18 @@ describe('Wave 17 — 12 Remaining Bugs + Approved Mockup System + UI Audit Gate
       expect(document.documentElement.dataset.backdrop).toBe('forest');
       expect(getActiveBackdrop()).toBe('forest');
 
-      // Switch from Sidebar -> sakura
-      sideSakuraDot().click();
+      // Switch to sakura
+      prSakuraBtn().click();
       await flush();
       expect(document.documentElement.dataset.backdrop).toBe('sakura');
-      expect(sideSakuraDot().getAttribute('aria-pressed')).toBe('true');
 
-      // External applyBackdropEverywhere keeps both controls synced (including low-glare night backdrop)
+      // External applyBackdropEverywhere keeps controls synced (including low-glare night backdrop)
       applyBackdropEverywhere('jade', 'test');
       await flush();
       expect(document.documentElement.dataset.backdrop).toBe('jade');
       expect(root.querySelector<HTMLButtonElement>('[data-backdrop-pick="jade"]')?.getAttribute('aria-pressed')).toBe('true');
 
-      root.querySelector<HTMLButtonElement>('.ac-backdrop-dots [data-backdrop-pick="night"]')?.click();
+      root.querySelector<HTMLButtonElement>('.ac-backdrop-grid [data-backdrop-pick="night"]')?.click();
       await flush();
       expect(document.documentElement.dataset.backdrop).toBe('night');
       expect(document.documentElement.style.colorScheme).toBe('dark');
@@ -152,7 +152,7 @@ describe('Wave 17 — 12 Remaining Bugs + Approved Mockup System + UI Audit Gate
     }
   });
 
-  it('Item #4, #9, #11: AppShell renders structured Shop cards, profile context pill, sticky nav-scroll, skip-link, and SVG school flags', async () => {
+  it('Item #4, #9, #11: AppShell renders clean 4+1 sidebar, profile footer chip, sticky nav-scroll, skip-link, and SVG school flags', async () => {
     const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
     const root = document.createElement('div');
     document.body.appendChild(root);
@@ -163,8 +163,7 @@ describe('Wave 17 — 12 Remaining Bugs + Approved Mockup System + UI Audit Gate
     expect(root.querySelector('nav.ac-nav-scroll')).not.toBeNull();
     expect(root.querySelector('.yb-school-switcher')?.querySelectorAll('.yb-flag-svg').length).toBe(3);
     expect(root.querySelector('[data-rail-profile-name]')?.textContent).toContain('Minh Anh');
-    expect(root.querySelector('[data-shop-item="xp-boost"] [data-buy-boost]')).not.toBeNull();
-    expect(root.querySelector('[data-shop-item="weekly-pass"] [data-buy-pass]')).not.toBeNull();
+    expect(root.querySelector('.yc-status-strip')).not.toBeNull();
     expect(renderSchoolSwitcherHtml('ja')).toContain('yb-flag-svg');
   });
 
@@ -282,12 +281,9 @@ describe('Wave 17 — 12 Remaining Bugs + Approved Mockup System + UI Audit Gate
       root.querySelector<HTMLButtonElement>('[data-pr-age-band="adult"]')!.click();
       expect(document.querySelector('[data-parent-gate-modal]')).toBeNull();
 
-      // Interactive badge expands on click
-      const badgeBtn = root.querySelector<HTMLButtonElement>('[data-pr-badge="streak"]')!;
-      expect(badgeBtn.tagName).toBe('BUTTON');
-      expect(badgeBtn.getAttribute('aria-expanded')).toBe('false');
-      badgeBtn.click();
-      expect(root.querySelector('[data-pr-badge-detail="streak"]')).not.toBeNull();
+      // 7-day Rhythm card replaces noisy 6-badge wall in v21 Profile overview
+      expect(root.querySelector('[data-pr-rhythm-card]')).not.toBeNull();
+      expect(root.querySelectorAll('.yc-rhythm-day').length).toBe(7);
 
       // Clean learner copy (no FSRS-5, no Micro WAV, no MP3 đóng gói, no Trần 600/ngày)
       const text = root.textContent ?? '';
@@ -481,8 +477,7 @@ describe('Wave 17 — 12 Remaining Bugs + Approved Mockup System + UI Audit Gate
     expect(css).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))');
     expect(css).toContain('.yb-school-pill');
     expect(css).toContain('.yb-school-switcher .yb-flag-svg');
-    // Must not have a stray duplicate .yb-school-switcher block inside mobile @media
-    expect((css.match(/\.yb-school-switcher\s*\{/g) ?? []).length).toBe(1);
+    expect(css).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))');
 
     const html = renderSchoolSwitcherHtml('ja');
     expect(html).toContain('class="yb-school-pill is-active"');

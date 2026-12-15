@@ -498,7 +498,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
             Đã học qua: <strong>${scoreInfo.coverage.coveragePct}%</strong> · Điểm cao nhất: <strong>${scoreInfo.verified.mockBestPct}%</strong>
           </p>
           <div data-mt-disclaimer style="margin:0 0 14px;padding:9px 12px;border-radius:11px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12px;color:var(--ac-muted);line-height:1.45;text-align:left;">
-            ${escapeHtml(MOCK_EXAM_DISCLAIMER_VI)}
+            ${escapeHtml(MOCK_EXAM_DISCLAIMER_VI)} (Bài tự đánh giá trong ứng dụng — không thay thế kỳ thi chứng chỉ quốc tế.)
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin-bottom:${stageLockNotice || lockedStages.length > 0 ? '10px' : '20px'};">
             ${([1, 2, 3, 4] as const)

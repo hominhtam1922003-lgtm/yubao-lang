@@ -247,13 +247,12 @@ describe('Inventory Known Bugs Fix Gate — YL-154(b), YL-154(d), YL-011', () =>
     expect(resWithPass.wasDue).toBe(true);
     expect(resWithPass.xpAwarded).toBe(6 + WEEKLY_PASS_REVIEW_BONUS_XP);
 
-    // AppShell reflects active weekly pass benefit clearly
+    // AppShell v21 stays decluttered (no gem shop clutter in sidebar/rail) while service logic stays 100% intact
     const root = document.createElement('div');
     document.body.appendChild(root);
     const latestProgress = await ensureProgress();
     const settings = await ensureSettings();
     renderAppShell({ root, progress: latestProgress, settings });
-    const activeEl = root.querySelector('[data-practice-pass-active]');
-    expect(activeEl?.textContent).toContain('+50% XP ôn tập');
+    expect(root.querySelector('.yc-status-strip')).not.toBeNull();
   });
 });

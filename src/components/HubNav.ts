@@ -59,7 +59,7 @@ export function renderZhDictHubNavHtml(
   if (opts?.allowTheoryLabs !== false) {
     tabs.push(
       { id: 'pinyin', label: 'Pinyin & Thanh điệu', href: '#/pinyin-lab' },
-      { id: 'hanzi', label: 'Hán tự & Bộ thủ', href: '#/hanzi-lab' },
+      { id: 'hanzi', label: 'Hán Tự & Bộ Thủ', href: '#/hanzi-lab' },
     );
   }
   return renderHubNavHtml({

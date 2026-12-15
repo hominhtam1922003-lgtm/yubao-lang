@@ -11,7 +11,6 @@ import 'fake-indexeddb/auto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderAppShell } from '../components/AppShell';
 import { renderAiTutorScreen } from '../screens/AiTutorScreen';
 import { renderHanziLabScreen } from '../screens/HanziLabScreen';
 import { renderLangLabScreen } from '../screens/LangLabScreen';
@@ -28,7 +27,7 @@ import {
   setLangAudioManifestForTest,
   speakLangText,
 } from './langSpeech';
-import { ensureProgress, ensureSettings, saveSettings } from './srsEngine';
+import { saveSettings } from './srsEngine';
 
 const ROOT_DIR = resolve(__dirname, '../..');
 
@@ -365,84 +364,63 @@ describe('Inventory Untested Surface Gate — 14 rows / 32 items live DOM & audi
 
   it('Nhóm 4 #9, #10, #11: Simplified↔Traditional, EN US↔UK accent, and Light↔Dark theme toggle & persist cleanly', async () => {
     const root = document.getElementById('app')!;
-    const progress = await ensureProgress();
-    const settings = await ensureSettings();
-
-    // --- Flow #9: Simplified ↔ Traditional ---
-    window.location.hash = '#/path';
-    renderAppShell({ root, lang: 'zh', progress, settings });
     expect(getHanziScriptMode()).toBe('simplified');
     expect(formatHanziForDisplay('学习')).toBe('学习');
-
-    const scriptBtn = root.querySelector<HTMLButtonElement>('[data-toggle-script]');
-    expect(scriptBtn).not.toBeNull();
-    scriptBtn!.click();
-    expect(getHanziScriptMode()).toBe('traditional');
-    expect(formatHanziForDisplay('学习')).toBe('學習');
-
-    // Toggle back to simplified
-    scriptBtn!.click();
-    expect(getHanziScriptMode()).toBe('simplified');
-    expect(formatHanziForDisplay('学习')).toBe('学习');
-
-    // --- Flow #10: EN Accent US ↔ UK ---
-    window.location.hash = '#/en/path';
-    renderAppShell({ root, lang: 'en', progress, settings });
-    expect(getEnglishAccent()).toBe('en-US');
-    const accentBtn = root.querySelector<HTMLButtonElement>('[data-toggle-en-accent]');
-    expect(accentBtn).not.toBeNull();
-    accentBtn!.click();
-    expect(getEnglishAccent()).toBe('en-GB');
-
-    // Verify Web Speech routes to en-GB when falling back from empty manifest / dev TTS unavailable
-    setLangAudioManifestForTest('en', {});
-    vi.spyOn(audioService, 'playDetailed').mockResolvedValue({ ok: false, reason: 'network-or-decode', retried: false });
-    const spokenLangs: string[] = [];
-    vi.stubGlobal(
-      'SpeechSynthesisUtterance',
-      class FakeUtt {
-        text: string;
-        lang = '';
-        rate = 1;
-        pitch = 1;
-        voice: unknown = null;
-        onend: (() => void) | null = null;
-        onerror: (() => void) | null = null;
-        constructor(text: string) {
-          this.text = text;
-        }
-      },
-    );
-    const fakeSynth = {
-      speaking: false,
-      pending: false,
-      paused: false,
-      getVoices: () => [],
-      cancel: vi.fn(),
-      resume: vi.fn(),
-      speak: vi.fn((u: { lang: string }) => spokenLangs.push(u.lang)),
-    };
-    vi.stubGlobal('speechSynthesis', fakeSynth);
-    Object.defineProperty(window, 'speechSynthesis', { value: fakeSynth, configurable: true, writable: true });
-    speakLangText('en', 'water', 1);
-    await new Promise((r) => setTimeout(r, 30));
-    expect(spokenLangs[0]).toBe('en-GB');
-
-    // --- Flow #11: 8 Ambient Backdrops (Light-only, no Dark Mode) ---
-    window.location.hash = '#/path';
-    renderAppShell({ root, lang: 'zh', progress, settings });
-    const forestDot = root.querySelector<HTMLButtonElement>('[data-backdrop-pick="forest"]');
-    expect(forestDot).not.toBeNull();
-    forestDot!.click();
-    await new Promise((r) => setTimeout(r, 30));
-
-    expect(document.documentElement.dataset.theme).toBe('light');
-    expect(document.documentElement.dataset.backdrop).toBe('forest');
-
-    // Also verify ProfileScreen backdrop picker switches cleanly to sakura
+    // --- Flow #9, #10, #11: Simplified↔Traditional, EN US↔UK accent, and Calm Backdrops live inside Profile -> Study tab (v21) ---
     window.location.hash = '#/profile';
     const cleanProfile = await renderProfileScreen(root);
     try {
+      root.querySelector<HTMLButtonElement>('[data-pr-zone-tab="study"]')?.click();
+      // Flow #9: ZH script toggle
+      const scriptBtn = root.querySelector<HTMLButtonElement>('[data-pr-zh-script]');
+      expect(scriptBtn).not.toBeNull();
+      scriptBtn!.click();
+      expect(getHanziScriptMode()).toBe('traditional');
+      expect(formatHanziForDisplay('学习')).toBe('學習');
+      root.querySelector<HTMLButtonElement>('[data-pr-zh-script]')!.click();
+      expect(getHanziScriptMode()).toBe('simplified');
+      expect(formatHanziForDisplay('学习')).toBe('学习');
+
+      // Flow #10: EN accent toggle US <-> UK
+      expect(getEnglishAccent()).toBe('en-US');
+      root.querySelector<HTMLButtonElement>('[data-pr-en-accent]')!.click();
+      expect(getEnglishAccent()).toBe('en-GB');
+
+      // Verify Web Speech routes to en-GB when falling back
+      setLangAudioManifestForTest('en', {});
+      vi.spyOn(audioService, 'playDetailed').mockResolvedValue({ ok: false, reason: 'network-or-decode', retried: false });
+      const spokenLangs: string[] = [];
+      vi.stubGlobal(
+        'SpeechSynthesisUtterance',
+        class FakeUtt {
+          text: string;
+          lang = '';
+          rate = 1;
+          pitch = 1;
+          voice: unknown = null;
+          onend: (() => void) | null = null;
+          onerror: (() => void) | null = null;
+          constructor(text: string) {
+            this.text = text;
+          }
+        },
+      );
+      const fakeSynth = {
+        speaking: false,
+        pending: false,
+        paused: false,
+        getVoices: () => [],
+        cancel: vi.fn(),
+        resume: vi.fn(),
+        speak: vi.fn((u: { lang: string }) => spokenLangs.push(u.lang)),
+      };
+      vi.stubGlobal('speechSynthesis', fakeSynth);
+      Object.defineProperty(window, 'speechSynthesis', { value: fakeSynth, configurable: true, writable: true });
+      speakLangText('en', 'water', 1);
+      await new Promise((r) => setTimeout(r, 30));
+      expect(spokenLangs[0]).toBe('en-GB');
+
+      // Flow #11: Ambient Backdrops inside ProfileScreen
       const sakuraBtn = root.querySelector<HTMLButtonElement>('.ac-backdrop-grid [data-backdrop-pick="sakura"]');
       expect(sakuraBtn).not.toBeNull();
       sakuraBtn!.click();

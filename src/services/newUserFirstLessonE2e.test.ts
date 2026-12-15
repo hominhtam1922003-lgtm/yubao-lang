@@ -405,9 +405,8 @@ describe('E2E Luồng người mới lần đầu -> hoàn thành Bài học 1 -
       expect(document.querySelector('.feedback-bar')).toBeNull();
       expect(root.textContent).toContain(tc.pathMarker);
       if (tc.band === '7-11') {
-        // Xác nhận chế độ trẻ 7–11: ẩn bảng xếp hạng (DT2-005) & mặc định bật Furigana (YL-014)
+        // Xác nhận chế độ trẻ 7–11: ẩn bảng xếp hạng (DT2-005)
         expect(root.textContent).not.toContain('Bảng xếp hạng');
-        expect(root.textContent).toContain('Furigana: Bật');
       }
     }
   }, 30000);

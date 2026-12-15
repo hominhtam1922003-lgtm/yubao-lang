@@ -118,7 +118,7 @@
         var validBackdrops = ['default', 'mist', 'forest', 'dusk', 'sand', 'sakura', 'dawn', 'jade', 'night'];
         var savedBd = localStorage.getItem('yubao-lang-backdrop');
         document.documentElement.dataset.theme = 'light';
-        document.documentElement.dataset.backdrop = validBackdrops.indexOf(savedBd) >= 0 ? savedBd : 'mist';
+        document.documentElement.dataset.backdrop = validBackdrops.indexOf(savedBd) >= 0 ? savedBd : 'default';
         if (savedBd === 'night') document.documentElement.style.colorScheme = 'dark';
       } catch (e) {}
     </script>
@@ -130,7 +130,7 @@
         align-items: center;
         justify-content: center;
         gap: 14px;
-        background: linear-gradient(135deg, #DDF0FC 0%, #EDF4FE 52%, #DCE3FA 100%);
+        background: #F7F9FA;
         color: #0F172A;
         font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
         padding: 24px;

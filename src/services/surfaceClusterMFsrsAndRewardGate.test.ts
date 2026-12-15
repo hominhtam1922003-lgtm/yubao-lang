@@ -132,7 +132,7 @@ describe('Surface Cluster M Gate — FSRS Intervals, Early-Review Guard, EN/JA F
     const c1 = await renderReviewScreen(root);
     try {
       root.querySelector<HTMLButtonElement>('[data-rv-flip]')!.click();
-      root.querySelector<HTMLButtonElement>('[data-rv-rate="Easy"]')!.click();
+      root.querySelector<HTMLButtonElement>('[data-rv-rate="Good"]')!.click();
       await vi.waitFor(async () => {
         expect((await ensureProgress()).xp).toBeGreaterThanOrEqual(6);
       }, { timeout: 2000 });
@@ -225,13 +225,20 @@ describe('Surface Cluster M Gate — FSRS Intervals, Early-Review Guard, EN/JA F
     expect(jaCards.length).toBeGreaterThanOrEqual(4);
     expect(enCards.some((c) => c.hanzi.toLowerCase() === 'hello')).toBe(true);
 
-    // ReviewScreen must show both EN Anh & 日 Nhật card counts > 0
-    const cRv = await renderReviewScreen(root);
+    // ReviewScreen v21 auto-follows active language & offers "Gộp cả 3 ngôn ngữ"
+    await saveSettings({ activeLang: 'en' });
+    const cRvEn = await renderReviewScreen(root);
     try {
-      expect(root.querySelector('[data-rv-lang="en"]')?.textContent).toContain(`(${enCards.length})`);
-      expect(root.querySelector('[data-rv-lang="ja"]')?.textContent).toContain(`(${jaCards.length})`);
+      expect(root.querySelector('[data-rv-f="all"]')?.textContent).toContain(`(${enCards.length})`);
     } finally {
-      cRv();
+      cRvEn();
+    }
+    await saveSettings({ activeLang: 'ja' });
+    const cRvJa = await renderReviewScreen(root);
+    try {
+      expect(root.querySelector('[data-rv-f="all"]')?.textContent).toContain(`(${jaCards.length})`);
+    } finally {
+      cRvJa();
     }
   });
 

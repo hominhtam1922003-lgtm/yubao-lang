@@ -360,7 +360,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
                 : ''
             }
 
-            <div role="radiogroup" aria-label="Chọn nhóm tuổi" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:14px;">
+            <div role="radiogroup" aria-label="Chọn nhóm tuổi" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-bottom:14px;">
               ${policies
                 .map((p) => {
                   const active = selectedAgeBand === p.band;
@@ -392,7 +392,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
             }
 
             <div style="font-size:14px;font-weight:800;color:var(--ac-ink);margin:10px 0 8px;">Ngôn ngữ bắt đầu (mặc định Tiếng Trung — đổi bất kỳ lúc nào):</div>
-            <div role="radiogroup" aria-label="Chọn ngôn ngữ học" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:18px;">
+            <div role="radiogroup" aria-label="Chọn ngôn ngữ học" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-bottom:18px;">
               ${LANG_CARDS.map((l) => {
                 const active = selectedLang === l.id;
                 const isKid = selectedAgeBand ? isChildAgeBand(selectedAgeBand) : false;

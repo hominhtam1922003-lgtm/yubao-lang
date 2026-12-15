@@ -613,9 +613,9 @@ describe('3-Language Core Loop Runtime Probe (ZH / EN / JA): Sinh bài → Chấ
     const disposeRev = await renderReviewScreen(root);
     await flush();
     expect(root.textContent).toContain('Ôn tập thông minh');
-    expect(root.textContent).toContain('Hoa (1)');
-    expect(root.textContent).toContain('Anh (1)');
-    expect(root.textContent).toContain('Nhật (1)');
+    expect(root.querySelector('[data-rv-lang="all"]')).not.toBeNull();
+    root.querySelector<HTMLButtonElement>('[data-rv-lang="all"]')?.click();
+    expect(root.querySelector('[data-rv-f="all"]')?.textContent).toContain('(3)');
     disposeRev();
     root.remove();
   });

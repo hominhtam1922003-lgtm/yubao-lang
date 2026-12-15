@@ -122,7 +122,7 @@ describe('All Features Interactive E2E Audit', () => {
     // 2. PinyinLab: Tone quiz & Minimal pairs
     await goto('#/pinyin-lab');
     expect(root.dataset.route).toBe('#/pinyin-lab');
-    expect(root.textContent).toContain('Pinyin, Thanh Điệu & Biến Điệu');
+    expect(root.textContent).toContain('Pinyin & Thanh điệu');
     root.querySelector<HTMLElement>('[data-py-start-quiz]')?.click();
     await flush(20);
     root.querySelector<HTMLElement>('[data-quiz-pick]')?.click();

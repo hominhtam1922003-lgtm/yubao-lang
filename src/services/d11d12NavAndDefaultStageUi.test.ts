@@ -94,17 +94,15 @@ describe('D11 & D12: Nhãn điều hướng Tiến độ tuần, nút quay lại
     document.body.innerHTML = '';
   });
 
-  it('1. D11: Thanh điều hướng 3 ngôn ngữ dùng nhãn "Tiến độ tuần" khớp nội dung trang (không dùng "Xếp hạng")', async () => {
+  it('1. D11: Thanh điều hướng 3 ngôn ngữ tối giản 4 mục chính + Hồ sơ (gỡ nhãn "Xếp hạng" khỏi sidebar)', async () => {
     const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
     for (const lang of ['zh', 'en', 'ja'] as const) {
       root.innerHTML = '';
       window.location.hash = lang === 'zh' ? '#/path' : `#/${lang}/path`;
       renderAppShell({ root, lang, progress, settings });
-      const navLinks = Array.from(root.querySelectorAll<HTMLAnchorElement>('a[href="#/leaderboard"]'));
-      expect(navLinks.length).toBeGreaterThan(0);
-      const joinedText = navLinks.map((a) => a.textContent ?? '').join(' ');
-      expect(joinedText).toContain('Tiến độ');
-      expect(joinedText).not.toContain('Xếp hạng');
+      const sidebarText = root.querySelector('.ac-sidebar')?.textContent ?? '';
+      expect(sidebarText).not.toContain('Xếp hạng');
+      expect(root.querySelector('a[href="#/profile"]')).not.toBeNull();
     }
   });
 

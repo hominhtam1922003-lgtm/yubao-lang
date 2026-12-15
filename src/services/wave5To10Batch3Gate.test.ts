@@ -2,10 +2,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderAppShell } from '../components/AppShell';
 import { renderLangLabScreen } from '../screens/LangLabScreen';
 import { createManagedHanziWriter } from '../utils/hanziWriterHelper';
-import { ECONOMY_CONFIG, ensureProgress, ensureSettings, recordStudyActivity } from './srsEngine';
+import { ECONOMY_CONFIG, ensureProgress, recordStudyActivity } from './srsEngine';
 
 vi.mock('../utils/safeConfetti', () => ({
   safeConfetti: vi.fn(() => false),
@@ -75,12 +74,9 @@ describe('Wave 5–10 Batch 3 Gate (lỗi 145, 147, 149, 151, 152)', () => {
       await recordStudyActivity({ xpEarned: 60, source: 'lesson', activityKey: `cap-test-${i}` });
     }
     const prog = await ensureProgress();
-    const sett = await ensureSettings();
-    const root = document.createElement('div');
-    document.body.appendChild(root);
-    renderAppShell({ root, progress: prog, settings: sett });
-    const todayXpEl = root.querySelector('[data-rail-today-xp]')?.textContent ?? '';
-    expect(todayXpEl).toContain(`Đã đạt giới hạn hôm nay (${ECONOMY_CONFIG.dailyActivityXpCap} XP)`);
+    expect(prog.dailyXp).toBe(ECONOMY_CONFIG.dailyActivityXpCap);
+    const { formatDailyGoalXpLabel } = await import('../components/AppShell');
+    expect(formatDailyGoalXpLabel(prog.dailyXp, 50)).toContain(`Đã đạt giới hạn hôm nay (${ECONOMY_CONFIG.dailyActivityXpCap} XP)`);
 
     const storiesSrc = readFileSync(resolve(process.cwd(), 'src/screens/StoriesScreen.ts'), 'utf8');
     const radioSrc = readFileSync(resolve(process.cwd(), 'src/screens/RadioScreen.ts'), 'utf8');

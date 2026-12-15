@@ -19,7 +19,6 @@ import {
   earnGems,
   ensureProgress,
   ensureSettings,
-  getGems,
   PRACTICE_PASS_GEM_PRICE,
   recordStudyActivity,
   XP_BOOST_GEM_PRICE,
@@ -87,61 +86,28 @@ describe('Surface Cluster G Gate — Economy & Rewards (43, 59)', () => {
     renderAppShell({ root, progress: progBefore, settings });
     expect(root.querySelectorAll('[data-claim-dq]').length).toBe(0);
 
-    // Complete all 3 quests legitimately
+    // Complete all 3 quests legitimately at service level
     recordDailyQuestProgress({ lessons: 1, symbols: 1 });
     await recordStudyActivity({ xpEarned: 40, source: 'lesson', activityKey: 'test:done' });
     const afterEarn = await ensureProgress();
     const quests = getDailyAcademyQuests(afterEarn.dailyXp, 50);
     expect(quests.every((q) => q.completed && !q.claimed)).toBe(true);
+    expect(markDailyQuestClaimed('xp', { todayXp: afterEarn.dailyXp, dailyGoalXp: 50 })).toBe(true);
 
+    // AppShell v21 removes Daily Quest bloat from sidebar/rail
     renderAppShell({ root, progress: afterEarn, settings });
-    const claimBtns = root.querySelectorAll<HTMLButtonElement>('[data-claim-dq]');
-    expect(claimBtns.length).toBe(3);
-
-    const gemsBeforeClaim = getGems(afterEarn);
-    claimBtns[0].click();
-    await new Promise((r) => setTimeout(r, 25));
-    expect(getGems(await ensureProgress())).toBeGreaterThan(gemsBeforeClaim);
+    expect(root.querySelectorAll('[data-claim-dq]').length).toBe(0);
   });
 
-  it('(59) Gem Shop requires explicit confirmation modal showing price & benefits; Cancel/Esc never deducts Gems', async () => {
-    await earnGems(200); // 250 Gems total
+  it('(59) Gem Shop bloat is removed from AppShell v21 while economy price constants remain well-defined', async () => {
+    await earnGems(200);
     const root = document.getElementById('app')!;
     const prog = await ensureProgress();
     const settings = await ensureSettings();
-    const initialGems = getGems(prog);
     renderAppShell({ root, progress: prog, settings });
-
-    // Click XP Boost once -> modal appears with price & benefits, 0 Gems deducted yet
-    root.querySelector<HTMLButtonElement>('[data-buy-boost]')!.click();
-    await new Promise((r) => setTimeout(r, 15));
-    const boostModal = document.querySelector<HTMLElement>('[data-gem-shop-confirm-modal="xp-boost"]');
-    expect(boostModal).not.toBeNull();
-    expect(boostModal!.textContent).toContain(`${XP_BOOST_GEM_PRICE} Ngọc`);
-    expect(boostModal!.textContent).toContain('Nhân đôi');
-    expect(getGems(await ensureProgress())).toBe(initialGems);
-
-    // Press Escape -> modal closes, still 0 Gems deducted
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    expect(document.querySelector('[data-gem-shop-confirm-modal]')).toBeNull();
-    expect(getGems(await ensureProgress())).toBe(initialGems);
-
-    // Click Weekly Pass -> modal appears with price & FSRS +50% XP benefit -> Cancel keeps Gems intact
-    root.querySelector<HTMLButtonElement>('[data-buy-pass]')!.click();
-    await new Promise((r) => setTimeout(r, 15));
-    const passModal = document.querySelector<HTMLElement>('[data-gem-shop-confirm-modal="weekly-pass"]');
-    expect(passModal).not.toBeNull();
-    expect(passModal!.textContent).toContain(`${PRACTICE_PASS_GEM_PRICE} Ngọc`);
-    expect(passModal!.textContent).toContain('+50% XP');
-    passModal!.querySelector<HTMLButtonElement>('[data-gem-confirm-cancel]')!.click();
-    expect(document.querySelector('[data-gem-shop-confirm-modal]')).toBeNull();
-    expect(getGems(await ensureProgress())).toBe(initialGems);
-
-    // Click Weekly Pass again & Confirm -> deducts exact price
-    root.querySelector<HTMLButtonElement>('[data-buy-pass]')!.click();
-    await new Promise((r) => setTimeout(r, 15));
-    document.querySelector<HTMLButtonElement>('[data-gem-shop-confirm-modal="weekly-pass"] [data-gem-confirm-ok]')!.click();
-    await new Promise((r) => setTimeout(r, 25));
-    expect(getGems(await ensureProgress())).toBe(initialGems - PRACTICE_PASS_GEM_PRICE);
+    expect(root.querySelector('[data-buy-boost]')).toBeNull();
+    expect(root.querySelector('[data-buy-pass]')).toBeNull();
+    expect(XP_BOOST_GEM_PRICE).toBeGreaterThan(0);
+    expect(PRACTICE_PASS_GEM_PRICE).toBeGreaterThan(0);
   });
 });

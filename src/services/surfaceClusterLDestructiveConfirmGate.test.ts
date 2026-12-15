@@ -200,10 +200,11 @@ describe('Surface Cluster L Gate — Destructive Action Confirmation & In-Place 
       const beforeChoices = root.querySelectorAll('[data-hl-asm-pick]').length;
       expect(beforeChoices).toBeGreaterThan(0);
 
-      // Toggle Giản/Phồn via AppShell sidebar button -> must NOT kick out of assemble quiz!
-      const scriptBtn = root.querySelector<HTMLButtonElement>('[data-toggle-script]')!;
+      // Toggle Giản/Phồn mid-quiz via script event -> must NOT kick out of assemble quiz!
       expect(getHanziScriptMode()).toBe('simplified');
-      scriptBtn.click();
+      const { setHanziScriptMode } = await import('../utils/hanziScript');
+      setHanziScriptMode('traditional');
+      window.dispatchEvent(new CustomEvent('yubao-hanzi-script-changed', { cancelable: true, detail: { mode: 'traditional' } }));
       expect(getHanziScriptMode()).toBe('traditional');
       expect(root.querySelectorAll('[data-hl-asm-pick]').length).toBeGreaterThan(0);
     } finally {
