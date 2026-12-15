@@ -42,6 +42,8 @@ export function prefetchRouteModule(hash: string): void {
   const noop = () => {};
   if (p0 === 'path' || p0 === '') {
     void import('./screens/LearningPathScreen').catch(noop);
+  } else if (p0 === 'dictionary') {
+    void import('./screens/DictionaryScreen').catch(noop);
   } else if (p0 === 'hanzi-lab') {
     void import('./screens/HanziLabScreen').catch(noop);
   } else if (p0 === 'pinyin-lab') {
@@ -238,6 +240,7 @@ function isReturnableAppRoute(hash: string): boolean {
   const p0 = parts[0];
   if (
     p0 === 'path' ||
+    p0 === 'dictionary' ||
     p0 === 'review' ||
     p0 === 'profile' ||
     p0 === 'leaderboard' ||
@@ -524,6 +527,14 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           const { renderNativeAuthBridgeScreen } = await safeDynamicImport(() => import('./screens/NativeAuthBridgeScreen'));
           if (seq !== navSeq) return;
           cleanup = await renderNativeAuthBridgeScreen(root);
+        } else if (parts[0] === 'dictionary') {
+          if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
+          if (seq !== navSeq) return;
+          const qIdx = curHashForHistory.indexOf('?');
+          const initialQ = qIdx >= 0 ? new URLSearchParams(curHashForHistory.slice(qIdx + 1)).get('q') ?? '' : '';
+          const { renderDictionaryScreen } = await safeDynamicImport(() => import('./screens/DictionaryScreen'));
+          if (seq !== navSeq) return;
+          cleanup = await renderDictionaryScreen(root, initialQ);
         } else if (parts[0] === 'review') {
           const { renderReviewScreen } = await safeDynamicImport(() => import('./screens/ReviewScreen'));
           if (seq !== navSeq) return;

@@ -1,6 +1,6 @@
-const CACHE_NAME = 'yubao-lang-v18';
-const STROKES_CACHE = 'yubao-lang-strokes-v18';
-const AUDIO_CACHE = 'yubao-lang-audio-v6';
+const CACHE_NAME = 'yubao-lang-v19';
+const STROKES_CACHE = 'yubao-lang-strokes-v19';
+const AUDIO_CACHE = 'yubao-lang-audio-v7';
 const ACTIVE_CACHES = new Set([CACHE_NAME, STROKES_CACHE, AUDIO_CACHE]);
 const TRUSTED_AUDIO_CDN_ORIGINS = new Set([
   'https://pub-f60deff3353b453b89413d9d226392b1.r2.dev',

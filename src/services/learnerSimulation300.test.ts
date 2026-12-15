@@ -612,20 +612,20 @@ describe('Giả lập 300+ người học thật sự xuyên suốt 3 ngôn ng�
     expect(root.querySelector('[data-rv-f="due"]')?.textContent).toContain(`(${dueBefore - 1})`);
     cleanRev();
 
-    // 7. Giả lập DOM thật: DuoLessonScreen Chủ đề 1 Bài 1 (Chào hỏi cơ bản: 你好, 谢谢...) & Bài 2 (Chữ đơn 你, 我, 好, 吗) + Truyện/Radio/MatchMadness Anh-Nhật
+    // 7. Giả lập DOM thật: DuoLessonScreen Chủ đề 1 Bài 1 (Bậc 1 · Chữ đơn 1 chữ: 你, 我, 好, 吗) & Bài 4 (Bậc 2 · Từ ghép 2 chữ: 你好, 谢谢...)
     await saveSettings({ activeLang: 'zh', startingLevel: 1, onboardingDone: true, onboardingVersion: 3 });
     const cleanDuo = await renderDuoLessonScreen(root, { mode: 'unit', topicId: 1, lessonIndex: 1 });
-    expect(root.textContent).toContain('你好');
-    expect(root.textContent).toContain('谢谢');
+    expect(root.textContent).toContain('Bậc 1 · Chữ đơn 1 chữ');
+    expect(root.textContent).toContain('你');
+    expect(root.textContent).toContain('吗');
     root.querySelector<HTMLButtonElement>('[data-start-after-grammar]')?.click();
     expect(root.querySelector('[data-duo-opt]')).not.toBeNull();
     cleanDuo();
 
-    const cleanDuo2 = await renderDuoLessonScreen(root, { mode: 'unit', topicId: 1, lessonIndex: 2 });
-    expect(root.textContent).toContain('Bậc 1 · Chữ đơn 1 chữ');
-    expect(root.textContent).toContain('你');
-    expect(root.textContent).toContain('吗');
-    cleanDuo2();
+    const cleanDuo4 = await renderDuoLessonScreen(root, { mode: 'unit', topicId: 1, lessonIndex: 4 });
+    expect(root.textContent).toContain('你好');
+    expect(root.textContent).toContain('谢谢');
+    cleanDuo4();
 
     const cleanLSt = await renderLangStoriesScreen(root, 'en', 1);
     for (let k = 0; k < 6; k++) root.querySelector<HTMLButtonElement>('[data-lst-next]')?.click();

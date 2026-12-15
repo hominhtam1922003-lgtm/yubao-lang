@@ -100,32 +100,29 @@ describe('Chặng 0 Nhập môn (ZH/JA/EN) & Bậc thang Tiếng Trung 1→2→3
     expect(getFoundationGateState('zh', 2, 0).mainPathUnlocked).toBe(true);
   });
 
-  it('Tiếng Trung Chủ đề 1 mở đầu bằng từ chào hỏi thật (你好 · 谢谢 · 再见 · 早上好) rồi đi đúng bậc thang 1→2→3 chữ (Bug 150)', () => {
+  it('Tiếng Trung Chủ đề 1 đi đúng bậc thang cứng 1 chữ → 2 chữ → 3 chữ tăng dần (0 trộn cụm 2-3 chữ lên Bài 1)', () => {
     const stage1Topics = curriculum.stages[0].topics;
     const t1Micro = buildTopicMicroLessons(1, stage1Topics, stage1Words, stage1Lessons);
     const t1Core = t1Micro.filter((m) => m.isCore);
     expect(t1Core.length).toBeGreaterThanOrEqual(6);
 
-    // Bài 1 dạy đúng 5 từ chào hỏi cốt lõi của Chủ đề 1 "Chào hỏi" (cân bằng >=4 từ/bài sau 58a56d68)
-    expect(t1Core[0].words.map((w) => w.hanzi)).toEqual(['你好', '谢谢', '不客气', '再见', '早上好']);
-
-    // 3 bài tiếp theo 100% là chữ đơn 1 chữ (你 我 好 吗 | 很 是 不 他 | 您 人 请 见 们), có nhãn rõ nghĩa
-    for (const ml of t1Core.slice(1, 4)) {
+    // 3 bài đầu tiên 100% là chữ đơn 1 chữ (你 我 好 吗 | 很 是 不 他 | 您 人 请 见 们)
+    for (const ml of t1Core.slice(0, 3)) {
       expect(ml.words.every((w) => w.hanzi.length === 1), ml.labelVi).toBe(true);
     }
-    expect(t1Core[1].words.map((w) => w.hanzi)).toEqual(['你', '我', '好', '吗']);
-    expect(t1Core[2].words.map((w) => w.hanzi)).toEqual(['很', '是', '不', '他']);
-    expect(t1Core[2].labelVi).toContain('Từ nối câu');
+    expect(t1Core[0].words.map((w) => w.hanzi)).toEqual(['你', '我', '好', '吗']);
+    expect(t1Core[1].words.map((w) => w.hanzi)).toEqual(['很', '是', '不', '他']);
+    expect(t1Core[2].words.map((w) => w.hanzi)).toEqual(['您', '人', '请', '见', '们']);
 
-    // Các bài tiếp theo là từ ghép 2 chữ & cụm giao tiếp >= 2 chữ (không còn bài lẻ < 4 từ sau 58a56d68)
-    const multiCharLessons = t1Core.slice(4);
-    expect(multiCharLessons.length).toBeGreaterThanOrEqual(1);
+    // Các bài kế tiếp là từ ghép 2 chữ rồi mới tới cụm giao tiếp 3 chữ
+    const multiCharLessons = t1Core.slice(3);
+    expect(multiCharLessons.length).toBeGreaterThanOrEqual(2);
     for (const ml of multiCharLessons) {
       expect(ml.words.length, ml.labelVi).toBeGreaterThanOrEqual(4);
       expect(ml.words.every((w) => w.hanzi.length >= 2), ml.labelVi).toBe(true);
     }
     const lastCore = t1Core[t1Core.length - 1];
-    expect(lastCore.words.some((w) => w.hanzi.length >= 3), lastCore.labelVi).toBe(true);
+    expect(lastCore.words.every((w) => w.hanzi.length >= 3), lastCore.labelVi).toBe(true);
 
     // Không còn 冰, 半 hay số đếm 一~十 trong Chủ đề 1
     const allT1Hanzi = new Set(t1Micro.flatMap((m) => m.words.map((w) => w.hanzi)));
@@ -138,33 +135,25 @@ describe('Chặng 0 Nhập môn (ZH/JA/EN) & Bậc thang Tiếng Trung 1→2→3
     expect(t3Micro[0].words.slice(0, 5).map((w) => w.hanzi)).toEqual(['一', '二', '三', '四', '五']);
   });
 
-  it('Bài người mới (startingLevel=1) dạy đủ 100% từ trong bài (không cắt mất từ thứ 5) và có Ghép Lego từ chữ vừa học', () => {
+  it('Chặng 1 người mới dạy đủ 100% từ trong bài (không cắt từ thứ 5) và đẩy Xếp Hán tự / Mẫu câu sang Chặng 2+', () => {
     const t1Micro = buildTopicMicroLessons(1, curriculum.stages[0].topics, stage1Words, stage1Lessons);
 
-    // Bài 4 (t1Micro[3]) có 5 chữ đơn (您, 人, 请, 见, 们) -> phải giới thiệu ĐỦ CẢ 5 chữ, không cắt còn 4!
-    const qs4 = buildScaffoldedDuoSession({
+    // Bài 3 (t1Micro[2]) có 5 chữ đơn (您, 人, 请, 见, 们) -> phải giới thiệu ĐỦ CẢ 5 chữ, không cắt còn 4!
+    const qs3 = buildScaffoldedDuoSession({
       topicId: 1,
       stage: 1,
-      lessonWords: t1Micro[3].words,
+      lessonWords: t1Micro[2].words,
       stagePool: stage1Words,
       startingLevel: 1,
-      lessonIndex: 4,
+      lessonIndex: 3,
       seed: 42,
     });
-    const introHanzi4 = qs4.filter((q) => q.kind === 'listen-meaning').map((q) => q.hanzi);
-    expect(introHanzi4).toEqual(['您', '人', '请', '见', '们']);
+    const introHanzi3 = qs3.filter((q) => q.kind === 'listen-meaning').map((q) => q.hanzi);
+    expect(introHanzi3).toEqual(['您', '人', '请', '见', '们']);
 
-    // Bài chữ đơn đầu tiên (t1Micro[1]: 你, 我, 好, 吗) có câu Ghép Lego từ chính 4 chữ vừa học (你好 & 你好吗)
-    const qs2 = buildScaffoldedDuoSession({
-      topicId: 1,
-      stage: 1,
-      lessonWords: t1Micro[1].words,
-      stagePool: stage1Words,
-      startingLevel: 1,
-      lessonIndex: 2,
-      seed: 42,
-    });
-    const legoAnswers = qs2.filter((q) => q.id.startsWith('duo-lego-')).map((q) => q.answer);
-    expect(legoAnswers).toEqual(['你好', '你好吗']);
+    // Chặng 1 không nhồi bài xếp Hán tự (listen-tap / word-bank) hay mẫu câu ngữ pháp (cloze-blank)
+    for (const q of qs3) {
+      expect(['listen-tap', 'word-bank', 'cloze-blank', 'translate-zh-vi']).not.toContain(q.kind);
+    }
   });
 });

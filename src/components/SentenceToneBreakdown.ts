@@ -6,8 +6,10 @@
  * - Hỗ trợ phát chuẩn `1,0×` và phát chậm **`0,75×` giữ cao độ** (`preservesPitch = true` + `webkitPreservesPitch = true` trên iOS Safari) kèm highlight tuần tự từng âm tiết!
  * - TUYỆT ĐỐI KHÔNG import `speechScore` hay `SpeechRecognition` (`D-07`).
  */
+import { getAudioCdnOrigin } from '../config/audioCdn';
+import { AUDIO_ASSET_VER } from '../config/releaseVersion';
 import { audioService } from '../services/audioPlayer';
-import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
+import { preloadLangAudioManifest, resolvePackagedAudioPath, speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import {
   alignSentenceSyllables,
   type SandhiRuleId,
@@ -119,9 +121,17 @@ const SANDHI_BADGE_VI: Record<SandhiRuleId, { short: string; detail: string }> =
 
 function resolveAudioSrc(path?: string): string | null {
   if (!path) return null;
-  if (/^(https?:|data:|blob:|\/)/i.test(path)) return path;
+  if (/^(https?:|data:|blob:)/i.test(path)) return path;
+  const clean = path.replace(/^\/+/, '');
+  if (/^audio\/.+\.mp3(?:[?#].*)?$/i.test(clean)) {
+    const cdnOrigin = getAudioCdnOrigin();
+    if (cdnOrigin) {
+      const withVer = clean.includes('?') ? clean : `${clean}?v=${AUDIO_ASSET_VER}`;
+      return `${cdnOrigin}/${withVer}`;
+    }
+  }
   const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
-  return `${base}${path.replace(/^\/+/, '')}`;
+  return `${base}${clean}`;
 }
 
 export function mountSentenceToneBreakdown(
@@ -133,6 +143,7 @@ export function mountSentenceToneBreakdown(
     audio: opts.audio,
     audioSlow: opts.audioSlow,
   });
+  void preloadLangAudioManifest('zh');
 
   let showSurface = Boolean(opts.initialShowSurface);
   let showF0Overlay = false;
@@ -183,9 +194,11 @@ export function mountSentenceToneBreakdown(
 
   const playWithPreservedPitch = (rate: 1 | 0.75, singleSlot?: SentenceSyllableSlot) => {
     clearPlayback();
-    const rawPath =
-      singleSlot?.syllableAudio ??
-      (rate === 0.75 && breakdown.audioSlow ? breakdown.audioSlow : breakdown.audio);
+    const rawPath = singleSlot
+      ? singleSlot.syllableAudio ?? resolvePackagedAudioPath('zh', singleSlot.text)
+      : rate === 0.75 && breakdown.audioSlow
+        ? breakdown.audioSlow
+        : breakdown.audio ?? resolvePackagedAudioPath('zh', breakdown.hanzi);
     const src = resolveAudioSrc(rawPath);
 
     if (singleSlot) {

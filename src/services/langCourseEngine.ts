@@ -172,6 +172,19 @@ function buildLangMicroLessonsUncached(
   // Cấp 1: sắp từ cốt lõi tăng dần độ dễ chuẩn sư phạm (và với 4–6 tuổi B2: ưu tiên đúng từ chủ đề Trái cây / Số đếm 1–10 lên Bài 1!)
   const coreCount = unit.words.length;
   let words: LangVocabItem[];
+  const sortLangByLadder = (list: LangVocabItem[]): LangVocabItem[] =>
+    [...list].sort((a, b) => {
+      if (lang === 'ja') {
+        const aKanji = (a.text.match(/[\u4E00-\u9FFF]/g) ?? []).length;
+        const bKanji = (b.text.match(/[\u4E00-\u9FFF]/g) ?? []).length;
+        if (aKanji !== bKanji) return aKanji - bKanji;
+        return a.text.length - b.text.length;
+      }
+      const wa = a.text.trim().split(/\s+/).length;
+      const wb = b.text.trim().split(/\s+/).length;
+      if (wa !== wb) return wa - wb;
+      return a.text.length - b.text.length;
+    });
   if (priorityList && priorityList.length > 0) {
     const rankMap = new Map(priorityList.map((t, i) => [t.toLowerCase(), i]));
     words = [...merged].sort((a, b) => {
@@ -180,23 +193,10 @@ function buildLangMicroLessonsUncached(
       if (ra !== rb) return ra - rb;
       return 0;
     });
-  } else if (unit.stage === 1 && coreCount > 1) {
-    words = [
-      ...merged.slice(0, coreCount).sort((a, b) => {
-        if (lang === 'ja') {
-          const aKanji = /[\u4E00-\u9FFF]/.test(a.text) ? 1 : 0;
-          const bKanji = /[\u4E00-\u9FFF]/.test(b.text) ? 1 : 0;
-          if (aKanji !== bKanji) return aKanji - bKanji;
-          return a.text.length - b.text.length;
-        }
-        const wa = a.text.trim().split(/\s+/).length;
-        const wb = b.text.trim().split(/\s+/).length;
-        return wa - wb;
-      }),
-      ...merged.slice(coreCount),
-    ];
+  } else if (coreCount > 1) {
+    words = [...sortLangByLadder(merged.slice(0, coreCount)), ...sortLangByLadder(merged.slice(coreCount))];
   } else {
-    words = merged;
+    words = sortLangByLadder(merged);
   }
   if (words.length === 0) return [];
   const maxPerLesson = isPreschool ? 3 : 6;
@@ -1099,8 +1099,9 @@ export function buildLangLessonSession(params: {
     }
   }
 
-  // 1-2 (người mới hoàn toàn: giới thiệu ĐỦ CẢ 4 từ lõi có IPA/Furigana; chuẩn: 2 câu)
-  chosen.slice(0, isGentleBeginner ? chosen.length : 2).forEach((w, idx) => {
+  // 1-2: Luôn giới thiệu ĐỦ 100% toàn bộ từ mới của bước hiện tại (`chosen`) TRƯỚC khi sang Ghép cặp / Xếp câu (tránh lọt từ chưa học vào Ghép cặp!)
+  const introTargets = isLegendary ? chosen.slice(0, 2) : chosen;
+  introTargets.forEach((w, idx) => {
     const dist = pickDistractors(w, 11 + idx * 17, 3, isLegendary);
     if (isLegendary) {
       qs.push({

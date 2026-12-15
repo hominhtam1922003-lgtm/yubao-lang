@@ -279,35 +279,17 @@ function buildTopicMicroLessonsUncached(
   };
 
   if (!isBctTrack && !isNcTrack && topicId === 1 && effectiveCore.length >= 12) {
-    // Bug 150: Bài mở đầu Chủ đề 1 "Chào hỏi" PHẢI dạy đúng từ chào hỏi cốt lõi (你好 · 谢谢 · 不客气 · 再见 · 早上好)
-    // trước khi mở các chặng chữ đơn nền tảng (你·我·好·吗 và nhóm từ nối câu 很·是·不·他 được gắn nhãn rõ nghĩa).
-    const GREETING_OPENERS = ['你好', '谢谢', '不客气', '再见', '早上好'];
-    const greetingOpenerWords = GREETING_OPENERS.map((h) => effectiveCore.find((w) => w.hanzi === h)).filter(
-      (w): w is WordItem => Boolean(w),
-    );
-    const openerSet = new Set(greetingOpenerWords.map((w) => w.id));
-    const remainingCore = effectiveCore.filter((w) => !openerSet.has(w.id));
-
-    if (greetingOpenerWords.length >= 4) {
-      lessons.push({
-        lessonIndex: lessons.length + 1,
-        labelVi: 'Chào hỏi cơ bản (你好 · 谢谢 · 再见)',
-        words: greetingOpenerWords,
-        isCore: true,
-        groupKey: 'core',
-        groupTitleVi: 'Bậc 1 · Chào hỏi & Chữ đơn cốt lõi',
-      });
-    }
-
-    const oneChar = remainingCore.filter((w) => w.hanzi.length === 1);
-    const twoChar = remainingCore.filter((w) => w.hanzi.length === 2);
-    const threePlus = remainingCore.filter((w) => w.hanzi.length >= 3);
+    // Bậc thang cứng 1 → 2 → 3 chữ cho người mới Chủ đề 1:
+    // Luôn học chắc 1 chữ đơn (你·我·好·吗 → 很·是·不·他 → 您·人·请·见·们) TRƯỚC khi ghép lên 2 chữ (你好·谢谢·再见...) và 3 chữ (早上好·不客气...).
+    const oneChar = effectiveCore.filter((w) => w.hanzi.length === 1);
+    const twoChar = effectiveCore.filter((w) => w.hanzi.length === 2);
+    const threePlus = effectiveCore.filter((w) => w.hanzi.length >= 3);
 
     const oneSlices = chunkWithTarget(oneChar, 4);
     const oneLabels = [
-      'Chữ đơn ghép lời chào (你 · 我 · 好 · 吗)',
-      'Từ nối câu cơ bản (很 · 是 · 不 · 他)',
-      'Chữ đơn xưng hô & lịch sự',
+      'Chữ đơn nền tảng 1 (你 · 我 · 好 · 吗)',
+      'Chữ đơn nối câu 2 (很 · 是 · 不 · 他)',
+      'Chữ đơn xưng hô & lịch sự 3 (您 · 人 · 请 · 见 · 们)',
     ];
     oneSlices.forEach((chunk, idx) => {
       lessons.push({
@@ -316,49 +298,33 @@ function buildTopicMicroLessonsUncached(
         words: chunk,
         isCore: true,
         groupKey: 'core',
-        groupTitleVi: 'Bậc 1 · Chào hỏi & Chữ đơn cốt lõi',
+        groupTitleVi: 'Bậc 1 · Chữ đơn 1 chữ',
       });
     });
 
-    // Giữ mọi bài nhỏ >= 4 từ: nếu cụm 3 chữ còn ít hơn 4 từ (vì 早上好/不客气 đã lên bài mở đầu Chào hỏi), gộp mượt vào bậc 2–3.
-    if (threePlus.length < 4) {
-      const mergedMulti = [...twoChar, ...threePlus];
-      const multiSlices = chunkWithTarget(mergedMulti, 4.5);
-      multiSlices.forEach((chunk, idx) => {
-        lessons.push({
-          lessonIndex: lessons.length + 1,
-          labelVi: `Từ ghép & cụm giao tiếp · Phần ${idx + 1}`,
-          words: chunk,
-          isCore: true,
-          groupKey: 'dialogue',
-          groupTitleVi: 'Bậc 2–3 · Ghép 2 chữ & Cụm 3 chữ',
-        });
+    const twoSlices = chunkWithTarget(twoChar, 4.5);
+    twoSlices.forEach((chunk, idx) => {
+      lessons.push({
+        lessonIndex: lessons.length + 1,
+        labelVi: `Từ ghép 2 chữ · Phần ${idx + 1}`,
+        words: chunk,
+        isCore: true,
+        groupKey: 'dialogue',
+        groupTitleVi: 'Bậc 2 · Ghép từ 2 chữ',
       });
-    } else {
-      const twoSlices = chunkWithTarget(twoChar, 4.5);
-      twoSlices.forEach((chunk, idx) => {
-        lessons.push({
-          lessonIndex: lessons.length + 1,
-          labelVi: `Từ ghép 2 chữ · Phần ${idx + 1}`,
-          words: chunk,
-          isCore: true,
-          groupKey: 'dialogue',
-          groupTitleVi: 'Bậc 2–3 · Ghép 2 chữ & Cụm 3 chữ',
-        });
-      });
+    });
 
-      const threeSlices = chunkWithTarget(threePlus, 4);
-      threeSlices.forEach((chunk, idx) => {
-        lessons.push({
-          lessonIndex: lessons.length + 1,
-          labelVi: threeSlices.length > 1 ? `Cụm 3 chữ · Phần ${idx + 1}` : 'Cụm giao tiếp 3 chữ',
-          words: chunk,
-          isCore: true,
-          groupKey: 'dialogue',
-          groupTitleVi: 'Bậc 2–3 · Ghép 2 chữ & Cụm 3 chữ',
-        });
+    const threeSlices = chunkWithTarget(threePlus, 4);
+    threeSlices.forEach((chunk, idx) => {
+      lessons.push({
+        lessonIndex: lessons.length + 1,
+        labelVi: threeSlices.length > 1 ? `Cụm giao tiếp 3 chữ · Phần ${idx + 1}` : 'Cụm giao tiếp 3 chữ (早上好 · 不客气)',
+        words: chunk,
+        isCore: true,
+        groupKey: 'dialogue',
+        groupTitleVi: 'Bậc 3 · Cụm giao tiếp 3 chữ',
       });
-    }
+    });
   } else {
     const coreSlices = chunkBalanced(effectiveCore);
     const coreSplitAt = Math.ceil(coreSlices.length / 2);
@@ -1083,18 +1049,27 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   const seed = params.seed ?? (topicId * 97 + (Date.now() % 1000));
   const pool = stagePool.length >= 6 ? stagePool : lessonWords;
 
-  // Bậc thang 3 tầng mượt mà cho người mới (KHÔNG cắt mất từ thứ 5-6 và KHÔNG nhảy cóc độ khó ở bài 4!):
-  // - Tầng 1 (`isGentleBeginner`): 3 bài Chữ đơn 1 chữ đầu tiên của Chủ đề 1 -> 100% tập trung chữ đơn + ghép Lego thành từ 2-3 chữ từ đúng chữ vừa học.
-  // - Tầng 2 (`isPhraseStepBeginner`): Bài 4–6 Chủ đề 1 (từ 2–3 chữ) & bài đầu Chủ đề 2–3 -> vẫn giữ Pinyin, chỉ đưa câu ví dụ đã thuộc từ.
+  // Bậc thang 3 tầng cứng cho Chủ đề 1 (1 chữ → 2 chữ → 3 chữ, KHÔNG ép mẫu câu ngữ pháp khi mới học chữ đơn!):
+  // - Tầng 1 (`isGentleBeginner`): Mọi bài Chữ đơn 1 chữ ở Chủ đề 1 (Bài 1–3) -> 100% tập trung chữ đơn + ghép Lego từ đúng chữ vừa học.
+  // - Tầng 2 (`isPhraseStepBeginner`): Bài 4–6 Chủ đề 1 (từ 2–3 chữ) & bài đầu Chủ đề 2–3 -> vẫn giữ Pinyin, chỉ đưa câu đã thuộc 100% chữ.
   const isBctOrNcSession = lessonWords.some((w) => /^w-(?:bc|nc)-/i.test(w.id));
-  const isGentleBeginner = !isBctOrNcSession && !isLegendary && stage === 1 && startingLevel <= 1 && topicId === 1 && lessonIndex <= 3;
+  const allSingleHanziLesson = lessonWords.length > 0 && lessonWords.every((w) => w.hanzi.replace(/[^\u4e00-\u9fff]/g, '').length === 1);
+  // Quy định cứng cho người mới Chặng 1: học thuần từ vựng theo bậc thang 1 chữ → 2 chữ → 3 chữ,
+  // đẩy toàn bộ bài Xếp Hán tự (`listen-tap`), Dịch xếp câu (`word-bank`, `translate-zh-vi`) và Mẫu câu ngữ pháp (`cloze-blank`) sang Chặng 2+!
+  const deferSentenceScrambleToStage2 = !isLegendary && stage === 1;
+  const isGentleBeginner =
+    !isBctOrNcSession &&
+    !isLegendary &&
+    stage === 1 &&
+    topicId === 1 &&
+    lessonIndex <= 3 &&
+    (startingLevel <= 1 || allSingleHanziLesson);
   const isPhraseStepBeginner =
     !isBctOrNcSession &&
     !isLegendary &&
     !isGentleBeginner &&
     stage === 1 &&
-    startingLevel <= 1 &&
-    ((topicId === 1 && lessonIndex <= 6) || (topicId <= 3 && lessonIndex <= 2));
+    ((topicId === 1 && lessonIndex <= 6) || (startingLevel <= 1 && topicId <= 3 && lessonIndex <= 2));
   const isSoftStarter = !isLegendary && stage === 1 && startingLevel === 2 && lessonIndex === 1;
 
   // Dạy ĐỦ 100% toàn bộ `lessonWords` (tối đa 6 từ/bài) — KHÔNG BAO GIỜ cắt bỏ từ thứ 5 hay 6 như lỗi slice(0,4) cũ!
@@ -1258,11 +1233,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     }
   }
 
-  // BẬC 1: Nạp từ mới — người mới tinh giới thiệu ĐỦ 100% toàn bộ từ lõi trong bài (không bỏ sót từ nào!)
-  const introWords = focusWords.slice(
-    0,
-    isLegendary ? 1 : isGentleBeginner || isPhraseStepBeginner ? focusWords.length : 2,
-  );
+  // BẬC 1: Luôn dạy ĐỦ 100% toàn bộ từ mới của bài hiện tại (`focusWords`) TRƯỚC khi sang Ghép cặp / Xếp câu (không bao giờ lòi từ chưa dạy vào câu 3 Ghép cặp!)
+  const introWords = focusWords.slice(0, isLegendary ? 1 : focusWords.length);
   introWords.forEach((w, i) => {
     if (isLegendary) {
       const built = pickHanziOpts(w, 10 + i * 13, true);
@@ -1339,8 +1311,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     });
   }
 
-  // BẬC 2 (Người mới tinh & Bậc 2-3 chữ): Đảo chiều Nghĩa Việt -> Chọn Từ Hán (lặp lại chính từ vừa học!)
-  if ((isGentleBeginner || isPhraseStepBeginner) && focusWords.length >= 2) {
+  // BẬC 2 (Chặng 1 người mới): Đảo chiều Nghĩa Việt -> Chọn Từ Hán (lặp lại chính từ vừa học, thay cho bài xếp câu!)
+  if ((isGentleBeginner || isPhraseStepBeginner || deferSentenceScrambleToStage2) && focusWords.length >= 2) {
     [focusWords[0], focusWords[1]].forEach((rw, idx) => {
       const built = pickHanziOpts(rw, 18 + idx * 11, false);
       qs.push({
@@ -1370,7 +1342,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       qs.push({
         id: `duo-lh-${pureListenWord.id}`,
         kind: 'listen-hanzi',
-        badge: isGentleBeginner || isPhraseStepBeginner ? 'Luyện nghe · Chọn từ' : 'Nghe thuần · Không Pinyin',
+        badge: isGentleBeginner || isPhraseStepBeginner || deferSentenceScrambleToStage2 ? 'Luyện nghe · Chọn từ' : 'Nghe thuần · Không Pinyin',
         promptVi: 'Nghe kỹ phát âm (tốc độ chuẩn hoặc chậm) và chọn đúng chữ Hán:',
         hanzi: pureListenWord.hanzi,
         pinyin: pureListenWord.pinyin,
@@ -1381,35 +1353,41 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         explainVi: `${pureListenWord.hanzi} (${pureListenWord.pinyin}) = ${pureListenWord.meaningVi}`,
         coachTipVi: buildSmartMistakeCoach({ kind: 'listen-hanzi', word: pureListenWord, grammar }),
         sourceWord: pureListenWord,
-        hidePinyinBeforeAnswer: !isGentleBeginner && !isPhraseStepBeginner,
+        hidePinyinBeforeAnswer: !isGentleBeginner && !isPhraseStepBeginner && !deferSentenceScrambleToStage2,
         hasUntaughtDistractor: built.hasUntaughtDistractor || undefined,
       });
   }
 
-  // BẬC 2.5 (ĐẶC SẢN NGƯỜI MỚI TINH — GHÉP LEGO 1 CHỮ -> 2 CHỮ -> 3 CHỮ!):
-  // Ngay sau khi học chữ đơn ở Chủ đề 1 (Bài 1..3), cho người học TỰ GHÉP chính những chữ vừa học thành cụm giao tiếp thật (100% không có chữ lạ)!
-  if (isGentleBeginner && topicId === 1) {
+  // BẬC 2.2 (Chặng 1): Thêm 1 câu đảo chiều Nghĩa Việt -> Hán tự trên từ trọng tâm thứ 3/4 để củng cố đủ vòng nhớ
+  const revRecallWord = deferSentenceScrambleToStage2 ? (focusWords[3] ?? focusWords[2] ?? focusWords[0]) : undefined;
+  if (revRecallWord) {
+    const built = pickHanziOpts(revRecallWord, 33, false);
+    qs.push({
+      id: `duo-m2h-extra-${revRecallWord.id}`,
+      kind: 'meaning-to-hanzi',
+      badge: 'Củng cố mặt chữ · Việt → Trung',
+      promptVi: 'Chọn chữ Hán đúng với nghĩa tiếng Việt dưới đây:',
+      hanzi: revRecallWord.hanzi,
+      pinyin: revRecallWord.pinyin,
+      meaningVi: revRecallWord.meaningVi,
+      audio: revRecallWord.audio,
+      options: built.options,
+      answer: revRecallWord.hanzi,
+      explainVi: `${revRecallWord.hanzi} (${revRecallWord.pinyin}) = ${revRecallWord.meaningVi}`,
+      coachTipVi: buildSmartMistakeCoach({ kind: 'listen-meaning', word: revRecallWord, grammar }),
+      sourceWord: revRecallWord,
+      hidePinyinBeforeAnswer: false,
+      hasUntaughtDistractor: built.hasUntaughtDistractor || undefined,
+    });
+  }
+
+  // BẬC 2.5 (Chặng 2+ / Huyền thoại): Ghép thẻ chữ đơn Lego — KHÔNG xuất hiện ở Chặng 1 người mới (đẩy xếp Hán tự sang Chặng 2+)
+  if (!deferSentenceScrambleToStage2 && isGentleBeginner && topicId === 1) {
     const legoMap: Record<
       number,
       { hanzi: string; pinyin: string; vi: string; tiles: string[]; tipVi: string }[]
     > = {
       1: [
-        {
-          hanzi: '你好',
-          pinyin: 'nǐ hǎo',
-          vi: 'Xin chào',
-          tiles: ['你', '好', '谢', '再'],
-          tipVi: '💡 Ghép 2 chữ 你 + 好 thành lời chào quen thuộc nhất "你好" (đọc biến điệu ní hǎo)!',
-        },
-        {
-          hanzi: '早上好',
-          pinyin: 'zǎo shang hǎo',
-          vi: 'Chào buổi sáng',
-          tiles: ['早', '上', '好', '见'],
-          tipVi: '💡 Ghép 早上 (buổi sáng) + 好 (tốt) thành lời chào buổi sáng "早上好"!',
-        },
-      ],
-      2: [
         {
           hanzi: '你好',
           pinyin: 'nǐ hǎo',
@@ -1425,7 +1403,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
           tipVi: '💡 Thêm trợ từ hỏi "吗" vào cuối "你好" là thành câu hỏi thăm 3 chữ "你好吗？"!',
         },
       ],
-      3: [
+      2: [
         {
           hanzi: '我很好',
           pinyin: 'wǒ hěn hǎo',
@@ -1441,7 +1419,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
           tipVi: '💡 Biến điệu chữ 不 trước thanh 4 (shì): viết bù shì nhưng đọc là bú shì!',
         },
       ],
-      4: [
+      3: [
         {
           hanzi: '您好',
           pinyin: 'nín hǎo',
@@ -1603,9 +1581,10 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     return distractors;
   };
 
-  const zhViCand = isGentleBeginner
-    ? null
-    : selectOrComposeCurriculumSentence({
+  const zhViCand =
+    deferSentenceScrambleToStage2 || isGentleBeginner
+      ? null
+      : selectOrComposeCurriculumSentence({
         lang: 'zh',
         focusWords,
         unitTaughtWords,
@@ -1647,9 +1626,9 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     }
   }
 
-  // BẬC 2-3 (Câu 8): NGHE CÂU -> XẾP THẺ HÁN TỰ — bỏ qua ở Tầng 1 & Tầng 2 người mới tinh để không quá tải
+  // BẬC 2-3 (Câu 8): NGHE CÂU -> XẾP THẺ HÁN TỰ — chỉ mở từ Chặng 2 trở đi (KHÔNG xuất hiện ở Chặng 1 người mới!)
   const listenTapCand =
-    isGentleBeginner || isPhraseStepBeginner || isSoftStarter
+    deferSentenceScrambleToStage2 || isGentleBeginner || isPhraseStepBeginner || isSoftStarter
       ? null
       : selectOrComposeCurriculumSentence({
           lang: 'zh',
@@ -1667,11 +1646,15 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         });
   const listenTapWord = (listenTapCand?.sourceWord as WordItem | undefined) ?? focusWords[0] ?? sessionWords[0];
   if (listenTapCand && listenTapWord) {
-    usedSentenceTargets.add(listenTapCand.target.toLowerCase());
-    const toks = splitSentenceTokens(listenTapCand.target, [...effectiveAllowedPool, ...pool]).filter((t) =>
-      validateSentenceAgainstTaught('zh', t, zhLexicon).ok,
-    );
+    const rawToks = splitSentenceTokens(listenTapCand.target, effectiveAllowedPool);
+    const cleanExpected = listenTapCand.target.replace(/[^\u4e00-\u9fff0-9]/g, '');
+    const allToksValid =
+      rawToks.length >= 2 &&
+      rawToks.join('').replace(/[^\u4e00-\u9fff0-9]/g, '') === cleanExpected &&
+      rawToks.every((t) => validateSentenceAgainstTaught('zh', t, zhLexicon).ok);
+    const toks = allToksValid ? rawToks : [];
     if (toks.length >= 2) {
+      usedSentenceTargets.add(listenTapCand.target.toLowerCase());
       const distractors = buildStrictZhTileDistractors(listenTapWord, toks, 71, true);
       const ltapTiles = shuffleWithSeed([...toks, ...distractors], seed + 73);
       const ltapPy = listenTapCand.pinyin ?? listenTapCand.reading ?? '';
@@ -1709,8 +1692,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     const frameText = String(p.frame ?? '').replace(/[_＿]+/g, '').trim();
     if (frameText && !validateSentenceAgainstTaught('zh', frameText, zhLexicon).ok) return false;
     if (p.exampleHanzi && !validateSentenceAgainstTaught('zh', p.exampleHanzi, zhLexicon).ok) return false;
-    // Ở các bài đầu (Chặng 1 Chủ đề 1), chỉ đưa mẫu câu liên quan trực tiếp tới từ đang học trong bài (`focusHanziSet`)
-    if (stage === 1 && topicId === 1 && lessonIndex <= 6) {
+    // Ở toàn bộ Chặng 1, chỉ đưa mẫu câu liên quan trực tiếp tới từ đang học trong bài (`focusHanziSet`)
+    if (stage === 1) {
       const touchesFocus =
         focusHanziSet.has(ans) ||
         Array.from(focusHanziSet).some((fh) => fh && (p.exampleHanzi?.includes(fh) || frameText.includes(fh)));
@@ -1720,8 +1703,11 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     const uniq = new Set(taughtChoices.map((c) => c.hanzi.trim()));
     return uniq.size >= 2 && uniq.has(ans);
   });
-  const chosenPattern = !isGentleBeginner && validPatterns.length > 0 ? validPatterns[Math.abs(seed) % validPatterns.length] : undefined;
-  if (!isGentleBeginner && chosenPattern && chosenPattern.slots?.choices?.length >= 2) {
+  const chosenPattern =
+    !deferSentenceScrambleToStage2 && !isGentleBeginner && validPatterns.length > 0
+      ? validPatterns[Math.abs(seed) % validPatterns.length]
+      : undefined;
+  if (!deferSentenceScrambleToStage2 && !isGentleBeginner && chosenPattern && chosenPattern.slots?.choices?.length >= 2) {
     const dedupChoices: typeof chosenPattern.slots.choices = [];
     const seenPatVal = new Set<string>();
     for (const c of chosenPattern.slots.choices) {
@@ -1781,7 +1767,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       coachTipVi: grammar?.vsVietnameseVi ? `So sánh Việt–Trung: ${grammar.vsVietnameseVi}` : undefined,
       hidePinyinBeforeAnswer: isLegendary || stage >= 3,
     });
-  } else if (!isGentleBeginner) {
+  } else if (!deferSentenceScrambleToStage2 && !isGentleBeginner) {
     let clozeWord = sessionWords.find((w) =>
       w.examples?.some(
         (ex) =>
@@ -1872,9 +1858,10 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     }
   }
 
-  // BẬC 3 (Câu 10): Dịch Việt → Trung — Cổng Giáo Trình 3 tầng (100% từ + chữ ĐÃ DẠY trong taught_set); Tầng 1 đã có Ghép Lego riêng!
-  const wbCand = isGentleBeginner
-    ? null
+  // BẬC 3 (Câu 10): Dịch Việt → Trung — chỉ mở từ Chặng 2 trở đi (KHÔNG xếp câu ở Chặng 1 người mới!)
+  const wbCand =
+    deferSentenceScrambleToStage2 || isGentleBeginner
+      ? null
     : selectOrComposeCurriculumSentence({
         lang: 'zh',
         focusWords,
@@ -1890,11 +1877,15 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       });
   const wbWord = (wbCand?.sourceWord as WordItem | undefined) ?? focusWords[0] ?? sessionWords[0];
   if (wbCand && wbWord) {
-    usedSentenceTargets.add(wbCand.target.toLowerCase());
-    const toks = splitSentenceTokens(wbCand.target, [...effectiveAllowedPool, ...pool]).filter((t) =>
-      validateSentenceAgainstTaught('zh', t, zhLexicon).ok,
-    );
+    const rawToks = splitSentenceTokens(wbCand.target, effectiveAllowedPool);
+    const cleanExpected = wbCand.target.replace(/[^\u4e00-\u9fff0-9]/g, '');
+    const allToksValid =
+      rawToks.length >= 2 &&
+      rawToks.join('').replace(/[^\u4e00-\u9fff0-9]/g, '') === cleanExpected &&
+      rawToks.every((t) => validateSentenceAgainstTaught('zh', t, zhLexicon).ok);
+    const toks = allToksValid ? rawToks : [];
     if (toks.length >= 2) {
+      usedSentenceTargets.add(wbCand.target.toLowerCase());
       const distractors = buildStrictZhTileDistractors(wbWord, toks, 89, false);
       const wbTiles = shuffleWithSeed([...toks, ...distractors], seed + 91);
       const wbPy = wbCand.pinyin ?? wbCand.reading ?? '';
@@ -1950,7 +1941,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
             audio: speakCand.audio,
           }
         : undefined);
-    const useWordOnly = isGentleBeginner || isPhraseStepBeginner || !safeEx;
+    const useWordOnly = deferSentenceScrambleToStage2 || isGentleBeginner || isPhraseStepBeginner || !safeEx;
     qs.push({
       id: `duo-speak-${speakWord.id}`,
       kind: 'quick-speak',

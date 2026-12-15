@@ -266,31 +266,83 @@ export function buildGrammarVocabulary(
 
 const VOSK_CDN_SCRIPT = 'https://cdn.jsdelivr.net/npm/vosk-browser@0.0.8/dist/vosk.js';
 const TRANSFORMERS_CDN_ESM = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/+esm';
+const VOSK_SCRIPT_TIMEOUT_MS = 6000;
+const VOSK_FETCH_TIMEOUT_MS = 15000;
+const VOSK_CREATE_MODEL_TIMEOUT_MS = 12000;
 
 const loadedVoskModels = new Map<string, Promise<unknown>>();
+const readyVoskModels = new Set<string>();
+const failedVoskModels = new Set<string>();
+const inflightPreloads = new Map<string, Promise<boolean>>();
 let voskScriptPromise: Promise<unknown> | null = null;
 let loadedWhisperPipeline: Promise<unknown> | null = null;
+let whisperReady = false;
+
+function raceWithTimeout<T>(promise: Promise<T>, timeoutMs: number, fallback: T): Promise<T> {
+  return new Promise<T>((resolve) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        resolve(fallback);
+      }
+    }, timeoutMs);
+    promise.then(
+      (val) => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(val);
+        }
+      },
+      () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(fallback);
+        }
+      },
+    );
+  });
+}
+
+/** Kiểm tra đồng bộ xem bộ chấm âm cục bộ đã nạp sẵn trên RAM (chấm tức thì <1s) hay chưa. */
+export function isLocalAsrRuntimeReady(lang: ActiveLanguage, route: AsrRouteKind): boolean {
+  if (customRuntimeAdapter?.isReady?.(lang, route)) return true;
+  if (route === 'vosk-grammar') {
+    const spec = LOCAL_ASR_MODEL_SPECS[`vosk-${lang}`];
+    return readyVoskModels.has(spec.id);
+  }
+  return whisperReady;
+}
 
 function loadVoskBrowserGlobal(): Promise<{ createModel?: (url: string) => Promise<unknown> } | null> {
   if (typeof window === 'undefined' || typeof document === 'undefined') return Promise.resolve(null);
   const w = window as unknown as { Vosk?: { createModel?: (url: string) => Promise<unknown> } };
   if (w.Vosk?.createModel) return Promise.resolve(w.Vosk);
   if (!voskScriptPromise) {
-    voskScriptPromise = new Promise((resolve) => {
-      const s = document.createElement('script');
-      s.src = VOSK_CDN_SCRIPT;
-      s.async = true;
-      s.crossOrigin = 'anonymous';
-      s.onload = () => {
-        const g = (window as unknown as { Vosk?: unknown }).Vosk ?? null;
-        if (!g) voskScriptPromise = null;
-        resolve(g);
-      };
-      s.onerror = () => {
-        voskScriptPromise = null;
-        resolve(null);
-      };
-      document.head.appendChild(s);
+    voskScriptPromise = raceWithTimeout(
+      new Promise((resolve) => {
+        const s = document.createElement('script');
+        s.src = VOSK_CDN_SCRIPT;
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.onload = () => {
+          const g = (window as unknown as { Vosk?: unknown }).Vosk ?? null;
+          if (!g) voskScriptPromise = null;
+          resolve(g);
+        };
+        s.onerror = () => {
+          voskScriptPromise = null;
+          resolve(null);
+        };
+        document.head.appendChild(s);
+      }),
+      VOSK_SCRIPT_TIMEOUT_MS,
+      null,
+    ).then((res) => {
+      if (!res) voskScriptPromise = null;
+      return res;
     });
   }
   return voskScriptPromise as Promise<{ createModel?: (url: string) => Promise<unknown> } | null>;
@@ -447,8 +499,11 @@ async function fetchModelBlobWithCache(
   }
 
   for (const url of spec.urls) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const fetchTimer = ctrl ? setTimeout(() => ctrl.abort(), VOSK_FETCH_TIMEOUT_MS) : null;
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+      if (fetchTimer) clearTimeout(fetchTimer);
       if (!res.ok) continue;
       const total = Number(res.headers.get('content-length') || 0);
       let rawBlob: Blob;
@@ -486,6 +541,7 @@ async function fetchModelBlobWithCache(
       onProgress?.(100);
       return URL.createObjectURL(finalBlob);
     } catch {
+      if (fetchTimer) clearTimeout(fetchTimer);
       // thử mirror kế tiếp
     }
   }
@@ -514,12 +570,50 @@ export async function preloadLocalAsrModel(
     return customRuntimeAdapter.preload(lang, route, onProgress);
   }
   const spec = route === 'vosk-grammar' ? LOCAL_ASR_MODEL_SPECS[`vosk-${lang}`] : LOCAL_ASR_MODEL_SPECS['whisper-tiny'];
-  const blobUrl = await fetchModelBlobWithCache(spec, onProgress);
-  if (blobUrl && blobUrl.startsWith('blob:')) {
-    // Đã lưu bền trong CacheStorage, giải phóng ngay Blob URL để tránh rò 42-47MB RAM mỗi lần preload
-    URL.revokeObjectURL(blobUrl);
-  }
-  return Boolean(blobUrl);
+  const key = `${route}:${spec.id}`;
+  const existing = inflightPreloads.get(key);
+  if (existing) return existing;
+
+  const task = (async () => {
+    const blobUrl = await fetchModelBlobWithCache(spec, onProgress);
+    if (!blobUrl) return false;
+    // Với Vosk: chủ động làm nóng sẵn worker/WASM trên nền ngay khi mở bài (có timeout cứng chống treo 96%)
+    if (route === 'vosk-grammar' && !readyVoskModels.has(spec.id) && !failedVoskModels.has(spec.id)) {
+      try {
+        const voskGlobal = await loadVoskBrowserGlobal();
+        const createModel = voskGlobal?.createModel;
+        if (createModel && !loadedVoskModels.has(spec.id)) {
+          const initPromise = raceWithTimeout(
+            createModel(blobUrl).catch(() => null),
+            VOSK_CREATE_MODEL_TIMEOUT_MS,
+            null,
+          ).then((created) => {
+            if (created) {
+              readyVoskModels.add(spec.id);
+            } else {
+              failedVoskModels.add(spec.id);
+              loadedVoskModels.delete(spec.id);
+            }
+            if (blobUrl.startsWith('blob:')) URL.revokeObjectURL(blobUrl);
+            return created;
+          });
+          loadedVoskModels.set(spec.id, initPromise);
+          const created = await initPromise;
+          return Boolean(created);
+        }
+      } catch {
+        // giữ nguyên file đã cache trong CacheStorage
+      }
+    }
+    if (blobUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(blobUrl);
+    }
+    return true;
+  })().finally(() => {
+    inflightPreloads.delete(key);
+  });
+  inflightPreloads.set(key, task);
+  return task;
 }
 
 async function runBrowserVoskGrammar(opts: {
@@ -533,6 +627,8 @@ async function runBrowserVoskGrammar(opts: {
     const spec = LOCAL_ASR_MODEL_SPECS[`vosk-${opts.lang}`];
     if (!spec.urls.length) return null;
     const modKey = spec.id;
+    // Nếu worker vosk-browser đã treo/lỗi trong phiên này -> bỏ qua ngay, không đứng im 96% nữa
+    if (failedVoskModels.has(modKey)) return null;
     let modelPromise = loadedVoskModels.get(modKey);
     if (!modelPromise) {
       modelPromise = (async () => {
@@ -543,11 +639,21 @@ async function runBrowserVoskGrammar(opts: {
         if (!blobUrl) return null;
         try {
           opts.onProgress?.(96);
-          const created = await createModel(blobUrl);
-          if (!created) loadedVoskModels.delete(modKey);
-          else opts.onProgress?.(100);
+          const created = await raceWithTimeout(
+            createModel(blobUrl).catch(() => null),
+            VOSK_CREATE_MODEL_TIMEOUT_MS,
+            null,
+          );
+          if (!created) {
+            failedVoskModels.add(modKey);
+            loadedVoskModels.delete(modKey);
+          } else {
+            readyVoskModels.add(modKey);
+            opts.onProgress?.(100);
+          }
           return created;
         } catch (err) {
+          failedVoskModels.add(modKey);
           loadedVoskModels.delete(modKey);
           throw err;
         } finally {
@@ -634,6 +740,7 @@ async function runBrowserWhisperLang(opts: {
             },
           });
           if (!pipe) loadedWhisperPipeline = null;
+          else whisperReady = true;
           return pipe;
         } catch {
           loadedWhisperPipeline = null;

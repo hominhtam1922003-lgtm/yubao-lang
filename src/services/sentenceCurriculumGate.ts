@@ -148,9 +148,6 @@ const JA_STRUCTURAL_GLUE = new Set([
   'て', 'た', 'たい', 'たく', 'くない', 'かった',
 ]);
 
-/** Trợ từ cấu trúc cực cơ bản Chặng 1 (KHÔNG tự mở 都/就/着/过/得/地/吧/啊 trước khi dạy!). */
-const ZH_STAGE1_BASIC_CHARS = Array.from('的一是在不了有和也很吗呢');
-
 /** Trợ từ / hư từ cấu trúc đầy đủ cho Chặng >= 2 sau khi đã học hết nền Chặng 1. */
 const ZH_MINIMAL_GRAMMAR_CHARS = Array.from('的一是在不了有和也都很就吗呢吧啊着过得地');
 
@@ -363,15 +360,13 @@ export function buildTaughtLexicon(params: {
         taughtHanziChars.add(ch);
       }
     }
-    // Chữ cấu trúc ngữ pháp trong grammarText của bài hiện tại
-    for (const ch of Array.from(grammarText.replace(/[^\u4e00-\u9fff]/g, ''))) {
-      if (ZH_MINIMAL_GRAMMAR_CHARS.includes(ch)) grammarGlueTokens.add(ch);
-    }
-    // Chặng 1 từ Chủ đề 2 chỉ mở trợ từ siêu cơ bản (KHÔNG mở 都/就/着/过/得/地/吧/啊 trước khi dạy!); Chặng >= 2 mở đủ.
+    // Chặng >= 2 (sau khi đã học nền Chặng 1) mở trợ từ cấu trúc cơ bản;
+    // Chặng 1: KHÓA CỨNG 0% chữ miễn kiểm — mọi chữ Hán xuất hiện đều PHẢI có trong `allowedWords` đã học thực sự!
     if (stage >= 2) {
+      for (const ch of Array.from(grammarText.replace(/[^\u4e00-\u9fff]/g, ''))) {
+        if (ZH_MINIMAL_GRAMMAR_CHARS.includes(ch)) grammarGlueTokens.add(ch);
+      }
       for (const ch of ZH_MINIMAL_GRAMMAR_CHARS) grammarGlueTokens.add(ch);
-    } else if (unitOrTopicId >= 2) {
-      for (const ch of ZH_STAGE1_BASIC_CHARS) grammarGlueTokens.add(ch);
     }
     return { lang, stage, unitOrTopicId, taughtTokens, grammarGlueTokens, taughtHanziChars, taughtJaUnits };
   }

@@ -121,10 +121,11 @@ export function formatDailyGoalXpLabel(todayXp: number, dailyGoal: number): stri
   return `${todayXp}/${dailyGoal} XP`;
 }
 
-export type NavTab = 'path' | 'lab' | 'stories' | 'radio' | 'review' | 'leaderboard' | 'profile';
+export type NavTab = 'path' | 'dictionary' | 'lab' | 'stories' | 'radio' | 'review' | 'leaderboard' | 'profile';
 
 const NAV_ICONS = {
   path: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>',
+  dictionary: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><circle cx="12" cy="10" r="2.5"/><path d="m14 12 2 2"/></svg>',
   hanzi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M12 4v3"/><path d="M7 11c0 4.5 2.5 8 9 9"/><path d="M17 11c-1 4-4 7.5-10 9"/></svg>',
   sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
   stories: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
@@ -209,6 +210,7 @@ export function renderAppShell(opts: {
   const hash = (typeof window !== 'undefined' ? window.location.hash : '#/path') || '#/path';
   const isZhRoute =
     hash.startsWith('#/path') ||
+    hash.startsWith('#/dictionary') ||
     hash.startsWith('#/hanzi-lab') ||
     hash.startsWith('#/pinyin-lab') ||
     hash.startsWith('#/stories') ||
@@ -281,6 +283,7 @@ export function renderAppShell(opts: {
     lang === 'zh'
       ? [
           { href: '#/path', label: 'Lộ trình học', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/path'), mobileCore: true, group: 'core' },
+          { href: '#/dictionary', label: 'Từ điển Trung–Việt', short: 'Từ điển', icon: NAV_ICONS.dictionary, active: hash.startsWith('#/dictionary'), mobileCore: true, group: 'core' },
           { href: '#/hanzi-lab', label: 'Hán tự & Bộ thủ', short: 'Hán tự', icon: NAV_ICONS.hanzi, active: hash.startsWith('#/hanzi-lab'), mobileCore: false, group: 'core' },
           { href: '#/pinyin-lab', label: 'Pinyin & Thanh điệu', short: 'Pinyin', icon: NAV_ICONS.sound, active: hash.startsWith('#/pinyin-lab'), mobileCore: false, group: 'core' },
           { href: '#/review', label: 'Ôn tập thông minh', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true, group: 'core' },

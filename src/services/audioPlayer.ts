@@ -7,6 +7,7 @@ import {
 } from './audioUnlock';
 import { isSafeInternalAssetPath } from './securityGuard';
 import { getAudioCdnOrigin } from '../config/audioCdn';
+import { AUDIO_ASSET_VER } from '../config/releaseVersion';
 import { getNativeRemoteAssetOrigin, isNativeAppRuntime } from './nativeShell';
 
 import { getAccessibilityPrefs } from './accessibilityPrefs';
@@ -125,7 +126,8 @@ class AudioService {
     if (/^audio\/.+\.mp3(?:[?#].*)?$/i.test(clean)) {
       const cdnOrigin = getAudioCdnOrigin();
       if (cdnOrigin) {
-        return `${cdnOrigin}/${clean}`;
+        const withVer = clean.includes('?') ? clean : `${clean}?v=${AUDIO_ASSET_VER}`;
+        return `${cdnOrigin}/${withVer}`;
       }
       if (isNativeAppRuntime()) {
         return `${getNativeRemoteAssetOrigin()}/${clean}`;

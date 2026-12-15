@@ -55,6 +55,7 @@ import {
   updateWave24Dom,
 } from '../services/audioQualityAnalyzer';
 import {
+  isLocalAsrRuntimeReady,
   preloadLocalAsrModel,
   recognizeLocalOrFallback,
   selectAsrRoute,
@@ -127,7 +128,7 @@ import {
   recordMistake,
 } from '../services/mistakeBank';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
-import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
+import { preloadLangAudioManifest, resolvePackagedAudioPath, speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import {
   createShadowRecorder,
   getRecorderErrorMessage,
@@ -221,8 +222,9 @@ function playWordAudio(
   autoPlay = false,
 ): void {
   stopLangSpeech();
-  if (audio) {
-    void audioService.playDetailed(audio, { rate, autoPlay }).then((res) => {
+  const resolvedAudio = audio || (fallbackHanzi ? resolvePackagedAudioPath('zh', fallbackHanzi) : undefined);
+  if (resolvedAudio) {
+    void audioService.playDetailed(resolvedAudio, { rate, autoPlay }).then((res) => {
       if (res.ok) return;
       if (res.reason === 'autoplay-blocked') {
         // YL-064: Trình duyệt chặn tự phát không phải thiếu file -> tuyệt đối không nhảy sang TTS giọng robot
@@ -250,6 +252,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     withContentFallback('DuoLessonScreen', 'content/radicals.json', loadRadicals(), null as RadicalsBundle | null, loadErrors),
     withContentFallback('DuoLessonScreen', 'content/prereq-map.json', loadPrereqMap(), null, loadErrors),
   ]);
+  void preloadLangAudioManifest('zh');
   void progress;
   const zhPrereqNodes = prereqMap?.tracks?.zh?.[track] ?? [];
   const completedNodeKeys = getDuoCompletedNodeKeys();
@@ -593,6 +596,18 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     const adapted = adaptDuoLessonForPreschool(questions, lessonWords, stageWordsPool);
     lessonWords = adapted.coreWords;
     questions = adapted.queue;
+  }
+
+  // Tự động tải nền bộ chấm âm cục bộ ngay khi mở bài (nếu bài có câu nói) để tới câu đọc to là sẵn sàng tức thì, không kẹt chờ tải 42MB!
+  const isVitestMode = (import.meta as unknown as { env?: { MODE?: string } }).env?.MODE === 'test';
+  let asrPreloadTimer: number | null = null;
+  if (!isVitestMode && typeof window !== 'undefined' && questions.some((item) => item.kind === 'quick-speak')) {
+    asrPreloadTimer = window.setTimeout(() => {
+      asrPreloadTimer = null;
+      if (typeof document !== 'undefined' && !document.hidden) {
+        void preloadLocalAsrModel('zh', 'vosk-grammar').catch(() => {});
+      }
+    }, 900);
   }
 
   if (questions.length === 0) {
@@ -2478,7 +2493,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         <div style="padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:14px 0 20px;">
           ${effectiveShowPy && clozePy ? `<div class="pinyin" style="font-size:16.5px;margin-bottom:4px;">${colorizeTonePinyin(clozePy)}</div>` : ''}
           <div class="hanzi" style="font-size:32px;margin-bottom:8px;">${escapeHtml(formatHanziForDisplay(q.hanzi ?? ''))}</div>
-          <div style="font-size:15px;color:var(--ac-muted);font-weight:600;">Nghĩa: ${escapeHtml(q.sentenceVi ?? '')}</div>
+          ${feedback && q.sentenceVi ? `<div style="font-size:15px;color:var(--ac-muted);font-weight:600;">Nghĩa: ${escapeHtml(q.sentenceVi)}</div>` : ''}
           ${feedback && (q.audio || q.sentenceHanzi) ? `<button type="button" class="btn btn-sm btn-listen" data-duo-play="1" style="margin-top:10px;">${UI_SVG.speaker} Nghe câu mẫu</button>` : ''}
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;">
@@ -3358,7 +3373,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       render();
       try {
         const [liveRes, url] = await Promise.all([
-          liveHandle ? liveHandle.stopAndFlush(1100) : Promise.resolve(null),
+          liveHandle ? liveHandle.stopAndFlush(2000) : Promise.resolve(null),
           usedRecorder && recorder.supported ? recorder.stop().catch(() => null) : Promise.resolve(null),
         ]);
         liveHeardText = '';
@@ -3433,12 +3448,25 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           render();
           return;
         }
+        // Nếu Web Speech trên Chrome desktop đã chạy trực tiếp mà trả rỗng và model cục bộ chưa nạp sẵn trong RAM ->
+        // không bắt người dùng treo chờ tải 42MB ngay lúc đang chấm; kích tải nền âm thầm & báo gọn ngay lập tức!
+        const routeNow = selectAsrRoute('zh', q.hanzi ?? '');
+        if (liveHandle && !isLocalAsrRuntimeReady('zh', routeNow)) {
+          void preloadLocalAsrModel('zh', routeNow).catch(() => {});
+          isLoadingAsrModel = false;
+          isAnalyzingSpeech = false;
+          asrFailedOnce = true;
+          speakStatusIsErr = false;
+          speakStatus =
+            'Chưa bắt được rõ lời đọc — hãy giữ nút lâu hơn một chút, đọc to rõ gần mic rồi thả tay (hoặc nghe lại giọng mình rồi bấm tiếp tục).';
+          render();
+          return;
+        }
         const lessonWords = queue.map((item) => item.hanzi ?? '').filter(Boolean);
         let watchdogTimer: ReturnType<typeof setTimeout> | null = null;
         const armScoringWatchdog = (rejectFn: (e: Error) => void) => {
           if (watchdogTimer) clearTimeout(watchdogTimer);
-          // Model WASM lần đầu giải nén mất 7–15 giây trên iPad/di động; giữ watchdog 18 giây tránh cắt ngang giữa chừng
-          watchdogTimer = setTimeout(() => rejectFn(new RecognizeError('timeout')), 18000);
+          watchdogTimer = setTimeout(() => rejectFn(new RecognizeError('timeout')), 14000);
         };
         const recognized = await new Promise<Awaited<ReturnType<typeof recognizeLocalOrFallback>>>((resolveRec, rejectRec) => {
           armScoringWatchdog(rejectRec);
@@ -3645,6 +3673,29 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             }
           };
 
+          let okStart = false;
+          try {
+            okStart = await recorder.start();
+          } catch (err) {
+            okStart = false;
+            const errName = err instanceof Error ? err.name : '';
+            if (/NotAllowedError|PermissionDeniedError/i.test(errName)) {
+              micPermissionDenied = true;
+            }
+          }
+          if (disposed || feedback || myToken !== questionToken || myStartSeq !== pttStartSeq || queue[qIdx]?.id !== q.id) {
+            isStartingMic = false;
+            if (okStart) {
+              void recorder
+                .stop()
+                .then((u) => {
+                  if (u) revokeRecordedAudio(u);
+                })
+                .catch(() => null);
+            }
+            return;
+          }
+          // Mở Web Speech sau khi recorder đã ổn định luồng mic để tránh tranh chấp thiết bị trên Windows Chrome
           let liveHandle: LiveSpeechCaptureHandle | null = null;
           if (!appleTouch && cloudAllowed && getSpeechRecognitionCtor()) {
             liveHandle = startLiveSpeechCapture({
@@ -3661,33 +3712,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                 }
               },
             });
-            // Gắn ngay để stopAllMicCapture() luôn hủy được nếu người dùng rời câu trong khi await recorder.start()
             activeLiveSpeech = liveHandle;
-          }
-
-          let okStart = false;
-          try {
-            okStart = await recorder.start();
-          } catch (err) {
-            okStart = false;
-            const errName = err instanceof Error ? err.name : '';
-            if (/NotAllowedError|PermissionDeniedError/i.test(errName)) {
-              micPermissionDenied = true;
-            }
-          }
-          if (disposed || feedback || myToken !== questionToken || myStartSeq !== pttStartSeq || queue[qIdx]?.id !== q.id) {
-            isStartingMic = false;
-            liveHandle?.abort();
-            if (activeLiveSpeech === liveHandle) activeLiveSpeech = null;
-            if (okStart) {
-              void recorder
-                .stop()
-                .then((u) => {
-                  if (u) revokeRecordedAudio(u);
-                })
-                .catch(() => null);
-            }
-            return;
           }
           isStartingMic = false;
           if (okStart || liveHandle) {
@@ -4107,6 +4132,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
   return () => {
     disposed = true;
+    if (asrPreloadTimer !== null) window.clearTimeout(asrPreloadTimer);
     cleanupFreeProdCard?.();
     cleanupFreeProdCard = null;
     cancelIntroPlayAll();

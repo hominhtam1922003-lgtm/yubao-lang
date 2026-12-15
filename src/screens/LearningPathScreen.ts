@@ -642,6 +642,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
             <span class="ac-search-icon" aria-hidden="true">${UI_STROKE_ICONS.search}</span>
             <input type="search" data-zh-search class="ac-search-input" value="${escapeHtml(searchQuery)}" placeholder="Tra nhanh Chặng ${stage.id}: Hán tự, Pinyin, nghĩa…" />
           </div>
+          <a href="#/dictionary${searchQuery.trim() ? `?q=${encodeURIComponent(searchQuery.trim())}` : ''}" class="btn btn-sm btn-soft" data-open-full-dict style="white-space:nowrap;">Từ điển đầy đủ</a>
           <button type="button" class="btn btn-sm btn-soft ac-filter-toggle-btn" data-path-filters-toggle aria-expanded="${filtersOpen ? 'true' : 'false'}">
             ${UI_STROKE_ICONS.sliders}
             <span>${escapeHtml(bandPolicy.shortLabelVi)} · ${sessionLimitMin}p</span>
@@ -1184,7 +1185,10 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         <div class="clay-card" style="margin-top:8px;padding:12px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
             <span style="font-size:12px;font-weight:700;color:var(--ac-muted);">Tìm thấy ${hits.length} kết quả (chạm để nghe phát âm):</span>
-            ${!showPy ? `<button type="button" class="btn btn-sm btn-soft" data-zh-search-enable-py style="padding:3px 9px;font-size:11.5px;">Đang ẩn Pinyin · Bật Pinyin</button>` : ''}
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <a href="#/dictionary?q=${encodeURIComponent(trimmed)}" class="btn btn-sm btn-soft" style="padding:3px 9px;font-size:11.5px;">Xem chi tiết trong Từ điển →</a>
+              ${!showPy ? `<button type="button" class="btn btn-sm btn-soft" data-zh-search-enable-py style="padding:3px 9px;font-size:11.5px;">Đang ẩn Pinyin · Bật Pinyin</button>` : ''}
+            </div>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;">
             ${hits
