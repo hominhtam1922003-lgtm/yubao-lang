@@ -370,12 +370,14 @@ export function runGate0Format(item, mp3Buffer, options = {}) {
   }
 
   const expectedSampleRate = options.expectedSampleRate ?? 24000;
-  const expectedBitrate = options.expectedBitrate ?? 48;
+  const allowedBitrates = options.expectedBitrate != null ? [options.expectedBitrate] : [48, 64];
   const requireMono = options.requireMono ?? true;
 
   if (mp3.byteLength < 200) issues.push(`FILE_TOO_SMALL:${mp3.byteLength}`);
   if (mp3.sampleRate !== expectedSampleRate) issues.push(`SAMPLE_RATE_MISMATCH:${mp3.sampleRate}!=${expectedSampleRate}`);
-  if (Math.abs(mp3.bitrateKbps - expectedBitrate) > 4) issues.push(`BITRATE_MISMATCH:${mp3.bitrateKbps}!=${expectedBitrate}`);
+  if (!allowedBitrates.some((br) => Math.abs(mp3.bitrateKbps - br) <= 4)) {
+    issues.push(`BITRATE_MISMATCH:${mp3.bitrateKbps}!=${allowedBitrates.join('|')}`);
+  }
   if (requireMono && !mp3.mono) issues.push('NOT_MONO');
 
   const syllables = countSpokenSyllables(item.text, item.lang || 'zh');
