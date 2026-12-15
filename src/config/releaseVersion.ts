@@ -3,13 +3,13 @@
  * Mọi lần phát hành mới chỉ cần tăng `RELEASE_NUM` và đồng bộ khớp với 3 hằng đầu `public/sw.js`
  * (được kiểm cứng tự động trong `vite.config.ts` và test `blockKReleaseGates.test.ts`).
  */
-export const RELEASE_NUM = 19;
+export const RELEASE_NUM = 20;
 export const RELEASE_DATE_TAG = '20261215';
 
 export const SW_CACHE_NAME = `yubao-lang-v${RELEASE_NUM}`;
 export const SW_STROKES_CACHE_NAME = `yubao-lang-strokes-v${RELEASE_NUM}`;
-// Nâng v6 -> v7 + gắn ?v=v7 cho URL R2 để phá 100% HTTP Disk Cache immutable 1 năm của Chrome (giọng cũ)
-export const AUDIO_ASSET_VER = 'v7';
+// Nâng v7 -> v8 + gắn ?v=v8 cho URL R2 để phá 100% HTTP Disk Cache immutable (ZH 100% + Từ điển 6331 + EN 4664 bwyneth)
+export const AUDIO_ASSET_VER = 'v8';
 export const SW_AUDIO_CACHE_NAME = `yubao-lang-audio-${AUDIO_ASSET_VER}`;
 
 export const CONTENT_VAULT_VER = `${RELEASE_DATE_TAG}-v${RELEASE_NUM}`;
