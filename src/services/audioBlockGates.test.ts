@@ -327,7 +327,7 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     }
 
     expect(verifiedMp3Count).toBe(15);
-    expect(SW_AUDIO_CACHE_NAME).toBe('yubao-lang-audio-v5');
+    expect(SW_AUDIO_CACHE_NAME).toBe('yubao-lang-audio-v6');
     const sw = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
     expect(sw).toContain(`const AUDIO_CACHE = '${SW_AUDIO_CACHE_NAME}';`);
   });
