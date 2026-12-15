@@ -258,15 +258,29 @@ def safe_postprocess_pcm(pcm: np.ndarray, n_syl: int, min_bytes_pad: bool = Fals
             break
     islands = islands[start_idx:]
 
-    # Drop tiny trailing click ONLY if <50ms, quieter than peak-14dB, and after >450ms dead silence
-    while len(islands) >= 2:
-        ls, le, lmx = islands[-1]
-        gap_ms = (ls - islands[-2][1]) * 10
-        burst_ms = (le - ls) * 10
-        if gap_ms > 450 and burst_ms <= 50 and lmx < peak_db - 14.0:
-            islands.pop()
+    if n_syl == 1 and len(islands) >= 2:
+        # Merge gaps <= 160ms (preserves Tone-3 creaky dip!), drop any trailing breath/hallucination after >= 220ms silence
+        merged_1 = [islands[0]]
+        for s, e, mx in islands[1:]:
+            ps, pe, pmx = merged_1[-1]
+            if (s - pe) * 10 <= 160:
+                merged_1[-1] = (ps, e, max(pmx, mx))
+            else:
+                merged_1.append((s, e, mx))
+        if len(merged_1) >= 2 and (merged_1[1][0] - merged_1[0][1]) * 10 >= 220:
+            islands = [merged_1[0]]
         else:
-            break
+            islands = merged_1
+    else:
+        # Drop tiny trailing click ONLY if <50ms, quieter than peak-14dB, and after >450ms dead silence
+        while len(islands) >= 2:
+            ls, le, lmx = islands[-1]
+            gap_ms = (ls - islands[-2][1]) * 10
+            burst_ms = (le - ls) * 10
+            if gap_ms > 450 and burst_ms <= 50 and lmx < peak_db - 14.0:
+                islands.pop()
+            else:
+                break
 
     keep_start = islands[0][0]
     keep_end = islands[-1][1]
