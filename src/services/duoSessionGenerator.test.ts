@@ -98,7 +98,20 @@ describe('duoSessionGenerator & hanziEngine — Hệ thống học tiếng Trung
     expect(kinds.has('quick-speak')).toBe(true);
     expect(kinds.has('stroke-mini')).toBe(true);
 
-    const pureListen = qs.find((q) => q.kind === 'listen-hanzi');
+    const pureListenS1 = qs.find((q) => q.kind === 'listen-hanzi');
+    expect(pureListenS1?.hidePinyinBeforeAnswer).toBe(false);
+
+    // Chặng 2+ bật chế độ nghe thuần ẩn Pinyin trước khi trả lời
+    const qsStage2 = buildScaffoldedDuoSession({
+      topicId: 9,
+      stage: 2,
+      lessonWords: micro[0].words,
+      recapWords: stage1Words.slice(20, 25),
+      stagePool: stage1Words,
+      radicalsBundle,
+      seed: 123,
+    });
+    const pureListen = qsStage2.find((q) => q.kind === 'listen-hanzi');
     expect(pureListen?.hidePinyinBeforeAnswer).toBe(true);
 
     const healQs = buildHeartRecoverySession([], stage1Words);
@@ -177,8 +190,8 @@ describe('duoSessionGenerator & hanziEngine — Hệ thống học tiếng Trung
 
     const micro = buildTopicMicroLessons(1, curriculum.stages[0].topics, stage1Words, stage1Lessons);
     const qs = buildScaffoldedDuoSession({
-      topicId: 1,
-      stage: 1,
+      topicId: 9,
+      stage: 2,
       lessonWords: micro[0].words,
       stagePool: stage1Words,
       patterns: t1Patterns,

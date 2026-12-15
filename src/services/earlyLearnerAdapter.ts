@@ -568,6 +568,7 @@ const EXACT_TARGET_TO_CUE_ID: Readonly<Record<string, string>> = {
   'good night': 'moon-night', '晚安': 'moon-night', 'おやすみ': 'moon-night', 'おやすみなさい': 'moon-night',
   goodbye: 'bye', bye: 'bye', '再见': 'bye', '拜拜': 'bye', 'さようなら': 'bye',
   'thank you': 'thanks', thanks: 'thanks', '谢谢': 'thanks', '感谢': 'thanks', 'ありがとう': 'thanks', 'ありがとうございます': 'thanks',
+  '没关系': 'happy',
   // Đồng âm tiếng Việt (đường ăn ≠ con đường; xe cộ = trans-car ≠ đường; nghỉ ngơi = act-rest)
   sugar: 'food-candy', '糖': 'food-candy', '砂糖': 'food-candy',
   road: 'transport', street: 'transport', '路': 'transport', '道': 'transport', '马路': 'trans-road',
@@ -753,6 +754,14 @@ const EXACT_TARGET_TO_CUE_ID: Readonly<Record<string, string>> = {
   '朝': 'sun-morning', '午前': 'time-am',
   '特急': 'trans-express-limited', '快速': 'trans-rapid-train',
   '高速道路': 'trans-highway', '横断歩道': 'trans-crosswalk',
+  // Tách nốt va chạm icon sau khi xếp bậc lũy tiến 1->2->3 (v20)
+  pain: 'emo-pain', '痛い': 'emo-pain', '眠い': 'emo-tired',
+  'key card': 'obj-card', reservation: 'act-plan',
+  discount: 'shop-price', terminal: 'trans-station',
+  answer: 'obj-question-issue', utensil: 'food-menu',
+  sunscreen: 'weather', wellness: 'act-health-fit',
+  '健康診断': 'med-diagnostic', '通勤': 'act-work', '通学': 'edu-study',
+  '節電': 'act-switch-off', '男': 'fam-husband', '歓迎': 'happy',
 };
 
 const SPECIFIC_VISUAL_RULES: ConceptRule[] = [...EXACT_PRIORITY_RULES, ...BESPOKE_CONCEPT_RULES];
@@ -803,6 +812,11 @@ const ABSTRACT_NO_EMOJI_TARGETS = new Set([
   'は', 'が', 'を', 'に', 'で', 'へ', 'と', 'の', 'も', 'か', 'ね', 'よ', 'から', 'まで', 'より',
   'だれ', '何', 'どこ', 'いつ', 'どう', 'なぜ', 'あまり', '全然', 'そして', 'しかし', 'でも', 'だから', 'もし',
   '恐れ入ります', 'さきほど', 'ご指摘', 'ご足労', '要約', '読解力', '語感',
+  // Từ trừu tượng/nâng cao EN & JA (chặng 2–4): hiển thị huy hiệu từ loại SVG thay vì icon gần đúng gây trùng
+  'strategic', 'spearhead', 'transformative', 'horizon-broadening', 'anthropology', 'demographic',
+  'scholarly', 'expedite', 'garnish',
+  '伝統的', '魅力的', '存じる', 'ご不明点', 'ご無沙汰しております', '即戦力', '達成感',
+  'お目にかかる', '健康維持', '独学', '知り合い', '職業', '味見', '食前', '腕',
 ]);
 
 const visualCueMemo = new Map<string, VisualCue>();

@@ -260,10 +260,10 @@ describe('Gaia Live Scan 5–10 Content & Data Regression Gates (Bugs 103–155)
     }
     expect(badQuotes).toEqual([]);
 
-    // 150: Topic 1 Lesson 1 starts with actual greetings (你好/谢谢/再见/早上好) + 散步 verified standard sàn bù
+    // 150: Topic 1 Lesson 1 follows strict 1-char ladder (你/我/好/吗 -> 2-char -> 3-char) + 散步 verified standard sàn bù
     const cur = readJson<CurriculumMeta>('content/curriculum.json');
     const t1Micros = buildTopicMicroLessons(1, cur.stages[0].topics, zhS1W, zhS1L);
-    expect(t1Micros[0].words.map((w) => w.hanzi)).toEqual(['你好', '谢谢', '不客气', '再见', '早上好']);
+    expect(t1Micros[0].words.map((w) => w.hanzi)).toEqual(['你', '我', '好', '吗']);
     const zhS2W = readJson<WordItem[]>('content/stage-2/words.json');
     expect(zhS2W.find((w) => w.hanzi === '散步')?.pinyin).toBe('sàn bù');
 

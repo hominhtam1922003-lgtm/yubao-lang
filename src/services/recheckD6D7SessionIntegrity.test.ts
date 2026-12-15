@@ -43,11 +43,11 @@ describe('D6 + D7 — Toàn vẹn sinh bài Lego, cố định tổng số câu 
     const stage1Topics = curriculum.stages.find((s) => s.id === 1)?.topics ?? [];
     const micros = buildTopicMicroLessons(1, stage1Topics, words, lessons);
 
-    let legoChecked = 0;
+    // Chặng 1 (Bài 1..3) đẩy bài xếp thẻ Lego ra Chặng 2+ để người mới học thuần từ đơn
     for (const lessonIdx of [1, 2, 3]) {
       const micro = micros[lessonIdx - 1];
       if (!micro) continue;
-      const qs = buildScaffoldedDuoSession({
+      const qsStage1 = buildScaffoldedDuoSession({
         stage: 1,
         topicId: 1,
         lessonWords: micro.words,
@@ -57,23 +57,43 @@ describe('D6 + D7 — Toàn vẹn sinh bài Lego, cố định tổng số câu 
         lessonIndex: lessonIdx,
         seed: 100 + lessonIdx,
       });
-      const legos = qs.filter((q) => q.id.startsWith('duo-lego-'));
-      expect(legos.length).toBeGreaterThanOrEqual(2);
-      for (const q of legos) {
-        legoChecked += 1;
+      expect(qsStage1.filter((q) => q.id.startsWith('duo-lego-')).length).toBe(0);
+      expect(qsStage1.filter((q) => q.kind === 'word-bank').length).toBe(0);
+    }
+
+    // Chặng 2+ (nơi mở bài xếp thẻ word-bank): 100% KHÔNG lộ đáp án Hán tự hoặc "(ghép từ ...)" trong đề bài
+    const s2Words = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'content/stage-2/words.json'), 'utf8')) as WordItem[];
+    const s2Lessons = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'content/stage-2/lessons.json'), 'utf8')) as LessonItem[];
+    const stage2Topics = curriculum.stages.find((s) => s.id === 2)?.topics ?? [];
+    let wbChecked = 0;
+    for (const t of stage2Topics.slice(0, 3)) {
+      const s2Micros = buildTopicMicroLessons(t.id, stage2Topics, s2Words, s2Lessons);
+      const micro = s2Micros[0];
+      if (!micro) continue;
+      const qs = buildScaffoldedDuoSession({
+        stage: 2,
+        topicId: t.id,
+        lessonWords: micro.words,
+        stagePool: s2Words,
+        allowedPool: [...words, ...micro.words],
+        startingLevel: 1,
+        lessonIndex: 1,
+        seed: 200 + t.id,
+      });
+      const wbs = qs.filter((q) => q.kind === 'word-bank');
+      for (const q of wbs) {
+        wbChecked += 1;
         const promptSurface = `${q.promptVi ?? ''} ${q.sentenceVi ?? ''}`;
         expect(promptSurface).not.toMatch(/ghép từ/i);
-        // Không lộ bất kỳ chữ Hán nào trong đáp án ngay trong đề nghĩa tiếng Việt
         for (const ch of Array.from(q.answer)) {
           if (/[\u4E00-\u9FFF]/.test(ch)) {
             expect(q.sentenceVi ?? '').not.toContain(ch);
           }
         }
-        // Giải thích chi tiết vẫn giữ lại sau khi trả lời trong coachTipVi
         expect((q.coachTipVi ?? '').length).toBeGreaterThan(10);
       }
     }
-    expect(legoChecked).toBe(6);
+    expect(wbChecked).toBeGreaterThanOrEqual(2);
   });
 
   it('D6(b): Tổng số câu dự kiến cố định suốt phiên (6 câu không biến thành /7 /8 khi thêm câu ôn lại) & 3 màn hình học nối cứng formatSessionProgressLabel', () => {

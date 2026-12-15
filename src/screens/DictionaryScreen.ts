@@ -1,6 +1,6 @@
 /**
  * Từ điển Trung–Việt toàn diện (`DictionaryScreen.ts` — `#/dictionary`):
- * - Kho 6.331 mục từ (1.587 từ giáo trình Yubao có nghĩa Việt, Hán–Việt, bạn giả, ví dụ, mẹo nhớ + 4.744 từ chuẩn HSK 1–6 / HSK 3.0)
+ * - Kho 6.331 mục từ (1.587 từ giáo trình Yubao có nghĩa Việt, Hán–Việt, bạn giả, ví dụ, mẹo nhớ + 4.744 từ mở rộng phổ thông bậc 1–6)
  *   cùng bảng 10.848 chữ Hán đơn (âm Hán–Việt + Pinyin) cho phép phân tích mọi ký tự/câu người dùng dán vào.
  * - Tra 4 chiều tức thì: Hán tự Giản thể · Phồn thể · Pinyin (có dấu, không dấu, số thanh) · Nghĩa tiếng Việt · Âm Hán–Việt.
  * - Phát âm chuẩn 1,0× & chậm 0,75× giữ cao độ qua kho Speechify `nanxu` (R2 CDN + `zh/manifest.json`),
@@ -169,7 +169,17 @@ function playDictAudio(audioPath?: string, hanzi?: string, rate = 1): void {
   }
 }
 
-type DictFilterKey = 'all' | 'yubao' | 'len1' | 'len2' | 'len3' | 'hsk13' | 'hsk46' | 'bct' | 'saved';
+type DictFilterKey = 'all' | 'yubao' | 'len1' | 'len2' | 'len3' | 'tier13' | 'tier46' | 'bct' | 'saved';
+
+function formatDictLevelLabel(raw?: string): string {
+  const s = (raw ?? '').trim();
+  if (!s) return 'Phổ thông';
+  const mNew = s.match(/3\.0-(\d)/);
+  if (mNew) return `Bậc ${mNew[1]}`;
+  const mNum = s.match(/^[^0-9]*([1-6])$/);
+  if (mNum && !/^Chặng|^BCT|^Nâng cao/i.test(s)) return `Bậc ${mNum[1]}`;
+  return s;
+}
 
 export async function renderDictionaryScreen(root: HTMLElement, initialQuery = ''): Promise<() => void> {
   const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
@@ -263,10 +273,14 @@ export async function renderDictionaryScreen(root: HTMLElement, initialQuery = '
         return item.charLen === 2;
       case 'len3':
         return item.charLen >= 3;
-      case 'hsk13':
-        return /HSK [123]|Chặng [12]|HSK 3\.0-[123]/.test(w.hsk ?? w.lvl);
-      case 'hsk46':
-        return /HSK [456]|Chặng [34]|HSK 3\.0-[456]/.test(w.hsk ?? w.lvl);
+      case 'tier13': {
+        const tag = w.hsk ?? w.lvl;
+        return /[123]$|Chặng [12]/.test(tag);
+      }
+      case 'tier46': {
+        const tag = w.hsk ?? w.lvl;
+        return /[456]$|Chặng [34]/.test(tag);
+      }
       case 'bct':
         return w.tr === 'bct';
       case 'saved':
@@ -432,7 +446,7 @@ export async function renderDictionaryScreen(root: HTMLElement, initialQuery = '
           <div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
               <span class="yw-room-pill" style="font-size:11px;padding:2px 8px;">${escapeHtml(w.lvl)}</span>
-              ${w.hsk && w.hsk !== w.lvl ? `<span class="yw-room-pill" style="font-size:11px;padding:2px 8px;background:var(--ac-bg-soft);color:var(--ac-ink-2);">${escapeHtml(w.hsk)}</span>` : ''}
+              ${w.hsk && w.hsk !== w.lvl ? `<span class="yw-room-pill" style="font-size:11px;padding:2px 8px;background:var(--ac-bg-soft);color:var(--ac-ink-2);">${escapeHtml(formatDictLevelLabel(w.hsk))}</span>` : ''}
               ${w.pos ? `<span style="font-size:12px;font-weight:700;color:var(--ac-muted);">${escapeHtml(w.pos)}</span>` : ''}
               ${resolvedAudio ? `<span style="font-size:11px;font-weight:800;color:#059669;background:rgba(16,185,129,0.12);padding:2px 8px;border-radius:999px;">Giọng nữ chuẩn</span>` : ''}
             </div>
@@ -567,7 +581,7 @@ export async function renderDictionaryScreen(root: HTMLElement, initialQuery = '
                     <span class="hanzi" lang="zh-Hans" style="font-size:21px;font-weight:800;color:var(--ac-ink);">${escapeHtml(formatHanziForDisplay(w.h))}</span>
                     <span class="pinyin" style="font-size:12.5px;">${colorizeTonePinyin(w.p)}</span>
                   </div>
-                  <span style="font-size:10.5px;font-weight:800;color:${hasMp3 ? '#059669' : 'var(--ac-muted)'};flex-shrink:0;">${escapeHtml(w.hsk ?? w.lvl)}</span>
+                  <span style="font-size:10.5px;font-weight:800;color:${hasMp3 ? '#059669' : 'var(--ac-muted)'};flex-shrink:0;">${escapeHtml(formatDictLevelLabel(w.hsk ?? w.lvl))}</span>
                 </div>
                 <div style="font-size:12.5px;color:var(--ac-ink-2);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;">
                   ${escapeHtml(w.v || (w.hv ? `[${w.hv}] ${w.en ?? ''}` : w.en ?? ''))}
@@ -715,8 +729,8 @@ export async function renderDictionaryScreen(root: HTMLElement, initialQuery = '
     { key: 'len1', label: 'Chữ đơn (1 chữ)' },
     { key: 'len2', label: 'Từ 2 chữ' },
     { key: 'len3', label: 'Cụm 3+ chữ' },
-    { key: 'hsk13', label: 'HSK 1–3' },
-    { key: 'hsk46', label: 'HSK 4–6' },
+    { key: 'tier13', label: 'Sơ cấp (Bậc 1–3)' },
+    { key: 'tier46', label: 'Trung–Cao (Bậc 4–6)' },
     { key: 'bct', label: 'Thương mại BCT' },
     { key: 'saved', label: '★ Sổ tay đã lưu' },
   ];
@@ -728,7 +742,7 @@ export async function renderDictionaryScreen(root: HTMLElement, initialQuery = '
           <div>
             <h1 style="margin:0;font-size:21px;font-weight:900;color:var(--ac-ink);">Từ điển Trung–Việt Yubao</h1>
             <div style="font-size:13px;color:var(--ac-muted);margin-top:2px;">
-              ${payload.stats.totalWords.toLocaleString('vi-VN')} từ vựng chuẩn (Giáo trình + HSK 1–6) · ${payload.stats.hanVietChars.toLocaleString('vi-VN')} chữ Hán–Việt · Phát âm chuẩn &amp; Bóc thanh điệu
+              ${payload.stats.totalWords.toLocaleString('vi-VN')} từ vựng phổ thông (Giáo trình + Mở rộng Bậc 1–6) · ${payload.stats.hanVietChars.toLocaleString('vi-VN')} chữ Hán–Việt · Phát âm chuẩn &amp; Bóc thanh điệu
             </div>
           </div>
           <a href="#/path" class="btn btn-sm btn-soft">← Về Lộ trình học</a>

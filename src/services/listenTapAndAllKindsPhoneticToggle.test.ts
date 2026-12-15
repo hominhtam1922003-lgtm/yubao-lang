@@ -339,10 +339,10 @@ describe('UAT listen-tap & Toàn bộ dạng bài × 3 ngôn ngữ (ZH / EN / JA
     let testedZhWordBank = false;
     let totalZhToggled = 0;
 
-    // Chủ đề 1 phần 4 + Chủ đề 4 phần 1 (vượt qua isPhraseStepBeginner -> sinh trọn listen-tap, word-bank, translate-zh-vi, match-pairs, cloze-blank, stroke-mini, quick-speak)
+    // Chặng 2 (Chủ đề 9 phần 1 + Chủ đề 10 phần 1) — nơi mở listen-tap, word-bank, translate-zh-vi, match-pairs, cloze-blank, stroke-mini, quick-speak
     for (const target of [
-      { topicId: 1, lessonIndex: 4 },
-      { topicId: 4, lessonIndex: 1 },
+      { topicId: 9, lessonIndex: 1 },
+      { topicId: 10, lessonIndex: 1 },
     ]) {
       localStorage.removeItem('yubao-speaking-snooze-until');
       window.location.hash = `#/duo/unit/${target.topicId}/${target.lessonIndex}?autostart=1`;
