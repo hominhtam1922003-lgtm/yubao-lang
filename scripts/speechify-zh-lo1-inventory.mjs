@@ -394,6 +394,11 @@ export function buildLo1Inventory() {
     ['种|zhǒng', { alias: '肿', reason: 'repo pinyin: zhǒng (tránh zhòng)' }],
     ['差|chāi', { alias: '拆', reason: 'tts-reading-overrides: chāi (tránh chà)' }],
     ['干|gàn', { alias: '赣', reason: 'repo pinyin: gàn (tránh gān)' }],
+    ['地|dì', { alias: '弟', reason: 'repo pinyin: dì (tránh trợ từ de)' }],
+  ]);
+
+  const CONTEXT_SENTENCE_BY_KEY = new Map([
+    ['着|zhe', { ttsInput: '门开着。', reason: 'Trợ từ thanh nhẹ zhe — thu trong câu ngữ cảnh tránh đọc thành zháo/zhuó' }],
   ]);
 
   const COMPOUND_HOMOPHONE_BY_KEY = new Map([
@@ -438,6 +443,19 @@ export function buildLo1Inventory() {
           ttsInput,
           pronunciations: [],
           reason: exactOv.reason,
+        });
+      } else if (cjkChars.length === 1 && CONTEXT_SENTENCE_BY_KEY.has(`${cjkChars[0]}|${normPy}`)) {
+        const ctx = CONTEXT_SENTENCE_BY_KEY.get(`${cjkChars[0]}|${normPy}`);
+        ttsInput = ctx.ttsInput;
+        polyphoneForced.push({
+          id: entry.primaryId,
+          hanzi: entry.hanzi,
+          pinyin: entry.pinyin,
+          polyChars: [cjkChars[0]],
+          mode: 'context-sentence',
+          ttsInput,
+          pronunciations: [],
+          reason: ctx.reason,
         });
       } else if (cjkChars.length === 1) {
         const key1 = `${cjkChars[0]}|${normPy}`;

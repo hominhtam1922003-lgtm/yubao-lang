@@ -54,17 +54,88 @@ LANGUAGE = "zh-CN"
 
 SR = 24000
 HOP = int(SR * 0.010)  # 10ms frame
-HEAD_PAD_MS = 50
-TAIL_PAD_MS = 120
+HEAD_PAD_MS = 35  # +~40ms LAME encoder delay -> ~75-85ms decoded head silence (always <= 110ms)
+TAIL_PAD_MS = 110  # +~20ms LAME tail -> ~130ms decoded tail silence (always <= 195ms)
 TARGET_RMS_DBFS = -18.0
 PEAK_CEILING_DBFS = -1.5
 
-# Global stop event for fatal API errors (401/403/429/quota)
+# Global stop event when ALL API keys are exhausted/fatal
 FATAL_STOP = threading.Event()
 FATAL_INFO: dict = {}
 LEDGER_LOCK = threading.Lock()
-PACE_LOCK = threading.Lock()
-NEXT_ALLOWED_TIME = 0.0
+
+
+class KeySlot:
+    def __init__(self, idx: int, api_key: str):
+        self.idx = idx
+        self.api_key = api_key
+        self.next_allowed_time = 0.0
+        self.disabled = False
+        self.error_info = ""
+
+
+class KeyPool:
+    """Thread-safe multi-key round-robin pacer (strict per-key <= 1/interval req/s, zero key logging)."""
+
+    def __init__(self, api_keys: list[str]):
+        self.slots = [KeySlot(i, k) for i, k in enumerate(api_keys)]
+        self.lock = threading.Lock()
+
+    def active_count(self) -> int:
+        with self.lock:
+            return sum(1 for s in self.slots if not s.disabled)
+
+    def acquire(self, min_interval_sec: float) -> tuple[int, str]:
+        with self.lock:
+            active = [s for s in self.slots if not s.disabled]
+            if not active:
+                FATAL_STOP.set()
+                raise FatalApiError("ALL_API_KEYS_EXHAUSTED")
+            now = time.monotonic()
+            slot = min(active, key=lambda s: s.next_allowed_time)
+            if now < slot.next_allowed_time:
+                wait = slot.next_allowed_time - now
+                slot.next_allowed_time += min_interval_sec
+            else:
+                wait = 0.0
+                slot.next_allowed_time = now + min_interval_sec
+            idx, key = slot.idx, slot.api_key
+        if wait > 0:
+            time.sleep(wait)
+        return idx, key
+
+    def disable(self, slot_idx: int, reason: str) -> bool:
+        """Disable a single exhausted/invalid key. Returns True if ALL keys are now dead."""
+        with self.lock:
+            slot = self.slots[slot_idx]
+            if not slot.disabled:
+                slot.disabled = True
+                slot.error_info = reason
+                remaining = sum(1 for s in self.slots if not s.disabled)
+                print(
+                    f"[WARN] Key slot #{slot_idx + 1} disabled ({reason}); remaining_keys={remaining}",
+                    file=sys.stderr,
+                    flush=True,
+                )
+            all_dead = all(s.disabled for s in self.slots)
+            if all_dead:
+                FATAL_INFO["all_keys_disabled"] = {f"key_{s.idx + 1}": s.error_info for s in self.slots}
+                FATAL_STOP.set()
+            return all_dead
+
+
+def load_api_keys_from_env() -> list[str]:
+    raw_multi = os.environ.get("SPEECHIFY_API_KEYS", "").strip()
+    keys: list[str] = []
+    if raw_multi:
+        for tok in raw_multi.replace(";", ",").replace("\n", ",").split(","):
+            k = tok.strip()
+            if k and k not in keys:
+                keys.append(k)
+    single = os.environ.get("SPEECHIFY_API_KEY", "").strip()
+    if single and single not in keys:
+        keys.append(single)
+    return keys
 
 
 def decode_mp3_to_pcm24k(mp3_bytes_or_path) -> np.ndarray:
@@ -124,9 +195,25 @@ def make_slow_mp3(normal_mp3: Path, slow_mp3: Path, tempo: float = 0.78) -> None
         )
         with wave.open(str(wav), "rb") as wf:
             pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float64) / 32768.0
-    # Re-normalize & tighten head/tail pads cleanly
+    # Trim stretched head/tail silence tightly, normalize, and pad crisp 50ms/120ms
+    db = compute_frame_db(pcm)
+    if db.size >= 5:
+        pk = float(np.max(db))
+        act = np.where(db >= max(-44.0, pk - 30.0))[0]
+        if act.size > 0:
+            s_i = max(0, int(act[0]) * HOP)
+            e_i = min(len(pcm), int(act[-1] + 1) * HOP)
+            pcm = pcm[s_i:e_i].copy()
+            fi = min(int(SR * 0.005), len(pcm) // 4)
+            fo = min(int(SR * 0.010), len(pcm) // 4)
+            if fi > 1:
+                pcm[:fi] *= 0.5 * (1.0 - np.cos(np.linspace(0, math.pi, fi)))
+            if fo > 1:
+                pcm[-fo:] *= 0.5 * (1.0 + np.cos(np.linspace(0, math.pi, fo)))
     pcm_norm, _ = normalize_loudness(pcm)
-    encode_pcm24k_to_mp3(pcm_norm, slow_mp3)
+    head_pad = np.zeros(int(SR * HEAD_PAD_MS / 1000), dtype=np.float64)
+    tail_pad = np.zeros(int(SR * TAIL_PAD_MS / 1000), dtype=np.float64)
+    encode_pcm24k_to_mp3(np.concatenate([head_pad, pcm_norm, tail_pad]), slow_mp3)
 
 
 def compute_frame_db(pcm: np.ndarray) -> np.ndarray:
@@ -334,6 +421,27 @@ def postprocess_pcm(pcm: np.ndarray, syllable_count: int, is_word: bool, is_cont
     head_pad = np.zeros(int(SR * HEAD_PAD_MS / 1000), dtype=np.float64)
     tail_pad = np.zeros(int(SR * TAIL_PAD_MS / 1000), dtype=np.float64)
     final_pcm = np.concatenate([head_pad, speech_norm, tail_pad])
+
+    # Tight verifier-aligned head/tail silence check (-30dB threshold) so 0 clips exceed 100ms/180ms
+    db_v = compute_frame_db(final_pcm)
+    if db_v.size >= 5:
+        pk_v = float(np.max(db_v))
+        act_v = np.where(db_v >= max(-44.0, pk_v - 30.0))[0]
+        if act_v.size > 0:
+            lead_v = int(act_v[0] * 10)
+            tail_v = int((len(db_v) - 1 - act_v[-1]) * 10)
+            if lead_v > 95 or tail_v > 175:
+                tight = final_pcm[int(act_v[0]) * HOP : min(len(final_pcm), int(act_v[-1] + 1) * HOP)].copy()
+                tfi = min(int(SR * 0.005), len(tight) // 4)
+                tfo = min(int(SR * 0.010), len(tight) // 4)
+                if tfi > 1:
+                    tight[:tfi] *= 0.5 * (1.0 - np.cos(np.linspace(0, math.pi, tfi)))
+                if tfo > 1:
+                    tight[-tfo:] *= 0.5 * (1.0 + np.cos(np.linspace(0, math.pi, tfo)))
+                tight_norm, loud = normalize_loudness(tight)
+                final_pcm = np.concatenate([head_pad, tight_norm, tail_pad])
+                active_dur_sec = len(tight_norm) / SR
+
     final_dur_sec = len(final_pcm) / SR
 
     # Sanity validation
@@ -390,22 +498,8 @@ def postprocess_pcm(pcm: np.ndarray, syllable_count: int, is_word: bool, is_cont
     return final_pcm, meta
 
 
-def pace_request(min_interval_sec: float) -> None:
-    global NEXT_ALLOWED_TIME
-    with PACE_LOCK:
-        now = time.monotonic()
-        if now < NEXT_ALLOWED_TIME:
-            wait = NEXT_ALLOWED_TIME - now
-            NEXT_ALLOWED_TIME += min_interval_sec
-        else:
-            wait = 0.0
-            NEXT_ALLOWED_TIME = now + min_interval_sec
-    if wait > 0:
-        time.sleep(wait)
-
-
-def call_speechify_api(api_key: str, text: str, pronunciations: list[dict], min_interval_sec: float) -> tuple[bytes, int]:
-    """Call Speechify API with strict pacing. Raises FatalApiError on 401/403/429/quota."""
+def call_speechify_api(key_pool: KeyPool, text: str, pronunciations: list[dict], min_interval_sec: float) -> tuple[bytes, int]:
+    """Call Speechify API via multi-key round-robin pool. Disables dead keys; raises FatalApiError only when ALL keys fail."""
     payload: dict = {
         "input": text,
         "voice_id": VOICE_ID,
@@ -418,10 +512,11 @@ def call_speechify_api(api_key: str, text: str, pronunciations: list[dict], min_
 
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     last_err = None
-    for net_attempt in range(3):  # initial + up to 2 network retries
+    max_attempts = max(3, len(key_pool.slots) + 2)
+    for net_attempt in range(max_attempts):
         if FATAL_STOP.is_set():
-            raise RuntimeError("FATAL_STOP_SET")
-        pace_request(min_interval_sec)
+            raise FatalApiError("FATAL_STOP_SET")
+        slot_idx, api_key = key_pool.acquire(min_interval_sec)
         req = urllib.request.Request(
             API_URL,
             data=body,
@@ -445,19 +540,19 @@ def call_speechify_api(api_key: str, text: str, pronunciations: list[dict], min_
             except Exception:
                 pass
             if e.code in (401, 403, 429) or "quota" in err_body.lower() or "limit" in err_body.lower():
-                FATAL_INFO["code"] = e.code
-                FATAL_INFO["body"] = err_body
-                FATAL_STOP.set()
-                raise FatalApiError(f"HTTP {e.code}: {err_body}")
+                all_dead = key_pool.disable(slot_idx, f"HTTP {e.code}: {err_body}")
+                if all_dead:
+                    raise FatalApiError(f"ALL_KEYS_FAILED (last HTTP {e.code}: {err_body})")
+                continue
             last_err = f"HTTP {e.code}: {err_body}"
-            if net_attempt < 2:
-                time.sleep(1.5 * (net_attempt + 1))
+            if net_attempt + 1 < max_attempts:
+                time.sleep(1.5 * min(3, net_attempt + 1))
                 continue
             raise RuntimeError(last_err)
         except Exception as e:
             last_err = f"{type(e).__name__}: {e}"
-            if net_attempt < 2:
-                time.sleep(1.5 * (net_attempt + 1))
+            if net_attempt + 1 < max_attempts:
+                time.sleep(1.5 * min(3, net_attempt + 1))
                 continue
             raise RuntimeError(last_err)
     raise RuntimeError(str(last_err))
@@ -490,7 +585,7 @@ def append_ledger(rec: dict) -> None:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
-def process_job(job: dict, api_key: str, min_interval_sec: float) -> dict:
+def process_job(job: dict, key_pool: KeyPool, min_interval_sec: float) -> dict:
     idx = job["index"]
     text = job.get("ttsInput") or job["hanzi"]
     prons = job.get("pronunciations") or []
@@ -503,7 +598,7 @@ def process_job(job: dict, api_key: str, min_interval_sec: float) -> dict:
         if FATAL_STOP.is_set():
             return {"index": idx, "status": "aborted", "billable": total_billable_this_job}
         try:
-            raw_mp3, billable = call_speechify_api(api_key, text, prons, min_interval_sec)
+            raw_mp3, billable = call_speechify_api(key_pool, text, prons, min_interval_sec)
             total_billable_this_job += billable
             pcm = decode_mp3_to_pcm24k(raw_mp3)
             final_pcm, meta = postprocess_pcm(
@@ -577,16 +672,21 @@ def process_job(job: dict, api_key: str, min_interval_sec: float) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--start", type=int, default=0, help="0-based starting job slice index")
+    parser.add_argument("--count", type=int, default=0, help="Number of jobs in this wave slice (0 = all remaining)")
     parser.add_argument("--limit", type=int, default=0, help="Process at most N pending jobs (0 = all)")
-    parser.add_argument("--workers", type=int, default=2, help="Max concurrent API workers (Free tier limit = 3)")
-    parser.add_argument("--interval", type=float, default=1.12, help="Min seconds between API request starts (Free tier <= 1 req/s)")
+    parser.add_argument("--workers", type=int, default=0, help="Max concurrent workers (0 = auto 2 per key, capped at 9)")
+    parser.add_argument("--interval", type=float, default=1.12, help="Min seconds between request starts PER KEY (Free tier <= 1 req/s)")
     parser.add_argument("--retry-failed", action="store_true", help="Retry previously failed jobs")
     args = parser.parse_args()
 
-    api_key = os.environ.get("SPEECHIFY_API_KEY", "").strip()
-    if not api_key:
-        print("[ERROR] SPEECHIFY_API_KEY is not set in environment.", file=sys.stderr)
+    api_keys = load_api_keys_from_env()
+    if not api_keys:
+        print("[ERROR] Neither SPEECHIFY_API_KEYS nor SPEECHIFY_API_KEY is set in environment.", file=sys.stderr)
         return 2
+
+    key_pool = KeyPool(api_keys)
+    eff_workers = args.workers if args.workers > 0 else min(9, max(2, 2 * len(api_keys)))
 
     if not INVENTORY_PATH.exists():
         print(f"[ERROR] Inventory missing: {INVENTORY_PATH}", file=sys.stderr)
@@ -601,7 +701,11 @@ def main() -> int:
     FILES_DIR.mkdir(parents=True, exist_ok=True)
 
     ledger = load_ledger()
-    jobs = inv["jobs"]
+    all_jobs = inv["jobs"]
+    slice_start = max(0, args.start)
+    slice_end = len(all_jobs) if args.count <= 0 else min(len(all_jobs), slice_start + args.count)
+    jobs = all_jobs[slice_start:slice_end]
+
     pending = []
     for j in jobs:
         prev = ledger.get(j["index"])
@@ -619,7 +723,12 @@ def main() -> int:
 
     already_ok = sum(1 for r in ledger.values() if r.get("status") == "ok")
     already_billable = sum(int(r.get("billable") or 0) for r in ledger.values())
-    print(f"[speechify-lo1] total={len(jobs)} already_ok={already_ok} pending_this_run={len(pending)} prev_billable={already_billable} workers={args.workers} interval={args.interval}s", flush=True)
+    print(
+        f"[speechify-lo1] slice=[{slice_start}:{slice_end}] ({len(jobs)}/{len(all_jobs)}) "
+        f"already_ok={already_ok} pending_this_run={len(pending)} prev_billable={already_billable} "
+        f"keys={len(api_keys)} workers={eff_workers} interval_per_key={args.interval}s",
+        flush=True,
+    )
 
     if not pending:
         print("[speechify-lo1] Nothing pending to synthesize.", flush=True)
@@ -631,8 +740,8 @@ def main() -> int:
     ghost_cuts_now = 0
     billable_now = 0
 
-    with ThreadPoolExecutor(max_workers=max(1, min(3, args.workers))) as ex:
-        futs = [ex.submit(process_job, j, api_key, args.interval) for j in pending]
+    with ThreadPoolExecutor(max_workers=eff_workers) as ex:
+        futs = [ex.submit(process_job, j, key_pool, args.interval) for j in pending]
         for done_i, fut in enumerate(futs, 1):
             res = fut.result()
             billable_now += int(res.get("billable") or 0)

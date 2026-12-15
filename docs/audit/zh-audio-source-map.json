@@ -1,10 +1,10 @@
 {
   "summary": {
-    "totalMp3sOnDisk": 18264,
-    "mappedTotal": 18264,
+    "totalMp3sOnDisk": 18437,
+    "mappedTotal": 18437,
     "unmappedCount": 0,
     "emptyTextCount": 0,
-    "zhFilesCount": 8421,
+    "zhFilesCount": 8594,
     "enFilesCount": 4664,
     "jaFilesCount": 5139,
     "viFilesCount": 40
@@ -26173,6 +26173,23 @@
         }
       ]
     },
+    "audio/slow-0075e33d4b0f.mp3": {
+      "file": "audio/slow-0075e33d4b0f.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "五十块太贵了！",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "五十块太贵了！"
+        }
+      ]
+    },
     "audio/slow-008e3270022c.mp3": {
       "file": "audio/slow-008e3270022c.mp3",
       "lang": "zh",
@@ -26345,6 +26362,23 @@
         }
       ]
     },
+    "audio/slow-017e011db160.mp3": {
+      "file": "audio/slow-017e011db160.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "姐姐唱的歌真好听啊！",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "姐姐唱的歌真好听啊！"
+        }
+      ]
+    },
     "audio/slow-019ad672b9f8.mp3": {
       "file": "audio/slow-019ad672b9f8.mp3",
       "lang": "zh",
@@ -26438,6 +26472,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "谢谢你，我会一直努力，在成长中面对挑战。"
+        }
+      ]
+    },
+    "audio/slow-020776107565.mp3": {
+      "file": "audio/slow-020776107565.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "那只猫很喜欢喝牛奶。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "那只猫很喜欢喝牛奶。"
         }
       ]
     },
@@ -26606,6 +26657,23 @@
         }
       ]
     },
+    "audio/slow-02e20d59e1f5.mp3": {
+      "file": "audio/slow-02e20d59e1f5.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "你想买些什么？",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "你想买些什么？"
+        }
+      ]
+    },
     "audio/slow-02e83ec85020.mp3": {
       "file": "audio/slow-02e83ec85020.mp3",
       "lang": "zh",
@@ -26627,6 +26695,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "请问，你可以帮我一个忙吗？"
+        }
+      ]
+    },
+    "audio/slow-02ed12d5ba7d.mp3": {
+      "file": "audio/slow-02ed12d5ba7d.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "这家店的奶茶很好喝！",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "这家店的奶茶很好喝！"
         }
       ]
     },
@@ -26963,6 +27048,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "她打开看，衣服很好。她拿出银行卡给朋友看，大家都很高兴。"
+        }
+      ]
+    },
+    "audio/slow-0444fbd56faa.mp3": {
+      "file": "audio/slow-0444fbd56faa.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "椅子上有一件新衣服。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "椅子上有一件新衣服。"
         }
       ]
     },
@@ -27515,6 +27617,40 @@
         }
       ]
     },
+    "audio/slow-07003153683f.mp3": {
+      "file": "audio/slow-07003153683f.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "妈妈为我做了早饭。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "妈妈为我做了早饭。"
+        }
+      ]
+    },
+    "audio/slow-070f71f1b31f.mp3": {
+      "file": "audio/slow-070f71f1b31f.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "请你把名字写在这里。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "请你把名字写在这里。"
+        }
+      ]
+    },
     "audio/slow-073ddc19cbfb.mp3": {
       "file": "audio/slow-073ddc19cbfb.mp3",
       "lang": "zh",
@@ -27639,6 +27775,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "专业"
+        }
+      ]
+    },
+    "audio/slow-07b3df2e0a94.mp3": {
+      "file": "audio/slow-07b3df2e0a94.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我们去电影院看电影。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我们去电影院看电影。"
         }
       ]
     },
@@ -28900,6 +29053,23 @@
         }
       ]
     },
+    "audio/slow-0dee2ce9f2ac.mp3": {
+      "file": "audio/slow-0dee2ce9f2ac.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "她是我的女同学。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "她是我的女同学。"
+        }
+      ]
+    },
     "audio/slow-0e2d017abcb0.mp3": {
       "file": "audio/slow-0e2d017abcb0.mp3",
       "lang": "zh",
@@ -29195,6 +29365,23 @@
         }
       ]
     },
+    "audio/slow-0f8d6dee8c83.mp3": {
+      "file": "audio/slow-0f8d6dee8c83.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我的房间号是多少？",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我的房间号是多少？"
+        }
+      ]
+    },
     "audio/slow-0fa59cd744e3.mp3": {
       "file": "audio/slow-0fa59cd744e3.mp3",
       "lang": "zh",
@@ -29216,6 +29403,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "结局很好。我推荐你也看。"
+        }
+      ]
+    },
+    "audio/slow-1001a20cf7e7.mp3": {
+      "file": "audio/slow-1001a20cf7e7.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "你们是学生吗？",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "你们是学生吗？"
         }
       ]
     },
@@ -29597,6 +29801,23 @@
         }
       ]
     },
+    "audio/slow-11c0fe705c56.mp3": {
+      "file": "audio/slow-11c0fe705c56.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "男孩子在那儿。",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "男孩子在那儿。"
+        }
+      ]
+    },
     "audio/slow-11f1beaa892c.mp3": {
       "file": "audio/slow-11f1beaa892c.mp3",
       "lang": "zh",
@@ -29659,6 +29880,23 @@
         }
       ]
     },
+    "audio/slow-12031632cb65.mp3": {
+      "file": "audio/slow-12031632cb65.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "你喜欢喝咖啡吗？",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "你喜欢喝咖啡吗？"
+        }
+      ]
+    },
     "audio/slow-1214b6cbe104.mp3": {
       "file": "audio/slow-1214b6cbe104.mp3",
       "lang": "zh",
@@ -29704,6 +29942,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "小明和小美来到一个房间。这个房间很好看，里面有很多东西。他们高兴地在里面看。"
+        }
+      ]
+    },
+    "audio/slow-122011956a54.mp3": {
+      "file": "audio/slow-122011956a54.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "所有的人都知道那件事。",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "所有的人都知道那件事。"
         }
       ]
     },
@@ -30294,6 +30549,23 @@
         }
       ]
     },
+    "audio/slow-147aae98b486.mp3": {
+      "file": "audio/slow-147aae98b486.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我没有时间。",
+      "pinyin": "",
+      "syllables": 5,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我没有时间。"
+        }
+      ]
+    },
     "audio/slow-1480be26bd2f.mp3": {
       "file": "audio/slow-1480be26bd2f.mp3",
       "lang": "zh",
@@ -30500,6 +30772,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "请问书店在哪儿呢？"
+        }
+      ]
+    },
+    "audio/slow-1580759b24d0.mp3": {
+      "file": "audio/slow-1580759b24d0.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "你该买辆新车了。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "你该买辆新车了。"
         }
       ]
     },
@@ -30956,6 +31245,23 @@
         }
       ]
     },
+    "audio/slow-18329d65d922.mp3": {
+      "file": "audio/slow-18329d65d922.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我们都很高兴。",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我们都很高兴。"
+        }
+      ]
+    },
     "audio/slow-18403a4ef6b8.mp3": {
       "file": "audio/slow-18403a4ef6b8.mp3",
       "lang": "zh",
@@ -31059,6 +31365,23 @@
         }
       ]
     },
+    "audio/slow-18c394711ce2.mp3": {
+      "file": "audio/slow-18c394711ce2.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我要一杯少糖奶茶。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我要一杯少糖奶茶。"
+        }
+      ]
+    },
     "audio/slow-18dfe6e16ad7.mp3": {
       "file": "audio/slow-18dfe6e16ad7.mp3",
       "lang": "zh",
@@ -31128,6 +31451,23 @@
           "stage": 4,
           "file": "content/stage-4/lessons.json",
           "id": "t25-giao-tiep#rp1"
+        }
+      ]
+    },
+    "audio/slow-19404e292b63.mp3": {
+      "file": "audio/slow-19404e292b63.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "姐姐买了一件新衣服。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "姐姐买了一件新衣服。"
         }
       ]
     },
@@ -31549,6 +31889,23 @@
         }
       ]
     },
+    "audio/slow-1afe6dd3ce10.mp3": {
+      "file": "audio/slow-1afe6dd3ce10.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "妈妈开了一家水果店。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "妈妈开了一家水果店。"
+        }
+      ]
+    },
     "audio/slow-1b0f05975324.mp3": {
       "file": "audio/slow-1b0f05975324.mp3",
       "lang": "zh",
@@ -31570,6 +31927,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "十岁以上的小朋友都能参加。"
+        }
+      ]
+    },
+    "audio/slow-1b294828a899.mp3": {
+      "file": "audio/slow-1b294828a899.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "同学们现在正在上课。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "同学们现在正在上课。"
         }
       ]
     },
@@ -32040,6 +32414,40 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "我叫小玲。很高兴认识你！"
+        }
+      ]
+    },
+    "audio/slow-1c973bd5d415.mp3": {
+      "file": "audio/slow-1c973bd5d415.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "她们都是我的同学。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "她们都是我的同学。"
+        }
+      ]
+    },
+    "audio/slow-1d066ba09294.mp3": {
+      "file": "audio/slow-1d066ba09294.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "请在这里等我五分钟。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "请在这里等我五分钟。"
         }
       ]
     },
@@ -32626,6 +33034,23 @@
         }
       ]
     },
+    "audio/slow-1fcd74680129.mp3": {
+      "file": "audio/slow-1fcd74680129.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我有两个好朋友。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我有两个好朋友。"
+        }
+      ]
+    },
     "audio/slow-2003f30d531a.mp3": {
       "file": "audio/slow-2003f30d531a.mp3",
       "lang": "zh",
@@ -33045,6 +33470,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "玉宝嘴里还吃着热包子呢！"
+        }
+      ]
+    },
+    "audio/slow-21c5a05b62ca.mp3": {
+      "file": "audio/slow-21c5a05b62ca.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "明天是小玲的生日！",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "明天是小玲的生日！"
         }
       ]
     },
@@ -33892,6 +34334,23 @@
         }
       ]
     },
+    "audio/slow-255ca4aaafb9.mp3": {
+      "file": "audio/slow-255ca4aaafb9.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "你们学校有多少小学生？",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "你们学校有多少小学生？"
+        }
+      ]
+    },
     "audio/slow-25616e7b465d.mp3": {
       "file": "audio/slow-25616e7b465d.mp3",
       "lang": "zh",
@@ -34208,6 +34667,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "下课后我们一块儿去吃饭吧。"
+        }
+      ]
+    },
+    "audio/slow-2695a3dd7e82.mp3": {
+      "file": "audio/slow-2695a3dd7e82.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "玉宝自己会写名字了。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "玉宝自己会写名字了。"
         }
       ]
     },
@@ -34530,6 +35006,23 @@
         }
       ]
     },
+    "audio/slow-279f96299da1.mp3": {
+      "file": "audio/slow-279f96299da1.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "你叫什么名字？",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "你叫什么名字？"
+        }
+      ]
+    },
     "audio/slow-27b8fb510bcb.mp3": {
       "file": "audio/slow-27b8fb510bcb.mp3",
       "lang": "zh",
@@ -34736,6 +35229,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "只要不下雨，我们就去公园。"
+        }
+      ]
+    },
+    "audio/slow-286f8036cfb6.mp3": {
+      "file": "audio/slow-286f8036cfb6.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我们有三个人。",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我们有三个人。"
         }
       ]
     },
@@ -35556,6 +36066,23 @@
         }
       ]
     },
+    "audio/slow-2b30fe23a0e5.mp3": {
+      "file": "audio/slow-2b30fe23a0e5.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "现在两点十分。",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "现在两点十分。"
+        }
+      ]
+    },
     "audio/slow-2b365361b31a.mp3": {
       "file": "audio/slow-2b365361b31a.mp3",
       "lang": "zh",
@@ -35865,6 +36392,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "我家有四个人：爸爸、妈妈、姐姐、我。"
+        }
+      ]
+    },
+    "audio/slow-2c1c2dd6667f.mp3": {
+      "file": "audio/slow-2c1c2dd6667f.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我们早上来到了北京。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我们早上来到了北京。"
         }
       ]
     },
@@ -36420,6 +36964,23 @@
         }
       ]
     },
+    "audio/slow-2ec967f0ab2c.mp3": {
+      "file": "audio/slow-2ec967f0ab2c.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "这些书一共一百零八元。",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "这些书一共一百零八元。"
+        }
+      ]
+    },
     "audio/slow-2f1df0aa7318.mp3": {
       "file": "audio/slow-2f1df0aa7318.mp3",
       "lang": "zh",
@@ -36575,6 +37136,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "今天我们招待客户，大家请坐！"
+        }
+      ]
+    },
+    "audio/slow-2fbd27dd1d1b.mp3": {
+      "file": "audio/slow-2fbd27dd1d1b.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "妈妈买了一些热包子。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "妈妈买了一些热包子。"
         }
       ]
     },
@@ -36736,6 +37314,23 @@
         }
       ]
     },
+    "audio/slow-3092439a0a02.mp3": {
+      "file": "audio/slow-3092439a0a02.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "他在我的后边。",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "他在我的后边。"
+        }
+      ]
+    },
     "audio/slow-309fd213abd8.mp3": {
       "file": "audio/slow-309fd213abd8.mp3",
       "lang": "zh",
@@ -36867,6 +37462,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "太好了，我们赢了！"
+        }
+      ]
+    },
+    "audio/slow-30e7f5c38722.mp3": {
+      "file": "audio/slow-30e7f5c38722.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我们十二点去吃饭吧！",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我们十二点去吃饭吧！"
         }
       ]
     },
@@ -37693,6 +38305,40 @@
         }
       ]
     },
+    "audio/slow-346a4b88963c.mp3": {
+      "file": "audio/slow-346a4b88963c.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "这个比那个便宜。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "这个比那个便宜。"
+        }
+      ]
+    },
+    "audio/slow-34940b90e117.mp3": {
+      "file": "audio/slow-34940b90e117.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我爱爸爸和妈妈。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我爱爸爸和妈妈。"
+        }
+      ]
+    },
     "audio/slow-34aa9ba3471b.mp3": {
       "file": "audio/slow-34aa9ba3471b.mp3",
       "lang": "zh",
@@ -37714,6 +38360,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "我相信你一定能考出好成绩！"
+        }
+      ]
+    },
+    "audio/slow-34e2e630d1a7.mp3": {
+      "file": "audio/slow-34e2e630d1a7.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我想去饭店吃面条儿。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我想去饭店吃面条儿。"
         }
       ]
     },
@@ -38218,6 +38881,23 @@
         }
       ]
     },
+    "audio/slow-36f19d81c09e.mp3": {
+      "file": "audio/slow-36f19d81c09e.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "她是我的女朋友。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "她是我的女朋友。"
+        }
+      ]
+    },
     "audio/slow-370129e09435.mp3": {
       "file": "audio/slow-370129e09435.mp3",
       "lang": "zh",
@@ -38438,6 +39118,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "从这里走到地铁站要十分钟。"
+        }
+      ]
+    },
+    "audio/slow-37fac776e344.mp3": {
+      "file": "audio/slow-37fac776e344.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "弟弟现在还在睡觉呢。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "弟弟现在还在睡觉呢。"
         }
       ]
     },
@@ -38894,6 +39591,23 @@
         }
       ]
     },
+    "audio/slow-39ddd4d980dd.mp3": {
+      "file": "audio/slow-39ddd4d980dd.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "现在已经晚上九点了。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "现在已经晚上九点了。"
+        }
+      ]
+    },
     "audio/slow-39e5054a15ff.mp3": {
       "file": "audio/slow-39e5054a15ff.mp3",
       "lang": "zh",
@@ -39327,6 +40041,23 @@
         }
       ]
     },
+    "audio/slow-3b96983defc1.mp3": {
+      "file": "audio/slow-3b96983defc1.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "一直往前走五分钟。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "一直往前走五分钟。"
+        }
+      ]
+    },
     "audio/slow-3b97488be708.mp3": {
       "file": "audio/slow-3b97488be708.mp3",
       "lang": "zh",
@@ -39698,6 +40429,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "晚上，玉宝看手机。老师说，下一个地方在海边。玉宝很高兴，他说，好，我们去！"
+        }
+      ]
+    },
+    "audio/slow-3d5a889a195d.mp3": {
+      "file": "audio/slow-3d5a889a195d.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "哥哥正在房间里看书。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "哥哥正在房间里看书。"
         }
       ]
     },
@@ -40295,6 +41043,23 @@
         }
       ]
     },
+    "audio/slow-3fec5cac496e.mp3": {
+      "file": "audio/slow-3fec5cac496e.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "哪里有问题?",
+      "pinyin": "",
+      "syllables": 5,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "哪里有问题?"
+        }
+      ]
+    },
     "audio/slow-3ff6fd1865e6.mp3": {
       "file": "audio/slow-3ff6fd1865e6.mp3",
       "lang": "zh",
@@ -40316,6 +41081,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "学习累了我就听一会儿音乐。"
+        }
+      ]
+    },
+    "audio/slow-402a598607a0.mp3": {
+      "file": "audio/slow-402a598607a0.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我要买这个。",
+      "pinyin": "",
+      "syllables": 5,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我要买这个。"
         }
       ]
     },
@@ -40738,6 +41520,23 @@
         }
       ]
     },
+    "audio/slow-41e06febbf21.mp3": {
+      "file": "audio/slow-41e06febbf21.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "小安学了半年汉语了。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "小安学了半年汉语了。"
+        }
+      ]
+    },
     "audio/slow-41e4876a6b29.mp3": {
       "file": "audio/slow-41e4876a6b29.mp3",
       "lang": "zh",
@@ -40855,6 +41654,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "经理说：明天我们签字，好吗？玉宝说：好，我安排合同和发票。"
+        }
+      ]
+    },
+    "audio/slow-427b639ee9af.mp3": {
+      "file": "audio/slow-427b639ee9af.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "明天我八点就去学校。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "明天我八点就去学校。"
         }
       ]
     },
@@ -41023,6 +41839,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "我和朋友今天去银行。我想转账给妈妈。妈妈在越南，她需要钱。"
+        }
+      ]
+    },
+    "audio/slow-433388f5c294.mp3": {
+      "file": "audio/slow-433388f5c294.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我们下午三点见。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我们下午三点见。"
         }
       ]
     },
@@ -41366,6 +42199,23 @@
         }
       ]
     },
+    "audio/slow-446e81c1e66c.mp3": {
+      "file": "audio/slow-446e81c1e66c.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我去买点东西。",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我去买点东西。"
+        }
+      ]
+    },
     "audio/slow-44725d0dbdcf.mp3": {
       "file": "audio/slow-44725d0dbdcf.mp3",
       "lang": "zh",
@@ -41689,6 +42539,23 @@
         }
       ]
     },
+    "audio/slow-46407da187bd.mp3": {
+      "file": "audio/slow-46407da187bd.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我们明天在书店见！",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我们明天在书店见！"
+        }
+      ]
+    },
     "audio/slow-4670b2581262.mp3": {
       "file": "audio/slow-4670b2581262.mp3",
       "lang": "zh",
@@ -41734,6 +42601,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "这是我们所长的办公室。"
+        }
+      ]
+    },
+    "audio/slow-46cf3e428542.mp3": {
+      "file": "audio/slow-46cf3e428542.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "每个小朋友都有苹果。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "每个小朋友都有苹果。"
         }
       ]
     },
@@ -41871,6 +42755,23 @@
         }
       ]
     },
+    "audio/slow-4716aef0ded4.mp3": {
+      "file": "audio/slow-4716aef0ded4.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "坐火车去北京好玩儿吗？",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "坐火车去北京好玩儿吗？"
+        }
+      ]
+    },
     "audio/slow-47420339eb11.mp3": {
       "file": "audio/slow-47420339eb11.mp3",
       "lang": "zh",
@@ -41991,6 +42892,23 @@
         }
       ]
     },
+    "audio/slow-47a1b9148243.mp3": {
+      "file": "audio/slow-47a1b9148243.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我弟弟是中学生。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我弟弟是中学生。"
+        }
+      ]
+    },
     "audio/slow-47a658097837.mp3": {
       "file": "audio/slow-47a658097837.mp3",
       "lang": "zh",
@@ -42053,6 +42971,23 @@
           "stage": 4,
           "file": "content/tracks/nang-cao/stage-4/lessons.json",
           "id": "nc-t26-giao-tiep#rp2"
+        }
+      ]
+    },
+    "audio/slow-480dc4ffc9a7.mp3": {
+      "file": "audio/slow-480dc4ffc9a7.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我晚上喜欢在家看电影。",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我晚上喜欢在家看电影。"
         }
       ]
     },
@@ -42214,6 +43149,23 @@
         }
       ]
     },
+    "audio/slow-4994a1809138.mp3": {
+      "file": "audio/slow-4994a1809138.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我可以坐在这里吗？",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我可以坐在这里吗？"
+        }
+      ]
+    },
     "audio/slow-49a56d02efac.mp3": {
       "file": "audio/slow-49a56d02efac.mp3",
       "lang": "zh",
@@ -42235,6 +43187,40 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "你好！请进里面看看房子！"
+        }
+      ]
+    },
+    "audio/slow-49b51637ffef.mp3": {
+      "file": "audio/slow-49b51637ffef.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "这个杯子十五块钱。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "这个杯子十五块钱。"
+        }
+      ]
+    },
+    "audio/slow-49c1f18cdf09.mp3": {
+      "file": "audio/slow-49c1f18cdf09.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "姐姐在一家公司上班。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "姐姐在一家公司上班。"
         }
       ]
     },
@@ -42616,6 +43602,23 @@
         }
       ]
     },
+    "audio/slow-4b548731d113.mp3": {
+      "file": "audio/slow-4b548731d113.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我今天玩得很开心。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我今天玩得很开心。"
+        }
+      ]
+    },
     "audio/slow-4b74608851bf.mp3": {
       "file": "audio/slow-4b74608851bf.mp3",
       "lang": "zh",
@@ -42760,6 +43763,23 @@
         }
       ]
     },
+    "audio/slow-4bc844ee5cf5.mp3": {
+      "file": "audio/slow-4bc844ee5cf5.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "每天要多喝一点儿水。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "每天要多喝一点儿水。"
+        }
+      ]
+    },
     "audio/slow-4bc8bfde9486.mp3": {
       "file": "audio/slow-4bc8bfde9486.mp3",
       "lang": "zh",
@@ -42894,6 +43914,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "汇率"
+        }
+      ]
+    },
+    "audio/slow-4c51709b96d5.mp3": {
+      "file": "audio/slow-4c51709b96d5.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我们是好朋友。",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我们是好朋友。"
         }
       ]
     },
@@ -43313,6 +44350,23 @@
         }
       ]
     },
+    "audio/slow-4dbda03a03cf.mp3": {
+      "file": "audio/slow-4dbda03a03cf.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "你能帮我买张车票吗？",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "你能帮我买张车票吗？"
+        }
+      ]
+    },
     "audio/slow-4ddf6b500375.mp3": {
       "file": "audio/slow-4ddf6b500375.mp3",
       "lang": "zh",
@@ -43334,6 +44388,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "培训以后，我们一起做任务。"
+        }
+      ]
+    },
+    "audio/slow-4e52e35bc8f0.mp3": {
+      "file": "audio/slow-4e52e35bc8f0.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "这个字怎么读？",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "这个字怎么读？"
         }
       ]
     },
@@ -43461,6 +44532,23 @@
         }
       ]
     },
+    "audio/slow-4ef8bcd4235d.mp3": {
+      "file": "audio/slow-4ef8bcd4235d.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "这家饭店的饺子更好吃。",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "这家饭店的饺子更好吃。"
+        }
+      ]
+    },
     "audio/slow-4f30380c2dcc.mp3": {
       "file": "audio/slow-4f30380c2dcc.mp3",
       "lang": "zh",
@@ -43506,6 +44594,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "北京是一个非常漂亮的城市。"
+        }
+      ]
+    },
+    "audio/slow-4f894c098918.mp3": {
+      "file": "audio/slow-4f894c098918.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "中午十二点吃午饭吧。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "中午十二点吃午饭吧。"
         }
       ]
     },
@@ -43605,6 +44710,23 @@
         }
       ]
     },
+    "audio/slow-50126005dcd8.mp3": {
+      "file": "audio/slow-50126005dcd8.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "你的妈妈会开车吗？",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "你的妈妈会开车吗？"
+        }
+      ]
+    },
     "audio/slow-5034eab1c8b1.mp3": {
       "file": "audio/slow-5034eab1c8b1.mp3",
       "lang": "zh",
@@ -43626,6 +44748,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "其实这家饭馆的菜很便宜。"
+        }
+      ]
+    },
+    "audio/slow-5053a8e88653.mp3": {
+      "file": "audio/slow-5053a8e88653.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我进大学已经两年半了。",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我进大学已经两年半了。"
         }
       ]
     },
@@ -44058,6 +45197,40 @@
         }
       ]
     },
+    "audio/slow-5191b8b9f841.mp3": {
+      "file": "audio/slow-5191b8b9f841.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "你在楼下看到小安了吗？",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "你在楼下看到小安了吗？"
+        }
+      ]
+    },
+    "audio/slow-51a64e880bd2.mp3": {
+      "file": "audio/slow-51a64e880bd2.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "服务员，我们要点菜。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "服务员，我们要点菜。"
+        }
+      ]
+    },
     "audio/slow-51b2674c970a.mp3": {
       "file": "audio/slow-51b2674c970a.mp3",
       "lang": "zh",
@@ -44463,6 +45636,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "经理说，我们会处理，可以退换。我们还要赔偿客户。玉宝今天就回复客户。"
+        }
+      ]
+    },
+    "audio/slow-532f3f8717df.mp3": {
+      "file": "audio/slow-532f3f8717df.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "前边就是我们的教学楼。",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "前边就是我们的教学楼。"
         }
       ]
     },
@@ -44916,6 +46106,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "他有很多粉丝。"
+        }
+      ]
+    },
+    "audio/slow-54fe80a698d4.mp3": {
+      "file": "audio/slow-54fe80a698d4.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "小明是我的好朋友。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "小明是我的好朋友。"
         }
       ]
     },
@@ -45406,6 +46613,23 @@
         }
       ]
     },
+    "audio/slow-587da822a10a.mp3": {
+      "file": "audio/slow-587da822a10a.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "请你给我一杯水。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "请你给我一杯水。"
+        }
+      ]
+    },
     "audio/slow-589cab21398d.mp3": {
       "file": "audio/slow-589cab21398d.mp3",
       "lang": "zh",
@@ -45626,6 +46850,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "你先坐下喝杯热茶吧！"
+        }
+      ]
+    },
+    "audio/slow-59b095b924f8.mp3": {
+      "file": "audio/slow-59b095b924f8.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "今天有点儿冷。",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "今天有点儿冷。"
         }
       ]
     },
@@ -45979,6 +47220,23 @@
         }
       ]
     },
+    "audio/slow-5b5678437c97.mp3": {
+      "file": "audio/slow-5b5678437c97.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "他向那位女士问好。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "他向那位女士问好。"
+        }
+      ]
+    },
     "audio/slow-5b666719900f.mp3": {
       "file": "audio/slow-5b666719900f.mp3",
       "lang": "zh",
@@ -46072,6 +47330,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "可以。团队一共二十个人，大家不要迟到。"
+        }
+      ]
+    },
+    "audio/slow-5bbf92732b59.mp3": {
+      "file": "audio/slow-5bbf92732b59.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "一杯奶茶多少钱？",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "一杯奶茶多少钱？"
         }
       ]
     },
@@ -46329,6 +47604,23 @@
         }
       ]
     },
+    "audio/slow-5d18f4ea6862.mp3": {
+      "file": "audio/slow-5d18f4ea6862.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "玉宝会说一点儿汉语。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "玉宝会说一点儿汉语。"
+        }
+      ]
+    },
     "audio/slow-5d3528cfeab5.mp3": {
       "file": "audio/slow-5d3528cfeab5.mp3",
       "lang": "zh",
@@ -46446,6 +47738,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "她穿着一条很难看的裙子。"
+        }
+      ]
+    },
+    "audio/slow-5da7f7d124ff.mp3": {
+      "file": "audio/slow-5da7f7d124ff.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "这位女士是我的老师。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "这位女士是我的老师。"
         }
       ]
     },
@@ -46576,6 +47885,40 @@
         }
       ]
     },
+    "audio/slow-5e30494649ff.mp3": {
+      "file": "audio/slow-5e30494649ff.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我今天想吃面条儿。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我今天想吃面条儿。"
+        }
+      ]
+    },
+    "audio/slow-5e6c6ebaf3bc.mp3": {
+      "file": "audio/slow-5e6c6ebaf3bc.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我还有两个朋友。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我还有两个朋友。"
+        }
+      ]
+    },
     "audio/slow-5e6d610eed6a.mp3": {
       "file": "audio/slow-5e6d610eed6a.mp3",
       "lang": "zh",
@@ -46686,6 +48029,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "请你帮我喂一下猫。"
+        }
+      ]
+    },
+    "audio/slow-5eefa5695a2f.mp3": {
+      "file": "audio/slow-5eefa5695a2f.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我有一个哥哥。",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我有一个哥哥。"
         }
       ]
     },
@@ -47043,6 +48403,23 @@
         }
       ]
     },
+    "audio/slow-5fc86ca66e7e.mp3": {
+      "file": "audio/slow-5fc86ca66e7e.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "玉宝下午来我家玩儿。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "玉宝下午来我家玩儿。"
+        }
+      ]
+    },
     "audio/slow-5fd795aa5c24.mp3": {
       "file": "audio/slow-5fd795aa5c24.mp3",
       "lang": "zh",
@@ -47112,6 +48489,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "今天，玉宝和小玲去社区做志愿者。他们帮助老人读书，也教孩子写字。"
+        }
+      ]
+    },
+    "audio/slow-603cb22addbf.mp3": {
+      "file": "audio/slow-603cb22addbf.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我现在需要休息一下儿。",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我现在需要休息一下儿。"
         }
       ]
     },
@@ -47465,6 +48859,23 @@
         }
       ]
     },
+    "audio/slow-6180d1773c7c.mp3": {
+      "file": "audio/slow-6180d1773c7c.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我一个人去那边。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我一个人去那边。"
+        }
+      ]
+    },
     "audio/slow-619a0bddd5d6.mp3": {
       "file": "audio/slow-619a0bddd5d6.mp3",
       "lang": "zh",
@@ -47486,6 +48897,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "玉宝看目录，目录上有单价和总价。他很高兴，想明天谈判。"
+        }
+      ]
+    },
+    "audio/slow-61a1cc49b363.mp3": {
+      "file": "audio/slow-61a1cc49b363.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "昨天我和同学去打球了。",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "昨天我和同学去打球了。"
         }
       ]
     },
@@ -47801,6 +49229,23 @@
         }
       ]
     },
+    "audio/slow-634324c76072.mp3": {
+      "file": "audio/slow-634324c76072.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "那辆车是哥哥的吗？",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "那辆车是哥哥的吗？"
+        }
+      ]
+    },
     "audio/slow-6346649e2f3a.mp3": {
       "file": "audio/slow-6346649e2f3a.mp3",
       "lang": "zh",
@@ -47853,6 +49298,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "待遇"
+        }
+      ]
+    },
+    "audio/slow-635bebce62b9.mp3": {
+      "file": "audio/slow-635bebce62b9.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "姐姐的新衣服真漂亮！",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "姐姐的新衣服真漂亮！"
         }
       ]
     },
@@ -48100,6 +49562,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "客户很满意。客户说：下次我们还来！"
+        }
+      ]
+    },
+    "audio/slow-65818f852dd2.mp3": {
+      "file": "audio/slow-65818f852dd2.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我是在日本上的中学。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我是在日本上的中学。"
         }
       ]
     },
@@ -48518,6 +49997,23 @@
         }
       ]
     },
+    "audio/slow-67cf251d0893.mp3": {
+      "file": "audio/slow-67cf251d0893.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我去医院看病。",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我去医院看病。"
+        }
+      ]
+    },
     "audio/slow-67e85e451424.mp3": {
       "file": "audio/slow-67e85e451424.mp3",
       "lang": "zh",
@@ -48539,6 +50035,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "今天晚上，玉宝做主播。玉宝介绍产品，消费者看手机。链接在手机上。"
+        }
+      ]
+    },
+    "audio/slow-67f9f03a6c25.mp3": {
+      "file": "audio/slow-67f9f03a6c25.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "弟弟在这个小学读书。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "弟弟在这个小学读书。"
         }
       ]
     },
@@ -48835,6 +50348,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "我们一起干杯，展望明年！"
+        }
+      ]
+    },
+    "audio/slow-697687663a05.mp3": {
+      "file": "audio/slow-697687663a05.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我的钱包里没有钱了。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我的钱包里没有钱了。"
         }
       ]
     },
@@ -49265,6 +50795,23 @@
         }
       ]
     },
+    "audio/slow-6afc00798272.mp3": {
+      "file": "audio/slow-6afc00798272.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "今天的饭有点儿冷了。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "今天的饭有点儿冷了。"
+        }
+      ]
+    },
     "audio/slow-6b018668010d.mp3": {
       "file": "audio/slow-6b018668010d.mp3",
       "lang": "zh",
@@ -49382,6 +50929,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "帮助别人，我的心里很温暖。"
+        }
+      ]
+    },
+    "audio/slow-6b60f8a4efc9.mp3": {
+      "file": "audio/slow-6b60f8a4efc9.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我想吃热包子。",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我想吃热包子。"
         }
       ]
     },
@@ -49635,6 +51199,23 @@
         }
       ]
     },
+    "audio/slow-6ca496aa6b8f.mp3": {
+      "file": "audio/slow-6ca496aa6b8f.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我经常和朋友看电影。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我经常和朋友看电影。"
+        }
+      ]
+    },
     "audio/slow-6cbcf2d2586f.mp3": {
       "file": "audio/slow-6cbcf2d2586f.mp3",
       "lang": "zh",
@@ -49670,6 +51251,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "做志愿者很有意义，我很开心。"
+        }
+      ]
+    },
+    "audio/slow-6cbdbd321484.mp3": {
+      "file": "audio/slow-6cbdbd321484.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我妈妈很喜欢做饭。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我妈妈很喜欢做饭。"
         }
       ]
     },
@@ -49770,6 +51368,40 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "这条生产线一天能生产五百个产品。"
+        }
+      ]
+    },
+    "audio/slow-6d0527205ce2.mp3": {
+      "file": "audio/slow-6d0527205ce2.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "小朋友开心地唱歌。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "小朋友开心地唱歌。"
+        }
+      ]
+    },
+    "audio/slow-6d17374ae43b.mp3": {
+      "file": "audio/slow-6d17374ae43b.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "你应该去睡觉了吧。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "你应该去睡觉了吧。"
         }
       ]
     },
@@ -50189,6 +51821,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "当时,我差点儿迟到了,幸好老师开车送我。"
+        }
+      ]
+    },
+    "audio/slow-6f44e9622e76.mp3": {
+      "file": "audio/slow-6f44e9622e76.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我最喜欢吃小笼包。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我最喜欢吃小笼包。"
         }
       ]
     },
@@ -50868,6 +52517,23 @@
         }
       ]
     },
+    "audio/slow-72f8dd10ef02.mp3": {
+      "file": "audio/slow-72f8dd10ef02.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我在大公司工作。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我在大公司工作。"
+        }
+      ]
+    },
     "audio/slow-7318f6f543e3.mp3": {
       "file": "audio/slow-7318f6f543e3.mp3",
       "lang": "zh",
@@ -51404,6 +53070,40 @@
         }
       ]
     },
+    "audio/slow-75eb584c18ae.mp3": {
+      "file": "audio/slow-75eb584c18ae.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我有一个好朋友。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我有一个好朋友。"
+        }
+      ]
+    },
+    "audio/slow-7606ee1983e6.mp3": {
+      "file": "audio/slow-7606ee1983e6.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "爸爸的新电脑很贵。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "爸爸的新电脑很贵。"
+        }
+      ]
+    },
     "audio/slow-760a9c027d0b.mp3": {
       "file": "audio/slow-760a9c027d0b.mp3",
       "lang": "zh",
@@ -51740,6 +53440,23 @@
         }
       ]
     },
+    "audio/slow-77c63512f89e.mp3": {
+      "file": "audio/slow-77c63512f89e.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "她是我的朋友。",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "她是我的朋友。"
+        }
+      ]
+    },
     "audio/slow-77dd2fa61242.mp3": {
       "file": "audio/slow-77dd2fa61242.mp3",
       "lang": "zh",
@@ -51843,6 +53560,23 @@
         }
       ]
     },
+    "audio/slow-783b66b60345.mp3": {
+      "file": "audio/slow-783b66b60345.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "她每天早上喝一杯牛奶。",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "她每天早上喝一杯牛奶。"
+        }
+      ]
+    },
     "audio/slow-7848e40e3c11.mp3": {
       "file": "audio/slow-7848e40e3c11.mp3",
       "lang": "zh",
@@ -51936,6 +53670,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "新家很安静，离学校很近。玉宝和小玲都很开心，他们在家喝茶休息。"
+        }
+      ]
+    },
+    "audio/slow-78d021983004.mp3": {
+      "file": "audio/slow-78d021983004.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "前边有一家商店。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "前边有一家商店。"
         }
       ]
     },
@@ -52056,6 +53807,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "出门旅游一定要注意安全！"
+        }
+      ]
+    },
+    "audio/slow-795671e91584.mp3": {
+      "file": "audio/slow-795671e91584.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "这件衣服一共四十块钱。",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "这件衣服一共四十块钱。"
         }
       ]
     },
@@ -52986,6 +54754,23 @@
         }
       ]
     },
+    "audio/slow-7d3e3fdfbb95.mp3": {
+      "file": "audio/slow-7d3e3fdfbb95.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "你去问一下儿老师吧。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "你去问一下儿老师吧。"
+        }
+      ]
+    },
     "audio/slow-7d579262d56e.mp3": {
       "file": "audio/slow-7d579262d56e.mp3",
       "lang": "zh",
@@ -53007,6 +54792,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "人工智能可以帮助我们练习外语。"
+        }
+      ]
+    },
+    "audio/slow-7d6468256982.mp3": {
+      "file": "audio/slow-7d6468256982.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "请给我两杯热茶。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "请给我两杯热茶。"
         }
       ]
     },
@@ -53765,6 +55567,23 @@
         }
       ]
     },
+    "audio/slow-7fe0a07e8bb6.mp3": {
+      "file": "audio/slow-7fe0a07e8bb6.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "今年我在中国学中文。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "今年我在中国学中文。"
+        }
+      ]
+    },
     "audio/slow-8007fb306f73.mp3": {
       "file": "audio/slow-8007fb306f73.mp3",
       "lang": "zh",
@@ -54455,6 +56274,23 @@
         }
       ]
     },
+    "audio/slow-838f1840aca1.mp3": {
+      "file": "audio/slow-838f1840aca1.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "你最喜欢哪本汉语书？",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "你最喜欢哪本汉语书？"
+        }
+      ]
+    },
     "audio/slow-839dd212ee9f.mp3": {
       "file": "audio/slow-839dd212ee9f.mp3",
       "lang": "zh",
@@ -54849,6 +56685,23 @@
         }
       ]
     },
+    "audio/slow-85a7797aa235.mp3": {
+      "file": "audio/slow-85a7797aa235.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我已经买好车票了。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我已经买好车票了。"
+        }
+      ]
+    },
     "audio/slow-85d97cdef600.mp3": {
       "file": "audio/slow-85d97cdef600.mp3",
       "lang": "zh",
@@ -54897,6 +56750,23 @@
         }
       ]
     },
+    "audio/slow-862afb46691a.mp3": {
+      "file": "audio/slow-862afb46691a.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "火车晚上八点到北京。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "火车晚上八点到北京。"
+        }
+      ]
+    },
     "audio/slow-86309ad8d527.mp3": {
       "file": "audio/slow-86309ad8d527.mp3",
       "lang": "zh",
@@ -54942,6 +56812,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "我们选择这个城市，很安全！"
+        }
+      ]
+    },
+    "audio/slow-86b4a07a54d0.mp3": {
+      "file": "audio/slow-86b4a07a54d0.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我早上吃一个鸡蛋。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我早上吃一个鸡蛋。"
         }
       ]
     },
@@ -55271,6 +57158,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "只要坚持努力，就一定能实现梦想！"
+        }
+      ]
+    },
+    "audio/slow-87c2369eea84.mp3": {
+      "file": "audio/slow-87c2369eea84.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我买了一些苹果和鸡蛋。",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我买了一些苹果和鸡蛋。"
         }
       ]
     },
@@ -56496,6 +58400,23 @@
         }
       ]
     },
+    "audio/slow-8d27ba15a195.mp3": {
+      "file": "audio/slow-8d27ba15a195.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "这些苹果一共二十元。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "这些苹果一共二十元。"
+        }
+      ]
+    },
     "audio/slow-8d43a0c149a3.mp3": {
       "file": "audio/slow-8d43a0c149a3.mp3",
       "lang": "zh",
@@ -56956,6 +58877,23 @@
         }
       ]
     },
+    "audio/slow-8f1725d7289e.mp3": {
+      "file": "audio/slow-8f1725d7289e.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "二十块可以吗？",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "二十块可以吗？"
+        }
+      ]
+    },
     "audio/slow-8f3eb317d4df.mp3": {
       "file": "audio/slow-8f3eb317d4df.mp3",
       "lang": "zh",
@@ -57076,6 +59014,23 @@
         }
       ]
     },
+    "audio/slow-8f997346d380.mp3": {
+      "file": "audio/slow-8f997346d380.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "你要买什么东西？",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "你要买什么东西？"
+        }
+      ]
+    },
     "audio/slow-8f9f9f9bbc27.mp3": {
       "file": "audio/slow-8f9f9f9bbc27.mp3",
       "lang": "zh",
@@ -57121,6 +59076,40 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "误会"
+        }
+      ]
+    },
+    "audio/slow-8fb4060a083e.mp3": {
+      "file": "audio/slow-8fb4060a083e.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我去超市买一些苹果。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我去超市买一些苹果。"
+        }
+      ]
+    },
+    "audio/slow-8fbfedfc4dc4.mp3": {
+      "file": "audio/slow-8fbfedfc4dc4.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "这是妈妈做的饺子。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "这是妈妈做的饺子。"
         }
       ]
     },
@@ -57265,6 +59254,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "包里有本子和笔。"
+        }
+      ]
+    },
+    "audio/slow-90cc74382696.mp3": {
+      "file": "audio/slow-90cc74382696.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "你明天真的要去北京吗？",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "你明天真的要去北京吗？"
         }
       ]
     },
@@ -57628,6 +59634,23 @@
         }
       ]
     },
+    "audio/slow-92c369cf0171.mp3": {
+      "file": "audio/slow-92c369cf0171.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我吃了一半苹果。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我吃了一半苹果。"
+        }
+      ]
+    },
     "audio/slow-92dbaf36c522.mp3": {
       "file": "audio/slow-92dbaf36c522.mp3",
       "lang": "zh",
@@ -57680,6 +59703,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "这个航班直达，不用换飞机。"
+        }
+      ]
+    },
+    "audio/slow-930711cf3008.mp3": {
+      "file": "audio/slow-930711cf3008.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "你在哪个学校上学？",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "你在哪个学校上学？"
         }
       ]
     },
@@ -58692,6 +60732,23 @@
         }
       ]
     },
+    "audio/slow-9733d2e61bbb.mp3": {
+      "file": "audio/slow-9733d2e61bbb.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "那位男同学从越南来。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "那位男同学从越南来。"
+        }
+      ]
+    },
     "audio/slow-9753687b859b.mp3": {
       "file": "audio/slow-9753687b859b.mp3",
       "lang": "zh",
@@ -59204,6 +61261,23 @@
         }
       ]
     },
+    "audio/slow-9901dd8ded77.mp3": {
+      "file": "audio/slow-9901dd8ded77.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "那只猫在椅子下边。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "那只猫在椅子下边。"
+        }
+      ]
+    },
     "audio/slow-991eecafe429.mp3": {
       "file": "audio/slow-991eecafe429.mp3",
       "lang": "zh",
@@ -59249,6 +61323,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "工人检验产品。产品都合格，只有一个不合格。经理说，不合格的退回。"
+        }
+      ]
+    },
+    "audio/slow-994c8cf0d8f5.mp3": {
+      "file": "audio/slow-994c8cf0d8f5.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "妈妈早上坐地铁上班。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "妈妈早上坐地铁上班。"
         }
       ]
     },
@@ -59455,6 +61546,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "小明觉得这个想法很有道理，不过他提出了一个意见：现场人多，要提前准备好茶和杯子。"
+        }
+      ]
+    },
+    "audio/slow-9a510ad19a88.mp3": {
+      "file": "audio/slow-9a510ad19a88.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "下课后我们去打球吧！",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "下课后我们去打球吧！"
         }
       ]
     },
@@ -60354,6 +62462,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "这件事情我只知道一点点。"
+        }
+      ]
+    },
+    "audio/slow-9e1fda04f602.mp3": {
+      "file": "audio/slow-9e1fda04f602.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "她喜欢为她的家人做饭。",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "她喜欢为她的家人做饭。"
         }
       ]
     },
@@ -61599,6 +63724,23 @@
         }
       ]
     },
+    "audio/slow-a555af41f0d5.mp3": {
+      "file": "audio/slow-a555af41f0d5.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我来中国已经半年了。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我来中国已经半年了。"
+        }
+      ]
+    },
     "audio/slow-a5685360cd92.mp3": {
       "file": "audio/slow-a5685360cd92.mp3",
       "lang": "zh",
@@ -61706,6 +63848,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "展会开始了，我们的展位在那边。"
+        }
+      ]
+    },
+    "audio/slow-a64c44344516.mp3": {
+      "file": "audio/slow-a64c44344516.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我们坐出租车去吧。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我们坐出租车去吧。"
         }
       ]
     },
@@ -62190,6 +64349,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "我们一起努力，实现未来的职业目标！"
+        }
+      ]
+    },
+    "audio/slow-a85db5b20f15.mp3": {
+      "file": "audio/slow-a85db5b20f15.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "他大半生都住在国外。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "他大半生都住在国外。"
         }
       ]
     },
@@ -62701,6 +64877,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "周末我喜欢画画。"
+        }
+      ]
+    },
+    "audio/slow-aa5f28a18aaa.mp3": {
+      "file": "audio/slow-aa5f28a18aaa.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我听到老师说话了。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我听到老师说话了。"
         }
       ]
     },
@@ -63343,6 +65536,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "别怕，我们都在这儿等你。"
+        }
+      ]
+    },
+    "audio/slow-acbb16bebbe6.mp3": {
+      "file": "audio/slow-acbb16bebbe6.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "妹妹今年已经九岁了。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "妹妹今年已经九岁了。"
         }
       ]
     },
@@ -64015,6 +66225,23 @@
         }
       ]
     },
+    "audio/slow-af7c4ae9c4f7.mp3": {
+      "file": "audio/slow-af7c4ae9c4f7.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "对不起，请问老师在吗？",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "对不起，请问老师在吗？"
+        }
+      ]
+    },
     "audio/slow-af8297a5d011.mp3": {
       "file": "audio/slow-af8297a5d011.mp3",
       "lang": "zh",
@@ -64606,6 +66833,23 @@
         }
       ]
     },
+    "audio/slow-b1da20c33d6d.mp3": {
+      "file": "audio/slow-b1da20c33d6d.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "你在电脑上做什么呢？",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "你在电脑上做什么呢？"
+        }
+      ]
+    },
     "audio/slow-b215aaaeb64e.mp3": {
       "file": "audio/slow-b215aaaeb64e.mp3",
       "lang": "zh",
@@ -65031,6 +67275,23 @@
         }
       ]
     },
+    "audio/slow-b3a178d6d447.mp3": {
+      "file": "audio/slow-b3a178d6d447.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我明年想坐飞机去中国。",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我明年想坐飞机去中国。"
+        }
+      ]
+    },
     "audio/slow-b3cea094f65b.mp3": {
       "file": "audio/slow-b3cea094f65b.mp3",
       "lang": "zh",
@@ -65110,6 +67371,23 @@
         }
       ]
     },
+    "audio/slow-b404bade9d43.mp3": {
+      "file": "audio/slow-b404bade9d43.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "小玲跟我都是大学生。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "小玲跟我都是大学生。"
+        }
+      ]
+    },
     "audio/slow-b40bab4c78fc.mp3": {
       "file": "audio/slow-b40bab4c78fc.mp3",
       "lang": "zh",
@@ -65155,6 +67433,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "同事"
+        }
+      ]
+    },
+    "audio/slow-b4204be15a6a.mp3": {
+      "file": "audio/slow-b4204be15a6a.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "这个很便宜，我买了！",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "这个很便宜，我买了！"
         }
       ]
     },
@@ -65859,6 +68154,40 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "谢谢你这么热情！我来介绍一下，我叫玉宝。"
+        }
+      ]
+    },
+    "audio/slow-b679ef2107dd.mp3": {
+      "file": "audio/slow-b679ef2107dd.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我最爱喝去冰奶茶。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我最爱喝去冰奶茶。"
+        }
+      ]
+    },
+    "audio/slow-b67b672e7c8f.mp3": {
+      "file": "audio/slow-b67b672e7c8f.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "他是我的好朋友。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "他是我的好朋友。"
         }
       ]
     },
@@ -66796,6 +69125,23 @@
         }
       ]
     },
+    "audio/slow-baf3d4f4e386.mp3": {
+      "file": "audio/slow-baf3d4f4e386.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "这是我第二次来北京。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "这是我第二次来北京。"
+        }
+      ]
+    },
     "audio/slow-bafa7d8fffd7.mp3": {
       "file": "audio/slow-bafa7d8fffd7.mp3",
       "lang": "zh",
@@ -67215,6 +69561,23 @@
         }
       ]
     },
+    "audio/slow-bcfbf1c43cba.mp3": {
+      "file": "audio/slow-bcfbf1c43cba.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我们有五个人。",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我们有五个人。"
+        }
+      ]
+    },
     "audio/slow-bd07bcadc376.mp3": {
       "file": "audio/slow-bd07bcadc376.mp3",
       "lang": "zh",
@@ -67469,6 +69832,23 @@
         }
       ]
     },
+    "audio/slow-bde50ae15410.mp3": {
+      "file": "audio/slow-bde50ae15410.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我买了一本书。",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我买了一本书。"
+        }
+      ]
+    },
     "audio/slow-bde853381ce0.mp3": {
       "file": "audio/slow-bde853381ce0.mp3",
       "lang": "zh",
@@ -67490,6 +69870,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "今天的天气挺好，不冷不热。"
+        }
+      ]
+    },
+    "audio/slow-be04f9a1f742.mp3": {
+      "file": "audio/slow-be04f9a1f742.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "现在的时间还很早。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "现在的时间还很早。"
         }
       ]
     },
@@ -68086,6 +70483,23 @@
         }
       ]
     },
+    "audio/slow-bfdc1c706f9f.mp3": {
+      "file": "audio/slow-bfdc1c706f9f.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "天热的时候要多喝水。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "天热的时候要多喝水。"
+        }
+      ]
+    },
     "audio/slow-c011a29f94a7.mp3": {
       "file": "audio/slow-c011a29f94a7.mp3",
       "lang": "zh",
@@ -68327,6 +70741,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "屏幕也坏了吗？"
+        }
+      ]
+    },
+    "audio/slow-c0f9aad4d102.mp3": {
+      "file": "audio/slow-c0f9aad4d102.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我觉得汉语非常好听。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我觉得汉语非常好听。"
         }
       ]
     },
@@ -68711,6 +71142,23 @@
         }
       ]
     },
+    "audio/slow-c30dc9915b2d.mp3": {
+      "file": "audio/slow-c30dc9915b2d.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我们是好同学。",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我们是好同学。"
+        }
+      ]
+    },
     "audio/slow-c35a69f1cdca.mp3": {
       "file": "audio/slow-c35a69f1cdca.mp3",
       "lang": "zh",
@@ -68804,6 +71252,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "台风的时候不要出门"
+        }
+      ]
+    },
+    "audio/slow-c38c6d6207ae.mp3": {
+      "file": "audio/slow-c38c6d6207ae.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "桌子上有一个新杯子。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "桌子上有一个新杯子。"
         }
       ]
     },
@@ -69243,6 +71708,23 @@
         }
       ]
     },
+    "audio/slow-c5d8e325fedc.mp3": {
+      "file": "audio/slow-c5d8e325fedc.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "请把菜单给我看一下儿。",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "请把菜单给我看一下儿。"
+        }
+      ]
+    },
     "audio/slow-c626c689b638.mp3": {
       "file": "audio/slow-c626c689b638.mp3",
       "lang": "zh",
@@ -69504,6 +71986,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "我想买离地铁站近的房子。"
+        }
+      ]
+    },
+    "audio/slow-c7a3487d8a4f.mp3": {
+      "file": "audio/slow-c7a3487d8a4f.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我会说中文。",
+      "pinyin": "",
+      "syllables": 5,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我会说中文。"
         }
       ]
     },
@@ -70015,6 +72514,23 @@
         }
       ]
     },
+    "audio/slow-c91f526b0c1f.mp3": {
+      "file": "audio/slow-c91f526b0c1f.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "那家水果店离这儿不远。",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "那家水果店离这儿不远。"
+        }
+      ]
+    },
     "audio/slow-c931df90288c.mp3": {
       "file": "audio/slow-c931df90288c.mp3",
       "lang": "zh",
@@ -70084,6 +72600,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "观点"
+        }
+      ]
+    },
+    "audio/slow-c97bec85bffc.mp3": {
+      "file": "audio/slow-c97bec85bffc.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "请记住他的名字！",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "请记住他的名字！"
         }
       ]
     },
@@ -70177,6 +72710,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "上网很快！"
+        }
+      ]
+    },
+    "audio/slow-c9b03a4e8d37.mp3": {
+      "file": "audio/slow-c9b03a4e8d37.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我想问你一个问题。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我想问你一个问题。"
         }
       ]
     },
@@ -71415,6 +73965,23 @@
         }
       ]
     },
+    "audio/slow-cf697f82f0b2.mp3": {
+      "file": "audio/slow-cf697f82f0b2.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "你认识那位女老师吗？",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "你认识那位女老师吗？"
+        }
+      ]
+    },
     "audio/slow-cf710991bcb8.mp3": {
       "file": "audio/slow-cf710991bcb8.mp3",
       "lang": "zh",
@@ -71546,6 +74113,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "我觉得写汉字有一点儿难。"
+        }
+      ]
+    },
+    "audio/slow-d006e748c5c0.mp3": {
+      "file": "audio/slow-d006e748c5c0.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "你什么时候回家？",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "你什么时候回家？"
         }
       ]
     },
@@ -71717,6 +74301,23 @@
         }
       ]
     },
+    "audio/slow-d0ca1c000bd8.mp3": {
+      "file": "audio/slow-d0ca1c000bd8.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我每天早上学习汉字。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我每天早上学习汉字。"
+        }
+      ]
+    },
     "audio/slow-d0cd710eb858.mp3": {
       "file": "audio/slow-d0cd710eb858.mp3",
       "lang": "zh",
@@ -71817,6 +74418,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "别担心，请先冷静下来，告诉我情况，我们一起想办法！"
+        }
+      ]
+    },
+    "audio/slow-d17bde1a47dd.mp3": {
+      "file": "audio/slow-d17bde1a47dd.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "爸爸开车去医院看病。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "爸爸开车去医院看病。"
         }
       ]
     },
@@ -73848,6 +76466,23 @@
         }
       ]
     },
+    "audio/slow-db608e0eb337.mp3": {
+      "file": "audio/slow-db608e0eb337.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "朋友从北京来看我了！",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "朋友从北京来看我了！"
+        }
+      ]
+    },
     "audio/slow-db70fead5945.mp3": {
       "file": "audio/slow-db70fead5945.mp3",
       "lang": "zh",
@@ -74198,6 +76833,23 @@
         }
       ]
     },
+    "audio/slow-dc5f2295a6ea.mp3": {
+      "file": "audio/slow-dc5f2295a6ea.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我要一杯热咖啡。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我要一杯热咖啡。"
+        }
+      ]
+    },
     "audio/slow-dc69d3008748.mp3": {
       "file": "audio/slow-dc69d3008748.mp3",
       "lang": "zh",
@@ -74243,6 +76895,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "小明准备去北京旅游。他带了很多行李。这些行李里有衣服和一些书，他是一个喜欢读书的人。他一边看书一边把这些行李放在桌子上，准备出门去。"
+        }
+      ]
+    },
+    "audio/slow-dc81b03d8679.mp3": {
+      "file": "audio/slow-dc81b03d8679.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "昨天我没去公司上班。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "昨天我没去公司上班。"
         }
       ]
     },
@@ -74339,6 +77008,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "转账"
+        }
+      ]
+    },
+    "audio/slow-dd927053bda6.mp3": {
+      "file": "audio/slow-dd927053bda6.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我有一些钱。",
+      "pinyin": "",
+      "syllables": 5,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我有一些钱。"
         }
       ]
     },
@@ -74963,6 +77649,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "一天下来，玉宝记录了三十位潜在客户。 大家说，这些潜在客户对公司很重要。"
+        }
+      ]
+    },
+    "audio/slow-e112bca46de7.mp3": {
+      "file": "audio/slow-e112bca46de7.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "小玲的男朋友会做饭。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "小玲的男朋友会做饭。"
         }
       ]
     },
@@ -75845,6 +78548,23 @@
         }
       ]
     },
+    "audio/slow-e4ca11d7eb4e.mp3": {
+      "file": "audio/slow-e4ca11d7eb4e.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "地上有一本中文书。",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "地上有一本中文书。"
+        }
+      ]
+    },
     "audio/slow-e5076843819d.mp3": {
       "file": "audio/slow-e5076843819d.mp3",
       "lang": "zh",
@@ -76446,6 +79166,23 @@
         }
       ]
     },
+    "audio/slow-e7500c4d883b.mp3": {
+      "file": "audio/slow-e7500c4d883b.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "下次我请你喝茶。",
+      "pinyin": "",
+      "syllables": 7,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "下次我请你喝茶。"
+        }
+      ]
+    },
     "audio/slow-e77bcb8e5eec.mp3": {
       "file": "audio/slow-e77bcb8e5eec.mp3",
       "lang": "zh",
@@ -76467,6 +79204,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "歌手的声音很好，节目很精彩。"
+        }
+      ]
+    },
+    "audio/slow-e7b4af64e3db.mp3": {
+      "file": "audio/slow-e7b4af64e3db.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "那是小安的新手机吗？",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "那是小安的新手机吗？"
         }
       ]
     },
@@ -76841,6 +79595,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "新人先熟悉制度"
+        }
+      ]
+    },
+    "audio/slow-e8ee2440398f.mp3": {
+      "file": "audio/slow-e8ee2440398f.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "明早九点给我打电话。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "明早九点给我打电话。"
         }
       ]
     },
@@ -77376,6 +80147,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "我有经验，我的简历在这里。"
+        }
+      ]
+    },
+    "audio/slow-eac6832b7e3f.mp3": {
+      "file": "audio/slow-eac6832b7e3f.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "妈妈做的菜非常好吃！",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "妈妈做的菜非常好吃！"
         }
       ]
     },
@@ -78096,6 +80884,23 @@
         }
       ]
     },
+    "audio/slow-ed6aa8697ce2.mp3": {
+      "file": "audio/slow-ed6aa8697ce2.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "那件事我们还不知道。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "那件事我们还不知道。"
+        }
+      ]
+    },
     "audio/slow-ed73e659a0dc.mp3": {
       "file": "audio/slow-ed73e659a0dc.mp3",
       "lang": "zh",
@@ -78343,6 +81148,23 @@
         }
       ]
     },
+    "audio/slow-ef8497979405.mp3": {
+      "file": "audio/slow-ef8497979405.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我们是一家人。",
+      "pinyin": "",
+      "syllables": 6,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我们是一家人。"
+        }
+      ]
+    },
     "audio/slow-ef93a88c2714.mp3": {
       "file": "audio/slow-ef93a88c2714.mp3",
       "lang": "zh",
@@ -78460,6 +81282,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "好，早上一次，晚上一次，对吗？"
+        }
+      ]
+    },
+    "audio/slow-efe25db7453f.mp3": {
+      "file": "audio/slow-efe25db7453f.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "这条路离学校很远吗？",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "这条路离学校很远吗？"
         }
       ]
     },
@@ -79358,6 +82197,23 @@
         }
       ]
     },
+    "audio/slow-f40e90fdcae9.mp3": {
+      "file": "audio/slow-f40e90fdcae9.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "北京的雪真好看啊！",
+      "pinyin": "",
+      "syllables": 8,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "北京的雪真好看啊！"
+        }
+      ]
+    },
     "audio/slow-f4917258503c.mp3": {
       "file": "audio/slow-f4917258503c.mp3",
       "lang": "zh",
@@ -79660,6 +82516,23 @@
         }
       ]
     },
+    "audio/slow-f6334ca3264f.mp3": {
+      "file": "audio/slow-f6334ca3264f.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "跟朋友们打球很好玩儿！",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "跟朋友们打球很好玩儿！"
+        }
+      ]
+    },
     "audio/slow-f6ce74881f87.mp3": {
       "file": "audio/slow-f6ce74881f87.mp3",
       "lang": "zh",
@@ -79856,6 +82729,23 @@
         }
       ]
     },
+    "audio/slow-f7859b57c97f.mp3": {
+      "file": "audio/slow-f7859b57c97f.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "孩子们应该每天喝牛奶。",
+      "pinyin": "",
+      "syllables": 10,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "孩子们应该每天喝牛奶。"
+        }
+      ]
+    },
     "audio/slow-f795b8ddb4d4.mp3": {
       "file": "audio/slow-f795b8ddb4d4.mp3",
       "lang": "zh",
@@ -79994,6 +82884,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "提交"
+        }
+      ]
+    },
+    "audio/slow-f82b701a94de.mp3": {
+      "file": "audio/slow-f82b701a94de.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我现在有很多事要做。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我现在有很多事要做。"
         }
       ]
     },
@@ -80358,6 +83265,23 @@
         }
       ]
     },
+    "audio/slow-fa398ba4ded1.mp3": {
+      "file": "audio/slow-fa398ba4ded1.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "一共多少钱？",
+      "pinyin": "",
+      "syllables": 5,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "一共多少钱？"
+        }
+      ]
+    },
     "audio/slow-fa732481e11c.mp3": {
       "file": "audio/slow-fa732481e11c.mp3",
       "lang": "zh",
@@ -80379,6 +83303,23 @@
           "stage": 0,
           "file": "public/audio/zh/slow-manifest.json",
           "id": "暴雨"
+        }
+      ]
+    },
+    "audio/slow-fa987b4ada24.mp3": {
+      "file": "audio/slow-fa987b4ada24.mp3",
+      "lang": "zh",
+      "variant": "slow",
+      "text": "我觉得这个汉字不对。",
+      "pinyin": "",
+      "syllables": 9,
+      "refs": [
+        {
+          "kind": "zh-slow-manifest",
+          "track": "main",
+          "stage": 0,
+          "file": "public/audio/zh/slow-manifest.json",
+          "id": "我觉得这个汉字不对。"
         }
       ]
     },

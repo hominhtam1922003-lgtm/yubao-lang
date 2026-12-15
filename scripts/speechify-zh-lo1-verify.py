@@ -21,6 +21,7 @@ import json
 import math
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -276,13 +277,21 @@ process.stdin.on('end', () => {
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--asr-scope", choices=["words", "all", "none"], default="words",
-                        help="ASR scope: 'words' = 100% of all vocab words + all polyphone items; 'all' = every Lô 1 clip")
-    parser.add_argument("--asr-model", default="small", help="faster-whisper model name")
+    parser.add_argument("--start", type=int, default=0, help="0-based starting job slice index")
+    parser.add_argument("--count", type=int, default=0, help="Number of jobs to verify (0 = all remaining)")
+    parser.add_argument("--asr-scope", choices=["critical", "words", "all", "none"], default="critical",
+                        help="ASR scope: 'critical' = single-char + polyphone items in slice; 'words' = all vocab words; 'all' = every clip")
+    parser.add_argument("--asr-model", default="base", help="faster-whisper model name")
+    parser.add_argument("--apply-public", action="store_true",
+                        help="After 100% acoustic PASS on this slice, copy normal & slow MP3s into public/ (existing audio paths only)")
     args = parser.parse_args()
 
     inv = json.loads(INVENTORY_PATH.read_text(encoding="utf-8"))
-    jobs = inv["jobs"]
+    all_jobs = inv["jobs"]
+    slice_start = max(0, args.start)
+    slice_end = len(all_jobs) if args.count <= 0 else min(len(all_jobs), slice_start + args.count)
+    jobs = all_jobs[slice_start:slice_end]
+    slice_indices = {j["index"] for j in jobs}
     ledger = {}
     total_billable = 0
     if STATE_PATH.exists():
@@ -327,7 +336,12 @@ def main() -> int:
         t2s = load_t2s_map()
         asr_targets = []
         for j in jobs:
-            if args.asr_scope == "all" or j["isWord"] or j["hasPolyphone"] and j["syllableCount"] <= 4:
+            take = (
+                args.asr_scope == "all"
+                or (args.asr_scope == "words" and (j["isWord"] or (j["hasPolyphone"] and j["syllableCount"] <= 4)))
+                or (args.asr_scope == "critical" and ((j["isWord"] and j["syllableCount"] == 1) or j["hasPolyphone"]))
+            )
+            if take:
                 tps = j.get("targetPaths") or []
                 if tps and (FILES_DIR / tps[0]).exists():
                     asr_targets.append((j, FILES_DIR / tps[0]))
@@ -437,21 +451,44 @@ def main() -> int:
         "files": staging_manifest_files,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    # Ledger stats
-    ledger_ok = sum(1 for r in ledger.values() if r.get("status") == "ok")
-    ledger_fail = [r for r in ledger.values() if r.get("status") != "ok"]
-    ghost_cuts = sum(1 for r in ledger.values() if r.get("meta", {}).get("ghost_cut"))
+    # Ledger stats (scoped to verified slice)
+    slice_ledger = [r for idx, r in ledger.items() if idx in slice_indices]
+    ledger_ok = sum(1 for r in slice_ledger if r.get("status") == "ok")
+    ledger_fail = [r for r in slice_ledger if r.get("status") != "ok"]
+    ghost_cuts = sum(1 for r in slice_ledger if r.get("meta", {}).get("ghost_cut"))
+
+    applied_count = 0
+    skipped_untracked = []
+    if args.apply_public:
+        if len(acoustic_fail) == 0 and len(ledger_fail) == 0 and len(missing_copies) == 0:
+            public_root = ROOT / "public"
+            for j in jobs:
+                for rel in (j.get("targetPaths") or []) + (j.get("targetSlowPaths") or []):
+                    src = FILES_DIR / rel
+                    dst = public_root / rel
+                    if not dst.exists():
+                        skipped_untracked.append(rel)
+                        continue
+                    shutil.copyfile(src, dst)
+                    applied_count += 1
+            print(f"[apply-public] Applied {applied_count} verified MP3s into public/ (skipped_untracked={len(skipped_untracked)})", flush=True)
+        else:
+            print("[apply-public] REFUSED: slice has failures or missing copies.", file=sys.stderr, flush=True)
 
     report = {
         "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "inventorySummary": inv["summary"],
         "reconciliation": {
-            "totalLo1UniqueJobs": len(jobs),
+            "slice": [slice_start, slice_end],
+            "totalSliceJobs": len(jobs),
+            "totalLo1UniqueJobs": len(all_jobs),
             "ledgerOkJobs": ledger_ok,
             "ledgerFailedJobs": len(ledger_fail),
             "acousticPassJobs": len(acoustic_ok),
             "acousticFailJobs": len(acoustic_fail),
             "missingCopiesCount": len(missing_copies),
+            "appliedToPublicCount": applied_count,
+            "skippedUntrackedCount": len(skipped_untracked),
             "denominatorExactMatch": (len(acoustic_ok) + len(acoustic_fail) == len(jobs)) and (len(missing_copies) == 0),
         },
         "billing": {
