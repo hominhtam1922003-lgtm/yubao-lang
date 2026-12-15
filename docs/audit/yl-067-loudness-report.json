@@ -8,8 +8,8 @@
     "qa_max_rms_dbfs": -14.5,
     "qa_max_peak_dbfs": -0.1
   },
-  "total_files": 18894,
-  "normalized_files": 18894,
+  "total_files": 19014,
+  "normalized_files": 19014,
   "errors_count": 0,
   "before": {
     "active_rms_dbfs": {
