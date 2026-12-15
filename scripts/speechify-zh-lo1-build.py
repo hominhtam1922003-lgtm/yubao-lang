@@ -451,7 +451,7 @@ def postprocess_pcm(pcm: np.ndarray, syllable_count: int, is_word: bool, is_cont
             issues.append(f"TRUNCATED_SINGLE_CHAR:{active_dur_sec:.3f}s")
         elif active_dur_sec > 1.05:
             issues.append(f"TOO_LONG_SINGLE_CHAR:{active_dur_sec:.3f}s")
-    elif effective_syl <= 4:
+    elif is_word and effective_syl <= 4:
         min_d = effective_syl * 0.11
         max_d = effective_syl * 0.65 + 0.55
         if active_dur_sec < min_d:
@@ -528,7 +528,7 @@ def call_speechify_api(key_pool: KeyPool, text: str, pronunciations: list[dict],
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=40) as resp:
+            with urllib.request.urlopen(req, timeout=90) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 audio_bytes = base64.b64decode(data["audio_data"])
                 billable = int(data.get("billable_characters_count") or len(text))
@@ -671,7 +671,10 @@ def process_job(job: dict, key_pool: KeyPool, min_interval_sec: float) -> dict:
 
 
 def main() -> int:
+    global STAGING_DIR, INVENTORY_PATH, RAW_DIR, FILES_DIR, STATE_PATH
     parser = argparse.ArgumentParser()
+    parser.add_argument("--staging-dir", default="", help="Override staging directory (e.g. staging/speechify-zh-lo2)")
+    parser.add_argument("--inventory", default="", help="Override inventory json filename inside staging-dir")
     parser.add_argument("--start", type=int, default=0, help="0-based starting job slice index")
     parser.add_argument("--count", type=int, default=0, help="Number of jobs in this wave slice (0 = all remaining)")
     parser.add_argument("--limit", type=int, default=0, help="Process at most N pending jobs (0 = all)")
@@ -679,6 +682,15 @@ def main() -> int:
     parser.add_argument("--interval", type=float, default=1.12, help="Min seconds between request starts PER KEY (Free tier <= 1 req/s)")
     parser.add_argument("--retry-failed", action="store_true", help="Retry previously failed jobs")
     args = parser.parse_args()
+
+    if args.staging_dir:
+        STAGING_DIR = (ROOT / args.staging_dir) if not Path(args.staging_dir).is_absolute() else Path(args.staging_dir)
+        RAW_DIR = STAGING_DIR / "raw"
+        FILES_DIR = STAGING_DIR / "files"
+        STATE_PATH = STAGING_DIR / "state.jsonl"
+        INVENTORY_PATH = STAGING_DIR / (args.inventory or "lo1-inventory.json")
+    elif args.inventory:
+        INVENTORY_PATH = STAGING_DIR / args.inventory
 
     api_keys = load_api_keys_from_env()
     if not api_keys:

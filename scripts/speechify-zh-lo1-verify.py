@@ -276,7 +276,10 @@ process.stdin.on('end', () => {
 
 
 def main() -> int:
+    global STAGING_DIR, INVENTORY_PATH, FILES_DIR, STATE_PATH
     parser = argparse.ArgumentParser()
+    parser.add_argument("--staging-dir", default="", help="Override staging directory (e.g. staging/speechify-zh-lo2)")
+    parser.add_argument("--inventory", default="", help="Override inventory json filename inside staging-dir")
     parser.add_argument("--start", type=int, default=0, help="0-based starting job slice index")
     parser.add_argument("--count", type=int, default=0, help="Number of jobs to verify (0 = all remaining)")
     parser.add_argument("--asr-scope", choices=["critical", "words", "all", "none"], default="critical",
@@ -285,6 +288,14 @@ def main() -> int:
     parser.add_argument("--apply-public", action="store_true",
                         help="After 100% acoustic PASS on this slice, copy normal & slow MP3s into public/ (existing audio paths only)")
     args = parser.parse_args()
+
+    if args.staging_dir:
+        STAGING_DIR = (ROOT / args.staging_dir) if not Path(args.staging_dir).is_absolute() else Path(args.staging_dir)
+        FILES_DIR = STAGING_DIR / "files"
+        STATE_PATH = STAGING_DIR / "state.jsonl"
+        INVENTORY_PATH = STAGING_DIR / (args.inventory or "lo1-inventory.json")
+    elif args.inventory:
+        INVENTORY_PATH = STAGING_DIR / args.inventory
 
     inv = json.loads(INVENTORY_PATH.read_text(encoding="utf-8"))
     all_jobs = inv["jobs"]
@@ -421,11 +432,11 @@ def main() -> int:
                 "pinyin": j["pinyin"],
                 "meaning": j["meaning"],
                 "stagingRelPath": f"files/{rel}",
-                "ok": bool(r and r["ok"]),
-                "bytes": r["bytes"] if r else 0,
-                "durationSec": r["duration_sec"] if r else 0,
-                "activeRmsDbfs": r["active_rms_dbfs"] if r else None,
-                "sha256_16": r["sha256_16"] if r else None,
+                "ok": bool(r and r.get("ok")),
+                "bytes": r.get("bytes", 0) if r else 0,
+                "durationSec": r.get("duration_sec", 0) if r else 0,
+                "activeRmsDbfs": r.get("active_rms_dbfs") if r else None,
+                "sha256_16": r.get("sha256_16") if r else None,
             }
         for rel in j.get("targetSlowPaths") or []:
             sp = FILES_DIR / rel
