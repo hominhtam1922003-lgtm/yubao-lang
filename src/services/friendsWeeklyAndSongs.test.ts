@@ -15,14 +15,14 @@ import {
 } from './friendsWeeklyService';
 
 describe('SingLab Chinese hot Douyin/TikTok catalog expansion', () => {
-  it('has 52 Chinese curated songs while keeping English (4) and Japanese (4) untouched', () => {
+  it('has 52 Chinese, 12 English and 12 Japanese curated songs', () => {
     const zh = CURATED_SONGS.filter((s) => s.lang === 'zh');
     const en = CURATED_SONGS.filter((s) => s.lang === 'en');
     const ja = CURATED_SONGS.filter((s) => s.lang === 'ja');
 
     expect(zh.length).toBe(52);
-    expect(en.length).toBe(4);
-    expect(ja.length).toBe(4);
+    expect(en.length).toBe(12);
+    expect(ja.length).toBe(12);
     expect(listSongsForLanguage('zh', 'adult').length).toBeGreaterThanOrEqual(52);
   });
 

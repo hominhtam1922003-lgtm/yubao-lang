@@ -55,11 +55,11 @@ describe('Yubao SingLab — Học ngoại ngữ qua lời bài hát hot Douyin /
     vi.restoreAllMocks();
   });
 
-  it('1. Curated catalog covers ZH/EN/JA (60 hooks: 52 ZH + 4 EN + 4 JA), has verified YT IDs + BPM + Pinyin/IPA/Romaji + sing guides, and hides for 4-6', () => {
-    expect(CURATED_SONGS.length).toBe(60);
+  it('1. Curated catalog covers ZH/EN/JA (76 hooks: 52 ZH + 12 EN + 12 JA), has verified YT IDs + BPM + Pinyin/IPA/Romaji + sing guides, and hides for 4-6', () => {
+    expect(CURATED_SONGS.length).toBe(76);
     expect(listSongsForLanguage('zh', 'adult').length).toBe(52);
-    expect(listSongsForLanguage('en', 'adult').length).toBe(4);
-    expect(listSongsForLanguage('ja', 'adult').length).toBe(4);
+    expect(listSongsForLanguage('en', 'adult').length).toBe(12);
+    expect(listSongsForLanguage('ja', 'adult').length).toBe(12);
     expect(listSongsForLanguage('zh', '4-6')).toEqual([]);
     expect(listSongsForLanguage('en', '4-6')).toEqual([]);
     expect(listSongsForLanguage('ja', '4-6')).toEqual([]);

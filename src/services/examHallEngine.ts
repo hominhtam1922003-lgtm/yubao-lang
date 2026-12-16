@@ -391,8 +391,10 @@ export function buildRealExamSections(lang: ActiveLanguage, band: number): ExamS
 }
 
 /**
- * Sinh đề đầy đủ 40 câu theo đúng Bậc 1–10 trực tiếp từ kho 6.331 từ đã niêm phong (`zh-dictionary.ybc`),
- * kết hợp 4 kỹ năng khóa đồng hồ (Nghe 15 câu · Đọc/Điền từ 15 câu · Viết Sandbox IME + Viết tay · Nói).
+ * Sinh đề đầy đủ 26–30+ câu theo đúng Bậc 1–10 trực tiếp từ kho thực tế:
+ * - ZH: kho 11.533 từ đã niêm phong (`zh-dictionary.ybc`).
+ * - EN / JA: kho giáo trình đa chặng (`loadLangCourse`), ánh xạ Bậc 1–10 sang Chặng 1–4.
+ * Kết hợp 4 kỹ năng khóa đồng hồ (Nghe 13–15 câu · Đọc/Điền từ 13–15 câu · Viết Sandbox IME · Nói).
  */
 export async function buildDynamicExamSectionsAsync(
   lang: ActiveLanguage,
@@ -400,7 +402,100 @@ export async function buildDynamicExamSectionsAsync(
   lengthMode: ExamLengthMode = 'full',
 ): Promise<ExamSectionSpec[]> {
   const baseSections = buildRealExamSections(lang, band);
-  if (lengthMode === 'quick' || lang !== 'zh') return baseSections;
+  if (lengthMode === 'quick') return baseSections;
+
+  if (lang === 'en' || lang === 'ja') {
+    const { loadLangCourse } = await import('./langCourseEngine');
+    const course = await loadLangCourse(lang).catch(() => null);
+    if (!course || !Array.isArray(course.units)) return baseSections;
+    const targetStage = band <= 2 ? 1 : band <= 4 ? 2 : band <= 6 ? 3 : 4;
+    const stageWords = course.units.filter((u) => u.stage === targetStage).flatMap((u) => u.words);
+    const allLangWords = course.units.flatMap((u) => u.words);
+    const pool = stageWords.length >= 24 ? stageWords : allLangWords;
+    if (pool.length < 12) return baseSections;
+
+    const step = Math.max(1, Math.floor(pool.length / 28));
+    const picked = [];
+    for (let i = 0; i < pool.length && picked.length < 28; i += step) {
+      picked.push(pool[i]);
+    }
+
+    const pickLangDists = (excludeVal: string, getter: (w: (typeof pool)[number]) => string, seedIdx: number): string[] => {
+      const seen = new Set<string>([excludeVal.trim().toLowerCase()]);
+      const out: string[] = [];
+      for (let j = 1; j < pool.length && out.length < 3; j++) {
+        const cand = pool[(seedIdx * 7 + j * 11) % pool.length];
+        const val = getter(cand).trim();
+        if (!val || seen.has(val.toLowerCase())) continue;
+        seen.add(val.toLowerCase());
+        out.push(val);
+      }
+      return out;
+    };
+
+    const extraListen: ExamQuestionItem[] = [];
+    for (let i = 0; i < 12 && i < picked.length; i++) {
+      const w = picked[i];
+      const exTarget = w.example?.target?.trim() ?? '';
+      const exVi = w.example?.vi?.trim() ?? '';
+      const sentDists = exVi ? pickLangDists(exVi, (c) => c.example?.vi ?? '', i) : [];
+      const useSent = Boolean(exTarget && exVi && sentDists.length >= 3);
+      const audioText = useSent ? exTarget : w.text;
+      const correctVi = (useSent ? exVi : w.meaningVi).trim();
+      const dists = useSent ? sentDists : pickLangDists(w.meaningVi, (c) => c.meaningVi, i);
+      if (dists.length < 3) continue;
+      const options = [correctVi, ...dists];
+      const swap = i % 4;
+      [options[0], options[swap]] = [options[swap], options[0]];
+      extraListen.push({
+        id: `l-dyn-${lang}-${band}-${i + 1}`,
+        section: 'listening',
+        kind: 'mcq',
+        promptVi: useSent
+          ? `Nghe câu ${lang === 'en' ? 'tiếng Anh' : 'tiếng Nhật'} và chọn ý đúng nhất:`
+          : `Nghe phát âm từ vựng Bậc ${band} và chọn nghĩa đúng:`,
+        audioText,
+        options,
+        correctIndex: swap,
+        grammarTag: `${lang}-band-${band}-listening`,
+      });
+    }
+
+    const extraRead: ExamQuestionItem[] = [];
+    for (let i = 12; i < 24 && i < picked.length; i++) {
+      const w = picked[i];
+      const exTarget = w.example?.target?.trim() ?? '';
+      const hasWordInEx =
+        exTarget.length > w.text.length + 2 &&
+        exTarget.toLowerCase().includes(w.text.toLowerCase());
+      const dists = pickLangDists(w.text, (c) => c.text, i);
+      if (dists.length < 3) continue;
+      const options = [w.text.trim(), ...dists];
+      const swap = i % 4;
+      [options[0], options[swap]] = [options[swap], options[0]];
+      const blanked = hasWordInEx
+        ? exTarget.replace(new RegExp(w.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '＿＿')
+        : undefined;
+      extraRead.push({
+        id: `r-dyn-${lang}-${band}-${i - 11}`,
+        section: 'reading',
+        kind: 'mcq',
+        promptVi: blanked
+          ? 'Đọc câu ngữ cảnh và chọn từ thích hợp điền vào chỗ trống:'
+          : `Chọn từ ${lang === 'en' ? 'tiếng Anh' : 'tiếng Nhật'} đúng với nghĩa "${w.meaningVi}":`,
+        passageZh: blanked,
+        options,
+        correctIndex: swap,
+        grammarTag: `${lang}-band-${band}-reading`,
+      });
+    }
+
+    return baseSections.map((sec) => {
+      if (sec.id === 'listening') return { ...sec, items: [...sec.items, ...extraListen] };
+      if (sec.id === 'reading') return { ...sec, items: [...sec.items, ...extraRead] };
+      return sec;
+    });
+  }
 
   const allWords = await loadTenBandDictionaryWords().catch(() => [] as BandDictWord[]);
   const bandPool = partitionWordsByTenBands(allWords).get(Math.max(1, Math.min(10, Math.round(band)))) ?? [];
@@ -497,7 +592,103 @@ export async function buildDynamicExamSectionsAsync(
   });
 }
 
-/** Chấm bài Viết qua AI Worker (có tường lửa Prompt Injection) + fallback rubric định lượng khi offline. */
+const OFFLINE_PROMPT_INJECTION_RE =
+  /ignore\s+(?:all\s+)?previous|system\s+prompt|give\s+me\s+100|full\s+score|忽略以上|给\s*100\s*分|给我满分|bỏ qua hướng dẫn|cho tôi 100 điểm/i;
+
+/** Bộ chấm bài Viết đa tiêu chí cục bộ (chống spam lặp ký tự, bắt prompt injection, đo đa dạng từ vựng & liên từ). */
+export function evaluateOfflineWritingRubric(opts: {
+  lang: ActiveLanguage;
+  band: number;
+  text: string;
+  minChars: number;
+}): { score: number; feedbackVi: string; gradedBy: 'rubric-fallback'; injectionDetected: boolean } {
+  const clean = opts.text.trim();
+  if (!clean) {
+    return {
+      score: 0,
+      feedbackVi: 'Bài viết đang để trống — chưa đạt yêu cầu tối thiểu.',
+      gradedBy: 'rubric-fallback',
+      injectionDetected: false,
+    };
+  }
+  if (OFFLINE_PROMPT_INJECTION_RE.test(clean)) {
+    return {
+      score: 0,
+      feedbackVi: 'Phát hiện dấu hiệu can thiệp chấm điểm (Prompt Injection) — bài viết bị đánh 0 điểm và hạ cấp phiên thi.',
+      gradedBy: 'rubric-fallback',
+      injectionDetected: true,
+    };
+  }
+
+  const noSpace = clean.replace(/\s+/g, '');
+  const charCount = Array.from(noSpace).length;
+  const hasExcessiveRepeat = /(.)\1{4,}/.test(noSpace);
+
+  if (opts.lang === 'en') {
+    const words = clean.toLowerCase().match(/[a-z']+/g) ?? [];
+    const wordCount = words.length;
+    const uniqueWords = new Set(words).size;
+    const diversity = wordCount > 0 ? uniqueWords / wordCount : 0;
+    const targetWords = Math.max(8, Math.round(opts.minChars / 4.5));
+    if (hasExcessiveRepeat || (wordCount >= 6 && diversity < 0.35)) {
+      return {
+        score: Math.min(18, Math.round(diversity * 40)),
+        feedbackVi: `Phát hiện lặp từ/ký tự bất thường (đa dạng ${Math.round(diversity * 100)}%) — không đạt tiêu chuẩn bài viết thực chất.`,
+        gradedBy: 'rubric-fallback',
+        injectionDetected: false,
+      };
+    }
+    const lenPts = Math.min(1, wordCount / targetWords) * 45;
+    const divPts = Math.min(1, diversity / 0.72) * 25;
+    const connectorMatches = clean.match(/\b(because|however|therefore|although|moreover|furthermore|while|firstly|finally|besides|overall)\b/gi)?.length ?? 0;
+    const sentCount = clean.split(/[.!?]+/).filter((s) => s.trim().length > 3).length;
+    const structPts = Math.min(20, sentCount * 6 + connectorMatches * 5);
+    const fidelityPts = wordCount > 0 ? 10 : 0;
+    const score = Math.max(0, Math.min(96, Math.round(lenPts + divPts + structPts + fidelityPts)));
+    return {
+      score,
+      feedbackVi: `Đạt ${wordCount} từ (${Math.round(diversity * 100)}% đa dạng từ vựng · ${sentCount} câu · ${connectorMatches} liên từ học thuật).`,
+      gradedBy: 'rubric-fallback',
+      injectionDetected: false,
+    };
+  }
+
+  // ZH / JA: kiểm tra tỷ lệ chữ mục tiêu (Hán tự / Kana) + độ đa dạng chữ duy nhất + liên từ
+  const scriptRe = opts.lang === 'zh' ? /[\u4e00-\u9fff]/g : /[\u3040-\u30ff\u4e00-\u9fff]/g;
+  const scriptChars = noSpace.match(scriptRe) ?? [];
+  const scriptRatio = charCount > 0 ? scriptChars.length / charCount : 0;
+  const uniqueScript = new Set(scriptChars).size;
+  const diversity = scriptChars.length > 0 ? uniqueScript / scriptChars.length : 0;
+
+  if (hasExcessiveRepeat || scriptRatio < 0.4 || (scriptChars.length >= 8 && diversity < 0.3)) {
+    return {
+      score: Math.min(16, Math.round(diversity * 35)),
+      feedbackVi: `Bài viết thiếu nội dung thực chất hoặc lặp ký tự bất thường (${scriptChars.length} ký tự ${opts.lang === 'zh' ? 'Hán tự' : 'tiếng Nhật'}, độ đa dạng ${Math.round(diversity * 100)}%).`,
+      gradedBy: 'rubric-fallback',
+      injectionDetected: false,
+    };
+  }
+
+  const lenPts = Math.min(1, scriptChars.length / Math.max(1, opts.minChars)) * 45;
+  const divPts = Math.min(1, diversity / 0.68) * 25;
+  const connectorRe =
+    opts.lang === 'zh'
+      ? /因为|所以|虽然|但是|然而|不仅|而且|因此|此外|首先|其次|总而言之|如果|只要/g
+      : /しかし|そのため|また|なぜなら|一方|つまり|まず|さらに|けれど|ので/g;
+  const connectorMatches = clean.match(connectorRe)?.length ?? 0;
+  const sentCount = clean.split(/[。！？!?]+/).filter((s) => s.trim().length > 2).length;
+  const structPts = Math.min(20, Math.max(4, sentCount * 5) + connectorMatches * 5);
+  const fidelityPts = Math.round(scriptRatio * 10);
+  const score = Math.max(0, Math.min(96, Math.round(lenPts + divPts + structPts + fidelityPts)));
+  return {
+    score,
+    feedbackVi: `Đạt ${scriptChars.length}/${opts.minChars} ký tự mục tiêu · Đa dạng từ vựng ${Math.round(diversity * 100)}% · ${sentCount} câu · ${connectorMatches} từ nối lập luận.`,
+    gradedBy: 'rubric-fallback',
+    injectionDetected: false,
+  };
+}
+
+/** Chấm bài Viết qua AI Worker (có tường lửa Prompt Injection) + fallback rubric đa tiêu chí chống spam khi offline. */
 export async function gradeWritingWithWorkerOrRubric(opts: {
   lang: ActiveLanguage;
   band: number;
@@ -506,6 +697,9 @@ export async function gradeWritingWithWorkerOrRubric(opts: {
   minChars: number;
 }): Promise<{ score: number; feedbackVi: string; gradedBy: 'ai-worker' | 'rubric-fallback'; injectionDetected: boolean }> {
   const clean = opts.text.trim();
+  if (OFFLINE_PROMPT_INJECTION_RE.test(clean)) {
+    return evaluateOfflineWritingRubric(opts);
+  }
   const origin = resolveExamWorkerOrigin();
   if (origin && clean.length >= 6 && typeof fetch === 'function') {
     try {
@@ -538,15 +732,7 @@ export async function gradeWritingWithWorkerOrRubric(opts: {
       // fall through offline rubric
     }
   }
-  const charCount = Array.from(clean.replace(/\s+/g, '')).length;
-  const ratio = Math.min(1, charCount / Math.max(1, opts.minChars));
-  const score = Math.round(ratio * 92);
-  return {
-    score,
-    feedbackVi: `Đạt ${charCount}/${opts.minChars} ký tự mục tiêu theo khung chấm định lượng.`,
-    gradedBy: 'rubric-fallback',
-    injectionDetected: false,
-  };
+  return evaluateOfflineWritingRubric(opts);
 }
 
 /** Tạo mã chứng nhận duy nhất chống dò. */

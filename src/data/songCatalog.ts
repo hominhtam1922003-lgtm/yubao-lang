@@ -12,6 +12,7 @@ import { pinyin as pinyinPro } from 'pinyin-pro';
 import type { ActiveLanguage, AgeBand } from '../services/db';
 import { safeScopedGetItem, safeScopedSetItem } from '../services/storageGuard';
 import { EXTRA_ZH_HOT_SONGS } from './zhHotSongsExtra';
+import { EXTRA_EN_JA_HOT_SONGS } from './enJaHotSongsExtra';
 
 export interface SongLyricToken {
   text: string;
@@ -1185,6 +1186,8 @@ export const CURATED_SONGS: readonly SongLessonItem[] = [
       },
     ],
   },
+
+  ...EXTRA_EN_JA_HOT_SONGS,
 ];
 
 /** Tách YouTube videoId an toàn (hỗ trợ watch?v=, youtu.be/, shorts/, embed/, music.youtube.com). */

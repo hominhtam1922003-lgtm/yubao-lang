@@ -312,6 +312,8 @@ function collectLiveCorpusCodepoints(root) {
       !norm.includes('/lang/') &&
       !norm.endsWith('/songCatalog.ts') &&
       !norm.endsWith('/zhHotSongsExtra.ts') &&
+      !norm.endsWith('/enJaHotSongsExtra.ts') &&
+      !norm.endsWith('/zhBandReadings.ts') &&
       !norm.endsWith('/zhGenZCatalog.ts') &&
       !norm.endsWith('/nStageSyllabus.ts')
     );

@@ -59,7 +59,7 @@ export function prefetchRouteModule(hash: string): void {
     void import('./screens/SongLabScreen').catch(noop);
   } else if (p0 === 'mock-test') {
     void import('./screens/MockTestScreen').catch(noop);
-  } else if (p0 === 'mastery-path' || p0 === 'mastery' || p0 === 'genz-lab') {
+  } else if (p0 === 'mastery-path' || p0 === 'mastery' || p0 === 'genz-lab' || p0 === 'band-readings') {
     void import('./screens/MasteryAndGenZScreen').catch(noop);
   } else if (p0 === 'band-lesson') {
     void import('./screens/BandLessonScreen').catch(noop);
@@ -265,6 +265,7 @@ function isReturnableAppRoute(hash: string): boolean {
     p0 === 'ai-tutor' ||
     p0 === 'mastery-path' ||
     p0 === 'mastery' ||
+    p0 === 'band-readings' ||
     p0 === 'genz-lab' ||
     p0 === 'exam-hall'
   ) {
@@ -577,7 +578,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             if (seq !== navSeq) return;
             cleanup = await renderMockTestScreen(root, 'zh');
           }
-        } else if (parts[0] === 'mastery-path' || parts[0] === 'mastery' || parts[0] === 'genz-lab') {
+        } else if (parts[0] === 'mastery-path' || parts[0] === 'mastery' || parts[0] === 'genz-lab' || parts[0] === 'band-readings') {
           if (isPreschoolProfile || (parts[0] === 'genz-lab' && isChildAgeBand(effectiveAgeBand))) {
             renderPreschoolBlockedCard(
               root,
@@ -590,7 +591,9 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             if (seq !== navSeq) return;
             const { renderMasteryAndGenZScreen } = await safeDynamicImport(() => import('./screens/MasteryAndGenZScreen'));
             if (seq !== navSeq) return;
-            cleanup = await renderMasteryAndGenZScreen(root, parts[0] === 'genz-lab' ? 'genz' : 'mastery');
+            const initialTab = parts[0] === 'genz-lab' ? 'genz' : parts[0] === 'band-readings' ? 'readings' : 'mastery';
+            const bandArg = parts[0] === 'band-readings' && parts[1] ? Number(parts[1]) : undefined;
+            cleanup = await renderMasteryAndGenZScreen(root, initialTab, bandArg);
           }
         } else if (parts[0] === 'band-lesson') {
           if (isPreschoolProfile) {
