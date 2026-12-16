@@ -1,37 +1,5 @@
 [
   {
-    "id": "w2-001",
-    "hanzi": "快",
-    "pinyin": "kuài",
-    "meaningVi": "nhanh, mau lên",
-    "radical": "忄",
-    "level": 2,
-    "frequency": 153,
-    "mnemonic": "Trái nghĩa với 慢 (màn = chậm)! 网速很快 = mạng rất nhanh!",
-    "examples": [
-      {
-        "hanzi": "地铁比公交车快多了！",
-        "pinyin": "dì tiě bǐ gōng jiāo chē kuài duō le!",
-        "vi": "Tàu điện ngầm nhanh hơn xe buýt nhiều!",
-        "audio": "audio/teacher-f32fc44410a5.mp3"
-      },
-      {
-        "hanzi": "你发照片真快！",
-        "pinyin": "nǐ fā zhào piàn zhēn kuài!",
-        "vi": "Bạn gửi ảnh nhanh thật đấy!",
-        "audio": "audio/teacher-26bb3f1442e1.mp3"
-      }
-    ],
-    "audio": "audio/teacher-d73e4f069312.mp3",
-    "literalVi": "Bộ tâm (忄) — tốc độ nhanh nhạy",
-    "usageNoteVi": "Tính từ tả trạng thái \"nhanh\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 地铁比公交车快多了！ (Tàu điện ngầm nhanh hơn xe buýt nhiều!).",
-    "partOfSpeech": "Tính từ",
-    "topicId": 15,
-    "ageBand": "7-11",
-    "hanViet": "Khoái",
-    "falseFriendLevel": 0
-  },
-  {
     "id": "w2-002",
     "hanzi": "一起",
     "pinyin": "yī qǐ",
@@ -244,7 +212,7 @@
     "literalVi": "Bộ xước (辶) — mang đồ đi giao hoặc tặng ai đó",
     "usageNoteVi": "Dùng nói việc \"giao hàng\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 朋友送了我一本新书。 (Bạn tặng mình một cuốn sách mới.).",
     "partOfSpeech": "Động từ",
-    "topicId": 16,
+    "topicId": 13,
     "ageBand": "12+",
     "hanViet": "Tống",
     "falseFriendLevel": 0
@@ -491,65 +459,6 @@
     "falseFriendLevel": 0
   },
   {
-    "id": "w2-018",
-    "hanzi": "包",
-    "pinyin": "bāo",
-    "meaningVi": "túi, bao bọc",
-    "radical": "勹",
-    "level": 2,
-    "frequency": 755,
-    "mnemonic": "Gắn với bộ 勹, ghi nhớ cụm 「包」 (bāo) = túi, bao bọc.",
-    "examples": [
-      {
-        "hanzi": "春节全家一起包饺子！",
-        "pinyin": "Chūn jié quán jiā yī qǐ bāo jiǎo zi!",
-        "vi": "Tết cả nhà cùng nhau gói sủi cảo!",
-        "audio": "audio/teacher-4b2356c4ff41.mp3",
-        "ageBand": "adult"
-      }
-    ],
-    "audio": "audio/teacher-07777715e9b1.mp3",
-    "topicId": 16,
-    "ageBand": "7-11",
-    "hanViet": "Bao",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Động từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Bao\", bộ 勹 — bao bọc",
-    "usageNoteVi": "Dùng nói việc \"túi\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 春节全家一起包饺子！ (Tết cả nhà cùng nhau gói sủi cảo!)."
-  },
-  {
-    "id": "w2-019",
-    "hanzi": "楼",
-    "pinyin": "lóu",
-    "meaningVi": "tầng, tòa nhà",
-    "radical": "木",
-    "level": 2,
-    "frequency": 765,
-    "mnemonic": "三楼 (tầng 3), 上楼 (lên lầu), 下楼 (xuống lầu)!",
-    "examples": [
-      {
-        "hanzi": "玉宝的新房间在四楼。",
-        "pinyin": "Yù bǎo de xīn fáng jiān zài sì lóu.",
-        "vi": "Phòng mới của Yubao ở tầng 4.",
-        "audio": "audio/teacher-ee91fb469da9.mp3"
-      },
-      {
-        "hanzi": "我们的教室在三楼。",
-        "pinyin": "wǒ men de jiào shì zài sān lóu.",
-        "vi": "Phòng học của chúng mình ở tầng ba.",
-        "audio": "audio/teacher-1d505b33660a.mp3"
-      }
-    ],
-    "audio": "audio/teacher-abd33db3482e.mp3",
-    "literalVi": "Bộ mộc (木) — xưa nhà lầu dựng bằng gỗ",
-    "usageNoteVi": "Dùng gọi \"tầng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 玉宝的新房间在四楼。 (Phòng mới của Yubao ở tầng 4.).",
-    "partOfSpeech": "Danh từ",
-    "topicId": 14,
-    "ageBand": "12+",
-    "hanViet": "Lâu",
-    "falseFriendLevel": 0
-  },
-  {
     "id": "w2-020",
     "hanzi": "介绍",
     "pinyin": "jiè shào",
@@ -576,71 +485,6 @@
     "partOfSpeech": "Động từ",
     "literalVi": "介 (Giới) + 绍 (Thiệu)",
     "usageNoteVi": "Động từ diễn tả hành động \"giới thiệu\", phủ định bằng 不 hoặc 没 phía trước. Vd: 请给我们介绍一下儿北京。 (Xin hãy giới thiệu một chút về Bắc Kinh cho chúng mình nhé.)."
-  },
-  {
-    "id": "w2-022",
-    "hanzi": "床",
-    "pinyin": "chuáng",
-    "meaningVi": "cái giường",
-    "radical": "广",
-    "level": 2,
-    "frequency": 961,
-    "mnemonic": "Cây gỗ (木) đặt dưới mái nhà (广) làm thành chiếc giường êm ái!",
-    "examples": [
-      {
-        "hanzi": "房间里有一张大床。",
-        "pinyin": "fáng jiān lǐ yǒu yī zhāng dà chuáng.",
-        "vi": "Trong phòng có một chiếc giường lớn.",
-        "audio": "audio/teacher-d2385c80d0c5.mp3"
-      },
-      {
-        "hanzi": "这张新床睡着真舒服！",
-        "pinyin": "zhè zhāng xīn chuáng shuì zhe zhēn shū fu!",
-        "vi": "Chiếc giường mới này nằm thật thoải mái!",
-        "audio": "audio/teacher-a965e4a40ea1.mp3"
-      }
-    ],
-    "audio": "audio/teacher-fe730f5a6fa0.mp3",
-    "literalVi": "Mái che (广) + gỗ (木) = chiếc giường gỗ đặt trong nhà!",
-    "usageNoteVi": "Lượng từ cho giường là 张 (zhāng): 一张大床.",
-    "partOfSpeech": "Danh từ",
-    "topicId": 14,
-    "ageBand": "12+",
-    "hanViet": "Sàng",
-    "falseFriendLevel": 0
-  },
-  {
-    "id": "w2-023",
-    "hanzi": "教",
-    "pinyin": "jiāo",
-    "meaningVi": "dạy học",
-    "radical": "攵",
-    "level": 2,
-    "frequency": 988,
-    "mnemonic": "Động từ 'dạy' đọc thanh 1 (jiāo): 王老师教我们中文!",
-    "examples": [
-      {
-        "hanzi": "姐姐在家教弟弟写汉字。",
-        "pinyin": "jiě jie zài jiā jiào dì di xiě hàn zì.",
-        "vi": "Chị gái ở nhà dạy em trai viết chữ Hán.",
-        "audio": "audio/teacher-053eb5edd33a.mp3"
-      },
-      {
-        "hanzi": "你可以教我写这个字吗？",
-        "pinyin": "nǐ kě yǐ jiāo wǒ xiě zhè ge zì ma?",
-        "vi": "Bạn có thể dạy mình viết chữ này không?",
-        "audio": "audio/teacher-028ab02085d8.mp3",
-        "audioSlow": "audio/slow-35722d051d2c.mp3"
-      }
-    ],
-    "audio": "audio/teacher-0af0cc88aed5.mp3",
-    "literalVi": "Người lớn hướng dẫn trẻ (子) học hỏi",
-    "usageNoteVi": "Mẫu câu 2 tân ngữ: 教 + Ai + Cái gì (教我中文).",
-    "partOfSpeech": "Động từ",
-    "topicId": 11,
-    "ageBand": "7-11",
-    "hanViet": "Giáo",
-    "falseFriendLevel": 0
   },
   {
     "id": "w2-024",
@@ -1137,7 +981,7 @@
     "literalVi": "Phát đi, gửi tới người nhận",
     "usageNoteVi": "Luôn kết hợp đẹp với 给: 给朋友发信息.",
     "partOfSpeech": "Động từ",
-    "topicId": 15,
+    "topicId": 13,
     "ageBand": "7-11",
     "hanViet": "Phát",
     "falseFriendLevel": 0
@@ -9205,5 +9049,31 @@
     "partOfSpeech": "Danh từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Viên\", bộ 囗 — vi (bao quanh)",
     "usageNoteVi": "Từ gọi tên \"vườn\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 这个公园很大很漂亮。 (Công viên này rất rộng và đẹp.)."
+  },
+  {
+    "id": "w3-151",
+    "hanzi": "酒",
+    "pinyin": "jiǔ",
+    "meaningVi": "rượu",
+    "radical": "酉",
+    "level": 3,
+    "frequency": 788,
+    "mnemonic": "Gắn với bộ 酉, ghi nhớ cụm 「酒」 (jiǔ) = rượu.",
+    "examples": [
+      {
+        "hanzi": "这家酒店离机场很近。",
+        "pinyin": "zhè jiā jiǔ diàn lí jī chǎng hěn jìn.",
+        "vi": "Khách sạn này rất gần sân bay.",
+        "audio": "audio/teacher-b9f015fd3938.mp3"
+      }
+    ],
+    "audio": "audio/teacher-f48d63d8887f.mp3",
+    "topicId": 11,
+    "ageBand": "adult",
+    "hanViet": "Tửu",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Tửu\", bộ 酉 — bình rượu",
+    "usageNoteVi": "Từ gọi tên \"rượu\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 你想再来杯酒吗？ (Bạn có muốn uống thêm một ly rượu nữa không?)."
   }
 ]

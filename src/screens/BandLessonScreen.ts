@@ -175,7 +175,7 @@ export async function renderBandLessonScreen(
     body.innerHTML = `
       <section class="clay-card" style="padding:24px;max-width:600px;margin:24px auto;text-align:center;">
         <h1 style="margin:0 0 8px;font-size:20px;font-weight:900;color:var(--ac-ink);">Không tải được kho từ vựng Bậc ${safeBand}</h1>
-        <p style="margin:0 0 16px;font-size:13.5px;color:var(--ac-muted);">Hãy tải lại trang khi có kết nối để nạp kho từ điển 6.331 từ.</p>
+        <p style="margin:0 0 16px;font-size:13.5px;color:var(--ac-muted);">Hãy tải lại trang khi có kết nối để nạp kho từ điển 11.533 từ.</p>
         <a href="#/mastery-path" class="btn btn-comm">← Quay về Lộ trình 10 Bậc</a>
       </section>
     `;

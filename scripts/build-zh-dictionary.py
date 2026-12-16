@@ -468,7 +468,7 @@ def main() -> None:
 
     print("3. Merging extended vocabulary with 100% Vietnamese CVDICT + Primary-Sense Ranker...", flush=True)
     hsk_raw = json.loads(fetch_cached(HSK_JSON_URL, "complete.min.json"))
-    wanted_levels = {"o1", "o2", "o3", "o4", "o5", "o6", "n1", "n2", "n3", "n4"}
+    wanted_levels = {"o1", "o2", "o3", "o4", "o5", "o6", "n1", "n2", "n3", "n4", "n5", "n6", "n7"}
     hsk_added = 0
     cvdict_filled = 0
     override_filled = 0

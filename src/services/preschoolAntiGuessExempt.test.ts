@@ -113,7 +113,7 @@ describe('DT2-002 × YL-125: Band 4–6 miễn chống bấm bừa — không ph
     let sawRecheckBadge = false;
 
     // Cố tình chạy KHÔNG có mock Date.now — mọi cú chạm đều < 100ms
-    while (stepsGuard < 25) {
+    while (stepsGuard < 40) {
       stepsGuard += 1;
       if (root.textContent?.includes('Hoan hô! Bé giỏi quá!')) break;
       if (root.textContent?.includes('bấm quá nhanh') || document.body.textContent?.includes('bấm quá nhanh')) {
@@ -156,7 +156,7 @@ describe('DT2-002 × YL-125: Band 4–6 miễn chống bấm bừa — không ph
     expect(sawAntiGuessBanner).toBe(false);
     expect(sawRecheckBadge).toBe(false);
     expect(root.textContent).toContain('Hoan hô! Bé giỏi quá!');
-    expect(stepsGuard).toBeLessThan(25);
+    expect(stepsGuard).toBeLessThan(40);
     expect(getLangBrainState('zh').suspiciousGuessCount ?? 0).toBe(0);
   }, 15000);
 

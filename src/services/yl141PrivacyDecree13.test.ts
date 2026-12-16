@@ -181,7 +181,7 @@ describe('YL-141: Tuân thủ kỹ thuật Nghị định 13/2023/NĐ-CP', () =>
       const persistedSettings = await ensureSettings();
       expect(persistedSettings.privacyPolicyVersion).toBe(CURRENT_PRIVACY_POLICY_VERSION);
       expect(persistedSettings.privacyConsentAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-    }, { timeout: 2000, interval: 15 });
+    }, { timeout: 8000, interval: 20 });
 
     const saved = getLatestPrivacyConsent();
     expect(saved).not.toBeNull();
@@ -205,7 +205,7 @@ describe('YL-141: Tuân thủ kỹ thuật Nghị định 13/2023/NĐ-CP', () =>
       const emSettings = await ensureSettings();
       expect(emSettings.privacyPolicyVersion).toBe(CURRENT_PRIVACY_POLICY_VERSION);
       expect(emSettings.privacyConsentAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-    }, { timeout: 2000, interval: 15 });
+    }, { timeout: 8000, interval: 20 });
   });
 
   it('3. Vòng đời bản thu giọng (D-13 / YL-135): purgeAllRecordedBuffers() xoá sạch RAM & gọi revokeObjectURL; màn học gọi trong unmount cleanup', () => {

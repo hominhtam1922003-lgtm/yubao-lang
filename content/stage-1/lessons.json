@@ -2976,13 +2976,11 @@
     "cultureTipVi": "Khi đếm số người trong gia đình, người Trung Quốc dùng lượng từ 「口」(kǒu = miệng ăn): 我家有四口人 (Nhà mình có 4 người), mang ý nghĩa cả nhà cùng quây quần bên mâm cơm!",
     "newWords": [
       "w-075",
-      "w-066",
       "w-142",
       "w-139",
       "w-144",
       "w-143",
       "w-064",
-      "w-074",
       "w-171"
     ],
     "patterns": [
@@ -3447,13 +3445,11 @@
     "xp": 25,
     "coinReward": 30,
     "newWords": [
-      "w-066",
       "w-142",
       "w-139",
       "w-144",
       "w-143",
       "w-064",
-      "w-074",
       "w-171"
     ],
     "listeningTracks": [
@@ -3648,13 +3644,11 @@
     "xp": 25,
     "coinReward": 30,
     "newWords": [
-      "w-066",
       "w-142",
       "w-139",
       "w-144",
       "w-143",
       "w-064",
-      "w-074",
       "w-171"
     ],
     "writingChars": [
@@ -3789,7 +3783,6 @@
       "w-067",
       "w-068",
       "w-069",
-      "w-070",
       "w-138",
       "w-033",
       "w-008",
@@ -4239,7 +4232,6 @@
       "w-067",
       "w-068",
       "w-069",
-      "w-070",
       "w-138",
       "w-033",
       "w-008",
@@ -4440,7 +4432,6 @@
       "w-067",
       "w-068",
       "w-069",
-      "w-070",
       "w-138",
       "w-033",
       "w-008",
@@ -5387,7 +5378,6 @@
     },
     "cultureTipVi": "Trong văn nói, người Trung Quốc dùng 「块」(kuài = tệ) thay cho 「元」(yuán). Khi mặc cả ở chợ đêm, câu thần chú thân thiện là 「太贵了，便宜一点儿吧！」(Đắt quá, bớt chút đi ạ!).",
     "newWords": [
-      "w-134",
       "w-133",
       "w-118",
       "w-119",
@@ -5869,7 +5859,6 @@
     "xp": 25,
     "coinReward": 30,
     "newWords": [
-      "w-134",
       "w-133",
       "w-118",
       "w-119",
@@ -6069,7 +6058,6 @@
     "xp": 25,
     "coinReward": 30,
     "newWords": [
-      "w-134",
       "w-133",
       "w-118",
       "w-119",
@@ -6208,7 +6196,6 @@
     },
     "cultureTipVi": "Khi hỏi đường ở Trung Quốc, mở lời bằng 「请问，去___怎么走？」(Xin hỏi, đi đến ___ đi như thế nào?) luôn nhận được chỉ dẫn nhiệt tình. Hướng trái là 左 (zuǒ), phải là 右 (yòu)!",
     "newWords": [
-      "w-071",
       "w-170",
       "w-146",
       "w-150",
@@ -6654,7 +6641,6 @@
     "xp": 25,
     "coinReward": 30,
     "newWords": [
-      "w-071",
       "w-170",
       "w-146",
       "w-150",
@@ -6854,7 +6840,6 @@
     "xp": 25,
     "coinReward": 30,
     "newWords": [
-      "w-071",
       "w-170",
       "w-146",
       "w-150",

@@ -51,6 +51,7 @@ async function main() {
   let zhLessonsChecked = 0;
   let bandUnitsChecked = 0;
   let langStepsChecked = 0;
+  let totalDictWordsChecked = 0;
 
   try {
     const [duoMod, langMod, gateMod, tenBandMod, bandScreenMod, enCourseMod, jaCourseMod, compilerMod] = await Promise.all([
@@ -77,6 +78,7 @@ async function main() {
       const taughtChars = new Set();
       const taughtWords = [];
       const taughtIds = new Set();
+      const trackCompiledSeq = [];
 
       for (const st of cur.stages) {
         const stageWords = loadMergedZhStageWords(track, st.id);
@@ -102,6 +104,13 @@ async function main() {
             const firstTwoIdx = micros.findIndex((m) => m.words.some((w) => w.hanzi.length >= 2));
             if (firstTwoIdx > 5) {
               failures.push(`[zh-monolithic-fatigue] ${track}:S1:T${topic.id} has ${firstTwoIdx} consecutive 1-char lessons before first 2-char payoff`);
+            }
+          }
+          if (track === 'co-ban') {
+            for (const ml of micros) {
+              for (const w of ml.words) {
+                trackCompiledSeq.push({ stage: st.id, topicId: topic.id, lesson: ml.lessonIndex, w });
+              }
             }
           }
 
@@ -162,11 +171,35 @@ async function main() {
           }
         }
       }
+
+      // Khóa bất biến toàn cục (cross-topic & cross-stage): 0 chữ đơn Loại A bị đẩy xuống sau từ ghép chứa nó trên suốt 4 Chặng!
+      if (track === 'co-ban') {
+        const singlePos = new Map();
+        trackCompiledSeq.forEach((x, idx) => {
+          if (x.w.hanzi.length === 1 && !singlePos.has(x.w.hanzi)) {
+            singlePos.set(x.w.hanzi, { idx, ...x });
+          }
+        });
+        const seenInv = new Set();
+        trackCompiledSeq.forEach((x, idx) => {
+          if (x.w.hanzi.length < 2) return;
+          for (const ch of extractCjk(x.w.hanzi)) {
+            const sp = singlePos.get(ch);
+            if (sp && sp.idx > idx && !seenInv.has(ch)) {
+              seenInv.add(ch);
+              failures.push(
+                `[zh-global-root-inversion] root "${ch}" (${sp.w.id} at S${sp.stage}:T${sp.topicId}:L${sp.lesson}) appears AFTER compound "${x.w.hanzi}" (S${x.stage}:T${x.topicId}:L${x.lesson})`,
+              );
+            }
+          }
+        });
+      }
     }
 
-    // ── 2. 10-Band Curriculum (6.331 từ) ──
+    // ── 2. 10-Band Curriculum (11.533 từ chuẩn 10 Bậc) ──
     const dictRaw = readJson('public/data/zh-dictionary.json');
     const allDictWords = dictRaw.words || [];
+    totalDictWordsChecked = allDictWords.length;
     const buckets = partitionWordsByTenBands(allDictWords);
     for (let b = 1; b <= 10; b++) {
       const pool = buckets.get(b) || [];
@@ -295,7 +328,7 @@ async function main() {
   }
 
   console.log(
-    `✅ qa:zero-leak PASSED: ZH=${zhLessonsChecked} micro-lessons (3 tracks), 10-Band=${bandUnitsChecked} units (6.331 words), EN+JA=${langStepsChecked} steps — 0 untaught leaks, 0 same-topic inversions.`,
+    `✅ qa:zero-leak PASSED: ZH=${zhLessonsChecked} micro-lessons (3 tracks), 10-Band=${bandUnitsChecked} units (${totalDictWordsChecked.toLocaleString('vi-VN')} words), EN+JA=${langStepsChecked} steps — 0 untaught leaks, 0 global root inversions.`,
   );
 }
 

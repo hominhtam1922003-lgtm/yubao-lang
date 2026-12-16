@@ -1997,7 +1997,7 @@
     "literalVi": "Mái nhà (宀) che chở cuộc sống ấm no (豕)",
     "usageNoteVi": "回家 (huí jiā = về nhà), 在家 (zài jiā = ở nhà), 我家 (nhà mình).",
     "partOfSpeech": "Danh từ",
-    "topicId": 4,
+    "topicId": 1,
     "ageBand": "4-6",
     "hanViet": "Gia",
     "falseFriendLevel": 0
@@ -2127,7 +2127,7 @@
     "literalVi": "Điểm mốc chỉ giờ",
     "usageNoteVi": "2 giờ là 两点 (KHÔNG nói 二点!). 3 giờ rưỡi là 三点半.",
     "partOfSpeech": "Lượng từ",
-    "topicId": 5,
+    "topicId": 3,
     "ageBand": "7-11",
     "hanViet": "Điểm",
     "falseFriendLevel": 0
@@ -2159,7 +2159,7 @@
     "literalVi": "Rời khỏi điểm đang đứng để đi tới nơi khác",
     "usageNoteVi": "去 + Địa điểm: 去学校 (đi học), 去车站 (ra nhà ga).",
     "partOfSpeech": "Động từ",
-    "topicId": 8,
+    "topicId": 3,
     "ageBand": "4-6",
     "hanViet": "Khứ",
     "falseFriendLevel": 0
@@ -2256,7 +2256,7 @@
     "literalVi": "Bàn tay cầm nắm thứ gì đó",
     "usageNoteVi": "TUYỆT ĐỐI không nói 不有 — phủ định của 有 luôn là 没有 (méi yǒu)!",
     "partOfSpeech": "Động từ",
-    "topicId": 4,
+    "topicId": 1,
     "ageBand": "4-6",
     "hanViet": "Hữu",
     "falseFriendLevel": 0
@@ -4040,7 +4040,7 @@
     "literalVi": "Bỏ tiền để mang về",
     "usageNoteVi": "Cẩn thận phân biệt 买 (mǎi - thanh 3: mua) và 卖 (mài - thanh 4: bán)!",
     "partOfSpeech": "Động từ",
-    "topicId": 7,
+    "topicId": 6,
     "ageBand": "7-11",
     "hanViet": "Mãi",
     "falseFriendLevel": 0
@@ -13602,5 +13602,141 @@
     "partOfSpeech": "Danh từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Đường\", bộ 米 — mễ (gạo)",
     "usageNoteVi": "Từ gọi tên \"đường\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 这杯奶茶要少糖，少冰。 (Ly trà sữa này lấy ít đường, ít đá nhé.)."
+  },
+  {
+    "id": "w2-001",
+    "hanzi": "快",
+    "pinyin": "kuài",
+    "meaningVi": "nhanh, mau lên",
+    "radical": "忄",
+    "level": 2,
+    "frequency": 153,
+    "mnemonic": "Trái nghĩa với 慢 (màn = chậm)! 网速很快 = mạng rất nhanh!",
+    "examples": [
+      {
+        "hanzi": "今天生日，我真快乐！",
+        "pinyin": "jīn tiān shēng rì, wǒ zhēn kuài lè!",
+        "vi": "Hôm nay sinh nhật, tôi thật vui vẻ!",
+        "audio": "audio/teacher-e11a8c063b35.mp3"
+      },
+      {
+        "hanzi": "和家人吃饭很快乐！",
+        "pinyin": "hé jiā rén chī fàn hěn kuài lè!",
+        "vi": "Ăn cơm cùng gia đình thật hạnh phúc!",
+        "audio": "audio/teacher-a5199d178018.mp3"
+      }
+    ],
+    "audio": "audio/teacher-d73e4f069312.mp3",
+    "literalVi": "Bộ tâm (忄) — tốc độ nhanh nhạy",
+    "usageNoteVi": "Tính từ tả trạng thái \"nhanh\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 地铁比公交车快多了！ (Tàu điện ngầm nhanh hơn xe buýt nhiều!).",
+    "partOfSpeech": "Tính từ",
+    "topicId": 3,
+    "ageBand": "7-11",
+    "hanViet": "Khoái",
+    "falseFriendLevel": 0
+  },
+  {
+    "id": "w2-022",
+    "hanzi": "床",
+    "pinyin": "chuáng",
+    "meaningVi": "cái giường",
+    "radical": "广",
+    "level": 2,
+    "frequency": 961,
+    "mnemonic": "Cây gỗ (木) đặt dưới mái nhà (广) làm thành chiếc giường êm ái!",
+    "examples": [
+      {
+        "hanzi": "我每天6点起床。",
+        "pinyin": "wǒ měi tiān 6 diǎn qǐ chuáng.",
+        "vi": "Hàng ngày sáu giờ tôi dậy.",
+        "audio": "audio/teacher-00a5e8fd6ea1.mp3"
+      }
+    ],
+    "audio": "audio/teacher-fe730f5a6fa0.mp3",
+    "literalVi": "Mái che (广) + gỗ (木) = chiếc giường gỗ đặt trong nhà!",
+    "usageNoteVi": "Lượng từ cho giường là 张 (zhāng): 一张大床.",
+    "partOfSpeech": "Danh từ",
+    "topicId": 5,
+    "ageBand": "12+",
+    "hanViet": "Sàng",
+    "falseFriendLevel": 0
+  },
+  {
+    "id": "w2-018",
+    "hanzi": "包",
+    "pinyin": "bāo",
+    "meaningVi": "túi, bao bọc",
+    "radical": "勹",
+    "level": 2,
+    "frequency": 755,
+    "mnemonic": "Gắn với bộ 勹, ghi nhớ cụm 「包」 (bāo) = túi, bao bọc.",
+    "examples": [
+      {
+        "hanzi": "我想吃热包子。",
+        "pinyin": "wǒ xiǎng chī rè bāo zi.",
+        "vi": "Mình muốn ăn bánh bao nóng.",
+        "audio": "audio/teacher-425449c48a5f.mp3"
+      }
+    ],
+    "audio": "audio/teacher-07777715e9b1.mp3",
+    "topicId": 6,
+    "ageBand": "7-11",
+    "hanViet": "Bao",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Bao\", bộ 勹 — bao bọc",
+    "usageNoteVi": "Dùng nói việc \"túi\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 春节全家一起包饺子！ (Tết cả nhà cùng nhau gói sủi cảo!)."
+  },
+  {
+    "id": "w2-019",
+    "hanzi": "楼",
+    "pinyin": "lóu",
+    "meaningVi": "tầng, tòa nhà",
+    "radical": "木",
+    "level": 2,
+    "frequency": 765,
+    "mnemonic": "三楼 (tầng 3), 上楼 (lên lầu), 下楼 (xuống lầu)!",
+    "examples": [
+      {
+        "hanzi": "小安在楼下等你呢！",
+        "pinyin": "Xiǎo ān zài lóu xià děng nǐ ne!",
+        "vi": "Tiểu An đang đợi bạn ở dưới lầu đấy!",
+        "audio": "audio/teacher-aeb78bb2c5cf.mp3"
+      }
+    ],
+    "audio": "audio/teacher-abd33db3482e.mp3",
+    "literalVi": "Bộ mộc (木) — xưa nhà lầu dựng bằng gỗ",
+    "usageNoteVi": "Dùng gọi \"tầng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 玉宝的新房间在四楼。 (Phòng mới của Yubao ở tầng 4.).",
+    "partOfSpeech": "Danh từ",
+    "topicId": 8,
+    "ageBand": "12+",
+    "hanViet": "Lâu",
+    "falseFriendLevel": 0
+  },
+  {
+    "id": "w2-023",
+    "hanzi": "教",
+    "pinyin": "jiāo",
+    "meaningVi": "dạy học",
+    "radical": "攵",
+    "level": 2,
+    "frequency": 988,
+    "mnemonic": "Động từ 'dạy' đọc thanh 1 (jiāo): 王老师教我们中文!",
+    "examples": [
+      {
+        "hanzi": "前边就是我们的教学楼。",
+        "pinyin": "qián bian jiù shì wǒ men de jiào xué lóu.",
+        "vi": "Phía trước chính là dãy nhà học của chúng tôi.",
+        "audio": "audio/teacher-41ce34064e64.mp3"
+      }
+    ],
+    "audio": "audio/teacher-0af0cc88aed5.mp3",
+    "literalVi": "Người lớn hướng dẫn trẻ (子) học hỏi",
+    "usageNoteVi": "Mẫu câu 2 tân ngữ: 教 + Ai + Cái gì (教我中文).",
+    "partOfSpeech": "Động từ",
+    "topicId": 8,
+    "ageBand": "7-11",
+    "hanViet": "Giáo",
+    "falseFriendLevel": 0
   }
 ]

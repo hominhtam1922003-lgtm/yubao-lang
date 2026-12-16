@@ -2631,32 +2631,6 @@
     "usageNoteVi": "Dùng nói việc \"xem ra\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 她一个人看来看去，大约看了半个小时。 (Cô ngắm đi ngắm lại một mình độ nửa giờ.)."
   },
   {
-    "id": "w3-151",
-    "hanzi": "酒",
-    "pinyin": "jiǔ",
-    "meaningVi": "rượu",
-    "radical": "酉",
-    "level": 3,
-    "frequency": 788,
-    "mnemonic": "Gắn với bộ 酉, ghi nhớ cụm 「酒」 (jiǔ) = rượu.",
-    "examples": [
-      {
-        "hanzi": "你想再来杯酒吗？",
-        "pinyin": "nǐ xiǎng zài lái bēi jiǔ ma?",
-        "vi": "Bạn có muốn uống thêm một ly rượu nữa không?",
-        "audio": "audio/teacher-2e2545966855.mp3"
-      }
-    ],
-    "audio": "audio/teacher-f48d63d8887f.mp3",
-    "topicId": 17,
-    "ageBand": "adult",
-    "hanViet": "Tửu",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Tửu\", bộ 酉 — bình rượu",
-    "usageNoteVi": "Từ gọi tên \"rượu\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 你想再来杯酒吗？ (Bạn có muốn uống thêm một ly rượu nữa không?)."
-  },
-  {
     "id": "w3-152",
     "hanzi": "一般",
     "pinyin": "yī bān",

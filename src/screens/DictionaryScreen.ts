@@ -218,7 +218,7 @@ export async function renderDictionaryScreen(root: HTMLElement, initialQuery = '
   body.innerHTML = `
     <section class="clay-card" data-dict-loading role="status" aria-live="polite" style="padding:30px 22px;text-align:center;">
       <div style="font-size:16px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">Đang mở Từ điển Trung–Việt Yubao…</div>
-      <div style="font-size:13px;color:var(--ac-muted);">Đang nạp 6.331 mục từ, 10.848 chữ Hán–Việt &amp; dữ liệu phát âm chuẩn.</div>
+      <div style="font-size:13px;color:var(--ac-muted);">Đang nạp 11.533 mục từ, 10.848 chữ Hán–Việt &amp; dữ liệu phát âm chuẩn.</div>
     </section>
   `;
 

@@ -441,7 +441,7 @@ export async function renderExamHallScreen(
           </div>
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-            <button type="button" class="btn btn-sm ${lengthMode === 'full' ? 'btn-comm' : 'btn-soft'}" data-exam-length="full">Đề Đầy Đủ 30+ câu (Từ kho 6.331 từ)</button>
+            <button type="button" class="btn btn-sm ${lengthMode === 'full' ? 'btn-comm' : 'btn-soft'}" data-exam-length="full">Đề Đầy Đủ 30+ câu (Từ kho 11.533 từ)</button>
             <button type="button" class="btn btn-sm ${lengthMode === 'quick' ? 'btn-comm' : 'btn-soft'}" data-exam-length="quick">Đề Nhanh (8–10 câu · 15p)</button>
           </div>
         </section>

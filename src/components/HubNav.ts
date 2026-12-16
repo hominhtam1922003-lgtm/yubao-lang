@@ -54,7 +54,7 @@ export function renderZhDictHubNavHtml(
   opts?: { allowTheoryLabs?: boolean; rightHtml?: string },
 ): string {
   const tabs: HubTabItem[] = [
-    { id: 'dictionary', label: 'Tra từ điển', href: '#/dictionary', badge: '6.331' },
+    { id: 'dictionary', label: 'Tra từ điển', href: '#/dictionary', badge: '11.533' },
   ];
   if (opts?.allowTheoryLabs !== false) {
     tabs.push(
@@ -65,7 +65,7 @@ export function renderZhDictHubNavHtml(
   }
   return renderHubNavHtml({
     title: 'Từ điển & Ngữ âm Tiếng Trung',
-    subtitle: 'Tra 6.331 từ có giọng nữ chuẩn, bảng 21×35 Pinyin, 5 thanh điệu & tập viết thứ tự nét Hán tự.',
+    subtitle: 'Tra 11.533 từ chuẩn 10 Bậc có giọng đọc chuẩn, bảng 21×35 Pinyin, 5 thanh điệu & tập viết thứ tự nét Hán tự.',
     tabs,
     activeId,
     rightHtml: opts?.rightHtml,
