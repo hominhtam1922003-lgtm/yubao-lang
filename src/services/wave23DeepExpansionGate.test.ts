@@ -188,4 +188,41 @@ describe('Wave 23 — Deep Expansion Gate (EN/JA SingLab 24 songs · Band 5–10
     expect(root.querySelector('[data-cert-copy-link]')).not.toBeNull();
     cleanup();
   });
+
+  it('6. SongLab Studio defaults to compact 2-line live stage, toggles full list, and provides volume/mute bar', async () => {
+    const { renderSongLabScreen } = await import('../screens/SongLabScreen');
+    const root = document.createElement('div');
+    document.body.innerHTML = '';
+    document.body.appendChild(root);
+
+    const cleanup = await renderSongLabScreen(root, 'zh', 'zh-yue-liang');
+    try {
+      // Mặc định bật Bảng 2 dòng gọn khớp video (đúng 2 thẻ câu: hiện tại + kế tiếp)
+      expect(root.querySelector('[data-song-stage2-board]')).not.toBeNull();
+      expect(root.querySelectorAll('[data-song-line-idx]').length).toBe(2);
+
+      // Bật sang Toàn bộ lời -> hiển thị đủ 12 câu
+      root.querySelector<HTMLButtonElement>('[data-song-view-toggle="full"]')?.click();
+      expect(root.querySelector('[data-song-stage2-board]')).toBeNull();
+      expect(root.querySelectorAll('[data-song-line-idx]').length).toBe(12);
+
+      // Thanh âm lượng + nút Tắt nhạc (hoạt động cả trên iPadOS)
+      const muteBtn = root.querySelector<HTMLButtonElement>('[data-song-mute-toggle]');
+      const volSlider = root.querySelector<HTMLInputElement>('[data-song-volume-slider]');
+      const volLabel = root.querySelector<HTMLElement>('[data-song-volume-label]');
+      expect(muteBtn).not.toBeNull();
+      expect(volSlider).not.toBeNull();
+      expect(volLabel?.textContent).toBe('45%');
+
+      muteBtn!.click();
+      expect(muteBtn!.getAttribute('aria-pressed')).toBe('true');
+      expect(volLabel?.textContent).toBe('0%');
+
+      volSlider!.value = '30';
+      volSlider!.dispatchEvent(new Event('input', { bubbles: true }));
+      expect(volLabel?.textContent).toBe('30%');
+    } finally {
+      cleanup();
+    }
+  });
 });
