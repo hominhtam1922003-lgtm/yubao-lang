@@ -105,146 +105,168 @@ describe('D8 & D9: Nút "Giải thích lỗi sâu" & phản hồi chạm thẻ t
     let offset = 0;
     vi.spyOn(Date, 'now').mockImplementation(() => realNow() + offset);
 
-    // ZH: chọn sai cho tới khi hiện thanh phản hồi lỗi `.feedback-bar.is-err`
-    window.location.hash = '#/duo/unit/1/1?autostart=1';
-    const cZh = await renderDuoLessonScreen(root, { mode: 'unit', topicId: 1, lessonIndex: 1 });
-    try {
-      for (let qGuard = 0; qGuard < 24; qGuard++) {
-        const opts = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-duo-opt]'));
-        if (opts.length >= 2) {
-          // Bấm phương án cuối cùng 2 lần (nếu vô tình trúng đáp án đúng, sang câu kế)
-          for (let attempt = 0; attempt < 2 && !document.querySelector('.feedback-bar'); attempt++) {
-            offset += 2500;
-            const open = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-duo-opt]')).filter((b) => !b.disabled);
-            open[open.length - 1]?.click();
+    // ZH: chọn sai cho tới khi hiện thanh phản hồi lỗi `.feedback-bar.is-err` (duyệt tối đa 3 bài nếu vô tình bấm trúng hết đáp án đúng)
+    let zhPanelFound = false;
+    for (const lessonIndex of [1, 2, 3]) {
+      if (zhPanelFound) break;
+      window.location.hash = `#/duo/unit/1/${lessonIndex}?autostart=1`;
+      const cZh = await renderDuoLessonScreen(root, { mode: 'unit', topicId: 1, lessonIndex });
+      try {
+        for (let qGuard = 0; qGuard < 24; qGuard++) {
+          const startBtn = root.querySelector<HTMLButtonElement>('[data-duo-start], [data-start-practice]');
+          if (startBtn) {
+            startBtn.click();
             await flush(20);
+            continue;
           }
-        } else {
-          const typedBox = root.querySelector<HTMLTextAreaElement | HTMLInputElement>('[data-duo-typed]');
-          const wbPick = root.querySelector<HTMLButtonElement>('[data-wb-pick]');
-          if (typedBox) {
-            for (let attempt = 0; attempt < 2 && !document.querySelector('.feedback-bar'); attempt++) {
+          const opts = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-duo-opt]'));
+          if (opts.length >= 2) {
+            for (let attempt = 0; attempt < 3 && !document.querySelector('.feedback-bar'); attempt++) {
               offset += 2500;
-              typedBox.value = 'sai-hoan-toan';
-              typedBox.dispatchEvent(new Event('input', { bubbles: true }));
-              await flush(10);
-              root.querySelector<HTMLButtonElement>('[data-wb-check]')?.click();
-              await flush(20);
-            }
-          } else if (wbPick) {
-            for (let attempt = 0; attempt < 2 && !document.querySelector('.feedback-bar'); attempt++) {
-              offset += 2500;
-              root.querySelector<HTMLButtonElement>('[data-wb-pick]')?.click();
-              await flush(10);
-              root.querySelector<HTMLButtonElement>('[data-wb-check]')?.click();
+              const open = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-duo-opt]')).filter((b) => !b.disabled);
+              open[open.length - 1]?.click();
               await flush(20);
             }
           } else {
-            const skipBtn = root.querySelector<HTMLButtonElement>(
-              '[data-duo-stroke-skip], [data-skip-speak-snooze], [data-duo-cant-listen], [data-duo-speak-skip]',
-            );
-            if (skipBtn) {
-              skipBtn.click();
-              await flush(20);
-              continue;
+            const typedBox = root.querySelector<HTMLTextAreaElement | HTMLInputElement>('[data-duo-typed]');
+            const wbPick = root.querySelector<HTMLButtonElement>('[data-wb-pick]');
+            if (typedBox) {
+              for (let attempt = 0; attempt < 2 && !document.querySelector('.feedback-bar'); attempt++) {
+                offset += 2500;
+                typedBox.value = 'sai-hoan-toan';
+                typedBox.dispatchEvent(new Event('input', { bubbles: true }));
+                await flush(10);
+                root.querySelector<HTMLButtonElement>('[data-wb-check]')?.click();
+                await flush(20);
+              }
+            } else if (wbPick) {
+              for (let attempt = 0; attempt < 2 && !document.querySelector('.feedback-bar'); attempt++) {
+                offset += 2500;
+                root.querySelector<HTMLButtonElement>('[data-wb-pick]')?.click();
+                await flush(10);
+                root.querySelector<HTMLButtonElement>('[data-wb-check]')?.click();
+                await flush(20);
+              }
+            } else {
+              const skipBtn = root.querySelector<HTMLButtonElement>(
+                '[data-duo-stroke-skip], [data-skip-speak-snooze], [data-duo-cant-listen], [data-duo-speak-skip]',
+              );
+              if (skipBtn) {
+                skipBtn.click();
+                await flush(20);
+                continue;
+              }
             }
           }
-        }
-        const errBar = document.querySelector<HTMLElement>('.feedback-bar.is-err');
-        if (errBar) {
-          const explainBtn = errBar.querySelector<HTMLButtonElement>('[data-duo-explain]');
-          expect(explainBtn).not.toBeNull();
-          explainBtn!.click();
-          let panel: HTMLElement | null = null;
-          for (let w = 0; w < 20; w++) {
-            await flush(25);
-            panel = document.querySelector<HTMLElement>('.feedback-bar [data-deep-explain-panel]');
-            if (panel) break;
+          const errBar = document.querySelector<HTMLElement>('.feedback-bar.is-err');
+          if (errBar) {
+            const explainBtn = errBar.querySelector<HTMLButtonElement>('[data-duo-explain]');
+            expect(explainBtn).not.toBeNull();
+            explainBtn!.click();
+            let panel: HTMLElement | null = null;
+            for (let w = 0; w < 20; w++) {
+              await flush(25);
+              panel = document.querySelector<HTMLElement>('.feedback-bar [data-deep-explain-panel]');
+              if (panel) break;
+            }
+            expect(panel).not.toBeNull();
+            expect(panel?.querySelectorAll('li').length ?? 0).toBeGreaterThanOrEqual(1);
+            expect(panel?.textContent?.trim().length ?? 0).toBeGreaterThan(15);
+            zhPanelFound = true;
+            break;
           }
-          expect(panel).not.toBeNull();
-          expect(panel?.querySelectorAll('li').length ?? 0).toBeGreaterThanOrEqual(1);
-          expect(panel?.textContent?.trim().length ?? 0).toBeGreaterThan(15);
-          break;
+          const nextBtn = document.querySelector<HTMLButtonElement>('[data-duo-next]');
+          if (!nextBtn) break;
+          nextBtn.click();
+          await flush(20);
         }
-        const nextBtn = document.querySelector<HTMLButtonElement>('[data-duo-next]');
-        if (!nextBtn) break;
-        nextBtn.click();
-        await flush(20);
+      } finally {
+        cZh();
+        document.querySelectorAll('.feedback-bar').forEach((e) => e.remove());
       }
-      expect(document.querySelector('.feedback-bar [data-deep-explain-panel]')).not.toBeNull();
-    } finally {
-      cZh();
-      document.querySelectorAll('.feedback-bar').forEach((e) => e.remove());
     }
+    expect(zhPanelFound).toBe(true);
 
     // EN: bấm "Giải thích lỗi sâu" -> hiện [data-deep-explain-panel]
-    window.location.hash = '#/en/lesson/1/1?autostart=1';
-    const cEn = await renderLangLessonScreen(root, { lang: 'en', mode: 'unit', unitId: 1, stepIndex: 1 });
-    try {
-      for (let qGuard = 0; qGuard < 24; qGuard++) {
-        const opts = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ls-opt]'));
-        if (opts.length >= 2) {
-          for (let attempt = 0; attempt < 2 && !document.querySelector('.feedback-bar'); attempt++) {
-            offset += 2500;
-            const open = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ls-opt]')).filter((b) => !b.disabled);
-            open[open.length - 1]?.click();
+    let enPanelFound = false;
+    for (const stepIndex of [1, 2, 3]) {
+      if (enPanelFound) break;
+      window.location.hash = `#/en/lesson/1/${stepIndex}?autostart=1`;
+      const cEn = await renderLangLessonScreen(root, { lang: 'en', mode: 'unit', unitId: 1, stepIndex });
+      try {
+        for (let qGuard = 0; qGuard < 24; qGuard++) {
+          const startBtn = root.querySelector<HTMLButtonElement>('[data-ls-start], [data-start-practice]');
+          if (startBtn) {
+            startBtn.click();
             await flush(20);
+            continue;
           }
-        } else {
-          const typedBox = root.querySelector<HTMLTextAreaElement | HTMLInputElement>('[data-ls-typed]');
-          const wbPick = root.querySelector<HTMLButtonElement>('[data-wb-pick]');
-          if (typedBox) {
-            for (let attempt = 0; attempt < 2 && !document.querySelector('.feedback-bar'); attempt++) {
+          const opts = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ls-opt]'));
+          if (opts.length >= 2) {
+            for (let attempt = 0; attempt < 3 && !document.querySelector('.feedback-bar'); attempt++) {
               offset += 2500;
-              typedBox.value = 'sai-hoan-toan';
-              typedBox.dispatchEvent(new Event('input', { bubbles: true }));
-              await flush(10);
-              root.querySelector<HTMLButtonElement>('[data-wb-check]')?.click();
-              await flush(20);
-            }
-          } else if (wbPick) {
-            for (let attempt = 0; attempt < 2 && !document.querySelector('.feedback-bar'); attempt++) {
-              offset += 2500;
-              root.querySelector<HTMLButtonElement>('[data-wb-pick]')?.click();
-              await flush(10);
-              root.querySelector<HTMLButtonElement>('[data-wb-check]')?.click();
+              const open = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ls-opt]')).filter((b) => !b.disabled);
+              open[open.length - 1]?.click();
               await flush(20);
             }
           } else {
-            const skipBtn = root.querySelector<HTMLButtonElement>(
-              '[data-ls-spskip], [data-ls-cant-listen], [data-skip-speak-snooze], [data-ls-stroke-skip]',
-            );
-            if (skipBtn) {
-              skipBtn.click();
-              await flush(20);
-              continue;
+            const typedBox = root.querySelector<HTMLTextAreaElement | HTMLInputElement>('[data-ls-typed]');
+            const wbPick = root.querySelector<HTMLButtonElement>('[data-wb-pick]');
+            if (typedBox) {
+              for (let attempt = 0; attempt < 2 && !document.querySelector('.feedback-bar'); attempt++) {
+                offset += 2500;
+                typedBox.value = 'sai-hoan-toan';
+                typedBox.dispatchEvent(new Event('input', { bubbles: true }));
+                await flush(10);
+                root.querySelector<HTMLButtonElement>('[data-wb-check]')?.click();
+                await flush(20);
+              }
+            } else if (wbPick) {
+              for (let attempt = 0; attempt < 2 && !document.querySelector('.feedback-bar'); attempt++) {
+                offset += 2500;
+                root.querySelector<HTMLButtonElement>('[data-wb-pick]')?.click();
+                await flush(10);
+                root.querySelector<HTMLButtonElement>('[data-wb-check]')?.click();
+                await flush(20);
+              }
+            } else {
+              const skipBtn = root.querySelector<HTMLButtonElement>(
+                '[data-ls-spskip], [data-ls-cant-listen], [data-skip-speak-snooze], [data-ls-stroke-skip]',
+              );
+              if (skipBtn) {
+                skipBtn.click();
+                await flush(20);
+                continue;
+              }
             }
           }
-        }
-        const errBar = document.querySelector<HTMLElement>('.feedback-bar.is-err');
-        if (errBar) {
-          const explainBtn = errBar.querySelector<HTMLButtonElement>('[data-ls-explain]');
-          expect(explainBtn).not.toBeNull();
-          explainBtn!.click();
-          let panel: HTMLElement | null = null;
-          for (let w = 0; w < 20; w++) {
-            await flush(25);
-            panel = document.querySelector<HTMLElement>('.feedback-bar [data-deep-explain-panel]');
-            if (panel) break;
+          const errBar = document.querySelector<HTMLElement>('.feedback-bar.is-err');
+          if (errBar) {
+            const explainBtn = errBar.querySelector<HTMLButtonElement>('[data-ls-explain]');
+            expect(explainBtn).not.toBeNull();
+            explainBtn!.click();
+            let panel: HTMLElement | null = null;
+            for (let w = 0; w < 20; w++) {
+              await flush(25);
+              panel = document.querySelector<HTMLElement>('.feedback-bar [data-deep-explain-panel]');
+              if (panel) break;
+            }
+            expect(panel).not.toBeNull();
+            expect(panel?.querySelectorAll('li').length ?? 0).toBeGreaterThanOrEqual(1);
+            enPanelFound = true;
+            break;
           }
-          expect(panel).not.toBeNull();
-          expect(panel?.querySelectorAll('li').length ?? 0).toBeGreaterThanOrEqual(1);
-          break;
+          const nextBtn = document.querySelector<HTMLButtonElement>('[data-ls-next]');
+          if (!nextBtn) break;
+          nextBtn.click();
+          await flush(20);
         }
-        const nextBtn = document.querySelector<HTMLButtonElement>('[data-ls-next]');
-        if (!nextBtn) break;
-        nextBtn.click();
-        await flush(20);
+      } finally {
+        cEn();
+        document.querySelectorAll('.feedback-bar').forEach((e) => e.remove());
       }
-      expect(document.querySelector('.feedback-bar [data-deep-explain-panel]')).not.toBeNull();
-    } finally {
-      cEn();
     }
+    expect(enPanelFound).toBe(true);
   }, 25000);
 
   it('2. D9: Chạm thẻ từ vựng ở màn làm quen (ZH & EN) và Sổ tay Chủ đề (ZH & JA) đều phản hồi DOM tức thì', async () => {

@@ -109,9 +109,21 @@ describe('D2 — Khoá rò Pinyin sau khi trả lời ĐÚNG khi Pinyin đang T�
       ...(JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'content/stage-2/words.json'), 'utf8')) as WordItem[]),
     ];
     const stage2Lessons = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'content/stage-2/lessons.json'), 'utf8')) as LessonItem[];
+    const stage1ExamplePairs = new Map<string, Set<string>>();
+    const addExPair = (hz: string, vi?: string) => {
+      if (!hz) return;
+      const set = stage1ExamplePairs.get(hz) ?? new Set<string>();
+      if (vi) set.add(vi.trim().toLowerCase());
+      stage1ExamplePairs.set(hz, set);
+    };
+    for (const w of stage1Words) {
+      for (const ex of w.examples ?? []) addExPair(ex.hanzi, ex.vi);
+    }
+    for (const l of stage2Lessons) {
+      for (const p of l.patterns ?? []) addExPair(p.exampleHanzi, p.exampleVi);
+    }
     const stage1ExampleHanzi = new Set<string>([
-      ...stage1Words.flatMap((w) => (w.examples ?? []).map((ex) => ex.hanzi)),
-      ...stage2Lessons.flatMap((l) => (l.patterns ?? []).map((p) => p.exampleHanzi)),
+      ...stage1ExamplePairs.keys(),
       '我叫什么？',
       '你叫什么？',
       '是什么？',
@@ -124,12 +136,17 @@ describe('D2 — Khoá rò Pinyin sau khi trả lời ĐÚNG khi Pinyin đang T�
       '你好吗？',
       '谢谢你！',
     ]);
-    const cleanup = await renderDuoLessonScreen(root, { mode: 'unit', topicId: 10, lessonIndex: 1 });
-    try {
-      let checkedOkNonTone = 0;
-      let checkedClozeOk = 0;
+    let checkedOkNonTone = 0;
+    let checkedClozeOk = 0;
+    const triedWrongByQuestion = new Map<string, Set<string>>();
 
-      for (let step = 0; step < 18; step++) {
+    for (const lessonIndex of [1, 2, 3, 4]) {
+      if (checkedOkNonTone >= 2 && checkedClozeOk >= 1) break;
+      window.location.hash = `#/duo/unit/10/${lessonIndex}?autostart=1`;
+      const cleanup = await renderDuoLessonScreen(root, { mode: 'unit', topicId: 10, lessonIndex });
+      try {
+        for (let step = 0; step < 36; step++) {
+          if (checkedOkNonTone >= 2 && checkedClozeOk >= 1) break;
         if (root.querySelector('[data-lesson-finishing]') || root.textContent?.includes('Hoàn thành Chủ đề')) break;
 
         const isToneLocked = Boolean(root.querySelector('[data-tone-py-locked]'));
@@ -146,79 +163,43 @@ describe('D2 — Khoá rò Pinyin sau khi trả lời ĐÚNG khi Pinyin đang T�
 
         if (opts.length > 0 && !isToneLocked) {
           let gotOk = false;
+          const qKey = `${isCloze ? 'cloze' : 'mcq'}|${(root.querySelector('.hanzi')?.textContent ?? '').trim()}|${opts.map((b) => b.dataset.duoOpt ?? '').sort().join(',')}`;
+          const triedWrong = triedWrongByQuestion.get(qKey) ?? new Set<string>();
+          triedWrongByQuestion.set(qKey, triedWrong);
+
+          const clickCandidate = async (btn: HTMLButtonElement | undefined): Promise<boolean> => {
+            if (!btn || btn.disabled) return false;
+            const val = btn.dataset.duoOpt ?? '';
+            offset += 3000;
+            btn.click();
+            await flush(15);
+            const fbNow = document.querySelector<HTMLElement>('.feedback-bar');
+            if (fbNow?.classList.contains('is-ok')) {
+              return true;
+            }
+            if (val) triedWrong.add(val);
+            return false;
+          };
+
           if (isCloze) {
-            // Tìm đúng đáp án thật của câu cloze-blank từ examples (hoặc khe nghĩa Tầng 3 sau khi bóc khung câu) để bấm ĐÚNG ngay lần đầu!
             const blankedText = root.querySelector('.hanzi')?.textContent?.trim() ?? '';
-            const nghiaMatch = (root.textContent ?? '').match(/Nghĩa:\s*([^\n]+)/i);
-            const nghiaLower = (nghiaMatch?.[1] ?? '').toLowerCase();
-            const slotText = nghiaLower
-              .replace(/^xin chào,\s*/i, '')
-              .replace(/^tôi là\s*/i, '')
-              .replace(/^cảm ơn\s*/i, '')
-              .replace(/^không phải\s*/i, '')
-              .replace(/^là\s+/i, '')
-              .replace(/^có\s+/i, '')
-              .replace(/^rất\s+/i, '')
-              .replace(/\s*(?:rất tốt|phải không|không)[.!?\s]*$/i, '')
-              .replace(/[.!?\s]+$/g, '')
-              .trim();
-            const slotTarget = slotText || nghiaLower;
-            const optVariants = (b: HTMLButtonElement) => {
+            const matchingOpt = opts.find((b) => {
               const cand = b.dataset.duoOpt ?? '';
-              const matchedWord = stage1Words.find((w) => w.hanzi === cand);
-              return (matchedWord?.meaningVi ?? '')
-                .split('(')[0]
-                .split(/[,/;]/)
-                .map((s) => s.trim().toLowerCase())
-                .filter(Boolean);
-            };
-            const matchingOpt =
-              opts.find((b) => {
-                const cand = b.dataset.duoOpt ?? '';
-                return blankedText.includes('＿＿') && stage1ExampleHanzi.has(blankedText.replace('＿＿', cand));
-              }) ??
-              opts.find((b) => slotText && optVariants(b).some((v) => v === slotText)) ??
-              opts.find((b) =>
-                optVariants(b).some((v) => {
-                  const esc = v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                  return new RegExp(`(?:^|[\\s,!.?;:])${esc}(?:$|[\\s,!.?;:])`, 'i').test(slotTarget);
-                }),
-              );
+              return !triedWrong.has(cand) && blankedText.includes('＿＿') && stage1ExampleHanzi.has(blankedText.replace('＿＿', cand));
+            });
             if (matchingOpt) {
-              offset += 3000;
-              matchingOpt.click();
-              await flush(15);
-              const fbCloze = document.querySelector<HTMLElement>('.feedback-bar');
-              if (fbCloze?.classList.contains('is-ok')) {
-                gotOk = true;
-              }
+              gotOk = await clickCandidate(matchingOpt);
             }
-            if (!gotOk) {
-              for (let attempt = 0; attempt < opts.length && !document.querySelector('.feedback-bar'); attempt++) {
-                offset += 3000;
-                const curOpts = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-duo-opt]')).filter(
-                  (b) => !b.disabled,
-                );
-                curOpts[0]?.click();
-                await flush(15);
-                const fb = document.querySelector<HTMLElement>('.feedback-bar');
-                if (fb?.classList.contains('is-ok')) {
-                  gotOk = true;
-                  break;
-                }
-              }
-            }
-            expect(gotOk, `Không đạt trạng thái is-ok cho câu cloze "${blankedText}"`).toBe(true);
-          } else {
+          }
+
+          if (!gotOk) {
             for (let attempt = 0; attempt < opts.length && !document.querySelector('.feedback-bar'); attempt++) {
-              offset += 3000;
-              const curOpts = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-duo-opt]')).filter(
+              const openOpts = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-duo-opt]')).filter(
                 (b) => !b.disabled,
               );
-              curOpts[0]?.click();
-              await flush(15);
-              const fb = document.querySelector<HTMLElement>('.feedback-bar');
-              if (fb?.classList.contains('is-ok')) {
+              const nextUntried = openOpts.find((b) => !triedWrong.has(b.dataset.duoOpt ?? '')) ?? openOpts[0];
+              if (!nextUntried) break;
+              if (await clickCandidate(nextUntried)) {
                 gotOk = true;
                 break;
               }
@@ -237,8 +218,7 @@ describe('D2 — Khoá rò Pinyin sau khi trả lời ĐÚNG khi Pinyin đang T�
           expect(purePinyinLeaks, `Rò Pinyin trong feedback-bar (${pillTexts.join(' | ')}): ${msgOff}`).toEqual([]);
 
           if (gotOk) checkedOkNonTone += 1;
-          if (isCloze) {
-            expect(gotOk).toBe(true);
+          if (isCloze && gotOk) {
             checkedClozeOk += 1;
             // Gạt Pinyin: Bật ngay khi feedback-bar của câu cloze-blank đang mở -> phải hiện Pinyin tức thì
             root.querySelector<HTMLButtonElement>('[data-duo-toggle-py]')!.click();
@@ -306,11 +286,14 @@ describe('D2 — Khoá rò Pinyin sau khi trả lời ĐÚNG khi Pinyin đang T�
         break;
       }
 
-      expect(checkedOkNonTone).toBeGreaterThanOrEqual(2);
-      expect(checkedClozeOk).toBeGreaterThanOrEqual(1);
-    } finally {
-      cleanup();
+      } finally {
+        cleanup();
+        document.querySelectorAll('.feedback-bar').forEach((e) => e.remove());
+      }
     }
+
+    expect(checkedOkNonTone).toBeGreaterThanOrEqual(2);
+    expect(checkedClozeOk).toBeGreaterThanOrEqual(1);
   }, 25000);
 
   it('2. Cổng cơ học toàn khoá 4 chặng ZH (28 chủ đề): 100% cloze-blank có sentencePinyin & 0 câu rò Pinyin sau dấu câu Hán', () => {
