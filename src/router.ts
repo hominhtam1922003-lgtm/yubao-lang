@@ -59,7 +59,7 @@ export function prefetchRouteModule(hash: string): void {
     void import('./screens/SongLabScreen').catch(noop);
   } else if (p0 === 'mock-test') {
     void import('./screens/MockTestScreen').catch(noop);
-  } else if (p0 === 'mastery-path' || p0 === 'genz-lab') {
+  } else if (p0 === 'mastery-path' || p0 === 'mastery' || p0 === 'genz-lab') {
     void import('./screens/MasteryAndGenZScreen').catch(noop);
   } else if (p0 === 'band-lesson') {
     void import('./screens/BandLessonScreen').catch(noop);
@@ -264,6 +264,7 @@ function isReturnableAppRoute(hash: string): boolean {
     p0 === 'download' ||
     p0 === 'ai-tutor' ||
     p0 === 'mastery-path' ||
+    p0 === 'mastery' ||
     p0 === 'genz-lab' ||
     p0 === 'exam-hall'
   ) {
@@ -576,7 +577,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             if (seq !== navSeq) return;
             cleanup = await renderMockTestScreen(root, 'zh');
           }
-        } else if (parts[0] === 'mastery-path' || parts[0] === 'genz-lab') {
+        } else if (parts[0] === 'mastery-path' || parts[0] === 'mastery' || parts[0] === 'genz-lab') {
           if (isPreschoolProfile || (parts[0] === 'genz-lab' && isChildAgeBand(effectiveAgeBand))) {
             renderPreschoolBlockedCard(
               root,

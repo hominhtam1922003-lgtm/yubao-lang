@@ -223,6 +223,11 @@ export async function renderSongLabScreen(
   let ytPlayer: YtPlayerLike | null = null;
   let ytRafId: number | null = null;
   let ytMountedForSongId: string | null = null;
+  let clockAnchorYtSec = 0;
+  let clockAnchorPerfMs = 0;
+  let lastRawYtSec = -1;
+  let lastIntroHint = '';
+  const VISUAL_LEAD_SEC = 0.2;
   let studioShellMounted = false;
   let customLrcLines: SongLyricLine[] | null = null;
   let lrcPanelOpen = false;
@@ -288,7 +293,11 @@ export async function renderSongLabScreen(
   const seekVideoToLine = (line: SongLyricLine, autoPlay = true) => {
     if (!ytPlayer) return;
     try {
-      ytPlayer.seekTo?.(Math.max(0, line.startSec), true);
+      const targetSec = Math.max(0, line.startSec - syncOffsetSec);
+      clockAnchorYtSec = targetSec;
+      clockAnchorPerfMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      lastRawYtSec = targetSec;
+      ytPlayer.seekTo?.(targetSec, true);
       ytPlayer.setPlaybackRate?.(playbackRate);
       if (autoPlay) ytPlayer.playVideo?.();
     } catch {
@@ -317,7 +326,7 @@ export async function renderSongLabScreen(
     return `<span class="romaji-text" style="font-size:${subSize};color:var(--ac-muted);">${escapeHtml(tok.phonetic)}</span>`;
   };
 
-  const updateActiveLineHighlightDom = () => {
+  const updateActiveLineHighlightDom = (shouldScroll = false) => {
     const lines = body.querySelectorAll<HTMLElement>('[data-song-line-idx]');
     lines.forEach((el) => {
       const i = Number(el.dataset.songLineIdx);
@@ -333,7 +342,7 @@ export async function renderSongLabScreen(
         tokBtn.classList.toggle('is-sung', isAct && activeTokenIdx >= 0 && ti < activeTokenIdx);
         tokBtn.classList.toggle('is-singing-now', isAct && activeTokenIdx >= 0 && ti === activeTokenIdx);
       });
-      if (isAct && typeof el.scrollIntoView === 'function') {
+      if (isAct && shouldScroll && typeof el.scrollIntoView === 'function') {
         el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     });
@@ -448,28 +457,55 @@ export async function renderSongLabScreen(
             ytRafId = window.requestAnimationFrame(tickSync);
             return;
           }
-          // Ad Guard: khi YouTube chạy quảng cáo khác video_id -> đóng băng đồng bộ lời
+          // Ad Guard + 60fps Monotonic Clock Interpolation (loại bỏ độ trễ 300-600ms của YouTube getCurrentTime)
           if (st === 1 && !isYoutubeAdPlaying(ytPlayer, song.youtubeVideoId)) {
+            const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+            if (Math.abs(t - lastRawYtSec) > 0.001 || clockAnchorPerfMs === 0) {
+              lastRawYtSec = t;
+              clockAnchorYtSec = t;
+              clockAnchorPerfMs = nowMs;
+            }
+            const interpDelta = Math.min(0.65, Math.max(0, ((nowMs - clockAnchorPerfMs) / 1000) * playbackRate));
+            const smoothT = clockAnchorYtSec + interpDelta;
+
             const effLines = getEffectiveLines(song);
+            const firstL = effLines[0];
             const curL = effLines[activeLineIdx];
-            const adjT = Math.max(0, t + syncOffsetSec);
+            const adjT = Math.max(0, smoothT + VISUAL_LEAD_SEC + syncOffsetSec);
+
+            const introEl = body.querySelector<HTMLElement>('[data-song-intro-status]');
+            if (introEl && firstL) {
+              const nextHint =
+                adjT + 0.5 < firstL.startSec
+                  ? `Đang dạo nhạc (${formatSecMMSS(smoothT)}) · Câu 1 vào ở ${formatSecMMSS(Math.max(0, firstL.startSec - syncOffsetSec))}`
+                  : '';
+              if (nextHint !== lastIntroHint) {
+                lastIntroHint = nextHint;
+                introEl.style.display = nextHint ? 'flex' : 'none';
+                const txtNode = introEl.querySelector<HTMLElement>('[data-song-intro-text]');
+                if (txtNode) txtNode.textContent = nextHint;
+              }
+            }
+
             if (loopCurrentLine && curL && adjT >= curL.endSec) {
-              ytPlayer.seekTo?.(Math.max(0, curL.startSec - syncOffsetSec), true);
+              seekVideoToLine(curL, true);
             } else {
-              const frame = findActiveLineAndWord(effLines, t, syncOffsetSec);
+              const frame = findActiveLineAndWord(effLines, smoothT + VISUAL_LEAD_SEC, syncOffsetSec);
               const lineChanged = frame.lineIdx >= 0 && frame.lineIdx !== activeLineIdx;
               const tokenChanged = frame.activeTokenIdx !== activeTokenIdx;
-              const progChanged = Math.abs(frame.lineProgress - activeLineProgress) >= 0.02;
+              const progChanged = Math.abs(frame.lineProgress - activeLineProgress) >= 0.015;
               if (lineChanged) activeLineIdx = frame.lineIdx;
               if (frame.lineIdx >= 0) {
                 activeTokenIdx = frame.activeTokenIdx;
                 activeLineProgress = frame.lineProgress;
               }
               if (lineChanged || tokenChanged || progChanged) {
-                updateActiveLineHighlightDom();
+                updateActiveLineHighlightDom(lineChanged);
                 if (lineChanged) syncControlBarState(song);
               }
             }
+          } else {
+            clockAnchorPerfMs = 0;
           }
         }
         ytRafId = window.requestAnimationFrame(tickSync);
@@ -603,6 +639,10 @@ export async function renderSongLabScreen(
               <span data-song-line-status style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Câu ${activeLineIdx + 1}/${effLines.length}</span>
             </div>
           </div>
+          <div data-song-intro-status style="display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 12px;margin-bottom:10px;border-radius:12px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);">
+            <span data-song-intro-text style="font-size:12.5px;font-weight:800;color:var(--ac-brand-text);"></span>
+            <button type="button" class="btn btn-sm btn-comm" data-song-jump-first style="padding:3px 10px;min-height:26px;font-size:11.5px;">⏩ Nhảy vào câu 1</button>
+          </div>
           ${effLines
             .map((line, idx) => {
               const isAct = idx === activeLineIdx;
@@ -648,6 +688,14 @@ export async function renderSongLabScreen(
           renderStudioRightColumn(song);
         });
       });
+      slot.querySelector('[data-song-jump-first]')?.addEventListener('click', () => {
+        const first = effLines[0];
+        if (!first) return;
+        activeLineIdx = 0;
+        seekVideoToLine(first, true);
+        updateActiveLineHighlightDom(true);
+        syncControlBarState(song);
+      });
       slot.querySelectorAll<HTMLButtonElement>('[data-song-seek-line]').forEach((btn) => {
         btn.addEventListener('click', (ev) => {
           ev.stopPropagation();
@@ -656,7 +704,7 @@ export async function renderSongLabScreen(
           if (!l) return;
           activeLineIdx = i;
           seekVideoToLine(l, true);
-          updateActiveLineHighlightDom();
+          updateActiveLineHighlightDom(true);
           syncControlBarState(song);
         });
       });
@@ -986,6 +1034,7 @@ export async function renderSongLabScreen(
                 <div data-song-video-error style="display:none;font-size:12px;color:var(--ac-warn);font-weight:700;"></div>
 
                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  ${song.youtubeVideoId ? `<button type="button" class="btn btn-sm btn-comm" data-song-jump-hook>▶ Hát từ câu 1</button>` : ''}
                   <button type="button" class="btn btn-sm btn-soft" data-song-loop-toggle aria-pressed="false">${LOOP_SVG} <span>Lặp câu</span></button>
                   <button type="button" class="btn btn-sm btn-soft" data-song-rate="0.75">0.75×</button>
                   <button type="button" class="btn btn-sm btn-soft" data-song-rate="0.85">0.85×</button>
@@ -995,9 +1044,10 @@ export async function renderSongLabScreen(
                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
                   <button type="button" class="btn btn-sm ${showPhonetics ? 'btn-comm' : 'btn-soft'}" data-song-toggle-ph></button>
                   <button type="button" class="btn btn-sm ${showTranslation ? 'btn-comm' : 'btn-soft'}" data-song-toggle-tr></button>
-                  <button type="button" class="btn btn-sm btn-soft" data-song-offset-delta="-0.5" title="Đẩy lời sớm hơn 0.5 giây">-0.5s</button>
+                  <button type="button" class="btn btn-sm btn-soft" data-song-offset-delta="0.5" title="Đẩy lời sớm hơn 0.5 giây (khi lời chạy chậm hơn nhạc)">Lời sớm +0.5s</button>
                   <span data-song-offset-label style="font-size:11.5px;font-weight:800;color:var(--ac-muted);min-width:36px;text-align:center;">${syncOffsetSec >= 0 ? '+' : ''}${syncOffsetSec.toFixed(1)}s</span>
-                  <button type="button" class="btn btn-sm btn-soft" data-song-offset-delta="0.5" title="Lùi lời chậm hơn 0.5 giây">+0.5s</button>
+                  <button type="button" class="btn btn-sm btn-soft" data-song-offset-delta="-0.5" title="Lùi lời chậm hơn 0.5 giây (khi lời chạy nhanh hơn nhạc)">Lời trễ -0.5s</button>
+                  ${song.youtubeVideoId ? `<button type="button" class="btn btn-sm btn-listen" data-song-snap-sync title="Bấm đúng lúc ca sĩ hát vào câu đang chọn để khớp cả bài">⚡ Khớp ngay</button>` : ''}
                   <button type="button" class="btn btn-sm btn-soft" data-song-toggle-lrc>Nhập LRC</button>
                 </div>
 
@@ -1058,10 +1108,32 @@ export async function renderSongLabScreen(
         audioService.playSfx('toggle');
         renderStudioRightColumn(song);
       });
+      body.querySelector('[data-song-jump-hook]')?.addEventListener('click', () => {
+        const eff = getEffectiveLines(song);
+        if (!eff[0]) return;
+        activeLineIdx = 0;
+        seekVideoToLine(eff[0], true);
+        updateActiveLineHighlightDom(true);
+        syncControlBarState(song);
+      });
+      body.querySelector('[data-song-snap-sync]')?.addEventListener('click', () => {
+        const eff = getEffectiveLines(song);
+        const targetLine = eff[activeLineIdx] ?? eff[0];
+        if (!targetLine || !ytPlayer?.getCurrentTime) return;
+        try {
+          const curYt = ytPlayer.getCurrentTime() ?? 0;
+          syncOffsetSec = Math.max(-60, Math.min(60, Math.round((targetLine.startSec - curYt) * 10) / 10));
+          safeStorageSetItem(syncOffsetStorageKey(song.id), String(syncOffsetSec), 'SongLab:offset');
+          audioService.playSfx('ok');
+          syncControlBarState(song);
+        } catch {
+          // ignore
+        }
+      });
       body.querySelectorAll<HTMLButtonElement>('[data-song-offset-delta]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const delta = Number(btn.dataset.songOffsetDelta) || 0;
-          syncOffsetSec = Math.max(-10, Math.min(10, Math.round((syncOffsetSec + delta) * 10) / 10));
+          syncOffsetSec = Math.max(-60, Math.min(60, Math.round((syncOffsetSec + delta) * 10) / 10));
           safeStorageSetItem(syncOffsetStorageKey(song.id), String(syncOffsetSec), 'SongLab:offset');
           syncControlBarState(song);
         });
@@ -1224,7 +1296,11 @@ export async function renderSongLabScreen(
     });
     body.querySelectorAll<HTMLImageElement>('.yc-song-cover-img').forEach((img) => {
       img.addEventListener('error', () => {
-        img.style.display = 'none';
+        if (img.src.includes('/hqdefault.jpg')) {
+          img.src = img.src.replace('/hqdefault.jpg', '/mqdefault.jpg');
+        } else {
+          img.style.display = 'none';
+        }
       });
     });
     const searchEl = body.querySelector<HTMLInputElement>('[data-song-search]');
