@@ -49,11 +49,18 @@ export async function renderMasteryAndGenZScreen(
   let quizScore = 0;
   let quizPicked: string | null = null;
   let quizPool: ZhGenZEntry[] = [];
+  let quizOptionsByIdx: string[][] = [];
   let savedToast = '';
 
   const startGenZQuiz = () => {
     const shuffled = [...ZH_GENZ_SLANG].sort(() => Math.random() - 0.5);
     quizPool = shuffled.slice(0, 5);
+    quizOptionsByIdx = quizPool.map((q) => {
+      const distractors = ZH_GENZ_SLANG.filter((x) => x.id !== q.id)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+      return [q.meaningVi, ...distractors.map((d) => d.meaningVi)].sort(() => Math.random() - 0.5);
+    });
     quizIdx = 0;
     quizScore = 0;
     quizPicked = null;
@@ -177,11 +184,7 @@ export async function renderMasteryAndGenZScreen(
           </section>
         `;
       }
-      const distractors = ZH_GENZ_SLANG.filter((x) => x.id !== q.id)
-        .slice(0, 12)
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 3);
-      const opts = [q.meaningVi, ...distractors.map((d) => d.meaningVi)].sort();
+      const opts = quizOptionsByIdx[quizIdx] ?? [q.meaningVi];
       return `
         <section class="clay-card" data-genz-quiz-card style="padding:22px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">

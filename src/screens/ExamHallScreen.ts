@@ -594,7 +594,7 @@ export async function renderExamHallScreen(
     const wmText = `${holderName || 'YUBAO'} · Bậc ${selectedBand} · ${new Date().toISOString().slice(0, 16)}`;
 
     return `
-      <div class="yc-exam-kiosk" data-exam-kiosk="1" style="position:relative;">
+      <div class="yc-exam-kiosk" data-exam-kiosk="1" style="position:relative;max-width:100%;overflow-x:hidden;">
         <div aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;opacity:0.04;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;transform:rotate(-24deg);z-index:2;color:var(--ac-ink);user-select:none;">
           ${escapeHtml(wmText)}
         </div>
@@ -917,6 +917,11 @@ export async function renderExamHallScreen(
       const proc = resolveProctoringTierForBand(selectedBand, mode);
       if (mode === 'official' && holderName.trim().length < 2) {
         preflightErr = 'Vui lòng nhập đầy đủ họ và tên để ghi trên Hồ Sơ Năng Lực Số.';
+        render();
+        return;
+      }
+      if (mode === 'official' && !speakerPassed) {
+        preflightErr = 'Ca thi Chính thức yêu cầu kiểm tra loa và nhập đúng 2 số nghe được (48) trước khi vào phần Nghe 1 lượt.';
         render();
         return;
       }

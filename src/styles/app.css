@@ -4595,10 +4595,17 @@ html.ac-font-large .yb-practice-label {
   }
 }
 
+.ac-stage-bar {
+  flex-wrap: wrap !important;
+  row-gap: 4px;
+  overflow-x: visible !important;
+}
+
 .ac-stage-tab.is-pro-link {
   text-decoration: none;
   color: var(--ac-brand-text);
   font-weight: 800;
+  white-space: nowrap;
 }
 
 .ac-stage-tab.is-pro-link.is-exam-accent {

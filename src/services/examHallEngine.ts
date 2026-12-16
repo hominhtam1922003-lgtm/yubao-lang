@@ -426,13 +426,29 @@ export async function buildDynamicExamSectionsAsync(
     return out;
   };
 
+  const pickSentenceDistractors = (excludeText: string, seedIdx: number): string[] => {
+    const seen = new Set<string>([excludeText.trim()]);
+    const out: string[] = [];
+    for (let j = 1; j < bandPool.length && out.length < 3; j++) {
+      const cand = bandPool[(seedIdx * 7 + j * 13) % bandPool.length];
+      const sentVi = cand.ex?.[0]?.v?.trim();
+      if (!sentVi || seen.has(sentVi)) continue;
+      seen.add(sentVi);
+      out.push(sentVi);
+    }
+    return out;
+  };
+
   const extraListen: ExamQuestionItem[] = [];
   for (let i = 0; i < 12 && i < picked.length; i++) {
     const w = picked[i];
     const ex = w.ex?.[0];
-    const audioText = ex?.h || w.h;
-    const correctVi = (ex?.v || w.v).trim();
-    const dists = pickDistractors(w, 'v', i);
+    // Đảm bảo công bằng chiều dài (chống Length Cue-Bias): câu mẫu đi với 3 câu nhiễu, từ đơn đi với 3 nghĩa từ đơn
+    const sentenceDists = ex?.v ? pickSentenceDistractors(ex.v, i) : [];
+    const useSentence = Boolean(ex?.h && ex?.v && sentenceDists.length >= 3);
+    const audioText = useSentence ? ex!.h : w.h;
+    const correctVi = (useSentence ? ex!.v : w.v).trim();
+    const dists = useSentence ? sentenceDists : pickDistractors(w, 'v', i);
     if (dists.length < 3) continue;
     const options = [correctVi, ...dists];
     const swap = i % 4;
@@ -441,7 +457,7 @@ export async function buildDynamicExamSectionsAsync(
       id: `l-dyn-${band}-${i + 1}`,
       section: 'listening',
       kind: 'mcq',
-      promptVi: ex ? 'Nghe câu nói thực tế và chọn ý đúng nhất:' : 'Nghe phát âm từ vựng Bậc ' + band + ' và chọn nghĩa đúng:',
+      promptVi: useSentence ? 'Nghe câu nói thực tế và chọn ý đúng nhất:' : 'Nghe phát âm từ vựng Bậc ' + band + ' và chọn nghĩa đúng:',
       audioText,
       options,
       correctIndex: swap,
