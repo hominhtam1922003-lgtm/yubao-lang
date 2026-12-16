@@ -16,9 +16,10 @@ import {
 import { addCardToSrs, ensureProgress, ensureSettings, recordStudyActivity } from '../services/srsEngine';
 import {
   getBandMicroUnit,
+  getCumulativeTaughtBandContext,
   loadTenBandDictionaryWords,
   markBandUnitCompleted,
-  partitionWordsByTenBands,
+  pickZeroLeakBandExample,
   type BandDictWord,
 } from '../services/tenBandCurriculumEngine';
 import { renderArticulationCoachHtml } from '../services/zhArticulationCoach';
@@ -36,12 +37,18 @@ interface BandQuestion {
   explainVi: string;
 }
 
-function buildBandQuestions(unitWords: BandDictWord[], bandPool: BandDictWord[]): BandQuestion[] {
+export function buildBandQuestions(
+  unitWords: BandDictWord[],
+  taughtWords: BandDictWord[],
+  taughtChars: ReadonlySet<string>,
+): BandQuestion[] {
   const qs: BandQuestion[] = [];
+  // Chỉ lấy đáp án nhiễu từ đúng tập ĐÃ DẠY (`unitWords` + các bài trước trong `taughtWords`) — tuyệt đối 0 từ tương lai!
+  const recentTaught = taughtWords.slice(-80).reverse();
   const pickDistractors = (exclude: BandDictWord, field: 'v' | 'h'): string[] => {
     const out: string[] = [];
     const seen = new Set<string>([exclude[field].trim()]);
-    const candidates = [...unitWords, ...bandPool.slice(0, 60)];
+    const candidates = [...unitWords, ...recentTaught];
     for (const c of candidates) {
       const val = c[field].trim();
       if (!val || seen.has(val)) continue;
@@ -67,10 +74,11 @@ function buildBandQuestions(unitWords: BandDictWord[], bandPool: BandDictWord[])
     });
   }
 
-  // Vòng 2: Điền chỗ trống trong ví dụ thật (nếu có ví dụ chứa từ) hoặc Nghĩa -> Chọn Hán tự chuẩn
+  // Vòng 2: Điền chỗ trống CHỈ khi 100% chữ Hán trong câu ví dụ đã được dạy (`pickZeroLeakBandExample`);
+  // nếu chưa đủ chữ đã học thì chuyển sang Nghĩa -> Chọn Hán tự (0 chữ lạ!).
   for (let i = 0; i < unitWords.length; i++) {
     const w = unitWords[i];
-    const matchingEx = w.ex?.find((e) => e.h && e.h.includes(w.h));
+    const matchingEx = pickZeroLeakBandExample(w, taughtChars);
     const opts = [w.h.trim(), ...pickDistractors(w, 'h')].sort((a, b) => ((a.charCodeAt(0) + i) % 7) - ((b.charCodeAt(0) + i) % 7));
     if (matchingEx) {
       qs.push({
@@ -125,8 +133,8 @@ export async function renderBandLessonScreen(
     return () => {};
   }
 
-  const bandPool = partitionWordsByTenBands(allWords).get(safeBand) ?? unit.words;
-  const questions = buildBandQuestions(unit.words, bandPool);
+  const { taughtWords, taughtChars } = getCumulativeTaughtBandContext(allWords, unit.band, unit.unitIndex);
+  const questions = buildBandQuestions(unit.words, taughtWords, taughtChars);
   let phase: 'intro' | 'quiz' | 'done' = 'intro';
   let qIdx = 0;
   let correctCount = 0;
@@ -201,14 +209,15 @@ export async function renderBandLessonScreen(
                       ${w.hv ? `<span class="yw-room-pill" style="font-size:11px;padding:2px 8px;">Hán–Việt: ${escapeHtml(w.hv)}</span>` : ''}
                     </div>
                     <div style="font-size:15px;font-weight:800;color:var(--ac-ink);margin-top:4px;">${escapeHtml(w.v)}</div>
-                    ${
-                      w.ex?.[0]
+                    ${(() => {
+                      const safeEx = pickZeroLeakBandExample(w, taughtChars);
+                      return safeEx
                         ? `<div style="margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);font-size:13px;">
-                            <div class="hanzi" style="font-weight:700;color:var(--ac-ink);">${escapeHtml(formatHanziForDisplay(w.ex[0].h))}</div>
-                            <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">${escapeHtml(w.ex[0].v)}</div>
+                            <div class="hanzi" style="font-weight:700;color:var(--ac-ink);">${escapeHtml(formatHanziForDisplay(safeEx.h))}</div>
+                            <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">${escapeHtml(safeEx.v)}</div>
                           </div>`
-                        : ''
-                    }
+                        : '';
+                    })()}
                   </div>
                   <div style="display:flex;gap:6px;flex-wrap:wrap;">
                     <button type="button" class="btn btn-sm btn-listen" data-band-play="${idx}|1">Nghe 1.0×</button>

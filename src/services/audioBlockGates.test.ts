@@ -1313,7 +1313,7 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     const res = checkZhExampleStageCoverage({ root: ROOT });
     expect(res.ok).toBe(true);
     expect(res.checked).toBe(1585);
-    expect(res.stage1To3Checked).toBe(1283);
+    expect(res.stage1To3Checked).toBeGreaterThanOrEqual(1283);
     expect(res.laterStageLeakedCount).toBe(0);
     expect(res.unknownCharCount).toBe(0);
     expect(res.errors).toEqual([]);

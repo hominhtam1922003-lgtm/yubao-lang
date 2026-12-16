@@ -96,39 +96,13 @@
       }
     ],
     "audio": "audio/teacher-269402eba4ee.mp3",
-    "topicId": 28,
+    "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Luyện",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Luyện\", bộ 纟 — mịch (sợi tơ)",
     "usageNoteVi": "Động từ diễn tả hành động \"luyện\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我每天晚上练写汉字。 (Tối nào mình cũng luyện viết chữ Hán.)."
-  },
-  {
-    "id": "w4-005",
-    "hanzi": "聊",
-    "pinyin": "liáo",
-    "meaningVi": "trò chuyện, tán gẫu",
-    "radical": "耳",
-    "level": 4,
-    "frequency": 2302,
-    "mnemonic": "Gắn với bộ nhĩ (đôi tai), ghi nhớ cụm 「聊」 (liáo) = trò chuyện, tán gẫu.",
-    "examples": [
-      {
-        "hanzi": "老朋友见面聊了好久。",
-        "pinyin": "lǎo péng you jiàn miàn liáo le hǎo jiǔ.",
-        "vi": "Bạn cũ gặp nhau trò chuyện rất lâu.",
-        "audio": "audio/teacher-596a69e3c530.mp3"
-      }
-    ],
-    "audio": "audio/teacher-48d899543213.mp3",
-    "topicId": 27,
-    "ageBand": "7-11",
-    "hanViet": "Liêu",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Động từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Liêu\", bộ 耳 — nhĩ (tai)",
-    "usageNoteVi": "Dùng nói việc \"trò chuyện\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 老朋友见面聊了好久。 (Bạn cũ gặp nhau trò chuyện rất lâu.)."
   },
   {
     "id": "w4-006",
@@ -945,7 +919,7 @@
       }
     ],
     "audio": "audio/teacher-ad93e0c7cbc4.mp3",
-    "topicId": 27,
+    "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Loát",
     "falseFriendLevel": 0,
@@ -2494,7 +2468,7 @@
       }
     ],
     "audio": "audio/teacher-25224473b1c9.mp3",
-    "topicId": 28,
+    "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Tảo",
     "falseFriendLevel": 0,
@@ -2713,32 +2687,6 @@
     "partOfSpeech": "Liên từ",
     "literalVi": "另 (Lánh) + 一 (một) + 方 (Phương) + 面 (mặt)",
     "usageNoteVi": "Dùng nối hai vế câu theo quan hệ \"mặt khác\", giúp câu mạch lạc hơn. Vd: 另一方面，这样也比较方便。 (Mặt khác, làm như vậy cũng khá tiện lợi.)."
-  },
-  {
-    "id": "w4-105",
-    "hanzi": "园",
-    "pinyin": "yuán",
-    "meaningVi": "vườn",
-    "radical": "囗",
-    "level": 4,
-    "frequency": 4873,
-    "mnemonic": "Gắn với bộ 囗, ghi nhớ cụm 「园」 (yuán) = vườn.",
-    "examples": [
-      {
-        "hanzi": "夏天园里的树下很凉快。",
-        "pinyin": "xià tiān yuán lǐ de shù xià hěn liáng kuai.",
-        "vi": "Mùa hè dưới bóng cây trong vườn rất mát mẻ.",
-        "audio": "audio/teacher-9d82cf3cda2a.mp3"
-      }
-    ],
-    "audio": "audio/teacher-23a86b161d9c.mp3",
-    "topicId": 25,
-    "ageBand": "7-11",
-    "hanViet": "Viên",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Viên\", bộ 囗 — vi (bao quanh)",
-    "usageNoteVi": "Từ gọi tên \"vườn\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 夏天园里的树下很凉快。 (Mùa hè dưới bóng cây trong vườn rất mát mẻ.)."
   },
   {
     "id": "w4-106",

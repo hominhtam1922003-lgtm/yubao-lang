@@ -418,7 +418,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           const allowedStageWordIds = new Set(stageWords.map((w) => w.id));
           fsrsDueWords = filterZhWordsForAgeBand(
             mapFsrsCardsToWordItems(dueCards, stageWords, stageId).filter((w) => {
-              // B1: Khởi động CHỈ kéo từ thực sự thuộc kho hợp lệ của chặng/nhóm tuổi & bài đã học (chặn 确实/订单/BCT/từ bài sau!)
+              // B1 & Zero-Leak: Khởi động CHỈ kéo từ thực sự thuộc các bài trước MÀ NGƯỜI HỌC ĐÃ HOÀN THÀNH (`priorWordIds`)
+              // Tuyệt đối chặn thẻ lạ từ từ điển/truyện/bài chưa hoàn thành lọt vào "Khởi động · Ôn nhanh từ cũ"!
+              if (!priorWordIds.has(w.id)) return false;
               if (futureTopicWordIds.has(w.id)) return false;
               if (ageBand !== 'adult' && !allowedStageWordIds.has(w.id)) return false;
               if (ageBand !== 'adult' && /^w-bc-/i.test(w.id)) return false;
@@ -2071,15 +2073,23 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                   <div style="padding:8px 12px;border-radius:10px;background:var(--ac-sky-soft);font-weight:800;font-size:14px;color:var(--ac-sky-deep);margin-bottom:8px;">${escapeHtml(topicGrammar.formula)}</div>
                   <div style="font-size:14px;line-height:1.55;color:var(--ac-ink-2);">${escapeHtml(adaptedGExplain.simpleVi)}</div>
                   ${renderLearnMoreDetailsHtml(adaptedGExplain.deeperVi, ageBand, escapeHtml)}
-                  ${
-                    topicGrammar.examples?.[0]
+                  ${(() => {
+                    const taughtIntroChars = new Set<string>();
+                    for (const tw of [...taughtZhPoolForDrill, ...introWords]) {
+                      for (const ch of Array.from(tw.hanzi.replace(/[^\u4e00-\u9fff]/g, ''))) taughtIntroChars.add(ch);
+                    }
+                    const safeGrammarEx = (topicGrammar.examples ?? []).find((ex) => {
+                      const cs = Array.from((ex.hanzi ?? '').replace(/[^\u4e00-\u9fff]/g, ''));
+                      return cs.length > 0 && cs.every((c) => taughtIntroChars.has(c));
+                    });
+                    return safeGrammarEx
                       ? `<div style="margin-top:10px;padding:10px 12px;border-radius:11px;background:var(--ac-surface);border:1.5px solid var(--ac-border);">
-                          ${!userManuallyDisabledPinyin ? `<div class="pinyin" style="font-size:14px;">${colorizeTonePinyin(topicGrammar.examples[0].pinyin)}</div>` : ''}
-                          <div class="hanzi" style="font-size:22px;margin:2px 0;">${escapeHtml(formatHanziForDisplay(topicGrammar.examples[0].hanzi))}</div>
-                          <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(topicGrammar.examples[0].vi)}</div>
+                          ${!userManuallyDisabledPinyin ? `<div class="pinyin" style="font-size:14px;">${colorizeTonePinyin(safeGrammarEx.pinyin)}</div>` : ''}
+                          <div class="hanzi" style="font-size:22px;margin:2px 0;">${escapeHtml(formatHanziForDisplay(safeGrammarEx.hanzi))}</div>
+                          <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(safeGrammarEx.vi)}</div>
                         </div>`
-                      : ''
-                  }
+                      : '';
+                  })()}
                 </div>`;
                 })()
               : ''
@@ -3090,9 +3100,17 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             pickedMeaningVi: pickedWord?.meaningVi,
             pickedPhonetic: effectiveShowPy ? (pickedWord?.pinyin ?? pickedOpt?.sub) : undefined,
             expectedPhonetic: effectiveShowPy ? (q.sentencePinyin ?? q.pinyin ?? q.sourceWord?.pinyin) : undefined,
-            expectedExample: q.sourceWord?.examples?.[0]
-              ? { target: q.sourceWord.examples[0].hanzi, vi: q.sourceWord.examples[0].vi }
-              : undefined,
+            expectedExample: (() => {
+              const taughtChars = new Set<string>();
+              for (const tw of taughtZhPoolForDrill) {
+                for (const ch of Array.from(tw.hanzi.replace(/[^\u4e00-\u9fff]/g, ''))) taughtChars.add(ch);
+              }
+              const safeEx = (q.sourceWord?.examples ?? []).find((ex) => {
+                const cs = Array.from((ex.hanzi ?? '').replace(/[^\u4e00-\u9fff]/g, ''));
+                return cs.length > 0 && cs.every((c) => taughtChars.has(c));
+              });
+              return safeEx ? { target: safeEx.hanzi, vi: safeEx.vi } : undefined;
+            })(),
           });
           bullets = (res.bulletsVi ?? []).filter((b) => Boolean(b?.trim()));
         } catch {

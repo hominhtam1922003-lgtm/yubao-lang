@@ -1464,10 +1464,23 @@ export function buildLangLessonSession(params: {
       return false;
     };
 
+    const isPatternChoiceAllowed = (choiceText: string): boolean => {
+      const clean = choiceText.trim();
+      if (!clean) return false;
+      const lower = clean.toLowerCase();
+      if (lexicon.taughtTokens.has(lower) || lexicon.grammarGlueTokens.has(lower)) return true;
+      if (lang === 'ja' && (lexicon.taughtJaUnits.has(clean) || /^(?:い|かった|くない|くなかった|ました|ません|ます|です|でした|て|た|ない)$/.test(clean))) {
+        return true;
+      }
+      return validateSentenceAgainstTaught(lang, clean, lexicon).ok;
+    };
+
     const validUnitPatterns = unit.patterns.filter((p) => {
       const ans = p.answer.trim().toLowerCase();
       if (!ans || !Array.isArray(p.choices) || p.choices.length < 2) return false;
-      const uniq = new Set(p.choices.map((c) => c.text.trim().toLowerCase()).filter(Boolean));
+      if (!isPatternChoiceAllowed(p.answer)) return false;
+      const allowedChoices = p.choices.filter((c) => isPatternChoiceAllowed(c.text));
+      const uniq = new Set(allowedChoices.map((c) => c.text.trim().toLowerCase()).filter(Boolean));
       return uniq.size >= 2 && uniq.has(ans);
     });
     const taughtUnitPatterns = validUnitPatterns.filter(isPatternCoveredByTaughtOrGrammar);
@@ -1480,7 +1493,7 @@ export function buildLangLessonSession(params: {
       const seenPatText = new Set<string>();
       for (const c of pat.choices) {
         const k = c.text.trim().toLowerCase();
-        if (!k || seenPatText.has(k)) continue;
+        if (!k || seenPatText.has(k) || !isPatternChoiceAllowed(c.text)) continue;
         seenPatText.add(k);
         dedupChoices.push(c);
       }

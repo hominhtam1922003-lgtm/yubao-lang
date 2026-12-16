@@ -32,7 +32,11 @@ export type UiSfxKind =
 const SFX_ENABLED_STORAGE_KEY = 'yubao-sfx-enabled-v1';
 export const SFX_CHANGE_EVENT = 'yubao:sfx-change';
 
-const base = import.meta.env.BASE_URL;
+const base =
+  typeof import.meta !== 'undefined' &&
+  typeof (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL === 'string'
+    ? (import.meta as unknown as { env: { BASE_URL: string } }).env.BASE_URL
+    : '/';
 const DEFAULT_STALLED_TIMEOUT_MS = 8_000;
 export const NATIVE_AUDIO_CACHE_NAME = 'yubao-native-audio-v1';
 

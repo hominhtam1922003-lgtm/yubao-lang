@@ -150,9 +150,10 @@ describe('Tab 2 Wave 11/12 (Phần A + Phần B): Cổng khoá hồi quy toàn k
     expect(JAPANESE_COURSE.units.flatMap((u) => u.words).filter((w) => /[āīūēōĀĪŪĒŌ]/.test(w.phonetic || ''))).toEqual([]);
 
     // Pinyin viết hoa sai trong ZH đã sửa
+    const zhS1 = readJson<WordItem[]>('content/stage-1/words.json');
     const zhS2 = readJson<WordItem[]>('content/stage-2/words.json');
     const zhS4 = readJson<WordItem[]>('content/stage-4/words.json');
-    expect(zhS2.find((w) => w.id === 'w2-145')?.pinyin).toBe('zuǒ');
+    expect([...zhS1, ...zhS2].find((w) => w.id === 'w2-145')?.pinyin).toBe('zuǒ');
     expect(zhS4.find((w) => w.id === 'w4-089')?.pinyin).toBe('xī fāng');
   });
 

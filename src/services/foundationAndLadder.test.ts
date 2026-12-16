@@ -100,29 +100,35 @@ describe('Chặng 0 Nhập môn (ZH/JA/EN) & Bậc thang Tiếng Trung 1→2→3
     expect(getFoundationGateState('zh', 2, 0).mainPathUnlocked).toBe(true);
   });
 
-  it('Tiếng Trung Chủ đề 1 đi đúng bậc thang cứng 1 chữ → 2 chữ → 3 chữ tăng dần (0 trộn cụm 2-3 chữ lên Bài 1)', () => {
+  it('Tiếng Trung Chủ đề 1 đi đúng bậc thang cứng 1 chữ → 2 chữ → 3 chữ tăng dần (0 trộn cụm 2-3 chữ lên Bài 1 & 0 đảo ngược chữ đơn sau từ ghép)', () => {
     const stage1Topics = curriculum.stages[0].topics;
     const t1Micro = buildTopicMicroLessons(1, stage1Topics, stage1Words, stage1Lessons);
-    const t1Core = t1Micro.filter((m) => m.isCore);
-    expect(t1Core.length).toBeGreaterThanOrEqual(6);
+    const t1CoreOne = t1Micro.filter((m) => m.groupKey === 'core');
+    const t1Two = t1Micro.filter((m) => m.groupKey === 'dialogue');
+    const t1Expand = t1Micro.filter((m) => m.groupKey === 'expand');
+    expect(t1CoreOne.length).toBeGreaterThanOrEqual(3);
+    expect(t1Two.length).toBeGreaterThanOrEqual(2);
+    expect(t1Expand.length).toBeGreaterThanOrEqual(2);
 
-    // 3 bài đầu tiên 100% là chữ đơn 1 chữ (你 我 好 吗 | 很 是 不 他 | 您 人 请 见 们)
-    for (const ml of t1Core.slice(0, 3)) {
+    // 3 bài đầu tiên 100% là chữ đơn nền tảng (你 我 好 吗 | 很 是 不 他 | 您 人 请 见 们), và TOÀN BỘ Bậc 1 đều là 1 chữ
+    expect(t1CoreOne[0].words.map((w) => w.hanzi)).toEqual(['你', '我', '好', '吗']);
+    expect(t1CoreOne[1].words.map((w) => w.hanzi)).toEqual(['很', '是', '不', '他']);
+    expect(t1CoreOne[2].words.map((w) => w.hanzi)).toEqual(['您', '人', '请', '见', '们']);
+    for (const ml of t1CoreOne) {
       expect(ml.words.every((w) => w.hanzi.length === 1), ml.labelVi).toBe(true);
     }
-    expect(t1Core[0].words.map((w) => w.hanzi)).toEqual(['你', '我', '好', '吗']);
-    expect(t1Core[1].words.map((w) => w.hanzi)).toEqual(['很', '是', '不', '他']);
-    expect(t1Core[2].words.map((w) => w.hanzi)).toEqual(['您', '人', '请', '见', '们']);
 
-    // Các bài kế tiếp là từ ghép 2 chữ rồi mới tới cụm giao tiếp 3 chữ
-    const multiCharLessons = t1Core.slice(3);
-    expect(multiCharLessons.length).toBeGreaterThanOrEqual(2);
-    for (const ml of multiCharLessons) {
-      expect(ml.words.length, ml.labelVi).toBeGreaterThanOrEqual(4);
+    // Bậc 2 · Ghép từ 2 chữ 100% là từ 2 chữ (tuyệt đối không nhồi cụm 3 chữ vào Bậc 2!)
+    for (const ml of t1Two) {
+      expect(ml.words.every((w) => w.hanzi.length === 2), ml.labelVi).toBe(true);
+    }
+
+    // Mở rộng đi tiếp từ 2 chữ -> 3 chữ ở các bài cuối, tuyệt đối không quay ngược về 1 chữ
+    for (const ml of t1Expand) {
       expect(ml.words.every((w) => w.hanzi.length >= 2), ml.labelVi).toBe(true);
     }
-    const lastCore = t1Core[t1Core.length - 1];
-    expect(lastCore.words.every((w) => w.hanzi.length >= 3), lastCore.labelVi).toBe(true);
+    const lastLesson = t1Micro[t1Micro.length - 1];
+    expect(lastLesson.words.every((w) => w.hanzi.length >= 3), lastLesson.labelVi).toBe(true);
 
     // Không còn 冰, 半 hay số đếm 一~十 trong Chủ đề 1
     const allT1Hanzi = new Set(t1Micro.flatMap((m) => m.words.map((w) => w.hanzi)));

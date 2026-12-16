@@ -308,32 +308,6 @@
     "falseFriendLevel": 0
   },
   {
-    "id": "w2-011",
-    "hanzi": "球",
-    "pinyin": "qiú",
-    "meaningVi": "quả bóng, cầu",
-    "radical": "王",
-    "level": 2,
-    "frequency": 518,
-    "mnemonic": "Gắn với bộ ngọc (viên ngọc quý), ghi nhớ cụm 「球」 (qiú) = quả bóng, cầu.",
-    "examples": [
-      {
-        "hanzi": "球跑到桌子下面去了！",
-        "pinyin": "qiú pǎo dào zhuō zi xià miàn qù le!",
-        "vi": "Quả bóng lăn xuống dưới gầm bàn rồi!",
-        "audio": "audio/teacher-3bed90f81791.mp3"
-      }
-    ],
-    "audio": "audio/teacher-ca0627563344.mp3",
-    "topicId": 9,
-    "ageBand": "7-11",
-    "hanViet": "Cầu",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Cầu\", bộ 王 — vương/ngọc",
-    "usageNoteVi": "Từ gọi tên \"quả bóng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 球跑到桌子下面去了！ (Quả bóng lăn xuống dưới gầm bàn rồi!)."
-  },
-  {
     "id": "w2-012",
     "hanzi": "跑",
     "pinyin": "pǎo",
@@ -352,7 +326,7 @@
       }
     ],
     "audio": "audio/teacher-0b222da19b1b.mp3",
-    "topicId": 10,
+    "topicId": 9,
     "ageBand": "7-11",
     "hanViet": "Bào",
     "falseFriendLevel": 0,
@@ -602,32 +576,6 @@
     "partOfSpeech": "Động từ",
     "literalVi": "介 (Giới) + 绍 (Thiệu)",
     "usageNoteVi": "Động từ diễn tả hành động \"giới thiệu\", phủ định bằng 不 hoặc 没 phía trước. Vd: 请给我们介绍一下儿北京。 (Xin hãy giới thiệu một chút về Bắc Kinh cho chúng mình nhé.)."
-  },
-  {
-    "id": "w2-021",
-    "hanzi": "票",
-    "pinyin": "piào",
-    "meaningVi": "vé, phiếu, tiền giấy",
-    "radical": "示",
-    "level": 2,
-    "frequency": 956,
-    "mnemonic": "Gắn với bộ thị (nghi lễ), ghi nhớ cụm 「票」 (piào) = vé, phiếu, tiền giấy.",
-    "examples": [
-      {
-        "hanzi": "这几张票都在我包里。",
-        "pinyin": "zhè jǐ zhāng piào dōu zài wǒ bāo lǐ.",
-        "vi": "Mấy tấm vé này đều ở trong túi mình.",
-        "audio": "audio/teacher-5d32318268c2.mp3"
-      }
-    ],
-    "audio": "audio/teacher-fd1ae91a4841.mp3",
-    "topicId": 16,
-    "ageBand": "12+",
-    "hanViet": "Phiếu",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Phiếu\", bộ 示 — thị (tế lễ)",
-    "usageNoteVi": "Danh từ chỉ \"vé\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 这几张票都在我包里。 (Mấy tấm vé này đều ở trong túi mình.)."
   },
   {
     "id": "w2-022",
@@ -953,32 +901,6 @@
     "partOfSpeech": "Động từ",
     "literalVi": "旅 (Lữ) + 游 (bơi)",
     "usageNoteVi": "Chỉ hành động \"du lịch\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 我们秋天想去北京旅游。 (Mùa thu chúng mình muốn đi Bắc Kinh du lịch.)."
-  },
-  {
-    "id": "w2-033",
-    "hanzi": "题",
-    "pinyin": "tí",
-    "meaningVi": "đề thi, câu hỏi",
-    "radical": "页",
-    "level": 2,
-    "frequency": 2690,
-    "mnemonic": "Gắn với bộ hiệt (đầu / trang giấy), ghi nhớ cụm 「题」 (tí) = đề thi, câu hỏi.",
-    "examples": [
-      {
-        "hanzi": "我想问你一个问题。",
-        "pinyin": "wǒ xiǎng wèn nǐ yī ge wèn tí.",
-        "vi": "Tôi muốn hỏi bạn một vấn đề.",
-        "audio": "audio/teacher-2ce5634f7ac5.mp3"
-      }
-    ],
-    "audio": "audio/teacher-597cf9cc6e42.mp3",
-    "topicId": 11,
-    "ageBand": "7-11",
-    "hanViet": "Đề",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Đề\", bộ 页 — hiệt (đầu, trang)",
-    "usageNoteVi": "Dùng gọi \"đề thi\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我想问你一个问题。 (Tôi muốn hỏi bạn một vấn đề.)."
   },
   {
     "id": "w2-034",
@@ -1608,32 +1530,6 @@
     "falseFriendLevel": 0
   },
   {
-    "id": "w2-064",
-    "hanzi": "出",
-    "pinyin": "chū",
-    "meaningVi": "ra, xuất hiện, sản xuất",
-    "radical": "凵",
-    "level": 2,
-    "frequency": 85,
-    "mnemonic": "Gắn với bộ 凵, ghi nhớ cụm 「出」 (chū) = ra, xuất hiện, sản xuất.",
-    "examples": [
-      {
-        "hanzi": "我今天没出过房间。",
-        "pinyin": "wǒ jīn tiān méi chū guò fáng jiān.",
-        "vi": "Hôm nay mình chưa từng ra khỏi phòng.",
-        "audio": "audio/teacher-8edbc95825c2.mp3"
-      }
-    ],
-    "audio": "audio/teacher-28350bb92055.mp3",
-    "topicId": 12,
-    "ageBand": "12+",
-    "hanViet": "Xuất",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Động từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Xuất\", bộ 凵 — khung há miệng, hố",
-    "usageNoteVi": "Dùng nói việc \"ra\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 我今天没出过房间。 (Hôm nay mình chưa từng ra khỏi phòng.)."
-  },
-  {
     "id": "w2-066",
     "hanzi": "这样",
     "pinyin": "zhè yàng",
@@ -1660,32 +1556,6 @@
     "usageNoteVi": "Dùng thay cho người, vật, nơi chốn hay câu hỏi \"như thế này\" trong giao tiếp. Vd: 这样学习中文很快！ (Học tiếng Trung như thế này nhanh thật đấy!)."
   },
   {
-    "id": "w2-071",
-    "hanzi": "时",
-    "pinyin": "shí",
-    "meaningVi": "thời gian, khi",
-    "radical": "日",
-    "level": 2,
-    "frequency": 115,
-    "mnemonic": "Gắn với bộ nhật (mặt trời / thời gian), ghi nhớ cụm 「时」 (shí) = thời gian, khi.",
-    "examples": [
-      {
-        "hanzi": "我吃午饭时喜欢看电视。",
-        "pinyin": "wǒ chī wǔ fàn shí xǐ huan kàn diàn shì.",
-        "vi": "Lúc ăn trưa mình thích xem tivi.",
-        "audio": "audio/teacher-2ec7cb6c76fb.mp3"
-      }
-    ],
-    "audio": "audio/teacher-a7a0da5b7441.mp3",
-    "topicId": 10,
-    "ageBand": "7-11",
-    "hanViet": "Thời",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Thời\", bộ 日 — nhật (mặt trời, thời gian)",
-    "usageNoteVi": "Từ gọi tên \"thời gian\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我吃午饭时喜欢看电视。 (Lúc ăn trưa mình thích xem tivi.)."
-  },
-  {
     "id": "w2-074",
     "hanzi": "开始",
     "pinyin": "kāi shǐ",
@@ -1710,32 +1580,6 @@
     "partOfSpeech": "Động từ",
     "literalVi": "开 (mở) + 始 (Thủy)",
     "usageNoteVi": "Động từ diễn tả hành động \"bắt đầu\", phủ định bằng 不 hoặc 没 phía trước. Vd: 电影八点半开始。 (Phim bắt đầu lúc tám giờ rưỡi.)."
-  },
-  {
-    "id": "w2-076",
-    "hanzi": "打",
-    "pinyin": "dǎ",
-    "meaningVi": "tá (đơn vị 12 cái)",
-    "radical": "扌",
-    "level": 2,
-    "frequency": 153,
-    "mnemonic": "Gắn với bộ tài gẩy (hành động bằng tay), ghi nhớ cụm 「打」 (dǎ) = tá (đơn vị 12 cái).",
-    "examples": [
-      {
-        "hanzi": "下午我们一起打篮球吧！",
-        "pinyin": "xià wǔ wǒ men yī qǐ dǎ lán qiú ba!",
-        "vi": "Chiều nay chúng mình cùng đi chơi bóng rổ nhé!",
-        "audio": "audio/teacher-bfe388686a61.mp3"
-      }
-    ],
-    "audio": "audio/teacher-94141f0009e0.mp3",
-    "topicId": 10,
-    "ageBand": "7-11",
-    "hanViet": "Đả",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Động từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Đả\", bộ 扌 — tài gẩy (động tác tay)",
-    "usageNoteVi": "Dùng nói việc \"tá\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 下午我们一起打篮球吧！ (Chiều nay chúng mình cùng đi chơi bóng rổ nhé!)."
   },
   {
     "id": "w2-079",
@@ -1817,85 +1661,6 @@
     "usageNoteVi": "Chỉ hành động \"đứng lên\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 现在我想起来了。 (Hiện tại tôi nhớ ra rồi.)."
   },
   {
-    "id": "w2-083",
-    "hanzi": "手",
-    "pinyin": "shǒu",
-    "meaningVi": "tay, người giỏi (lĩnh vực nào đó)",
-    "radical": "手",
-    "level": 2,
-    "frequency": 190,
-    "mnemonic": "Gắn với bộ thủ (bàn tay), ghi nhớ cụm 「手」 (shǒu) = tay, người giỏi (lĩnh vực nào đó).",
-    "examples": [
-      {
-        "hanzi": "他是我的手下。",
-        "pinyin": "tā shì wǒ de shǒu xià.",
-        "vi": "Nó là thuộc hạ của tôi.",
-        "audio": "audio/teacher-68d63b2906ac.mp3"
-      }
-    ],
-    "audio": "audio/teacher-cf901b1c3e8c.mp3",
-    "topicId": 13,
-    "ageBand": "7-11",
-    "hanViet": "Thủ",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Thủ\", bộ 手 — thủ (bàn tay)",
-    "usageNoteVi": "Từ gọi tên \"tay\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 他是我的手下。 (Nó là thuộc hạ của tôi.)."
-  },
-  {
-    "id": "w2-084",
-    "hanzi": "别",
-    "pinyin": "bié",
-    "meaningVi": "Biệt (họ), đừng",
-    "radical": "刂",
-    "level": 2,
-    "frequency": 214,
-    "mnemonic": "Gắn với bộ đao đứng (cắt / chia), ghi nhớ cụm 「别」 (bié) = Biệt (họ), đừng.",
-    "examples": [
-      {
-        "hanzi": "别让狗进来。",
-        "pinyin": "bié ràng gǒu jìn lái.",
-        "vi": "Đừng cho chó vào trong.",
-        "audio": "audio/teacher-a5923288191b.mp3"
-      }
-    ],
-    "audio": "audio/teacher-36ec3dd9317f.mp3",
-    "topicId": 13,
-    "ageBand": "7-11",
-    "hanViet": "Biệt",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Phó từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Biệt\", bộ 刂 — đao đứng (cắt)",
-    "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"Biệt\" cho câu. Vd: 别让狗进来。 (Đừng cho chó vào trong.)."
-  },
-  {
-    "id": "w2-085",
-    "hanzi": "名",
-    "pinyin": "míng",
-    "meaningVi": "tên, danh tiếng, danh từ",
-    "radical": "口",
-    "level": 2,
-    "frequency": 234,
-    "mnemonic": "Gắn với bộ khẩu (miệng / lời nói), ghi nhớ cụm 「名」 (míng) = tên, danh tiếng, danh từ.",
-    "examples": [
-      {
-        "hanzi": "他长大了会成为一名医生。",
-        "pinyin": "tā zhǎng dà le huì chéng wéi yī míng yī shēng.",
-        "vi": "Cậu ấy lớn lên sẽ trở thành bác sĩ.",
-        "audio": "audio/teacher-4a5116368911.mp3",
-        "audioSlow": "audio/slow-a0c193461f6b.mp3"
-      }
-    ],
-    "audio": "audio/teacher-87d3982ab7c7.mp3",
-    "topicId": 12,
-    "ageBand": "12+",
-    "hanViet": "Danh",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Lượng từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Danh\", bộ 口 — khẩu (miệng)",
-    "usageNoteVi": "Đặt giữa số từ hoặc 这/那 và danh từ khi đếm theo đơn vị \"tên\". Vd: 他长大了会成为一名医生。 (Cậu ấy lớn lên sẽ trở thành bác sĩ.)."
-  },
-  {
     "id": "w2-086",
     "hanzi": "长",
     "pinyin": "cháng",
@@ -1972,58 +1737,6 @@
     "partOfSpeech": "Động từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Nã\", bộ 手 — thủ (bàn tay)",
     "usageNoteVi": "Chỉ hành động \"cầm\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 请帮我拿一下儿书包。 (Làm ơn cầm giúp mình cái cặp sách một chút.)."
-  },
-  {
-    "id": "w2-090",
-    "hanzi": "高",
-    "pinyin": "gāo",
-    "meaningVi": "Cao (họ), cao",
-    "radical": "高",
-    "level": 2,
-    "frequency": 290,
-    "mnemonic": "Gắn với bộ 高, ghi nhớ cụm 「高」 (gāo) = Cao (họ), cao.",
-    "examples": [
-      {
-        "hanzi": "哥哥比我高一点儿。",
-        "pinyin": "gē ge bǐ wǒ gāo yī diǎnr.",
-        "vi": "Anh trai cao hơn mình một chút.",
-        "audio": "audio/teacher-b6bb3726d028.mp3"
-      }
-    ],
-    "audio": "audio/teacher-3e46fd07cf1e.mp3",
-    "topicId": 11,
-    "ageBand": "7-11",
-    "hanViet": "Cao",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Tính từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Cao\", bộ 高 — cao (cao)",
-    "usageNoteVi": "Dùng miêu tả đặc điểm \"Cao\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 哥哥比我高一点儿。 (Anh trai cao hơn mình một chút.)."
-  },
-  {
-    "id": "w2-091",
-    "hanzi": "正",
-    "pinyin": "zhèng",
-    "meaningVi": "chính, đang, thẳng",
-    "radical": "止",
-    "level": 2,
-    "frequency": 294,
-    "mnemonic": "Gắn với bộ 止, ghi nhớ cụm 「正」 (zhèng) = chính, đang, thẳng.",
-    "examples": [
-      {
-        "hanzi": "妈妈正准备做晚饭呢。",
-        "pinyin": "mā ma zhèng zhǔn bèi zuò wǎn fàn ne.",
-        "vi": "Mẹ đang chuẩn bị nấu bữa tối đấy.",
-        "audio": "audio/teacher-daa7724b52d8.mp3"
-      }
-    ],
-    "audio": "audio/teacher-7000270e95b4.mp3",
-    "topicId": 10,
-    "ageBand": "7-11",
-    "hanViet": "Chính",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Phó từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Chính\", bộ 止 — chỉ (dừng lại)",
-    "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"chính\" cho câu. Vd: 妈妈正准备做晚饭呢。 (Mẹ đang chuẩn bị nấu bữa tối đấy.)."
   },
   {
     "id": "w2-092",
@@ -2121,7 +1834,7 @@
       }
     ],
     "audio": "audio/teacher-5af7933b833e.mp3",
-    "topicId": 14,
+    "topicId": 9,
     "ageBand": "12+",
     "hanViet": "Chu",
     "falseFriendLevel": 0,
@@ -2181,33 +1894,6 @@
     "partOfSpeech": "Tính từ",
     "literalVi": "不 (không) + 错 (sai)",
     "usageNoteVi": "Dùng miêu tả đặc điểm \"không tồi\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 你这房子真不错！ (Căn phòng này của bạn rất đẹp!)."
-  },
-  {
-    "id": "w2-099",
-    "hanzi": "站",
-    "pinyin": "zhàn",
-    "meaningVi": "trạm, đứng",
-    "radical": "立",
-    "level": 2,
-    "frequency": 399,
-    "mnemonic": "Gắn với bộ 立, ghi nhớ cụm 「站」 (zhàn) = trạm, đứng.",
-    "examples": [
-      {
-        "hanzi": "前面那个人正站在门口。",
-        "pinyin": "qián miàn nà ge rén zhèng zhàn zài mén kǒu.",
-        "vi": "Người phía trước đang đứng ở cửa.",
-        "audio": "audio/teacher-081a24962ac9.mp3",
-        "audioSlow": "audio/slow-5b666719900f.mp3"
-      }
-    ],
-    "audio": "audio/teacher-36228f71f367.mp3",
-    "topicId": 11,
-    "ageBand": "7-11",
-    "hanViet": "Trạm",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Động từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Trạm\", bộ 立 — lập (đứng)",
-    "usageNoteVi": "Động từ diễn tả hành động \"trạm\", phủ định bằng 不 hoặc 没 phía trước. Vd: 前面那个人正站在门口。 (Người phía trước đang đứng ở cửa.)."
   },
   {
     "id": "w2-100",
@@ -2341,32 +2027,6 @@
     "usageNoteVi": "Động từ diễn tả hành động \"sai\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我写错了一个汉字。 (Mình viết sai một chữ Hán rồi.)."
   },
   {
-    "id": "w2-106",
-    "hanzi": "间",
-    "pinyin": "jiān",
-    "meaningVi": "gian, phòng, giữa",
-    "radical": "门",
-    "level": 2,
-    "frequency": 546,
-    "mnemonic": "Gắn với bộ môn (cánh cửa), ghi nhớ cụm 「间」 (jiān) = gian, phòng, giữa.",
-    "examples": [
-      {
-        "hanzi": "这间教室有空调，很凉快。",
-        "pinyin": "zhè jiān jiào shì yǒu kōng tiáo, hěn liáng kuai.",
-        "vi": "Phòng học này có điều hòa, rất mát mẻ.",
-        "audio": "audio/teacher-6d99de8d036c.mp3"
-      }
-    ],
-    "audio": "audio/teacher-39a64fd2e33f.mp3",
-    "topicId": 14,
-    "ageBand": "12+",
-    "hanViet": "Gian",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Gian\", bộ 门 — môn (cửa)",
-    "usageNoteVi": "Danh từ chỉ \"gian\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 这间教室有空调，很凉快。 (Phòng học này có điều hòa, rất mát mẻ.)."
-  },
-  {
     "id": "w2-107",
     "hanzi": "万",
     "pinyin": "wàn",
@@ -2410,39 +2070,13 @@
       }
     ],
     "audio": "audio/teacher-65ea9f1f4a6a.mp3",
-    "topicId": 10,
+    "topicId": 9,
     "ageBand": "7-11",
     "hanViet": "Động",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Động\", bộ 力 — lực (sức mạnh)",
     "usageNoteVi": "Dùng nói việc \"chuyển động\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 手有点儿疼，动不了了。 (Tay hơi đau, không cử động được nữa rồi.)."
-  },
-  {
-    "id": "w2-109",
-    "hanzi": "面",
-    "pinyin": "miàn",
-    "meaningVi": "mặt, bề mặt, mì",
-    "radical": "面",
-    "level": 2,
-    "frequency": 604,
-    "mnemonic": "Gắn với bộ 面, ghi nhớ cụm 「面」 (miàn) = mặt, bề mặt, mì.",
-    "examples": [
-      {
-        "hanzi": "奶奶做的面真好吃！",
-        "pinyin": "nǎi nai zuò de miàn zhēn hǎo chī!",
-        "vi": "Mì bà nội làm ngon thật đấy!",
-        "audio": "audio/teacher-776820cc6f51.mp3"
-      }
-    ],
-    "audio": "audio/teacher-f3b38a4cb435.mp3",
-    "topicId": 11,
-    "ageBand": "7-11",
-    "hanViet": "Diện",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Diện\", bộ 面 — diện (mặt)",
-    "usageNoteVi": "Danh từ chỉ \"mặt\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 奶奶做的面真好吃！ (Mì bà nội làm ngon thật đấy!)."
   },
   {
     "id": "w2-110",
@@ -2630,32 +2264,6 @@
     "partOfSpeech": "Đại từ",
     "literalVi": "那 (đó) + 样 (Dạng)",
     "usageNoteVi": "Dùng thay cho người, vật, nơi chốn hay câu hỏi \"như thế\" trong giao tiếp. Vd: 我哪里说过那样的话？ (Tôi có nói thế đâu?)."
-  },
-  {
-    "id": "w2-118",
-    "hanzi": "飞",
-    "pinyin": "fēi",
-    "meaningVi": "bay",
-    "radical": "飞",
-    "level": 2,
-    "frequency": 779,
-    "mnemonic": "Gắn với bộ 飞, ghi nhớ cụm 「飞」 (fēi) = bay.",
-    "examples": [
-      {
-        "hanzi": "几只小鸟飞过去了。",
-        "pinyin": "jǐ zhī xiǎo niǎo fēi guò qù le.",
-        "vi": "Mấy chú chim nhỏ bay qua rồi.",
-        "audio": "audio/teacher-f9005adae488.mp3"
-      }
-    ],
-    "audio": "audio/teacher-04583995894d.mp3",
-    "topicId": 11,
-    "ageBand": "7-11",
-    "hanViet": "Phi",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Phi\", bộ 飞 — phi (bay)",
-    "usageNoteVi": "Từ gọi tên \"bay\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 几只小鸟飞过去了。 (Mấy chú chim nhỏ bay qua rồi.)."
   },
   {
     "id": "w2-119",
@@ -3108,32 +2716,6 @@
     "usageNoteVi": "Từ gọi tên \"toàn quốc\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 春节时全国都在过年。 (Vào dịp Tết, cả nước đều đón năm mới.)."
   },
   {
-    "id": "w2-138",
-    "hanzi": "班",
-    "pinyin": "bān",
-    "meaningVi": "lớp, ca làm việc",
-    "radical": "王",
-    "level": 2,
-    "frequency": 1238,
-    "mnemonic": "Gắn với bộ ngọc (viên ngọc quý), ghi nhớ cụm 「班」 (bān) = lớp, ca làm việc.",
-    "examples": [
-      {
-        "hanzi": "我们班有三十个学生。",
-        "pinyin": "wǒ men bān yǒu sān shí gè xué sheng.",
-        "vi": "Lớp chúng mình có ba mươi học sinh.",
-        "audio": "audio/teacher-7b84b08b85cd.mp3"
-      }
-    ],
-    "audio": "audio/teacher-4c830bee44dd.mp3",
-    "topicId": 11,
-    "ageBand": "7-11",
-    "hanViet": "Ban",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Ban\", bộ 王 — vương/ngọc",
-    "usageNoteVi": "Dùng gọi \"lớp\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我们班有三十个学生。 (Lớp chúng mình có ba mươi học sinh.)."
-  },
-  {
     "id": "w2-139",
     "hanzi": "坏",
     "pinyin": "huài",
@@ -3294,33 +2876,6 @@
     "usageNoteVi": "Từ gọi tên \"chồng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 他会是我妹妹的好丈夫的。 (Cậu ấy sẽ là một người chồng tốt của em gái mình.)."
   },
   {
-    "id": "w2-145",
-    "hanzi": "左",
-    "pinyin": "zuǒ",
-    "meaningVi": "bên trái, phía trái",
-    "radical": "工",
-    "level": 2,
-    "frequency": 1382,
-    "mnemonic": "Gắn với bộ 工, ghi nhớ cụm 「左」 (Zuǒ) = bên trái, phía trái.",
-    "examples": [
-      {
-        "hanzi": "我会在5点左右打电话给你。",
-        "pinyin": "wǒ huì zài 5 diǎn zuǒ yòu dǎ diàn huà gěi nǐ.",
-        "vi": "Mình sẽ gọi cho bạn tầm 5 giờ nhé.",
-        "audio": "audio/teacher-b316b32abfa2.mp3",
-        "audioSlow": "audio/slow-be8a940c8dc1.mp3"
-      }
-    ],
-    "audio": "audio/teacher-865eb1004e56.mp3",
-    "topicId": 15,
-    "ageBand": "7-11",
-    "hanViet": "Tả",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Số từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Tả\", bộ 工 — công cụ, thợ",
-    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"bên trái\", thường đi cùng lượng từ trước danh từ. Vd: 我会在5点左右打电话给你。 (Mình sẽ gọi cho bạn tầm 5 giờ nhé.)."
-  },
-  {
     "id": "w2-146",
     "hanzi": "下面",
     "pinyin": "xià miàn",
@@ -3346,32 +2901,6 @@
     "partOfSpeech": "Danh từ",
     "literalVi": "下 (dưới) + 面 (mặt)",
     "usageNoteVi": "Từ gọi tên \"bên dưới\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 请看我写在下面的说明。 (Bạn hãy xem phần giải thích mình viết ở bên dưới nhé.)."
-  },
-  {
-    "id": "w2-147",
-    "hanzi": "右",
-    "pinyin": "yòu",
-    "meaningVi": "bên phải, phía phải",
-    "radical": "口",
-    "level": 2,
-    "frequency": 1481,
-    "mnemonic": "Gắn với bộ khẩu (miệng / lời nói), ghi nhớ cụm 「右」 (yòu) = bên phải, phía phải.",
-    "examples": [
-      {
-        "hanzi": "书店在前面，请往右走。",
-        "pinyin": "shū diàn zài qián miàn, qǐng wǎng yòu zǒu.",
-        "vi": "Hiệu sách ở phía trước, xin đi về bên phải.",
-        "audio": "audio/teacher-75332ed8fdfc.mp3"
-      }
-    ],
-    "audio": "audio/teacher-4080b0a6c893.mp3",
-    "topicId": 11,
-    "ageBand": "7-11",
-    "hanViet": "Hữu",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Hữu\", bộ 口 — khẩu (miệng)",
-    "usageNoteVi": "Từ gọi tên \"bên phải\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 书店在前面，请往右走。 (Hiệu sách ở phía trước, xin đi về bên phải.)."
   },
   {
     "id": "w2-148",
@@ -3425,32 +2954,6 @@
     "partOfSpeech": "Động từ",
     "literalVi": "交 (Giao) + 给 (cho)",
     "usageNoteVi": "Động từ diễn tả hành động \"giao cho\", phủ định bằng 不 hoặc 没 phía trước. Vd: 这件事情交给我吧！ (Việc này cứ giao cho mình nhé!)."
-  },
-  {
-    "id": "w2-150",
-    "hanzi": "蛋",
-    "pinyin": "dàn",
-    "meaningVi": "trứng",
-    "radical": "虫",
-    "level": 2,
-    "frequency": 1539,
-    "mnemonic": "Gắn với bộ 虫, ghi nhớ cụm 「蛋」 (dàn) = trứng.",
-    "examples": [
-      {
-        "hanzi": "我早上吃了两个蛋。",
-        "pinyin": "wǒ zǎo shang chī le liǎng ge dàn.",
-        "vi": "Sáng nay mình ăn hai quả trứng.",
-        "audio": "audio/teacher-f9ccfa9da87b.mp3"
-      }
-    ],
-    "audio": "audio/teacher-5b2a892f606a.mp3",
-    "topicId": 11,
-    "ageBand": "7-11",
-    "hanViet": "Đản",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Đản\", bộ 虫 — trùng (côn trùng)",
-    "usageNoteVi": "Dùng gọi \"trứng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我早上吃了两个蛋。 (Sáng nay mình ăn hai quả trứng.)."
   },
   {
     "id": "w2-151",
@@ -3946,7 +3449,7 @@
       }
     ],
     "audio": "audio/teacher-46e20713ed0d.mp3",
-    "topicId": 16,
+    "topicId": 11,
     "ageBand": "12+",
     "hanViet": "Khảo",
     "falseFriendLevel": 0,
@@ -4351,33 +3854,6 @@
     "partOfSpeech": "Danh từ",
     "literalVi": "绿 (xanh lá) + 色 (Sắc)",
     "usageNoteVi": "Dùng gọi \"màu xanh lá\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我最喜欢这个绿色的杯子。 (Mình thích nhất chiếc cốc màu xanh lá này.)."
-  },
-  {
-    "id": "w2-185",
-    "hanzi": "院",
-    "pinyin": "yuàn",
-    "meaningVi": "sân, viện, cơ quan",
-    "radical": "阝",
-    "level": 2,
-    "frequency": 2470,
-    "mnemonic": "Gắn với bộ 阝, ghi nhớ cụm 「院」 (yuàn) = sân, viện, cơ quan.",
-    "examples": [
-      {
-        "hanzi": "爷爷家的小院里有很多花。",
-        "pinyin": "yé ye jiā de xiǎo yuàn lǐ yǒu hěn duō huā.",
-        "vi": "Trong sân nhỏ nhà ông nội có rất nhiều hoa.",
-        "audio": "audio/teacher-e617e4ade081.mp3",
-        "audioSlow": "audio/slow-72bbcbdf5dd6.mp3"
-      }
-    ],
-    "audio": "audio/teacher-b26bfc3f1c5d.mp3",
-    "topicId": 13,
-    "ageBand": "7-11",
-    "hanViet": "Viện",
-    "falseFriendLevel": 0,
-    "partOfSpeech": "Danh từ",
-    "literalVi": "Chữ đơn âm Hán-Việt \"Viện\", bộ 阝 — phụ/ấp (đồi, vùng)",
-    "usageNoteVi": "Từ gọi tên \"sân\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 爷爷家的小院里有很多花。 (Trong sân nhỏ nhà ông nội có rất nhiều hoa.)."
   },
   {
     "id": "w2-186",
@@ -8987,5 +8463,747 @@
     "partOfSpeech": "Phó từ",
     "literalVi": "大 (to) + 概 (Khái)",
     "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"đại khái\" cho câu. Vd: 从学校到我家大概二十分钟。 (Từ trường đến nhà mình khoảng hai mươi phút.)."
+  },
+  {
+    "id": "w3-056",
+    "hanzi": "像",
+    "pinyin": "xiàng",
+    "meaningVi": "giống, như là, hình ảnh",
+    "radical": "亻",
+    "level": 2,
+    "frequency": 151,
+    "mnemonic": "Gắn với bộ nhân đứng (người), ghi nhớ cụm 「像」 (xiàng) = giống, như là, hình ảnh.",
+    "examples": [
+      {
+        "hanzi": "如果我可以像那样的话...",
+        "pinyin": "rú guǒ wǒ kě yǐ xiàng nà yàng de huà...",
+        "vi": "Giá mà tôi cũng như vậy...",
+        "audio": "audio/teacher-b99bbce07891.mp3",
+        "audioSlow": "audio/slow-4e6d13d7e7b8.mp3"
+      }
+    ],
+    "audio": "audio/teacher-aae428ba7134.mp3",
+    "topicId": 16,
+    "ageBand": "7-11",
+    "hanViet": "Tượng",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Tượng\", bộ 亻 — nhân đứng (người)",
+    "usageNoteVi": "Chỉ hành động \"giống\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 如果我可以像那样的话... (Giá mà tôi cũng như vậy...)."
+  },
+  {
+    "id": "w3-060",
+    "hanzi": "带",
+    "pinyin": "dài",
+    "meaningVi": "đem, mang, dây đai",
+    "radical": "巾",
+    "level": 2,
+    "frequency": 177,
+    "mnemonic": "Gắn với bộ 巾, ghi nhớ cụm 「带」 (dài) = đem, mang, dây đai.",
+    "examples": [
+      {
+        "hanzi": "今天天气冷，出门多带件衣服。",
+        "pinyin": "jīn tiān tiān qì lěng, chū mén duō dài jiàn yī fu.",
+        "vi": "Hôm nay trời lạnh, ra ngoài nhớ mang thêm chiếc áo nhé.",
+        "audio": "audio/teacher-d3b1d0dc6984.mp3",
+        "audioSlow": "audio/slow-b60416a5597b.mp3"
+      }
+    ],
+    "audio": "audio/teacher-5eb856bd87a8.mp3",
+    "topicId": 13,
+    "ageBand": "7-11",
+    "hanViet": "Đới",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Đới\", bộ 巾 — cân (khăn vải)",
+    "usageNoteVi": "Động từ diễn tả hành động \"đem\", phủ định bằng 不 hoặc 没 phía trước. Vd: 今天天气冷，出门多带件衣服。 (Hôm nay trời lạnh, ra ngoài nhớ mang thêm chiếc áo nhé.)."
+  },
+  {
+    "id": "w3-077",
+    "hanzi": "放",
+    "pinyin": "fàng",
+    "meaningVi": "đặt, để, thả ra",
+    "radical": "攵",
+    "level": 2,
+    "frequency": 280,
+    "mnemonic": "Gắn với bộ 攵, ghi nhớ cụm 「放」 (fàng) = đặt, để, thả ra.",
+    "examples": [
+      {
+        "hanzi": "请你把书包放在椅子上吧。",
+        "pinyin": "qǐng nǐ bǎ shū bāo fàng zài yǐ zi shàng ba.",
+        "vi": "Bạn hãy đặt cặp sách lên trên ghế nhé.",
+        "audio": "audio/teacher-439d112acc0e.mp3",
+        "audioSlow": "audio/slow-7f0cffe49943.mp3"
+      }
+    ],
+    "audio": "audio/teacher-23b8f0a26ee6.mp3",
+    "topicId": 10,
+    "ageBand": "7-11",
+    "hanViet": "Phóng",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Phóng\", bộ 攵 — phộc (đánh khẽ)",
+    "usageNoteVi": "Dùng nói việc \"đặt\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 请你把书包放在椅子上吧。 (Bạn hãy đặt cặp sách lên trên ghế nhé.)."
+  },
+  {
+    "id": "w3-081",
+    "hanzi": "总",
+    "pinyin": "zǒng",
+    "meaningVi": "tổng cộng, luôn luôn, nói chung",
+    "radical": "心",
+    "level": 2,
+    "frequency": 335,
+    "mnemonic": "Gắn với bộ tâm (trái tim / cảm xúc), ghi nhớ cụm 「总」 (zǒng) = tổng cộng, luôn luôn, nói chung.",
+    "examples": [
+      {
+        "hanzi": "小安总爱在周末去公园跑步。",
+        "pinyin": "Xiǎo ān zǒng ài zài zhōu mò qù gōng yuán pǎo bù.",
+        "vi": "Tiểu An luôn thích ra công viên chạy bộ vào cuối tuần.",
+        "audio": "audio/teacher-0defb16f6276.mp3",
+        "audioSlow": "audio/slow-50886d87bfb4.mp3"
+      }
+    ],
+    "audio": "audio/teacher-4aacdd027de5.mp3",
+    "topicId": 16,
+    "ageBand": "7-11",
+    "hanViet": "Tổng",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Tổng\", bộ 心 — tâm (trái tim)",
+    "usageNoteVi": "Tả tính chất \"tổng cộng\"; khi đứng trước danh từ thường nối bằng 的. Vd: 小安总爱在周末去公园跑步。 (Tiểu An luôn thích ra công viên chạy bộ vào cuối tuần.)."
+  },
+  {
+    "id": "w3-094",
+    "hanzi": "信",
+    "pinyin": "xìn",
+    "meaningVi": "thư, tin tưởng",
+    "radical": "亻",
+    "level": 2,
+    "frequency": 419,
+    "mnemonic": "Gắn với bộ nhân đứng (người), ghi nhớ cụm 「信」 (xìn) = thư, tin tưởng.",
+    "examples": [
+      {
+        "hanzi": "你收到我的短信了吗？",
+        "pinyin": "nǐ shōu dào wǒ de duǎn xìn le ma?",
+        "vi": "Bạn nhận được tin nhắn của mình chưa?",
+        "audio": "audio/teacher-fa66bfd6838d.mp3",
+        "audioSlow": "audio/slow-87770c252227.mp3"
+      }
+    ],
+    "audio": "audio/teacher-fc21e5ac7678.mp3",
+    "topicId": 15,
+    "ageBand": "7-11",
+    "hanViet": "Tín",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Tín\", bộ 亻 — nhân đứng (người)",
+    "usageNoteVi": "Dùng gọi \"thư\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 你收到我的短信了吗？ (Bạn nhận được tin nhắn của mình chưa?)."
+  },
+  {
+    "id": "w3-096",
+    "hanzi": "接",
+    "pinyin": "jiē",
+    "meaningVi": "nhận, đón, nghe (điện thoại)",
+    "radical": "扌",
+    "level": 2,
+    "frequency": 425,
+    "mnemonic": "Gắn với bộ tài gẩy (hành động bằng tay), ghi nhớ cụm 「接」 (jiē) = nhận, đón, nghe (điện thoại).",
+    "examples": [
+      {
+        "hanzi": "爸爸开车去机场接爷爷了。",
+        "pinyin": "bà ba kāi chē qù jī chǎng jiē yé ye le.",
+        "vi": "Bố lái xe ra sân bay đón ông nội rồi.",
+        "audio": "audio/teacher-cd0b611d3685.mp3",
+        "audioSlow": "audio/slow-55449ec6806f.mp3"
+      }
+    ],
+    "audio": "audio/teacher-fb9988d54803.mp3",
+    "topicId": 10,
+    "ageBand": "7-11",
+    "hanViet": "Tiếp",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Tiếp\", bộ 扌 — tài gẩy (động tác tay)",
+    "usageNoteVi": "Động từ diễn tả hành động \"nhận\", phủ định bằng 不 hoặc 没 phía trước. Vd: 爸爸开车去机场接爷爷了。 (Bố lái xe ra sân bay đón ông nội rồi.)."
+  },
+  {
+    "id": "w3-098",
+    "hanzi": "刚",
+    "pinyin": "gāng",
+    "meaningVi": "vừa mới, cứng rắn",
+    "radical": "刂",
+    "level": 2,
+    "frequency": 436,
+    "mnemonic": "Gắn với bộ đao đứng (cắt / chia), ghi nhớ cụm 「刚」 (gāng) = vừa mới, cứng rắn.",
+    "examples": [
+      {
+        "hanzi": "刚才谁给你打电话了？",
+        "pinyin": "gāng cái shéi gěi nǐ dǎ diàn huà le?",
+        "vi": "Vừa nãy ai gọi điện cho bạn thế?",
+        "audio": "audio/teacher-e254af9953e1.mp3"
+      }
+    ],
+    "audio": "audio/teacher-79936ce30e2c.mp3",
+    "topicId": 16,
+    "ageBand": "7-11",
+    "hanViet": "Cương",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Phó từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Cương\", bộ 刂 — đao đứng (cắt)",
+    "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"vừa mới\" cho câu. Vd: 刚才谁给你打电话了？ (Vừa nãy ai gọi điện cho bạn thế?)."
+  },
+  {
+    "id": "w3-113",
+    "hanzi": "讲",
+    "pinyin": "jiǎng",
+    "meaningVi": "nói, giảng giải, bàn luận",
+    "radical": "讠",
+    "level": 2,
+    "frequency": 555,
+    "mnemonic": "Gắn với bộ ngôn (lời nói), ghi nhớ cụm 「讲」 (jiǎng) = nói, giảng giải, bàn luận.",
+    "examples": [
+      {
+        "hanzi": "我正在跟谁讲话？",
+        "pinyin": "wǒ zhèng zài gēn shéi jiǎng huà?",
+        "vi": "Tôi đang nói chuyện với ai đây?",
+        "audio": "audio/teacher-6ee5bd796cf9.mp3"
+      }
+    ],
+    "audio": "audio/teacher-ef6f4e794585.mp3",
+    "topicId": 12,
+    "ageBand": "7-11",
+    "hanViet": "Giảng",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Giảng\", bộ 讠 — ngôn (lời nói)",
+    "usageNoteVi": "Chỉ hành động \"nói\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 我正在跟谁讲话？ (Tôi đang nói chuyện với ai đây?)."
+  },
+  {
+    "id": "w3-119",
+    "hanzi": "声",
+    "pinyin": "shēng",
+    "meaningVi": "tiếng, âm thanh",
+    "radical": "士",
+    "level": 2,
+    "frequency": 577,
+    "mnemonic": "Gắn với bộ 士, ghi nhớ cụm 「声」 (shēng) = tiếng, âm thanh.",
+    "examples": [
+      {
+        "hanzi": "我叫了他两声，他没听见。",
+        "pinyin": "wǒ jiào le tā liǎng shēng, tā méi tīng jiàn.",
+        "vi": "Mình gọi anh ấy hai tiếng mà anh ấy không nghe thấy.",
+        "audio": "audio/teacher-210b63983f47.mp3"
+      }
+    ],
+    "audio": "audio/teacher-a0aff48f0ec7.mp3",
+    "topicId": 15,
+    "ageBand": "7-11",
+    "hanViet": "Thanh",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Thanh\", bộ 士 — học giả, tráng sĩ",
+    "usageNoteVi": "Dùng gọi \"tiếng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我叫了他两声，他没听见。 (Mình gọi anh ấy hai tiếng mà anh ấy không nghe thấy.)."
+  },
+  {
+    "id": "w3-123",
+    "hanzi": "马",
+    "pinyin": "mǎ",
+    "meaningVi": "ngựa, Malaysia",
+    "radical": "马",
+    "level": 2,
+    "frequency": 605,
+    "mnemonic": "Gắn với bộ mã (con ngựa), ghi nhớ cụm 「马」 (mǎ) = ngựa, Malaysia.",
+    "examples": [
+      {
+        "hanzi": "小玲画的马跑得像真的一样！",
+        "pinyin": "Xiǎo líng huà de mǎ pǎo de xiàng zhēn de yī yàng!",
+        "vi": "Con ngựa Tiểu Linh vẽ trông như đang chạy thật vậy!",
+        "audio": "audio/teacher-065b466417aa.mp3",
+        "audioSlow": "audio/slow-319297caff79.mp3"
+      }
+    ],
+    "audio": "audio/teacher-6d7bccf74404.mp3",
+    "topicId": 16,
+    "ageBand": "7-11",
+    "hanViet": "Mã",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Mã\", bộ 马 — mã (ngựa)",
+    "usageNoteVi": "Dùng gọi \"ngựa\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 小玲画的马跑得像真的一样！ (Con ngựa Tiểu Linh vẽ trông như đang chạy thật vậy!)."
+  },
+  {
+    "id": "w3-137",
+    "hanzi": "卡",
+    "pinyin": "kǎ",
+    "meaningVi": "thẻ, xe tải (danh từ; âm khác qiǎ = kẹt, chặn)",
+    "radical": "卜",
+    "level": 2,
+    "frequency": 670,
+    "mnemonic": "Ghi nhớ 「卡」 (kǎ) = thẻ, xe tải như 银行卡 / 卡车 (khác với âm qiǎ = mắc kẹt, chặn lại).",
+    "examples": [
+      {
+        "hanzi": "请问这里可以用卡付款吗？",
+        "pinyin": "qǐng wèn zhè lǐ kě yǐ yòng kǎ fù kuǎn ma?",
+        "vi": "Xin hỏi ở đây có thể thanh toán bằng thẻ không?",
+        "audio": "audio/teacher-10c98208ec1d.mp3",
+        "audioSlow": "audio/slow-e1441609855a.mp3"
+      }
+    ],
+    "audio": "audio/teacher-5a5b0369f304.mp3",
+    "topicId": 16,
+    "ageBand": "7-11",
+    "hanViet": "Tạp",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Tạp\", bộ 卜 — xem bói",
+    "usageNoteVi": "Danh từ chỉ \"thẻ\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 请问这里可以用卡付款吗？ (Xin hỏi ở đây có thể thanh toán bằng thẻ không?)."
+  },
+  {
+    "id": "w3-144",
+    "hanzi": "挺",
+    "pinyin": "tǐng",
+    "meaningVi": "khá, rất, ngăm ngực",
+    "radical": "扌",
+    "level": 2,
+    "frequency": 737,
+    "mnemonic": "Gắn với bộ tài gẩy (hành động bằng tay), ghi nhớ cụm 「挺」 (tǐng) = khá, rất, ngăm ngực.",
+    "examples": [
+      {
+        "hanzi": "天气挺冷的。",
+        "pinyin": "tiān qì tǐng lěng de.",
+        "vi": "Trời khá lạnh.",
+        "audio": "audio/teacher-c8dfb3c9780f.mp3"
+      }
+    ],
+    "audio": "audio/teacher-59725c635998.mp3",
+    "topicId": 13,
+    "ageBand": "7-11",
+    "hanViet": "Đĩnh",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Phó từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Đĩnh\", bộ 扌 — tài gẩy (động tác tay)",
+    "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"khá\" cho câu. Vd: 天气挺冷的。 (Trời khá lạnh.)."
+  },
+  {
+    "id": "w3-156",
+    "hanzi": "收",
+    "pinyin": "shōu",
+    "meaningVi": "nhận, thu, thu gom",
+    "radical": "攵",
+    "level": 2,
+    "frequency": 834,
+    "mnemonic": "Gắn với bộ 攵, ghi nhớ cụm 「收」 (shōu) = nhận, thu, thu gom.",
+    "examples": [
+      {
+        "hanzi": "我今天下午收到了快递。",
+        "pinyin": "wǒ jīn tiān xià wǔ shōu dào le kuài dì.",
+        "vi": "Chiều nay mình đã nhận được hàng ship.",
+        "audio": "audio/teacher-d9b3f88041f5.mp3"
+      }
+    ],
+    "audio": "audio/teacher-368b148f57f2.mp3",
+    "topicId": 16,
+    "ageBand": "7-11",
+    "hanViet": "Thu",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Thu\", bộ 攵 — phộc (đánh khẽ)",
+    "usageNoteVi": "Chỉ hành động \"nhận\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 我今天下午收到了快递。 (Chiều nay mình đã nhận được hàng ship.)."
+  },
+  {
+    "id": "w3-168",
+    "hanzi": "试",
+    "pinyin": "shì",
+    "meaningVi": "thử, kiểm tra, thi",
+    "radical": "讠",
+    "level": 2,
+    "frequency": 938,
+    "mnemonic": "Gắn với bộ ngôn (lời nói), ghi nhớ cụm 「试」 (shì) = thử, kiểm tra, thi.",
+    "examples": [
+      {
+        "hanzi": "明天上午九点有考试。",
+        "pinyin": "míng tiān shàng wǔ jiǔ diǎn yǒu kǎo shì.",
+        "vi": "9 giờ sáng mai có bài kiểm tra.",
+        "audio": "audio/teacher-1f4b1480d1d3.mp3"
+      }
+    ],
+    "audio": "audio/teacher-f38a98bd3798.mp3",
+    "topicId": 11,
+    "ageBand": "7-11",
+    "hanViet": "Thí",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Thí\", bộ 讠 — ngôn (lời nói)",
+    "usageNoteVi": "Dùng nói việc \"thử\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 明天上午九点有考试。 (9 giờ sáng mai có bài kiểm tra.)."
+  },
+  {
+    "id": "w3-175",
+    "hanzi": "短",
+    "pinyin": "duǎn",
+    "meaningVi": "ngắn, thiếu sót",
+    "radical": "矢",
+    "level": 2,
+    "frequency": 983,
+    "mnemonic": "Gắn với bộ 矢, ghi nhớ cụm 「短」 (duǎn) = ngắn, thiếu sót.",
+    "examples": [
+      {
+        "hanzi": "冬天的白天比夏天短很多。",
+        "pinyin": "dōng tiān de bái tiān bǐ xià tiān duǎn hěn duō.",
+        "vi": "Ban ngày mùa đông ngắn hơn mùa hè rất nhiều.",
+        "audio": "audio/teacher-b88133631b71.mp3",
+        "audioSlow": "audio/slow-c3f08ace53a5.mp3"
+      }
+    ],
+    "audio": "audio/teacher-4c15cc09ee0a.mp3",
+    "topicId": 15,
+    "ageBand": "7-11",
+    "hanViet": "Đoản",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Đoản\", bộ 矢 — thỉ (mũi tên)",
+    "usageNoteVi": "Tả tính chất \"ngắn\"; khi đứng trước danh từ thường nối bằng 的. Vd: 冬天的白天比夏天短很多。 (Ban ngày mùa đông ngắn hơn mùa hè rất nhiều.)."
+  },
+  {
+    "id": "w3-183",
+    "hanzi": "山",
+    "pinyin": "shān",
+    "meaningVi": "núi",
+    "radical": "山",
+    "level": 2,
+    "frequency": 1030,
+    "mnemonic": "Gắn với bộ sơn (núi), ghi nhớ cụm 「山」 (shān) = núi.",
+    "examples": [
+      {
+        "hanzi": "我以前在山里。",
+        "pinyin": "wǒ yǐ qián zài shān lǐ.",
+        "vi": "Tôi từ trên núi xuống.",
+        "audio": "audio/teacher-7c8a2518b6c7.mp3"
+      }
+    ],
+    "audio": "audio/teacher-bcdab72dfc54.mp3",
+    "topicId": 16,
+    "ageBand": "7-11",
+    "hanViet": "Sơn",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Sơn\", bộ 山 — sơn (núi)",
+    "usageNoteVi": "Dùng gọi \"núi\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我以前在山里。 (Tôi từ trên núi xuống.)."
+  },
+  {
+    "id": "w3-191",
+    "hanzi": "海",
+    "pinyin": "hǎi",
+    "meaningVi": "biển",
+    "radical": "氵",
+    "level": 2,
+    "frequency": 1082,
+    "mnemonic": "Gắn với bộ chấm thủy (nước), ghi nhớ cụm 「海」 (hǎi) = biển.",
+    "examples": [
+      {
+        "hanzi": "周末我想去海边散步。",
+        "pinyin": "zhōu mò wǒ xiǎng qù hǎi biān sàn bù.",
+        "vi": "Cuối tuần mình muốn ra bờ biển đi dạo.",
+        "audio": "audio/teacher-5fa725f7699a.mp3"
+      }
+    ],
+    "audio": "audio/teacher-74e228341c04.mp3",
+    "topicId": 15,
+    "ageBand": "7-11",
+    "hanViet": "Hải",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Hải\", bộ 氵 — chấm thủy (chất lỏng)",
+    "usageNoteVi": "Danh từ chỉ \"biển\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 周末我想去海边散步。 (Cuối tuần mình muốn ra bờ biển đi dạo.)."
+  },
+  {
+    "id": "w3-192",
+    "hanzi": "跳",
+    "pinyin": "tiào",
+    "meaningVi": "nhảy",
+    "radical": "足",
+    "level": 2,
+    "frequency": 1099,
+    "mnemonic": "Gắn với bộ túc (bàn chân / di chuyển), ghi nhớ cụm 「跳」 (tiào) = nhảy.",
+    "examples": [
+      {
+        "hanzi": "这只白色的小狗能跳得很高！",
+        "pinyin": "zhè zhī bái sè de xiǎo gǒu néng tiào de hěn gāo!",
+        "vi": "Chú chó nhỏ màu trắng này có thể nhảy rất cao!",
+        "audio": "audio/teacher-de85cbd04147.mp3",
+        "audioSlow": "audio/slow-ecc4460d62b5.mp3"
+      }
+    ],
+    "audio": "audio/teacher-83eb25cdd4dd.mp3",
+    "topicId": 9,
+    "ageBand": "7-11",
+    "hanViet": "Khiêu",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Khiêu\", bộ 足 — túc (bàn chân)",
+    "usageNoteVi": "Động từ diễn tả hành động \"nhảy\", phủ định bằng 不 hoặc 没 phía trước. Vd: 这只白色的小狗能跳得很高！ (Chú chó nhỏ màu trắng này có thể nhảy rất cao!)."
+  },
+  {
+    "id": "w3-195",
+    "hanzi": "久",
+    "pinyin": "jiǔ",
+    "meaningVi": "lâu, lâu năm",
+    "radical": "丿",
+    "level": 2,
+    "frequency": 1103,
+    "mnemonic": "Gắn với bộ 丿, ghi nhớ cụm 「久」 (jiǔ) = lâu, lâu năm.",
+    "examples": [
+      {
+        "hanzi": "我们在公园里坐了很久。",
+        "pinyin": "wǒ men zài gōng yuán lǐ zuò le hěn jiǔ.",
+        "vi": "Chúng mình đã ngồi ở công viên rất lâu.",
+        "audio": "audio/teacher-89081ee0c446.mp3"
+      }
+    ],
+    "audio": "audio/teacher-ae2a2f361971.mp3",
+    "topicId": 16,
+    "ageBand": "7-11",
+    "hanViet": "Cửu",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Cửu\", bộ 丿 — phiệt (nét phẩy)",
+    "usageNoteVi": "Tính từ tả trạng thái \"lâu\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 我们在公园里坐了很久。 (Chúng mình đã ngồi ở công viên rất lâu.)."
+  },
+  {
+    "id": "w3-202",
+    "hanzi": "照",
+    "pinyin": "zhào",
+    "meaningVi": "chiếu, chụp ảnh, soi",
+    "radical": "灬",
+    "level": 2,
+    "frequency": 1165,
+    "mnemonic": "Gắn với bộ hỏa bốn chấm (lửa / nóng), ghi nhớ cụm 「照」 (zhào) = chiếu, chụp ảnh, soi.",
+    "examples": [
+      {
+        "hanzi": "那是一张近照吗？",
+        "pinyin": "nà shì yī zhāng jìn zhào ma?",
+        "vi": "Tấm hình này có mới không?",
+        "audio": "audio/teacher-b80dbd69bbb8.mp3"
+      }
+    ],
+    "audio": "audio/teacher-ae3c176655cd.mp3",
+    "topicId": 15,
+    "ageBand": "7-11",
+    "hanViet": "Chiếu",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Chiếu\", bộ 灬 — hỏa nằm (nhiệt)",
+    "usageNoteVi": "Danh từ chỉ \"chiếu\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 那是一张近照吗？ (Tấm hình này có mới không?)."
+  },
+  {
+    "id": "w3-207",
+    "hanzi": "节",
+    "pinyin": "jié",
+    "meaningVi": "tiết, đốt, ngày lễ",
+    "radical": "艹",
+    "level": 2,
+    "frequency": 1196,
+    "mnemonic": "Gắn với bộ thảo (cây cỏ / thực vật), ghi nhớ cụm 「节」 (jié) = tiết, đốt, ngày lễ.",
+    "examples": [
+      {
+        "hanzi": "我们今天上午有两节汉语课。",
+        "pinyin": "wǒ men jīn tiān shàng wǔ yǒu liǎng jié Hàn yǔ kè.",
+        "vi": "Sáng nay chúng mình có hai tiết tiếng Hán.",
+        "audio": "audio/teacher-a92fa19af498.mp3",
+        "audioSlow": "audio/slow-204830f172be.mp3"
+      }
+    ],
+    "audio": "audio/teacher-fb5e7bfc7228.mp3",
+    "topicId": 10,
+    "ageBand": "7-11",
+    "hanViet": "Tiết",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Tiết\", bộ 艹 — thảo (cỏ cây)",
+    "usageNoteVi": "Từ gọi tên \"tiết\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我们今天上午有两节汉语课。 (Sáng nay chúng mình có hai tiết tiếng Hán.)."
+  },
+  {
+    "id": "w3-214",
+    "hanzi": "鞋",
+    "pinyin": "xié",
+    "meaningVi": "giày",
+    "radical": "革",
+    "level": 2,
+    "frequency": 1249,
+    "mnemonic": "Gắn với bộ 革, ghi nhớ cụm 「鞋」 (xié) = giày.",
+    "examples": [
+      {
+        "hanzi": "我的白色球鞋很舒服。",
+        "pinyin": "wǒ de bái sè qiú xié hěn shū fu.",
+        "vi": "Đôi giày thể thao màu trắng của mình rất thoải mái.",
+        "audio": "audio/teacher-0a8ec3633ee7.mp3",
+        "audioSlow": "audio/slow-d0b9ba6ff620.mp3"
+      }
+    ],
+    "audio": "audio/teacher-e56adfb8dfff.mp3",
+    "topicId": 9,
+    "ageBand": "7-11",
+    "hanViet": "Hài",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Hài\", bộ 革 — cách (da thuộc)",
+    "usageNoteVi": "Từ gọi tên \"giày\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我的白色球鞋很舒服。 (Đôi giày thể thao màu trắng của mình rất thoải mái.)."
+  },
+  {
+    "id": "w3-223",
+    "hanzi": "室",
+    "pinyin": "shì",
+    "meaningVi": "phòng, nhà",
+    "radical": "宀",
+    "level": 2,
+    "frequency": 1382,
+    "mnemonic": "Gắn với bộ miên (mái nhà), ghi nhớ cụm 「室」 (shì) = phòng, nhà.",
+    "examples": [
+      {
+        "hanzi": "我们下午在三零一室上课。",
+        "pinyin": "wǒ men xià wǔ zài sān líng yī shì shàng kè.",
+        "vi": "Chiều nay chúng mình học ở phòng 301.",
+        "audio": "audio/teacher-593679c03a7b.mp3",
+        "audioSlow": "audio/slow-a90704b59e9a.mp3"
+      }
+    ],
+    "audio": "audio/teacher-51fe3edbf90d.mp3",
+    "topicId": 11,
+    "ageBand": "7-11",
+    "hanViet": "Thất",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Thất\", bộ 宀 — miên (mái nhà)",
+    "usageNoteVi": "Danh từ chỉ \"phòng\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我们下午在三零一室上课。 (Chiều nay chúng mình học ở phòng 301.)."
+  },
+  {
+    "id": "w3-243",
+    "hanzi": "蓝",
+    "pinyin": "lán",
+    "meaningVi": "màu xanh lam",
+    "radical": "艹",
+    "level": 2,
+    "frequency": 1615,
+    "mnemonic": "Gắn với bộ thảo (cây cỏ / thực vật), ghi nhớ cụm 「蓝」 (lán) = màu xanh lam.",
+    "examples": [
+      {
+        "hanzi": "我想要那个蓝色的书包。",
+        "pinyin": "wǒ xiǎng yào nà ge lán sè de shū bāo.",
+        "vi": "Mình muốn chiếc cặp sách màu xanh dương kia.",
+        "audio": "audio/teacher-3b0031e315f8.mp3"
+      }
+    ],
+    "audio": "audio/teacher-ec0b4df4ac31.mp3",
+    "topicId": 10,
+    "ageBand": "7-11",
+    "hanViet": "Lam",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Lam\", bộ 艹 — thảo (cỏ cây)",
+    "usageNoteVi": "Từ gọi tên \"màu xanh lam\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我想要那个蓝色的书包。 (Mình muốn chiếc cặp sách màu xanh dương kia.)."
+  },
+  {
+    "id": "w3-253",
+    "hanzi": "板",
+    "pinyin": "bǎn",
+    "meaningVi": "tấm, bảng, ván",
+    "radical": "木",
+    "level": 2,
+    "frequency": 1759,
+    "mnemonic": "Gắn với bộ mộc (cây gỗ), ghi nhớ cụm 「板」 (bǎn) = tấm, bảng, ván.",
+    "examples": [
+      {
+        "hanzi": "老师正在白板上写生词。",
+        "pinyin": "lǎo shī zhèng zài bái bǎn shàng xiě shēng cí.",
+        "vi": "Cô giáo đang viết từ mới trên bảng trắng.",
+        "audio": "audio/teacher-9cc1bedd983c.mp3"
+      }
+    ],
+    "audio": "audio/teacher-ed6e908e11cd.mp3",
+    "topicId": 12,
+    "ageBand": "7-11",
+    "hanViet": "Bản",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Bản\", bộ 木 — mộc (cây gỗ)",
+    "usageNoteVi": "Từ gọi tên \"tấm\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 老师正在白板上写生词。 (Cô giáo đang viết từ mới trên bảng trắng.)."
+  },
+  {
+    "id": "w3-271",
+    "hanzi": "爬",
+    "pinyin": "pá",
+    "meaningVi": "leo, bò",
+    "radical": "爪",
+    "level": 2,
+    "frequency": 2016,
+    "mnemonic": "Gắn với bộ 爪, ghi nhớ cụm 「爬」 (pá) = leo, bò.",
+    "examples": [
+      {
+        "hanzi": "小猫很快爬到了椅子上。",
+        "pinyin": "xiǎo māo hěn kuài pá dào le yǐ zi shàng.",
+        "vi": "Chú mèo nhỏ nhanh chóng trèo lên trên ghế.",
+        "audio": "audio/teacher-832135ffb678.mp3"
+      }
+    ],
+    "audio": "audio/teacher-010358a64a11.mp3",
+    "topicId": 16,
+    "ageBand": "7-11",
+    "hanViet": "Ba",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Ba\", bộ 爪 — móng vuốt, bàn tay",
+    "usageNoteVi": "Chỉ hành động \"leo\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 小猫很快爬到了椅子上。 (Chú mèo nhỏ nhanh chóng trèo lên trên ghế.)."
+  },
+  {
+    "id": "w3-284",
+    "hanzi": "骑",
+    "pinyin": "qí",
+    "meaningVi": "cưỡi, đi (xe đạp, xe máy)",
+    "radical": "马",
+    "level": 2,
+    "frequency": 2231,
+    "mnemonic": "Gắn với bộ mã (con ngựa), ghi nhớ cụm 「骑」 (qí) = cưỡi, đi (xe đạp, xe máy).",
+    "examples": [
+      {
+        "hanzi": "这辆新车很好骑，你试试吧！",
+        "pinyin": "zhè liàng xīn chē hěn hǎo qí, nǐ shì shì ba!",
+        "vi": "Chiếc xe mới này đi rất thích, bạn thử xem!",
+        "audio": "audio/teacher-68948aedfbbf.mp3",
+        "audioSlow": "audio/slow-84e2ebce8eb7.mp3"
+      }
+    ],
+    "audio": "audio/teacher-a2357f3c242a.mp3",
+    "topicId": 12,
+    "ageBand": "7-11",
+    "hanViet": "Kỵ",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Kỵ\", bộ 马 — mã (ngựa)",
+    "usageNoteVi": "Chỉ hành động \"cưỡi\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 这辆新车很好骑，你试试吧！ (Chiếc xe mới này đi rất thích, bạn thử xem!)."
+  },
+  {
+    "id": "w4-105",
+    "hanzi": "园",
+    "pinyin": "yuán",
+    "meaningVi": "vườn",
+    "radical": "囗",
+    "level": 2,
+    "frequency": 4873,
+    "mnemonic": "Gắn với bộ 囗, ghi nhớ cụm 「园」 (yuán) = vườn.",
+    "examples": [
+      {
+        "hanzi": "这个公园很大很漂亮。",
+        "pinyin": "zhè ge gōng yuán hěn dà hěn piào liang.",
+        "vi": "Công viên này rất rộng và đẹp.",
+        "audio": "audio/teacher-48668c5d17e3.mp3"
+      }
+    ],
+    "audio": "audio/teacher-23a86b161d9c.mp3",
+    "topicId": 9,
+    "ageBand": "7-11",
+    "hanViet": "Viên",
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Viên\", bộ 囗 — vi (bao quanh)",
+    "usageNoteVi": "Từ gọi tên \"vườn\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 这个公园很大很漂亮。 (Công viên này rất rộng và đẹp.)."
   }
 ]

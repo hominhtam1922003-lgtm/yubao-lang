@@ -5,7 +5,7 @@
     "topicId": 9,
     "title": "Yubao đi ngân hàng chuyển tiền",
     "mode": "fluent",
-    "knownPercent": 86,
+    "knownPercent": 88,
     "newWords": [
       "转账",
       "手续费",
@@ -2199,7 +2199,7 @@
     "topicId": 15,
     "title": "Khóa học qua mạng",
     "mode": "fluent",
-    "knownPercent": 87,
+    "knownPercent": 89,
     "newWords": [
       "在线",
       "提交"
@@ -2530,7 +2530,7 @@
     "topicId": 16,
     "title": "Ngày chuyển nhà",
     "mode": "fluent",
-    "knownPercent": 85,
+    "knownPercent": 87,
     "newWords": [
       "打包",
       "纸箱"
@@ -2866,7 +2866,7 @@
     "topicId": 16,
     "title": "Khép lại miền Đông, hướng về biển",
     "mode": "fluent",
-    "knownPercent": 91,
+    "knownPercent": 93,
     "isStoryChapter": true,
     "chapterNumber": 2,
     "newWords": [

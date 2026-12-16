@@ -360,13 +360,17 @@ export function buildTaughtLexicon(params: {
         taughtHanziChars.add(ch);
       }
     }
-    // Chặng >= 2 (sau khi đã học nền Chặng 1) mở trợ từ cấu trúc cơ bản;
-    // Chặng 1: KHÓA CỨNG 0% chữ miễn kiểm — mọi chữ Hán xuất hiện đều PHẢI có trong `allowedWords` đã học thực sự!
+    // Chặng >= 2 của lộ trình Cơ bản (đã hoàn thành Chặng 1 gồm trọn 20 hư từ nền) cho phép dùng trợ từ cấu trúc cơ bản;
+    // Riêng Chặng 1 và track độc lập BCT / Nâng cao (`w-bc-*` / `w-nc-*`): KHÓA CỨNG 0% miễn kiểm — chỉ mở khi đã nằm trong `taughtHanziChars`!
+    const isStandaloneTrackOnly =
+      allowedWords.length > 0 &&
+      allowedWords.every((w) => /^w-(?:bc|nc)-/i.test(String(w.id ?? '')));
     if (stage >= 2) {
-      for (const ch of Array.from(grammarText.replace(/[^\u4e00-\u9fff]/g, ''))) {
-        if (ZH_MINIMAL_GRAMMAR_CHARS.includes(ch)) grammarGlueTokens.add(ch);
+      for (const ch of ZH_MINIMAL_GRAMMAR_CHARS) {
+        if (!isStandaloneTrackOnly || taughtHanziChars.has(ch)) {
+          grammarGlueTokens.add(ch);
+        }
       }
-      for (const ch of ZH_MINIMAL_GRAMMAR_CHARS) grammarGlueTokens.add(ch);
     }
     return { lang, stage, unitOrTopicId, taughtTokens, grammarGlueTokens, taughtHanziChars, taughtJaUnits };
   }

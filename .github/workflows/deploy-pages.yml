@@ -61,6 +61,8 @@ jobs:
         run: npm run qa:visuals
       - name: Run 3-Language Cumulative Curriculum Sentence Gate (Tab 2)
         run: npm run qa:curriculum-sentences
+      - name: Run Zero-Untaught Compositional Progression Gate (1→2→3+ Chữ & 10-Band)
+        run: npm run qa:zero-leak
       - name: Run Audio Integrity & Manifest Gate (DT2-013/040/YL-037)
         run: npm run qa:audio
       - name: Run Stroke Data & Naming Gate (DT2-045/046/052)

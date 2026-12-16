@@ -622,9 +622,16 @@ describe('Giả lập 300+ người học thật sự xuyên suốt 3 ngôn ng�
     expect(root.querySelector('[data-duo-opt]')).not.toBeNull();
     cleanDuo();
 
-    const cleanDuo4 = await renderDuoLessonScreen(root, { mode: 'unit', topicId: 1, lessonIndex: 4 });
+    const t1Micros = buildTopicMicroLessons(
+      1,
+      readJson<CurriculumMeta>('content/curriculum.json').stages[0].topics,
+      readJson<WordItem[]>('content/stage-1/words.json'),
+      readJson<LessonItem[]>('content/stage-1/lessons.json'),
+    );
+    const firstTwoCharLessonIdx = t1Micros.find((m) => m.groupKey === 'dialogue')?.lessonIndex ?? 9;
+    const cleanDuo4 = await renderDuoLessonScreen(root, { mode: 'unit', topicId: 1, lessonIndex: firstTwoCharLessonIdx });
     expect(root.textContent).toContain('你好');
-    expect(root.textContent).toContain('谢谢');
+    expect(root.textContent).toContain('再见');
     cleanDuo4();
 
     const cleanLSt = await renderLangStoriesScreen(root, 'en', 1);

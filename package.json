@@ -18,6 +18,7 @@
     "qa:visuals": "node scripts/verify-visual-illustrations.mjs",
     "qa:pedagogy": "node scripts/verify-pedagogy-audit.mjs",
     "qa:intro-sync": "node scripts/verify-intro-sync.mjs",
+    "qa:zero-leak": "node scripts/verify-zero-untaught-progression.mjs",
     "qa:dark-glare": "node scripts/verify-dark-glare.mjs",
     "qa:audio-padding": "node scripts/verify-audio-padding.mjs",
     "qa:songs-sync": "node scripts/verify-songs-sync.mjs",

@@ -98,10 +98,127 @@ export async function loadTenBandDictionaryWords(): Promise<BandDictWord[]> {
   return inflightLoad;
 }
 
-/** Ánh xạ xác định từng mục từ trong 6.331 từ vào đúng Bậc 1..10 (ổn định, không trùng lặp). */
+const CJK_CHAR_RE = /[\u4e00-\u9fff]/g;
+
+function extractHanziChars(text: string): string[] {
+  return String(text || '').match(CJK_CHAR_RE) ?? [];
+}
+
+/**
+ * Sắp xếp topo phụ thuộc chữ Hán i+1 trong từng Bậc (`1 chữ → 2 chữ → 3 chữ → 4+ chữ`):
+ * - Tầng 1 chữ luôn đi trước và ưu tiên chữ gốc xuất hiện trong nhiều từ ghép nhất.
+ * - Tầng 2/3/4+ chữ lập lịch tham lam theo số chữ mới (`novelCharCount` tăng dần 0 → 1 → 2...),
+ *   đảm bảo học gốc `电` + `话` xong mới ghép lên `电话`!
+ */
+function sortBandWordsByCharDependency(
+  words: readonly BandDictWord[],
+  knownChars: Set<string>,
+): BandDictWord[] {
+  if (words.length <= 1) {
+    for (const w of words) for (const ch of extractHanziChars(w.h)) knownChars.add(ch);
+    return [...words];
+  }
+
+  const rootUseCount = new Map<string, number>();
+  for (const w of words) {
+    const cs = extractHanziChars(w.h);
+    if (cs.length >= 2) {
+      for (const ch of new Set(cs)) rootUseCount.set(ch, (rootUseCount.get(ch) ?? 0) + 1);
+    }
+  }
+
+  const tiers = new Map<number, Array<{ w: BandDictWord; origIdx: number; chars: string[] }>>();
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    const chars = extractHanziChars(w.h);
+    const tierKey = Math.min(4, Math.max(1, chars.length || w.h.length));
+    const list = tiers.get(tierKey) ?? [];
+    list.push({ w, origIdx: i, chars });
+    tiers.set(tierKey, list);
+  }
+
+  const result: BandDictWord[] = [];
+
+  // Tầng 1: 100% chữ đơn trước (ưu tiên chữ gốc dùng nhiều nhất -> tần suất gốc)
+  const tier1 = tiers.get(1) ?? [];
+  tier1.sort((a, b) => {
+    const ua = rootUseCount.get(a.w.h) ?? 0;
+    const ub = rootUseCount.get(b.w.h) ?? 0;
+    if (ua !== ub) return ub - ua;
+    return a.origIdx - b.origIdx;
+  });
+  for (const item of tier1) {
+    result.push(item.w);
+    for (const ch of item.chars) knownChars.add(ch);
+  }
+
+  // Tầng 2, 3, 4+: tham lam i+1 bằng hàng đợi ưu tiên theo số chữ mới (`novel = 0..4`)
+  for (const tk of [2, 3, 4]) {
+    const entries = tiers.get(tk) ?? [];
+    if (entries.length === 0) continue;
+
+    const n = entries.length;
+    const picked = new Uint8Array(n);
+    const novelCnt = new Int16Array(n);
+    const charToEntries = new Map<string, number[]>();
+
+    for (let i = 0; i < n; i++) {
+      const uniq = new Set(entries[i].chars);
+      let unk = 0;
+      for (const ch of uniq) {
+        if (!knownChars.has(ch)) {
+          unk += 1;
+          const arr = charToEntries.get(ch);
+          if (arr) arr.push(i);
+          else charToEntries.set(ch, [i]);
+        }
+      }
+      novelCnt[i] = unk;
+    }
+
+    for (let step = 0; step < n; step++) {
+      let best = -1;
+      let bestNovel = 999;
+      for (let i = 0; i < n; i++) {
+        if (picked[i]) continue;
+        const nv = novelCnt[i];
+        if (nv < bestNovel) {
+          bestNovel = nv;
+          best = i;
+          if (nv === 0) break;
+        }
+      }
+      if (best < 0) break;
+      picked[best] = 1;
+      const chosen = entries[best];
+      result.push(chosen.w);
+      for (const ch of chosen.chars) {
+        if (!knownChars.has(ch)) {
+          knownChars.add(ch);
+          const affected = charToEntries.get(ch);
+          if (affected) {
+            for (const idx of affected) {
+              if (!picked[idx] && novelCnt[idx] > 0) novelCnt[idx] -= 1;
+            }
+            charToEntries.delete(ch);
+          }
+        }
+      }
+    }
+  }
+
+  return result;
+}
+
+const partitionMemo = new WeakMap<readonly BandDictWord[], Map<number, BandDictWord[]>>();
+
+/** Ánh xạ xác định từng mục từ trong 6.331 từ vào đúng Bậc 1..10 (ổn định, không trùng lặp, topo i+1 1→2→3→4 chữ). */
 export function partitionWordsByTenBands(allWords: readonly BandDictWord[]): Map<number, BandDictWord[]> {
-  const buckets = new Map<number, BandDictWord[]>();
-  for (let b = 1; b <= 10; b++) buckets.set(b, []);
+  const cached = partitionMemo.get(allWords);
+  if (cached) return cached;
+
+  const rawBuckets = new Map<number, BandDictWord[]>();
+  for (let b = 1; b <= 10; b++) rawBuckets.set(b, []);
 
   const valid = allWords.filter((w) => w && w.h && w.p && w.v && w.v.trim().length > 0);
   const b6Raw: BandDictWord[] = [];
@@ -110,15 +227,15 @@ export function partitionWordsByTenBands(allWords: readonly BandDictWord[]): Map
   for (const w of valid) {
     const tag = (w.hsk || '').trim();
     if (tag === 'HSK 1' || tag === 'HSK 3.0-1') {
-      buckets.get(1)!.push(w);
+      rawBuckets.get(1)!.push(w);
     } else if (tag === 'HSK 2' || tag === 'HSK 3.0-2') {
-      buckets.get(2)!.push(w);
+      rawBuckets.get(2)!.push(w);
     } else if (tag === 'HSK 3' || tag === 'HSK 3.0-3') {
-      buckets.get(3)!.push(w);
+      rawBuckets.get(3)!.push(w);
     } else if (tag === 'HSK 4' || tag === 'HSK 3.0-4') {
-      buckets.get(4)!.push(w);
+      rawBuckets.get(4)!.push(w);
     } else if (tag === 'HSK 5' || tag === 'HSK 3.0-5') {
-      buckets.get(5)!.push(w);
+      rawBuckets.get(5)!.push(w);
     } else if (tag === 'HSK 6' || tag === 'HSK 3.0-6') {
       b6Raw.push(w);
     } else {
@@ -128,18 +245,66 @@ export function partitionWordsByTenBands(allWords: readonly BandDictWord[]): Map
 
   // Giữ 1.260 từ đầu của tầng 6 cho Bậc 6; phần nâng cao còn lại (thành ngữ 4 chữ, học thuật, HSK 7+) chia đều Bậc 7–10
   const b6CoreCount = Math.min(b6Raw.length, 1260);
-  buckets.get(6)!.push(...b6Raw.slice(0, b6CoreCount));
+  rawBuckets.get(6)!.push(...b6Raw.slice(0, b6CoreCount));
 
   const advPool = [...b7PlusRaw, ...b6Raw.slice(b6CoreCount)];
   // Ưu tiên đẩy từ 4 chữ (thành ngữ) & từ phức dài lên Bậc 9–10
   advPool.sort((a, b) => a.h.length - b.h.length);
   const chunk = Math.max(1, Math.ceil(advPool.length / 4));
-  buckets.get(7)!.push(...advPool.slice(0, chunk));
-  buckets.get(8)!.push(...advPool.slice(chunk, chunk * 2));
-  buckets.get(9)!.push(...advPool.slice(chunk * 2, chunk * 3));
-  buckets.get(10)!.push(...advPool.slice(chunk * 3));
+  rawBuckets.get(7)!.push(...advPool.slice(0, chunk));
+  rawBuckets.get(8)!.push(...advPool.slice(chunk, chunk * 2));
+  rawBuckets.get(9)!.push(...advPool.slice(chunk * 2, chunk * 3));
+  rawBuckets.get(10)!.push(...advPool.slice(chunk * 3));
 
+  // Sắp topo phụ thuộc chữ Hán i+1 lũy tiến từ Bậc 1 → Bậc 10 (100% chữ đơn trước từ ghép!)
+  const buckets = new Map<number, BandDictWord[]>();
+  const cumulativeKnownChars = new Set<string>();
+  for (let b = 1; b <= 10; b++) {
+    buckets.set(b, sortBandWordsByCharDependency(rawBuckets.get(b)!, cumulativeKnownChars));
+  }
+
+  partitionMemo.set(allWords, buckets);
   return buckets;
+}
+
+/** Trả về đúng tập từ + tập chữ Hán ĐÃ DẠY lũy tiến tính đến Bậc `band`, Bài `unitIndex` (0 rò từ tương lai!). */
+export function getCumulativeTaughtBandContext(
+  allWords: readonly BandDictWord[],
+  band: number,
+  unitIndex: number,
+): { taughtWords: BandDictWord[]; taughtChars: Set<string> } {
+  const safeBand = Math.max(1, Math.min(10, Math.round(band || 1)));
+  const buckets = partitionWordsByTenBands(allWords);
+  const taughtWords: BandDictWord[] = [];
+  for (let b = 1; b < safeBand; b++) {
+    taughtWords.push(...(buckets.get(b) ?? []));
+  }
+  const curPool = buckets.get(safeBand) ?? [];
+  const totalUnits = Math.max(1, Math.ceil(curPool.length / WORDS_PER_BAND_UNIT));
+  const safeUnit = Math.max(1, Math.min(totalUnits, Math.round(unitIndex || 1)));
+  const endIdx = Math.min(curPool.length, safeUnit * WORDS_PER_BAND_UNIT);
+  taughtWords.push(...curPool.slice(0, endIdx));
+
+  const taughtChars = new Set<string>();
+  for (const w of taughtWords) {
+    for (const ch of extractHanziChars(w.h)) taughtChars.add(ch);
+  }
+  return { taughtWords, taughtChars };
+}
+
+/** Chỉ chọn ví dụ của từ nếu 100% chữ Hán trong câu ví dụ đã nằm trong `taughtChars` (0 chữ lạ!). */
+export function pickZeroLeakBandExample(
+  word: BandDictWord,
+  taughtChars: ReadonlySet<string>,
+): BandDictExample | null {
+  for (const ex of word.ex ?? []) {
+    if (!ex?.h || !ex.h.includes(word.h)) continue;
+    const chars = extractHanziChars(ex.h);
+    if (chars.length > 0 && chars.every((ch) => taughtChars.has(ch))) {
+      return ex;
+    }
+  }
+  return null;
 }
 
 export const WORDS_PER_BAND_UNIT = 5;

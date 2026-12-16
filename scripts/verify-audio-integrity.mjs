@@ -161,6 +161,13 @@ export function collectSpokenDemand(root = DEFAULT_ROOT) {
           addDemandText(demand.zh, ch);
         }
       }
+      if (Array.isArray(w?.ex)) {
+        for (const ex of w.ex) {
+          if (typeof ex?.h === 'string' && ex.h.trim()) {
+            addDemandText(demand.zh, ex.h);
+          }
+        }
+      }
     }
   }
 
