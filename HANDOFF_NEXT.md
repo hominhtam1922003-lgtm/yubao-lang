@@ -1,33 +1,26 @@
-# YUBAO LANG — TRẠNG THÁI PHÁT HÀNH v21 (15/12/2026)
+# YUBAO LANG — TRẠNG THÁI PHÁT HÀNH v22 (16/12/2026)
 
 > **LUẬT CỨNG REPO (xem `AGENTS.md`)**: Máy phát triển reset ổ `C:` sau mỗi phiên. Mọi file đã làm xong (code, content, audio, asset tốn quota API) **BẮT BUỘC hoàn tất và đẩy thẳng lên GitHub / Cloudflare R2 ngay trong cùng phiên**.
 > **Bảo mật**: Không ghi plaintext key (`SPEECHIFY_API_KEYS`, `R2_*`, Gemini key...) vào repo/file/git (luật cứng YL-134 & `qa:secrets`).
 
 ---
 
-## 1. Đã hoàn tất v20 → v21 (Yubao Calm Studio · Đại tu toàn diện UI/UX, 4 thiết bị & Từ điển 100% nghĩa Việt)
+## 1. Đã hoàn tất v21 → v22 (16/12/2026)
 
-- **Wave A — Từ điển Trung–Việt 100% nghĩa tiếng Việt (`65668e9e`)**:
-  - `public/data/zh-dictionary.json`: **`6.331 / 6.331`** từ có đầy đủ nghĩa tiếng Việt chuẩn qua `ph0ngp/CVDICT` + bộ xếp hạng nghĩa chính đa âm (`alt: [{ p, v }]` cho các cách đọc phụ) + **`6.331 / 6.331`** audio Speechify `nanxu` trên R2 (`421.23 MB` / 10 GB Free Tier).
-- **Wave B — Yubao Calm Studio Shell + Lưới thích ứng 4 thiết bị (`acfbf9b6`)**:
-  - Đại tu `AppShell.ts`, `LearningPathScreen.ts`, `LangPathScreen.ts`, `app.css`, `index.html`, `OnboardingScreen.ts`:
-    - Nền mặc định sứ trắng `#F7F9FA` dịu mắt + sidebar trắng `#FFFFFF` sắc nét (4 mục chính + thẻ Hồ sơ ở đáy).
-    - Gỡ sạch toàn bộ rác gây rối: Nhiệm vụ hàng ngày, Cửa hàng Ngọc, Gói Luyện Tuần, XP Boost, Bảng xếp hạng khỏi sidebar, 8 chấm đổi nền, thanh công cụ phụ mobile, Rương Ngọc, bảng Phân tích điểm yếu thừa trên Lộ trình; ẩn mặc định nút nổi AI (`showFloatingAiOrb: false`).
-    - Chuẩn hoá 4 tầng bố cục thích ứng (`<720px` Điện thoại 5-tab đáy + `100dvh`; `720–959px` iPad dọc 76px Navigation Rail; `960–1179px` iPad ngang 216px; `1180–1535px` Laptop 236px; `>=1536px` PC 2K 252px + lưới 3 cột).
-- **Wave C — Hợp nhất Hub Từ điển/Pinyin/Hán tự & Hồ sơ 3 tab sạch (`1a0c17a8`)**:
-  - Thêm thanh Hub thống nhất (`src/components/HubNav.ts`): **Từ điển (6.331) | Pinyin & Thanh điệu | Hán Tự & Bộ Thủ** (ZH) và **Bảng Kana | Kanji & Chia động từ** (JA); hiển thị cách đọc đa âm `alt` trong `DictionaryScreen.ts`.
-  - Đại tu `ProfileScreen.ts` thành đúng **3 tab** (`Tổng quan` mặc định kèm thẻ **Nhịp học 7 ngày T2–CN** thay Bảng xếp hạng | `Học tập & Giao diện` | `Gia đình & Hệ thống` thu gọn chẩn đoán kỹ thuật & Vùng nguy hiểm).
-- **Wave D — Làm lại Ôn tập, Kiểm tra năng lực, Hub Nghe & Đọc & SongLab 2 cột (`b77b0f41`)**:
-  - `ReviewScreen.ts`: Hub chung với Kiểm tra, 2 chế độ (`Lật thẻ nhanh` 3 nút `Quên / Ngập ngừng / Nhớ chắc` + `Ôn phản xạ` trắc nghiệm chấm thẳng FSRS), sửa chế độ nghe rảnh tay chờ đọc xong thật.
-  - `MockTestScreen.ts`: 2 chế độ (`Ôn kiểm tra bài đã học` 5p vs `Thi vượt Chặng 1–4` 8p), thanh nhảy nhanh câu `1..N`, nút 1 chạm `"Luyện ngay X câu vừa sai →"`.
-  - Hợp nhất `StoriesScreen`, `RadioScreen`, `LangStoriesScreen`, `LangRadioScreen` và `SongLabScreen` dưới Hub **Nghe & Đọc**.
-  - `SongLabScreen.ts`: Rạp hát lời song ngữ 2 cột kiểu Apple Music Sing × Migaku (cột trái YouTube cố định + lặp câu + tốc độ + thẻ tra từ nhanh & lưu SRS; cột phải lời Karaoke song ngữ to rõ; bỏ sạch máy gõ nhịp BPM, đếm ngược shadowing giật cục, tab Coach 4 bước và form BYO rườm rà).
-- **Wave E — Cổng CI 100% xanh + Bản phát hành `v21`**:
-  - Toàn bộ 15 cổng `qa:*` PASS (`0` lỗi), 190/190 file Vitest PASS, `tsc --noEmit` 0 lỗi, `npm run build` + `ops:verify-dist` (`yubao-lang-v21`) + `qa:strokes:dist` PASS, kiểm ảnh thực tế trên Chrome headless.
+- **Cutover 100% âm thanh dạy học lên Cloudflare R2 (`audio-v9`) + Sao lưu bản cũ lên Google Drive:**
+  - Kéo toàn bộ `24.069/24.069` MP3 bản `v8` cũ (`440,39 MB`, `0` lỗi) đóng gói thành `yubao-audio-r2-backup-v8-2026-12-16.tar` và đẩy lên Google Drive thư mục `Yubao-Audio-Backup-R2` (`1GTTSxbnjeIdwrRFQjJTk4GOguZa11sQF`, File ID: `1eyirl1aOCfo47hANvHHfj_vZVsWMeJoc`).
+  - Đồng bộ MD5 lên Cloudflare R2 bucket `yubao-audio`: **`18.919/18.919` file mới/đã đổi (`352,04 MB`) upload PASS + `5.150` file trùng khớp giữ nguyên = `24.069/24.069` khớp 100%**, xác minh live CDN `HTTP 200` khớp từng byte (`的`/`我`/`着`).
+  - Nâng `RELEASE_NUM = 22`, `AUDIO_ASSET_VER = 'v9'` trong `src/config/releaseVersion.ts` và `public/sw.js` (`yubao-lang-v22`, `yubao-lang-audio-v9`).
+- **Phòng Nghe Bài Khóa & Trình Phát Karaoke 3 Dòng (`5691542a2`):**
+  - `src/services/listeningRoomService.ts` + `src/components/KaraokeListeningRoom.ts` + Media Session tập trung trong `src/services/audioPlayer.ts`, gắn vào `StoriesScreen`, `RadioScreen`, `LangStoriesScreen`, `LangRadioScreen` cho cả 3 ngôn ngữ ZH/EN/JA (3 chế độ Nghe liền / Nghe – nhại / Chỉ tiếng đích, tốc độ, lặp câu, yêu thích, hẹn giờ ngủ, đếm phút nghe hôm nay).
+- **Tra từ bôi đen & chạm từ toàn app + Android Native `ACTION_PROCESS_TEXT` + Quy chuẩn iOS App Store:**
+  - `src/services/dictionaryLookupService.ts` + `src/components/QuickLookupSheet.ts` + `src/services/nativeQuickLookup.ts`.
+  - Android Capacitor 7 Java: `ProcessTextActivity.java`, `YubaoVaultDecoder.java` (giải mã offline `zh-dictionary.ybc`), `YubaoMediaService.java` (`FOREGROUND_SERVICE_MEDIA_PLAYBACK`), `YubaoQuickLookupPlugin.java`.
+  - Quy chuẩn vượt kiểm định Apple App Store & kiến trúc iOS Action Extension / `AVAudioSession`: `docs/ops/MOBILE-ANDROID-IOS-SPEC.md`.
 
 ---
 
 ## 2. Việc tiếp theo
 
-1. **Bấm Push origin trong GitHub Desktop** để CI tự động deploy bản `v21` lên live `yubao.online` + `yubao-lang-mirror.pages.dev`.
-2. *(Tùy chọn)* Khi muốn thay tiếp giọng Tiếng Nhật (`5.139` MP3), chạy pipeline tương tự `scripts/speechify-en-build.py` → upload R2 → bump `AUDIO_ASSET_VER` (`v8 -> v9`).
+1. **Bấm Push origin trong GitHub Desktop** để CI tự động deploy bản `v22` (`audio-v9` + Karaoke + QuickLookup) lên live `yubao.online`.
+2. Sau khi workflow `Deploy Yubao Lang to GitHub Pages` xanh, mở `https://yubao.online/#/stories` và `#/dictionary` (Hard Reload `Ctrl+Shift+R`) xác nhận live nhận `audio-v9` và Phòng Nghe Karaoke.

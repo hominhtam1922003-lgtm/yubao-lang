@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import hashlib
 import json
 import os
 import sys
@@ -59,11 +60,13 @@ def main() -> int:
     parser.add_argument("--prefix", default="")
     parser.add_argument("--bucket", default=DEFAULT_BUCKET)
     parser.add_argument("--workers", type=int, default=32)
+    parser.add_argument("--skip-matching-md5", action="store_true", help="Skip objects whose R2 ETag matches local MD5")
     args = parser.parse_args()
 
     acct = os.environ.get("R2_ACCOUNT_ID", "").strip()
     ak = os.environ.get("R2_ACCESS_KEY_ID", "").strip()
     sk = os.environ.get("R2_SECRET_ACCESS_KEY", "").strip()
+    st = os.environ.get("R2_SESSION_TOKEN", "").strip() or None
     if not (acct and ak and sk):
         print("[ERROR] Missing R2 credentials in env.", file=sys.stderr)
         return 2
@@ -78,6 +81,7 @@ def main() -> int:
         endpoint_url=f"https://{acct}.r2.cloudflarestorage.com",
         aws_access_key_id=ak,
         aws_secret_access_key=sk,
+        aws_session_token=st,
         region_name="auto",
         config=Config(
             signature_version="s3v4",
@@ -88,6 +92,28 @@ def main() -> int:
             retries={"max_attempts": 3, "mode": "standard"},
         ),
     )
+
+    if args.skip_matching_md5:
+        remote_etags: dict[str, str] = {}
+        paginator = client.get_paginator("list_objects_v2")
+        for page in paginator.paginate(Bucket=args.bucket, Prefix=args.prefix.lstrip("/") if args.prefix else "audio/"):
+            for obj in page.get("Contents", []):
+                remote_etags[str(obj["Key"])] = str(obj.get("ETag", "")).strip('"')
+        to_upload: list[str] = []
+        skipped = 0
+        for k in keys:
+            rem = remote_etags.get(k)
+            if rem and len(rem) == 32:
+                local_md5 = hashlib.md5((PUBLIC_DIR / k).read_bytes()).hexdigest()
+                if local_md5 == rem:
+                    skipped += 1
+                    continue
+            to_upload.append(k)
+        print(f"[r2-upload] Diff against R2: {len(to_upload)} changed/new to upload, {skipped} identical skipped.", flush=True)
+        keys = to_upload
+        if not keys:
+            print("[r2-upload] PASS 0 files needed upload (100% already in sync with R2).", flush=True)
+            return 0
 
     def upload_one(rel_key: str) -> tuple[str, int, str | None]:
         data = (PUBLIC_DIR / rel_key).read_bytes()

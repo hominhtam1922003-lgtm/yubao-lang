@@ -3,13 +3,13 @@
  * Mọi lần phát hành mới chỉ cần tăng `RELEASE_NUM` và đồng bộ khớp với 3 hằng đầu `public/sw.js`
  * (được kiểm cứng tự động trong `vite.config.ts` và test `blockKReleaseGates.test.ts`).
  */
-export const RELEASE_NUM = 21;
-export const RELEASE_DATE_TAG = '20261215';
+export const RELEASE_NUM = 22;
+export const RELEASE_DATE_TAG = '20261216';
 
 export const SW_CACHE_NAME = `yubao-lang-v${RELEASE_NUM}`;
 export const SW_STROKES_CACHE_NAME = `yubao-lang-strokes-v${RELEASE_NUM}`;
-// Nâng v7 -> v8 + gắn ?v=v8 cho URL R2 để phá 100% HTTP Disk Cache immutable (ZH 100% + Từ điển 6331 + EN 4664 bwyneth)
-export const AUDIO_ASSET_VER = 'v8';
+// Nâng v8 -> v9 + gắn ?v=v9 cho URL R2 để phá 100% HTTP Disk Cache immutable sau cutover 100% ZH XiaoxiaoNeural + EN AvaMultilingualNeural
+export const AUDIO_ASSET_VER = 'v9';
 export const SW_AUDIO_CACHE_NAME = `yubao-lang-audio-${AUDIO_ASSET_VER}`;
 
 export const CONTENT_VAULT_VER = `${RELEASE_DATE_TAG}-v${RELEASE_NUM}`;
