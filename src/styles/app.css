@@ -4207,3 +4207,187 @@ html[data-backdrop='night'] .yc-rhythm-dot {
 html[data-backdrop='night'] .ac-sidebar {
   border-right-color: var(--ac-sidebar-border) !important;
 }
+
+/* ==========================================================================
+ * ĐỢT 1 — BỐ CỤC LỘ TRÌNH 0 LỖ TRỐNG, KHÓA TUẦN TỰ 2 LỚP, IM LẶNG 30P & 55+
+ * ========================================================================== */
+.yc-guest-strip {
+  margin-top: 12px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: var(--ac-surface);
+  border: 1px solid var(--ac-brand-ring);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--ac-ink-2);
+}
+
+html[data-backdrop='night'] .yc-guest-strip {
+  background: rgba(24, 30, 39, 0.92);
+  border-color: rgba(110, 199, 181, 0.28);
+  color: var(--ac-ink-2);
+}
+
+.yb-milestone-grid {
+  align-items: stretch;
+}
+
+.yb-milestone-grid .yb-milestone-card {
+  height: 100%;
+  min-height: 82px;
+}
+
+.yb-milestone-grid.is-cols-1 {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.yb-milestone-grid.is-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+.yb-milestone-grid.is-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+@media (max-width: 959px) {
+  .yb-milestone-grid.is-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .yb-milestone-grid.is-cols-2,
+  .yb-milestone-grid.is-cols-3 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Khu Luyện tập & Ứng dụng (1 hàng 3 cột khít 100% — 0 thẻ mồ côi) */
+.yb-practice-section {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px dashed var(--ac-border-strong);
+}
+
+.yb-practice-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ac-muted);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.yb-practice-dock {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+
+.yb-practice-dock.is-dock-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.yb-practice-dock.is-dock-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.yb-practice-dock .yb-milestone-card {
+  min-height: 74px;
+  padding: 11px 13px;
+  height: 100%;
+}
+
+@media (max-width: 719px) {
+  .yb-practice-dock,
+  .yb-practice-dock.is-dock-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Thanh khóa tuần tự 2 lớp kèm nút Thi vượt cấp (Test Out) */
+.yc-seq-lock-bar {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  background: var(--ac-surface-soft);
+  border: 1px solid var(--ac-border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--ac-ink-2);
+}
+
+html[data-backdrop='night'] .yc-seq-lock-bar {
+  background: rgba(28, 34, 44, 0.9);
+  border-color: rgba(217, 222, 231, 0.14);
+}
+
+.yb-milestone-card.is-seq-locked {
+  opacity: 0.68;
+}
+
+/* Nút bật nhanh Chế độ Im lặng 30p */
+.yc-silent-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 11px;
+  border: 1px solid var(--ac-border-strong);
+  background: var(--ac-surface);
+  color: var(--ac-ink-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.yc-silent-pill:hover {
+  border-color: var(--ac-brand);
+  color: var(--ac-brand-text);
+}
+
+.yc-silent-pill.is-active {
+  background: var(--ac-sky-soft);
+  border-color: var(--ac-sky);
+  color: var(--ac-sky);
+  font-weight: 800;
+}
+
+html[data-backdrop='night'] .yc-silent-pill {
+  background: var(--ac-surface-soft);
+  border-color: var(--ac-border-strong);
+  color: var(--ac-ink-2);
+}
+
+html[data-backdrop='night'] .yc-silent-pill.is-active {
+  background: rgba(60, 142, 191, 0.22);
+  border-color: #5FAAD4;
+  color: #9DD0EE;
+}
+
+/* Gia cố cỡ chữ 55+ (Large Font Accessibility) */
+html.ac-font-large .btn,
+html.ac-font-large .yb-milestone-card,
+html.ac-font-large .yw-match-card,
+html.ac-font-large .ac-stage-tab {
+  min-height: 48px;
+}
+
+html.ac-font-large .yb-practice-label {
+  font-size: 12.5px;
+}

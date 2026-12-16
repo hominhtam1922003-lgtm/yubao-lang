@@ -258,12 +258,12 @@ export function renderListeningDiffHtml(diff: ListeningDiffSummary): string {
       ${diff.tokens
         .map((t) => {
           if (t.status === 'ok') {
-            return `<span data-diff-status="ok" style="padding:3px 8px;border-radius:8px;background:#DCFCE7;color:#166534;font-weight:800;font-size:15px;">${escapeHtml(t.text)}</span>`;
+            return `<span data-diff-status="ok" style="padding:3px 8px;border-radius:8px;background:var(--ac-brand-soft);color:var(--ac-brand-text);border:1px solid var(--ac-brand-ring);font-weight:800;font-size:15px;">${escapeHtml(t.text)}</span>`;
           }
           if (t.status === 'wrong') {
-            return `<span data-diff-status="wrong" style="padding:3px 8px;border-radius:8px;background:#FEE2E2;color:#991B1B;font-weight:800;font-size:15px;"><s style="opacity:0.7;">${escapeHtml(t.text)}</s> <u style="text-decoration-thickness:2px;">${escapeHtml(t.expected ?? '')}</u></span>`;
+            return `<span data-diff-status="wrong" style="padding:3px 8px;border-radius:8px;background:var(--ac-err-soft);color:var(--ac-err);border:1px solid rgba(225,29,72,0.28);font-weight:800;font-size:15px;"><s style="opacity:0.7;">${escapeHtml(t.text)}</s> <u style="text-decoration-thickness:2px;">${escapeHtml(t.expected ?? '')}</u></span>`;
           }
-          return `<span data-diff-status="missing" style="padding:3px 8px;border-radius:8px;background:#FEF3C7;color:#92400E;font-weight:800;font-size:15px;">[${escapeHtml(t.expected ?? t.text)}]</span>`;
+          return `<span data-diff-status="missing" style="padding:3px 8px;border-radius:8px;background:var(--ac-warn-soft);color:var(--ac-warn);border:1px solid rgba(217,119,6,0.28);font-weight:800;font-size:15px;">[${escapeHtml(t.expected ?? t.text)}]</span>`;
         })
         .join(' ')}
     </div>

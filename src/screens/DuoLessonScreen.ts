@@ -3004,7 +3004,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             }
             ${
               adaptedCoach
-                ? `<div data-feedback-coach style="margin-top:8px;padding:8px 12px;border-radius:11px;background:rgba(255,255,255,0.88);color:#0F172A;font-size:13px;font-weight:600;">
+                ? `<div data-feedback-coach style="margin-top:8px;padding:8px 12px;border-radius:11px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);color:var(--ac-ink);font-size:13px;font-weight:600;">
                     ${escapeHtml(adaptedCoach.simpleVi)}
                   </div>`
                 : ''
@@ -3012,7 +3012,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             ${renderLearnMoreDetailsHtml(deeperNote, ageBand, escapeHtml)}
             ${
               feedback.deepExplain && feedback.deepExplain.length > 0
-                ? `<ul data-deep-explain-panel style="margin:8px 0 0;padding:8px 14px 8px 26px;border-radius:11px;background:rgba(255,255,255,0.94);color:#0F172A;font-size:12.5px;font-weight:600;">${feedback.deepExplain
+                ? `<ul data-deep-explain-panel style="margin:8px 0 0;padding:8px 14px 8px 26px;border-radius:11px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);color:var(--ac-ink);font-size:12.5px;font-weight:600;">${feedback.deepExplain
                     .map((b) => `<li style="margin:2px 0;">${escapeHtml(adaptExplanationForAgeBand(stripPinyinIfHidden(b), ageBand).simpleVi)}</li>`)
                     .join('')}</ul>`
                 : ''

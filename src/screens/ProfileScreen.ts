@@ -791,7 +791,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         ${renderAppInstallCardHtml()}
         <div style="font-size:13px;font-weight:700;color:var(--ac-muted);margin-bottom:8px;">Mục tiêu mỗi ngày:</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-          ${([5, 10, 15, 20] as const)
+          ${([5, 10, 15, 20, 30, 45, 60] as const)
             .map(
               (m) => `
             <button type="button" class="btn btn-sm ${settings.dailyGoalMinutes === m ? 'btn-comm' : 'btn-soft'}" data-pr-goal="${m}">${m} phút (${m * 5} XP)</button>
@@ -1466,7 +1466,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     });
     body.querySelectorAll<HTMLElement>('[data-pr-goal]').forEach((b) => {
       b.addEventListener('click', async () => {
-        const m = (Number(b.dataset.prGoal) || 10) as 5 | 10 | 15 | 20;
+        const m = (Number(b.dataset.prGoal) || 10) as 5 | 10 | 15 | 20 | 30 | 45 | 60;
         const saved = await saveSettings({ dailyGoalMinutes: m });
         settings.dailyGoalMinutes = saved.dailyGoalMinutes;
         const msg = `Đã áp dụng mục tiêu mỗi ngày: ${m} phút (${m * 5} XP).`;

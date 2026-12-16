@@ -409,7 +409,7 @@ function formatTimerMMSS(sec: number): string {
 
 function renderBarsHtml(bars: number[]): string {
   const safeBars = bars.length === 24 ? bars : new Array(24).fill(14);
-  return `<div class="yb-live-wave" style="display:flex;align-items:center;justify-content:center;gap:2.5px;height:24px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.52);border:1px solid rgba(15,23,42,0.08);" aria-hidden="true">${safeBars
+  return `<div class="yb-live-wave" style="display:flex;align-items:center;justify-content:center;gap:2.5px;height:24px;padding:3px 8px;border-radius:999px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);" aria-hidden="true">${safeBars
     .map((pct) => {
       const h = Math.max(14, Math.min(100, Math.round(pct)));
       return `<span style="width:2.5px;height:${h}%;border-radius:999px;background:linear-gradient(180deg,#0EA5E9,#10B981);transition:height 90ms ease;"></span>`;
@@ -703,13 +703,13 @@ function renderSheet(rt: AssistiveRuntime): void {
         }
         <div data-assistive-call-status style="font-size:12px;font-weight:700;color:var(--ac-ink-2);line-height:1.35;min-height:16px;">${escapeHtml(rt.liveStatusText || 'Đang kết nối Yubao…')}</div>
         <div data-assistive-call-waveform>${renderBarsHtml(rt.liveBars)}</div>
-        <div data-assistive-live-caption style="font-size:11.5px;color:var(--ac-muted);line-height:1.35;text-align:left;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,0.68);border:1px solid rgba(15,23,42,0.07);display:${lastYubaoTurn ? 'block' : 'none'};max-height:54px;overflow:hidden;">${lastYubaoTurn ? escapeHtml(lastYubaoTurn.text) : ''}</div>
+        <div data-assistive-live-caption style="font-size:11.5px;color:var(--ac-muted);line-height:1.35;text-align:left;padding:6px 8px;border-radius:10px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);display:${lastYubaoTurn ? 'block' : 'none'};max-height:54px;overflow:hidden;">${lastYubaoTurn ? escapeHtml(lastYubaoTurn.text) : ''}</div>
         <button type="button" class="btn btn-sm btn-comm" data-assistive-ask-screen style="width:100%;justify-content:center;font-size:12px;padding:7px 10px;">
           Đọc mẫu &amp; giải thích câu này
         </button>
         ${
           rt.guardrailWarning
-            ? `<div data-assistive-guardrail-warn style="padding:6px 9px;border-radius:10px;background:rgba(254,243,199,0.85);border:1px solid rgba(217,119,6,0.28);color:#92400E;font-size:11px;font-weight:700;line-height:1.35;text-align:left;">${escapeHtml(rt.guardrailWarning)}</div>`
+            ? `<div data-assistive-guardrail-warn style="padding:6px 9px;border-radius:10px;background:var(--ac-warn-soft);border:1px solid rgba(217,119,6,0.32);color:var(--ac-warn);font-size:11px;font-weight:700;line-height:1.35;text-align:left;">${escapeHtml(rt.guardrailWarning)}</div>`
             : ''
         }
         <div class="yb-assistive-call-controls">
@@ -727,14 +727,14 @@ function renderSheet(rt: AssistiveRuntime): void {
     `;
   } else if (!liveEnabled) {
     bodyHtml = `
-      <div data-assistive-disabled style="padding:10px 12px;border-radius:14px;background:rgba(254,243,199,0.75);font-size:12px;font-weight:700;color:#92400E;">
+      <div data-assistive-disabled style="padding:10px 12px;border-radius:14px;background:var(--ac-warn-soft);font-size:12px;font-weight:700;color:var(--ac-warn);">
         Tính năng gọi thoại Yubao AI đang tạm ngưng bảo trì.
       </div>
     `;
   } else if (!isVip) {
     bodyHtml = `
       <div data-assistive-vip-locked style="display:grid;gap:9px;">
-        <div style="padding:10px 12px;border-radius:14px;background:rgba(255,255,255,0.62);border:1px solid rgba(15,23,42,0.08);font-size:12px;line-height:1.45;color:var(--ac-muted);">
+        <div style="padding:10px 12px;border-radius:14px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);font-size:12px;line-height:1.45;color:var(--ac-muted);">
           <div style="font-weight:800;color:var(--ac-ink);margin-bottom:3px;">Trợ năng gọi thoại VIP</div>
           ${
             isSignedIn
@@ -749,7 +749,7 @@ function renderSheet(rt: AssistiveRuntime): void {
         }
         ${
           rt.liveErrorText
-            ? `<div data-assistive-call-error style="padding:8px 10px;border-radius:12px;background:rgba(254,226,226,0.85);color:#B91C1C;font-size:11.5px;font-weight:700;">${escapeHtml(rt.liveErrorText)}</div>`
+            ? `<div data-assistive-call-error style="padding:8px 10px;border-radius:12px;background:var(--ac-err-soft);color:var(--ac-err);font-size:11.5px;font-weight:700;">${escapeHtml(rt.liveErrorText)}</div>`
             : ''
         }
       </div>
@@ -790,14 +790,14 @@ function renderSheet(rt: AssistiveRuntime): void {
           aria-label="Từ hoặc câu muốn hỏi Yubao AI"
           value="${escapeHtml(rt.focusTarget)}"
           placeholder="${escapeHtml(isSvip ? 'Hỏi bất cứ điều gì hoặc bài đang mở…' : activeTopic?.defaultFocusTarget || 'Từ / câu đang học…')}"
-          style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:12px;border:1px solid rgba(15,23,42,0.12);background:rgba(255,255,255,0.78);color:var(--ac-ink);font-size:12.5px;font-weight:700;"
+          style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:12px;border:1px solid var(--ac-border-strong);background:var(--ac-surface-soft);color:var(--ac-ink);font-size:12.5px;font-weight:700;"
         />
         <button type="button" class="btn btn-comm" data-assistive-call-start style="width:100%;justify-content:center;">
           ${UI_STROKE_ICONS.mic} <span>${isSvip ? 'Gọi Yubao AI SVIP' : 'Gọi thoại Yubao AI'}</span>
         </button>
         ${
           rt.liveErrorText
-            ? `<div data-assistive-call-error style="padding:8px 10px;border-radius:12px;background:rgba(254,226,226,0.85);color:#B91C1C;font-size:11.5px;font-weight:700;line-height:1.35;">
+            ? `<div data-assistive-call-error style="padding:8px 10px;border-radius:12px;background:var(--ac-err-soft);color:var(--ac-err);font-size:11.5px;font-weight:700;line-height:1.35;">
                  <div>${escapeHtml(rt.liveErrorText)}</div>
                  ${rt.liveRequiresSignIn ? `<button type="button" class="btn btn-sm btn-comm" data-assistive-open-signin style="margin-top:6px;">Đăng nhập ngay →</button>` : ''}
                </div>`
@@ -805,7 +805,7 @@ function renderSheet(rt: AssistiveRuntime): void {
         }
         ${
           rt.lastSummary
-            ? `<div data-assistive-summary style="padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.72);border:1px solid rgba(16,185,129,0.35);font-size:11.5px;line-height:1.4;">
+            ? `<div data-assistive-summary style="padding:8px 10px;border-radius:12px;background:var(--ac-surface-soft);border:1px solid rgba(16,185,129,0.35);font-size:11.5px;line-height:1.4;">
                  <div style="font-weight:800;color:var(--ac-brand-text);">Đã gọi ${formatTimerMMSS(rt.lastSummary.durationSec)} · Sửa ${rt.lastSummary.corrections.length} · Từ mới ${rt.lastSummary.newWords.length}</div>
                  <a href="#/review" data-assistive-go-review style="display:inline-block;margin-top:3px;font-weight:800;color:var(--ac-brand-text);">Vào Ôn tập →</a>
                </div>`

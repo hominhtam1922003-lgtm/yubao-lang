@@ -89,6 +89,17 @@ export interface ProgressRecord {
 
 export const CURRENT_ONBOARDING_VERSION = 2;
 
+export type DailyGoalMinutes = 5 | 10 | 15 | 20 | 30 | 45 | 60;
+
+export type LearningGoalId =
+  | 'hsk_full'
+  | 'work_business'
+  | 'travel_crash'
+  | 'daily_life'
+  | 'taiwan_trad'
+  | 'study_abroad'
+  | 'kids';
+
 export type SettingsFieldKey =
   | 'learnerName'
   | 'activeLang'
@@ -103,6 +114,7 @@ export type SettingsFieldKey =
   | 'onboardingDone'
   | 'onboardingVersion'
   | 'reason'
+  | 'learningGoal'
   | 'startingLevel'
   | 'dailyGoalMinutes'
   | 'pinyinMode'
@@ -145,8 +157,10 @@ export interface SettingsRecord {
   onboardingDone: boolean;
   onboardingVersion?: number;
   reason?: string;
+  /** Mục tiêu học tập cụ thể chọn ở Onboarding v3 (hsk_full / work_business / travel_crash / daily_life / taiwan_trad / study_abroad / kids). */
+  learningGoal?: LearningGoalId;
   startingLevel?: number; // 1..5
-  dailyGoalMinutes: 5 | 10 | 15 | 20;
+  dailyGoalMinutes: DailyGoalMinutes;
   pinyinMode: 'all' | 'new' | 'off';
   theme: 'light' | 'dark';
   updatedAt: string;

@@ -508,7 +508,7 @@ export function validateAndSanitizeBackup(
   const s = parsed.settings;
   const coercedFields: string[] = [];
 
-  const allowedGoals = [5, 10, 15, 20] as const;
+  const allowedGoals = [5, 10, 15, 20, 30, 45, 60] as const;
   const goalKnown = allowedGoals.includes(s.dailyGoalMinutes);
   if (s.dailyGoalMinutes !== undefined && !goalKnown) coercedFields.push('dailyGoalMinutes');
   const goal = goalKnown ? s.dailyGoalMinutes : 10;

@@ -66,25 +66,25 @@ export function renderTileDiffFeedbackHtml(opts: {
   const userChips = userItems
     .map((item) =>
       item.matched
-        ? `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:8px;background:#ECFDF5;border:1px solid #10B981;color:#065F46;font-size:12.5px;font-weight:700;">${escapeHtml(item.token)}</span>`
-        : `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:8px;background:#FEF2F2;border:1px solid #EF4444;color:#991B1B;font-size:12.5px;font-weight:700;text-decoration:line-through;">${escapeHtml(item.token)}</span>`,
+        ? `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:8px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);color:var(--ac-brand-text);font-size:12.5px;font-weight:700;">${escapeHtml(item.token)}</span>`
+        : `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:8px;background:var(--ac-err-soft);border:1px solid var(--ac-err);color:var(--ac-err);font-size:12.5px;font-weight:700;text-decoration:line-through;">${escapeHtml(item.token)}</span>`,
     )
     .join('');
 
   const expectedChips = expectedTokens
     .map(
       (tok) =>
-        `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:8px;background:#F0FDF4;border:1px solid #86EFAC;color:#14532D;font-size:12.5px;font-weight:700;">${escapeHtml(tok)}</span>`,
+        `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:8px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand-ring);color:var(--ac-brand-text);font-size:12.5px;font-weight:700;">${escapeHtml(tok)}</span>`,
     )
     .join('');
 
-  return `<div data-tile-diff-panel style="margin-top:8px;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,0.92);border:1px solid rgba(15,23,42,0.08);display:flex;flex-direction:column;gap:6px;">
+  return `<div data-tile-diff-panel style="margin-top:8px;padding:8px 10px;border-radius:11px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);display:flex;flex-direction:column;gap:6px;">
     <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-      <span style="font-size:11.5px;font-weight:800;color:#64748B;margin-right:2px;">Bạn ghép:</span>
+      <span style="font-size:11.5px;font-weight:800;color:var(--ac-muted);margin-right:2px;">Bạn ghép:</span>
       ${userChips}
     </div>
     <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-      <span style="font-size:11.5px;font-weight:800;color:#047857;margin-right:2px;">Đáp án chuẩn:</span>
+      <span style="font-size:11.5px;font-weight:800;color:var(--ac-brand-text);margin-right:2px;">Đáp án chuẩn:</span>
       ${expectedChips}
     </div>
   </div>`;

@@ -8,7 +8,7 @@ import path from 'node:path';
 const REPO_ROOT = process.cwd();
 const PUBLIC_DIR = path.join(REPO_ROOT, 'public');
 const SITE = 'https://yubao.online';
-const OG_IMAGE = `${SITE}/icons/og-yubao-lang.png`;
+const OG_IMAGE = `${SITE}/icons/og-yubao-lang.png?v=20261216`;
 
 const HUBS = [
   {
@@ -330,8 +330,11 @@ function renderHubHtml(hub) {
   <meta name="keywords" content="${esc(hub.keywords)}" />
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
   <link rel="canonical" href="${canonical}" />
-  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
-  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="icon" href="/favicon.ico?v=20261216" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/icons/icon-48.png?v=20261216" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/icons/icon-96.png?v=20261216" />
+  <link rel="icon" type="image/svg+xml" href="/icons/bao-icon.svg?v=20261216" />
+  <link rel="apple-touch-icon" href="/icons/icon-180.png?v=20261216" />
   <meta property="og:type" content="article" />
   <meta property="og:locale" content="vi_VN" />
   <meta property="og:site_name" content="Yubao Lang" />

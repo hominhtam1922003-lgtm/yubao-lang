@@ -1007,6 +1007,7 @@ const MERGEABLE_SETTINGS_FIELDS: SettingsFieldKey[] = [
   'privacyConsentAt',
   'anonymousContentTelemetryOptIn',
   'reason',
+  'learningGoal',
   'startingLevel',
   'dailyGoalMinutes',
   'pinyinMode',

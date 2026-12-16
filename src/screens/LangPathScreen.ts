@@ -53,7 +53,20 @@ import { earnGems, ensureProgress, ensureSettings, saveSettings } from '../servi
 import { escapeHtml } from '../utils/html';
 import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
 import { findFuzzySuggestions, matchesAccentInsensitive } from '../utils/vietnameseSearch';
-import { getStageUnlockStatus, showViewportLockedToast } from '../services/stageUnlockPolicy';
+import {
+  evaluateTopicSequenceLock,
+  getPassedTestOutTopics,
+  getStageUnlockStatus,
+  markTopicTestOutPassed,
+  showViewportLockedToast,
+} from '../services/stageUnlockPolicy';
+import {
+  getAccessibilityPrefs,
+  getSilentModeRemainingMin,
+  isSilentModeActive,
+  setFontScale,
+  toggleSilentMode30Min,
+} from '../services/accessibilityPrefs';
 import { switchAgeBandSafely } from '../services/parentProfileStore';
 
 const NODE_SVG = {
@@ -496,7 +509,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
               </div>
             </div>
 
-            <div class="yb-milestone-grid">
+            <div class="yb-milestone-grid is-cols-2">
               ${f0Course.lessons
                 .map((fl) => {
                   const isDone = f0DoneSet.has(fl.lessonNum);
@@ -585,9 +598,20 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
             ${lang === 'en' ? 'Phòng 44 âm IPA →' : 'Bảng Kana →'}
           </a>`
           }
+          ${
+            activeBand !== '4-6'
+              ? (() => {
+                  const silentOn = isSilentModeActive();
+                  const remMin = silentOn ? getSilentModeRemainingMin() : 0;
+                  return `<button type="button" class="yc-silent-pill ${silentOn ? 'is-active' : ''}" data-toggle-silent-30m aria-pressed="${silentOn ? 'true' : 'false'}" title="Tắt câu nghe loa to & nói micro trong 30 phút (văn phòng / xe buýt / đêm khuya)">
+                    <span>${silentOn ? `Im lặng · ${remMin}p` : 'Im lặng 30p'}</span>
+                  </button>`;
+                })()
+              : ''
+          }
           <button type="button" class="btn btn-sm btn-soft ac-filter-toggle-btn" data-path-filters-toggle aria-expanded="${filtersOpen ? 'true' : 'false'}">
             ${UI_STROKE_ICONS.sliders}
-            <span>${escapeHtml(bandPolicy.shortLabelVi)} · ${sessionLimitMin}p</span>
+            <span>${escapeHtml(bandPolicy.shortLabelVi)} · ${activeBand === 'adult' ? `${settings.dailyGoalMinutes || sessionLimitMin}p/ngày` : `${sessionLimitMin}p`}</span>
             <span class="ac-rail-chevron">${UI_STROKE_ICONS.chevronDown}</span>
           </button>
         </div>
@@ -631,18 +655,32 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                       ? 'Nhập môn (5–6 từ/bài · Bật gợi ý)'
                       : 'Cơ bản (5–6 từ/bài · Bật gợi ý)';
             const reasonMeta: Record<string, { label: string; cta: string; href: string }> = {
+              hsk_full: { label: lang === 'en' ? 'Lộ trình toàn diện 4 kỹ năng từ cơ bản đến chuyên sâu' : 'Lộ trình toàn diện 4 kỹ năng từ cơ bản đến chuyên sâu', cta: 'Kiểm tra →', href: `#/${lang}/mock-test` },
+              work_business: { label: 'Ưu tiên giao tiếp công sở & kinh doanh', cta: 'Kiểm tra →', href: `#/${lang}/mock-test` },
+              travel_crash: { label: 'Cấp tốc 14 ngày · Ưu tiên nghe nói tình huống', cta: 'Radio →', href: `#/${lang}/radio` },
+              daily_life: { label: 'Giao tiếp đời sống · Truyện & SingLab', cta: 'Học qua nhạc →', href: '#/songs' },
+              study_abroad: { label: 'Du học & học thuật · Đọc & viết chuẩn', cta: 'Kiểm tra →', href: `#/${lang}/mock-test` },
               career: { label: 'Ưu tiên giao tiếp công sở', cta: 'Kiểm tra →', href: `#/${lang}/mock-test` },
               exam: { label: 'Ôn đều 4 kỹ năng', cta: 'Kiểm tra →', href: `#/${lang}/mock-test` },
               travel: { label: 'Ưu tiên nghe nói tình huống', cta: 'Radio →', href: `#/${lang}/radio` },
               culture: { label: 'Ưu tiên đọc hiểu', cta: 'Truyện →', href: `#/${lang}/stories` },
               brain: { label: 'Ôn tập nhẹ nhàng mỗi ngày', cta: 'Ôn tập →', href: '#/review' },
             };
+            const goalKey = settings.learningGoal ?? settings.reason ?? 'brain';
             const r = activeBand === '4-6'
               ? { label: 'Học qua hình ảnh và âm thanh mỗi ngày', cta: 'Truyện tranh →', href: `#/${lang}/stories` }
-              : (reasonMeta[settings.reason ?? 'brain'] ?? reasonMeta.brain);
+              : (reasonMeta[goalKey] ?? reasonMeta.brain);
+            const a11yLarge = getAccessibilityPrefs().fontScale === 'large';
             return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;border-radius:12px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);font-size:12.5px;">
               <div><strong style="color:var(--ac-brand-text);">${escapeHtml(adaptInstructionForAgeBand(lvName, activeBand))}</strong> <span style="color:var(--ac-muted);">· ${escapeHtml(adaptInstructionForAgeBand(r.label, activeBand))}</span></div>
-              <a href="${r.href}" style="font-weight:800;color:var(--ac-brand-text);text-decoration:none;white-space:nowrap;">${escapeHtml(r.cta)}</a>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                ${
+                  activeBand !== '4-6'
+                    ? `<button type="button" class="btn btn-sm ${a11yLarge ? 'btn-comm' : 'btn-soft'}" data-toggle-large-font aria-pressed="${a11yLarge ? 'true' : 'false'}" style="padding:4px 10px;font-size:11.5px;min-height:28px;">${a11yLarge ? 'Chữ lớn 55+: BẬT' : 'Chữ lớn 55+'}</button>`
+                    : ''
+                }
+                <a href="${r.href}" style="font-weight:800;color:var(--ac-brand-text);text-decoration:none;white-space:nowrap;">${escapeHtml(r.cta)}</a>
+              </div>
             </div>`;
           })()}
         </div>
@@ -702,9 +740,9 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         }
         const guestBanner =
           isGuestMode() && hasAnyProgress && activeBand !== '4-6'
-            ? `<div data-path-guest-warning style="margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.8);border:1px solid #A7F3D0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--ac-ink-2);">
+            ? `<div data-path-guest-warning class="yc-guest-strip">
                 <span>Đang học chế độ Khách — đăng nhập để đồng bộ tiến độ giữa Điện thoại, iPad &amp; PC.</span>
-                <button type="button" class="btn btn-sm btn-soft" data-path-guest-login style="white-space:nowrap;border-color:var(--ac-brand);color:var(--ac-brand-text);padding:4px 10px;min-height:28px;">Đăng nhập</button>
+                <button type="button" class="btn btn-sm btn-soft" data-path-guest-login style="white-space:nowrap;border-color:var(--ac-brand);color:var(--ac-brand-text);padding:4px 12px;min-height:30px;">Đăng nhập</button>
               </div>`
             : '';
         return `<section class="clay-card yc-hero-card" data-path-next-action-card>
@@ -842,26 +880,163 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
             const prevUnitMicros = prevUnit
               ? buildLangMicroLessons({ ...prevUnit, words: filterLangWordsForAgeBand(prevUnit.words, activeBand) }, stageExtraWords, lang, { ageBand: activeBand })
               : [];
-            const prevUnitCoreDone =
-              !prevUnit ||
-              prevUnitMicros
-                .filter((m) => m.groupKey === 'core')
-                .every((m) => doneSet.has(`u${prevUnit.id}:s${m.stepIndex}`));
-            const showSeqTip =
-              !isUnitLockedByF0 &&
-              activeBand !== '4-6' &&
-              (lp.placedStage ?? 1) <= 1 &&
-              (settings.startingLevel ?? 1) <= 1 &&
-              unitIdx > 0 &&
-              !prevUnitCoreDone &&
-              doneCount === 0;
+            const prevCoreMicros = prevUnitMicros.filter((m) => m.groupKey === 'core' || m.groupKey === 'dialogue');
+            const prevCoreDoneCount = prevUnit
+              ? prevCoreMicros.filter((m) => doneSet.has(`u${prevUnit.id}:s${m.stepIndex}`)).length
+              : 0;
+            const passedTestOutSet = getPassedTestOutTopics(lang);
+            const seqLock = evaluateTopicSequenceLock({
+              lang,
+              topicId: u.id,
+              topicIdx: unitIdx,
+              displayTopicNum: displayUnitSeq,
+              prevCoreDone: prevCoreDoneCount,
+              prevCoreTotal: Math.max(1, prevCoreMicros.length),
+              currentDoneCount: doneCount,
+              startingLevel: Math.max(lp.placedStage ?? 1, settings.startingLevel ?? 1),
+              isPreschool: activeBand === '4-6',
+              isLockedByF0: isUnitLockedByF0,
+              passedTestOutSet,
+            });
+            const showSeqTip = seqLock.locked;
+
+            // Tách rõ 2 tầng: Lưới cốt lõi tự khớp 1/2/3 cột (0 lỗ trống) & Khu Luyện tập 1 hàng 3 cột đều tăm tắp
+            const coreNodes = nodes.filter((n) => n.isPrimary);
+            const practiceNodes = nodes.filter((n) => !n.isPrimary);
+            const coreColsCls = coreNodes.length <= 1 ? 'is-cols-1' : coreNodes.length === 3 ? 'is-cols-3' : 'is-cols-2';
+            const dockColsCls = practiceNodes.length <= 1 ? 'is-dock-1' : practiceNodes.length === 2 ? 'is-dock-2' : '';
+
+            const renderLangNodeCard = (n: (typeof nodes)[number]) => {
+              let isCurrent = false;
+              if (!assignedCurrent && !seqLock.locked && !n.done && !n.chestUnitId && !n.isLegendary) {
+                isCurrent = true;
+                assignedCurrent = true;
+              }
+              const stateCls = isCurrent
+                ? 'is-current'
+                : n.done
+                  ? 'is-done'
+                  : n.isLegendary
+                    ? 'is-boss'
+                    : '';
+              const isHardLocked = isUnitLockedByF0;
+              const isSoftLocked = !isUnitLockedByF0 && seqLock.locked;
+              const glyph = isHardLocked || isSoftLocked
+                ? NODE_SVG.lock
+                : n.isLegendary
+                  ? NODE_SVG.crown
+                  : n.iconSvg;
+              const doneBadgeHtml =
+                n.done && !isHardLocked
+                  ? `<span class="yw-path-node-done-badge" data-node-done-badge aria-hidden="true">${NODE_SVG.check}</span>`
+                  : '';
+              const ringFrac = isHardLocked || isSoftLocked
+                ? 0.04
+                : n.done
+                  ? 1
+                  : typeof n.stepsTotal === 'number' && n.stepsTotal > 0
+                    ? (n.stepsDone ?? 0) / n.stepsTotal
+                    : isCurrent
+                      ? 0.16
+                      : 0.06;
+              const unitAllDone = doneCount >= nodes.length && nodes.length > 0;
+              const badgeText = isHardLocked
+                ? 'SAU CHẶNG 0'
+                : isSoftLocked
+                  ? 'THEO LỘ TRÌNH'
+                  : isCurrent
+                    ? typeof n.stepsTotal === 'number' && (n.stepsDone ?? 0) > 0
+                      ? `TIẾP · ${n.stepsDone}/${n.stepsTotal}`
+                      : 'ĐANG HỌC'
+                    : n.chestUnlocked
+                      ? 'MỞ RƯƠNG'
+                      : n.done
+                        ? unitAllDone
+                          ? 'XONG'
+                          : 'ĐÃ HỌC'
+                        : '';
+
+              const hasPopover = !isHardLocked && !isSoftLocked && Boolean(n.groupLessons && n.groupLessons.length > 0 && n.unitId);
+              const isPopOpen = hasPopover && openPopoverKey === n.key;
+              const chosenStepIdx = popoverStepChoice.get(n.key) ?? n.defaultStep ?? 1;
+              const chosenMicro = n.groupLessons?.find((m) => m.stepIndex === chosenStepIdx) ?? n.groupLessons?.[0];
+              const previewMicroWords = chosenMicro
+                ? chosenMicro.words.slice(0, activeBand === '4-6' ? 3 : 6)
+                : [];
+
+              const cardInner = `
+                <div class="yb-milestone-ring-wrap">
+                  ${renderMilestoneRing(ringFrac, isHardLocked || isSoftLocked ? '#94A3B8' : 'var(--ac-brand)')}
+                  <div class="yb-milestone-icon">${glyph}</div>
+                  ${doneBadgeHtml}
+                </div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span style="font-size:15px;font-weight:800;color:var(--ac-ink);">${escapeHtml(n.label)}</span>
+                    ${badgeText ? `<span class="yw-room-pill ${n.isLegendary ? 'is-legendary' : ''}" style="padding:1px 7px;font-size:10px;${isHardLocked || isSoftLocked ? 'background:var(--ac-bg-soft);color:var(--ac-muted);border-color:var(--ac-border);' : ''}">${escapeHtml(badgeText)}</span>` : ''}
+                  </div>
+                  ${n.sub ? `<div style="font-size:12.5px;color:var(--ac-muted);font-weight:600;margin-top:2px;">${escapeHtml(n.sub)}</div>` : ''}
+                </div>
+                <span class="yb-milestone-arrow">${isHardLocked ? '' : isPopOpen ? UI_STROKE_ICONS.chevronDown : UI_STROKE_ICONS.chevronRight}</span>
+              `;
+
+              const cardHtml = isHardLocked
+                ? `<button type="button" class="yb-milestone-card is-locked" data-lang-locked-msg="Hoàn thành Chặng 0 ở trên (hoặc bấm nút Bỏ qua Chặng 0) để mở khóa Chủ đề ${u.id}!" style="text-align:left;">${cardInner}</button>`
+                : isSoftLocked
+                  ? `<button type="button" class="yb-milestone-card is-seq-locked" data-lang-locked-msg="${escapeHtml(seqLock.reasonVi)}" data-seq-topic-id="${u.id}" style="text-align:left;">${cardInner}</button>`
+                  : n.chestUnitId
+                    ? `<button type="button" class="yb-milestone-card ${n.chestUnlocked ? 'is-current' : n.done ? 'is-done' : ''}" data-lang-chest="${n.chestUnitId}" ${n.chestUnlocked ? '' : 'disabled'}>${cardInner}</button>`
+                    : hasPopover
+                      ? `<button type="button" class="yb-milestone-card ${stateCls}" data-toggle-pop="${escapeHtml(n.key)}" aria-expanded="${isPopOpen}">${cardInner}</button>`
+                      : `<a href="${escapeHtml(n.href ?? `#/${lang}/path`)}" class="yb-milestone-card ${stateCls}">${cardInner}</a>`;
+
+              const unitTotalDenom = n.unitTotalSteps ?? n.groupLessons?.length ?? 1;
+              const popoverHtml =
+                isPopOpen && n.groupLessons && chosenMicro && n.unitId
+                  ? `<div class="clay-card yb-popover-drawer" style="padding:16px 18px;border-color:var(--ac-brand);box-shadow:0 10px 26px rgba(15,23,42,0.08);">
+                       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                         <strong style="font-size:15.5px;color:var(--ac-ink);">${escapeHtml(n.label)} · Phần ${chosenMicro.stepIndex}/${unitTotalDenom}</strong>
+                         <button type="button" class="btn btn-sm btn-soft" data-close-pop style="padding:4px 10px;min-height:34px;" aria-label="Đóng">${UI_STROKE_ICONS.close}</button>
+                       </div>
+                       <div style="font-size:12.5px;color:var(--ac-muted);margin-bottom:10px;">Từ sẽ học trong Phần ${chosenMicro.stepIndex}/${unitTotalDenom} (${previewMicroWords.length} từ — chạm từng từ để nghe trước):</div>
+                       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+                         ${n.groupLessons
+                           .map((m, mIdx) => {
+                             const mDone = doneSet.has(`u${n.unitId}:s${m.stepIndex}`);
+                             const prevLesson = mIdx > 0 ? n.groupLessons![mIdx - 1] : null;
+                             const prevDone = !prevLesson || doneSet.has(`u${n.unitId}:s${prevLesson.stepIndex}`);
+                             const isSequentialLocked = !mDone && !prevDone;
+                             const active = m.stepIndex === chosenMicro.stepIndex;
+                             return `<button type="button" class="btn btn-sm ${active ? 'btn-comm' : 'btn-soft'}" data-pop-step="${escapeHtml(n.key)}|${m.stepIndex}" ${isSequentialLocked ? 'disabled title="Hoàn thành phần trước để mở tuần tự"' : ''} style="padding:4px 10px;font-size:12px;min-height:36px;${isSequentialLocked ? 'opacity:0.55;' : ''}">${mDone ? UI_STROKE_ICONS.check : ''}<span>Phần ${m.stepIndex}${isSequentialLocked ? ' (Khoá)' : ''}</span></button>`;
+                           })
+                           .join('')}
+                       </div>
+                       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+                         ${previewMicroWords
+                           .map(
+                             (w) => `
+                             <button type="button" class="btn btn-sm btn-soft" data-search-speak="${escapeHtml(w.text)}" style="padding:4px 9px;font-size:12px;">
+                               <strong>${escapeHtml(w.text)}</strong> <span style="color:var(--ac-muted);">· ${escapeHtml(w.meaningVi)}</span>
+                             </button>
+                           `,
+                           )
+                           .join('')}
+                       </div>
+                       <a href="#/${lang}/lesson/${n.unitId}/${chosenMicro.stepIndex}" class="btn btn-comm" style="width:100%;box-sizing:border-box;">
+                         ${doneSet.has(`u${n.unitId}:s${chosenMicro.stepIndex}`) ? `Ôn lại Phần ${chosenMicro.stepIndex}/${unitTotalDenom} (nhận XP theo độ chính xác)` : `Bắt đầu Phần ${chosenMicro.stepIndex}/${unitTotalDenom} (thưởng XP theo độ chính xác) →`}
+                       </a>
+                     </div>`
+                  : '';
+
+              return `${cardHtml}${popoverHtml}`;
+            };
 
             return `
-              <section class="yw-path-unit">
+              <section class="yw-path-unit" data-topic-section="${u.id}">
                 <div class="yw-path-unit-header ${isUnitLockedByF0 ? 'is-locked-unit' : ''}" ${isUnitLockedByF0 ? '' : `style="background:${unitBannerBg};border-bottom-color:${unitBannerLip};"`}>
                   <div style="flex:1;min-width:220px;">
                     <div style="font-size:12px;font-weight:800;opacity:0.92;letter-spacing:0.05em;text-transform:uppercase;">
-                      Chặng ${u.stage} · Chủ đề ${displayUnitSeq} · ${mergedWords.length} từ · ${doneCount}/${nodes.length}${showSeqTip ? ` · Khuyên học sau Chủ đề ${displayUnitSeq - 1}` : ''}
+                      Chặng ${u.stage} · Chủ đề ${displayUnitSeq} · ${mergedWords.length} từ · ${doneCount}/${nodes.length}${seqLock.passedTestOut ? ' · Đã vượt cấp' : ''}
                     </div>
                     <h2 style="margin:3px 0 3px;font-size:21px;font-weight:800;color:#FFFFFF;">${escapeHtml(displayUnitTitle)}</h2>
                     <div style="font-size:13.5px;opacity:0.94;">${escapeHtml(displayUnitSub)}</div>
@@ -875,131 +1050,32 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                   </button>
                 </div>
 
-                <div class="yb-milestone-grid">
-                  ${nodes
-                    .map((n) => {
-                      let isCurrent = false;
-                      if (!assignedCurrent && !n.done && !n.chestUnitId && !n.isLegendary) {
-                        isCurrent = true;
-                        assignedCurrent = true;
-                      }
-                      const stateCls = isCurrent
-                        ? 'is-current'
-                        : n.done
-                          ? 'is-done'
-                          : n.isLegendary
-                            ? 'is-boss'
-                            : '';
-                      const isLockedByF0 = activeBand !== '4-6' && activeStage === 1 && !f0Gate.mainPathUnlocked;
-                      // Item #7: Giữ nguyên icon riêng của từng mục khi đã hoàn thành, gắn thêm huy hiệu dấu tích ở góc
-                      const glyph = isLockedByF0
-                        ? NODE_SVG.lock
-                        : n.isLegendary
-                          ? NODE_SVG.crown
-                          : n.iconSvg;
-                      const doneBadgeHtml =
-                        n.done && !isLockedByF0
-                          ? `<span class="yw-path-node-done-badge" data-node-done-badge aria-hidden="true">${NODE_SVG.check}</span>`
-                          : '';
-                      const ringFrac = isLockedByF0
-                        ? 0.04
-                        : n.done
-                          ? 1
-                          : typeof n.stepsTotal === 'number' && n.stepsTotal > 0
-                            ? (n.stepsDone ?? 0) / n.stepsTotal
-                            : isCurrent
-                              ? 0.16
-                              : 0.06;
-                      const unitAllDone = doneCount >= nodes.length && nodes.length > 0;
-                      const badgeText = isLockedByF0
-                        ? 'SAU CHẶNG 0'
-                        : isCurrent
-                          ? typeof n.stepsTotal === 'number' && (n.stepsDone ?? 0) > 0
-                            ? `TIẾP · ${n.stepsDone}/${n.stepsTotal}`
-                            : 'ĐANG HỌC'
-                          : n.chestUnlocked
-                            ? 'MỞ RƯƠNG'
-                            : n.done
-                              ? unitAllDone
-                                ? 'XONG'
-                                : 'ĐÃ HỌC'
-                              : '';
+                ${
+                  showSeqTip
+                    ? `<div class="yc-seq-lock-bar" data-seq-lock-bar="${u.id}">
+                        <span>🔒 <strong>Học tuần tự:</strong> ${escapeHtml(seqLock.reasonVi)}</span>
+                        <button type="button" class="btn btn-sm btn-soft" data-topic-testout="${u.id}" data-topic-testout-title="${escapeHtml(displayUnitTitle)}" style="white-space:nowrap;border-color:var(--ac-brand);color:var(--ac-brand-text);padding:4px 11px;min-height:30px;">Thi vượt cấp (Test Out) →</button>
+                      </div>`
+                    : ''
+                }
 
-                      const hasPopover = !isLockedByF0 && Boolean(n.groupLessons && n.groupLessons.length > 0 && n.unitId);
-                      const isPopOpen = hasPopover && openPopoverKey === n.key;
-                      const chosenStepIdx = popoverStepChoice.get(n.key) ?? n.defaultStep ?? 1;
-                      const chosenMicro = n.groupLessons?.find((m) => m.stepIndex === chosenStepIdx) ?? n.groupLessons?.[0];
-                      // Bug 146: Khớp 100% danh sách từ xem trước với đúng tập từ bài học sẽ dạy (4-6: tối đa 3 từ; còn lại: tối đa 6 từ)
-                      const previewMicroWords = chosenMicro
-                        ? chosenMicro.words.slice(0, activeBand === '4-6' ? 3 : 6)
-                        : [];
-
-                      const cardInner = `
-                        <div class="yb-milestone-ring-wrap">
-                          ${renderMilestoneRing(ringFrac, isLockedByF0 ? '#94A3B8' : 'var(--ac-brand)')}
-                          <div class="yb-milestone-icon">${glyph}</div>
-                          ${doneBadgeHtml}
-                        </div>
-                        <div style="flex:1;min-width:0;">
-                          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                            <span style="font-size:15px;font-weight:800;color:var(--ac-ink);">${escapeHtml(n.label)}</span>
-                            ${badgeText ? `<span class="yw-room-pill ${n.isLegendary ? 'is-legendary' : ''}" style="padding:1px 7px;font-size:10px;${isLockedByF0 ? 'background:var(--ac-bg-soft);color:var(--ac-muted);border-color:var(--ac-border);' : ''}">${escapeHtml(badgeText)}</span>` : ''}
-                          </div>
-                          ${n.sub ? `<div style="font-size:12.5px;color:var(--ac-muted);font-weight:600;margin-top:2px;">${escapeHtml(n.sub)}</div>` : ''}
-                        </div>
-                        <span class="yb-milestone-arrow">${isLockedByF0 ? '' : isPopOpen ? UI_STROKE_ICONS.chevronDown : UI_STROKE_ICONS.chevronRight}</span>
-                      `;
-
-                      const cardHtml = isLockedByF0
-                        ? `<button type="button" class="yb-milestone-card is-locked" data-lang-locked-msg="Hoàn thành Chặng 0 ở trên (hoặc bấm nút Bỏ qua Chặng 0) để mở khóa Chủ đề ${u.id}!" style="text-align:left;">${cardInner}</button>`
-                        : n.chestUnitId
-                          ? `<button type="button" class="yb-milestone-card ${n.chestUnlocked ? 'is-current' : n.done ? 'is-done' : ''}" data-lang-chest="${n.chestUnitId}" ${n.chestUnlocked ? '' : 'disabled'}>${cardInner}</button>`
-                          : hasPopover
-                            ? `<button type="button" class="yb-milestone-card ${stateCls}" data-toggle-pop="${escapeHtml(n.key)}" aria-expanded="${isPopOpen}">${cardInner}</button>`
-                            : `<a href="${escapeHtml(n.href ?? `#/${lang}/path`)}" class="yb-milestone-card ${stateCls}">${cardInner}</a>`;
-
-                      const unitTotalDenom = n.unitTotalSteps ?? n.groupLessons?.length ?? 1;
-                      const popoverHtml =
-                        isPopOpen && n.groupLessons && chosenMicro && n.unitId
-                          ? `<div class="clay-card yb-popover-drawer" style="padding:16px 18px;border-color:var(--ac-brand);box-shadow:0 10px 26px rgba(15,23,42,0.08);">
-                               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-                                 <strong style="font-size:15.5px;color:var(--ac-ink);">${escapeHtml(n.label)} · Phần ${chosenMicro.stepIndex}/${unitTotalDenom}</strong>
-                                 <button type="button" class="btn btn-sm btn-soft" data-close-pop style="padding:4px 10px;min-height:34px;" aria-label="Đóng">${UI_STROKE_ICONS.close}</button>
-                               </div>
-                               <div style="font-size:12.5px;color:var(--ac-muted);margin-bottom:10px;">Từ sẽ học trong Phần ${chosenMicro.stepIndex}/${unitTotalDenom} (${previewMicroWords.length} từ — chạm từng từ để nghe trước):</div>
-                               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-                                 ${n.groupLessons
-                                   .map((m, mIdx) => {
-                                     const mDone = doneSet.has(`u${n.unitId}:s${m.stepIndex}`);
-                                     const prevLesson = mIdx > 0 ? n.groupLessons![mIdx - 1] : null;
-                                     const prevDone = !prevLesson || doneSet.has(`u${n.unitId}:s${prevLesson.stepIndex}`);
-                                     const isSequentialLocked = !mDone && !prevDone;
-                                     const active = m.stepIndex === chosenMicro.stepIndex;
-                                     return `<button type="button" class="btn btn-sm ${active ? 'btn-comm' : 'btn-soft'}" data-pop-step="${escapeHtml(n.key)}|${m.stepIndex}" ${isSequentialLocked ? 'disabled title="Hoàn thành phần trước để mở tuần tự"' : ''} style="padding:4px 10px;font-size:12px;min-height:36px;${isSequentialLocked ? 'opacity:0.55;' : ''}">${mDone ? UI_STROKE_ICONS.check : ''}<span>Phần ${m.stepIndex}${isSequentialLocked ? ' (Khoá)' : ''}</span></button>`;
-                                   })
-                                   .join('')}
-                               </div>
-                               <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
-                                 ${previewMicroWords
-                                   .map(
-                                     (w) => `
-                                     <button type="button" class="btn btn-sm btn-soft" data-search-speak="${escapeHtml(w.text)}" style="padding:4px 9px;font-size:12px;">
-                                       <strong>${escapeHtml(w.text)}</strong> <span style="color:var(--ac-muted);">· ${escapeHtml(w.meaningVi)}</span>
-                                     </button>
-                                   `,
-                                   )
-                                   .join('')}
-                               </div>
-                               <a href="#/${lang}/lesson/${n.unitId}/${chosenMicro.stepIndex}" class="btn btn-comm" style="width:100%;box-sizing:border-box;">
-                                 ${doneSet.has(`u${n.unitId}:s${chosenMicro.stepIndex}`) ? `Ôn lại Phần ${chosenMicro.stepIndex}/${unitTotalDenom} (nhận XP theo độ chính xác)` : `Bắt đầu Phần ${chosenMicro.stepIndex}/${unitTotalDenom} (thưởng XP theo độ chính xác) →`}
-                               </a>
-                             </div>`
-                          : '';
-
-                      return `${cardHtml}${popoverHtml}`;
-                    })
-                    .join('')}
+                <div class="yb-milestone-grid ${coreColsCls}">
+                  ${coreNodes.map(renderLangNodeCard).join('')}
                 </div>
+
+                ${
+                  practiceNodes.length > 0
+                    ? `<div class="yb-practice-section">
+                        <div class="yb-practice-label">
+                          <span>Luyện tập &amp; Ứng dụng</span>
+                          <span>${practiceNodes.filter((p) => p.done).length}/${practiceNodes.length} hoàn thành</span>
+                        </div>
+                        <div class="yb-practice-dock ${dockColsCls}">
+                          ${practiceNodes.map(renderLangNodeCard).join('')}
+                        </div>
+                      </div>`
+                    : ''
+                }
               </section>
             `;
           })
@@ -1023,6 +1099,44 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
       filtersOpen = !filtersOpen;
       panel.classList.toggle('is-collapsed', !filtersOpen);
       btn.setAttribute('aria-expanded', filtersOpen ? 'true' : 'false');
+    });
+
+    body.querySelector<HTMLButtonElement>('[data-toggle-silent-30m]')?.addEventListener('click', () => {
+      toggleSilentMode30Min();
+      toastMsg = isSilentModeActive()
+        ? 'Đã bật Chế độ Im lặng 30 phút — tạm bỏ qua bài bắt nói micro & nghe mù loa to.'
+        : 'Đã tắt Chế độ Im lặng — mở lại đầy đủ bài nghe & nói micro.';
+      render();
+    });
+
+    body.querySelector<HTMLButtonElement>('[data-toggle-large-font]')?.addEventListener('click', () => {
+      const cur = getAccessibilityPrefs().fontScale;
+      const next = setFontScale(cur === 'large' ? 'normal' : 'large');
+      toastMsg = next.fontScale === 'large'
+        ? 'Đã bật Chế độ Chữ lớn 55+ (cỡ chữ & vùng chạm mở rộng).'
+        : 'Đã đưa cỡ chữ về chuẩn mặc định.';
+      render();
+    });
+
+    body.querySelectorAll<HTMLButtonElement>('[data-topic-testout]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const uid = Number(btn.dataset.topicTestout);
+        const title = btn.dataset.topicTestoutTitle || `Chủ đề ${uid}`;
+        if (!Number.isInteger(uid) || uid <= 0) return;
+        openConfirmActionModal({
+          modalKey: `${lang}-testout-${uid}`,
+          titleVi: `Mở khóa vượt cấp: ${title}?`,
+          bodyVi:
+            'Nếu bạn đã vững kiến thức chủ đề trước, hãy xác nhận mở khóa Chủ đề này để vào học hoặc thử thách Huyền Thoại ngay.',
+          confirmLabelVi: 'Mở khóa & Vào học ngay',
+          cancelLabelVi: 'Học tiếp theo thứ tự',
+          onConfirm: () => {
+            markTopicTestOutPassed(lang, uid);
+            toastMsg = `Đã mở khóa vượt cấp ${title}.`;
+            render();
+          },
+        });
+      });
     });
 
     body.querySelectorAll<HTMLElement>('[data-path-switch-lang]').forEach((b) => {

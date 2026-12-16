@@ -17,7 +17,13 @@ import {
   type AgeBand,
 } from '../services/ageBandPolicy';
 import { getAuthState, triggerBackgroundSync } from '../services/authService';
-import { CURRENT_ONBOARDING_VERSION, type ActiveLanguage, type CurriculumTrack } from '../services/db';
+import {
+  CURRENT_ONBOARDING_VERSION,
+  type ActiveLanguage,
+  type CurriculumTrack,
+  type DailyGoalMinutes,
+  type LearningGoalId,
+} from '../services/db';
 import { applyLangPlacementStage, saveLangActiveStage } from '../services/langProgressStore';
 import { ensureFamilyRosterInitialized, syncActiveProfileMetaFromSettings } from '../services/parentProfileStore';
 import {
@@ -27,7 +33,8 @@ import {
   speakLangText,
   stopLangSpeech,
 } from '../services/langSpeech';
-import { applyAccessibilityDocumentClasses } from '../services/accessibilityPrefs';
+import { applyAccessibilityDocumentClasses, getAccessibilityPrefs, setFontScale } from '../services/accessibilityPrefs';
+import { setHanziScriptMode } from '../utils/hanziScript';
 import { bindInAppBrowserBanner, renderInAppBrowserBannerHtml } from '../services/platformEnv';
 import { ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
@@ -49,7 +56,7 @@ const LANG_CARDS: {
     id: 'zh',
     badge: '中',
     name: 'Tiếng Trung',
-    sub: '4 chặng · Pinyin & giao tiếp',
+    sub: 'Lộ trình toàn diện · Pinyin & giao tiếp',
     kidSub: 'Nghe & chạm hình tiếng Trung vui nhộn',
     samplePhrase: '你好！欢迎来到 Yubao。',
     brand: '#0E7C66',
@@ -60,7 +67,7 @@ const LANG_CARDS: {
     id: 'en',
     badge: 'EN',
     name: 'Tiếng Anh',
-    sub: '4 chặng · 44 âm IPA',
+    sub: 'Lộ trình toàn diện · 44 âm IPA',
     kidSub: 'Nghe giọng chuẩn & chọn hình sinh động',
     samplePhrase: 'Hello! Welcome to Yubao Language Academy.',
     brand: '#0E7C66',
@@ -71,7 +78,7 @@ const LANG_CARDS: {
     id: 'ja',
     badge: '日',
     name: 'Tiếng Nhật',
-    sub: '4 chặng · Kana & Kanji',
+    sub: 'Lộ trình toàn diện · Kana & Kanji',
     kidSub: 'Nghe tiếng Nhật & làm quen chào hỏi',
     samplePhrase: 'こんにちは！はじめまして。',
     brand: '#0E7C66',
@@ -88,11 +95,67 @@ const LEVELS = [
   { bars: 5, title: 'Khá vững, muốn trôi chảy hơn', sub: 'Luyện sắc thái tự nhiên' },
 ];
 
-const GOALS: { min: 5 | 10 | 15 | 20; label: string }[] = [
-  { min: 5, label: 'Nhẹ nhàng' },
-  { min: 10, label: 'Vừa phải' },
+const GOALS: { min: DailyGoalMinutes; label: string }[] = [
+  { min: 5, label: 'Nhẹ' },
+  { min: 10, label: 'Vừa' },
   { min: 15, label: 'Đều đặn' },
-  { min: 20, label: 'Tăng tốc' },
+  { min: 20, label: 'Chắc' },
+  { min: 30, label: 'Tăng tốc' },
+  { min: 45, label: 'Chuyên sâu' },
+  { min: 60, label: 'Cấp tốc' },
+];
+
+const LEARNING_GOAL_OPTIONS: Array<{
+  id: LearningGoalId;
+  titleZh: string;
+  titleEn: string;
+  titleJa: string;
+  subVi: string;
+  zhOnly?: boolean;
+}> = [
+  {
+    id: 'hsk_full',
+    titleZh: 'Trọn bộ giáo trình chuẩn',
+    titleEn: 'Trọn bộ 4 kỹ năng chuẩn',
+    titleJa: 'Trọn bộ giáo trình chuẩn',
+    subVi: 'Lộ trình bài bản từ cơ bản đến chuyên sâu',
+  },
+  {
+    id: 'work_business',
+    titleZh: 'Đi làm · Kinh doanh',
+    titleEn: 'Công sở · Phỏng vấn',
+    titleJa: 'Đi làm · Kaisha',
+    subVi: 'Giao tiếp đối tác, công xưởng, email',
+  },
+  {
+    id: 'travel_crash',
+    titleZh: 'Du lịch · Cấp tốc 14 ngày',
+    titleEn: 'Du lịch · Cấp tốc 14 ngày',
+    titleJa: 'Du lịch · Cấp tốc 14 ngày',
+    subVi: 'Nghe nói sinh tồn, đặt món, hỏi đường',
+  },
+  {
+    id: 'daily_life',
+    titleZh: 'Đời sống · Phim & Nhạc',
+    titleEn: 'Giao tiếp · Phim & Nhạc',
+    titleJa: 'Đời sống · Anime & Nhạc',
+    subVi: 'Học tự nhiên qua hội thoại & SingLab',
+  },
+  {
+    id: 'taiwan_trad',
+    titleZh: 'Phồn thể · Đài Loan',
+    titleEn: 'Phồn thể · Đài Loan',
+    titleJa: 'Phồn thể · Đài Loan',
+    subVi: 'Tự động bật chữ Phồn thể ngay từ Bài 1',
+    zhOnly: true,
+  },
+  {
+    id: 'study_abroad',
+    titleZh: 'Du học · Học bổng',
+    titleEn: 'Du học · Học thuật',
+    titleJa: 'Du học Nhật Bản',
+    subVi: 'Đọc sâu, viết chuẩn & luyện thi',
+  },
 ];
 
 function renderSignalBars(bars: number, color: string): string {
@@ -169,7 +232,8 @@ interface OnboardingDraftState {
   selectedLang?: ActiveLanguage;
   selectedAgeBand?: AgeBand | null;
   selectedLevel?: number;
-  selectedGoal?: 5 | 10 | 15 | 20;
+  selectedGoal?: DailyGoalMinutes;
+  selectedLearningGoal?: LearningGoalId;
   entryMode?: 'scratch' | 'placement';
 }
 
@@ -216,11 +280,21 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
   let selectedAgeBand: AgeBand | null = normalizeAgeBand(draft.selectedAgeBand) ?? normalizeAgeBand(settings.ageBand) ?? null;
   let ageBandError = '';
   let selectedLevel = typeof draft.selectedLevel === 'number' ? draft.selectedLevel : settings.startingLevel ?? 1;
-  let selectedGoal: 5 | 10 | 15 | 20 = draft.selectedGoal ?? settings.dailyGoalMinutes ?? 10;
+  let selectedGoal: DailyGoalMinutes = draft.selectedGoal ?? settings.dailyGoalMinutes ?? 10;
+  let selectedLearningGoal: LearningGoalId =
+    draft.selectedLearningGoal ?? settings.learningGoal ?? 'daily_life';
   let entryMode: 'scratch' | 'placement' = draft.entryMode === 'placement' ? 'placement' : 'scratch';
 
   const persistDraft = () => {
-    saveOnboardingDraft({ step, selectedLang, selectedAgeBand, selectedLevel, selectedGoal, entryMode });
+    saveOnboardingDraft({
+      step,
+      selectedLang,
+      selectedAgeBand,
+      selectedLevel,
+      selectedGoal,
+      selectedLearningGoal,
+      entryMode,
+    });
   };
 
   const navigateHashForce = (targetHash: string) => {
@@ -249,17 +323,22 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
     if (selectedLang === 'ja') {
       setJapaneseFuriganaEnabled(true);
     }
+    if (selectedLang === 'zh' && !isChild) {
+      setHanziScriptMode(selectedLearningGoal === 'taiwan_trad' ? 'traditional' : 'simplified');
+    }
     if (selectedLang === 'en' || selectedLang === 'ja') {
       saveLangActiveStage(selectedLang, startPlan.stage);
       if (startPlan.stage > 1) {
         applyLangPlacementStage(selectedLang, startPlan.stage, []);
       }
     }
+    const effectiveGoal: LearningGoalId = isChild ? 'kids' : selectedLearningGoal;
     const saved = await saveSettings({
       activeLang: selectedLang,
       ageBand: band,
       sessionLimitMinutes: undefined,
-      reason: isChild ? 'kids' : settings.reason ?? 'brain',
+      reason: isChild ? 'kids' : effectiveGoal,
+      learningGoal: effectiveGoal,
       startingLevel: effectiveLevel,
       dailyGoalMinutes: band === '4-6' ? 5 : selectedGoal,
       track: chosenTrack,
@@ -479,13 +558,35 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
 
                   ${
                     !isPrimaryKid
-                      ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-                          <span style="font-size:13px;font-weight:800;color:var(--ac-muted);">Mục tiêu mỗi ngày:</span>
-                          ${GOALS.map(
-                            (g) => `
-                            <button type="button" class="btn btn-sm ${selectedGoal === g.min ? 'btn-comm' : 'btn-soft'}" data-ob-goal="${g.min}">${g.min} phút · ${g.label}</button>
-                          `,
-                          ).join('')}
+                      ? `<div style="margin-bottom:14px;">
+                          <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:8px;">Mục tiêu học của bạn:</div>
+                          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-bottom:14px;">
+                            ${LEARNING_GOAL_OPTIONS.filter((g) => !g.zhOnly || selectedLang === 'zh')
+                              .map((g) => {
+                                const active = selectedLearningGoal === g.id;
+                                const title =
+                                  selectedLang === 'zh' ? g.titleZh : selectedLang === 'en' ? g.titleEn : g.titleJa;
+                                return `<button type="button" class="yw-match-card ${active ? 'is-selected' : ''}" data-ob-learning-goal="${g.id}" style="padding:10px 12px;align-items:flex-start;text-align:left;${active ? 'border-color:var(--ac-brand);border-bottom-color:var(--ac-brand-deep);background:var(--ac-brand-soft);' : ''}">
+                                  <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">${escapeHtml(title)}</div>
+                                  <div style="font-size:11.5px;color:var(--ac-muted);font-weight:600;margin-top:2px;">${escapeHtml(g.subVi)}</div>
+                                </button>`;
+                              })
+                              .join('')}
+                          </div>
+                          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                              <span style="font-size:13px;font-weight:800;color:var(--ac-muted);">Mỗi ngày:</span>
+                              ${GOALS.map(
+                                (g) => `
+                                <button type="button" class="btn btn-sm ${selectedGoal === g.min ? 'btn-comm' : 'btn-soft'}" data-ob-goal="${g.min}" style="padding:5px 10px;">${g.min}p · ${g.label}</button>
+                              `,
+                              ).join('')}
+                            </div>
+                            ${(() => {
+                              const isLarge = getAccessibilityPrefs().fontScale === 'large';
+                              return `<button type="button" class="btn btn-sm ${isLarge ? 'btn-comm' : 'btn-soft'}" data-ob-large-font aria-pressed="${isLarge ? 'true' : 'false'}" style="padding:5px 11px;">${isLarge ? 'Chữ to 55+: ĐANG BẬT' : 'Bật chữ to (55+)'}</button>`;
+                            })()}
+                          </div>
                         </div>`
                       : ''
                   }
@@ -739,9 +840,23 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
     });
     root.querySelectorAll<HTMLElement>('[data-ob-goal]').forEach((b) => {
       b.addEventListener('click', () => {
-        selectedGoal = (Number(b.dataset.obGoal) || 10) as 5 | 10 | 15 | 20;
+        selectedGoal = (Number(b.dataset.obGoal) || 10) as DailyGoalMinutes;
         render();
       });
+    });
+    root.querySelectorAll<HTMLElement>('[data-ob-learning-goal]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const g = b.dataset.obLearningGoal as LearningGoalId | undefined;
+        if (g) {
+          selectedLearningGoal = g;
+          render();
+        }
+      });
+    });
+    root.querySelector<HTMLButtonElement>('[data-ob-large-font]')?.addEventListener('click', () => {
+      const cur = getAccessibilityPrefs().fontScale;
+      setFontScale(cur === 'large' ? 'normal' : 'large');
+      render();
     });
     root.querySelectorAll<HTMLElement>('[data-ob-entry]').forEach((b) => {
       b.addEventListener('click', () => {

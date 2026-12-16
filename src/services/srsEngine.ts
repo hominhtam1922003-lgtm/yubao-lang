@@ -407,6 +407,7 @@ const TRACKED_SETTINGS_FIELDS: SettingsFieldKey[] = [
   'onboardingDone',
   'onboardingVersion',
   'reason',
+  'learningGoal',
   'startingLevel',
   'dailyGoalMinutes',
   'pinyinMode',

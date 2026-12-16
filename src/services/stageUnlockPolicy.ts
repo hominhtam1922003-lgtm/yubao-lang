@@ -12,7 +12,92 @@ import { isChildAgeBand, resolveEffectiveAgeBand } from './ageBandPolicy';
 import type { ActiveLanguage, ProgressRecord, SettingsRecord } from './db';
 import { loadLangProgress } from './langProgressStore';
 import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds } from './mistakeBank';
+import { safeScopedGetItem, safeScopedSetItem } from './storageGuard';
 import { getYubaoScore } from './yubaoScore';
+
+const TOPIC_TESTOUT_STORAGE_KEY = 'yubao-topic-testout-v1';
+
+/** Danh sách topicId đã vượt qua bài Test Out nhảy cóc cho từng ngôn ngữ. */
+export function getPassedTestOutTopics(lang: ActiveLanguage): Set<number> {
+  try {
+    const raw = safeScopedGetItem(TOPIC_TESTOUT_STORAGE_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw) as Partial<Record<ActiveLanguage, number[]>>;
+    const arr = parsed?.[lang];
+    if (!Array.isArray(arr)) return new Set();
+    return new Set(arr.filter((n): n is number => typeof n === 'number' && Number.isInteger(n) && n > 0));
+  } catch {
+    return new Set();
+  }
+}
+
+/** Ghi nhận người học đã vượt qua Test Out cho một chủ đề (mở khóa tuần tự hợp pháp). */
+export function markTopicTestOutPassed(lang: ActiveLanguage, topicId: number): void {
+  if (!Number.isInteger(topicId) || topicId <= 0) return;
+  try {
+    const raw = safeScopedGetItem(TOPIC_TESTOUT_STORAGE_KEY);
+    const parsed: Partial<Record<ActiveLanguage, number[]>> = raw ? (JSON.parse(raw) as Partial<Record<ActiveLanguage, number[]>>) : {};
+    const cur = new Set((parsed[lang] ?? []).filter((n) => Number.isInteger(n) && n > 0));
+    cur.add(topicId);
+    parsed[lang] = Array.from(cur).sort((a, b) => a - b);
+    safeScopedSetItem(TOPIC_TESTOUT_STORAGE_KEY, JSON.stringify(parsed), `stageUnlock:testOut(${lang}:${topicId})`);
+  } catch {
+    // ignore storage quota
+  }
+}
+
+export interface TopicSequenceLockResult {
+  locked: boolean;
+  prevRatioPct: number;
+  grandfathered: boolean;
+  passedTestOut: boolean;
+  reasonVi: string;
+}
+
+/**
+ * Thuật toán Khóa Tuần Tự 2 Lớp + Grandfathering + Test Out (Đợt 1.4):
+ * - Chủ đề đầu tiên (topicIdx === 0) luôn mở.
+ * - Grandfathering: mọi chủ đề đã có tiến độ (currentDoneCount > 0) không bao giờ bị khóa ngược.
+ * - Người xếp cấp từ trình độ >= 2 hoặc trẻ mầm non 4-6 luôn được tự do.
+ * - Người mới (level <= 1) ở Chủ đề N >= 2: mở tự động khi hoàn thành >= 70% phần lõi Chủ đề N-1
+ *   hoặc khi vượt qua nút "Thi vượt cấp (Test Out)" của Chủ đề N.
+ */
+export function evaluateTopicSequenceLock(opts: {
+  lang: ActiveLanguage;
+  topicId: number;
+  topicIdx: number;
+  displayTopicNum: number;
+  prevCoreDone: number;
+  prevCoreTotal: number;
+  currentDoneCount: number;
+  startingLevel: number;
+  isPreschool: boolean;
+  isLockedByF0: boolean;
+  passedTestOutSet?: ReadonlySet<number>;
+}): TopicSequenceLockResult {
+  const prevTotal = Math.max(1, opts.prevCoreTotal);
+  const prevRatioPct = Math.min(100, Math.round((opts.prevCoreDone / prevTotal) * 100));
+  if (opts.isLockedByF0 || opts.topicIdx === 0 || opts.isPreschool || opts.startingLevel >= 2) {
+    return { locked: false, prevRatioPct, grandfathered: false, passedTestOut: false, reasonVi: '' };
+  }
+  if (opts.currentDoneCount > 0) {
+    return { locked: false, prevRatioPct, grandfathered: true, passedTestOut: false, reasonVi: '' };
+  }
+  const passedSet = opts.passedTestOutSet ?? getPassedTestOutTopics(opts.lang);
+  if (passedSet.has(opts.topicId)) {
+    return { locked: false, prevRatioPct, grandfathered: false, passedTestOut: true, reasonVi: '' };
+  }
+  if (prevRatioPct >= 70) {
+    return { locked: false, prevRatioPct, grandfathered: false, passedTestOut: false, reasonVi: '' };
+  }
+  return {
+    locked: true,
+    prevRatioPct,
+    grandfathered: false,
+    passedTestOut: false,
+    reasonVi: `Hoàn thành ≥70% bài lõi Chủ đề ${opts.displayTopicNum - 1} (hiện ${prevRatioPct}%) để mở tự động, hoặc bấm "Thi vượt cấp" nếu bạn đã biết chủ đề này.`,
+  };
+}
 
 export interface StageUnlockStatus {
   maxUnlockedStage: 1 | 2 | 3 | 4;
