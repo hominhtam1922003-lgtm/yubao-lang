@@ -3,6 +3,7 @@ import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getFoundationCourse } from '../data/foundationCourse';
 import { buildScaffoldedDuoSession, buildTopicMicroLessons } from './duoSessionGenerator';
+import { validateStaircaseTopicOrder } from './staircaseCurriculumCompiler';
 import {
   getFoundationGateState,
   markFoundationLessonDone,
@@ -123,10 +124,13 @@ describe('Chặng 0 Nhập môn (ZH/JA/EN) & Bậc thang Tiếng Trung 1→2→3
       expect(ml.words.every((w) => w.hanzi.length === 2), ml.labelVi).toBe(true);
     }
 
-    // Mở rộng đi tiếp từ 2 chữ -> 3 chữ ở các bài cuối, tuyệt đối không quay ngược về 1 chữ
-    for (const ml of t1Expand) {
-      expect(ml.words.every((w) => w.hanzi.length >= 2), ml.labelVi).toBe(true);
-    }
+    // Sóng 1 mở Bậc 2 (你好) ngay sau <= 5 bài 1 chữ (0 mệt mỏi 8 bài đơn liên tiếp)
+    const firstTwoIdx = t1Micro.findIndex((m) => m.words.some((w) => w.hanzi.length >= 2));
+    expect(firstTwoIdx).toBeGreaterThanOrEqual(3);
+    expect(firstTwoIdx).toBeLessThanOrEqual(5);
+
+    // Toàn bộ Chủ đề 1 thỏa 100% bất biến Sóng Bậc Thang (0 đảo ngược chữ đơn sau từ ghép, 0 cụm 3 chữ trong Bậc 2, đơn điệu từng sóng)
+    expect(validateStaircaseTopicOrder(t1Micro)).toEqual([]);
     const lastLesson = t1Micro[t1Micro.length - 1];
     expect(lastLesson.words.every((w) => w.hanzi.length >= 3), lastLesson.labelVi).toBe(true);
 

@@ -78,9 +78,9 @@ export async function renderMasteryAndGenZScreen(
       <section class="clay-card" style="padding:18px 20px;margin-bottom:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
           <div>
-            <div style="font-size:11.5px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;letter-spacing:0.04em;">Động cơ N-Chặng · Shared Mastery Graph</div>
+            <div style="font-size:11.5px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;letter-spacing:0.04em;">Động cơ N-Chặng · Shared Mastery Graph · Đã nạp thực tế ${tenBandDictWords.length.toLocaleString('vi-VN')}/11.000 từ</div>
             <h1 style="margin:3px 0 4px;font-size:21px;font-weight:900;color:var(--ac-ink);">Lộ Trình Trọn Bộ 10 Bậc (300 → 12.000+ từ)</h1>
-            <div style="font-size:13px;color:var(--ac-muted);">Mọi từ vựng bạn đã học ở Lộ trình Giao tiếp tự động cộng dồn vào đồ thị 10 Bậc — không bao giờ phải học lại từ đầu.</div>
+            <div style="font-size:13px;color:var(--ac-muted);">Mọi từ vựng đã học ở Lộ trình Giao tiếp tự động cộng dồn vào đồ thị 10 Bậc (Bậc 1–6 phủ trọn kho từ điển 4.973 từ; Bậc 7–10 đang ở bản nâng cao sơ bộ 1.358 từ và tiếp tục mở rộng đủ 11.000 từ).</div>
           </div>
           <a href="#/exam-hall" class="btn btn-sm btn-comm">Mở Phòng Thi Thực Tế →</a>
         </div>
@@ -111,7 +111,7 @@ export async function renderMasteryAndGenZScreen(
 
                           <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11.5px;color:var(--ac-ink-2);">
                             <div style="padding:6px 8px;border-radius:9px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);">
-                              <strong>Từ vựng:</strong> ${spec.cumulativeVocab.toLocaleString('vi-VN')} từ
+                              <strong>Chuẩn / Đã nạp:</strong> ${spec.cumulativeVocab.toLocaleString('vi-VN')} / ${bandWordsCount.toLocaleString('vi-VN')} từ bậc này
                             </div>
                             <div style="padding:6px 8px;border-radius:9px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);">
                               <strong>Viết tay:</strong> ${spec.handwritingQuota} chữ

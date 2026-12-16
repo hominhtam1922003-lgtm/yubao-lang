@@ -203,7 +203,12 @@ export async function renderSongLabScreen(
 
   let disposed = false;
   let hubStageFilter: 'all' | '1' | '2' = 'all';
+  let hubMoodFilter: 'all' | 'hot' | 'ballad' | 'ost' | 'classic' = 'all';
   let hubSearchQuery = '';
+  const fontSizeStorageKey = 'yubao-singlab-font-v1';
+  const storedFontSize = safeStorageGetItem(fontSizeStorageKey);
+  let lyricFontSize: 'sm' | 'md' | 'lg' =
+    storedFontSize === 'sm' || storedFontSize === 'lg' ? storedFontSize : 'md';
 
   const activeSong: SongLessonItem | undefined = songId ? findSongById(songId, lang, ageBand) : undefined;
   let activeTab: SingTab = 'karaoke';
@@ -301,14 +306,15 @@ export async function renderSongLabScreen(
 
   const formatTokenSubHtml = (tok: SongLyricToken): string => {
     if (!showPhonetics) return '';
+    const subSize = lyricFontSize === 'lg' ? '14px' : lyricFontSize === 'sm' ? '11px' : '12.5px';
     if (lang === 'zh') {
-      return `<span class="pinyin" style="font-size:11.5px;line-height:1.2;">${colorizeTonePinyin(tok.phonetic)}</span>`;
+      return `<span class="pinyin" style="font-size:${subSize};line-height:1.25;">${colorizeTonePinyin(tok.phonetic)}</span>`;
     }
     if (lang === 'en') {
       const accentNote = getEnglishAccent() === 'en-GB' ? tok.phonetic.replace(/r\//g, '/') : tok.phonetic;
-      return `<span class="ipa-text" style="font-size:11px;color:var(--ac-muted);">${escapeHtml(accentNote)}</span>`;
+      return `<span class="ipa-text" style="font-size:${subSize};color:var(--ac-muted);">${escapeHtml(accentNote)}</span>`;
     }
-    return `<span class="romaji-text" style="font-size:11px;color:var(--ac-muted);">${escapeHtml(tok.phonetic)}</span>`;
+    return `<span class="romaji-text" style="font-size:${subSize};color:var(--ac-muted);">${escapeHtml(tok.phonetic)}</span>`;
   };
 
   const updateActiveLineHighlightDom = () => {
@@ -501,7 +507,7 @@ export async function renderSongLabScreen(
                 ? `<input type="text" data-song-custom-meaning value="${escapeHtml(customMeaningDraft)}" placeholder="Nhập nghĩa tiếng Việt ngắn..." style="margin-top:6px;width:100%;padding:6px 10px;border-radius:9px;border:1px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:13px;" />`
                 : `<div style="font-size:14.5px;font-weight:800;color:var(--ac-ink);margin-top:4px;">${escapeHtml(tok.meaningVi)}</div>`
             }
-            ${tok.toneAlert ? `<div style="font-size:12px;color:#92400E;font-weight:700;margin-top:4px;">⚠ ${escapeHtml(tok.toneAlert)}</div>` : ''}
+            ${tok.toneAlert ? `<div style="font-size:12px;color:var(--ac-warn);font-weight:700;margin-top:4px;">⚠ ${escapeHtml(tok.toneAlert)}</div>` : ''}
           </div>
           <button type="button" class="btn btn-sm btn-soft" data-song-close-inspector aria-label="Đóng" style="padding:3px 8px;min-height:26px;">✕</button>
         </div>
@@ -571,39 +577,60 @@ export async function renderSongLabScreen(
 
     if (activeTab === 'karaoke') {
       const effLines = getEffectiveLines(song);
+      const tokenFontPx =
+        lang === 'en'
+          ? lyricFontSize === 'lg'
+            ? '20px'
+            : lyricFontSize === 'sm'
+              ? '15.5px'
+              : '17.5px'
+          : lyricFontSize === 'lg'
+            ? '28px'
+            : lyricFontSize === 'sm'
+              ? '20px'
+              : '24px';
+      const trFontPx = lyricFontSize === 'lg' ? '15.5px' : lyricFontSize === 'sm' ? '12.5px' : '14px';
       slot.innerHTML = `
-        <div class="yc-song-lyrics-col" data-song-lyrics-panel>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
-            <span style="font-size:12.5px;font-weight:800;color:var(--ac-muted);">Lời bài hát song ngữ · Chạm câu để tua · Chạm chữ để tra</span>
-            <span data-song-line-status style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Câu ${activeLineIdx + 1}/${effLines.length}</span>
+        <div class="yc-song-lyrics-col is-font-${lyricFontSize}" data-song-lyrics-panel>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+            <span style="font-size:12.5px;font-weight:800;color:var(--ac-muted);">Lời song ngữ · Chạm câu để tua · Chạm chữ để nghe &amp; lưu</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div style="display:inline-flex;align-items:center;gap:3px;padding:2px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);" role="group" aria-label="Cỡ chữ lời bài hát">
+                <button type="button" class="btn btn-sm ${lyricFontSize === 'sm' ? 'btn-comm' : 'btn-soft'}" data-song-font-size="sm" style="padding:2px 7px;min-height:24px;font-size:11px;">A-</button>
+                <button type="button" class="btn btn-sm ${lyricFontSize === 'md' ? 'btn-comm' : 'btn-soft'}" data-song-font-size="md" style="padding:2px 7px;min-height:24px;font-size:11.5px;">A</button>
+                <button type="button" class="btn btn-sm ${lyricFontSize === 'lg' ? 'btn-comm' : 'btn-soft'}" data-song-font-size="lg" style="padding:2px 7px;min-height:24px;font-size:12.5px;">A+</button>
+              </div>
+              <span data-song-line-status style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Câu ${activeLineIdx + 1}/${effLines.length}</span>
+            </div>
           </div>
           ${effLines
             .map((line, idx) => {
               const isAct = idx === activeLineIdx;
               return `
                 <div class="yc-lyric-line ${isAct ? 'is-active' : ''}" data-song-line-idx="${idx}">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-                    <span style="font-size:11.5px;font-weight:800;color:var(--ac-muted);">${formatSecMMSS(line.startSec)} – ${formatSecMMSS(line.endSec)}</span>
-                    <div style="display:flex;gap:5px;">
-                      ${song.youtubeVideoId ? `<button type="button" class="btn btn-sm btn-soft" data-song-seek-line="${idx}" style="padding:2px 8px;min-height:26px;font-size:11px;">▶ Hát đoạn này</button>` : ''}
-                      <button type="button" class="btn btn-sm btn-soft" data-song-speak-line="${idx}" style="padding:2px 8px;min-height:26px;font-size:11px;">${UI_STROKE_ICONS.speaker} Đọc</button>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                    <span style="font-size:11.5px;font-weight:800;color:var(--ac-muted);">${idx + 1}. ${formatSecMMSS(line.startSec)} – ${formatSecMMSS(line.endSec)}</span>
+                    <div style="display:flex;gap:6px;">
+                      ${song.youtubeVideoId ? `<button type="button" class="btn btn-sm btn-soft" data-song-seek-line="${idx}" style="padding:2px 9px;min-height:26px;font-size:11.5px;">▶ Hát đoạn này</button>` : ''}
+                      <button type="button" class="btn btn-sm btn-soft" data-song-speak-line="${idx}" style="padding:2px 9px;min-height:26px;font-size:11.5px;">${UI_STROKE_ICONS.speaker} Đọc</button>
                     </div>
                   </div>
-                  <div style="display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end;">
+                  <div style="display:flex;flex-wrap:wrap;gap:6px 7px;align-items:flex-end;">
                     ${line.tokens
                       .map((tok, tIdx) => {
                         const isSel = selectedToken?.token === tok;
                         return `
                           <button type="button" class="yc-lyric-word-btn ${isSel ? 'is-selected' : ''}" data-song-token="${idx}:${tIdx}">
                             ${formatTokenSubHtml(tok)}
-                            <span class="${lang === 'zh' ? 'hanzi' : lang === 'ja' ? 'ja-text' : ''}" style="font-size:${lang === 'en' ? '17px' : '21px'};font-weight:800;color:var(--ac-ink);line-height:1.3;">${formatTokenDisplayHtml(tok)}</span>
+                            <span class="${lang === 'zh' ? 'hanzi' : lang === 'ja' ? 'ja-text' : ''}" style="font-size:${tokenFontPx};font-weight:800;color:var(--ac-ink);line-height:1.35;">${formatTokenDisplayHtml(tok)}</span>
                           </button>
                         `;
                       })
                       .join('')}
                   </div>
-                  ${showTranslation ? `<div style="margin-top:6px;font-size:13.5px;font-weight:600;color:var(--ac-ink-2);">${escapeHtml(line.translationVi)}</div>` : ''}
-                  ${isAct && line.singingTipVi ? `<div style="margin-top:5px;font-size:12px;color:var(--ac-brand-text);font-weight:700;">💡 ${escapeHtml(line.singingTipVi)}</div>` : ''}
+                  ${showTranslation ? `<div style="margin-top:8px;font-size:${trFontPx};font-weight:600;color:var(--ac-ink-2);line-height:1.45;">${escapeHtml(line.translationVi)}</div>` : ''}
+                  ${isAct && line.singGuideVi ? `<div style="margin-top:6px;font-size:12px;color:var(--ac-muted);font-weight:600;">Nhịp lấy hơi: ${escapeHtml(line.singGuideVi)}</div>` : ''}
+                  ${isAct && line.singingTipVi ? `<div style="margin-top:4px;font-size:12px;color:var(--ac-brand-text);font-weight:700;">Mẹo hát: ${escapeHtml(line.singingTipVi)}</div>` : ''}
                   <div class="yc-lyric-progress-bar" aria-hidden="true"><div class="yc-lyric-progress-fill" data-song-line-fill></div></div>
                 </div>
               `;
@@ -612,11 +639,20 @@ export async function renderSongLabScreen(
         </div>
       `;
 
+      slot.querySelectorAll<HTMLButtonElement>('[data-song-font-size]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sz = btn.dataset.songFontSize as 'sm' | 'md' | 'lg';
+          if (!sz || sz === lyricFontSize) return;
+          lyricFontSize = sz;
+          safeStorageSetItem(fontSizeStorageKey, sz, 'SongLab:fontSize');
+          renderStudioRightColumn(song);
+        });
+      });
       slot.querySelectorAll<HTMLButtonElement>('[data-song-seek-line]').forEach((btn) => {
         btn.addEventListener('click', (ev) => {
           ev.stopPropagation();
           const i = Number(btn.dataset.songSeekLine) || 0;
-          const l = song.lines[i];
+          const l = effLines[i];
           if (!l) return;
           activeLineIdx = i;
           seekVideoToLine(l, true);
@@ -628,7 +664,7 @@ export async function renderSongLabScreen(
         btn.addEventListener('click', (ev) => {
           ev.stopPropagation();
           const i = Number(btn.dataset.songSpeakLine) || 0;
-          const l = song.lines[i];
+          const l = effLines[i];
           if (!l) return;
           activeLineIdx = i;
           updateActiveLineHighlightDom();
@@ -640,7 +676,7 @@ export async function renderSongLabScreen(
         btn.addEventListener('click', (ev) => {
           ev.stopPropagation();
           const [liStr, tiStr] = (btn.dataset.songToken ?? '').split(':');
-          const l = song.lines[Number(liStr)];
+          const l = effLines[Number(liStr)];
           const tok = l?.tokens[Number(tiStr)];
           if (!l || !tok) return;
           activeLineIdx = Number(liStr);
@@ -654,7 +690,7 @@ export async function renderSongLabScreen(
       slot.querySelectorAll<HTMLElement>('[data-song-line-idx]').forEach((el) => {
         el.addEventListener('click', () => {
           const i = Number(el.dataset.songLineIdx) || 0;
-          const l = song.lines[i];
+          const l = effLines[i];
           if (!l) return;
           activeLineIdx = i;
           if (song.youtubeVideoId) seekVideoToLine(l, true);
@@ -947,7 +983,7 @@ export async function renderSongLabScreen(
                     ? `<div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0F172A;" data-yt-player-host></div>`
                     : `<div style="padding:20px;border-radius:14px;background:var(--ac-bg-soft);text-align:center;font-size:13px;color:var(--ac-muted);">Bài hát này luyện bằng giọng mẫu chuẩn từng câu ở cột lời bên phải.</div>`
                 }
-                <div data-song-video-error style="display:none;font-size:12px;color:#B45309;font-weight:700;"></div>
+                <div data-song-video-error style="display:none;font-size:12px;color:var(--ac-warn);font-weight:700;"></div>
 
                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
                   <button type="button" class="btn btn-sm btn-soft" data-song-loop-toggle aria-pressed="false">${LOOP_SVG} <span>Lặp câu</span></button>
@@ -1058,14 +1094,25 @@ export async function renderSongLabScreen(
     renderStudioRightColumn(song);
   };
 
+  const classifySongMood = (s: SongLessonItem): 'hot' | 'ballad' | 'ost' | 'classic' => {
+    if (!s.youtubeVideoId) return 'classic';
+    const hay = `${s.trendBadge} ${s.tempoLabel} ${s.focusSummaryVi}`.toLowerCase();
+    if (/cổ phong|ost|nhạc phim|cổ trang|đồng dao/.test(hay)) return 'ost';
+    if (/tiktok|douyin|viral|hot|trend/.test(hay)) return 'hot';
+    if (/kinh điển|bất hủ|huyền thoại|classic/.test(hay)) return 'classic';
+    return 'ballad';
+  };
+
   const renderSongHub = () => {
     const completedSet = new Set(getCompletedSongIds());
     const allSongs = [...listSongsForLanguage(lang, ageBand), ...listPublicDomainChantsForLanguage(lang, ageBand)];
+    const doneCount = allSongs.filter((s) => completedSet.has(s.id)).length;
     const q = hubSearchQuery.trim().toLowerCase();
     const filtered = allSongs.filter((s) => {
       if (hubStageFilter === '1' && s.levelStage !== 1) return false;
       if (hubStageFilter === '2' && s.levelStage < 2) return false;
-      if (q && !`${s.title} ${s.artist} ${s.titleVi ?? ''}`.toLowerCase().includes(q)) return false;
+      if (lang === 'zh' && hubMoodFilter !== 'all' && classifySongMood(s) !== hubMoodFilter) return false;
+      if (q && !`${s.title} ${s.artist} ${s.titleVi ?? ''} ${s.trendBadge}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -1073,38 +1120,87 @@ export async function renderSongLabScreen(
       <div data-song-hub>
         ${renderMediaHubNavHtml(lang, 'songs', { hideSongs: ageBand === '4-6' })}
 
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px;">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm ${hubStageFilter === 'all' ? 'btn-comm' : 'btn-soft'}" data-song-stage-filter="all">Tất cả (${allSongs.length})</button>
-            <button type="button" class="btn btn-sm ${hubStageFilter === '1' ? 'btn-comm' : 'btn-soft'}" data-song-stage-filter="1">Dễ hát (Chặng 1)</button>
-            <button type="button" class="btn btn-sm ${hubStageFilter === '2' ? 'btn-comm' : 'btn-soft'}" data-song-stage-filter="2">Trung cấp (Chặng 2+)</button>
+        <section class="clay-card yc-song-hub-toolbar">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+            <div>
+              <h1 style="margin:0;font-size:20px;font-weight:900;color:var(--ac-ink);">Kho bài hát Karaoke song ngữ (${allSongs.length} bài)</h1>
+              <div style="font-size:12.5px;color:var(--ac-muted);margin-top:2px;">Đã hoàn thành ${doneCount}/${allSongs.length} bài · Chọn bài để hát theo video gốc, chạm từng chữ tra nghĩa &amp; điền từ điệp khúc.</div>
+            </div>
+            <div class="ac-search-wrap" style="max-width:300px;flex:1;min-width:210px;">
+              <span class="ac-search-icon" aria-hidden="true">${UI_STROKE_ICONS.search}</span>
+              <input type="search" data-song-search class="ac-search-input" value="${escapeHtml(hubSearchQuery)}" placeholder="Tìm tên bài hát, tên Việt, ca sĩ…" />
+            </div>
           </div>
-          <div class="ac-search-wrap" style="max-width:280px;flex:1;min-width:200px;">
-            <span class="ac-search-icon" aria-hidden="true">${UI_STROKE_ICONS.search}</span>
-            <input type="search" data-song-search class="ac-search-input" value="${escapeHtml(hubSearchQuery)}" placeholder="Tìm tên bài hát, ca sĩ…" />
-          </div>
-        </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm ${hubStageFilter === 'all' ? 'btn-comm' : 'btn-soft'}" data-song-stage-filter="all">Tất cả (${allSongs.length})</button>
+              <button type="button" class="btn btn-sm ${hubStageFilter === '1' ? 'btn-comm' : 'btn-soft'}" data-song-stage-filter="1">Dễ hát (Chặng 1)</button>
+              <button type="button" class="btn btn-sm ${hubStageFilter === '2' ? 'btn-comm' : 'btn-soft'}" data-song-stage-filter="2">Trung cấp (Chặng 2+)</button>
+            </div>
+            ${
+              lang === 'zh'
+                ? `<div style="display:flex;gap:5px;flex-wrap:wrap;" role="group" aria-label="Lọc thể loại nhạc">
+                    <button type="button" class="btn btn-sm ${hubMoodFilter === 'all' ? 'btn-listen' : 'btn-soft'}" data-song-mood-filter="all">Mọi thể loại</button>
+                    <button type="button" class="btn btn-sm ${hubMoodFilter === 'hot' ? 'btn-listen' : 'btn-soft'}" data-song-mood-filter="hot">Hot TikTok / Douyin</button>
+                    <button type="button" class="btn btn-sm ${hubMoodFilter === 'ballad' ? 'btn-listen' : 'btn-soft'}" data-song-mood-filter="ballad">Ballad dễ hát</button>
+                    <button type="button" class="btn btn-sm ${hubMoodFilter === 'ost' ? 'btn-listen' : 'btn-soft'}" data-song-mood-filter="ost">Cổ phong / OST</button>
+                    <button type="button" class="btn btn-sm ${hubMoodFilter === 'classic' ? 'btn-listen' : 'btn-soft'}" data-song-mood-filter="classic">Kinh điển &amp; Offline</button>
+                  </div>`
+                : ''
+            }
+          </div>
+        </section>
+
+        <div class="yc-song-hub-grid">
           ${
             filtered.length === 0
-              ? `<div class="clay-card" style="grid-column:1/-1;padding:28px;text-align:center;color:var(--ac-muted);">
-                  Không tìm thấy bài hát phù hợp bộ lọc hiện tại.
+              ? `<div class="clay-card" style="grid-column:1/-1;padding:32px;text-align:center;color:var(--ac-muted);">
+                  Không tìm thấy bài hát phù hợp bộ lọc hiện tại. Thử đổi thể loại hoặc xoá từ khoá tìm kiếm nhé.
                 </div>`
               : filtered
                   .map((s) => {
                     const isDone = completedSet.has(s.id);
                     const knownPct = computeKnownPercentForSong(s, allCards);
+                    const thumbUrl = s.youtubeVideoId
+                      ? `https://i.ytimg.com/vi/${encodeURIComponent(s.youtubeVideoId)}/hqdefault.jpg`
+                      : '';
                     return `
-                      <a href="${baseHref}/${encodeURIComponent(s.id)}" class="clay-card" data-song-card="${escapeHtml(s.id)}" style="padding:18px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:8px;border:1.5px solid ${isDone ? 'var(--ac-brand)' : 'var(--ac-border)'};">
-                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                          <span class="yw-room-pill" style="font-size:11px;">${escapeHtml(s.trendBadge)}</span>
-                          <span style="font-size:11.5px;font-weight:800;color:${isDone ? 'var(--ac-brand-text)' : 'var(--ac-muted)'};">${isDone ? '✓ Đã học' : `Quen ${knownPct}% từ`}</span>
+                      <a href="${baseHref}/${encodeURIComponent(s.id)}" class="clay-card yc-song-card ${isDone ? 'is-done' : ''}" data-song-card="${escapeHtml(s.id)}">
+                        <div class="yc-song-cover">
+                          ${
+                            thumbUrl
+                              ? `<img class="yc-song-cover-img" src="${thumbUrl}" alt="${escapeHtml(s.title)}" loading="lazy" decoding="async" />`
+                              : `<div class="yc-song-cover-fallback" aria-hidden="true">${escapeHtml(s.title.slice(0, 2))}</div>`
+                          }
+                          <div class="yc-song-cover-scrim" aria-hidden="true"></div>
+                          <div class="yc-song-cover-top">
+                            <span class="yc-song-cover-pill">${escapeHtml(s.trendBadge)}</span>
+                            <span class="yc-song-cover-pill ${isDone ? 'is-done' : ''}">${isDone ? '✓ Đã học' : `${s.lines.length} câu`}</span>
+                          </div>
+                          <div class="yc-song-cover-bottom">
+                            <span class="yc-song-cover-pill">${s.levelStage === 1 ? 'Dễ hát' : 'Trung cấp'} · ${s.bpm} BPM</span>
+                            <span class="yc-song-play-dot" aria-hidden="true">▶</span>
+                          </div>
                         </div>
-                        <div style="font-size:17px;font-weight:900;color:var(--ac-ink);line-height:1.3;">${escapeHtml(s.title)}</div>
-                        <div style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(s.artist)}${s.titleVi ? ` · ${escapeHtml(s.titleVi)}` : ''}</div>
-                        <div style="font-size:12.5px;color:var(--ac-ink-2);line-height:1.45;flex:1;">${escapeHtml(s.focusSummaryVi)}</div>
-                        <div style="margin-top:4px;font-size:13px;font-weight:800;color:var(--ac-brand-text);">Mở rạp hát lời song ngữ →</div>
+                        <div class="yc-song-card-body">
+                          <div class="yc-song-title-row">
+                            <span class="${lang === 'zh' ? 'hanzi' : lang === 'ja' ? 'ja-text' : ''} yc-song-title">${escapeHtml(lang === 'zh' ? formatHanziForDisplay(s.title) : s.title)}</span>
+                            ${s.titleVi ? `<span class="yc-song-title-vi">${escapeHtml(s.titleVi)}</span>` : ''}
+                          </div>
+                          <div class="yc-song-artist">${escapeHtml(s.artist)}</div>
+                          <div class="yc-song-summary">${escapeHtml(s.focusSummaryVi)}</div>
+                          <div class="yc-song-card-foot">
+                            <div style="flex:1;min-width:110px;">
+                              <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--ac-muted);margin-bottom:4px;">
+                                <span>Độ quen từ</span>
+                                <span style="color:var(--ac-brand-text);">${knownPct}%</span>
+                              </div>
+                              <div class="yc-song-known-bar" aria-hidden="true"><div class="yc-song-known-fill" style="width:${Math.max(4, knownPct)}%;"></div></div>
+                            </div>
+                            <span style="font-size:12.5px;font-weight:800;color:var(--ac-brand-text);white-space:nowrap;">Hát ngay →</span>
+                          </div>
+                        </div>
                       </a>
                     `;
                   })
@@ -1118,6 +1214,17 @@ export async function renderSongLabScreen(
       btn.addEventListener('click', () => {
         hubStageFilter = (btn.dataset.songStageFilter as 'all' | '1' | '2') ?? 'all';
         renderSongHub();
+      });
+    });
+    body.querySelectorAll<HTMLButtonElement>('[data-song-mood-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        hubMoodFilter = (btn.dataset.songMoodFilter as 'all' | 'hot' | 'ballad' | 'ost' | 'classic') ?? 'all';
+        renderSongHub();
+      });
+    });
+    body.querySelectorAll<HTMLImageElement>('.yc-song-cover-img').forEach((img) => {
+      img.addEventListener('error', () => {
+        img.style.display = 'none';
       });
     });
     const searchEl = body.querySelector<HTMLInputElement>('[data-song-search]');

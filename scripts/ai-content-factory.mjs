@@ -114,6 +114,52 @@ export function lintGeneratedWordEntry(entry, opts = {}) {
   return errors;
 }
 
+/**
+ * Auto-Linter Bậc Thang 6 Tầng (`lintStaircaseWordBatch`):
+ * Mọi lô bài/từ mới sinh cho HSK 1–9 hoặc chủ đề mới trong tương lai BẮT BUỘC đi qua cổng này:
+ *  1. 100% đạt `lintGeneratedWordEntry` (id, hanzi/text, meaningVi, ageBand).
+ *  2. 0 đảo ngược chữ đơn gốc trong lô (chữ đơn 1 chữ không được đứng sau từ ghép chứa nó).
+ *  3. 0 chữ Hán chưa dạy lọt vào `examples` (đối chiếu với `priorTaughtChars` + chữ đã dạy tính tới mục đó).
+ */
+export function lintStaircaseWordBatch(entries, priorTaughtChars = new Set(), opts = {}) {
+  const errors = [];
+  if (!Array.isArray(entries) || entries.length === 0) return ['Lô từ mới rỗng'];
+  const cjkOf = (s) => String(s || '').match(/[\u4e00-\u9fff]/g) || [];
+  const singleIdx = new Map();
+  entries.forEach((e, i) => {
+    const h = String(e?.hanzi ?? e?.text ?? '').trim();
+    if (h.length === 1 && !singleIdx.has(h)) singleIdx.set(h, i);
+  });
+
+  const cumChars = new Set(priorTaughtChars);
+  entries.forEach((entry, i) => {
+    const baseErrs = lintGeneratedWordEntry(entry, opts);
+    for (const be of baseErrs) errors.push(`[#${i}:${entry?.id ?? '?'}] ${be}`);
+
+    const h = String(entry?.hanzi ?? entry?.text ?? '').trim();
+    const cs = cjkOf(h);
+    if (cs.length >= 2) {
+      for (const ch of cs) {
+        const sPos = singleIdx.get(ch);
+        if (sPos !== undefined && sPos > i) {
+          errors.push(`[#${i}:${h}] Đảo ngược bậc thang: chữ đơn "${ch}" nằm sau ở #${sPos}`);
+        }
+      }
+    }
+    for (const ch of cs) cumChars.add(ch);
+
+    for (const ex of entry?.examples ?? []) {
+      const exH = String(ex?.hanzi ?? ex?.h ?? '').trim();
+      if (!exH) continue;
+      const unk = cjkOf(exH).filter((c) => !cumChars.has(c));
+      if (unk.length > 0) {
+        errors.push(`[#${i}:${h}] Câu ví dụ "${exH}" lọt chữ chưa dạy: [${[...new Set(unk)].join(',')}]`);
+      }
+    }
+  });
+  return errors;
+}
+
 /** Auto-Linter 0 lỗi cho từng mục Trap trước khi cho phép nhập kho tĩnh. */
 export function lintTrapEntry(entry, existingIds) {
   const errors = [];

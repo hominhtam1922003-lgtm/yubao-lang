@@ -15,6 +15,12 @@ import {
 } from '../services/langSpeech';
 import { addCardToSrs, ensureProgress, ensureSettings, recordStudyActivity } from '../services/srsEngine';
 import {
+  buildTaughtLexicon,
+  selectOrComposeCurriculumSentence,
+  validateSentenceAgainstTaught,
+} from '../services/sentenceCurriculumGate';
+import { buildMorphemeBreakdown } from '../services/staircaseCurriculumCompiler';
+import {
   getBandMicroUnit,
   getCumulativeTaughtBandContext,
   loadTenBandDictionaryWords,
@@ -74,8 +80,23 @@ export function buildBandQuestions(
     });
   }
 
-  // Vòng 2: Điền chỗ trống CHỈ khi 100% chữ Hán trong câu ví dụ đã được dạy (`pickZeroLeakBandExample`);
-  // nếu chưa đủ chữ đã học thì chuyển sang Nghĩa -> Chọn Hán tự (0 chữ lạ!).
+  // Vòng 2: Điền chỗ trống 0 chữ lạ — ưu tiên ví dụ gốc sạch (`pickZeroLeakBandExample`),
+  // nếu chưa đủ chữ đã học thì gọi bộ ghép câu an toàn `selectOrComposeCurriculumSentence` từ đúng `taughtWords` (tăng câu ngữ cảnh lên >80% mà vẫn 0 chữ lạ!).
+  const lexWords = taughtWords.slice(-300).map((tw) => ({
+    id: `b-${tw.h}`,
+    hanzi: tw.h,
+    text: tw.h,
+    pinyin: tw.p,
+    meaningVi: tw.v,
+    pos: tw.pos,
+  }));
+  const bandLexicon = buildTaughtLexicon({
+    lang: 'zh',
+    allowedWords: lexWords,
+    stage: 1,
+    unitOrTopicId: 1,
+  });
+
   for (let i = 0; i < unitWords.length; i++) {
     const w = unitWords[i];
     const matchingEx = pickZeroLeakBandExample(w, taughtChars);
@@ -91,15 +112,43 @@ export function buildBandQuestions(
         explainVi: `Câu hoàn chỉnh: ${matchingEx.h} — ${matchingEx.v}`,
       });
     } else {
-      qs.push({
-        kind: 'vi-to-hanzi',
-        word: w,
-        promptMain: w.v,
-        promptSub: w.hv ? `Gợi ý Hán–Việt: ${w.hv}` : undefined,
-        options: opts,
-        correctAnswer: w.h.trim(),
-        explainVi: `Đáp án đúng: ${w.h} (${w.p}) = ${w.v}.`,
+      const composed = selectOrComposeCurriculumSentence({
+        lang: 'zh',
+        focusWords: [{ id: `b-${w.h}`, hanzi: w.h, text: w.h, pinyin: w.p, meaningVi: w.v, pos: w.pos }],
+        unitTaughtWords: lexWords.slice(-24),
+        allowedWords: lexWords,
+        lexicon: bandLexicon,
+        stage: 1,
+        startingLevel: 1,
+        seed: 700 + i * 31 + w.h.charCodeAt(0),
       });
+      const composedClean =
+        composed &&
+        composed.target.includes(w.h) &&
+        composed.target.replace(/[^\u4e00-\u9fff]/g, '').length > w.h.replace(/[^\u4e00-\u9fff]/g, '').length &&
+        validateSentenceAgainstTaught('zh', composed.target, bandLexicon).ok &&
+        Array.from(composed.target.replace(/[^\u4e00-\u9fff]/g, '')).every((ch) => taughtChars.has(ch));
+      if (composedClean && composed) {
+        qs.push({
+          kind: 'cloze',
+          word: w,
+          promptMain: composed.target.replace(w.h, '＿＿'),
+          promptSub: `Nghĩa câu: ${composed.vi}`,
+          options: opts,
+          correctAnswer: w.h.trim(),
+          explainVi: `Câu hoàn chỉnh: ${composed.target} — ${composed.vi}`,
+        });
+      } else {
+        qs.push({
+          kind: 'vi-to-hanzi',
+          word: w,
+          promptMain: w.v,
+          promptSub: w.hv ? `Gợi ý Hán–Việt: ${w.hv}` : undefined,
+          options: opts,
+          correctAnswer: w.h.trim(),
+          explainVi: `Đáp án đúng: ${w.h} (${w.p}) = ${w.v}.`,
+        });
+      }
     }
   }
   return qs;
@@ -134,6 +183,16 @@ export async function renderBandLessonScreen(
   }
 
   const { taughtWords, taughtChars } = getCumulativeTaughtBandContext(allWords, unit.band, unit.unitIndex);
+  const singleCharLookup = new Map<string, { pinyin?: string; meaningVi?: string; hanViet?: string }>();
+  const taughtSingleSet = new Set<string>();
+  for (const w of allWords) {
+    if (w.h.length === 1 && !singleCharLookup.has(w.h)) {
+      singleCharLookup.set(w.h, { pinyin: w.p, meaningVi: w.v, hanViet: w.hv });
+    }
+  }
+  for (const tw of taughtWords) {
+    if (tw.h.length === 1) taughtSingleSet.add(tw.h);
+  }
   const questions = buildBandQuestions(unit.words, taughtWords, taughtChars);
   let phase: 'intro' | 'quiz' | 'done' = 'intro';
   let qIdx = 0;
@@ -209,6 +268,21 @@ export async function renderBandLessonScreen(
                       ${w.hv ? `<span class="yw-room-pill" style="font-size:11px;padding:2px 8px;">Hán–Việt: ${escapeHtml(w.hv)}</span>` : ''}
                     </div>
                     <div style="font-size:15px;font-weight:800;color:var(--ac-ink);margin-top:4px;">${escapeHtml(w.v)}</div>
+                    ${(() => {
+                      const chips = buildMorphemeBreakdown(w.h, singleCharLookup, taughtSingleSet, w.mn);
+                      if (chips.length < 2) return '';
+                      return `<div data-band-morphemes style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;">
+                        ${chips
+                          .map(
+                            (c) => `<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:8px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:11.5px;color:var(--ac-ink-2);">
+                              <strong class="hanzi" style="font-size:14px;color:var(--ac-ink);">${escapeHtml(formatHanziForDisplay(c.char))}</strong>
+                              <span class="pinyin">${colorizeTonePinyin(c.pinyin)}</span>
+                              <span>${escapeHtml(c.meaningVi)}</span>
+                            </span>`,
+                          )
+                          .join('')}
+                      </div>`;
+                    })()}
                     ${(() => {
                       const safeEx = pickZeroLeakBandExample(w, taughtChars);
                       return safeEx

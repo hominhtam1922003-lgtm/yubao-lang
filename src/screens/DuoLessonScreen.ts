@@ -104,6 +104,7 @@ import {
   splitSentenceTokens,
   type DuoQuestion,
 } from '../services/duoSessionGenerator';
+import { buildMorphemeBreakdown } from '../services/staircaseCurriculumCompiler';
 import { SessionGamingDetector } from '../services/antiGuessingGuard';
 import {
   classifyCorrectOutcome,
@@ -1963,6 +1964,16 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         }
       }
       const reviewIntroWords = Array.from(reviewIntroMap.values());
+      const morphemeLookup = new Map<string, { pinyin?: string; meaningVi?: string; hanViet?: string }>();
+      const taughtSingleChars = new Set<string>();
+      for (const sw of [...stageWordById.values(), ...taughtZhPoolForDrill, ...introWords]) {
+        if (sw.hanzi.length === 1 && !morphemeLookup.has(sw.hanzi)) {
+          morphemeLookup.set(sw.hanzi, { pinyin: sw.pinyin, meaningVi: sw.meaningVi, hanViet: sw.hanViet });
+        }
+      }
+      for (const tw of taughtZhPoolForDrill) {
+        if (tw.hanzi.length === 1) taughtSingleChars.add(tw.hanzi);
+      }
       const isSingleCharLesson = introWords.length > 0 && introWords.every((w) => w.hanzi.length === 1);
       const introAudioInstruction = 'Bé chạm từng hình để nghe từ mới nhé!';
       shell.setProgress(4, 'Từ mới');
@@ -2038,7 +2049,23 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                           <span data-card-speaker aria-hidden="true" style="width:26px;height:26px;border-radius:999px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);color:var(--ac-brand-text);display:inline-flex;align-items:center;justify-content:center;flex:none;">${UI_SVG.speaker}</span>
                         </div>
                         <span style="font-size:13px;color:var(--ac-ink-2);font-weight:700;">${escapeHtml(w.meaningVi)}</span>
-                        ${w.hanzi.length >= 2 && w.literalVi ? `<span style="font-size:11.5px;color:var(--ac-warn);font-weight:600;margin-top:2px;">${escapeHtml(formatHanziForDisplay(w.literalVi))}</span>` : ''}
+                        ${
+                          w.hanzi.length >= 2
+                            ? (() => {
+                                const chips = buildMorphemeBreakdown(w.hanzi, morphemeLookup, taughtSingleChars, w.literalVi);
+                                if (chips.length < 2) return '';
+                                return `<div data-intro-morphemes style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;">
+                                  ${chips
+                                    .map(
+                                      (c) =>
+                                        `<span style="display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:7px;font-size:11px;font-weight:700;background:${c.isTaughtSingle ? 'var(--ac-brand-soft)' : 'var(--ac-bg-soft)'};border:1px solid ${c.isTaughtSingle ? 'var(--ac-brand)' : 'var(--ac-border)'};color:${c.isTaughtSingle ? 'var(--ac-brand-text)' : 'var(--ac-ink-2)'};"><span class="hanzi" style="font-size:12.5px;">${escapeHtml(formatHanziForDisplay(c.char))}</span><span>${escapeHtml(c.meaningVi)}</span></span>`,
+                                    )
+                                    .join('')}
+                                </div>`;
+                              })()
+                            : ''
+                        }
+                        ${w.hanzi.length >= 2 && w.literalVi ? `<span style="font-size:11.5px;color:var(--ac-warn);font-weight:600;margin-top:3px;">${escapeHtml(formatHanziForDisplay(w.literalVi))}</span>` : ''}
                       </button>`,
               )
               .join('')}

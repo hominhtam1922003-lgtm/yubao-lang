@@ -53,7 +53,7 @@ async function main() {
   let langStepsChecked = 0;
 
   try {
-    const [duoMod, langMod, gateMod, tenBandMod, bandScreenMod, enCourseMod, jaCourseMod] = await Promise.all([
+    const [duoMod, langMod, gateMod, tenBandMod, bandScreenMod, enCourseMod, jaCourseMod, compilerMod] = await Promise.all([
       server.ssrLoadModule('/src/services/duoSessionGenerator.ts'),
       server.ssrLoadModule('/src/services/langCourseEngine.ts'),
       server.ssrLoadModule('/src/services/sentenceCurriculumGate.ts'),
@@ -61,6 +61,7 @@ async function main() {
       server.ssrLoadModule('/src/screens/BandLessonScreen.ts'),
       server.ssrLoadModule('/src/data/lang/englishCourse.ts'),
       server.ssrLoadModule('/src/data/lang/japaneseCourse.ts'),
+      server.ssrLoadModule('/src/services/staircaseCurriculumCompiler.ts'),
     ]);
 
     const { buildTopicMicroLessons, buildScaffoldedDuoSession } = duoMod;
@@ -68,6 +69,7 @@ async function main() {
     const { buildTaughtLexicon, buildUnitGrammarLexiconText, validateSentenceAgainstTaught } = gateMod;
     const { partitionWordsByTenBands, getBandMicroUnit, getCumulativeTaughtBandContext, pickZeroLeakBandExample } = tenBandMod;
     const { buildBandQuestions } = bandScreenMod;
+    const { validateStaircaseTopicOrder } = compilerMod;
 
     // ── 1. ZH (co-ban, bct, nang-cao) ──
     for (const track of ['co-ban', 'bct', 'nang-cao']) {
@@ -90,19 +92,17 @@ async function main() {
           const topicPatterns = topicLessons.flatMap((l) => l.patterns ?? []);
           const micros = buildTopicMicroLessons(topic.id, st.topics, stageWords, stageLessons);
 
-          // Bất biến độ dài đơn điệu trong cùng chủ đề: 1 chữ -> 2 chữ -> 3+ chữ (0 đảo ngược!)
-          let prevMaxLen = 0;
-          for (const ml of micros) {
-            const lens = ml.words.map((w) => Math.min(3, Math.max(1, w.hanzi.length)));
-            const minL = Math.min(...lens);
-            const maxL = Math.max(...lens);
-            if (minL < prevMaxLen) {
-              failures.push(`[zh-len-inversion] ${track}:S${st.id}:T${topic.id}:L${ml.lessonIndex} has len=${minL} after prevMaxLen=${prevMaxLen}`);
+          // Bất biến bậc thang xoắn ốc vi mô: 0 đảo ngược chữ gốc cùng chủ đề, 0 cụm 3 chữ trong Bậc 2, đơn điệu từng sóng!
+          const orderErrors = validateStaircaseTopicOrder(micros);
+          for (const oe of orderErrors) {
+            failures.push(`[zh-staircase] ${track}:S${st.id}:T${topic.id} ${oe}`);
+          }
+          // Chống bội thực chữ đơn ở Chặng 1 cơ bản: tối đa 5 bài 1 chữ liên tiếp trước bài ghép 2 chữ đầu tiên
+          if (track === 'co-ban' && st.id === 1) {
+            const firstTwoIdx = micros.findIndex((m) => m.words.some((w) => w.hanzi.length >= 2));
+            if (firstTwoIdx > 5) {
+              failures.push(`[zh-monolithic-fatigue] ${track}:S1:T${topic.id} has ${firstTwoIdx} consecutive 1-char lessons before first 2-char payoff`);
             }
-            if (ml.groupTitleVi === 'Bậc 2 · Ghép từ 2 chữ' && maxL > 2) {
-              failures.push(`[zh-b2-has-3char] ${track}:S${st.id}:T${topic.id}:L${ml.lessonIndex} has 3+-char word inside Bậc 2`);
-            }
-            prevMaxLen = Math.max(prevMaxLen, maxL);
           }
 
           for (const ml of micros) {

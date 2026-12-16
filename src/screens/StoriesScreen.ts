@@ -57,10 +57,14 @@ import { shuffleWithSeed } from '../utils/shuffle';
 const STORY_COMMON_GLOSS_VI: Record<string, string> = {
   玉宝: 'Ngọc Bảo (tên nhân vật)',
   小玲: 'Tiểu Linh (tên nhân vật)',
+  王美: 'Vương Mỹ (tên nhân vật)',
   小明: 'Tiểu Minh (tên nhân vật)',
   小美: 'Tiểu Mỹ (tên nhân vật)',
+  小丽: 'Tiểu Lệ (tên nhân vật)',
   小安: 'Tiểu An (tên nhân vật)',
   小王: 'Tiểu Vương (tên nhân vật)',
+  李明: 'Lý Minh (tên nhân vật)',
+  张伟: 'Trương Vĩ (tên nhân vật)',
   王老师: 'Thầy / Cô Vương',
   一个: 'một cái / một người',
   这个: 'cái này / này',
@@ -518,6 +522,36 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
           <button type="button" class="btn btn-sm btn-soft" data-st-karaoke>Nghe Karaoke</button>
         </div>
       </div>
+
+      ${(() => {
+        const STORY_CAST_NAMES: ReadonlyArray<{ hanzi: string; pinyin: string; vi: string }> = [
+          { hanzi: '玉宝', pinyin: 'Yùbǎo', vi: 'Ngọc Bảo' },
+          { hanzi: '小玲', pinyin: 'Xiǎolíng', vi: 'Tiểu Linh' },
+          { hanzi: '王美', pinyin: 'Wáng Měi', vi: 'Vương Mỹ' },
+          { hanzi: '小明', pinyin: 'Xiǎomíng', vi: 'Tiểu Minh' },
+          { hanzi: '小美', pinyin: 'Xiǎoměi', vi: 'Tiểu Mỹ' },
+          { hanzi: '小丽', pinyin: 'Xiǎolì', vi: 'Tiểu Lệ' },
+          { hanzi: '小安', pinyin: 'Xiǎoān', vi: 'Tiểu An' },
+          { hanzi: '小王', pinyin: 'Xiǎowáng', vi: 'Tiểu Vương' },
+          { hanzi: '李明', pinyin: 'Lǐ Míng', vi: 'Lý Minh' },
+          { hanzi: '张伟', pinyin: 'Zhāng Wěi', vi: 'Trương Vĩ' },
+          { hanzi: '王老师', pinyin: 'Wáng lǎoshī', vi: 'Thầy/Cô Vương' },
+        ];
+        const fullText = `${reading.title} ${reading.paragraphs.map((p) => p.tokens.map((t) => t.w).join('')).join(' ')}`;
+        const castPresent = STORY_CAST_NAMES.filter((c) => fullText.includes(c.hanzi));
+        if (castPresent.length === 0) return '';
+        return `<div class="clay-card" data-st-cast style="margin-bottom:12px;padding:11px 14px;background:var(--ac-bg-soft);">
+          <div style="font-size:11.5px;font-weight:800;color:var(--ac-muted);margin-bottom:6px;text-transform:uppercase;">Nhân vật trong truyện (Tên riêng — chạm để nghe tên)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${castPresent
+              .map(
+                (c) =>
+                  `<button type="button" class="chip" data-st-tok="${escapeHtml(c.hanzi)}" data-st-tok-py="${escapeHtml(c.pinyin)}" style="cursor:pointer;font-size:12.5px;border:1px solid var(--ac-border);background:var(--ac-surface);"><strong class="hanzi">${escapeHtml(formatHanziForDisplay(c.hanzi))}</strong>${showPinyin ? ` <span class="pinyin" style="font-size:11.5px;">${colorizeTonePinyin(c.pinyin)}</span>` : ''} · ${escapeHtml(c.vi)}</button>`,
+              )
+              .join('')}
+          </div>
+        </div>`;
+      })()}
 
       ${(() => {
         const preTeach = extractZhPreTeachKeywords(reading, wordByHanzi, 5);

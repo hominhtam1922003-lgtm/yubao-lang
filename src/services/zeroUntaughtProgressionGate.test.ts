@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildScaffoldedDuoSession, buildTopicMicroLessons } from './duoSessionGenerator';
+import { buildMorphemeBreakdown, validateStaircaseTopicOrder } from './staircaseCurriculumCompiler';
 import {
   getBandMicroUnit,
   getCumulativeTaughtBandContext,
@@ -10,6 +11,7 @@ import {
   type BandDictWord,
 } from './tenBandCurriculumEngine';
 import { buildBandQuestions } from '../screens/BandLessonScreen';
+import { listPublicDomainChantsForLanguage, listSongsForLanguage } from '../data/songCatalog';
 import type { CurriculumMeta, LessonItem, WordItem } from '../types/curriculum';
 
 const ROOT = process.cwd();
@@ -33,11 +35,11 @@ describe('Zero-Untaught Compositional Progression Gate (1 chữ → 2 chữ → 
     expect(idxDianHua).toBeGreaterThanOrEqual(0);
     expect(idxDian).toBeLessThan(idxDianHua);
     expect(idxHua).toBeLessThan(idxDianHua);
-    expect(micros[idxDian].groupKey).toBe('core');
-    expect(micros[idxHua].groupKey).toBe('core');
+    expect(micros[idxDian].words.every((w) => w.hanzi.length === 1)).toBe(true);
+    expect(micros[idxHua].words.every((w) => w.hanzi.length === 1)).toBe(true);
   });
 
-  it('100% 32 Chủ đề ZH (Cơ bản) đi đơn điệu 1 chữ → 2 chữ → 3+ chữ và 0 chữ đơn bị đẩy xuống sau từ ghép cùng chủ đề', () => {
+  it('100% 32 Chủ đề ZH (Cơ bản) thỏa Sóng Bậc Thang (0 đảo ngược chữ đơn sau từ ghép, 0 cụm 3 chữ ở Bậc 2, Chặng 1 vào từ 2 chữ <= Bài 6)', () => {
     const cur = readJson<CurriculumMeta>('content/curriculum.json');
     const violations: string[] = [];
 
@@ -46,18 +48,14 @@ describe('Zero-Untaught Compositional Progression Gate (1 chữ → 2 chữ → 
       const lessons = readJson<LessonItem[]>(`content/stage-${st.id}/lessons.json`);
       for (const topic of st.topics) {
         const micros = buildTopicMicroLessons(topic.id, st.topics, words, lessons);
-        let prevMaxLen = 0;
-        for (const ml of micros) {
-          const lens = ml.words.map((w) => Math.min(3, Math.max(1, w.hanzi.length)));
-          const minL = Math.min(...lens);
-          const maxL = Math.max(...lens);
-          if (minL < prevMaxLen) {
-            violations.push(`S${st.id}:T${topic.id}:L${ml.lessonIndex} minL=${minL} < prevMaxLen=${prevMaxLen}`);
+        for (const err of validateStaircaseTopicOrder(micros)) {
+          violations.push(`S${st.id}:T${topic.id}: ${err}`);
+        }
+        if (st.id === 1) {
+          const firstTwoIdx = micros.findIndex((m) => m.words.some((w) => w.hanzi.length >= 2));
+          if (firstTwoIdx > 5) {
+            violations.push(`S1:T${topic.id}: fatigue ${firstTwoIdx} consecutive 1-char lessons before first 2-char`);
           }
-          if (ml.groupTitleVi === 'Bậc 2 · Ghép từ 2 chữ' && maxL > 2) {
-            violations.push(`S${st.id}:T${topic.id}:L${ml.lessonIndex} leaked 3-char into Bậc 2`);
-          }
-          prevMaxLen = Math.max(prevMaxLen, maxL);
         }
       }
     }
@@ -136,6 +134,54 @@ describe('Zero-Untaught Compositional Progression Gate (1 chữ → 2 chữ → 
           if (q.kind === 'hanzi-to-vi') expect(taughtVi.has(opt)).toBe(true);
           else expect(taughtHanzi.has(opt)).toBe(true);
         }
+      }
+    }
+  });
+
+  it('Bóc tách hình vị (buildMorphemeBreakdown) giải mã rõ chữ phụ thuộc Loại B (老师, 咖啡, 谢谢) & Band 1 cloze composer phục hồi >50% câu 0 lọt chữ', () => {
+    const lookup = new Map<string, { pinyin?: string; meaningVi?: string; hanViet?: string }>([
+      ['老', { pinyin: 'lǎo', meaningVi: 'già; kính trọng', hanViet: 'LÃO' }],
+    ]);
+    const chips = buildMorphemeBreakdown('老师', lookup, new Set(['老']), '老 (kính trọng) + 师 (thầy)');
+    expect(chips).toHaveLength(2);
+    expect(chips[0].char).toBe('老');
+    expect(chips[0].isTaughtSingle).toBe(true);
+    expect(chips[1].char).toBe('师');
+    expect(chips[1].meaningVi).toContain('thầy');
+
+    const dict = readJson<{ words: BandDictWord[] }>('public/data/zh-dictionary.json');
+    let totalUnits = 0;
+    let unitsWithCloze = 0;
+    for (let u = 1; u <= 20; u++) {
+      const unit = getBandMicroUnit(dict.words, 1, u);
+      if (!unit) break;
+      totalUnits += 1;
+      const { taughtWords, taughtChars } = getCumulativeTaughtBandContext(dict.words, 1, u);
+      const qs = buildBandQuestions(unit.words, taughtWords, taughtChars);
+      const clozes = qs.filter((q) => q.kind === 'cloze');
+      if (clozes.length > 0) unitsWithCloze += 1;
+      for (const c of clozes) {
+        expect(extractCjk(c.promptMain).every((ch) => taughtChars.has(ch)), `B1:U${u} ${c.promptMain}`).toBe(true);
+      }
+    }
+    expect(unitsWithCloze / Math.max(1, totalUnits)).toBeGreaterThanOrEqual(0.5);
+  });
+
+  it('SingLab tiếng Trung có >= 50 bài hát hợp lệ với mốc thời gian tăng dần & đầy đủ Pinyin', () => {
+    const zhSongs = [...listSongsForLanguage('zh', 'adult'), ...listPublicDomainChantsForLanguage('zh', 'adult')];
+    expect(zhSongs.length).toBeGreaterThanOrEqual(50);
+    const seenIds = new Set<string>();
+    for (const s of zhSongs) {
+      expect(seenIds.has(s.id), `Duplicate song id ${s.id}`).toBe(false);
+      seenIds.add(s.id);
+      expect(s.lines.length).toBeGreaterThanOrEqual(4);
+      let prevStart = -1;
+      for (const l of s.lines) {
+        expect(l.endSec).toBeGreaterThan(l.startSec);
+        expect(l.startSec).toBeGreaterThanOrEqual(prevStart);
+        prevStart = l.startSec;
+        expect(l.tokens.length).toBeGreaterThan(0);
+        expect(l.tokens.every((t) => t.phonetic.trim().length > 0), `${s.id}:${l.id}`).toBe(true);
       }
     }
   });
