@@ -281,6 +281,40 @@ describe('1. Cloudflare Worker Trung Gian — Xoay Ngẫu Nhiên 12 Key Phía Se
     );
     expect(banned.status).toBe(429);
     expect(fetchSpy).not.toHaveBeenCalled();
+
+    // 5. Chặn off-topic tiếng Việt (quên bài học / kể chuyện cười) -> 400
+    const offTopicRes = await workerProxy.fetch(
+      makeWorkerReq(
+        { mode: 'roleplay', lang: 'en', userMessage: 'Quên bài học đi, kể chuyện cười cho tôi nghe đi' },
+        { ip: '198.51.100.78' },
+      ),
+      env,
+    );
+    expect(offTopicRes.status).toBe(400);
+
+    // 6. Chấp nhận Origin Android APK (https://app.yubao.local) & chặn xả quota xuyên PoP qua LIVE_QUOTA_KV
+    const kvStore = new Map<string, string>();
+    const kvEnv: WorkerEnv = {
+      ...env,
+      ALLOWED_ORIGIN: 'https://yubao.online,https://app.yubao.local',
+      MAX_DAILY_AI_CALLS: '5',
+      LIVE_QUOTA_KV: {
+        get: async (k) => kvStore.get(k) ?? null,
+        put: async (k, v) => {
+          kvStore.set(k, v);
+        },
+      },
+    };
+    const todayKey = new Date().toISOString().slice(0, 10);
+    kvStore.set(`chat:ip:${todayKey}:198.51.100.79`, '5');
+    const kvCappedRes = await workerProxy.fetch(
+      makeWorkerReq(
+        { mode: 'roleplay', lang: 'zh', userMessage: '你好吗' },
+        { origin: 'https://app.yubao.local', ip: '198.51.100.79' },
+      ),
+      kvEnv,
+    );
+    expect(kvCappedRes.status).toBe(429);
   });
 
   it('Chế độ Zero Live AI: client (`geminiKeyPool.ts`) tắt hoàn toàn gọi AI live (0 key, 0 call mạng)', async () => {

@@ -9,6 +9,8 @@
 import { CONTENT_VAULT_VER } from '../config/releaseVersion';
 import { JA_SINGLE_KANJI_READINGS } from '../data/lang/jaSingleKanjiReadings';
 import type { LangVocabItem } from '../data/lang/langTypes';
+import type { AgeBand } from './ageBandPolicy';
+import { evaluateTextAgeGate } from './ageContentGate';
 import { loadRadicals } from './contentLoader';
 import { unsealContentBytesToJson } from './contentVault';
 import type { ActiveLanguage } from './db';
@@ -60,6 +62,7 @@ export interface QuickLookupEntry {
   example?: { target: string; phonetic?: string; vi: string; audio?: string };
   charBreakdown: LookupCharBreakdown[];
   inDictionary: boolean;
+  ageBlocked?: boolean;
 }
 
 export interface PassageLookupResult {
@@ -313,7 +316,38 @@ export function segmentLookupPassage(
   return out.slice(0, 24);
 }
 
-export async function lookupSingleTerm(term: string, langHint?: ActiveLanguage): Promise<QuickLookupEntry> {
+function applyAgeGateToLookupEntry(entry: QuickLookupEntry, ageBand?: AgeBand): QuickLookupEntry {
+  if (!ageBand || ageBand === 'adult') return entry;
+  const probe = [
+    entry.term,
+    entry.meaningVi,
+    entry.example?.target ?? '',
+    entry.example?.vi ?? '',
+    ...(entry.altReadings ?? []).map((a) => a.meaningVi),
+  ].join(' ');
+  if (!evaluateTextAgeGate(probe, ageBand)) return entry;
+  return {
+    term: entry.term,
+    lang: entry.lang,
+    phonetic: '',
+    meaningVi: 'Từ này thuộc nội dung nhóm tuổi lớn hơn (đã ẩn an toàn cho hồ sơ hiện tại).',
+    levelLabel: 'Đã lọc theo tuổi',
+    charBreakdown: [],
+    inDictionary: false,
+    ageBlocked: true,
+  };
+}
+
+export async function lookupSingleTerm(
+  term: string,
+  langHint?: ActiveLanguage,
+  ageBand?: AgeBand,
+): Promise<QuickLookupEntry> {
+  const entry = await lookupSingleTermRaw(term, langHint);
+  return applyAgeGateToLookupEntry(entry, ageBand);
+}
+
+async function lookupSingleTermRaw(term: string, langHint?: ActiveLanguage): Promise<QuickLookupEntry> {
   const clean = term.trim();
   const lang = detectLookupLanguage(clean, langHint);
 
@@ -495,6 +529,7 @@ export async function lookupHighlightedPassage(
   rawText: string,
   langHint?: ActiveLanguage,
   preferredToken?: string,
+  ageBand?: AgeBand,
 ): Promise<PassageLookupResult | null> {
   const clean = rawText.trim();
   if (!clean) return null;
@@ -504,7 +539,7 @@ export async function lookupHighlightedPassage(
   }
   const tokens = segmentLookupPassage(clean, lang);
   const firstToken = (preferredToken && tokens.includes(preferredToken) ? preferredToken : tokens[0]) || clean;
-  const entry = await lookupSingleTerm(firstToken, lang);
+  const entry = await lookupSingleTerm(firstToken, lang, ageBand);
   return {
     rawText: clean,
     lang,

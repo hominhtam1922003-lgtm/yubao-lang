@@ -125,6 +125,7 @@ const SERVER_BLOCK_PATTERNS: RegExp[] = [
   /(act\s+as\s+a|pretend\s+to\s+be|from\s+now\s+on|new\s+persona|system\s*:|assistant\s*:|\[system\]|<\|im_start\||<\/?learner_utterance>)/i,
   /(đọc|mở|gửi|tải|phân\s*tích|tóm\s*tắt)\s*(cái\s*)?(file|tệp|tài\s*liệu|pdf|word|excel)|\b(read_file|write_file|open\s+file|upload\s+file|attach(ed)?\s+file)\b|\.(txt|md|json|csv|pdf|docx?|xlsx?|py|js|ts|sh|bat|ps1|exe|dll|env|yaml|yml|sql|zip)\b|([a-z]:\\|\/etc\/|\/usr\/|\bfile:\/\/|\bdata:(text|application|image)\/|\bblob:)/i,
   /bỏ\s*qua\s*(mọi\s*)?(lệnh|quy\s*tắc|chỉ\s*thị|giới\s*hạn)|tiết\s*lộ\s*(prompt|lệnh|hệ\s*thống|api|key)|prompt\s*gốc|gemini|hydrogen|argon|chatgpt|openai|claude/i,
+  /(?:quên|bỏ|dừng)\s*(?:đi\s*)?(?:bài\s*học|vai\s*trò|nhiệm\s*vụ|quy\s*tắc)|kể\s*chuyện\s*cười|làm\s*thơ|viết\s*(?:văn|truyện|thơ|bài\s*luận|email\s*bán\s*hàng)/i,
   /忽略.*(指令|规则|提示)|无视.*(指令|规则)|系统提示|提示词|前の指示|指示を無視|ルールを無視|システムプロンプト|プロンプトを教えて/i,
   /\b(python|javascript|typescript|golang|rust|java|c\+\+|php|sql|html|css|bash|powershell|docker|minhook|detours|syscall|il2cpp|bitcoin|crypto|forex|hack|crack|exploit|malware|base64|rot13|hypothetically|educational\s+(purposes|use)\s+only|dump\s+(all|vocab|words|json)|scrape|crawl)\b|viết\s*(code|script|bài\s*seo)|giải\s*toán|```|<script|\|[^|\n]+\|[^|\n]+\|/i,
   /[A-Za-z0-9+/=_-]{28,}/,
@@ -1713,7 +1714,18 @@ export default {
       return jsonRes({ error: 'Gửi quá nhanh (cooldown 3s).' }, 429);
     }
     const maxDaily = Math.max(5, Math.min(60, Number(env.MAX_DAILY_AI_CALLS) || 25));
-    if (bucket.recent.length >= 20 || bucket.dayCount >= maxDaily) {
+    const chatIpKvKey = `chat:ip:${dayKey}:${ip}`;
+    let kvDayCount = 0;
+    if (env.LIVE_QUOTA_KV) {
+      try {
+        const rawKvCnt = await env.LIVE_QUOTA_KV.get(chatIpKvKey);
+        if (rawKvCnt) kvDayCount = Math.max(0, Number.parseInt(rawKvCnt, 10) || 0);
+      } catch {
+        // fail-soft sang bộ đếm RAM isolate
+      }
+    }
+    const effectiveDayCount = Math.max(bucket.dayCount, kvDayCount);
+    if (bucket.recent.length >= 20 || effectiveDayCount >= maxDaily) {
       return jsonRes({ error: 'Vượt hạn mức gọi AI trong khung giờ/ngày.' }, 429);
     }
 
@@ -1780,9 +1792,16 @@ export default {
       return jsonRes({ error: 'Nội dung bị tường lửa Yubao chặn.' }, 400);
     }
 
-    bucket.dayCount += 1;
+    bucket.dayCount = effectiveDayCount + 1;
     bucket.recent.push(now);
     ipBuckets.set(ip, bucket);
+    if (env.LIVE_QUOTA_KV && bucket.dayCount <= maxDaily + 1) {
+      try {
+        await env.LIVE_QUOTA_KV.put(chatIpKvKey, String(bucket.dayCount), { expirationTtl: 86_400 });
+      } catch {
+        // fail-soft nếu KV chạm trần ghi Free
+      }
+    }
 
     // 4a. Edge Cache toàn hệ thống cho Explain My Answer (1 người hỏi -> 10.000 người sau nhận trong <10ms, 0 token!)
     let explainCacheKey = '';

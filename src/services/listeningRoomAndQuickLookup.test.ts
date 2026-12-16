@@ -273,4 +273,68 @@ describe('Phòng Nghe Karaoke, Tra Từ Bôi Đen & Cầu Nối Mobile Native', 
     expect(decoderJava).toContain('yb-atelier-vault-2026-v1');
     expect(decoderJava).toContain('public/data/zh-dictionary.ybc');
   });
+
+  it('hồi quy bảo mật & chức năng: lọc tuổi QuickLookup, không chậm kép 0.56×, phím Escape, APK Origin & CSP chặt', async () => {
+    // 1. Lọc tuổi trẻ em trong QuickLookupSheet
+    setSharedZhDictionaryForTest({
+      version: 2,
+      words: [
+        { h: '喝酒', p: 'hē jiǔ', v: 'uống rượu bia', hv: 'Hát Tửu', lvl: 'Chặng 2', hsk: 'HSK 2' },
+      ],
+      chars: {},
+    });
+    await openQuickLookupSheet('喝酒', { langHint: 'zh', autoPlay: false, ageBand: '7-11' });
+    const childSheet = document.querySelector('[data-quick-lookup-sheet]');
+    expect(childSheet).not.toBeNull();
+    expect(childSheet!.textContent).toContain('nhóm tuổi lớn hơn');
+    expect(childSheet!.textContent).not.toContain('uống rượu bia');
+    expect(childSheet!.querySelector<HTMLButtonElement>('[data-ql-save]')?.disabled).toBe(true);
+
+    // Đóng bằng phím Escape
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(document.querySelector('[data-quick-lookup-sheet]')).toBeNull();
+
+    // 2. Karaoke 0.75x với audioSlow phải phát ở rate=1 (chống chậm kép 0.56x)
+    const playSpy = vi.spyOn(audioService, 'playDetailed').mockResolvedValue({ ok: true, reason: 'none', retried: false });
+    openKaraokeListeningRoom({
+      id: 'slow-guard',
+      lang: 'zh',
+      stage: 1,
+      title: 'Test',
+      subtitle: 'Test',
+      items: [
+        {
+          id: 's1',
+          lang: 'zh',
+          topicId: 1,
+          topicTitle: 'T1',
+          target: '你好',
+          phonetic: 'nǐ hǎo',
+          vi: 'Xin chào',
+          audio: 'audio/normal.mp3',
+          audioSlow: 'audio/slow.mp3',
+        },
+      ],
+    });
+    document.querySelector<HTMLButtonElement>('[data-kr-speed]')?.click(); // 1 -> 1.25
+    document.querySelector<HTMLButtonElement>('[data-kr-speed]')?.click(); // 1.25 -> 0.75
+    const lastCall = playSpy.mock.calls[playSpy.mock.calls.length - 1];
+    expect(lastCall?.[0]).toBe('audio/slow.mp3');
+    expect(lastCall?.[1]?.rate).toBe(1);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(document.querySelector('[data-karaoke-room]')).toBeNull();
+
+    // 3. Kiểm cấu hình Worker (APK origin + LIVE_QUOTA_KV) và CSP không còn wildcard *.workers.dev
+    const wranglerToml = fs.readFileSync(path.join(ROOT, 'workers', 'wrangler.toml'), 'utf8');
+    expect(wranglerToml).toContain('https://app.yubao.local');
+    expect(wranglerToml).toContain('binding = "LIVE_QUOTA_KV"');
+
+    const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    expect(indexHtml).not.toContain('https://*.workers.dev');
+    expect(indexHtml).toContain('https://yubao-gemini-proxy.yubao-app.workers.dev');
+
+    const tauriConf = JSON.parse(fs.readFileSync(path.join(ROOT, 'src-tauri', 'tauri.conf.json'), 'utf8'));
+    expect(typeof tauriConf.app?.security?.csp).toBe('string');
+    expect(tauriConf.app.security.csp).not.toContain('https://*.workers.dev');
+  });
 });

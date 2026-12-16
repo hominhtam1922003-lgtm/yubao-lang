@@ -21,6 +21,29 @@ import { installGlobalSelectionLookup } from './components/QuickLookupSheet';
 import { installNativeQuickLookupSyncHooks } from './services/nativeQuickLookup';
 
 if (typeof window !== 'undefined') {
+  // Chống Clickjacking trên GitHub Pages (nơi không hỗ trợ HTTP header X-Frame-Options / frame-ancestors)
+  try {
+    if (window.top && window.top !== window.self) {
+      let sameOrigin = false;
+      try {
+        sameOrigin = window.top.location.origin === window.location.origin;
+      } catch {
+        sameOrigin = false;
+      }
+      if (!sameOrigin) {
+        if (document.documentElement) {
+          document.documentElement.style.display = 'none';
+        }
+        try {
+          window.top.location.replace(window.location.href);
+        } catch {
+          // Cross-origin sandboxed iframe: giữ ẩn nội dung để chặn clickjacking
+        }
+      }
+    }
+  } catch {
+    // ignore
+  }
   window.addEventListener('vite:preloadError', (ev) => {
     if (attemptOneShotChunkReload()) {
       ev.preventDefault();

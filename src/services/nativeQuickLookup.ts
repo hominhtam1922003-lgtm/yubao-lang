@@ -22,6 +22,10 @@ interface NativeQuickLookupPluginLike {
   consumeInitialLookup?: () => Promise<{ query?: string; lang?: string }>;
   startMediaService?: (opts: { title: string; subtitle?: string }) => Promise<void>;
   stopMediaService?: () => Promise<void>;
+  addListener?: (
+    eventName: 'lookupIntent',
+    listener: (payload: { query?: string; lang?: string }) => void,
+  ) => Promise<{ remove: () => Promise<void> }>;
 }
 
 function getNativeLookupPlugin(): NativeQuickLookupPluginLike | null {
@@ -111,9 +115,27 @@ export function installNativeQuickLookupSyncHooks(): void {
   };
 
   void runSync();
+  const plugin = getNativeLookupPlugin();
+  if (plugin && typeof plugin.addListener === 'function') {
+    void plugin
+      .addListener('lookupIntent', (payload) => {
+        const q = String(payload?.query ?? '').trim();
+        if (!q) return;
+        const lang = payload?.lang === 'en' || payload?.lang === 'ja' ? payload.lang : 'zh';
+        const targetHash = lang === 'zh' ? `#/dictionary?q=${encodeURIComponent(q)}` : `#/${lang}/path`;
+        if (window.location.hash !== targetHash) {
+          window.location.hash = targetHash;
+        }
+        void syncNativePendingLookupSaves();
+      })
+      .catch(() => {});
+  }
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       void runSync();
     }
+  });
+  window.addEventListener('focus', () => {
+    void runSync();
   });
 }

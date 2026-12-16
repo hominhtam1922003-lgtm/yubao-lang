@@ -6,7 +6,9 @@
  *   · 3 nút hành động: Nghe chuẩn / Lưu ôn tập FSRS / Mở Từ điển.
  * - Cung cấp `installGlobalSelectionLookup()` chỉ kích hoạt trong vùng đọc/nghe/nhạc (KHÔNG kích hoạt trong bài kiểm tra).
  */
+import { resolveEffectiveAgeBand, type AgeBand } from '../services/ageBandPolicy';
 import { audioService } from '../services/audioPlayer';
+import { getAuthState } from '../services/authService';
 import type { ActiveLanguage } from '../services/db';
 import {
   lookupHighlightedPassage,
@@ -19,7 +21,7 @@ import {
   speakLangText,
   stopLangSpeech,
 } from '../services/langSpeech';
-import { addCardToSrs } from '../services/srsEngine';
+import { addCardToSrs, ensureSettings } from '../services/srsEngine';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
 import { colorizeTonePinyin } from '../utils/pinyinLookup';
@@ -29,8 +31,21 @@ const SHEET_ID = 'yubao-quick-lookup-sheet';
 const FAB_ID = 'yubao-selection-lookup-fab';
 
 let currentResult: PassageLookupResult | null = null;
+let currentAgeBand: AgeBand = 'adult';
+let savedTermsScope = '';
 let savedTerms = new Set<string>();
 let globalSelectionInstalled = false;
+let sheetEscHandler: ((ev: KeyboardEvent) => void) | null = null;
+
+function getScopedSavedSet(): Set<string> {
+  const auth = getAuthState();
+  const scope = auth.kind === 'signed-in' ? auth.user.uid : 'guest';
+  if (scope !== savedTermsScope) {
+    savedTermsScope = scope;
+    savedTerms = new Set<string>();
+  }
+  return savedTerms;
+}
 
 function playLookupEntryAudio(term: string, lang: ActiveLanguage, audioPath?: string): void {
   stopLangSpeech();
@@ -50,6 +65,10 @@ function playLookupEntryAudio(term: string, lang: ActiveLanguage, audioPath?: st
 
 export function closeQuickLookupSheet(): void {
   if (typeof document === 'undefined') return;
+  if (sheetEscHandler) {
+    document.removeEventListener('keydown', sheetEscHandler);
+    sheetEscHandler = null;
+  }
   document.getElementById(SHEET_ID)?.remove();
   currentResult = null;
 }
@@ -59,8 +78,9 @@ function renderSheetDom(): void {
   const res = currentResult;
   const e = res.entry;
   const isZh = e.lang === 'zh';
+  const scopedSaved = getScopedSavedSet();
   const saveKey = `${e.lang}:${e.term.toLowerCase()}`;
-  const isSaved = savedTerms.has(saveKey);
+  const isSaved = scopedSaved.has(saveKey);
   const displayTerm = isZh ? formatHanziForDisplay(e.term) : e.term;
 
   let backdrop = document.getElementById(SHEET_ID);
@@ -77,6 +97,12 @@ function renderSheetDom(): void {
       if (ev.target === backdrop) closeQuickLookupSheet();
     });
     document.body.appendChild(backdrop);
+    if (!sheetEscHandler) {
+      sheetEscHandler = (ev: KeyboardEvent) => {
+        if (ev.key === 'Escape') closeQuickLookupSheet();
+      };
+      document.addEventListener('keydown', sheetEscHandler);
+    }
   }
 
   const phoneticHtml = e.phonetic
@@ -153,11 +179,11 @@ function renderSheetDom(): void {
       ${chipsHtml}
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
-        <button type="button" class="btn btn-sm btn-listen" data-ql-play style="flex:1;min-width:96px;">
+        <button type="button" class="btn btn-sm btn-listen" data-ql-play ${e.ageBlocked ? 'disabled' : ''} style="flex:1;min-width:96px;">
           ${UI_STROKE_ICONS.soundOn} Nghe
         </button>
-        <button type="button" class="btn btn-sm btn-comm" data-ql-save ${isSaved ? 'disabled' : ''} style="flex:1;min-width:116px;">
-          ${isSaved ? 'Đã lưu ôn tập' : '+ Lưu ôn tập'}
+        <button type="button" class="btn btn-sm btn-comm" data-ql-save ${isSaved || e.ageBlocked ? 'disabled' : ''} style="flex:1;min-width:116px;">
+          ${e.ageBlocked ? 'Đã lọc tuổi' : isSaved ? 'Đã lưu ôn tập' : '+ Lưu ôn tập'}
         </button>
         <a href="${escapeHtml(dictHref)}" class="btn btn-sm btn-soft" data-ql-open-dict style="min-width:104px;text-align:center;">
           ${isZh ? 'Mở Từ điển' : 'Về Lộ trình'}
@@ -168,9 +194,11 @@ function renderSheetDom(): void {
 
   backdrop.querySelector<HTMLButtonElement>('[data-ql-close]')?.addEventListener('click', closeQuickLookupSheet);
   backdrop.querySelector<HTMLButtonElement>('[data-ql-play]')?.addEventListener('click', () => {
+    if (e.ageBlocked) return;
     playLookupEntryAudio(e.term, e.lang, e.audio);
   });
   backdrop.querySelector<HTMLButtonElement>('[data-ql-save]')?.addEventListener('click', async (ev) => {
+    if (e.ageBlocked) return;
     const btn = ev.currentTarget as HTMLButtonElement;
     btn.disabled = true;
     await addCardToSrs({
@@ -182,7 +210,7 @@ function renderSheetDom(): void {
       audio: e.audio,
       tags: ['quick-lookup', e.lang],
     }).catch(() => {});
-    savedTerms.add(saveKey);
+    getScopedSavedSet().add(saveKey);
     btn.textContent = 'Đã lưu ôn tập';
   });
   backdrop.querySelector<HTMLAnchorElement>('[data-ql-open-dict]')?.addEventListener('click', () => {
@@ -192,24 +220,32 @@ function renderSheetDom(): void {
     chip.addEventListener('click', async () => {
       const tok = chip.dataset.qlChip;
       if (!tok || !currentResult) return;
-      const nextEntry = await lookupSingleTerm(tok, currentResult.lang);
+      const nextEntry = await lookupSingleTerm(tok, currentResult.lang, currentAgeBand);
       if (!currentResult) return;
       currentResult = { ...currentResult, activeToken: tok, entry: nextEntry };
       renderSheetDom();
-      playLookupEntryAudio(nextEntry.term, nextEntry.lang, nextEntry.audio);
+      if (!nextEntry.ageBlocked) {
+        playLookupEntryAudio(nextEntry.term, nextEntry.lang, nextEntry.audio);
+      }
     });
   });
 }
 
 export async function openQuickLookupSheet(
   rawText: string,
-  opts?: { langHint?: ActiveLanguage; preferredToken?: string; autoPlay?: boolean },
+  opts?: { langHint?: ActiveLanguage; preferredToken?: string; autoPlay?: boolean; ageBand?: AgeBand },
 ): Promise<void> {
-  const result = await lookupHighlightedPassage(rawText, opts?.langHint, opts?.preferredToken);
+  const band =
+    opts?.ageBand ??
+    (await ensureSettings()
+      .then((s) => resolveEffectiveAgeBand(s))
+      .catch(() => 'adult' as AgeBand));
+  currentAgeBand = band;
+  const result = await lookupHighlightedPassage(rawText, opts?.langHint, opts?.preferredToken, band);
   if (!result) return;
   currentResult = result;
   renderSheetDom();
-  if (opts?.autoPlay) {
+  if (opts?.autoPlay && !result.entry.ageBlocked) {
     playLookupEntryAudio(result.entry.term, result.entry.lang, result.entry.audio);
   }
 }

@@ -22,8 +22,11 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -39,7 +42,11 @@ public class ProcessTextActivity extends AppCompatActivity {
     public static final String EXTRA_LOOKUP_QUERY = "yubao_lookup_query";
     public static final String EXTRA_LOOKUP_LANG = "yubao_lookup_lang";
     private static final String R2_AUDIO_ORIGIN = "https://pub-f60deff3353b453b89413d9d226392b1.r2.dev";
+    private static final String AUDIO_ASSET_VER = "v9";
+    private static final int MAX_PROCESS_TEXT_CHARS = 240;
+    private static final int MAX_PENDING_SAVES = 200;
 
+    private final ExecutorService bgExecutor = Executors.newSingleThreadExecutor();
     private YubaoVaultDecoder.DictIndex dictIndex;
     private String detectedLang = "zh";
     private List<String> tokens;
@@ -72,20 +79,38 @@ public class ProcessTextActivity extends AppCompatActivity {
                 selectedCs = getIntent().getCharSequenceExtra(Intent.EXTRA_TEXT);
             }
         }
-        String rawText = selectedCs != null ? selectedCs.toString().trim() : "";
+        String rawText = "";
+        if (selectedCs != null) {
+            int cap = Math.min(selectedCs.length(), MAX_PROCESS_TEXT_CHARS);
+            rawText = selectedCs.subSequence(0, cap).toString().trim();
+        }
         if (rawText.isEmpty()) {
             finish();
             return;
         }
 
-        dictIndex = YubaoVaultDecoder.getOrLoadIndex(this);
-        detectedLang = YubaoVaultDecoder.detectLang(rawText);
-        tokens = YubaoVaultDecoder.segmentPassage(rawText, detectedLang, dictIndex);
-        activeToken = tokens.isEmpty() ? rawText : tokens.get(0);
+        final String safeInput = rawText;
+        detectedLang = YubaoVaultDecoder.detectLang(safeInput);
+        tokens = Collections.singletonList(safeInput);
+        activeToken = safeInput;
 
         initTts();
         buildUi();
-        selectToken(activeToken);
+        tvMeta.setText("Đang nạp từ điển ngoại tuyến…");
+        tvWord.setText(safeInput);
+
+        bgExecutor.execute(() -> {
+            YubaoVaultDecoder.DictIndex loaded = YubaoVaultDecoder.getOrLoadIndex(ProcessTextActivity.this);
+            List<String> segs = YubaoVaultDecoder.segmentPassage(safeInput, detectedLang, loaded);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                dictIndex = loaded;
+                tokens = segs.isEmpty() ? Collections.singletonList(safeInput) : segs;
+                activeToken = tokens.get(0);
+                buildUi();
+                selectToken(activeToken);
+            });
+        });
     }
 
     private int dp(int value) {
@@ -343,26 +368,34 @@ public class ProcessTextActivity extends AppCompatActivity {
     private void speakActiveTerm() {
         releaseMediaPlayer();
         if (activeEntry != null && !activeEntry.audio.isEmpty()) {
-            String url = R2_AUDIO_ORIGIN + "/" + activeEntry.audio.replaceFirst("^/+", "");
-            try {
-                MediaPlayer mp = new MediaPlayer();
-                mp.setAudioAttributes(
-                    new AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                        .build()
-                );
-                mp.setDataSource(url);
-                mp.setOnPreparedListener(MediaPlayer::start);
-                mp.setOnErrorListener((m, w, e) -> {
-                    speakWithDeviceTts(activeToken);
-                    return true;
-                });
-                mp.prepareAsync();
-                mediaPlayer = mp;
-                return;
-            } catch (Exception ignored) {
-                // fallback TTS
+            String cleanRel = activeEntry.audio.replaceFirst("^/+", "");
+            boolean safeAudioPath =
+                cleanRel.startsWith("audio/") &&
+                !cleanRel.contains("..") &&
+                !cleanRel.contains("://") &&
+                !cleanRel.contains("\\");
+            if (safeAudioPath) {
+                String url = R2_AUDIO_ORIGIN + "/" + cleanRel + "?v=" + AUDIO_ASSET_VER;
+                try {
+                    MediaPlayer mp = new MediaPlayer();
+                    mp.setAudioAttributes(
+                        new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build()
+                    );
+                    mp.setDataSource(url);
+                    mp.setOnPreparedListener(MediaPlayer::start);
+                    mp.setOnErrorListener((m, w, e) -> {
+                        speakWithDeviceTts(activeToken);
+                        return true;
+                    });
+                    mp.prepareAsync();
+                    mediaPlayer = mp;
+                    return;
+                } catch (Exception ignored) {
+                    // fallback TTS
+                }
             }
         }
         speakWithDeviceTts(activeToken);
@@ -381,7 +414,17 @@ public class ProcessTextActivity extends AppCompatActivity {
         try {
             SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
             String raw = prefs.getString(KEY_PENDING_SAVES, "[]");
-            JSONArray arr = new JSONArray(raw);
+            JSONArray prev = new JSONArray(raw);
+            JSONArray arr = new JSONArray();
+            int start = Math.max(0, prev.length() - (MAX_PENDING_SAVES - 1));
+            for (int i = start; i < prev.length(); i++) {
+                JSONObject item = prev.optJSONObject(i);
+                if (item == null) continue;
+                if (activeToken.equals(item.optString("term", "")) && detectedLang.equals(item.optString("lang", ""))) {
+                    continue;
+                }
+                arr.put(item);
+            }
             JSONObject obj = new JSONObject();
             obj.put("term", activeToken);
             obj.put("lang", detectedLang);
@@ -410,6 +453,7 @@ public class ProcessTextActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        bgExecutor.shutdownNow();
         releaseMediaPlayer();
         if (tts != null) {
             try {

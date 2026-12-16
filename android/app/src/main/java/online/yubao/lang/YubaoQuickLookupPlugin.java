@@ -18,13 +18,29 @@ import org.json.JSONObject;
  */
 @CapacitorPlugin(name = "YubaoQuickLookup")
 public class YubaoQuickLookupPlugin extends Plugin {
+    private static volatile YubaoQuickLookupPlugin activeInstance = null;
     private static volatile String pendingInitialQuery = null;
     private static volatile String pendingInitialLang = "zh";
 
+    @Override
+    public void load() {
+        super.load();
+        activeInstance = this;
+    }
+
     public static void setPendingInitialLookup(String query, String lang) {
         if (query != null && !query.trim().isEmpty()) {
-            pendingInitialQuery = query.trim();
-            pendingInitialLang = (lang != null && !lang.trim().isEmpty()) ? lang.trim() : "zh";
+            String cleanQ = query.trim();
+            String cleanLang = (lang != null && !lang.trim().isEmpty()) ? lang.trim() : "zh";
+            pendingInitialQuery = cleanQ;
+            pendingInitialLang = cleanLang;
+            YubaoQuickLookupPlugin inst = activeInstance;
+            if (inst != null) {
+                JSObject payload = new JSObject();
+                payload.put("query", cleanQ);
+                payload.put("lang", cleanLang);
+                inst.notifyListeners("lookupIntent", payload, true);
+            }
         }
     }
 

@@ -5,7 +5,11 @@ use tauri_plugin_deep_link::DeepLinkExt;
 struct PendingDeepLinkState(Mutex<Option<String>>);
 
 fn store_and_emit_deep_link(app: &tauri::AppHandle, url_str: String) {
-    if !url_str.to_lowercase().starts_with("yubao://") {
+    if url_str.len() > 4096 {
+        return;
+    }
+    let lower = url_str.to_lowercase();
+    if !(lower.starts_with("yubao://auth/") || lower.starts_with("yubao://dictionary")) {
         return;
     }
     if let Some(state) = app.try_state::<PendingDeepLinkState>() {

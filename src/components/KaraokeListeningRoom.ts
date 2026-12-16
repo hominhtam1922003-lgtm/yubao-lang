@@ -185,6 +185,18 @@ export function openKaraokeListeningRoom(
     return `<div style="font-size:14px;font-weight:700;color:var(--ac-brand-text);margin-top:6px;">${escapeHtml(item.phonetic)}</div>`;
   };
 
+  const updateShadowBadgeInPlace = () => {
+    const badge = container.querySelector<HTMLElement>('[data-kr-shadow-badge]');
+    if (!badge) return;
+    if (shadowingCountdownSec > 0) {
+      badge.style.display = 'inline-flex';
+      badge.textContent = `Lượt bạn đọc nhại… ${shadowingCountdownSec}s`;
+    } else {
+      badge.style.display = 'none';
+      badge.textContent = '';
+    }
+  };
+
   const advanceAfterCurrent = (gen: number, item: ListeningSentenceItem) => {
     if (disposed || gen !== playGen || !isPlaying) return;
     const rate = SPEEDS[speedIdx];
@@ -192,7 +204,7 @@ export function openKaraokeListeningRoom(
 
     if (mode === 'shadowing') {
       shadowingCountdownSec = Math.max(1, Math.ceil(gapMs / 1000));
-      render();
+      updateShadowBadgeInPlace();
       const startedAt = Date.now();
       shadowTickTimer = setInterval(() => {
         if (disposed || gen !== playGen) {
@@ -202,7 +214,7 @@ export function openKaraokeListeningRoom(
         const remain = Math.max(0, Math.ceil((gapMs - (Date.now() - startedAt)) / 1000));
         if (remain !== shadowingCountdownSec) {
           shadowingCountdownSec = remain;
-          render();
+          updateShadowBadgeInPlace();
         }
       }, 250);
     }
@@ -279,14 +291,17 @@ export function openKaraokeListeningRoom(
     notifyNativeBackgroundMediaStart(item.topicTitle, item.target);
     render();
 
+    // Tránh làm chậm kép (0.75 × 0.75 = 0.56×): nếu đã chọn file audioSlow thu chậm sẵn thì phát ở tốc độ gốc 1.0×
+    const usingSlowFile = rate <= 0.8 && Boolean(item.audioSlow);
     const audioPath =
-      (rate <= 0.8 && item.audioSlow ? item.audioSlow : item.audio) ||
+      (usingSlowFile ? item.audioSlow : item.audio) ||
       resolvePackagedAudioPath(item.lang, item.target);
+    const effectiveRate = usingSlowFile ? 1 : rate;
 
     if (audioPath) {
       void audioService
         .playDetailed(audioPath, {
-          rate,
+          rate: effectiveRate,
           onEnd: () => advanceAfterCurrent(gen, item),
         })
         .then((res) => {
@@ -386,14 +401,10 @@ export function openKaraokeListeningRoom(
                   ${formatSentenceHtml(curItem, true)}
                   ${renderPhoneticHtml(curItem)}
                   ${showVi && curItem.vi ? `<div style="font-size:15.5px;color:var(--ac-ink-2);margin-top:10px;font-weight:600;">${escapeHtml(curItem.vi)}</div>` : ''}
-                  ${
-                    shadowingCountdownSec > 0
-                      ? `<div data-kr-shadow-badge style="margin-top:12px;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--ac-gold-soft);color:var(--ac-gold-deep);font-size:12.5px;font-weight:800;">Lượt bạn đọc nhại… ${shadowingCountdownSec}s</div>`
-                      : ''
-                  }
+                  <div data-kr-shadow-badge style="margin-top:12px;display:${shadowingCountdownSec > 0 ? 'inline-flex' : 'none'};align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--ac-gold-soft);color:var(--ac-gold-deep);font-size:12.5px;font-weight:800;">${shadowingCountdownSec > 0 ? `Lượt bạn đọc nhại… ${shadowingCountdownSec}s` : ''}</div>
                   <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px;">
                     <button type="button" class="btn btn-sm btn-soft" data-kr-lookup-line>Tra từ câu này</button>
-                    <button type="button" class="btn btn-sm btn-soft" data-kr-save-srs>${savedSrsNotice ? escapeHtml(savedSrsNotice) : '+ Lưu câu FSRS'}</button>
+                    <button type="button" class="btn btn-sm btn-soft" data-kr-save-srs ${savedSrsNotice ? 'disabled' : ''}>${savedSrsNotice ? escapeHtml(savedSrsNotice) : '+ Lưu câu FSRS'}</button>
                   </div>
                 </article>
 
@@ -525,9 +536,17 @@ export function openKaraokeListeningRoom(
     });
   };
 
+  const onKeyDown = (ev: KeyboardEvent) => {
+    if (ev.key === 'Escape' && !document.getElementById('yubao-quick-lookup-sheet')) {
+      closeKaraokeListeningRoom();
+    }
+  };
+  document.addEventListener('keydown', onKeyDown);
+
   const dispose = () => {
     if (disposed) return;
     disposed = true;
+    document.removeEventListener('keydown', onKeyDown);
     stopPlayback();
     if (listenMinuteTicker !== null) clearInterval(listenMinuteTicker);
     if (sleepCheckTimer !== null) clearInterval(sleepCheckTimer);
