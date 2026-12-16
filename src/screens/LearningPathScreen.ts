@@ -649,6 +649,13 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
             `;
             })
             .join('')}
+          ${
+            activeBand === '12+' || activeBand === 'adult'
+              ? `<a href="#/mastery-path" class="ac-stage-tab is-pro-link"><span>Trọn bộ 10 Bậc</span></a>
+                 <a href="#/genz-lab" class="ac-stage-tab is-pro-link"><span>Gen Z · Hot Mạng</span></a>
+                 <a href="#/exam-hall" class="ac-stage-tab is-pro-link is-exam-accent"><span>Phòng Thi Thực Tế</span></a>`
+              : ''
+          }
         </div>
 
         <div class="ac-path-toolbar">
@@ -833,6 +840,26 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                 }),
               )
             : '';
+        const bigUpdateStripHtml =
+          activeBand === '12+' || activeBand === 'adult'
+            ? `<section class="yc-big-hub-strip" data-big-update-hub aria-label="Hệ sinh thái Nâng cao Yubao">
+                <a href="#/mastery-path" class="yc-big-hub-card">
+                  <div class="yc-big-hub-kicker">N-Chặng · Shared Mastery</div>
+                  <div class="yc-big-hub-title">Trọn bộ 10 Bậc</div>
+                  <div class="yc-big-hub-sub">300 → 12.000+ từ · tự cộng dồn tiến độ đã học</div>
+                </a>
+                <a href="#/genz-lab" class="yc-big-hub-card">
+                  <div class="yc-big-hub-kicker">60 từ lóng · Mini Quiz</div>
+                  <div class="yc-big-hub-title">Gen Z · Hot Mạng Trung</div>
+                  <div class="yc-big-hub-sub">Nguồn gốc meme, cảnh báo ngữ cảnh &amp; từ chuẩn</div>
+                </a>
+                <a href="#/exam-hall" class="yc-big-hub-card is-accent">
+                  <div class="yc-big-hub-kicker">Tier 1–4 · 2 Camera DET · Ed25519</div>
+                  <div class="yc-big-hub-title">Phòng Thi Thực Tế</div>
+                  <div class="yc-big-hub-sub">Khóa đồng hồ 4 kỹ năng, Sandbox IME &amp; Hồ Sơ Số</div>
+                </a>
+              </section>`
+            : '';
         return `<section class="clay-card yc-hero-card" data-path-next-action-card>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
             <div style="flex:1;min-width:210px;">
@@ -843,7 +870,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
             <a href="${escapeHtml(nextHref)}" class="btn btn-comm" data-path-resume-cta style="padding:10px 20px;font-size:14px;">${hasAnyProgress ? 'Tiếp tục học →' : 'Bắt đầu học →'}</a>
           </div>
           ${guestBanner}
-        </section>${dailyPlanHtml}`;
+        </section>${bigUpdateStripHtml}${dailyPlanHtml}`;
       })()}
 
       <!-- Lộ trình học Calm Studio -->

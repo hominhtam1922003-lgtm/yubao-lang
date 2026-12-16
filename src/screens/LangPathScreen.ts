@@ -586,6 +586,12 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
             `;
             })
             .join('')}
+          ${
+            activeBand === '12+' || activeBand === 'adult'
+              ? `<a href="#/exam-hall/${lang}/1" class="ac-stage-tab is-pro-link is-exam-accent"><span>Phòng Thi Thực Tế</span></a>
+                 <a href="#/${lang}/songs" class="ac-stage-tab is-pro-link"><span>SingLab 60fps</span></a>`
+              : ''
+          }
         </div>
 
         <div class="ac-path-toolbar">

@@ -60,6 +60,7 @@ export function renderZhDictHubNavHtml(
     tabs.push(
       { id: 'pinyin', label: 'Pinyin & Thanh điệu', href: '#/pinyin-lab' },
       { id: 'hanzi', label: 'Hán Tự & Bộ Thủ', href: '#/hanzi-lab' },
+      { id: 'genz', label: 'Gen Z · Hot Mạng', href: '#/genz-lab', badge: '60 từ' },
     );
   }
   return renderHubNavHtml({
@@ -97,6 +98,7 @@ export function renderReviewHubNavHtml(
     tabs: [
       { id: 'review', label: 'Ôn tập thông minh', href: '#/review' },
       { id: 'mock-test', label: 'Kiểm tra năng lực', href: testHref },
+      { id: 'exam-hall', label: 'Phòng Thi Thực Tế', href: lang === 'zh' ? '#/exam-hall' : `#/exam-hall/${lang}/1`, badge: '10 Bậc' },
     ],
     activeId,
     rightHtml: opts?.rightHtml,

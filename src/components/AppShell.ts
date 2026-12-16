@@ -61,7 +61,7 @@ import {
   subscribeAppInstallChange,
 } from './AppInstallPrompt';
 import { renderSchoolSwitcherHtml } from './SchoolSwitcher';
-import { getActiveBackdrop } from '../services/themeSync';
+import { applyBackdropEverywhere, getActiveBackdrop } from '../services/themeSync';
 import { syncAutoNightBackdropIfEnabled } from '../services/studyPrefs';
 import { audioService } from '../services/audioPlayer';
 import { BRAND_MARK_SVG, renderLangFlagSvg, UI_STROKE_ICONS } from './uiFlags';
@@ -316,6 +316,9 @@ export function renderAppShell(opts: {
               ? `<a href="${safeHref(mistakesHref)}" class="yc-pill-mistake" title="${mistakeCount} lỗi cần ôn">${mistakeCount} lỗi</a>`
               : ''
           }
+          <button type="button" class="yc-icon-btn" data-toggle-night-backdrop title="${activeBackdrop === 'night' ? 'Chuyển sang nền Sáng' : 'Chuyển sang nền Tối dịu mắt'}" aria-label="Đổi giao diện Sáng / Tối">
+            <span style="font-size:12px;font-weight:800;">${activeBackdrop === 'night' ? 'Sáng' : 'Tối'}</span>
+          </button>
           <button type="button" class="yc-icon-btn" data-open-quick-search title="Tìm nhanh toàn app (Ctrl+K)" aria-label="Tìm nhanh bài học, từ vựng, cài đặt">
             ${UI_STROKE_ICONS.search}
           </button>
@@ -359,6 +362,34 @@ export function renderAppShell(opts: {
                 : ''
             }
           </nav>
+
+          ${
+            !isChildProfile
+              ? `<div class="yc-sidebar-pro-group" aria-label="Tính năng nâng cao và Phòng thi">
+                  <div class="yc-sidebar-pro-heading">Mở rộng &amp; Phòng thi</div>
+                  ${
+                    lang === 'zh'
+                      ? `<a href="#/mastery-path" class="yc-sidebar-pro-link ${hash.startsWith('#/mastery-path') ? 'is-active' : ''}">
+                          <span>Trọn bộ 10 Bậc</span>
+                          <span class="yc-pro-badge">10 Bậc</span>
+                        </a>
+                        <a href="#/genz-lab" class="yc-sidebar-pro-link ${hash.startsWith('#/genz-lab') ? 'is-active' : ''}">
+                          <span>Gen Z · Hot Mạng</span>
+                          <span class="yc-pro-badge">60 từ</span>
+                        </a>`
+                      : ''
+                  }
+                  <a href="${lang === 'zh' ? '#/exam-hall' : `#/exam-hall/${lang}/1`}" class="yc-sidebar-pro-link ${hash.startsWith('#/exam-hall') || hash.startsWith('#/verify') || hash.startsWith('#/cam') ? 'is-active' : ''}">
+                    <span>Phòng Thi Thực Tế</span>
+                    <span class="yc-pro-badge is-accent">2 Cam</span>
+                  </a>
+                  <a href="${lang === 'zh' ? '#/songs' : `#/${lang}/songs`}" class="yc-sidebar-pro-link ${hash.startsWith('#/songs') || hash.startsWith(`#/${lang}/songs`) ? 'is-active' : ''}">
+                    <span>SingLab 60fps</span>
+                    <span class="yc-pro-badge">Nhạc</span>
+                  </a>
+                </div>`
+              : ''
+          }
 
           <div class="ac-sidebar-foot">
             <a href="#/profile" class="yc-sidebar-user ${profileNavItem?.active ? 'is-active' : ''}" data-shell-age-badge title="Hồ sơ &amp; Cài đặt · ${escapeHtml(profileContextLabel)}">
@@ -518,6 +549,9 @@ export function renderAppShell(opts: {
                     }
                   </div>
                   <div class="yc-status-strip-right">
+                    <button type="button" class="yc-icon-btn" data-toggle-night-backdrop title="${activeBackdrop === 'night' ? 'Chuyển sang nền Sáng' : 'Chuyển sang nền Tối dịu mắt'}" aria-label="Đổi giao diện Sáng / Tối" style="width:auto;padding:0 10px;gap:5px;font-size:12px;font-weight:800;">
+                      <span>${activeBackdrop === 'night' ? 'Nền sáng' : 'Nền tối'}</span>
+                    </button>
                     <button type="button" class="yc-icon-btn" data-open-quick-search title="Tìm nhanh bài học, từ vựng (Ctrl+K)" aria-label="Tìm nhanh (Ctrl+K)">
                       ${UI_STROKE_ICONS.search}
                     </button>
@@ -582,6 +616,17 @@ export function renderAppShell(opts: {
       } else {
         window.dispatchEvent(new HashChangeEvent('hashchange'));
       }
+    });
+  });
+  opts.root.querySelectorAll<HTMLButtonElement>('[data-toggle-night-backdrop]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      audioService.playSfx('tap');
+      const next = getActiveBackdrop() === 'night' ? 'default' : 'night';
+      applyBackdropEverywhere(next, 'appShell:toggleNight');
+      opts.root.querySelectorAll<HTMLButtonElement>('[data-toggle-night-backdrop]').forEach((b) => {
+        const span = b.querySelector('span');
+        if (span) span.textContent = next === 'night' ? (b.closest('.ac-mobile-topbar') ? 'Sáng' : 'Nền sáng') : (b.closest('.ac-mobile-topbar') ? 'Tối' : 'Nền tối');
+      });
     });
   });
   opts.root.querySelectorAll<HTMLButtonElement>('[data-open-quick-search]').forEach((btn) => {
