@@ -61,6 +61,8 @@ export function prefetchRouteModule(hash: string): void {
     void import('./screens/MockTestScreen').catch(noop);
   } else if (p0 === 'mastery-path' || p0 === 'genz-lab') {
     void import('./screens/MasteryAndGenZScreen').catch(noop);
+  } else if (p0 === 'band-lesson') {
+    void import('./screens/BandLessonScreen').catch(noop);
   } else if (p0 === 'exam-hall') {
     void import('./screens/ExamHallScreen').catch(noop);
   } else if (p0 === 'cam') {
@@ -588,6 +590,18 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             const { renderMasteryAndGenZScreen } = await safeDynamicImport(() => import('./screens/MasteryAndGenZScreen'));
             if (seq !== navSeq) return;
             cleanup = await renderMasteryAndGenZScreen(root, parts[0] === 'genz-lab' ? 'genz' : 'mastery');
+          }
+        } else if (parts[0] === 'band-lesson') {
+          if (isPreschoolProfile) {
+            renderPreschoolBlockedCard(root, 'band-lesson', 'Bài học Lộ trình 10 Bậc', '#/path');
+          } else {
+            if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
+            if (seq !== navSeq) return;
+            const bNum = Number(parts[1]) || 1;
+            const uNum = Number(parts[2]) || 1;
+            const { renderBandLessonScreen } = await safeDynamicImport(() => import('./screens/BandLessonScreen'));
+            if (seq !== navSeq) return;
+            cleanup = await renderBandLessonScreen(root, bNum, uNum);
           }
         } else if (parts[0] === 'exam-hall') {
           if (isPreschoolProfile) {

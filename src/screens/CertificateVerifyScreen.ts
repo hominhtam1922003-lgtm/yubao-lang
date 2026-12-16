@@ -8,7 +8,7 @@
 import { renderAppShell } from '../components/AppShell';
 import {
   buildLinkedInAddCertUrl,
-  findIssuedCredential,
+  fetchVerifiedCredentialById,
   verifyIssuedCredentialHash,
   type IssuedCredentialRecord,
 } from '../services/examHallEngine';
@@ -20,7 +20,7 @@ export async function renderCertificateVerifyScreen(root: HTMLElement, rawCertId
   const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
   const body = renderAppShell({ root, lang: settings.activeLang ?? 'zh', progress, settings });
 
-  let record: IssuedCredentialRecord | null = findIssuedCredential(certId);
+  let record: IssuedCredentialRecord | null = await fetchVerifiedCredentialById(certId);
   let hashValid = false;
   const isDemo = !record && certId.toUpperCase() === 'DEMO';
 

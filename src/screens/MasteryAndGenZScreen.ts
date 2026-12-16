@@ -16,6 +16,12 @@ import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { audioService } from '../services/audioPlayer';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import { addCardToSrs, ensureProgress, ensureSettings, getAllCards } from '../services/srsEngine';
+import {
+  getBandCompletionSummary,
+  loadTenBandDictionaryWords,
+  partitionWordsByTenBands,
+  WORDS_PER_BAND_UNIT,
+} from '../services/tenBandCurriculumEngine';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
 import { colorizeTonePinyin } from '../utils/pinyinLookup';
@@ -24,11 +30,13 @@ export async function renderMasteryAndGenZScreen(
   root: HTMLElement,
   initialTab: 'mastery' | 'genz' = 'mastery',
 ): Promise<() => void> {
-  const [progress, settings, allCards] = await Promise.all([
+  const [progress, settings, allCards, tenBandDictWords] = await Promise.all([
     ensureProgress(),
     ensureSettings(),
     getAllCards().catch(() => []),
+    loadTenBandDictionaryWords().catch(() => []),
   ]);
+  const wordsByBand = partitionWordsByTenBands(tenBandDictWords);
   const activeBand = resolveEffectiveAgeBand(settings);
   const canSeeGenZ = activeBand === 'adult' || activeBand === '12+';
   const body = renderAppShell({ root, lang: 'zh', progress, settings });
@@ -81,6 +89,9 @@ export async function renderMasteryAndGenZScreen(
                 ${items
                   .map((spec) => {
                     const snap = computeSharedMasteryForBand(spec, allCards);
+                    const bandWordsCount = wordsByBand.get(spec.band)?.length ?? 0;
+                    const totalBandUnits = Math.max(1, Math.ceil(bandWordsCount / WORDS_PER_BAND_UNIT));
+                    const bandProg = getBandCompletionSummary(spec.band, totalBandUnits);
                     return `
                       <article class="clay-card" data-mastery-band="${spec.band}" style="padding:16px 18px;display:flex;flex-direction:column;gap:9px;justify-content:space-between;">
                         <div>
@@ -125,7 +136,7 @@ export async function renderMasteryAndGenZScreen(
                         </div>
 
                         <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--ac-border);">
-                          <a href="#/path" class="btn btn-sm btn-soft" style="flex:1;justify-content:center;">Học giáo trình →</a>
+                          <a href="#/band-lesson/${spec.band}/${bandProg.nextUnit}" class="btn btn-sm btn-soft" style="flex:1;justify-content:center;">Học Bậc ${spec.band} · Bài ${bandProg.nextUnit}/${totalBandUnits} →</a>
                           <a href="#/exam-hall/zh/${spec.band}" class="btn btn-sm btn-comm" style="flex:1;justify-content:center;">Thi Bậc ${spec.band} →</a>
                         </div>
                       </article>

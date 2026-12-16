@@ -9,9 +9,20 @@
 import { TEN_BAND_SYLLABUS, type MasteryBandSpec, type ProctoringTier } from '../data/nStageSyllabus';
 import type { ActiveLanguage, SrsCardRecord } from './db';
 import { safeScopedGetItem, safeScopedSetItem } from './storageGuard';
+import { loadTenBandDictionaryWords, partitionWordsByTenBands, type BandDictWord } from './tenBandCurriculumEngine';
 import { getTrustedNowIso, getTrustedNowMs } from './trustedClock';
 
 export type ExamMode = 'practice' | 'official';
+export type ExamLengthMode = 'quick' | 'full';
+
+export function resolveExamWorkerOrigin(): string {
+  try {
+    const raw = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_GEMINI_PROXY_URL ?? '';
+    return raw.trim().replace(/\/+$/, '');
+  } catch {
+    return '';
+  }
+}
 
 export interface ExamQuestionItem {
   id: string;
@@ -379,6 +390,149 @@ export function buildRealExamSections(lang: ActiveLanguage, band: number): ExamS
   return sections;
 }
 
+/**
+ * Sinh đề đầy đủ 40 câu theo đúng Bậc 1–10 trực tiếp từ kho 6.331 từ đã niêm phong (`zh-dictionary.ybc`),
+ * kết hợp 4 kỹ năng khóa đồng hồ (Nghe 15 câu · Đọc/Điền từ 15 câu · Viết Sandbox IME + Viết tay · Nói).
+ */
+export async function buildDynamicExamSectionsAsync(
+  lang: ActiveLanguage,
+  band: number,
+  lengthMode: ExamLengthMode = 'full',
+): Promise<ExamSectionSpec[]> {
+  const baseSections = buildRealExamSections(lang, band);
+  if (lengthMode === 'quick' || lang !== 'zh') return baseSections;
+
+  const allWords = await loadTenBandDictionaryWords().catch(() => [] as BandDictWord[]);
+  const bandPool = partitionWordsByTenBands(allWords).get(Math.max(1, Math.min(10, Math.round(band)))) ?? [];
+  if (bandPool.length < 16) return baseSections;
+
+  // Chọn mẫu xác định đa dạng trong Bậc K để tránh trùng câu giữa Nghe và Đọc
+  const step = Math.max(1, Math.floor(bandPool.length / 36));
+  const picked: BandDictWord[] = [];
+  for (let i = 0; i < bandPool.length && picked.length < 36; i += step) {
+    picked.push(bandPool[i]);
+  }
+
+  const pickDistractors = (target: BandDictWord, field: 'v' | 'h', seedIdx: number): string[] => {
+    const seen = new Set<string>([target[field].trim()]);
+    const out: string[] = [];
+    for (let j = 1; j < bandPool.length && out.length < 3; j++) {
+      const cand = bandPool[(seedIdx * 7 + j * 13) % bandPool.length];
+      const val = cand[field].trim();
+      if (!val || seen.has(val)) continue;
+      seen.add(val);
+      out.push(val);
+    }
+    return out;
+  };
+
+  const extraListen: ExamQuestionItem[] = [];
+  for (let i = 0; i < 12 && i < picked.length; i++) {
+    const w = picked[i];
+    const ex = w.ex?.[0];
+    const audioText = ex?.h || w.h;
+    const correctVi = (ex?.v || w.v).trim();
+    const dists = pickDistractors(w, 'v', i);
+    if (dists.length < 3) continue;
+    const options = [correctVi, ...dists];
+    const swap = i % 4;
+    [options[0], options[swap]] = [options[swap], options[0]];
+    extraListen.push({
+      id: `l-dyn-${band}-${i + 1}`,
+      section: 'listening',
+      kind: 'mcq',
+      promptVi: ex ? 'Nghe câu nói thực tế và chọn ý đúng nhất:' : 'Nghe phát âm từ vựng Bậc ' + band + ' và chọn nghĩa đúng:',
+      audioText,
+      options,
+      correctIndex: swap,
+      grammarTag: `band-${band}-listening`,
+    });
+  }
+
+  const extraRead: ExamQuestionItem[] = [];
+  for (let i = 12; i < 25 && i < picked.length; i++) {
+    const w = picked[i];
+    const ex = w.ex?.find((e) => e.h && e.h.includes(w.h));
+    const dists = pickDistractors(w, 'h', i);
+    if (dists.length < 3) continue;
+    const options = [w.h.trim(), ...dists];
+    const swap = i % 4;
+    [options[0], options[swap]] = [options[swap], options[0]];
+    extraRead.push({
+      id: `r-dyn-${band}-${i - 11}`,
+      section: 'reading',
+      kind: 'mcq',
+      promptVi: ex ? 'Đọc câu ngữ cảnh (0% Pinyin) và chọn từ điền vào chỗ trống:' : `Chọn chữ Hán đúng nghĩa "${w.v}"${w.hv ? ` (Hán–Việt: ${w.hv})` : ''}:`,
+      passageZh: ex ? ex.h.replace(w.h, '＿＿') : undefined,
+      options,
+      correctIndex: swap,
+      grammarTag: `band-${band}-reading`,
+    });
+  }
+
+  return baseSections.map((sec) => {
+    if (sec.id === 'listening') {
+      return { ...sec, items: [...sec.items, ...extraListen] };
+    }
+    if (sec.id === 'reading') {
+      return { ...sec, items: [...sec.items, ...extraRead] };
+    }
+    return sec;
+  });
+}
+
+/** Chấm bài Viết qua AI Worker (có tường lửa Prompt Injection) + fallback rubric định lượng khi offline. */
+export async function gradeWritingWithWorkerOrRubric(opts: {
+  lang: ActiveLanguage;
+  band: number;
+  promptVi: string;
+  text: string;
+  minChars: number;
+}): Promise<{ score: number; feedbackVi: string; gradedBy: 'ai-worker' | 'rubric-fallback'; injectionDetected: boolean }> {
+  const clean = opts.text.trim();
+  const origin = resolveExamWorkerOrigin();
+  if (origin && clean.length >= 6 && typeof fetch === 'function') {
+    try {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 6000) : null;
+      const res = await fetch(`${origin}/api/exam/grade`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(opts),
+        signal: controller?.signal,
+      });
+      if (timer) clearTimeout(timer);
+      if (res.ok) {
+        const data = (await res.json()) as {
+          score?: number;
+          feedbackVi?: string;
+          gradedBy?: 'ai-worker' | 'rubric-fallback';
+          injectionDetected?: boolean;
+        };
+        if (typeof data.score === 'number') {
+          return {
+            score: Math.max(0, Math.min(100, Math.round(data.score))),
+            feedbackVi: data.feedbackVi || 'Đã chấm theo khung tiêu chí ngữ pháp & từ vựng.',
+            gradedBy: data.gradedBy === 'ai-worker' ? 'ai-worker' : 'rubric-fallback',
+            injectionDetected: Boolean(data.injectionDetected),
+          };
+        }
+      }
+    } catch {
+      // fall through offline rubric
+    }
+  }
+  const charCount = Array.from(clean.replace(/\s+/g, '')).length;
+  const ratio = Math.min(1, charCount / Math.max(1, opts.minChars));
+  const score = Math.round(ratio * 92);
+  return {
+    score,
+    feedbackVi: `Đạt ${charCount}/${opts.minChars} ký tự mục tiêu theo khung chấm định lượng.`,
+    gradedBy: 'rubric-fallback',
+    injectionDetected: false,
+  };
+}
+
 /** Tạo mã chứng nhận duy nhất chống dò. */
 export function generateCertId(lang: ActiveLanguage, band: number): string {
   const year = new Date().getFullYear();
@@ -501,6 +655,24 @@ export async function issueCredentialRecord(opts: {
   } catch {
     // ignore
   }
+
+  // Đồng bộ công khai lên Cloudflare Worker KV để quét xác thực xuyên thiết bị tại #/verify/:certId
+  const workerOrigin = resolveExamWorkerOrigin();
+  if (workerOrigin && typeof fetch === 'function') {
+    try {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const t = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
+      await fetch(`${workerOrigin}/api/cert/issue`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(record),
+        signal: ctrl?.signal,
+      }).catch(() => {});
+      if (t) clearTimeout(t);
+    } catch {
+      // fail-soft local record still valid
+    }
+  }
   return record;
 }
 
@@ -517,6 +689,22 @@ export function listIssuedCredentials(): IssuedCredentialRecord[] {
 
 export function findIssuedCredential(certId: string): IssuedCredentialRecord | null {
   return listIssuedCredentials().find((c) => c.certId === certId) ?? null;
+}
+
+/** Tra cứu hồ sơ xác thực xuyên thiết bị: ưu tiên kho máy chủ Cloudflare Worker KV rồi dự phòng máy cục bộ. */
+export async function fetchVerifiedCredentialById(certId: string): Promise<IssuedCredentialRecord | null> {
+  const local = findIssuedCredential(certId);
+  if (local) return local;
+  const workerOrigin = resolveExamWorkerOrigin();
+  if (!workerOrigin || typeof fetch !== 'function') return null;
+  try {
+    const res = await fetch(`${workerOrigin}/api/cert/verify/${encodeURIComponent(certId)}`);
+    if (!res.ok) return null;
+    const data = (await res.json()) as { ok?: boolean; found?: boolean; record?: IssuedCredentialRecord };
+    return data.found && data.record ? data.record : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function verifyIssuedCredentialHash(rec: IssuedCredentialRecord): Promise<boolean> {
@@ -587,4 +775,65 @@ export function isCompanionRoomScanComplete(token?: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Ghép đôi Camera 2 DET xuyên thiết bị qua Cloudflare Worker KV (fallback cục bộ nếu offline). */
+export async function createCompanionPairTokenAsync(band: number): Promise<{ token: string; nonce: string }> {
+  const workerOrigin = resolveExamWorkerOrigin();
+  if (workerOrigin && typeof fetch === 'function') {
+    try {
+      const res = await fetch(`${workerOrigin}/api/proctor/pair`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ band }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { token?: string; nonce?: string };
+        if (data.token && data.nonce) {
+          safeScopedSetItem(
+            PROCTOR_PAIR_KEY,
+            JSON.stringify({ token: data.token, nonce: data.nonce, band, roomScanDone: false, pairedAt: Date.now() }),
+            'examHall:pairTokenRemote',
+          );
+          return { token: data.token, nonce: data.nonce };
+        }
+      }
+    } catch {
+      // fallback local
+    }
+  }
+  return createLocalCompanionPairToken(band);
+}
+
+export async function markCompanionRoomScanCompleteAsync(token: string): Promise<void> {
+  markCompanionRoomScanComplete(token);
+  const workerOrigin = resolveExamWorkerOrigin();
+  if (!workerOrigin || typeof fetch !== 'function') return;
+  try {
+    await fetch(`${workerOrigin}/api/proctor/complete`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
+    });
+  } catch {
+    // ignore
+  }
+}
+
+export async function checkCompanionRoomScanAsync(token: string): Promise<boolean> {
+  if (isCompanionRoomScanComplete(token)) return true;
+  const workerOrigin = resolveExamWorkerOrigin();
+  if (!workerOrigin || typeof fetch !== 'function') return false;
+  try {
+    const res = await fetch(`${workerOrigin}/api/proctor/status/${encodeURIComponent(token)}`);
+    if (!res.ok) return false;
+    const data = (await res.json()) as { roomScanDone?: boolean };
+    if (data.roomScanDone) {
+      markCompanionRoomScanComplete(token);
+      return true;
+    }
+  } catch {
+    // ignore
+  }
+  return false;
 }

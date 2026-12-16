@@ -5,6 +5,7 @@ on:
     branches: ["main"]
     paths:
       - "workers/gemini-proxy.ts"
+      - "workers/exam-cert-routes.ts"
       - "workers/wrangler.toml"
       - ".github/workflows/deploy-worker.yml"
   workflow_dispatch:

@@ -5,7 +5,10 @@
  * - Quy trình quét 360° mặt bàn, dưới gầm bàn, 2 tai (không đeo tai nghe ẩn) & đồng thuận NĐ 13/2023/NĐ-CP (tự xóa sau 30 ngày).
  */
 import { renderAppShell } from '../components/AppShell';
-import { isCompanionRoomScanComplete, markCompanionRoomScanComplete } from '../services/examHallEngine';
+import {
+  isCompanionRoomScanComplete,
+  markCompanionRoomScanCompleteAsync,
+} from '../services/examHallEngine';
 import { ensureProgress, ensureSettings } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
 
@@ -148,7 +151,7 @@ export async function renderCompanionCameraScreen(root: HTMLElement, rawToken: s
         const s = Number(btn.dataset.camStep) as 1 | 2 | 3;
         if (s === 3) {
           scanStep = 3;
-          markCompanionRoomScanComplete(token);
+          void markCompanionRoomScanCompleteAsync(token);
         } else {
           scanStep = Math.max(scanStep, s) as 1 | 2;
         }

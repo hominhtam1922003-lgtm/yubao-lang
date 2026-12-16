@@ -18,15 +18,18 @@ import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { getAuthState } from '../services/authService';
 import type { ActiveLanguage } from '../services/db';
 import {
-  buildRealExamSections,
-  createLocalCompanionPairToken,
+  buildDynamicExamSectionsAsync,
+  checkCompanionRoomScanAsync,
+  createCompanionPairTokenAsync,
   evaluateFourGateEligibility,
   getBandSpec,
+  gradeWritingWithWorkerOrRubric,
   isCompanionRoomScanComplete,
   issueCredentialRecord,
   listIssuedCredentials,
   recordExamRetakeCooldown,
   resolveProctoringTierForBand,
+  type ExamLengthMode,
   type ExamMode,
   type ExamProctorLog,
   type ExamSectionSpec,
@@ -64,7 +67,9 @@ export async function renderExamHallScreen(
   let lang: ActiveLanguage = initialLang;
   let selectedBand = Math.max(1, Math.min(10, Math.round(initialBand || 1)));
   let mode: ExamMode = 'official';
+  let lengthMode: ExamLengthMode = 'full';
   let phase: ExamPhase = 'lobby';
+  let writingFeedbackVi = '';
 
   // Pre-flight state
   let holderName = (auth.kind === 'signed-in' ? auth.user.displayName : '') || settings.learnerName || '';
@@ -171,8 +176,8 @@ export async function renderExamHallScreen(
     }
   };
 
-  const beginExamRoom = () => {
-    sections = buildRealExamSections(lang, selectedBand);
+  const beginExamRoom = async () => {
+    sections = await buildDynamicExamSectionsAsync(lang, selectedBand, lengthMode);
     sectionIdx = 0;
     sectionRemainSec = sections[0]?.durationSec ?? 300;
     strikes = 0;
@@ -212,7 +217,8 @@ export async function renderExamHallScreen(
     stopLangSpeech();
 
     const weakSet = new Set<string>();
-    const scoreOfSection = (secId: ExamSectionSpec['id']): number => {
+    writingFeedbackVi = '';
+    const scoreOfSection = async (secId: ExamSectionSpec['id']): Promise<number> => {
       const sec = sections.find((s) => s.id === secId);
       if (!sec || sec.items.length === 0) return 100;
       let earned = 0;
@@ -229,12 +235,20 @@ export async function renderExamHallScreen(
           earned += pts;
           if (pts < 60 && item.grammarTag) weakSet.add(item.grammarTag);
         } else if (item.kind === 'essay' || item.kind === 'summary-10m') {
-          const txt = (essayTexts[item.id] ?? '').replace(/\s+/g, '');
-          const minC = item.minChars ?? 20;
-          const ratio = Math.min(1, Array.from(txt).length / Math.max(1, minC));
-          const pts = Math.round(ratio * 92);
-          earned += pts;
-          if (pts < 60 && item.grammarTag) weakSet.add(item.grammarTag);
+          const graded = await gradeWritingWithWorkerOrRubric({
+            lang,
+            band: selectedBand,
+            promptVi: item.promptVi,
+            text: essayTexts[item.id] ?? '',
+            minChars: item.minChars ?? 20,
+          });
+          writingFeedbackVi = graded.feedbackVi;
+          earned += graded.score;
+          if (graded.injectionDetected) {
+            strikes = Math.max(strikes, 3);
+            downgradedToPractice = true;
+          }
+          if (graded.score < 60 && item.grammarTag) weakSet.add(item.grammarTag);
         } else if (item.kind === 'speak-prompt') {
           const st = speakStates[item.id];
           const dur = st?.durationRecordedSec ?? 0;
@@ -246,10 +260,10 @@ export async function renderExamHallScreen(
       return Math.round(earned / sec.items.length);
     };
 
-    const listening = scoreOfSection('listening');
-    const reading = scoreOfSection('reading');
-    const writing = sections.some((s) => s.id === 'writing') ? scoreOfSection('writing') : reading;
-    const speaking = sections.some((s) => s.id === 'speaking') ? scoreOfSection('speaking') : listening;
+    const listening = await scoreOfSection('listening');
+    const reading = await scoreOfSection('reading');
+    const writing = sections.some((s) => s.id === 'writing') ? await scoreOfSection('writing') : reading;
+    const speaking = sections.some((s) => s.id === 'speaking') ? await scoreOfSection('speaking') : listening;
     const activeSkills = [
       listening,
       reading,
@@ -425,6 +439,11 @@ export async function renderExamHallScreen(
               <div style="font-size:11.5px;color:var(--ac-muted);margin-top:2px;">Tier ${spec.proctoringTier} · Open Badges 3.0 · Ký số</div>
             </button>
           </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+            <button type="button" class="btn btn-sm ${lengthMode === 'full' ? 'btn-comm' : 'btn-soft'}" data-exam-length="full">Đề Đầy Đủ 30+ câu (Từ kho 6.331 từ)</button>
+            <button type="button" class="btn btn-sm ${lengthMode === 'quick' ? 'btn-comm' : 'btn-soft'}" data-exam-length="quick">Đề Nhanh (8–10 câu · 15p)</button>
+          </div>
         </section>
 
         <section class="clay-card" style="padding:18px 20px;">
@@ -485,7 +504,10 @@ export async function renderExamHallScreen(
   const renderPreflight = () => {
     const proc = resolveProctoringTierForBand(selectedBand, mode);
     if (proc.requiresDualCamera && !pairInfo) {
-      pairInfo = createLocalCompanionPairToken(selectedBand);
+      void createCompanionPairTokenAsync(selectedBand).then((res) => {
+        pairInfo = res;
+        if (phase === 'preflight') render();
+      });
     }
     const cam2Done = pairInfo ? isCompanionRoomScanComplete(pairInfo.token) : false;
     const needsMic = selectedBand >= 3;
@@ -740,6 +762,7 @@ export async function renderExamHallScreen(
             </div>
             <h1 style="margin:4px 0 4px;font-size:23px;font-weight:900;color:var(--ac-ink);">Tổng điểm: ${resultScores.totalPct}% · Độ liêm chính: ${resultIntegrity}/100</h1>
             <p style="margin:0;font-size:13px;color:var(--ac-muted);line-height:1.5;">${escapeHtml(resultSummaryNote)}</p>
+            ${writingFeedbackVi ? `<p style="margin:6px 0 0;font-size:12.5px;color:var(--ac-brand-text);font-weight:700;">Nhận xét phần Viết: ${escapeHtml(writingFeedbackVi)}</p>` : ''}
           </div>
           ${
             issuedCert
@@ -827,6 +850,13 @@ export async function renderExamHallScreen(
       });
     });
 
+    body.querySelectorAll<HTMLButtonElement>('[data-exam-length]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        lengthMode = btn.dataset.examLength === 'quick' ? 'quick' : 'full';
+        render();
+      });
+    });
+
     body.querySelector<HTMLButtonElement>('[data-exam-go-preflight]')?.addEventListener('click', () => {
       preflightErr = '';
       phase = 'preflight';
@@ -874,7 +904,8 @@ export async function renderExamHallScreen(
       render();
     });
 
-    body.querySelector<HTMLButtonElement>('[data-preflight-recheck-cam2]')?.addEventListener('click', () => {
+    body.querySelector<HTMLButtonElement>('[data-preflight-recheck-cam2]')?.addEventListener('click', async () => {
+      if (pairInfo) await checkCompanionRoomScanAsync(pairInfo.token);
       render();
     });
 
@@ -882,7 +913,7 @@ export async function renderExamHallScreen(
       legalConsent = (ev.target as HTMLInputElement).checked;
     });
 
-    body.querySelector<HTMLButtonElement>('[data-preflight-start]')?.addEventListener('click', () => {
+    body.querySelector<HTMLButtonElement>('[data-preflight-start]')?.addEventListener('click', async () => {
       const proc = resolveProctoringTierForBand(selectedBand, mode);
       if (mode === 'official' && holderName.trim().length < 2) {
         preflightErr = 'Vui lòng nhập đầy đủ họ và tên để ghi trên Hồ Sơ Năng Lực Số.';
@@ -894,13 +925,13 @@ export async function renderExamHallScreen(
         render();
         return;
       }
-      if (proc.requiresDualCamera && pairInfo && !isCompanionRoomScanComplete(pairInfo.token)) {
+      if (proc.requiresDualCamera && pairInfo && !(await checkCompanionRoomScanAsync(pairInfo.token))) {
         preflightErr = 'Bậc 5–10 chế độ Chính thức yêu cầu hoàn tất quét phòng 360° trên Camera 2 (#/cam/...) trước khi mở đề.';
         render();
         return;
       }
       preflightErr = '';
-      beginExamRoom();
+      void beginExamRoom();
     });
 
     // Exam Room handlers
