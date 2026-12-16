@@ -25,6 +25,27 @@
 
         </activity>
 
+        <!-- Tra từ bôi đen toàn hệ thống Android (API 23+, không cần Accessibility/Overlay) -->
+        <activity
+            android:name=".ProcessTextActivity"
+            android:label="Yubao"
+            android:theme="@style/Theme.Yubao.ProcessTextDialog"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <!-- Dịch vụ phát nền Media Playback cho Phòng Nghe Bài Khóa khi tắt màn hình -->
+        <service
+            android:name=".YubaoMediaService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -42,5 +63,8 @@
     <!-- Xin quyền RECORD_AUDIO on-demand đúng lúc người dùng bấm Mic trong bài học -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 </manifest>

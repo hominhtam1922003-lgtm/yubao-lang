@@ -2,6 +2,12 @@ import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
 import { renderLangAppShell } from '../components/LangShell';
 import { renderMediaHubNavHtml } from '../components/HubNav';
+import {
+  closeKaraokeListeningRoom,
+  openKaraokeListeningRoom,
+  renderListeningRoomBannerHtml,
+} from '../components/KaraokeListeningRoom';
+import { buildLangStageListeningPlaylist, type ListeningMode } from '../services/listeningRoomService';
 import type { LangCode } from '../data/lang/langTypes';
 import { isTopicAllowedForPreschool, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { filterLangWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
@@ -84,8 +90,16 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
       }
       // Lỗi 110: Giữ nguyên thứ tự chủ đề tăng dần (1, 2, 3...) thay vì đảo nhảy số
       const units = [...rawUnits].sort((a, b) => a.id - b.id);
+      const stagePlaylist = buildLangStageListeningPlaylist({
+        lang,
+        course,
+        stage: activeStage,
+        ageBand,
+        source: 'stories',
+      });
       body.innerHTML = `
         ${renderMediaHubNavHtml(lang, 'stories', { hideSongs: resolveEffectiveAgeBand(settings) === '4-6' })}
+        ${renderListeningRoomBannerHtml({ playlist: stagePlaylist })}
         <div class="ac-stage-bar" style="margin-bottom:18px;">
           ${allowedStages
             .map(
@@ -129,9 +143,16 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
           renderLib();
         });
       });
+      body.querySelectorAll<HTMLButtonElement>('[data-open-listening-room]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const initialMode = (b.dataset.openListeningRoom as ListeningMode) || 'continuous';
+          openKaraokeListeningRoom(stagePlaylist, { initialMode });
+        });
+      });
     };
     renderLib();
     return () => {
+      closeKaraokeListeningRoom();
       stopLangSpeech();
       audioService.stop();
     };

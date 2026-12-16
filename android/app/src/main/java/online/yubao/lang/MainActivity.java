@@ -1,6 +1,7 @@
 package online.yubao.lang;
 
 import android.Manifest;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.WindowManager;
@@ -18,6 +19,8 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(YubaoGoogleAuthPlugin.class);
+        registerPlugin(YubaoQuickLookupPlugin.class);
+        captureLookupIntent(getIntent());
 
         audioPermissionLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(),
@@ -66,6 +69,22 @@ public class MainActivity extends BridgeActivity {
                     runOnUiThread(() -> audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO));
                 }
             });
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        captureLookupIntent(intent);
+    }
+
+    private void captureLookupIntent(Intent intent) {
+        if (intent == null) return;
+        String q = intent.getStringExtra(ProcessTextActivity.EXTRA_LOOKUP_QUERY);
+        String lang = intent.getStringExtra(ProcessTextActivity.EXTRA_LOOKUP_LANG);
+        if (q != null && !q.trim().isEmpty()) {
+            YubaoQuickLookupPlugin.setPendingInitialLookup(q, lang);
         }
     }
 }

@@ -3,6 +3,12 @@ import { renderFocusShell } from '../components/AppShell';
 import { renderLangAppShell } from '../components/LangShell';
 import { renderMediaHubNavHtml } from '../components/HubNav';
 import {
+  closeKaraokeListeningRoom,
+  openKaraokeListeningRoom,
+  renderListeningRoomBannerHtml,
+} from '../components/KaraokeListeningRoom';
+import { buildLangStageListeningPlaylist, type ListeningMode } from '../services/listeningRoomService';
+import {
   canRevealListeningTranscript,
   getDefaultRadioSpeedForStage,
   mountListeningCycle4Step,
@@ -96,8 +102,16 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
       }
       // Lỗi 110: Giữ thứ tự tập tăng dần (1, 2, 3...) thay vì đảo nhảy số
       const units = [...rawUnits].sort((a, b) => a.id - b.id);
+      const stagePlaylist = buildLangStageListeningPlaylist({
+        lang,
+        course,
+        stage: activeStage,
+        ageBand,
+        source: 'radio',
+      });
       body.innerHTML = `
         ${renderMediaHubNavHtml(lang, 'radio', { hideSongs: resolveEffectiveAgeBand(settings) === '4-6' })}
+        ${renderListeningRoomBannerHtml({ playlist: stagePlaylist })}
         <div class="ac-stage-bar" style="margin-bottom:18px;">
           ${allowedStages
             .map(
@@ -154,9 +168,16 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
           renderLib();
         });
       });
+      body.querySelectorAll<HTMLButtonElement>('[data-open-listening-room]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const initialMode = (b.dataset.openListeningRoom as ListeningMode) || 'continuous';
+          openKaraokeListeningRoom(stagePlaylist, { initialMode });
+        });
+      });
     };
     renderLib();
     return () => {
+      closeKaraokeListeningRoom();
       stopLangSpeech();
       audioService.stop();
     };

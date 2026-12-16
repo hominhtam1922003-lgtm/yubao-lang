@@ -17,6 +17,8 @@ import { attemptOneShotChunkReload } from './services/chunkRecovery';
 import { isNativeAppRuntime, isTauriRuntime } from './services/nativeShell';
 import { initNativeDesktopUpdater } from './services/nativeUpdater';
 import { initScreenProtection } from './services/screenProtection';
+import { installGlobalSelectionLookup } from './components/QuickLookupSheet';
+import { installNativeQuickLookupSyncHooks } from './services/nativeQuickLookup';
 
 if (typeof window !== 'undefined') {
   window.addEventListener('vite:preloadError', (ev) => {
@@ -53,6 +55,9 @@ installVoiceLifecyclePurgeHooks();
 
 // YL-156: Móc tự xả hàng đợi đồng bộ đám mây khi có mạng lại hoặc mở lại tab
 installCloudSyncQueueHooks();
+// Tra từ bôi đen toàn app & đồng bộ hàng đợi lưu từ từ Android PROCESS_TEXT / iOS Action Extension
+installGlobalSelectionLookup();
+installNativeQuickLookupSyncHooks();
 
 const root = document.getElementById('app');
 if (root) {

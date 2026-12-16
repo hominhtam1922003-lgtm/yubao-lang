@@ -2,6 +2,13 @@ import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderAppShell, renderFocusShell } from '../components/AppShell';
 import { renderMediaHubNavHtml } from '../components/HubNav';
 import {
+  closeKaraokeListeningRoom,
+  openKaraokeListeningRoom,
+  renderListeningRoomBannerHtml,
+} from '../components/KaraokeListeningRoom';
+import { openQuickLookupSheet } from '../components/QuickLookupSheet';
+import { buildZhStageListeningPlaylist, type ListeningMode } from '../services/listeningRoomService';
+import {
   closeSentenceToneBreakdownModal,
   openSentenceToneBreakdownModal,
 } from '../components/SentenceToneBreakdown';
@@ -184,9 +191,18 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
       }
       // Lỗi 110: Giữ nguyên thứ tự chủ đề tăng dần (1, 2, 3...) không để bộ xếp đọc rộng làm nhảy số chủ đề
       const list = [...rawList].sort((a, b) => a.topicId - b.topicId);
+      const activeStageMeta = allowedStages.find((st) => st.id === activeStage) ?? allowedStages[0];
+      const stagePlaylist = buildZhStageListeningPlaylist({
+        stage: activeStage,
+        stageTitle: activeStageMeta?.title ?? `Chặng ${activeStage}`,
+        readings: list,
+        topicTitles: topicTitleMap,
+        ageBand,
+      });
       body.innerHTML = `
         ${renderMediaHubNavHtml('zh', 'stories', { hideSongs: resolveEffectiveAgeBand(settings) === '4-6' })}
         ${renderContentLoadErrorBanner(loadErrors, 'Lỗi tải nội dung truyện tương tác')}
+        ${renderListeningRoomBannerHtml({ playlist: stagePlaylist })}
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
           ${allowedStages
@@ -253,10 +269,17 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
           renderLib();
         });
       });
+      body.querySelectorAll<HTMLButtonElement>('[data-open-listening-room]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const initialMode = (b.dataset.openListeningRoom as ListeningMode) || 'continuous';
+          openKaraokeListeningRoom(stagePlaylist, { initialMode });
+        });
+      });
     };
 
     renderLib();
     return () => {
+      closeKaraokeListeningRoom();
       stopLangSpeech();
       audioService.stop();
     };
@@ -492,6 +515,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm ${showPinyin ? 'btn-comm' : 'btn-soft'}" data-st-py>Pinyin: ${showPinyin ? 'Bật' : 'Tắt'}</button>
           <button type="button" class="btn btn-sm ${showVi ? 'btn-listen' : 'btn-soft'}" data-st-vi>Dịch Việt: ${showVi ? 'Hiện' : 'Ẩn'}</button>
+          <button type="button" class="btn btn-sm btn-soft" data-st-karaoke>Nghe Karaoke</button>
         </div>
       </div>
 
@@ -519,8 +543,9 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
                 ${showPinyin && peekWord.py ? `<span class="pinyin" style="font-size:15px;margin:0 8px;">${colorizeTonePinyin(peekWord.py)}</span>` : ''}
                 <strong style="font-size:14.5px;color:var(--ac-ink);">= ${escapeHtml(peekWord.vi)}</strong>
               </div>
-              <div style="display:flex;gap:6px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 ${peekWord.audio ? `<button type="button" class="btn btn-sm btn-listen" data-st-peek-audio>Nghe</button>` : ''}
+                <button type="button" class="btn btn-sm btn-soft" data-st-peek-detail>Hán–Việt &amp; Chi tiết</button>
                 ${
                   peekWord.canSave
                     ? `<button type="button" class="btn btn-sm btn-comm" data-st-peek-save ${peekWord.saved ? 'disabled' : ''}>${peekWord.saved ? 'Đã lưu ôn' : '+ Lưu ôn tập'}</button>`
@@ -731,6 +756,22 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
         speakChineseTts(targetW, 0.92);
       }
     });
+    shell.body.querySelector('[data-st-peek-detail]')?.addEventListener('click', () => {
+      if (!peekWord || disposed) return;
+      void openQuickLookupSheet(peekWord.w, { langHint: 'zh', autoPlay: false });
+    });
+    shell.body.querySelector('[data-st-karaoke]')?.addEventListener('click', () => {
+      if (disposed) return;
+      cancelStoryAudio();
+      const pl = buildZhStageListeningPlaylist({
+        stage,
+        stageTitle: reading.title,
+        readings: [reading],
+        ageBand,
+        onlyTopicId: reading.topicId,
+      });
+      openKaraokeListeningRoom(pl, { initialMode: 'continuous' });
+    });
     shell.body.querySelector('[data-st-peek-save]')?.addEventListener('click', async () => {
       if (!peekWord || peekWord.saved || !peekWord.canSave) return;
       const found = wordByHanzi.get(peekWord.w);
@@ -849,6 +890,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
       clearTimeout(mpWrongTimer);
       mpWrongTimer = null;
     }
+    closeKaraokeListeningRoom();
     closeSentenceToneBreakdownModal();
     cancelStoryAudio();
   };

@@ -838,6 +838,95 @@ class AudioService {
         return;
     }
   }
+
+  /**
+   * Đồng bộ siêu dữ liệu & phím điều khiển màn hình khóa (Web Media Session API / Android / iOS Lock Screen).
+   */
+  setMediaSession(opts: {
+    title: string;
+    artist?: string;
+    album?: string;
+    playbackState?: 'none' | 'paused' | 'playing';
+    handlers?: Partial<Record<'play' | 'pause' | 'previoustrack' | 'nexttrack' | 'stop', () => void>>;
+  }): void {
+    try {
+      const navAny = (typeof navigator !== 'undefined' ? navigator : null) as
+        | (Navigator & {
+            mediaSession?: {
+              metadata: unknown;
+              playbackState?: 'none' | 'paused' | 'playing';
+              setActionHandler?: (action: string, handler: (() => void) | null) => void;
+            };
+          })
+        | null;
+      const ms = navAny?.mediaSession;
+      if (!ms) return;
+      const MediaMetadataCtor = (
+        globalThis as unknown as {
+          MediaMetadata?: new (init: { title: string; artist?: string; album?: string }) => unknown;
+        }
+      ).MediaMetadata;
+      if (MediaMetadataCtor) {
+        (ms as { metadata: unknown }).metadata = new MediaMetadataCtor({
+          title: opts.title,
+          artist: opts.artist ?? 'Yubao Lang',
+          album: opts.album ?? 'Phòng Nghe Bài Khóa',
+        });
+      }
+      if (opts.playbackState) {
+        ms.playbackState = opts.playbackState;
+      }
+      if (opts.handlers && typeof ms.setActionHandler === 'function') {
+        const actions: Array<'play' | 'pause' | 'previoustrack' | 'nexttrack' | 'stop'> = [
+          'play',
+          'pause',
+          'previoustrack',
+          'nexttrack',
+          'stop',
+        ];
+        for (const action of actions) {
+          const fn = opts.handlers[action];
+          if (fn !== undefined) {
+            try {
+              ms.setActionHandler(action, fn);
+            } catch {
+              // Một số trình duyệt không hỗ trợ đủ 5 action
+            }
+          }
+        }
+      }
+    } catch {
+      // Không chặn luồng phát nếu môi trường không có Media Session API
+    }
+  }
+
+  clearMediaSession(): void {
+    try {
+      const navAny = (typeof navigator !== 'undefined' ? navigator : null) as
+        | (Navigator & {
+            mediaSession?: {
+              metadata: unknown;
+              playbackState?: 'none' | 'paused' | 'playing';
+              setActionHandler?: (action: string, handler: (() => void) | null) => void;
+            };
+          })
+        | null;
+      const ms = navAny?.mediaSession;
+      if (!ms) return;
+      ms.playbackState = 'none';
+      if (typeof ms.setActionHandler === 'function') {
+        for (const action of ['play', 'pause', 'previoustrack', 'nexttrack', 'stop']) {
+          try {
+            ms.setActionHandler(action, null);
+          } catch {
+            // ignore
+          }
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
 }
 
 export const audioService = new AudioService();

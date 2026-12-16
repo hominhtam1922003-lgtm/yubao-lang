@@ -2,6 +2,15 @@ import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderAppShell, renderFocusShell } from '../components/AppShell';
 import { renderMediaHubNavHtml } from '../components/HubNav';
 import {
+  closeKaraokeListeningRoom,
+  openKaraokeListeningRoom,
+} from '../components/KaraokeListeningRoom';
+import {
+  buildZhStageListeningPlaylist,
+  getTodayListeningMinutes,
+  type ListeningMode,
+} from '../services/listeningRoomService';
+import {
   canRevealListeningTranscript,
   getDefaultRadioSpeedForStage,
   mountListeningCycle4Step,
@@ -186,8 +195,23 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       const sortedTopics = [...allowedTopics].sort((a, b) => a.id - b.id);
       const hiddenByAgeCount = Math.max(0, stage.topics.length - allowedTopics.length);
       const isChildBand = ageBand === '4-6' || ageBand === '7-11';
+      const todayMin = getTodayListeningMinutes();
       body.innerHTML = `
         ${renderMediaHubNavHtml('zh', 'radio', { hideSongs: ageBand === '4-6' })}
+        <section class="clay-card" data-listening-room-banner style="padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg, var(--ac-surface) 0%, var(--ac-bg-soft) 100%);border:1.5px solid var(--ac-border);">
+          <div style="min-width:210px;flex:1;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <span class="yw-room-pill is-sky" style="font-size:11px;padding:2px 9px;">Phòng nghe Karaoke</span>
+              <span style="font-size:12px;font-weight:700;color:var(--ac-muted);" data-listening-today-label>Nghe rảnh tay · Hôm nay ${todayMin} phút</span>
+            </div>
+            <div style="font-size:15px;font-weight:800;color:var(--ac-ink);">Phát nối tiếp toàn bộ Radio Chặng ${stage.id}: ${escapeHtml(stage.title)}</div>
+            <div style="font-size:12.5px;color:var(--ac-muted);margin-top:2px;">${sortedTopics.length} chủ đề · Nghe liền / Nghe – nhại / Chỉ tiếng Trung · Hẹn giờ ngủ</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-listen" data-rd-open-karaoke="continuous">Phát tất cả</button>
+            <button type="button" class="btn btn-sm btn-soft" data-rd-open-karaoke="shadowing">Nghe – nhại</button>
+          </div>
+        </section>
         ${hiddenByAgeCount > 0 ? `<div data-rd-age-filter-note style="font-size:12.5px;color:var(--ac-brand-text);font-weight:700;margin-bottom:12px;">Đã lọc ẩn ${hiddenByAgeCount} chủ đề mua sắm/công sở người lớn để phù hợp nhóm tuổi ${escapeHtml(ageBand)}.</div>` : ''}
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
@@ -246,10 +270,33 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           renderLib();
         });
       });
+      body.querySelectorAll<HTMLButtonElement>('[data-rd-open-karaoke]').forEach((b) => {
+        b.addEventListener('click', async () => {
+          const initialMode = (b.dataset.rdOpenKaraoke as ListeningMode) || 'continuous';
+          b.disabled = true;
+          try {
+            const stageLessons = await loadStageLessons(stage.id);
+            const topicTitleMap = new Map<number, string>(stage.topics.map((t) => [t.id, t.title]));
+            const pl = buildZhStageListeningPlaylist({
+              stage: stage.id,
+              stageTitle: stage.title,
+              lessons: stageLessons,
+              topicTitles: topicTitleMap,
+              ageBand,
+            });
+            openKaraokeListeningRoom(pl, { initialMode });
+          } finally {
+            b.disabled = false;
+          }
+        });
+      });
     };
 
     renderLib();
-    return () => audioService.stop();
+    return () => {
+      closeKaraokeListeningRoom();
+      audioService.stop();
+    };
   }
 
   // PHIÊN NGHE RADIO + NHẬP VAI CHO CHỦ ĐỀ `topicId`
