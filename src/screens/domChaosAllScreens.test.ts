@@ -42,6 +42,11 @@ const VALID_ROUTE_PREFIXES = [
   '#/download',
   '#/ai-tutor',
   '#/mock-test',
+  '#/mastery-path',
+  '#/genz-lab',
+  '#/exam-hall',
+  '#/cam/',
+  '#/verify/',
   '#/duo/',
   '#/songs',
   '#/en/',
@@ -223,6 +228,11 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
       '#/terms',
       '#/status',
       '#/download',
+      '#/mastery-path',
+      '#/genz-lab',
+      '#/exam-hall',
+      '#/cam/DEMO',
+      '#/verify/DEMO',
     ];
 
     const deadLinks: string[] = [];

@@ -4391,3 +4391,137 @@ html.ac-font-large .ac-stage-tab {
 html.ac-font-large .yb-practice-label {
   font-size: 12.5px;
 }
+
+/* Đợt 2A: Kế hoạch phiên học hôm nay (TimeBudgetPlanner) */
+.yc-daily-plan-card {
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+
+.yc-daily-plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.yc-daily-plan-kicker {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ac-brand-text);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.yc-daily-plan-sub {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ac-ink-2);
+  margin-top: 2px;
+}
+
+.yc-daily-plan-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.yc-daily-plan-grid.is-plan-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.yc-daily-plan-grid.is-plan-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.yc-daily-plan-grid.is-plan-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 760px) {
+  .yc-daily-plan-grid.is-plan-3,
+  .yc-daily-plan-grid.is-plan-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.yc-plan-step {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 13px;
+  border-radius: 13px;
+  background: var(--ac-surface-soft);
+  border: 1px solid var(--ac-border);
+  text-decoration: none;
+  color: var(--ac-ink);
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+
+.yc-plan-step:hover {
+  border-color: var(--ac-brand);
+  transform: translateY(-1px);
+}
+
+.yc-plan-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.yc-plan-step-idx {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ac-muted);
+  text-transform: uppercase;
+}
+
+.yc-plan-step-min {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--ac-brand-soft);
+  color: var(--ac-brand-text);
+}
+
+.yc-plan-step-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ac-ink);
+}
+
+.yc-plan-step-sub {
+  font-size: 12px;
+  color: var(--ac-muted);
+  line-height: 1.4;
+}
+
+/* Đợt 3: SingLab v2 — Word-Wipe Karaoke 60fps & Call-and-Response */
+.yc-lyric-word-btn.is-sung {
+  color: var(--ac-brand-text);
+  opacity: 0.92;
+}
+
+.yc-lyric-word-btn.is-singing-now {
+  background: var(--ac-brand-soft);
+  border-color: var(--ac-brand);
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: 0 2px 8px var(--ac-brand-ring);
+}
+
+.yc-lyric-progress-bar {
+  height: 3px;
+  border-radius: 999px;
+  background: var(--ac-border);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.yc-lyric-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--ac-brand);
+  transition: width 60ms linear;
+}

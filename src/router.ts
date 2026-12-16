@@ -59,6 +59,14 @@ export function prefetchRouteModule(hash: string): void {
     void import('./screens/SongLabScreen').catch(noop);
   } else if (p0 === 'mock-test') {
     void import('./screens/MockTestScreen').catch(noop);
+  } else if (p0 === 'mastery-path' || p0 === 'genz-lab') {
+    void import('./screens/MasteryAndGenZScreen').catch(noop);
+  } else if (p0 === 'exam-hall') {
+    void import('./screens/ExamHallScreen').catch(noop);
+  } else if (p0 === 'cam') {
+    void import('./screens/CompanionCameraScreen').catch(noop);
+  } else if (p0 === 'verify') {
+    void import('./screens/CertificateVerifyScreen').catch(noop);
   } else if (p0 === 'leaderboard') {
     void import('./screens/LeaderboardScreen').catch(noop);
   } else if (p0 === 'ai-tutor') {
@@ -252,7 +260,10 @@ function isReturnableAppRoute(hash: string): boolean {
     p0 === 'terms' ||
     p0 === 'status' ||
     p0 === 'download' ||
-    p0 === 'ai-tutor'
+    p0 === 'ai-tutor' ||
+    p0 === 'mastery-path' ||
+    p0 === 'genz-lab' ||
+    p0 === 'exam-hall'
   ) {
     return true;
   }
@@ -563,6 +574,40 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             if (seq !== navSeq) return;
             cleanup = await renderMockTestScreen(root, 'zh');
           }
+        } else if (parts[0] === 'mastery-path' || parts[0] === 'genz-lab') {
+          if (isPreschoolProfile || (parts[0] === 'genz-lab' && isChildAgeBand(effectiveAgeBand))) {
+            renderPreschoolBlockedCard(
+              root,
+              parts[0],
+              parts[0] === 'genz-lab' ? 'Chặng Gen Z / Hot mạng Trung' : 'Lộ trình 10 Bậc',
+              '#/path',
+            );
+          } else {
+            if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
+            if (seq !== navSeq) return;
+            const { renderMasteryAndGenZScreen } = await safeDynamicImport(() => import('./screens/MasteryAndGenZScreen'));
+            if (seq !== navSeq) return;
+            cleanup = await renderMasteryAndGenZScreen(root, parts[0] === 'genz-lab' ? 'genz' : 'mastery');
+          }
+        } else if (parts[0] === 'exam-hall') {
+          if (isPreschoolProfile) {
+            renderPreschoolBlockedCard(root, 'exam-hall', 'Phòng Thi Thực Tế Yubao', '#/path');
+          } else {
+            const rawLang = parts[1];
+            const examLang = rawLang === 'en' || rawLang === 'ja' || rawLang === 'zh' ? rawLang : (curSettings.activeLang ?? 'zh');
+            const examBand = Number(parts[2] ?? parts[1]) || 1;
+            const { renderExamHallScreen } = await safeDynamicImport(() => import('./screens/ExamHallScreen'));
+            if (seq !== navSeq) return;
+            cleanup = await renderExamHallScreen(root, examLang, examBand);
+          }
+        } else if (parts[0] === 'cam') {
+          const { renderCompanionCameraScreen } = await safeDynamicImport(() => import('./screens/CompanionCameraScreen'));
+          if (seq !== navSeq) return;
+          cleanup = await renderCompanionCameraScreen(root, parts[1] ?? 'DEMO');
+        } else if (parts[0] === 'verify') {
+          const { renderCertificateVerifyScreen } = await safeDynamicImport(() => import('./screens/CertificateVerifyScreen'));
+          if (seq !== navSeq) return;
+          cleanup = await renderCertificateVerifyScreen(root, parts[1] ?? 'DEMO');
         } else if (parts[0] === 'en' || parts[0] === 'ja') {
           const lang = parts[0];
           // GỐC 1: Luôn await đồng bộ activeLang trước khi dựng màn để tiêu đề trường, thanh bên & route dùng chung (#/review, #/profile) luôn khớp 100%

@@ -26,7 +26,8 @@ import {
   speakChineseTts,
   stopLangSpeech,
 } from '../services/langSpeech';
-import { ensureProgress, ensureSettings } from '../services/srsEngine';
+import { addCardToSrs, ensureProgress, ensureSettings } from '../services/srsEngine';
+import { renderArticulationCoachHtml } from '../services/zhArticulationCoach';
 import { safeStorageGetItem, safeStorageSetItem } from '../services/storageGuard';
 import { formatHanziForDisplay, safeRadicalGlyph, toSimplifiedHanzi } from '../utils/hanziScript';
 import { createManagedHanziWriter, type ManagedHanziWriter } from '../utils/hanziWriterHelper';
@@ -489,6 +490,7 @@ export async function renderDictionaryScreen(root: HTMLElement, initialQuery = '
             <button type="button" class="btn btn-sm btn-soft" data-dict-play-slow="${escapeHtml(w.h)}" data-dict-audio="${escapeHtml(resolvedAudio)}">Chậm 0,75×</button>
             <button type="button" class="btn btn-sm btn-soft" data-dict-open-tone="${escapeHtml(w.h)}" data-dict-tone-py="${escapeHtml(w.p)}" data-dict-tone-vi="${escapeHtml(w.v || w.en || '')}" data-dict-audio="${escapeHtml(resolvedAudio)}">Bóc thanh</button>
             <button type="button" class="btn btn-sm ${isSaved ? 'btn-comm' : 'btn-soft'}" data-dict-toggle-save="${escapeHtml(w.h)}">${isSaved ? '★ Đã lưu' : '☆ Lưu từ'}</button>
+            <button type="button" class="btn btn-sm btn-soft" data-dict-add-srs="${escapeHtml(w.h)}" data-dict-srs-py="${escapeHtml(w.p)}" data-dict-srs-vi="${escapeHtml(w.v || w.hv || w.en || '')}" data-dict-srs-audio="${escapeHtml(resolvedAudio)}" style="border-color:var(--ac-brand);color:var(--ac-brand-text);">+ Ôn hôm nay</button>
           </div>
         </div>
 
@@ -522,6 +524,8 @@ export async function renderDictionaryScreen(root: HTMLElement, initialQuery = '
           }
           ${w.mn ? `<div style="margin-top:8px;font-size:12.5px;color:var(--ac-muted);">💡 Mẹo nhớ: ${escapeHtml(w.mn)}</div>` : ''}
         </div>
+
+        ${renderArticulationCoachHtml(w.h, w.p)}
 
         ${
           w.ex && w.ex.length > 0
@@ -703,6 +707,47 @@ export async function renderDictionaryScreen(root: HTMLElement, initialQuery = '
           else savedSet.add(hz);
           persistSavedSet(savedSet);
           renderResultsAndDetail();
+        });
+      });
+      detailEl.querySelectorAll<HTMLButtonElement>('[data-dict-add-srs]').forEach((b) => {
+        b.addEventListener('click', async () => {
+          const hz = b.dataset.dictAddSrs ?? '';
+          const py = b.dataset.dictSrsPy ?? '';
+          const vi = b.dataset.dictSrsVi ?? '';
+          const aud = b.dataset.dictSrsAudio || undefined;
+          if (!hz || !vi) return;
+          b.disabled = true;
+          try {
+            await addCardToSrs({
+              itemId: `dict-zh-${hz}`,
+              facet: 'vocab',
+              hanzi: hz,
+              pinyin: py,
+              meaningVi: vi,
+              audio: aud,
+              tags: ['zh', 'dictionary'],
+            });
+            b.textContent = '✓ Đã đưa vào Ôn hôm nay';
+            b.classList.remove('btn-soft');
+            b.classList.add('btn-comm');
+          } catch {
+            b.disabled = false;
+            b.textContent = 'Chưa thêm được';
+          }
+        });
+      });
+      detailEl.querySelectorAll<HTMLButtonElement>('[data-artic-step-speak]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const txt = b.dataset.articStepSpeak ?? '';
+          const rate = Number(b.dataset.articStepRate) || 0.75;
+          if (!txt) return;
+          stopLangSpeech();
+          const entryAudio = selectedEntry?.h === txt ? (selectedEntry.a || resolvePackagedAudioPath('zh', txt)) : undefined;
+          if (entryAudio && rate >= 0.7) {
+            playDictAudio(entryAudio, txt, rate);
+          } else {
+            speakChineseTts(txt, rate);
+          }
         });
       });
       detailEl.querySelectorAll<HTMLButtonElement>('[data-dict-jump]').forEach((b) => {

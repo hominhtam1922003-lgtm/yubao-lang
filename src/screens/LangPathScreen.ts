@@ -67,6 +67,8 @@ import {
   setFontScale,
   toggleSilentMode30Min,
 } from '../services/accessibilityPrefs';
+import { buildDailySessionPlan, renderDailyPlanCardHtml } from '../services/learnerIntentPlanner';
+import { getMistakeCount } from '../services/mistakeBank';
 import { switchAgeBandSafely } from '../services/parentProfileStore';
 
 const NODE_SVG = {
@@ -745,6 +747,23 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                 <button type="button" class="btn btn-sm btn-soft" data-path-guest-login style="white-space:nowrap;border-color:var(--ac-brand);color:var(--ac-brand-text);padding:4px 12px;min-height:30px;">Đăng nhập</button>
               </div>`
             : '';
+        const dailyPlanHtml =
+          activeBand !== '4-6'
+            ? renderDailyPlanCardHtml(
+                buildDailySessionPlan({
+                  lang,
+                  dailyGoalMinutes: settings.dailyGoalMinutes ?? 10,
+                  learningGoal: settings.learningGoal,
+                  reason: settings.reason,
+                  dueCardsCount: 0,
+                  mistakeCount: getMistakeCount(),
+                  nextLessonTitle: nextTitle,
+                  nextLessonHref: nextHref,
+                  isSilentMode: isSilentModeActive(),
+                  isPreschool: false,
+                }),
+              )
+            : '';
         return `<section class="clay-card yc-hero-card" data-path-next-action-card>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
             <div style="flex:1;min-width:210px;">
@@ -755,7 +774,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
             <a href="${escapeHtml(nextHref)}" class="btn btn-comm" data-path-resume-cta style="padding:10px 20px;font-size:14px;">${hasAnyProgress ? 'Tiếp tục học →' : 'Bắt đầu học →'}</a>
           </div>
           ${guestBanner}
-        </section>`;
+        </section>${dailyPlanHtml}`;
       })()}
 
       <div>

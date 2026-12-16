@@ -14,6 +14,11 @@ import { emitProgressMutated, safeScopedGetItem, safeScopedSetItem } from '../se
 import { getBookmarkedCardKeys, getStudyPrefs, isCardBookmarked, toggleBookmarkedCard } from '../services/studyPrefs';
 import { getTrustedIsoDate } from '../services/trustedClock';
 import {
+  createVisibilityPausedTimer,
+  shouldFadePinyinForCard,
+  triageReviewQueue,
+} from '../services/smartReviewEngine';
+import {
   ensureProgress,
   ensureSettings,
   filterDueCards,
@@ -114,6 +119,10 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   let commutePhase: 'slow' | 'meaning' | 'normal' | 'recall' = 'slow';
   let commuteTimer: number | null = null;
   let showFrontPhonetic = settings.pinyinMode !== 'off';
+  let userToggledPhonetic = false;
+  let forceAllDueCards = false;
+  let deferredBacklogCount = 0;
+  const responseTimer = createVisibilityPausedTimer();
 
   const updateNativeBadgesAndMedia = (curCard?: SrsCardRecord | null) => {
     try {
@@ -292,9 +301,18 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   const rebuildQueue = (allowAutoQuickReview = false) => {
     stopCommuteMode();
     const scoped = getLangFiltered();
+    deferredBacklogCount = 0;
     if (filter === 'bookmarked') {
       const bmSet = new Set(getBookmarkedCardKeys());
       queue = scoped.filter((c) => bmSet.has(c.key));
+    } else if (filter === 'due') {
+      const rawDue = filterDueCards(scoped, 'due');
+      const triaged = triageReviewQueue(rawDue, {
+        dailyGoalMinutes: settings.dailyGoalMinutes ?? 10,
+        forceAll: forceAllDueCards,
+      });
+      queue = triaged.selected;
+      deferredBacklogCount = triaged.deferredCount;
     } else {
       queue = filterDueCards(scoped, filter);
     }
@@ -305,6 +323,8 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     queueGeneration += 1;
     idx = 0;
     flipped = false;
+    userToggledPhonetic = false;
+    responseTimer.reset();
     reviewed = 0;
     sessionXpEarned = 0;
     questCreditedForQueue = false;
@@ -751,6 +771,14 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
             : ''
         }
         ${
+          deferredBacklogCount > 0 && filter === 'due'
+            ? `<div data-rv-backlog-triage style="width:100%;max-width:520px;padding:8px 12px;border-radius:10px;background:var(--ac-sky-soft);border:1px solid var(--ac-sky);color:var(--ac-ink);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                 <span>Backlog Triage: đang ôn gọn ${queue.length} thẻ ưu tiên · tạm hoãn ${deferredBacklogCount} thẻ sang mai để tránh quá tải.</span>
+                 <button type="button" class="btn btn-sm btn-soft" data-rv-show-all-backlog style="padding:3px 9px;min-height:26px;font-size:11.5px;">Ôn hết tất cả</button>
+               </div>`
+            : ''
+        }
+        ${
           !isCurDue && filter === 'all'
             ? `<div data-rv-early-practice-note style="width:100%;max-width:500px;padding:7px 12px;border-radius:10px;background:var(--ac-gold-soft);border:1px solid var(--ac-gold);color:var(--ac-ink);font-size:12px;font-weight:700;">
                  Thẻ chưa đến hạn — chế độ xem lại nhanh (0 XP, không đổi lịch ôn).
@@ -766,19 +794,23 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
               : escapeHtml(displayFront)
           }</div>
         </div>
-        ${
-          showFrontPhonetic && cur.pinyin
-            ? `<div data-rv-front-phonetic class="${cl === 'zh' ? 'pinyin' : cl === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:19px;font-weight:700;color:var(--ac-brand-text);margin-top:-4px;">${
-                cl === 'zh'
-                  ? colorizeTonePinyin(cur.pinyin)
-                  : escapeHtml(
-                      cl === 'ja' && cur.pinyin.includes(' · ')
-                        ? cur.pinyin.split(' · ').slice(1).join(' · ')
-                        : cur.pinyin,
-                    )
-              }</div>`
-            : ''
-        }
+        ${(() => {
+          const autoFaded = cl === 'zh' && !userToggledPhonetic && shouldFadePinyinForCard(cur);
+          const effectiveShowFront = autoFaded ? false : showFrontPhonetic;
+          if (autoFaded && !flipped && cur.pinyin) {
+            return `<div data-rv-pinyin-faded style="font-size:11.5px;font-weight:700;color:var(--ac-muted);margin-top:-2px;">Đã ẩn Pinyin tự động (độ bền nhớ ≥ 14 ngày · bấm Pinyin để xem lại)</div>`;
+          }
+          if (!effectiveShowFront || !cur.pinyin) return '';
+          return `<div data-rv-front-phonetic class="${cl === 'zh' ? 'pinyin' : cl === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:19px;font-weight:700;color:var(--ac-brand-text);margin-top:-4px;">${
+            cl === 'zh'
+              ? colorizeTonePinyin(cur.pinyin)
+              : escapeHtml(
+                  cl === 'ja' && cur.pinyin.includes(' · ')
+                    ? cur.pinyin.split(' · ').slice(1).join(' · ')
+                    : cur.pinyin,
+                )
+          }</div>`;
+        })()}
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
           <button type="button" class="btn btn-sm btn-listen" data-rv-play="default">Nghe phát âm (R)</button>
           <button type="button" class="btn btn-sm btn-soft" data-rv-play="0.72">Nghe chậm</button>
@@ -844,7 +876,13 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         playCard(raw === 'default' ? undefined : Number(raw) || undefined);
       });
     });
+    body.querySelector('[data-rv-show-all-backlog]')?.addEventListener('click', () => {
+      forceAllDueCards = true;
+      rebuildQueue(false);
+      render();
+    });
     body.querySelector('[data-rv-toggle-phonetic]')?.addEventListener('click', () => {
+      userToggledPhonetic = true;
       showFrontPhonetic = !showFrontPhonetic;
       audioService.playSfx('toggle');
       render();
@@ -979,6 +1017,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       noticeExpireTimer = null;
     }
     window.removeEventListener('keydown', onKey);
+    responseTimer.dispose();
     audioService.stop();
     stopLangSpeech();
   };

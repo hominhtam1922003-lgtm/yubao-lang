@@ -55,6 +55,10 @@ export interface SongLessonItem {
   bpm: number;
   tempoLabel: string;
   youtubeVideoId?: string;
+  /** Video ID dự phòng nếu video chính bị chặn nhúng theo vùng. */
+  youtubeFallbackIds?: string[];
+  /** Bài dân ca / chant công cộng luyện 100% offline không cần YouTube. */
+  offlineChant?: boolean;
   hookStartSec: number;
   hookEndSec: number;
   ageAllowed: ReadonlyArray<Exclude<AgeBand, '4-6'>>;
@@ -162,20 +166,21 @@ export const CURATED_SONGS: readonly SongLessonItem[] = [
     title: '月亮代表我的心',
     titleVi: 'Ánh trăng nói hộ lòng tôi',
     artist: '邓丽君 (Đặng Lệ Quân · Pinyin)',
-    trendBadge: 'Dễ hát nhất · Có Pinyin trên video',
+    trendBadge: 'Dễ hát nhất · 12 câu đầy đủ · Đã căn mốc 0:14',
     levelStage: 1,
     bpm: 72,
     tempoLabel: 'Chậm êm · 72 BPM',
     youtubeVideoId: 'znX5F09ysr0',
-    hookStartSec: 17,
-    hookEndSec: 49,
+    youtubeFallbackIds: ['bv_cEeDlop0'],
+    hookStartSec: 14,
+    hookEndSec: 102,
     ageAllowed: ['7-11', '12+', 'adult'],
-    focusSummaryVi: 'Bài nhập môn số 1 cho người học tiếng Trung: tốc độ chậm 72 BPM, hát từng chữ siêu rõ, video tích hợp sẵn Pinyin khớp từng nhịp.',
+    focusSummaryVi: 'Bài nhập môn số 1 cho người học tiếng Trung: tốc độ chậm 72 BPM, trọn vẹn 12 câu Verse 1 + Điệp khúc + Bridge đồng bộ chính xác từ 0:14.',
     lines: [
       {
         id: 'zh-yl-1',
-        startSec: 17,
-        endSec: 25,
+        startSec: 14,
+        endSec: 21.5,
         text: '你问我爱你有多深',
         translationVi: 'Bạn hỏi tôi yêu bạn sâu đậm nhường nào',
         singGuideVi: 'Hát chậm 4/4 thật mềm: "Nǐ wèn wǒ | ài nǐ yǒu duō shēn~" (nghỉ lấy hơi nhẹ sau chữ wǒ, ngân dài shēn).',
@@ -191,8 +196,8 @@ export const CURATED_SONGS: readonly SongLessonItem[] = [
       },
       {
         id: 'zh-yl-2',
-        startSec: 25,
-        endSec: 32,
+        startSec: 21.5,
+        endSec: 28,
         text: '我爱你有几分',
         translationVi: 'Tôi yêu bạn được mấy phần',
         singGuideVi: 'Hát liền 1 hơi nhẹ: "Wǒ ài nǐ | yǒu jǐ fēn~" (nhấn nhẹ chữ ài, ngân êm chữ fēn).',
@@ -207,8 +212,8 @@ export const CURATED_SONGS: readonly SongLessonItem[] = [
       },
       {
         id: 'zh-yl-3',
-        startSec: 32,
-        endSec: 40,
+        startSec: 28,
+        endSec: 36,
         text: '我的情也真 我的爱也真',
         translationVi: 'Tình cảm của tôi cũng chân thành, tình yêu của tôi cũng chân thật',
         singGuideVi: 'Ngắt đối xứng 2 vế: "Wǒ de qíng yě zhēn~ | wǒ de ài yě zhēn~" (hít nhẹ giữa 2 vế).',
@@ -225,8 +230,8 @@ export const CURATED_SONGS: readonly SongLessonItem[] = [
       },
       {
         id: 'zh-yl-4',
-        startSec: 40,
-        endSec: 49,
+        startSec: 36,
+        endSec: 44.5,
         text: '月亮代表我的心',
         translationVi: 'Ánh trăng đại diện cho trái tim tôi',
         singGuideVi: 'Hát tròn vành từng cặp: "Yuè-liang | dài-biǎo | wǒ de xīn~" (kéo dài ấm chữ xīn ở cuối câu).',
@@ -236,6 +241,127 @@ export const CURATED_SONGS: readonly SongLessonItem[] = [
           { text: '代表', phonetic: 'dài biǎo', meaningVi: 'đại diện cho', blankable: true },
           { text: '我的', phonetic: 'wǒ de', meaningVi: 'của tôi' },
           { text: '心', phonetic: 'xīn', meaningVi: 'trái tim, tấm lòng', blankable: true },
+        ],
+      },
+      {
+        id: 'zh-yl-5',
+        startSec: 44.5,
+        endSec: 51.5,
+        text: '你问我爱你有多深',
+        translationVi: 'Bạn lại hỏi tôi yêu bạn sâu đậm nhường nào',
+        singGuideVi: 'Lặp lại Verse 2 sâu lắng hơn một chút, lấy hơi nhẹ trước 有多深.',
+        singingTipVi: 'Luyện ngân đều nguyên âm cuối 深 (shēn) không bị rung đứt hơi.',
+        tokens: [
+          { text: '你', phonetic: 'nǐ', meaningVi: 'bạn' },
+          { text: '问', phonetic: 'wèn', meaningVi: 'hỏi' },
+          { text: '我', phonetic: 'wǒ', meaningVi: 'tôi' },
+          { text: '爱你', phonetic: 'ài nǐ', meaningVi: 'yêu bạn' },
+          { text: '有多深', phonetic: 'yǒu duō shēn', meaningVi: 'sâu đậm bao nhiêu', blankable: true },
+        ],
+      },
+      {
+        id: 'zh-yl-6',
+        startSec: 51.5,
+        endSec: 57.5,
+        text: '我爱你有几分',
+        translationVi: 'Tôi yêu bạn được mấy phần',
+        singGuideVi: 'Nhả chữ gọn, nhẹ ở chữ 几分.',
+        singingTipVi: 'Phân biệt rõ 几 (jǐ - mặt lưỡi) và 分 (fēn - răng trên chạm môi dưới).',
+        tokens: [
+          { text: '我', phonetic: 'wǒ', meaningVi: 'tôi' },
+          { text: '爱你', phonetic: 'ài nǐ', meaningVi: 'yêu bạn' },
+          { text: '有', phonetic: 'yǒu', meaningVi: 'có' },
+          { text: '几分', phonetic: 'jǐ fēn', meaningVi: 'mấy phần', blankable: true },
+        ],
+      },
+      {
+        id: 'zh-yl-7',
+        startSec: 57.5,
+        endSec: 65,
+        text: '我的情不移 我的爱不变',
+        translationVi: 'Tình cảm tôi không đổi dời, tình yêu tôi chẳng hề đổi thay',
+        singGuideVi: 'Nhấn chắc vào 不移 (bù yí) và 不变 (bú biàn — nhớ biến điệu thanh 2!).',
+        singingTipVi: 'Quy tắc biến điệu 不: đứng trước thanh 4 (变 biàn) nên 不 đọc là bú (thanh 2).',
+        tokens: [
+          { text: '我的', phonetic: 'wǒ de', meaningVi: 'của tôi' },
+          { text: '情', phonetic: 'qíng', meaningVi: 'tình cảm' },
+          { text: '不移', phonetic: 'bù yí', meaningVi: 'không đổi dời', blankable: true },
+          { text: '我的', phonetic: 'wǒ de', meaningVi: 'của tôi' },
+          { text: '爱', phonetic: 'ài', meaningVi: 'tình yêu' },
+          { text: '不变', phonetic: 'bú biàn', meaningVi: 'không đổi thay', blankable: true },
+        ],
+      },
+      {
+        id: 'zh-yl-8',
+        startSec: 65,
+        endSec: 73.5,
+        text: '月亮代表我的心',
+        translationVi: 'Ánh trăng nói hộ trái tim tôi',
+        singGuideVi: 'Giữ nhịp chậm đều, ngân nhẹ 3 phách chữ 心.',
+        singingTipVi: 'Cụm 代表 (dài biǎo) rất hay dùng trong giao tiếp đời sống & công việc.',
+        tokens: [
+          { text: '月亮', phonetic: 'yuè liang', meaningVi: 'ánh trăng' },
+          { text: '代表', phonetic: 'dài biǎo', meaningVi: 'đại diện', blankable: true },
+          { text: '我的', phonetic: 'wǒ de', meaningVi: 'của tôi' },
+          { text: '心', phonetic: 'xīn', meaningVi: 'trái tim', blankable: true },
+        ],
+      },
+      {
+        id: 'zh-yl-9',
+        startSec: 73.5,
+        endSec: 80.5,
+        text: '轻轻的一个吻',
+        translationVi: 'Một nụ hôn thật khẽ khàng',
+        singGuideVi: 'Cao trào êm dịu: "Qīng-qīng de | yī gè wěn~" (bật hơi nhẹ chữ qīng).',
+        singingTipVi: '轻轻 (qīng qīng) là tính từ láy nghĩa là nhẹ nhàng, khẽ khàng.',
+        tokens: [
+          { text: '轻轻的', phonetic: 'qīng qīng de', meaningVi: 'nhẹ nhàng, khẽ khàng', blankable: true },
+          { text: '一个', phonetic: 'yī gè', meaningVi: 'một cái' },
+          { text: '吻', phonetic: 'wěn', meaningVi: 'nụ hôn', blankable: true },
+        ],
+      },
+      {
+        id: 'zh-yl-10',
+        startSec: 80.5,
+        endSec: 88,
+        text: '已经打动我的心',
+        translationVi: 'Đã làm rung động trái tim tôi rồi',
+        singGuideVi: 'Hát liền hơi: "Yǐ-jīng dǎ-dòng | wǒ de xīn~".',
+        singingTipVi: '打动 (dǎ dòng) nghĩa là làm cảm động/rung động — từ cực hay cho cấp trung cấp.',
+        tokens: [
+          { text: '已经', phonetic: 'yǐ jīng', meaningVi: 'đã', blankable: true },
+          { text: '打动', phonetic: 'dǎ dòng', meaningVi: 'làm rung động', blankable: true },
+          { text: '我的', phonetic: 'wǒ de', meaningVi: 'của tôi' },
+          { text: '心', phonetic: 'xīn', meaningVi: 'trái tim' },
+        ],
+      },
+      {
+        id: 'zh-yl-11',
+        startSec: 88,
+        endSec: 95,
+        text: '深深的一段情',
+        translationVi: 'Một đoạn tình cảm thật sâu đậm',
+        singGuideVi: 'Cong đầu lưỡi rõ ở 深深 (shēn shēn), ngân nhẹ ở 情 (qíng).',
+        singingTipVi: '一段情 (yī duàn qíng): lượng từ 段 dùng cho một quãng thời gian hoặc một chuyện tình.',
+        tokens: [
+          { text: '深深的', phonetic: 'shēn shēn de', meaningVi: 'sâu đậm', blankable: true },
+          { text: '一段', phonetic: 'yī duàn', meaningVi: 'một đoạn/một quãng' },
+          { text: '情', phonetic: 'qíng', meaningVi: 'tình cảm', blankable: true },
+        ],
+      },
+      {
+        id: 'zh-yl-12',
+        startSec: 95,
+        endSec: 102,
+        text: '叫我思念到如今',
+        translationVi: 'Khiến tôi thương nhớ mãi đến tận hôm nay',
+        singGuideVi: 'Hát rộng hơi ở 思念 (sī niàn), hạ nhẹ ấm áp ở 如今 (rú jīn).',
+        singingTipVi: '思念 (sī niàn): nhớ nhung sâu sắc; 如今 (rú jīn): đến nay, hiện nay.',
+        tokens: [
+          { text: '叫我', phonetic: 'jiào wǒ', meaningVi: 'khiến tôi' },
+          { text: '思念', phonetic: 'sī niàn', meaningVi: 'nhớ nhung', blankable: true },
+          { text: '到', phonetic: 'dào', meaningVi: 'đến tận' },
+          { text: '如今', phonetic: 'rú jīn', meaningVi: 'ngày nay, hiện tại', blankable: true },
         ],
       },
     ],
@@ -1222,6 +1348,119 @@ export function markSongCompleted(songId: string): string[] {
   return next;
 }
 
+/** Kho bài dân ca & chant bản quyền công cộng (chạy 100% offline không phụ thuộc YouTube — qua kiểm định iOS & học không mạng). */
+export const PUBLIC_DOMAIN_CHANTS: readonly SongLessonItem[] = [
+  {
+    id: 'zh-mo-li-hua',
+    lang: 'zh',
+    title: '茉莉花 (Dân ca kinh điển · Học Offline)',
+    titleVi: 'Hoa Nhài (Public Domain · Luyện giọng chuẩn)',
+    artist: 'Dân ca Giang Tô · Yubao Chant',
+    trendBadge: 'Bản quyền công cộng · Chạy 100% không cần YouTube',
+    levelStage: 1,
+    bpm: 78,
+    tempoLabel: 'Nhẹ nhàng · 78 BPM',
+    offlineChant: true,
+    hookStartSec: 0,
+    hookEndSec: 30,
+    ageAllowed: ['7-11', '12+', 'adult'],
+    focusSummaryVi: 'Ca khúc dân ca nổi tiếng nhất Trung Hoa (miền công cộng, không bản quyền): luyện đọc chậm từng câu & chấm hát Call-and-Response 100% offline.',
+    lines: [
+      {
+        id: 'zh-mlh-1',
+        startSec: 0,
+        endSec: 5,
+        text: '好一朵美丽的茉莉花',
+        translationVi: 'Đẹp thay một đóa hoa nhài xinh tươi',
+        singGuideVi: 'Ngắt nhẹ: "Hǎo yī duǒ | měi-lì de | mò-lì-huā~".',
+        singingTipVi: 'Lượng từ 朵 (duǒ) dùng cho hoa và mây.',
+        tokens: [
+          { text: '好一朵', phonetic: 'hǎo yī duǒ', meaningVi: 'thật là một đóa' },
+          { text: '美丽的', phonetic: 'měi lì de', meaningVi: 'xinh đẹp', blankable: true },
+          { text: '茉莉花', phonetic: 'mò lì huā', meaningVi: 'hoa nhài', blankable: true },
+        ],
+      },
+      {
+        id: 'zh-mlh-2',
+        startSec: 5,
+        endSec: 10,
+        text: '芬芳美丽满枝桠',
+        translationVi: 'Thơm ngát xinh tươi đầy trên cành',
+        singGuideVi: 'Đọc rõ vần -en và -ang: "Fēn-fāng měi-lì | mǎn zhī-yā~".',
+        singingTipVi: '芬芳 (fēn fāng): thơm ngát; 满 (mǎn): đầy ắp.',
+        tokens: [
+          { text: '芬芳', phonetic: 'fēn fāng', meaningVi: 'thơm ngát', blankable: true },
+          { text: '美丽', phonetic: 'měi lì', meaningVi: 'xinh đẹp' },
+          { text: '满', phonetic: 'mǎn', meaningVi: 'đầy', blankable: true },
+          { text: '枝桠', phonetic: 'zhī yā', meaningVi: 'cành cây' },
+        ],
+      },
+      {
+        id: 'zh-mlh-3',
+        startSec: 10,
+        endSec: 15,
+        text: '又香又白人人夸',
+        translationVi: 'Vừa thơm vừa trắng ai ai cũng khen',
+        singGuideVi: 'Cấu trúc song song 又…又… (vừa… vừa…): nhấn vào 香 và 白.',
+        singingTipVi: '人人 (rén rén) = mọi người, ai ai cũng.',
+        tokens: [
+          { text: '又香', phonetic: 'yòu xiāng', meaningVi: 'vừa thơm', blankable: true },
+          { text: '又白', phonetic: 'yòu bái', meaningVi: 'vừa trắng', blankable: true },
+          { text: '人人', phonetic: 'rén rén', meaningVi: 'mọi người' },
+          { text: '夸', phonetic: 'kuā', meaningVi: 'khen ngợi', blankable: true },
+        ],
+      },
+      {
+        id: 'zh-mlh-4',
+        startSec: 15,
+        endSec: 20,
+        text: '让我来将你摘下',
+        translationVi: 'Hãy để ta đến hái lấy em',
+        singGuideVi: 'Cong lưỡi rõ ở 让 (ràng) và 摘 (zhāi).',
+        singingTipVi: '摘下 (zhāi xià): hái xuống, ngắt xuống.',
+        tokens: [
+          { text: '让我', phonetic: 'ràng wǒ', meaningVi: 'để tôi', blankable: true },
+          { text: '来', phonetic: 'lái', meaningVi: 'đến' },
+          { text: '将你', phonetic: 'jiāng nǐ', meaningVi: 'đem bạn' },
+          { text: '摘下', phonetic: 'zhāi xià', meaningVi: 'hái xuống', blankable: true },
+        ],
+      },
+      {
+        id: 'zh-mlh-5',
+        startSec: 20,
+        endSec: 25,
+        text: '送给别人家',
+        translationVi: 'Mang đi tặng cho người thương',
+        singGuideVi: 'Nhả nhẹ nhàng, ngân êm chữ 家 (jiā).',
+        singingTipVi: '送给 (sòng gěi): tặng cho ai đó.',
+        tokens: [
+          { text: '送给', phonetic: 'sòng gěi', meaningVi: 'tặng cho', blankable: true },
+          { text: '别人家', phonetic: 'bié rén jiā', meaningVi: 'nhà người khác / người ta', blankable: true },
+        ],
+      },
+      {
+        id: 'zh-mlh-6',
+        startSec: 25,
+        endSec: 30,
+        text: '茉莉花呀茉莉花',
+        translationVi: 'Hoa nhài ơi, hoa nhài ơi',
+        singGuideVi: 'Hát ngân dài đầy cảm xúc ở chữ 呀 (ya).',
+        singingTipVi: 'Trợ từ ngữ khí 呀 (ya) giúp câu gọi tha thiết, mềm mại hơn.',
+        tokens: [
+          { text: '茉莉花', phonetic: 'mò lì huā', meaningVi: 'hoa nhài', blankable: true },
+          { text: '呀', phonetic: 'ya', meaningVi: 'ơi, à' },
+          { text: '茉莉花', phonetic: 'mò lì huā', meaningVi: 'hoa nhài' },
+        ],
+      },
+    ],
+  },
+];
+
+export function listPublicDomainChantsForLanguage(lang: ActiveLanguage, ageBand: AgeBand): SongLessonItem[] {
+  if (ageBand === '4-6') return [];
+  return PUBLIC_DOMAIN_CHANTS.filter((s) => s.lang === lang && s.ageAllowed.includes(ageBand));
+}
+
 export function listSongsForLanguage(lang: ActiveLanguage, ageBand: AgeBand): SongLessonItem[] {
   if (ageBand === '4-6') return [];
   const curated = CURATED_SONGS.filter((s) => s.lang === lang && s.ageAllowed.includes(ageBand));
@@ -1243,5 +1482,7 @@ export function listSongsForLanguage(lang: ActiveLanguage, ageBand: AgeBand): So
 }
 
 export function findSongById(songId: string, lang: ActiveLanguage, ageBand: AgeBand): SongLessonItem | undefined {
-  return listSongsForLanguage(lang, ageBand).find((s) => s.id === songId);
+  return [...listSongsForLanguage(lang, ageBand), ...listPublicDomainChantsForLanguage(lang, ageBand)].find(
+    (s) => s.id === songId,
+  );
 }

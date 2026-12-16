@@ -18,6 +18,9 @@ import {
   setFontScale,
   toggleSilentMode30Min,
 } from '../services/accessibilityPrefs';
+import { buildDailySessionPlan, renderDailyPlanCardHtml } from '../services/learnerIntentPlanner';
+import { getMistakeCount } from '../services/mistakeBank';
+import { filterDueCards } from '../services/srsEngine';
 import { switchAgeBandSafely } from '../services/parentProfileStore';
 import { audioService } from '../services/audioPlayer';
 import { isGuestMode, triggerBackgroundSync } from '../services/authService';
@@ -813,6 +816,23 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                 <button type="button" class="btn btn-sm btn-soft" data-path-guest-login style="white-space:nowrap;border-color:var(--ac-brand);color:var(--ac-brand-text);padding:4px 12px;min-height:30px;">Đăng nhập</button>
               </div>`
             : '';
+        const dailyPlanHtml =
+          activeBand !== '4-6'
+            ? renderDailyPlanCardHtml(
+                buildDailySessionPlan({
+                  lang: 'zh',
+                  dailyGoalMinutes: settings.dailyGoalMinutes ?? 10,
+                  learningGoal: settings.learningGoal,
+                  reason: settings.reason,
+                  dueCardsCount: filterDueCards(learnedCardsInit, 'due').length,
+                  mistakeCount: getMistakeCount(),
+                  nextLessonTitle: nextTitle,
+                  nextLessonHref: nextHref,
+                  isSilentMode: isSilentModeActive(),
+                  isPreschool: false,
+                }),
+              )
+            : '';
         return `<section class="clay-card yc-hero-card" data-path-next-action-card>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
             <div style="flex:1;min-width:210px;">
@@ -823,7 +843,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
             <a href="${escapeHtml(nextHref)}" class="btn btn-comm" data-path-resume-cta style="padding:10px 20px;font-size:14px;">${hasAnyProgress ? 'Tiếp tục học →' : 'Bắt đầu học →'}</a>
           </div>
           ${guestBanner}
-        </section>`;
+        </section>${dailyPlanHtml}`;
       })()}
 
       <!-- Lộ trình học Calm Studio -->
@@ -1113,7 +1133,16 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
               <div style="font-size:13px;color:var(--ac-muted);">Tổng ôn 4 kỹ năng Chặng ${stage.id}</div>
             </div>
           </div>
-          <a href="#/mock-test" class="btn btn-sm btn-write">Vào phòng thi thử →</a>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${
+              activeBand === '12+' || activeBand === 'adult'
+                ? `<a href="#/mastery-path" class="btn btn-sm btn-soft">Trọn bộ 10 Bậc</a>
+                   <a href="#/genz-lab" class="btn btn-sm btn-soft">Gen Z Hot Mạng</a>
+                   <a href="#/exam-hall" class="btn btn-sm btn-comm">Phòng Thi Thực Tế →</a>`
+                : ''
+            }
+            <a href="#/mock-test" class="btn btn-sm btn-write">Vào phòng thi thử →</a>
+          </div>
         </div>`
         }
       </div>
