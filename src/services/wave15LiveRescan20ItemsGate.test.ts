@@ -398,7 +398,7 @@ describe('Wave 15 — 20-Item Live Audit Regression Gate', () => {
     const cZh = await renderLearningPathScreen(root);
     try {
       const meta = root.querySelector('[data-path-band-meta]')?.textContent ?? '';
-      expect(meta).not.toContain('0 từ phù hợp');
+      expect(meta).not.toMatch(/(?:^|\D)0 từ phù hợp/);
       expect(root.querySelector('[data-path-empty-stage]')).toBeNull();
     } finally {
       cZh();
