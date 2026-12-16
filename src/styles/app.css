@@ -3103,7 +3103,9 @@ html[data-backdrop='night'] .yw-tone-card,
 html[data-backdrop='night'] .yw-guidebook-dialog,
 html[data-backdrop='night'] .feedback-bar,
 html[data-backdrop='night'] .yb-assistive-sheet,
-html[data-backdrop='night'] .yb-assistive-round-btn {
+html[data-backdrop='night'] .yb-assistive-round-btn,
+html[data-backdrop='night'] .yc-song-card,
+html[data-backdrop='night'] .yc-song-hub-toolbar {
   background: var(--ac-surface);
   border-color: var(--ac-border);
   color: var(--ac-ink);
