@@ -220,9 +220,9 @@ describe('P0 Hanzi / JA / IPA Font Integrity & System Fallback Visibility Gate',
     const cleanup = await renderDuoLessonScreen(root, { mode: 'unit', topicId: 3, lessonIndex: 1 });
     try {
       const introHanziNodes = Array.from(root.querySelectorAll('.hanzi'));
-      expect(introHanziNodes.length).toBeGreaterThanOrEqual(6);
+      expect(introHanziNodes.length).toBeGreaterThanOrEqual(5);
       const joinedIntro = introHanziNodes.map((n) => (n.textContent || '').trim()).join('');
-      for (const ch of ['一', '二', '三', '四', '五', '六']) {
+      for (const ch of ['一', '二', '三', '四', '五']) {
         expect(joinedIntro, `Thiếu chữ Hán ${ch} ở màn giới thiệu unit 3/1`).toContain(ch);
       }
       for (const el of introHanziNodes) {

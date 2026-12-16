@@ -1055,51 +1055,23 @@ export function buildLangLessonSession(params: {
     salt: number,
     count = 3,
     avoidHomophones = false,
-  ): ScoredLangDistractor[] =>
-    pickSmartLangDistractors(target, chosen, effectiveAllowedPool, count, seed + salt, avoidHomophones, effectiveAllowedPool, {
+  ): ScoredLangDistractor[] => {
+    // Chặng 1: câu hỏi cho từ mới trọng tâm ưu tiên tuyệt đối nhiễu ngay trong `chosen` của bước để tránh tràn từ ngoài bài
+    const preferChosenOnly = !isLegendary && unit.stage === 1 && chosen.length >= 4 && chosenIdSet.has(target.id);
+    if (preferChosenOnly) {
+      const tight = pickSmartLangDistractors(target, chosen, chosen, count, seed + salt, avoidHomophones, chosen, {
+        lang,
+        allowUntaughtFallback: false,
+      });
+      if (tight.length >= count) return tight;
+    }
+    return pickSmartLangDistractors(target, chosen, effectiveAllowedPool, count, seed + salt, avoidHomophones, effectiveAllowedPool, {
       lang,
       allowUntaughtFallback: false,
     });
+  };
 
-  // 0.5: Ôn xoắn ốc kết nối bài cũ — xuất hiện từ bước 2 / Unit 2 trở đi khi đã có từ đã học trước đó!
-  if (!isLegendary && spiralRecap.length > 0) {
-    const rw = spiralRecap[0];
-    const dist = pickDistractors(rw, 7, 3, false);
-    if (dist.length >= 1) {
-      qs.push({
-        id: `${lang}-recap-${rw.id}`,
-        kind: 'listen-meaning',
-        badge: 'Ôn xoắn ốc · Kết nối bài cũ',
-        promptVi: 'Khởi động nhanh với 1 từ đã học ở bài trước — nghe và chọn nghĩa đúng:',
-        targetText: rw.text,
-        reading: rw.reading,
-        phonetic: rw.phonetic,
-        hanViet: rw.hanViet,
-        meaningVi: rw.meaningVi,
-        options: shuffleWithSeed<LangOption>(
-          [
-            { label: normalizeOptionGlossForChoice(rw.meaningVi), value: rw.id },
-            ...dist.map((x) => ({
-              label: normalizeOptionGlossForChoice(x.meaningVi),
-              value: x.id,
-              diagTag: x.relation.primary,
-              relationTags: x.relation.tags,
-              diagDetail: x.relation.detail,
-              untaught: x.relation.untaught,
-            })),
-          ],
-          seed + 9,
-        ),
-        answer: rw.id,
-        explainVi: formatLangExplain(lang, rw),
-        coachTipVi: rw.noteVi || (rw.hanViet ? `Âm Hán–Việt: ${rw.hanViet}` : undefined),
-        sourceWord: rw,
-        hideHintsBeforeAnswer: unit.stage >= 2,
-      });
-    }
-  }
-
-  // 1-2: Luôn giới thiệu ĐỦ 100% toàn bộ từ mới của bước hiện tại (`chosen`) TRƯỚC khi sang Ghép cặp / Xếp câu (tránh lọt từ chưa học vào Ghép cặp!)
+  // 1-2: Luôn giới thiệu ĐỦ 100% toàn bộ từ mới của bước hiện tại (`chosen`) TRƯỚC khi sang ôn xoắn ốc / Ghép cặp / Xếp câu
   const introTargets = isLegendary ? chosen.slice(0, 2) : chosen;
   introTargets.forEach((w, idx) => {
     const dist = pickDistractors(w, 11 + idx * 17, 3, isLegendary);
@@ -1167,6 +1139,44 @@ export function buildLangLessonSession(params: {
       });
     }
   });
+
+  // 2.5: Ôn xoắn ốc kết nối bài cũ — chỉ chạy SAU khi luyện đủ từ mới của bước và CHỈ khi thực sự có từ bài trước đã học!
+  if (!isLegendary && spiralRecap.length > 0) {
+    const rw = spiralRecap[0];
+    const dist = pickDistractors(rw, 7, 3, false);
+    if (dist.length >= 1) {
+      qs.push({
+        id: `${lang}-recap-${rw.id}`,
+        kind: 'listen-meaning',
+        badge: 'Ôn xoắn ốc · Kết nối bài cũ',
+        promptVi: 'Ôn nhanh 1 từ đã học ở bài trước — nghe và chọn nghĩa đúng:',
+        targetText: rw.text,
+        reading: rw.reading,
+        phonetic: rw.phonetic,
+        hanViet: rw.hanViet,
+        meaningVi: rw.meaningVi,
+        options: shuffleWithSeed<LangOption>(
+          [
+            { label: normalizeOptionGlossForChoice(rw.meaningVi), value: rw.id },
+            ...dist.map((x) => ({
+              label: normalizeOptionGlossForChoice(x.meaningVi),
+              value: x.id,
+              diagTag: x.relation.primary,
+              relationTags: x.relation.tags,
+              diagDetail: x.relation.detail,
+              untaught: x.relation.untaught,
+            })),
+          ],
+          seed + 9,
+        ),
+        answer: rw.id,
+        explainVi: formatLangExplain(lang, rw),
+        coachTipVi: rw.noteVi || (rw.hanViet ? `Âm Hán–Việt: ${rw.hanViet}` : undefined),
+        sourceWord: rw,
+        hideHintsBeforeAnswer: unit.stage >= 2,
+      });
+    }
+  }
 
   // 3: Ghép cặp 4x2 (lọc trùng nghĩa tiếng Việt & chồng lấn nghĩa sense-overlap để 0 mơ hồ — YL-026)
   const pairList: LangVocabItem[] = [];

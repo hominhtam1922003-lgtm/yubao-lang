@@ -215,10 +215,10 @@ function buildTopicMicroLessonsUncached(
   const lessons: TopicMicroLesson[] = [];
   const TARGET_WORDS_PER_LESSON = 6;
 
-  // Tách mảng từ thành các cụm đều nhau 5–6 từ (không để cụm cuối bị lẻ 1–2 từ)
+  // Tách mảng từ thành các cụm đều nhau ≤ 6 từ (khớp 1-1 với thẻ giới thiệu tối đa 6 từ — 0 cắt ẩn từ #7–#8!)
   const chunkBalanced = (arr: WordItem[]): WordItem[][] => {
     if (arr.length === 0) return [];
-    const numChunks = Math.max(1, Math.round(arr.length / TARGET_WORDS_PER_LESSON));
+    const numChunks = Math.max(1, Math.ceil(arr.length / TARGET_WORDS_PER_LESSON));
     const out: WordItem[][] = [];
     for (let i = 0; i < numChunks; i++) {
       const start = Math.floor((i * arr.length) / numChunks);
@@ -1072,11 +1072,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     ((topicId === 1 && lessonIndex <= 6) || (startingLevel <= 1 && topicId <= 3 && lessonIndex <= 2));
   const isSoftStarter = !isLegendary && stage === 1 && startingLevel === 2 && lessonIndex === 1;
 
-  // Dạy ĐỦ 100% toàn bộ `lessonWords` (tối đa 6 từ/bài) — KHÔNG BAO GIỜ cắt bỏ từ thứ 5 hay 6 như lỗi slice(0,4) cũ!
-  const focusWords =
-    isGentleBeginner || isPhraseStepBeginner
-      ? lessonWords.slice(0, Math.min(6, lessonWords.length))
-      : shuffleWithSeed(lessonWords, seed + 3).slice(0, Math.min(isSoftStarter ? 5 : 6, lessonWords.length));
+  // Khóa cứng 1-1 `focusWords === introWords` (tối đa 6 từ đầu của `lessonWords`, KHÔNG xáo trước khi cắt và KHÔNG cắt 5 ở isSoftStarter!)
+  const focusWords = lessonWords.slice(0, Math.min(6, lessonWords.length));
   const focusIds = new Set(focusWords.map((w) => w.id));
   const interleave = isGentleBeginner
     ? []
@@ -1121,9 +1118,18 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     target: WordItem,
     salt: number,
   ): { options: DuoOption[]; hasUntaughtDistractor: boolean } => {
-    const others = pickSmartDistractors(target, focusWords, pool, 3, seed + salt, false, effectiveAllowedPool, {
-      allowUntaughtFallback: false,
-    });
+    // Chặng 1: câu hỏi cho từ mới trọng tâm ưu tiên tuyệt đối nhiễu ngay trong `focusWords` của bài để tránh tràn chữ lạ
+    const preferFocusOnly = !isLegendary && stage === 1 && focusWords.length >= 4 && focusIds.has(target.id);
+    let others = preferFocusOnly
+      ? pickSmartDistractors(target, focusWords, pool, 3, seed + salt, false, focusWords, {
+          allowUntaughtFallback: false,
+        })
+      : [];
+    if (others.length < 3) {
+      others = pickSmartDistractors(target, focusWords, pool, 3, seed + salt, false, effectiveAllowedPool, {
+        allowUntaughtFallback: false,
+      });
+    }
     const hasUntaughtDistractor = others.some((d) => Boolean(d.relation.untaught));
     const options = shuffleWithSeed<DuoOption>(
       [
@@ -1146,16 +1152,25 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     salt: number,
     isListening = true,
   ): { options: DuoOption[]; hasUntaughtDistractor: boolean } => {
-    const others = pickSmartDistractors(
-      target,
-      focusWords,
-      pool,
-      3,
-      seed + salt,
-      isListening,
-      effectiveAllowedPool,
-      { avoidHomophones: isListening, allowUntaughtFallback: false },
-    );
+    const preferFocusOnly = !isLegendary && stage === 1 && focusWords.length >= 4 && focusIds.has(target.id);
+    let others = preferFocusOnly
+      ? pickSmartDistractors(target, focusWords, pool, 3, seed + salt, isListening, focusWords, {
+          avoidHomophones: isListening,
+          allowUntaughtFallback: false,
+        })
+      : [];
+    if (others.length < 3) {
+      others = pickSmartDistractors(
+        target,
+        focusWords,
+        pool,
+        3,
+        seed + salt,
+        isListening,
+        effectiveAllowedPool,
+        { avoidHomophones: isListening, allowUntaughtFallback: false },
+      );
+    }
     const hasUntaughtDistractor = others.some((d) => Boolean(d.relation.untaught));
     const options = shuffleWithSeed<DuoOption>(
       [
@@ -1208,32 +1223,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     });
   }
 
-  // BẬC 0.5 (Ôn xoắn ốc bắt buộc từ bài 2 trở đi): Khi không có thẻ FSRS đến hạn, tiêm 1 câu ôn nhanh từ bài trước để nối liền bài cũ – mới!
-  if (!isLegendary && fsrsDueWords.length === 0 && interleave.length > 0) {
-    const spiralWord = interleave[0];
-    if (spiralWord) {
-      const built = pickMeaningOpts(spiralWord, 7);
-      qs.push({
-        id: `duo-recap-${spiralWord.id}`,
-        kind: 'listen-meaning',
-        badge: 'Ôn xoắn ốc · Kết nối bài cũ',
-        promptVi: 'Nhắc lại nhanh từ đã học ở bài trước — nghe và chọn nghĩa đúng:',
-        hanzi: spiralWord.hanzi,
-        pinyin: spiralWord.pinyin,
-        meaningVi: spiralWord.meaningVi,
-        audio: spiralWord.audio,
-        options: built.options,
-        answer: spiralWord.id,
-        explainVi: `${spiralWord.hanzi} (${spiralWord.pinyin}) = ${spiralWord.meaningVi}`,
-        coachTipVi: buildSmartMistakeCoach({ kind: 'listen-meaning', word: spiralWord, grammar }),
-        sourceWord: spiralWord,
-        hidePinyinBeforeAnswer: stage >= 2,
-        hasUntaughtDistractor: built.hasUntaughtDistractor || undefined,
-      });
-    }
-  }
-
-  // BẬC 1: Luôn dạy ĐỦ 100% toàn bộ từ mới của bài hiện tại (`focusWords`) TRƯỚC khi sang Ghép cặp / Xếp câu (không bao giờ lòi từ chưa dạy vào câu 3 Ghép cặp!)
+  // BẬC 1: Luôn dạy ĐỦ 100% toàn bộ từ mới của bài hiện tại (`focusWords`) TRƯỚC khi sang ôn xoắn ốc / Ghép cặp / Xếp câu
   const introWords = focusWords.slice(0, isLegendary ? 1 : focusWords.length);
   introWords.forEach((w, i) => {
     if (isLegendary) {
@@ -1276,6 +1266,31 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       });
     }
   });
+
+  // BẬC 1.5 (Ôn xoắn ốc sau khi đã luyện đủ từ mới của bài): chỉ tiêm khi thực sự có từ bài trước đã học (`interleave`)
+  if (!isLegendary && fsrsDueWords.length === 0 && interleave.length > 0) {
+    const spiralWord = interleave[0];
+    if (spiralWord) {
+      const built = pickMeaningOpts(spiralWord, 7);
+      qs.push({
+        id: `duo-recap-${spiralWord.id}`,
+        kind: 'listen-meaning',
+        badge: 'Ôn xoắn ốc · Kết nối bài cũ',
+        promptVi: 'Ôn nhanh 1 từ đã học ở bài trước — nghe và chọn nghĩa đúng:',
+        hanzi: spiralWord.hanzi,
+        pinyin: spiralWord.pinyin,
+        meaningVi: spiralWord.meaningVi,
+        audio: spiralWord.audio,
+        options: built.options,
+        answer: spiralWord.id,
+        explainVi: `${spiralWord.hanzi} (${spiralWord.pinyin}) = ${spiralWord.meaningVi}`,
+        coachTipVi: buildSmartMistakeCoach({ kind: 'listen-meaning', word: spiralWord, grammar }),
+        sourceWord: spiralWord,
+        hidePinyinBeforeAnswer: stage >= 2,
+        hasUntaughtDistractor: built.hasUntaughtDistractor || undefined,
+      });
+    }
+  }
 
   // BẬC 1-2 (Câu 3): Ghép cặp 4x2 cho chính cụm từ vừa gặp + 1 từ ôn xen kẽ (lọc sạch trùng nghĩa & sense-overlap để 0 mơ hồ — YL-026!)
   const rawPairCandidates = [...focusWords.slice(0, 4), ...interleave, ...focusWords.slice(4)];
@@ -1484,7 +1499,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     (!isSoftStarter || hasToneWeakness) &&
     (!isStage1Beginner || topicId > 1 || lessonIndex >= 4 || hasToneWeakness);
   if (allowTonePair) {
-    const weightedPick = selectWeightedTonePairWord(sessionWords, seed + 37);
+    const weightedPick =
+      selectWeightedTonePairWord(focusWords, seed + 37) ?? selectWeightedTonePairWord(sessionWords, seed + 37);
     if (weightedPick) {
       const twoSylWord = weightedPick.word;
       const correctPair = weightedPick.pair;
@@ -2456,11 +2472,19 @@ export function buildComponentSession(params: {
   // 4. Tô nét có hướng dẫn · 5. Viết từ trí nhớ không mẫu · 6. Dùng trong câu (+ tối đa 1 cụm bộ thủ trong suốt thật sự).
   const audioWords = shuffleWithSeed(topicWords.filter((w) => w.audio), seed + 3);
 
-  // Bước 1: Gặp nguyên từ trong câu thật + nghe + ngữ cảnh
+  // Bước 1: Gặp nguyên từ trong câu thật + nghe + ngữ cảnh (chỉ dùng câu ví dụ thuộc tập đã học `effectiveAllowed`!)
+  const step1CompLexicon = buildTaughtLexicon({
+    lang: 'zh',
+    allowedWords: effectiveAllowed,
+    unitOrTopicId: topicId,
+    stage: topicWords[0]?.level ?? 1,
+  });
   const step1Word = audioWords[0] ?? topicWords[0];
   if (step1Word) {
-    const others1 = pickSmartDistractors(step1Word, topicWords, pool, 3, seed + 11, true, effectiveAllowed);
-    const ex = step1Word.examples?.[0];
+    const others1 = pickSmartDistractors(step1Word, topicWords, pool, 3, seed + 11, true, effectiveAllowed, {
+      allowUntaughtFallback: false,
+    });
+    const ex = step1Word.examples?.find((cand) => Boolean(cand.hanzi) && validateSentenceAgainstTaught('zh', cand.hanzi, step1CompLexicon).ok);
     qs.push({
       id: `comp-ctx-${step1Word.id}`,
       kind: 'listen-meaning',

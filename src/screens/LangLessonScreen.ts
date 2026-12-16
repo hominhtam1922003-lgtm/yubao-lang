@@ -269,16 +269,25 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         ? (micros[Math.min(micros.length - 1, Math.max(0, stepIndex - 1))]?.words ?? filteredUnit.words.slice(0, isPreschool ? 3 : 5))
         : [];
     introWords = rawIntroWords.slice(0, isPreschool ? 3 : 6);
-    const currentUnitPriorWords = isLegendary
+    const effectivePlacedStage = Math.max(langProg.placedStage ?? 1, Math.min(4, settings.startingLevel ?? 1));
+    const includeAncestorsForPlacement = effectivePlacedStage >= 2 && filteredUnit.stage <= effectivePlacedStage;
+    const completedStepSet = new Set(langProg.completedSteps);
+    const currentStepWords = isLegendary
       ? micros.flatMap((m) => m.words)
-      : micros.slice(0, stepIndex).flatMap((m) => m.words);
+      : (micros[Math.min(micros.length - 1, Math.max(0, stepIndex - 1))]?.words ?? introWords);
+    // Khóa cứng: CHỈ đưa các bước trước trong cùng unit vào `allowedPool` nếu người học THỰC SỰ đã hoàn thành hoặc được xếp cấp (0 rò khi nhảy bước!)
+    const completedUnitPriorWords = isLegendary
+      ? micros.flatMap((m) => m.words)
+      : micros
+          .slice(0, Math.max(0, stepIndex - 1))
+          .filter((m) => completedStepSet.has(`u${filteredUnit.id}:s${m.stepIndex}`) || includeAncestorsForPlacement)
+          .flatMap((m) => m.words);
+    const currentUnitPriorWords = isLegendary ? micros.flatMap((m) => m.words) : [...completedUnitPriorWords, ...currentStepWords];
     const futureUnitWordIds = new Set<string>(
       isLegendary
         ? []
         : micros.slice(stepIndex).flatMap((m) => m.words.map((w) => w.id)),
     );
-    const effectivePlacedStage = Math.max(langProg.placedStage ?? 1, Math.min(4, settings.startingLevel ?? 1));
-    const includeAncestorsForPlacement = effectivePlacedStage >= 2 && filteredUnit.stage <= effectivePlacedStage;
     const taughtIds = getLangTaughtSet({
       lang,
       prereqNodes: langPrereqNodes,
@@ -1604,6 +1613,24 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     if (showGrammarIntro) {
       const g = unit.grammar;
       const introAudioInstruction = 'Bé chạm từng hình để nghe từ mới nhé!';
+      const introIdSet = new Set(introWords.map((w) => w.id));
+      const reviewIntroMap = new Map<string, LangVocabItem>();
+      if (!isPreschool) {
+        for (const qItem of queue) {
+          if (qItem.sourceWord && !introIdSet.has(qItem.sourceWord.id) && !reviewIntroMap.has(qItem.sourceWord.id)) {
+            reviewIntroMap.set(qItem.sourceWord.id, qItem.sourceWord);
+          }
+          if (qItem.pairs) {
+            for (const pr of qItem.pairs) {
+              if (!introIdSet.has(pr.id) && !reviewIntroMap.has(pr.id)) {
+                const found = wordById.get(pr.id) ?? taughtLangPoolForDrill.find((w) => w.id === pr.id);
+                if (found) reviewIntroMap.set(found.id, found);
+              }
+            }
+          }
+        }
+      }
+      const reviewIntroWords = Array.from(reviewIntroMap.values());
       shell.setProgress(4, 'Từ mới');
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:26px 24px;max-width:650px;margin:12px auto 0;">
@@ -1674,7 +1701,24 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                     )
                     .join('')}
                 </div>
-                ${lsIntroWordNotice ? `<div data-vocab-status role="status" style="margin-bottom:14px;padding:8px 12px;border-radius:11px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);color:var(--ac-brand-text);font-size:13px;font-weight:700;">${escapeHtml(lsIntroWordNotice)}</div>` : ''}`
+                ${lsIntroWordNotice ? `<div data-vocab-status role="status" style="margin-bottom:14px;padding:8px 12px;border-radius:11px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);color:var(--ac-brand-text);font-size:13px;font-weight:700;">${escapeHtml(lsIntroWordNotice)}</div>` : ''}
+                ${
+                  !isPreschool && reviewIntroWords.length > 0
+                    ? `<div data-ls-intro-review-strip style="padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:14px;">
+                        <div style="font-size:12px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;margin-bottom:8px;">Ôn kèm từ bài trước (${reviewIntroWords.length} từ đã học — chạm để nghe lại)</div>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                          ${reviewIntroWords
+                            .map(
+                              (rw, rIdx) => `<button type="button" class="btn btn-sm btn-soft" data-ls-intro-review-word="${rIdx}" style="display:inline-flex;align-items:center;gap:6px;">
+                                <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-weight:800;">${escapeHtml(rw.text)}</span>
+                                <span style="font-size:12px;color:var(--ac-muted);">· ${escapeHtml(rw.meaningVi)}</span>
+                              </button>`,
+                            )
+                            .join('')}
+                        </div>
+                      </div>`
+                    : ''
+                }`
               : ''
           }
           ${
@@ -1692,7 +1736,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                 </div>`
               : ''
           }
-          <button type="button" class="btn btn-comm" data-lang-start style="width:100%;${isPreschool ? `min-height:${PRESCHOOL_TOUCH_MIN_PX}px;font-size:18px;` : ''}">${isPreschool ? `Bắt đầu chơi & nghe (${introWords.length} từ) →` : 'Bắt đầu luyện tập →'}</button>
+          <button type="button" class="btn btn-comm" data-lang-start style="width:100%;${isPreschool ? `min-height:${PRESCHOOL_TOUCH_MIN_PX}px;font-size:18px;` : ''}">${isPreschool ? `Bắt đầu chơi & nghe (${introWords.length} từ) →` : reviewIntroWords.length > 0 ? `Bắt đầu luyện tập (${introWords.length} từ mới + ${reviewIntroWords.length} từ ôn lại) →` : `Bắt đầu luyện tập (${introWords.length} từ mới) →`}</button>
         </section>
       `;
       shell.body.querySelectorAll<HTMLElement>('[data-kids-speak-prompt]').forEach((b) => {
@@ -1727,6 +1771,19 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           lsIntroWordNotice = `Đang nghe: ${w.text}${ph && !dupPh ? ` (${ph})` : ''} — ${w.meaningVi}`;
           render();
           speakLangText(lang, w.text, 0.96);
+        });
+      });
+      shell.body.querySelectorAll<HTMLElement>('[data-ls-intro-review-word]').forEach((b) => {
+        b.addEventListener('click', () => {
+          cancelLsIntroPlayAll();
+          const idx = Number(b.dataset.lsIntroReviewWord);
+          const rw = reviewIntroWords[idx];
+          if (!rw) return;
+          const ph = getLangHintsPreference(lang) ? formatDisplayPhonetic(rw.phonetic, rw.text) : '';
+          const dupPh = ph && ph.toLowerCase() === rw.meaningVi.trim().toLowerCase();
+          lsIntroWordNotice = `Ôn lại: ${rw.text}${ph && !dupPh ? ` (${ph})` : ''} — ${rw.meaningVi}`;
+          render();
+          speakLangText(lang, rw.text, 0.96);
         });
       });
       shell.body.querySelector('[data-draft-resume]')?.addEventListener('click', () => {

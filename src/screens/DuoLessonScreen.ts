@@ -316,7 +316,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       const isBeforeCurrent =
         node.topicId < topicId || (node.topicId === topicId && node.lessonIndex < lessonIndex);
       const isCompletedNode = completedNodeSet.has(node.id) || completedUnitSet.has(node.topicId);
-      if (isBeforeCurrent && (isCompletedNode || includeAncestorsForPlacement || node.topicId === topicId)) {
+      // Khóa cứng: CHỈ đưa vào từ bài trước khi người học THỰC SỰ đã hoàn thành bài/chủ đề đó hoặc được xếp cấp qua chặng (không rò bài 1–3 khi nhảy thẳng vào bài 4!)
+      if (isBeforeCurrent && (isCompletedNode || includeAncestorsForPlacement)) {
         for (const wid of node.newWordIds) priorWordIds.add(wid);
       }
     }
@@ -367,6 +368,21 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         allowedPool,
         radicalsBundle,
       });
+      const usedCompWords = new Map<string, WordItem>();
+      for (const q of questions) {
+        if (q.sourceWord && !usedCompWords.has(q.sourceWord.id)) {
+          usedCompWords.set(q.sourceWord.id, q.sourceWord);
+        }
+        if (q.pairs) {
+          for (const p of q.pairs) {
+            const matched = wordById.get(p.id);
+            if (matched && !usedCompWords.has(matched.id)) usedCompWords.set(matched.id, matched);
+          }
+        }
+      }
+      if (usedCompWords.size > 0) {
+        lessonWords = Array.from(usedCompWords.values());
+      }
     } else {
       const chosenSub = isLegendary
         ? {
@@ -1927,6 +1943,24 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
     if (showGrammarIntro) {
       const introWords = lessonWords.slice(0, isPreschool ? 3 : 6);
+      const introIdSet = new Set(introWords.map((w) => w.id));
+      const reviewIntroMap = new Map<string, WordItem>();
+      if (!isPreschool) {
+        for (const qItem of queue) {
+          if (qItem.sourceWord && !introIdSet.has(qItem.sourceWord.id) && !reviewIntroMap.has(qItem.sourceWord.id)) {
+            reviewIntroMap.set(qItem.sourceWord.id, qItem.sourceWord);
+          }
+          if (qItem.pairs) {
+            for (const pr of qItem.pairs) {
+              if (!introIdSet.has(pr.id) && !reviewIntroMap.has(pr.id)) {
+                const found = stageWordById.get(pr.id) ?? taughtZhPoolForDrill.find((w) => w.id === pr.id);
+                if (found) reviewIntroMap.set(found.id, found);
+              }
+            }
+          }
+        }
+      }
+      const reviewIntroWords = Array.from(reviewIntroMap.values());
       const isSingleCharLesson = introWords.length > 0 && introWords.every((w) => w.hanzi.length === 1);
       const introAudioInstruction = 'Bé chạm từng hình để nghe từ mới nhé!';
       shell.setProgress(4, 'Từ mới');
@@ -2009,6 +2043,24 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           </div>
           ${introWordNotice ? `<div data-vocab-status role="status" style="margin-bottom:14px;padding:8px 12px;border-radius:11px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);color:var(--ac-brand-text);font-size:13px;font-weight:700;">${escapeHtml(introWordNotice)}</div>` : ''}
           ${
+            !isPreschool && reviewIntroWords.length > 0
+              ? `<div data-intro-review-strip style="padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:14px;">
+                  <div style="font-size:12px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;margin-bottom:8px;">Ôn kèm từ bài trước (${reviewIntroWords.length} từ đã học — chạm để nghe lại)</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    ${reviewIntroWords
+                      .map(
+                        (rw, rIdx) => `<button type="button" class="btn btn-sm btn-soft" data-intro-review-word="${rIdx}" style="display:inline-flex;align-items:center;gap:6px;">
+                          <span class="hanzi" style="font-size:16px;font-weight:800;">${escapeHtml(formatHanziForDisplay(rw.hanzi))}</span>
+                          ${!userManuallyDisabledPinyin && rw.pinyin ? `<span class="pinyin" style="font-size:12px;">${colorizeTonePinyin(rw.pinyin)}</span>` : ''}
+                          <span style="font-size:12px;color:var(--ac-muted);">· ${escapeHtml(rw.meaningVi)}</span>
+                        </button>`,
+                      )
+                      .join('')}
+                  </div>
+                </div>`
+              : ''
+          }
+          ${
             !isPreschool && lessonIndex === 1 && topicGrammar && learnerLevel >= 2
               ? (() => {
                   const adaptedGTitle = adaptExplanationForAgeBand(topicGrammar.title, ageBand);
@@ -2033,7 +2085,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               : ''
           }
           <div style="display:flex;justify-content:flex-end;gap:10px;">
-            <button type="button" class="btn btn-comm" data-start-after-grammar style="width:100%;${isPreschool ? `min-height:${PRESCHOOL_TOUCH_MIN_PX}px;font-size:18px;` : ''}">${isPreschool ? `Bắt đầu chơi & nghe (${introWords.length} từ) →` : `Bắt đầu luyện tập (${introWords.length} từ mới) →`}</button>
+            <button type="button" class="btn btn-comm" data-start-after-grammar style="width:100%;${isPreschool ? `min-height:${PRESCHOOL_TOUCH_MIN_PX}px;font-size:18px;` : ''}">${isPreschool ? `Bắt đầu chơi & nghe (${introWords.length} từ) →` : reviewIntroWords.length > 0 ? `Bắt đầu luyện tập (${introWords.length} từ mới + ${reviewIntroWords.length} từ ôn lại) →` : `Bắt đầu luyện tập (${introWords.length} từ mới) →`}</button>
           </div>
         </section>
       `;
@@ -2081,6 +2133,17 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           introWordNotice = `Đang nghe: ${formatHanziForDisplay(w.hanzi)}${!userManuallyDisabledPinyin && w.pinyin ? ` (${w.pinyin})` : ''} — ${w.meaningVi}`;
           render();
           playWordAudio(w.audio, w.hanzi, 1);
+        });
+      });
+      shell.body.querySelectorAll<HTMLElement>('[data-intro-review-word]').forEach((b) => {
+        b.addEventListener('click', () => {
+          cancelIntroPlayAll();
+          const idx = Number(b.dataset.introReviewWord);
+          const rw = reviewIntroWords[idx];
+          if (!rw) return;
+          introWordNotice = `Ôn lại: ${formatHanziForDisplay(rw.hanzi)}${!userManuallyDisabledPinyin && rw.pinyin ? ` (${rw.pinyin})` : ''} — ${rw.meaningVi}`;
+          render();
+          playWordAudio(rw.audio, rw.hanzi, 1);
         });
       });
       shell.body.querySelector('[data-start-after-grammar]')?.addEventListener('click', () => {

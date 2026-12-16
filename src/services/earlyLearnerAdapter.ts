@@ -699,7 +699,7 @@ const EXACT_TARGET_TO_CUE_ID: Readonly<Record<string, string>> = {
   '进': 'act-enter', '进去': 'act-enter', '进来': 'act-enter-here', '入口': 'act-enter', '入る': 'act-enter',
   '上车': 'act-board-up', '下车': 'act-alight-down', '开': 'trans-drive', '开车': 'trans-drive', '打开': 'act-board-up', '关上': 'act-switch-off',
   '来': 'act-come', '来到': 'act-come', '来る': 'act-come',
-  '回': 'act-return', '回去': 'act-return', '回国': 'act-go-abroad', '出国': 'act-go-abroad',
+  '回': 'act-return', '回去': 'act-return', '回国': 'act-return', '出国': 'act-go-abroad',
   '买': 'shop-buy', buy: 'shop-buy', '買う': 'shop-buy',
   '便宜': 'shop-cheap', cheap: 'shop-cheap', '安い': 'shop-cheap',
   price: 'shop-price', '値段': 'shop-price', '運賃': 'shop-price',
@@ -1284,8 +1284,9 @@ export function adaptDuoLessonForPreschool(
 } {
   const coreWords = lessonWords.slice(0, PRESCHOOL_MAX_CORE_WORDS);
   const coreIds = new Set(coreWords.map((w) => w.id));
+  const coreHanzi = new Set(coreWords.map((w) => w.hanzi));
 
-  // Lọc giữ các câu nghe-chọn thuộc 2–3 từ lõi (tối đa 4 câu)
+  // Lọc giữ các câu nghe-chọn thuộc 2–3 từ lõi (tối đa 4 câu) và KHÓA CỨNG mọi đáp án nhiễu nằm trong đúng 3 từ lõi!
   const kept: (DuoQuestion & { stageLevel?: number })[] = [];
   for (const q of questions) {
     if (!PRESCHOOL_ALLOWED_DUO_KINDS.has(q.kind)) continue;
@@ -1302,14 +1303,34 @@ export function adaptDuoLessonForPreschool(
       continue;
     }
     if (q.sourceWord && coreIds.size > 0 && !coreIds.has(q.sourceWord.id)) continue;
-    const trimmedOpts = (q.options ?? []).slice(0, 3);
-    const hasAnswer = trimmedOpts.some((o) => o.value === q.answer);
-    const finalOpts = hasAnswer
-      ? trimmedOpts
-      : [
-          ...(q.options ?? []).filter((o) => o.value === q.answer).slice(0, 1),
-          ...(q.options ?? []).filter((o) => o.value !== q.answer).slice(0, 2),
-        ];
+    const rawOpts = q.options ?? [];
+    const inCoreOpts =
+      coreIds.size > 0
+        ? rawOpts.filter((o) =>
+            q.kind === 'listen-meaning' ? coreIds.has(o.value) : coreHanzi.has(o.value),
+          )
+        : rawOpts;
+    let finalOpts = inCoreOpts.slice(0, PRESCHOOL_MAX_CORE_WORDS);
+    if (coreWords.length >= 2 && finalOpts.length < Math.min(PRESCHOOL_MAX_CORE_WORDS, coreWords.length)) {
+      const usedVals = new Set(finalOpts.map((o) => o.value));
+      for (const cw of coreWords) {
+        const val = q.kind === 'listen-meaning' ? cw.id : cw.hanzi;
+        if (usedVals.has(val)) continue;
+        usedVals.add(val);
+        finalOpts.push(
+          q.kind === 'listen-meaning'
+            ? { label: cw.meaningVi, sub: cw.pinyin, value: cw.id }
+            : { label: cw.hanzi, sub: cw.pinyin, value: cw.hanzi },
+        );
+        if (finalOpts.length >= PRESCHOOL_MAX_CORE_WORDS) break;
+      }
+    }
+    if (!finalOpts.some((o) => o.value === q.answer)) {
+      const ansOpt = rawOpts.find((o) => o.value === q.answer);
+      if (ansOpt) {
+        finalOpts = [ansOpt, ...finalOpts.filter((o) => o.value !== q.answer)].slice(0, PRESCHOOL_MAX_CORE_WORDS);
+      }
+    }
     kept.push({
       ...q,
       badge: q.kind === 'listen-meaning' ? 'Nghe & Chọn hình' : 'Nghe & Chạm thẻ',
@@ -1391,6 +1412,7 @@ export function adaptLangLessonForPreschool(
 } {
   const coreWords = introWords.slice(0, PRESCHOOL_MAX_CORE_WORDS);
   const coreIds = new Set(coreWords.map((w) => w.id));
+  const coreTexts = new Set(coreWords.map((w) => w.text));
 
   const kept: LangQuestion[] = [];
   for (const q of questions) {
@@ -1408,14 +1430,34 @@ export function adaptLangLessonForPreschool(
       continue;
     }
     if (q.sourceWord && coreIds.size > 0 && !coreIds.has(q.sourceWord.id)) continue;
-    const trimmedOpts = (q.options ?? []).slice(0, 3);
-    const hasAnswer = trimmedOpts.some((o) => o.value === q.answer);
-    const finalOpts = hasAnswer
-      ? trimmedOpts
-      : [
-          ...(q.options ?? []).filter((o) => o.value === q.answer).slice(0, 1),
-          ...(q.options ?? []).filter((o) => o.value !== q.answer).slice(0, 2),
-        ];
+    const rawOpts = q.options ?? [];
+    const inCoreOpts =
+      coreIds.size > 0
+        ? rawOpts.filter((o) =>
+            q.kind === 'listen-meaning' ? coreIds.has(o.value) : coreTexts.has(o.value),
+          )
+        : rawOpts;
+    let finalOpts = inCoreOpts.slice(0, PRESCHOOL_MAX_CORE_WORDS);
+    if (coreWords.length >= 2 && finalOpts.length < Math.min(PRESCHOOL_MAX_CORE_WORDS, coreWords.length)) {
+      const usedVals = new Set(finalOpts.map((o) => o.value));
+      for (const cw of coreWords) {
+        const val = q.kind === 'listen-meaning' ? cw.id : cw.text;
+        if (usedVals.has(val)) continue;
+        usedVals.add(val);
+        finalOpts.push(
+          q.kind === 'listen-meaning'
+            ? { label: cw.meaningVi, value: cw.id }
+            : { label: cw.text, sub: cw.reading || cw.phonetic, value: cw.text },
+        );
+        if (finalOpts.length >= PRESCHOOL_MAX_CORE_WORDS) break;
+      }
+    }
+    if (!finalOpts.some((o) => o.value === q.answer)) {
+      const ansOpt = rawOpts.find((o) => o.value === q.answer);
+      if (ansOpt) {
+        finalOpts = [ansOpt, ...finalOpts.filter((o) => o.value !== q.answer)].slice(0, PRESCHOOL_MAX_CORE_WORDS);
+      }
+    }
     kept.push({
       ...q,
       badge: q.kind === 'listen-meaning' ? 'Nghe & Chọn hình' : 'Nghe & Chạm thẻ',
