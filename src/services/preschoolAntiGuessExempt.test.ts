@@ -149,6 +149,10 @@ describe('DT2-002 × YL-125: Band 4–6 miễn chống bấm bừa — không ph
       }
     }
 
+    for (let w = 0; w < 40 && !root.textContent?.includes('Hoan hô! Bé giỏi quá!'); w++) {
+      await flush(25);
+    }
+
     expect(sawAntiGuessBanner).toBe(false);
     expect(sawRecheckBadge).toBe(false);
     expect(root.textContent).toContain('Hoan hô! Bé giỏi quá!');

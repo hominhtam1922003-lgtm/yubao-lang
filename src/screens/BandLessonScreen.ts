@@ -168,6 +168,7 @@ export async function renderBandLessonScreen(
     await recordStudyActivity({
       completedLessonId: `band:${unit.band}:u${unit.unitIndex}`,
       xpEarned: 25 + correctCount * 3,
+      source: 'lesson',
       activityKey: `band:${unit.band}:u${unit.unitIndex}`,
     }).catch(() => {});
   };
