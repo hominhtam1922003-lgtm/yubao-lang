@@ -588,9 +588,9 @@ describe('Khối A — Cụm Chấm điểm & Lịch ôn (YL-005..009 & YL-050)'
       expect(dueIds[0]).toBe('w-zaijian');
       expect(dueIds).toContain('w-xie');
 
-      // Phiên Duo chính mở đầu trực tiếp bằng các thẻ FSRS due này (không chỉ ở ReviewScreen!)
+      // Bài 1 chữ (Bậc 1) khóa cứng độ dài: không kéo thẻ FSRS 2 chữ (再见/谢谢) vào bài chữ đơn
       const fsrsDueWords = mapFsrsCardsToWordItems(unifiedDue, SAMPLE_STAGE1_WORDS, 1);
-      const sessionQs = buildScaffoldedDuoSession({
+      const oneCharSessionQs = buildScaffoldedDuoSession({
         topicId: 1,
         stage: 1,
         lessonWords: SAMPLE_STAGE1_WORDS.slice(0, 4),
@@ -598,6 +598,25 @@ describe('Khối A — Cụm Chấm điểm & Lịch ôn (YL-005..009 & YL-050)'
         maxFsrsDueOpening: 3,
         stagePool: SAMPLE_STAGE1_WORDS,
         allowedPool: SAMPLE_STAGE1_WORDS,
+        seed: 77,
+      });
+      expect(oneCharSessionQs.some((q) => q.isFsrsDue)).toBe(false);
+
+      // Phiên Duo chính cùng tầng 2 chữ mở đầu trực tiếp bằng các thẻ FSRS due này (không chỉ ở ReviewScreen!)
+      const twoCharFocusWords: WordItem[] = [
+        { id: 'w-nihao', topicId: 1, hanzi: '你好', pinyin: 'nǐ hǎo', meaningVi: 'xin chào', radical: '亻', level: 1, examples: [] },
+        { id: 'w-laoshi', topicId: 1, hanzi: '老师', pinyin: 'lǎo shī', meaningVi: 'thầy cô', radical: '耂', level: 1, examples: [] },
+        { id: 'w-dajia', topicId: 1, hanzi: '大家', pinyin: 'dà jiā', meaningVi: 'mọi người', radical: '大', level: 1, examples: [] },
+        { id: 'w-gaoxing', topicId: 1, hanzi: '高兴', pinyin: 'gāo xìng', meaningVi: 'vui vẻ', radical: '高', level: 1, examples: [] },
+      ];
+      const sessionQs = buildScaffoldedDuoSession({
+        topicId: 1,
+        stage: 1,
+        lessonWords: twoCharFocusWords,
+        fsrsDueWords,
+        maxFsrsDueOpening: 3,
+        stagePool: [...SAMPLE_STAGE1_WORDS, ...twoCharFocusWords],
+        allowedPool: [...SAMPLE_STAGE1_WORDS, ...twoCharFocusWords],
         seed: 77,
       });
       expect(sessionQs[0].isFsrsDue).toBe(true);

@@ -322,13 +322,28 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         for (const wid of node.newWordIds) priorWordIds.add(wid);
       }
     }
+    const wordCharTier = (w: WordItem): 1 | 2 | 3 => {
+      const len = w.hanzi.replace(/[^\u4e00-\u9fff]/g, '').length || w.hanzi.trim().length;
+      if (len <= 1) return 1;
+      if (len === 2) return 2;
+      return 3;
+    };
+    const chosenUnitSub =
+      opts.mode === 'unit'
+        ? microLessons[Math.min(microLessons.length - 1, Math.max(0, lessonIndex - 1))] ?? microLessons[0]
+        : undefined;
+    const maxLessonCharTier: 1 | 2 | 3 =
+      opts.mode === 'unit' && chosenUnitSub && chosenUnitSub.words.length > 0
+        ? (Math.max(...chosenUnitSub.words.map(wordCharTier)) as 1 | 2 | 3)
+        : 3;
+
     const recapWords: WordItem[] = [];
     const seenRecap = new Set<string>();
     for (const l of topicLessons) {
       for (const rid of l.recapWordIds ?? []) {
         if (!priorWordIds.has(rid) || seenRecap.has(rid)) continue;
         const found = wordById.get(rid);
-        if (found) {
+        if (found && (isLegendary || wordCharTier(found) <= maxLessonCharTier)) {
           seenRecap.add(rid);
           recapWords.push(found);
         }
@@ -339,7 +354,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         if (recapWords.length >= 6) break;
         if (seenRecap.has(pid)) continue;
         const found = wordById.get(pid);
-        if (found) {
+        if (found && (isLegendary || wordCharTier(found) <= maxLessonCharTier)) {
           seenRecap.add(pid);
           recapWords.push(found);
         }
@@ -423,6 +438,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               // Tuyệt đối chặn thẻ lạ từ từ điển/truyện/bài chưa hoàn thành lọt vào "Khởi động · Ôn nhanh từ cũ"!
               if (!priorWordIds.has(w.id)) return false;
               if (futureTopicWordIds.has(w.id)) return false;
+              if (wordCharTier(w) > maxLessonCharTier) return false;
               if (ageBand !== 'adult' && !allowedStageWordIds.has(w.id)) return false;
               if (ageBand !== 'adult' && /^w-bc-/i.test(w.id)) return false;
               if (typeof w.topicId === 'number') {
@@ -2010,7 +2026,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                    ${escapeHtml(
                      adaptInstructionForAgeBand(
                        isSingleCharLesson
-                         ? 'Học chắc từng chữ đơn 1 âm tiết trước — cuối bài bạn sẽ tự ghép ngay chúng thành từ 2–3 chữ!'
+                         ? 'Học chắc toàn bộ chữ đơn 1 âm tiết ở Bậc 1 trước — xong Bậc 1 bạn sẽ ghép lên từ 2 chữ và 3 chữ!'
                          : userManuallyDisabledPinyin
                            ? 'Xem mặt chữ và cách ghép từng chữ rồi chạm từng thẻ để nghe phát âm chuẩn (đang tắt Pinyin — bấm "Hiện Pinyin" ở trên để bật lại):'
                            : 'Xem mặt chữ, Pinyin và cách ghép từng chữ rồi chạm từng thẻ để nghe phát âm chuẩn:',

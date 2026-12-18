@@ -68,7 +68,7 @@ async function main() {
     const { buildTopicMicroLessons, buildScaffoldedDuoSession } = duoMod;
     const { buildLangMicroLessons, buildLangLessonSession } = langMod;
     const { buildTaughtLexicon, buildUnitGrammarLexiconText, validateSentenceAgainstTaught } = gateMod;
-    const { partitionWordsByTenBands, getBandMicroUnit, getCumulativeTaughtBandContext, pickZeroLeakBandExample } = tenBandMod;
+    const { partitionWordsByTenBands, getBandMicroUnit, getBandMicroUnitCount, getCumulativeTaughtBandContext, pickZeroLeakBandExample } = tenBandMod;
     const { buildBandQuestions } = bandScreenMod;
     const { validateStaircaseTopicOrder } = compilerMod;
 
@@ -94,17 +94,10 @@ async function main() {
           const topicPatterns = topicLessons.flatMap((l) => l.patterns ?? []);
           const micros = buildTopicMicroLessons(topic.id, st.topics, stageWords, stageLessons);
 
-          // Bất biến bậc thang xoắn ốc vi mô: 0 đảo ngược chữ gốc cùng chủ đề, 0 cụm 3 chữ trong Bậc 2, đơn điệu từng sóng!
+          // Bất biến tháp cứng 1 → 2 → 3+: 0 đảo ngược chữ gốc, 0 tụt ngược độ dài, 0 trộn tầng độ dài trong cùng bài!
           const orderErrors = validateStaircaseTopicOrder(micros);
           for (const oe of orderErrors) {
             failures.push(`[zh-staircase] ${track}:S${st.id}:T${topic.id} ${oe}`);
-          }
-          // Chống bội thực chữ đơn ở Chặng 1 cơ bản: tối đa 5 bài 1 chữ liên tiếp trước bài ghép 2 chữ đầu tiên
-          if (track === 'co-ban' && st.id === 1) {
-            const firstTwoIdx = micros.findIndex((m) => m.words.some((w) => w.hanzi.length >= 2));
-            if (firstTwoIdx > 5) {
-              failures.push(`[zh-monolithic-fatigue] ${track}:S1:T${topic.id} has ${firstTwoIdx} consecutive 1-char lessons before first 2-char payoff`);
-            }
           }
           if (track === 'co-ban') {
             for (const ml of micros) {
@@ -141,7 +134,16 @@ async function main() {
               seed: 2026 + st.id * 1000 + topic.id * 31 + ml.lessonIndex,
             });
 
+            const isSingleCharLesson = ml.words.every((w) => (extractCjk(w.hanzi).length || w.hanzi.length) <= 1);
+            const sentenceKinds = new Set(['cloze-blank', 'quick-speak', 'word-bank', 'listen-tap', 'translate-zh-vi']);
             for (const q of qs) {
+              if (isSingleCharLesson && q.kind === 'tone-pair') {
+                failures.push(`[zh-1char-tone-pair] ${loc} leaked 2-syllable tone-pair "${q.hanzi}" into 1-char lesson`);
+              }
+              const mustBeSingleHanzi = isSingleCharLesson && (st.id === 1 || !sentenceKinds.has(q.kind));
+              if (mustBeSingleHanzi && q.hanzi && extractCjk(q.hanzi).length > 1) {
+                failures.push(`[zh-1char-multi-hanzi] ${loc}:${q.kind} leaked multi-char "${q.hanzi}" into 1-char lesson`);
+              }
               const fields = [
                 ['hanzi', q.hanzi],
                 ['sentenceHanzi', q.sentenceHanzi],
@@ -212,12 +214,16 @@ async function main() {
         }
         prevTier = tier;
       }
-      const totalUnits = Math.max(1, Math.ceil(pool.length / 5));
+      const totalUnits = getBandMicroUnitCount(allDictWords, b);
       const sampleUnits = Array.from(new Set([1, 2, 3, Math.ceil(totalUnits / 2), totalUnits]));
       for (const uIdx of sampleUnits) {
         bandUnitsChecked += 1;
         const unit = getBandMicroUnit(allDictWords, b, uIdx);
         if (!unit) continue;
+        const unitTiers = new Set(unit.words.map((w) => Math.min(4, Math.max(1, extractCjk(w.h).length || w.h.length))));
+        if (unitTiers.size > 1) {
+          failures.push(`[band-mixed-tier-unit] B${b}:U${uIdx} mixes char tiers [${[...unitTiers].join(',')}]`);
+        }
         const { taughtWords, taughtChars } = getCumulativeTaughtBandContext(allDictWords, b, uIdx);
         const taughtWordHanzi = new Set(taughtWords.map((w) => w.h.trim()));
         const taughtWordVi = new Set(taughtWords.map((w) => w.v.trim()));
@@ -313,6 +319,9 @@ async function main() {
     const duoSrc = fs.readFileSync(path.join(ROOT, 'src/screens/DuoLessonScreen.ts'), 'utf8');
     if (!duoSrc.includes('if (!priorWordIds.has(w.id)) return false;')) {
       failures.push('[runtime-guard] DuoLessonScreen.ts missing priorWordIds.has(w.id) lock on fsrsDueWords');
+    }
+    if (!duoSrc.includes('if (wordCharTier(w) > maxLessonCharTier) return false;')) {
+      failures.push('[runtime-guard] DuoLessonScreen.ts missing maxLessonCharTier lock on fsrsDueWords');
     }
     if (!duoSrc.includes('const safeGrammarEx =')) {
       failures.push('[runtime-guard] DuoLessonScreen.ts missing safeGrammarEx zero-leak filter');

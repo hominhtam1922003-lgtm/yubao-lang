@@ -24,9 +24,9 @@ import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import { addCardToSrs, ensureProgress, ensureSettings, getAllCards, recordStudyActivity } from '../services/srsEngine';
 import {
   getBandCompletionSummary,
+  getBandMicroUnitCount,
   loadTenBandDictionaryWords,
   partitionWordsByTenBands,
-  WORDS_PER_BAND_UNIT,
   type BandDictWord,
 } from '../services/tenBandCurriculumEngine';
 import { formatHanziForDisplay } from '../utils/hanziScript';
@@ -124,7 +124,7 @@ export async function renderMasteryAndGenZScreen(
                   .map((spec) => {
                     const snap = computeSharedMasteryForBand(spec, allCards);
                     const bandWordsCount = wordsByBand.get(spec.band)?.length ?? 0;
-                    const totalBandUnits = Math.max(1, Math.ceil(bandWordsCount / WORDS_PER_BAND_UNIT));
+                    const totalBandUnits = getBandMicroUnitCount(tenBandDictWords, spec.band);
                     const bandProg = getBandCompletionSummary(spec.band, totalBandUnits);
                     return `
                       <article class="clay-card" data-mastery-band="${spec.band}" style="padding:16px 18px;display:flex;flex-direction:column;gap:9px;justify-content:space-between;">

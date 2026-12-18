@@ -33,7 +33,8 @@ describe('duoSessionGenerator & hanziEngine — Hệ thống học tiếng Trung
       const micro = buildTopicMicroLessons(t.id, stage1Topics, stage1Words, stage1Lessons);
       expect(micro.length).toBeGreaterThanOrEqual(2);
       for (const ml of micro) {
-        expect(ml.words.length).toBeGreaterThanOrEqual(4);
+        const isPureThreePlusTail = ml.words.every((w) => w.hanzi.length >= 3);
+        expect(ml.words.length).toBeGreaterThanOrEqual(isPureThreePlusTail ? 2 : 4);
         expect(ml.words.length).toBeLessThanOrEqual(8);
         for (const w of ml.words) coveredIds.add(w.id);
       }

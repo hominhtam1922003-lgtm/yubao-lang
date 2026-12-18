@@ -1,16 +1,16 @@
 /**
- * Bộ Biên Dịch Giáo Trình Bậc Thang Xoắn Ốc Vi Mô (`staircaseCurriculumCompiler.ts`):
+ * Bộ Biên Dịch Giáo Trình Tháp Cứng 1 → 2 → 3+ Chữ (`staircaseCurriculumCompiler.ts`):
  * - Lõi duy nhất dùng chung cho:
  *   1) Lộ trình 4 Chặng ZH (`duoSessionGenerator.ts`)
  *   2) Lộ trình 10 Bậc (`tenBandCurriculumEngine.ts` + `BandLessonScreen.ts`)
  *   3) Nhà máy sinh bài mới trong tương lai (`scripts/ai-content-factory.mjs`)
- * - Bảo đảm đồng thời 4 bất biến sư phạm:
- *   (A) 0 đảo ngược chữ gốc cùng chủ đề: mọi chữ đơn Loại A xuất hiện trong từ ghép đều đứng TRƯỚC từ ghép đó.
- *   (B) Sóng xoắn ốc vi mô (Micro-Spiral Waves): thay vì nhồi 8 bài 1 chữ liên tiếp mới được học "你好",
- *       mỗi chủ đề tách thành Sóng 1 (Chữ đơn cốt lõi + chữ gốc của Bậc 2 → Ghép ngay 2 chữ Bậc 2)
- *       và Sóng 2 (Chữ đơn mở rộng → Ghép ngay 2 chữ mở rộng → Cụm 3+ chữ ở cuối cùng).
- *   (C) 0 cụm 3 chữ ẩn trong "Bậc 2 · Ghép từ 2 chữ" & 0 va chạm icon minh hoạ trong cùng bài.
- *   (D) Bóc tách hình vị (`buildMorphemeBreakdown`) cho 100% từ ghép >= 2 chữ (giải mã cả 71 chữ Loại B phụ thuộc).
+ * - Bảo đảm đồng thời 4 bất biến sư phạm tuyệt đối:
+ *   (A) Tháp cứng đơn điệu 1 → 2 → 3+ trên TOÀN BỘ chủ đề: học xong 100% chữ đơn 1 chữ (`Bậc 1 · Chữ đơn 1 chữ`)
+ *       mới lên 100% từ ghép 2 chữ (`Bậc 2 · Ghép từ 2 chữ` → `Mở rộng từ ghép 2 chữ`),
+ *       xong hết 2 chữ mới lên cụm 3+ chữ ở cuối cùng (`Cụm từ 3+ chữ`). Không xen kẽ sóng 2 chữ trước khi hết 1 chữ.
+ *   (B) 0 bài trộn độ dài: không mượn từ 2 chữ đắp vào bài 3+ chữ, không trộn 1 chữ với 2+ chữ trong cùng 1 bài.
+ *   (C) 0 đảo ngược chữ gốc cùng chủ đề & 0 va chạm icon minh hoạ trong cùng bài.
+ *   (D) Bóc tách hình vị (`buildMorphemeBreakdown`) cho 100% từ ghép >= 2 chữ.
  */
 
 import type { WordItem } from '../types/curriculum';
@@ -88,16 +88,6 @@ export function decollideMicroLessonVisualCues(slices: WordItem[][], lockedPrefi
   return out;
 }
 
-function hasVisualCueOverlap(a: WordItem[], b: WordItem[]): boolean {
-  const cuesA = new Set(
-    a.map((w) => getVisualCueForMeaning(w.meaningVi, w.hanzi).id).filter((id) => id && id !== 'word-card'),
-  );
-  return b.some((w) => {
-    const cid = getVisualCueForMeaning(w.meaningVi, w.hanzi).id;
-    return Boolean(cid && cid !== 'word-card' && cuesA.has(cid));
-  });
-}
-
 function sortCompoundsByDependency(
   arr: WordItem[],
   knownChars: Set<string>,
@@ -142,12 +132,18 @@ function sortCompoundsByDependency(
   return ordered;
 }
 
+function hanziLengthTier(hanzi: string): 1 | 2 | 3 {
+  const cjkLen = extractHanziChars(hanzi).length || String(hanzi || '').trim().length;
+  if (cjkLen <= 1) return 1;
+  if (cjkLen === 2) return 2;
+  return 3;
+}
+
 /**
- * Biên dịch 1 chủ đề theo **Bậc Thang Xoắn Ốc Vi Mô (Micro-Spiral Compositional Waves)**:
- * - Sóng 1 (`core` → `dialogue`): CHỈ dạy các chữ đơn lõi + chữ đơn gốc trực tiếp tạo nên `twoCharCore`,
- *   rồi lập tức ghép sang `Bậc 2 · Ghép từ 2 chữ` (kéo `你好` từ Bài 9 về Bài 5, `名字/中国` từ Bài 7 về Bài 3!).
- * - Sóng 2 (`expand`): dạy các chữ đơn mở rộng (vd `电, 话, 课, 书`) TRƯỚC → lập tức ghép 2 chữ mở rộng (`电话, 上课`) → Cụm 3+ chữ cuối cùng!
- * - Giữ nguyên **0 đảo ngược chữ gốc** trên 100% chủ đề và mọi bài 4–6 từ (trừ kho tổng < 4 từ).
+ * Biên dịch 1 chủ đề theo **Tháp Cứng 1 → 2 → 3+ Chữ**:
+ * - Tầng 1 (`core` · `Bậc 1 · Chữ đơn 1 chữ`): 100% chữ đơn 1 chữ của chủ đề phải hoàn thành TRƯỚC TIÊN.
+ * - Tầng 2 (`dialogue` · `Bậc 2 · Ghép từ 2 chữ` + `expand` · `Mở rộng từ ghép 2 chữ`): 100% từ 2 chữ, chỉ mở SAU khi xong hết 1 chữ.
+ * - Tầng 3 (`expand` · `Cụm từ 3+ chữ`): 100% cụm 3+ chữ ở cuối cùng (3 chữ trước 4+ chữ), tuyệt đối không mượn từ 2 chữ trộn vào.
  */
 export function compileMicroSpiralTopicLessons(params: {
   topicId: number;
@@ -215,15 +211,10 @@ export function compileMicroSpiralTopicLessons(params: {
     combinedTopicWords.length > 0 ? combinedTopicWords : stageWords.slice(topicPos * 6, topicPos * 6 + 6);
   const origIdxMap = new Map<string, number>(effectiveAll.map((w, idx) => [w.id, idx]));
 
-  const oneCharAll = effectiveAll.filter((w) => w.hanzi.length === 1);
-  const twoCharAll = effectiveAll.filter((w) => w.hanzi.length === 2);
-  const threePlusAll = effectiveAll.filter((w) => w.hanzi.length >= 3);
+  const oneCharAll = effectiveAll.filter((w) => hanziLengthTier(w.hanzi) === 1);
+  const twoCharAll = effectiveAll.filter((w) => hanziLengthTier(w.hanzi) === 2);
+  const threePlusAll = effectiveAll.filter((w) => hanziLengthTier(w.hanzi) === 3);
 
-  // Tách 2 chữ thành Sóng 1 (`twoCharCoreRaw`) và Sóng 2 (`twoCharExpandRaw`)
-  const twoCharCoreRaw = twoCharAll.filter((w) => coreIdSet.has(w.id));
-  const twoCharExpandRaw = twoCharAll.filter((w) => !coreIdSet.has(w.id));
-
-  // Nếu twoCharCoreRaw bị lẻ (< 4 hoặc === 7) và còn twoCharExpandRaw, mượn trước những từ ghép dùng ít chữ mới nhất
   const priorKnownChars = new Set<string>();
   for (const sw of stageWords) {
     if (typeof sw.topicId === 'number' && sw.topicId < topicId) {
@@ -231,184 +222,70 @@ export function compileMicroSpiralTopicLessons(params: {
     }
   }
 
-  // Phân chia 1 chữ thành Sóng 1 (`oneCharWave1`: chữ đơn core + chữ đơn là thành phần của `twoCharCoreRaw`)
-  // và Sóng 2 (`oneCharWave2`: chữ đơn mở rộng còn lại, sẽ dạy TRƯỚC mọi từ 2 chữ & 3 chữ mở rộng!)
-  const neededByWave1Compounds = new Set<string>();
-  for (const w of twoCharCoreRaw) {
-    for (const ch of extractHanziChars(w.hanzi)) neededByWave1Compounds.add(ch);
-  }
-  const expandRootUseCount = new Map<string, number>();
-  for (const w of [...twoCharExpandRaw, ...threePlusAll]) {
+  // Đếm tần suất chữ đơn làm gốc trong mọi từ ghép 2+ chữ của chủ đề để ưu tiên dạy trước
+  const rootUseCount = new Map<string, number>();
+  for (const w of [...twoCharAll, ...threePlusAll]) {
     for (const ch of new Set(extractHanziChars(w.hanzi))) {
-      expandRootUseCount.set(ch, (expandRootUseCount.get(ch) ?? 0) + 1);
-    }
-  }
-  const wave1RootUseCount = new Map<string, number>();
-  for (const w of twoCharCoreRaw) {
-    for (const ch of new Set(extractHanziChars(w.hanzi))) {
-      wave1RootUseCount.set(ch, (wave1RootUseCount.get(ch) ?? 0) + 1);
+      rootUseCount.set(ch, (rootUseCount.get(ch) ?? 0) + 1);
     }
   }
 
-  const oneCharWave1: WordItem[] = [];
-  const oneCharWave2: WordItem[] = [];
-  for (const w of oneCharAll) {
-    if (coreIdSet.has(w.id) || neededByWave1Compounds.has(w.hanzi)) {
-      oneCharWave1.push(w);
-    } else {
-      oneCharWave2.push(w);
-    }
-  }
-
-  // Bảo đảm Sóng 1 và Sóng 2 chữ đơn không bị lẻ (< 4 hoặc === 7) khi có thể cân đối giữa 2 sóng
-  // (ưu tiên kéo thêm chữ gốc dùng nhiều nhất từ Wave 2 sang Wave 1 nếu Wave 1 đang lẻ)
-  oneCharWave2.sort((a, b) => {
-    const pa = priorityRank(a.hanzi);
-    const pb = priorityRank(b.hanzi);
-    if (pa !== pb) return pa - pb;
-    const ua = expandRootUseCount.get(a.hanzi) ?? 0;
-    const ub = expandRootUseCount.get(b.hanzi) ?? 0;
-    if (ua !== ub) return ub - ua;
-    return (origIdxMap.get(a.id) ?? 0) - (origIdxMap.get(b.id) ?? 0);
-  });
-
-  if (oneCharWave1.length > 0 && oneCharWave1.length < 4 && oneCharWave2.length > 0) {
-    const pull = Math.min(4 - oneCharWave1.length, oneCharWave2.length);
-    oneCharWave1.push(...oneCharWave2.splice(0, pull));
-  }
-  if (oneCharWave1.length === 7 && oneCharWave2.length > 0) {
-    oneCharWave1.push(oneCharWave2.shift()!);
-  }
-  if (oneCharWave2.length > 0 && oneCharWave2.length < 4 && oneCharWave1.length > 0) {
-    // Nếu Wave 2 chỉ còn 1–3 chữ đơn lẻ, đưa lên Wave 1 để không có bài 1–3 từ lẻ
-    oneCharWave1.push(...oneCharWave2.splice(0, oneCharWave2.length));
-  }
-  if (oneCharWave2.length === 7 && oneCharWave1.length > 0) {
-    oneCharWave1.push(oneCharWave2.shift()!);
-  }
-
-  oneCharWave1.sort((a, b) => {
+  // ── TẦNG 1: 100% CHỮ ĐƠN 1 CHỮ (học sạch trước khi bước sang bất kỳ từ 2 chữ nào) ──
+  oneCharAll.sort((a, b) => {
     const pa = priorityRank(a.hanzi);
     const pb = priorityRank(b.hanzi);
     if (pa !== pb) return pa - pb;
     const ca = coreIdSet.has(a.id) ? 0 : 1;
     const cb = coreIdSet.has(b.id) ? 0 : 1;
     if (ca !== cb) return ca - cb;
-    const ua = wave1RootUseCount.get(a.hanzi) ?? 0;
-    const ub = wave1RootUseCount.get(b.hanzi) ?? 0;
+    const ua = rootUseCount.get(a.hanzi) ?? 0;
+    const ub = rootUseCount.get(b.hanzi) ?? 0;
     if (ua !== ub) return ub - ua;
     return (origIdxMap.get(a.id) ?? 0) - (origIdxMap.get(b.id) ?? 0);
   });
 
-  // Lập lịch topo phụ thuộc i+1 cho 2 chữ Sóng 1 dựa trên (priorKnownChars + oneCharWave1)
-  const knownAfterWave1 = new Set(priorKnownChars);
-  for (const w of oneCharWave1) for (const ch of extractHanziChars(w.hanzi)) knownAfterWave1.add(ch);
+  const knownAfterOne = new Set(priorKnownChars);
+  for (const w of oneCharAll) for (const ch of extractHanziChars(w.hanzi)) knownAfterOne.add(ch);
 
-  const twoCharCore = sortCompoundsByDependency(twoCharCoreRaw, knownAfterWave1, priorityRank, origIdxMap);
+  // ── TẦNG 2: 100% TỪ GHÉP 2 CHỮ (cốt lõi -> mở rộng, chỉ cân đối nội bộ trong tầng 2 chữ) ──
+  const twoCharCoreRaw = twoCharAll.filter((w) => coreIdSet.has(w.id));
+  const twoCharExpandRaw = twoCharAll.filter((w) => !coreIdSet.has(w.id));
 
-  // Lập lịch Sóng 2: cộng thêm oneCharWave2 vào tập đã biết TRƯỚC khi lập lịch twoCharExpand & threePlus
-  const knownAfterWave2 = new Set(knownAfterWave1);
-  for (const w of oneCharWave2) for (const ch of extractHanziChars(w.hanzi)) knownAfterWave2.add(ch);
+  const twoCharCore = sortCompoundsByDependency(twoCharCoreRaw, knownAfterOne, priorityRank, origIdxMap);
+  const twoCharExpand = sortCompoundsByDependency(twoCharExpandRaw, knownAfterOne, priorityRank, origIdxMap);
 
-  const twoCharExpand = sortCompoundsByDependency(twoCharExpandRaw, knownAfterWave2, priorityRank, origIdxMap);
-  const threePlusOrdered = sortCompoundsByDependency(threePlusAll, knownAfterWave2, priorityRank, origIdxMap);
-
-  // Cân đối kích thước `twoCharCore` (< 4 hoặc === 7): chỉ mượn từ `twoCharExpand` KHÔNG chứa chữ nằm trong `oneCharWave2`
-  // (bảo vệ tuyệt đối 0 đảo ngược chữ gốc!)
-  const wave2OneSet = new Set(oneCharWave2.map((w) => w.hanzi));
   if (twoCharCore.length > 0 && (twoCharCore.length < 4 || twoCharCore.length === 7) && twoCharExpand.length > 0) {
     const targetLen = twoCharCore.length < 4 ? 4 : 8;
-    const need = targetLen - twoCharCore.length;
-    let moved = 0;
-    for (let i = 0; i < twoCharExpand.length && moved < need; ) {
-      const cand = twoCharExpand[i];
-      const usesWave2Root = extractHanziChars(cand.hanzi).some((c) => wave2OneSet.has(c));
-      if (!usesWave2Root) {
-        twoCharCore.push(twoCharExpand.splice(i, 1)[0]);
-        moved += 1;
-      } else {
-        i += 1;
-      }
-    }
-    // Nếu không đủ từ không phụ thuộc Wave 2, kéo chữ gốc tương ứng từ Wave 2 sang Wave 1 trước khi mượn!
-    while (moved < need && twoCharExpand.length > 0) {
-      const cand = twoCharExpand.shift()!;
-      for (const ch of extractHanziChars(cand.hanzi)) {
-        const w2Idx = oneCharWave2.findIndex((w) => w.hanzi === ch);
-        if (w2Idx >= 0) {
-          oneCharWave1.push(oneCharWave2.splice(w2Idx, 1)[0]);
-          wave2OneSet.delete(ch);
-        }
-      }
-      twoCharCore.push(cand);
-      moved += 1;
-    }
-    // Tránh để sót 1–3 chữ lẻ ở oneCharWave2 sau khi kéo
-    if (oneCharWave2.length > 0 && oneCharWave2.length < 4) {
-      oneCharWave1.push(...oneCharWave2.splice(0, oneCharWave2.length));
-    }
+    const need = Math.min(targetLen - twoCharCore.length, twoCharExpand.length);
+    twoCharCore.push(...twoCharExpand.splice(0, need));
   }
+  if (twoCharExpand.length > 0 && twoCharExpand.length < 4 && twoCharCore.length > 0) {
+    twoCharCore.push(...twoCharExpand.splice(0, twoCharExpand.length));
+  }
+  if (twoCharExpand.length === 7 && twoCharCore.length > 0) {
+    twoCharCore.push(twoCharExpand.shift()!);
+  }
+
+  // ── TẦNG 3: 100% CỤM 3+ CHỮ (3 chữ trước 4+ chữ, TUYỆT ĐỐI không mượn từ 2 chữ trộn vào!) ──
+  const knownAfterTwo = new Set(knownAfterOne);
+  for (const w of [...twoCharCore, ...twoCharExpand]) {
+    for (const ch of extractHanziChars(w.hanzi)) knownAfterTwo.add(ch);
+  }
+  const exactThree = threePlusAll.filter((w) => (extractHanziChars(w.hanzi).length || w.hanzi.length) === 3);
+  const fourPlus = threePlusAll.filter((w) => (extractHanziChars(w.hanzi).length || w.hanzi.length) >= 4);
+  const threeOrdered = sortCompoundsByDependency(exactThree, knownAfterTwo, priorityRank, origIdxMap);
+  const fourPlusOrdered = sortCompoundsByDependency(fourPlus, knownAfterTwo, priorityRank, origIdxMap);
+  const threePlusOrdered = [...threeOrdered, ...fourPlusOrdered];
 
   const lessons: CompiledMicroLesson[] = [];
 
-  const pushExpandWave = (
-    expOne: WordItem[],
+  const pushExpandCompounds = (
     expTwo: WordItem[],
     threeArr: WordItem[],
     twoLabelPrefix: string,
     threeLabelPrefix: string,
   ) => {
-    // 1. Chữ đơn mở rộng (Sóng 2) đi TRƯỚC mọi từ ghép mở rộng
-    const expOneSlices = chunkBalanced(expOne);
-    expOneSlices.forEach((chunk, idx) => {
-      lessons.push({
-        lessonIndex: lessons.length + 1,
-        labelVi: `Chữ đơn mở rộng · Phần ${idx + 1}`,
-        words: chunk,
-        isCore: false,
-        groupKey: 'expand',
-        groupTitleVi: 'Mở rộng từ vựng',
-      });
-    });
-
-    // 2. Từ ghép 2 chữ mở rộng -> Cụm 3+ chữ cuối cùng
-    const workTwo = [...expTwo];
-    let workThree = [...threeArr];
-    if (workThree.length > 0 && (workThree.length < 4 || workThree.length === 7) && workTwo.length > 0) {
-      const targetLen = workThree.length < 4 ? 4 : 8;
-      const borrow = Math.min(targetLen - workThree.length, workTwo.length);
-      const threeCues = new Set(
-        workThree.map((w) => getVisualCueForMeaning(w.meaningVi, w.hanzi).id).filter((id) => id && id !== 'word-card'),
-      );
-      const borrowed: WordItem[] = [];
-      for (let b = 0; b < borrow && workTwo.length > 0; b++) {
-        let pickIdx = workTwo.length - 1;
-        for (let k = workTwo.length - 1; k >= 0; k--) {
-          const cid = getVisualCueForMeaning(workTwo[k].meaningVi, workTwo[k].hanzi).id;
-          if (cid === 'word-card' || !threeCues.has(cid)) {
-            pickIdx = k;
-            break;
-          }
-        }
-        const [item] = workTwo.splice(pickIdx, 1);
-        const ic = getVisualCueForMeaning(item.meaningVi, item.hanzi).id;
-        if (ic && ic !== 'word-card') threeCues.add(ic);
-        borrowed.unshift(item);
-      }
-      workThree = [...borrowed, ...workThree];
-    }
-    if (
-      workTwo.length > 0 &&
-      workTwo.length < 4 &&
-      workThree.length >= 4 &&
-      workTwo.length + workThree.length <= 6 &&
-      !hasVisualCueOverlap(workTwo, workThree)
-    ) {
-      workThree = [...workTwo, ...workThree];
-      workTwo.length = 0;
-    }
-
-    const twoExpSlices = chunkBalanced(workTwo);
+    const twoExpSlices = chunkBalanced(expTwo);
     twoExpSlices.forEach((chunk, idx) => {
       lessons.push({
         lessonIndex: lessons.length + 1,
@@ -420,7 +297,7 @@ export function compileMicroSpiralTopicLessons(params: {
       });
     });
 
-    const threeSlices = chunkBalanced(workThree);
+    const threeSlices = chunkBalanced(threeArr);
     threeSlices.forEach((chunk, idx) => {
       lessons.push({
         lessonIndex: lessons.length + 1,
@@ -433,12 +310,11 @@ export function compileMicroSpiralTopicLessons(params: {
     });
   };
 
-  if (!isBctTrack && !isNcTrack && topicId === 1 && oneCharWave1.length >= 13) {
-    // Chủ đề 1 (Sóng 1 siêu mượt):
-    // L1–L3 giữ nguyên 你我好吗 / 很是不他 / 您人请见们; L4–L5 chỉ dạy đúng chữ gốc của Bậc 2 (上, 早, 问, 再, 坐, 老, 高, 大)
-    // -> NGAY L5/L6 ghép luôn 你好, 再见, 请问, 请坐! Không còn bắt cày 8 bài 1 chữ liên tiếp!
-    const t1PinnedOne = oneCharWave1.slice(0, 13);
-    const t1RestOne = oneCharWave1.slice(13);
+  if (!isBctTrack && !isNcTrack && topicId === 1 && oneCharAll.length >= 13) {
+    // Chủ đề 1: L1–L3 giữ nguyên 13 chữ đơn nền tảng (你我好吗 | 很是不他 | 您人请见们),
+    // nối tiếp toàn bộ chữ đơn còn lại của Chủ đề 1 cho xong 100% Bậc 1 trước khi mở Bậc 2 (你好...)!
+    const t1PinnedOne = oneCharAll.slice(0, 13);
+    const t1RestOne = oneCharAll.slice(13);
 
     const pinnedSlices = chunkWithTarget(t1PinnedOne, 4);
     const oneLabels = [
@@ -461,7 +337,7 @@ export function compileMicroSpiralTopicLessons(params: {
     restOneSlices.forEach((chunk, idx) => {
       lessons.push({
         lessonIndex: lessons.length + 1,
-        labelVi: `Chữ đơn gốc ghép từ · Phần ${pinnedSlices.length + idx + 1}`,
+        labelVi: `Chữ đơn 1 chữ · Phần ${pinnedSlices.length + idx + 1}`,
         words: chunk,
         isCore: true,
         groupKey: 'core',
@@ -481,28 +357,17 @@ export function compileMicroSpiralTopicLessons(params: {
       });
     });
 
-    // Nếu twoCharExpand có đúng 7 từ và không phụ thuộc oneCharWave2, đẩy 1 từ lên cuối Bậc 2 nếu còn chỗ
-    if (
-      twoCharExpand.length === 7 &&
-      twoCoreSlices.length > 0 &&
-      lessons[lessons.length - 1].words.length < 6 &&
-      !extractHanziChars(twoCharExpand[0].hanzi).some((c) => wave2OneSet.has(c))
-    ) {
-      lessons[lessons.length - 1].words.push(twoCharExpand.shift()!);
-    }
-
-    pushExpandWave(
-      oneCharWave2,
+    pushExpandCompounds(
       twoCharExpand,
       threePlusOrdered,
       'Mở rộng từ ghép 2 chữ',
       'Cụm giao tiếp 3 chữ (早上好 · 不客气)',
     );
-  } else if (oneCharWave1.length > 0) {
+  } else if (oneCharAll.length > 0) {
     const oneSlices =
-      !isBctTrack && !isNcTrack && topicId === 3 && oneCharWave1.length >= 15
-        ? [...chunkWithTarget(oneCharWave1.slice(0, 15), 5), ...chunkBalanced(oneCharWave1.slice(15))]
-        : chunkBalanced(oneCharWave1);
+      !isBctTrack && !isNcTrack && topicId === 3 && oneCharAll.length >= 15
+        ? [...chunkWithTarget(oneCharAll.slice(0, 15), 5), ...chunkBalanced(oneCharAll.slice(15))]
+        : chunkBalanced(oneCharAll);
     oneSlices.forEach((chunk, idx) => {
       lessons.push({
         lessonIndex: lessons.length + 1,
@@ -526,18 +391,9 @@ export function compileMicroSpiralTopicLessons(params: {
       });
     });
 
-    if (
-      twoCharExpand.length === 7 &&
-      twoCoreSlices.length > 0 &&
-      lessons[lessons.length - 1].words.length < 6 &&
-      !extractHanziChars(twoCharExpand[0].hanzi).some((c) => wave2OneSet.has(c))
-    ) {
-      lessons[lessons.length - 1].words.push(twoCharExpand.shift()!);
-    }
-
-    pushExpandWave(oneCharWave2, twoCharExpand, threePlusOrdered, 'Mở rộng từ ghép 2 chữ', 'Cụm từ 3+ chữ');
+    pushExpandCompounds(twoCharExpand, threePlusOrdered, 'Mở rộng từ ghép 2 chữ', 'Cụm từ 3+ chữ');
   } else {
-    // Chủ đề nâng cao / BCT không có chữ đơn 1 chữ ở Sóng 1
+    // Chủ đề nâng cao / BCT không có chữ đơn 1 chữ
     const twoCoreSlices = chunkBalanced(twoCharCore);
     const coreSplitAt = Math.ceil(twoCoreSlices.length / 2);
     twoCoreSlices.forEach((chunk, idx) => {
@@ -565,9 +421,9 @@ export function compileMicroSpiralTopicLessons(params: {
           groupTitleVi: 'Từ vựng cốt lõi',
         });
       });
-      pushExpandWave(oneCharWave2, twoCharExpand, threeExp, 'Mở rộng từ vựng', 'Cụm từ 3+ chữ');
+      pushExpandCompounds(twoCharExpand, threeExp, 'Mở rộng từ vựng', 'Cụm từ 3+ chữ');
     } else {
-      pushExpandWave(oneCharWave2, twoCharExpand, threePlusOrdered, 'Mở rộng từ vựng', 'Cụm từ 3+ chữ');
+      pushExpandCompounds(twoCharExpand, threePlusOrdered, 'Mở rộng từ vựng', 'Cụm từ 3+ chữ');
     }
   }
 
@@ -575,50 +431,52 @@ export function compileMicroSpiralTopicLessons(params: {
 }
 
 /**
- * Kiểm định bất biến bậc thang trên danh sách bài đã biên dịch của 1 chủ đề:
+ * Kiểm định bất biến tháp cứng 1 → 2 → 3+ trên toàn bộ danh sách bài của 1 chủ đề:
  * 1. 0 đảo ngược chữ gốc (không có chữ đơn nào đứng sau từ ghép chứa chính nó trong cùng chủ đề).
- * 2. 0 cụm 3+ chữ ẩn trong Bậc 2 (`Bậc 2 · Ghép từ 2 chữ`).
- * 3. Đơn điệu độ dài bên trong Sóng 1 (`core` + `dialogue`) và bên trong Sóng 2 (`expand`).
+ * 2. Đơn điệu nghiêm ngặt 1 → 2 → 3+ xuyên suốt TOÀN BỘ chủ đề (không tụt ngược về 1 chữ sau khi đã lên 2 chữ).
+ * 3. 0 bài trộn độ dài giữa các tầng (1 chữ, 2 chữ, 3+ chữ luôn tách bạch).
+ * 4. 0 từ >= 2 chữ trong `Bậc 1 · Chữ đơn 1 chữ`, 0 cụm 3+ chữ trong `Bậc 2 · Ghép từ 2 chữ`.
  */
 export function validateStaircaseTopicOrder(micros: readonly CompiledMicroLesson[]): string[] {
   const errors: string[] = [];
   const singlePos = new Map<string, number>();
   for (let i = 0; i < micros.length; i++) {
     for (const w of micros[i].words) {
-      if (w.hanzi.length === 1 && !singlePos.has(w.hanzi)) {
+      if (hanziLengthTier(w.hanzi) === 1 && !singlePos.has(w.hanzi)) {
         singlePos.set(w.hanzi, i);
       }
     }
   }
+  let prevMaxTier = 0;
   for (let i = 0; i < micros.length; i++) {
     const ml = micros[i];
-    if (ml.groupTitleVi === 'Bậc 2 · Ghép từ 2 chữ' && ml.words.some((w) => w.hanzi.length > 2)) {
-      errors.push(`L${ml.lessonIndex}: 3+-char word inside Bậc 2`);
+    if (ml.words.length === 0) continue;
+    const tiers = ml.words.map((w) => hanziLengthTier(w.hanzi));
+    const minT = Math.min(...tiers);
+    const maxT = Math.max(...tiers);
+
+    if (ml.groupTitleVi === 'Bậc 1 · Chữ đơn 1 chữ' && maxT > 1) {
+      errors.push(`L${ml.lessonIndex}: multi-char word inside Bậc 1`);
     }
+    if (ml.groupTitleVi === 'Bậc 2 · Ghép từ 2 chữ' && (minT < 2 || maxT > 2)) {
+      errors.push(`L${ml.lessonIndex}: non-2-char word inside Bậc 2`);
+    }
+    if (minT !== maxT) {
+      errors.push(`L${ml.lessonIndex} (${ml.groupKey}): mixed char tiers [${minT}..${maxT}] in same lesson`);
+    }
+    if (minT < prevMaxTier) {
+      errors.push(`L${ml.lessonIndex} (${ml.groupKey}): tier=${minT} < prevMaxTier=${prevMaxTier} (pyramid inversion)`);
+    }
+    prevMaxTier = Math.max(prevMaxTier, maxT);
+
     for (const w of ml.words) {
-      if (w.hanzi.length < 2) continue;
+      if (hanziLengthTier(w.hanzi) < 2) continue;
       for (const ch of extractHanziChars(w.hanzi)) {
         const sIdx = singlePos.get(ch);
         if (sIdx !== undefined && sIdx > i) {
           errors.push(`L${ml.lessonIndex}: compound "${w.hanzi}" appears BEFORE 1-char root "${ch}" at L${sIdx + 1}`);
         }
       }
-    }
-  }
-  // Kiểm đơn điệu trong từng sóng (Sóng 1: core+dialogue; Sóng 2: expand)
-  for (const waveCheck of [
-    micros.filter((m) => m.groupKey !== 'expand'),
-    micros.filter((m) => m.groupKey === 'expand'),
-  ]) {
-    let prevMax = 0;
-    for (const ml of waveCheck) {
-      const lens = ml.words.map((w) => Math.min(3, Math.max(1, w.hanzi.length)));
-      const minL = Math.min(...lens);
-      const maxL = Math.max(...lens);
-      if (minL < prevMax) {
-        errors.push(`L${ml.lessonIndex} (${ml.groupKey}): len=${minL} < prevMax=${prevMax} within same wave`);
-      }
-      prevMax = Math.max(prevMax, maxL);
     }
   }
   return errors;

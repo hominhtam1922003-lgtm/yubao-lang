@@ -138,15 +138,29 @@ describe('YL-142: Module thanh điệu GĐ1 — bóc câu 1.585 câu kho ZH + 4 
     expect(distractors23).not.toContain('2-3');
   }, 15_000);
 
-  it('Tiêu chí 4 & D-07: mở tone-pair từ Stage 1 Bài 4+ ẩn Pinyin, cặp tối thiểu 100% taught_set, 0 tham chiếu ASR', () => {
-    // Stage 1 Topic 2 (hoặc Topic 1 Lesson 4+) mở `tone-pair` với hidePinyinBeforeAnswer = true
+  it('Tiêu chí 4 & D-07: bài 1 chữ giữ thuần 1 chữ (0 lọt tone-pair 2 âm tiết); bài 2 chữ mở tone-pair ẩn Pinyin, cặp tối thiểu 100% taught_set, 0 tham chiếu ASR', () => {
     const microT2 = buildTopicMicroLessons(2, curriculum.stages[0].topics, stage1Words, stage1Lessons);
-    const qs = buildScaffoldedDuoSession({
+    // Bài 1 chữ (Bậc 1) TUYỆT ĐỐI không kéo từ 2 chữ từ recapWords vào `tone-pair`
+    const qsOneChar = buildScaffoldedDuoSession({
       topicId: 2,
       lessonIndex: 1,
       stage: 1,
       startingLevel: 1,
       lessonWords: microT2[0].words,
+      recapWords: stage1Words.slice(0, 12),
+      stagePool: stage1Words,
+      seed: 2026,
+    });
+    expect(qsOneChar.find((q) => q.kind === 'tone-pair')).toBeUndefined();
+
+    // Bài 2 chữ (Bậc 2 của Chủ đề 2) mở `tone-pair` với hidePinyinBeforeAnswer = true
+    const firstTwoCharT2 = microT2.find((m) => m.words.every((w) => w.hanzi.length === 2))!;
+    const qs = buildScaffoldedDuoSession({
+      topicId: 2,
+      lessonIndex: firstTwoCharT2.lessonIndex,
+      stage: 1,
+      startingLevel: 1,
+      lessonWords: firstTwoCharT2.words,
       recapWords: stage1Words.slice(0, 12),
       stagePool: stage1Words,
       seed: 2026,

@@ -1336,9 +1336,10 @@
     "bridgeFromPrevVi": "Ở Bài 1 bạn đã biết 「你好」「谢谢」「再见」 — giờ hãy nối tiếp bằng cách hỏi tên và giới thiệu bản thân thật tự nhiên!",
     "bridgeToNextVi": "Biết tên nhau rồi, sang Bài 3 Yubao và Linh sẽ học đếm số, hỏi tuổi và hẹn mừng sinh nhật!",
     "recapWordIds": [
-      "w-001",
-      "w-003",
-      "w-004"
+      "w-010",
+      "w-009",
+      "w-014",
+      "w-019"
     ],
     "grammarSpotlight": {
       "title": "Phân biệt 「我叫…」 (tên) và 「我是…」 (là…)",

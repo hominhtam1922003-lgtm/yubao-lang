@@ -186,13 +186,18 @@ function buildTopicMicroLessonsUncached(
     }
   }
 
-  const coreWords = Array.from(topicCoreWordIds)
-    .map((id) => wordById.get(id))
-    .filter((w): w is WordItem => Boolean(w));
-
   // A3: Với giáo trình BCT / Nâng cao, TUYỆT ĐỐI không hút từ mồ côi của giáo trình Cơ bản (vd 131 từ Chủ đề 8 cơ bản tràn vào BCT Chủ đề 8!)
   const isBctTrack = stageLessons.some((l) => /^bc-/i.test(l.id));
   const isNcTrack = stageLessons.some((l) => /^nc-/i.test(l.id));
+
+  const coreWords = Array.from(topicCoreWordIds)
+    .map((id) => wordById.get(id))
+    .filter((w): w is WordItem => {
+      if (!w) return false;
+      // Tránh lặp lại từ đã thuộc Chủ đề trước trong cùng chặng (vd w-009 我 / w-019 是 của Chủ đề 1 lọt vào Chủ đề 2)
+      if (!isBctTrack && !isNcTrack && typeof w.topicId === 'number' && w.topicId < topicId) return false;
+      return true;
+    });
   const orphanWords = stageWords.filter((w) => {
     if (assignedStageWordIds.has(w.id)) return false;
     if (isBctTrack) return /^w-bc-/i.test(w.id);
@@ -967,10 +972,27 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   // Khóa cứng 1-1 `focusWords === introWords` (tối đa 6 từ đầu của `lessonWords`, KHÔNG xáo trước khi cắt và KHÔNG cắt 5 ở isSoftStarter!)
   const focusWords = lessonWords.slice(0, Math.min(6, lessonWords.length));
   const focusIds = new Set(focusWords.map((w) => w.id));
+  const wordCharTier = (w: WordItem): 1 | 2 | 3 => {
+    const len = w.hanzi.replace(/[^\u4e00-\u9fff]/g, '').length || w.hanzi.trim().length;
+    if (len <= 1) return 1;
+    if (len === 2) return 2;
+    return 3;
+  };
+  const maxLessonCharTier: 1 | 2 | 3 =
+    focusWords.length > 0
+      ? (Math.max(...focusWords.map(wordCharTier)) as 1 | 2 | 3)
+      : 3;
+  const pyramidRecapWords = isLegendary
+    ? recapWords
+    : recapWords.filter((w) => wordCharTier(w) <= maxLessonCharTier);
+  const pyramidFsrsDueWords = isLegendary
+    ? fsrsDueWords
+    : fsrsDueWords.filter((w) => wordCharTier(w) <= maxLessonCharTier);
+
   const interleave = isGentleBeginner
     ? []
     : shuffleWithSeed(
-        recapWords.filter((w) => !focusIds.has(w.id)),
+        pyramidRecapWords.filter((w) => !focusIds.has(w.id)),
         seed + 5,
       ).slice(0, isPhraseStepBeginner ? 1 : 2);
   const sessionWords = [...focusWords, ...interleave];
@@ -979,11 +1001,16 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   // Xây allowedPool cứng (taught_set) = hợp allowedPool truyền vào + lessonWords + recapWords + fsrsDueWords (YL-001, YL-050)
   const effectiveAllowedPool: WordItem[] = [];
   const seenAllowedIds = new Set<string>();
-  for (const w of [...lessonWords, ...recapWords, ...fsrsDueWords, ...(params.allowedPool ?? [])]) {
+  for (const w of [...lessonWords, ...pyramidRecapWords, ...pyramidFsrsDueWords, ...(params.allowedPool ?? [])]) {
     if (seenAllowedIds.has(w.id)) continue;
     seenAllowedIds.add(w.id);
     effectiveAllowedPool.push(w);
   }
+  // Trong bài 1 chữ (Bậc 1), khóa đáp án nhiễu cùng tầng 1 chữ để không rò từ 2-3 chữ từ chủ đề trước
+  const tierCappedAllowedPool =
+    !isLegendary && maxLessonCharTier === 1
+      ? effectiveAllowedPool.filter((w) => wordCharTier(w) <= 1)
+      : effectiveAllowedPool;
 
   const unitTaughtWords = effectiveAllowedPool.filter((w) => w.topicId === topicId);
   const grammarText = grammar
@@ -1017,6 +1044,11 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
           allowUntaughtFallback: false,
         })
       : [];
+    if (others.length < 3 && tierCappedAllowedPool.length >= 4) {
+      others = pickSmartDistractors(target, focusWords, pool, 3, seed + salt, false, tierCappedAllowedPool, {
+        allowUntaughtFallback: false,
+      });
+    }
     if (others.length < 3) {
       others = pickSmartDistractors(target, focusWords, pool, 3, seed + salt, false, effectiveAllowedPool, {
         allowUntaughtFallback: false,
@@ -1051,6 +1083,18 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
           allowUntaughtFallback: false,
         })
       : [];
+    if (others.length < 3 && tierCappedAllowedPool.length >= 4) {
+      others = pickSmartDistractors(
+        target,
+        focusWords,
+        pool,
+        3,
+        seed + salt,
+        isListening,
+        tierCappedAllowedPool,
+        { avoidHomophones: isListening, allowUntaughtFallback: false },
+      );
+    }
     if (others.length < 3) {
       others = pickSmartDistractors(
         target,
@@ -1082,10 +1126,10 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     return { options, hasUntaughtDistractor };
   };
 
-  // BẬC 0 (YL-050): Mở đầu phiên học chính bằng tối đa N thẻ FSRS đến hạn (không tách rời khỏi phiên chính)
-  if (!isLegendary && fsrsDueWords.length > 0 && maxFsrsDueOpening > 0) {
+  // BẬC 0 (YL-050): Mở đầu phiên học chính bằng tối đa N thẻ FSRS đến hạn (khóa độ dài chữ theo tầng bài hiện tại!)
+  if (!isLegendary && pyramidFsrsDueWords.length > 0 && maxFsrsDueOpening > 0) {
     const seenOpening = new Set<string>();
-    const openingDue = fsrsDueWords
+    const openingDue = pyramidFsrsDueWords
       .filter((w) => {
         if (seenOpening.has(w.id)) return false;
         seenOpening.add(w.id);
@@ -1159,8 +1203,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     }
   });
 
-  // BẬC 1.5 (Ôn xoắn ốc sau khi đã luyện đủ từ mới của bài): chỉ tiêm khi thực sự có từ bài trước đã học (`interleave`)
-  if (!isLegendary && fsrsDueWords.length === 0 && interleave.length > 0) {
+  // BẬC 1.5 (Ôn xoắn ốc sau khi đã luyện đủ từ mới của bài): chỉ tiêm khi thực sự có từ bài trước đã học cùng tầng (`interleave`)
+  if (!isLegendary && pyramidFsrsDueWords.length === 0 && interleave.length > 0) {
     const spiralWord = interleave[0];
     if (spiralWord) {
       const built = pickMeaningOpts(spiralWord, 7);
@@ -1386,7 +1430,9 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   //   (ưu tiên 2-3 / 3-2 ×4.0, đủ 20 cặp thanh, lọc sạch denylist YL-046, ẩn Pinyin trước khi trả lời).
   const isStage1Beginner = !isLegendary && stage === 1 && startingLevel <= 2;
   const hasToneWeakness = weakDiagCodes.some((c) => c.startsWith('zh.listen.tone'));
+  // Khóa cứng: bài chữ đơn 1 chữ (`allSingleHanziLesson`) TUYỆT ĐỐI không kéo từ 2 âm tiết vào `tone-pair` (dùng `tone-identify` 1 chữ!)
   const allowTonePair =
+    !allSingleHanziLesson &&
     !isGentleBeginner &&
     (!isSoftStarter || hasToneWeakness) &&
     (!isStage1Beginner || topicId > 1 || lessonIndex >= 4 || hasToneWeakness);
@@ -1448,6 +1494,11 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       if (toneCandidate) {
         qs.push(buildToneIdentifyQuestion(toneCandidate, effectiveAllowedPool, seed + 43));
       }
+    }
+  } else if (allSingleHanziLesson && !isGentleBeginner && sessionWords.length > 0) {
+    const toneCandidate = pickEligibleToneIdentifyWord(sessionWords, seed + 43, tierCappedAllowedPool);
+    if (toneCandidate) {
+      qs.push(buildToneIdentifyQuestion(toneCandidate, tierCappedAllowedPool, seed + 43));
     }
   }
 

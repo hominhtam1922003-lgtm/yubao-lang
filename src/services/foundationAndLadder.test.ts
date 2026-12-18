@@ -124,12 +124,17 @@ describe('Chặng 0 Nhập môn (ZH/JA/EN) & Bậc thang Tiếng Trung 1→2→3
       expect(ml.words.every((w) => w.hanzi.length === 2), ml.labelVi).toBe(true);
     }
 
-    // Sóng 1 mở Bậc 2 (你好) ngay sau <= 5 bài 1 chữ (0 mệt mỏi 8 bài đơn liên tiếp)
+    // Tháp cứng: học XONG 100% chữ đơn 1 chữ (toàn bộ Bậc 1) rồi mới mở Bậc 2 (你好...)
     const firstTwoIdx = t1Micro.findIndex((m) => m.words.some((w) => w.hanzi.length >= 2));
-    expect(firstTwoIdx).toBeGreaterThanOrEqual(3);
-    expect(firstTwoIdx).toBeLessThanOrEqual(5);
+    expect(firstTwoIdx).toBe(t1CoreOne.length);
+    for (let i = 0; i < firstTwoIdx; i++) {
+      expect(t1Micro[i].words.every((w) => w.hanzi.length === 1)).toBe(true);
+    }
+    for (let i = firstTwoIdx; i < t1Micro.length; i++) {
+      expect(t1Micro[i].words.every((w) => w.hanzi.length >= 2)).toBe(true);
+    }
 
-    // Toàn bộ Chủ đề 1 thỏa 100% bất biến Sóng Bậc Thang (0 đảo ngược chữ đơn sau từ ghép, 0 cụm 3 chữ trong Bậc 2, đơn điệu từng sóng)
+    // Toàn bộ Chủ đề 1 thỏa 100% bất biến Tháp Cứng 1 → 2 → 3+ (0 đảo ngược chữ đơn sau từ ghép, 0 trộn độ dài trong cùng bài)
     expect(validateStaircaseTopicOrder(t1Micro)).toEqual([]);
     const lastLesson = t1Micro[t1Micro.length - 1];
     expect(lastLesson.words.every((w) => w.hanzi.length >= 3), lastLesson.labelVi).toBe(true);

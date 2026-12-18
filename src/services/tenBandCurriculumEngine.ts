@@ -267,6 +267,64 @@ export function partitionWordsByTenBands(allWords: readonly BandDictWord[]): Map
   return buckets;
 }
 
+const bandUnitsMemo = new WeakMap<readonly BandDictWord[], Map<number, BandDictWord[][]>>();
+
+function bandWordTier(w: BandDictWord): 1 | 2 | 3 | 4 {
+  const len = extractHanziChars(w.h).length || w.h.trim().length;
+  if (len <= 1) return 1;
+  if (len === 2) return 2;
+  if (len === 3) return 3;
+  return 4;
+}
+
+/**
+ * Chia 1 Bậc thành các bài nhỏ thuần độ dài chữ (1 chữ → 2 chữ → 3 chữ → 4+ chữ):
+ * tuyệt đối không trộn chữ đơn 1 chữ với từ ghép 2 chữ ở bài ranh giới!
+ */
+function getBandPureTierUnits(allWords: readonly BandDictWord[], band: number): BandDictWord[][] {
+  const safeBand = Math.max(1, Math.min(10, Math.round(band || 1)));
+  let byBand = bandUnitsMemo.get(allWords);
+  if (byBand?.has(safeBand)) return byBand.get(safeBand)!;
+  const pool = partitionWordsByTenBands(allWords).get(safeBand) ?? [];
+  const tierGroups: BandDictWord[][] = [[], [], [], []];
+  for (const w of pool) {
+    tierGroups[bandWordTier(w) - 1].push(w);
+  }
+  const units: BandDictWord[][] = [];
+  for (const group of tierGroups) {
+    if (group.length === 0) continue;
+    // Cắt chuẩn 5 từ/bài từ đầu tầng; nếu đuôi chỉ còn lẻ 1–2 từ (và tầng >= 6 từ), cân 2 bài cuối thành 3–4 từ thay vì bài 1 từ
+    if (group.length <= WORDS_PER_BAND_UNIT) {
+      units.push([...group]);
+      continue;
+    }
+    const rem = group.length % WORDS_PER_BAND_UNIT;
+    const regularEnd =
+      rem > 0 && rem < 3 ? group.length - (WORDS_PER_BAND_UNIT + rem) : group.length - rem;
+    for (let i = 0; i < regularEnd; i += WORDS_PER_BAND_UNIT) {
+      units.push(group.slice(i, i + WORDS_PER_BAND_UNIT));
+    }
+    const tail = group.slice(regularEnd);
+    if (tail.length > WORDS_PER_BAND_UNIT) {
+      const splitAt = Math.ceil(tail.length / 2);
+      units.push(tail.slice(0, splitAt));
+      units.push(tail.slice(splitAt));
+    } else if (tail.length > 0) {
+      units.push(tail);
+    }
+  }
+  if (!byBand) {
+    byBand = new Map();
+    bandUnitsMemo.set(allWords, byBand);
+  }
+  byBand.set(safeBand, units);
+  return units;
+}
+
+export function getBandMicroUnitCount(allWords: readonly BandDictWord[], band: number): number {
+  return Math.max(1, getBandPureTierUnits(allWords, band).length);
+}
+
 /** Trả về đúng tập từ + tập chữ Hán ĐÃ DẠY lũy tiến tính đến Bậc `band`, Bài `unitIndex` (0 rò từ tương lai!). */
 export function getCumulativeTaughtBandContext(
   allWords: readonly BandDictWord[],
@@ -279,11 +337,12 @@ export function getCumulativeTaughtBandContext(
   for (let b = 1; b < safeBand; b++) {
     taughtWords.push(...(buckets.get(b) ?? []));
   }
-  const curPool = buckets.get(safeBand) ?? [];
-  const totalUnits = Math.max(1, Math.ceil(curPool.length / WORDS_PER_BAND_UNIT));
+  const curUnits = getBandPureTierUnits(allWords, safeBand);
+  const totalUnits = Math.max(1, curUnits.length);
   const safeUnit = Math.max(1, Math.min(totalUnits, Math.round(unitIndex || 1)));
-  const endIdx = Math.min(curPool.length, safeUnit * WORDS_PER_BAND_UNIT);
-  taughtWords.push(...curPool.slice(0, endIdx));
+  for (let i = 0; i < safeUnit && i < curUnits.length; i++) {
+    taughtWords.push(...curUnits[i]);
+  }
 
   const taughtChars = new Set<string>();
   for (const w of taughtWords) {
@@ -315,12 +374,11 @@ export function getBandMicroUnit(
   unitIndex: number,
 ): BandMicroUnit | null {
   const safeBand = Math.max(1, Math.min(10, Math.round(band)));
-  const pool = partitionWordsByTenBands(allWords).get(safeBand) ?? [];
-  if (pool.length === 0) return null;
-  const totalUnits = Math.max(1, Math.ceil(pool.length / WORDS_PER_BAND_UNIT));
+  const units = getBandPureTierUnits(allWords, safeBand);
+  if (units.length === 0) return null;
+  const totalUnits = units.length;
   const safeUnit = Math.max(1, Math.min(totalUnits, Math.round(unitIndex || 1)));
-  const start = (safeUnit - 1) * WORDS_PER_BAND_UNIT;
-  const words = pool.slice(start, start + WORDS_PER_BAND_UNIT);
+  const words = units[safeUnit - 1] ?? [];
   return {
     band: safeBand,
     unitIndex: safeUnit,

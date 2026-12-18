@@ -5,6 +5,7 @@ import { buildScaffoldedDuoSession, buildTopicMicroLessons } from './duoSessionG
 import { buildMorphemeBreakdown, validateStaircaseTopicOrder } from './staircaseCurriculumCompiler';
 import {
   getBandMicroUnit,
+  getBandMicroUnitCount,
   getCumulativeTaughtBandContext,
   partitionWordsByTenBands,
   pickZeroLeakBandExample,
@@ -39,7 +40,7 @@ describe('Zero-Untaught Compositional Progression Gate (1 chữ → 2 chữ → 
     expect(micros[idxHua].words.every((w) => w.hanzi.length === 1)).toBe(true);
   });
 
-  it('100% 32 Chủ đề ZH (Cơ bản) thỏa Sóng Bậc Thang (0 đảo ngược chữ đơn sau từ ghép, 0 cụm 3 chữ ở Bậc 2, Chặng 1 vào từ 2 chữ <= Bài 6)', () => {
+  it('100% Chủ đề ZH (Cơ bản) thỏa Tháp Cứng 1 → 2 → 3+ (xong sạch 1 chữ mới lên 2 chữ → 3+ chữ, 0 trộn độ dài, 0 đảo ngược chữ gốc)', () => {
     const cur = readJson<CurriculumMeta>('content/curriculum.json');
     const violations: string[] = [];
 
@@ -50,12 +51,6 @@ describe('Zero-Untaught Compositional Progression Gate (1 chữ → 2 chữ → 
         const micros = buildTopicMicroLessons(topic.id, st.topics, words, lessons);
         for (const err of validateStaircaseTopicOrder(micros)) {
           violations.push(`S${st.id}:T${topic.id}: ${err}`);
-        }
-        if (st.id === 1) {
-          const firstTwoIdx = micros.findIndex((m) => m.words.some((w) => w.hanzi.length >= 2));
-          if (firstTwoIdx > 5) {
-            violations.push(`S1:T${topic.id}: fatigue ${firstTwoIdx} consecutive 1-char lessons before first 2-char`);
-          }
         }
       }
     }
@@ -150,21 +145,34 @@ describe('Zero-Untaught Compositional Progression Gate (1 chữ → 2 chữ → 
     expect(chips[1].meaningVi).toContain('thầy');
 
     const dict = readJson<{ words: BandDictWord[] }>('public/data/zh-dictionary.json');
-    let totalUnits = 0;
+    const totalB1Units = getBandMicroUnitCount(dict.words, 1);
+    let twoCharUnitsChecked = 0;
     let unitsWithCloze = 0;
-    for (let u = 1; u <= 20; u++) {
+    for (let u = 1; u <= totalB1Units; u++) {
       const unit = getBandMicroUnit(dict.words, 1, u);
       if (!unit) break;
-      totalUnits += 1;
-      const { taughtWords, taughtChars } = getCumulativeTaughtBandContext(dict.words, 1, u);
-      const qs = buildBandQuestions(unit.words, taughtWords, taughtChars);
-      const clozes = qs.filter((q) => q.kind === 'cloze');
-      if (clozes.length > 0) unitsWithCloze += 1;
-      for (const c of clozes) {
-        expect(extractCjk(c.promptMain).every((ch) => taughtChars.has(ch)), `B1:U${u} ${c.promptMain}`).toBe(true);
+      const tiers = new Set(unit.words.map((w) => Math.min(4, Math.max(1, extractCjk(w.h).length || w.h.length))));
+      // Mọi bài 10 Bậc phải thuần 1 tầng độ dài (không trộn 1 chữ với 2 chữ ở bài ranh giới)
+      expect(tiers.size, `B1:U${u} mixed tiers`).toBe(1);
+      const isSingle = tiers.has(1);
+      if (isSingle && u <= 5) {
+        const { taughtWords, taughtChars } = getCumulativeTaughtBandContext(dict.words, 1, u);
+        const qs = buildBandQuestions(unit.words, taughtWords, taughtChars);
+        expect(qs.filter((q) => q.kind === 'cloze'), `B1:U${u} 1-char unit must not inject multi-char cloze`).toHaveLength(0);
+      }
+      if (!isSingle && twoCharUnitsChecked < 20) {
+        twoCharUnitsChecked += 1;
+        const { taughtWords, taughtChars } = getCumulativeTaughtBandContext(dict.words, 1, u);
+        const qs = buildBandQuestions(unit.words, taughtWords, taughtChars);
+        const clozes = qs.filter((q) => q.kind === 'cloze');
+        if (clozes.length > 0) unitsWithCloze += 1;
+        for (const c of clozes) {
+          expect(extractCjk(c.promptMain).every((ch) => taughtChars.has(ch)), `B1:U${u} ${c.promptMain}`).toBe(true);
+        }
       }
     }
-    expect(unitsWithCloze / Math.max(1, totalUnits)).toBeGreaterThanOrEqual(0.5);
+    expect(twoCharUnitsChecked).toBeGreaterThanOrEqual(10);
+    expect(unitsWithCloze / Math.max(1, twoCharUnitsChecked)).toBeGreaterThanOrEqual(0.5);
   });
 
   it('SingLab tiếng Trung có >= 50 bài hát hợp lệ với mốc thời gian tăng dần & đầy đủ Pinyin', () => {

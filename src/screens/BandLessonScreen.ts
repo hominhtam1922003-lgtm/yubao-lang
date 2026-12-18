@@ -49,12 +49,18 @@ export function buildBandQuestions(
   taughtChars: ReadonlySet<string>,
 ): BandQuestion[] {
   const qs: BandQuestion[] = [];
+  const charLenOf = (h: string): number => (h.match(/[\u4e00-\u9fff]/g) ?? []).length || h.trim().length;
+  const maxUnitCharLen = unitWords.length > 0 ? Math.max(...unitWords.map((w) => charLenOf(w.h))) : 4;
+  const isSingleCharUnit = unitWords.length > 0 && maxUnitCharLen <= 1;
+
   // Chỉ lấy đáp án nhiễu từ đúng tập ĐÃ DẠY (`unitWords` + các bài trước trong `taughtWords`) — tuyệt đối 0 từ tương lai!
+  // Trong bài chữ đơn 1 chữ, ưu tiên tuyệt đối nhiễu cùng tầng 1 chữ để không rò từ 2-3 chữ từ Bậc trước.
   const recentTaught = taughtWords.slice(-80).reverse();
+  const sameTierRecent = isSingleCharUnit ? recentTaught.filter((w) => charLenOf(w.h) <= 1) : recentTaught;
   const pickDistractors = (exclude: BandDictWord, field: 'v' | 'h'): string[] => {
     const out: string[] = [];
     const seen = new Set<string>([exclude[field].trim()]);
-    const candidates = [...unitWords, ...recentTaught];
+    const candidates = [...unitWords, ...sameTierRecent, ...recentTaught];
     for (const c of candidates) {
       const val = c[field].trim();
       if (!val || seen.has(val)) continue;
@@ -99,8 +105,21 @@ export function buildBandQuestions(
 
   for (let i = 0; i < unitWords.length; i++) {
     const w = unitWords[i];
-    const matchingEx = pickZeroLeakBandExample(w, taughtChars);
     const opts = [w.h.trim(), ...pickDistractors(w, 'h')].sort((a, b) => ((a.charCodeAt(0) + i) % 7) - ((b.charCodeAt(0) + i) % 7));
+    // Khóa tháp 1 → 2 → 3+: bài chữ đơn 1 chữ luyện thuần mặt chữ đơn (`vi-to-hanzi`), không nhồi câu ghép nhiều chữ!
+    if (isSingleCharUnit) {
+      qs.push({
+        kind: 'vi-to-hanzi',
+        word: w,
+        promptMain: w.v,
+        promptSub: w.hv ? `Gợi ý Hán–Việt: ${w.hv}` : undefined,
+        options: opts,
+        correctAnswer: w.h.trim(),
+        explainVi: `Đáp án đúng: ${w.h} (${w.p}) = ${w.v}.`,
+      });
+      continue;
+    }
+    const matchingEx = pickZeroLeakBandExample(w, taughtChars);
     if (matchingEx) {
       qs.push({
         kind: 'cloze',
