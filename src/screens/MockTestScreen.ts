@@ -51,6 +51,7 @@ import {
   type MockTestSessionDraft,
 } from '../services/sessionDraft';
 import { ensureProgress, ensureSettings, getAllCards, recordStudyActivity } from '../services/srsEngine';
+import { phoneticLabelForLang } from '../services/examPhoneticPolicy';
 import { getYubaoScore, saveMockBestScore } from '../services/yubaoScore';
 import { getStageUnlockStatus } from '../services/stageUnlockPolicy';
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
@@ -258,7 +259,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   let submittingExam = false;
   let pendingSubmitConfirm = false;
   let pendingSkipWarn = false;
-  let showMockPinyin = stage <= 2;
+  let showMockPinyin = false;
   let skipWarnAcknowledgedOnce = false;
   let examMode: 'taught' | 'stage' = 'stage';
 
@@ -488,11 +489,11 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:14px;text-align:left;">
             <button type="button" class="yw-match-card ${examMode === 'taught' ? 'is-selected' : ''}" data-mt-mode="taught" style="padding:12px 14px;align-items:flex-start;">
               <div style="font-size:14px;font-weight:800;color:var(--ac-ink);">Ôn kiểm tra bài đã học</div>
-              <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">5 phút · chỉ lấy câu thuộc từ đã học, không dính từ lạ</div>
+              <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">5 phút · chỉ lấy câu thuộc từ đã học, không dính từ lạ · Chặng 1–2 có phiên âm bấm hiện</div>
             </button>
             <button type="button" class="yw-match-card ${examMode === 'stage' ? 'is-selected' : ''}" data-mt-mode="stage" style="padding:12px 14px;align-items:flex-start;">
               <div style="font-size:14px;font-weight:800;color:var(--ac-ink);">Thi vượt Chặng ${stage}</div>
-              <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">8 phút · 16 câu cân bằng 4×4 · đạt ≥70% mở chặng tiếp</div>
+              <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">8 phút · 16 câu cân bằng 4×4 · đạt ≥70% mở chặng tiếp · Chặng 3+ tắt phiên âm như thi thật</div>
             </button>
           </div>
           <p style="margin:0 0 12px;font-size:13.5px;color:var(--ac-muted);line-height:1.5;">
@@ -733,7 +734,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
           <span class="yw-room-pill">${escapeHtml(q.skillTagVi || q.section)} · Câu ${qIdx + 1}/${questions.length}</span>
-          ${q.stimulusPinyin ? `<button type="button" class="btn btn-sm ${showMockPinyin ? 'btn-comm' : 'btn-soft'}" data-mt-toggle-py>Pinyin: ${showMockPinyin ? 'Bật' : 'Tắt'}</button>` : ''}
+          ${q.stimulusPinyin && stage <= 2 ? `<button type="button" class="btn btn-sm ${showMockPinyin ? 'btn-comm' : 'btn-soft'}" data-mt-toggle-py aria-pressed="${showMockPinyin ? 'true' : 'false'}">${phoneticLabelForLang(lang)}: ${showMockPinyin ? 'Đang hiện — bấm để ẩn' : 'Bấm để hiện'}</button>` : ''}
           <span style="font-size:13px;font-weight:800;color:var(--ac-muted);">Đã làm ${answers.size}/${questions.length}</span>
         </div>
         <h2 style="margin:0 0 14px;font-size:21px;color:var(--ac-ink);">${escapeHtml(q.promptVi)}</h2>
@@ -741,7 +742,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
         <div class="clay-card" style="padding:20px;margin-bottom:16px;">
           ${q.subStimulus ? `<div style="font-size:13.5px;color:var(--ac-brand-text);font-weight:700;margin-bottom:4px;">${escapeHtml(q.subStimulus)}</div>` : ''}
           ${q.stimulus ? `<div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'zh' ? 'hanzi' : lang === 'ja' ? 'ja-text' : ''}" style="font-size:${q.stimulus.includes('\n') ? '17.5px;line-height:1.65;white-space:pre-line;' : '25px;'}font-weight:800;color:var(--ac-ink);margin-bottom:8px;">${escapeHtml(q.stimulus)}</div>` : ''}
-          ${showMockPinyin && q.stimulusPinyin ? `<div data-mt-stimulus-py style="font-size:13.5px;line-height:1.6;color:var(--ac-brand-text);font-weight:600;white-space:pre-line;margin-bottom:8px;">${escapeHtml(q.stimulusPinyin)}</div>` : ''}
+          ${showMockPinyin && stage <= 2 && q.stimulusPinyin ? `<div data-mt-stimulus-py style="font-size:13.5px;line-height:1.6;color:var(--ac-brand-text);font-weight:600;white-space:pre-line;margin-bottom:8px;">${escapeHtml(q.stimulusPinyin)}</div>` : ''}
           ${
             q.stimulusGlossary && q.stimulusGlossary.length > 0
               ? `<div data-mt-glossary style="margin-bottom:10px;padding:8px 11px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12.5px;color:var(--ac-ink-2);display:flex;flex-wrap:wrap;gap:6px 12px;">

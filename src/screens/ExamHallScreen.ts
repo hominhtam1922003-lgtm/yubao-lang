@@ -35,6 +35,7 @@ import {
   type ExamSectionSpec,
   type IssuedCredentialRecord,
 } from '../services/examHallEngine';
+import { resolveExamPhoneticSupport } from '../services/examPhoneticPolicy';
 import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { ensureProgress, ensureSettings, getAllCards } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
@@ -92,6 +93,7 @@ export async function renderExamHallScreen(
   let playsUsed: Record<string, number> = {};
   let mcqAnswers: Record<string, number> = {};
   let flaggedItems = new Set<string>();
+  let phoneticShownItems = new Set<string>();
   let essayTexts: Record<string, string> = {};
   let imeBuffers: Record<string, string> = {};
   let keystrokeIntervals: number[] = [];
@@ -432,11 +434,11 @@ export async function renderExamHallScreen(
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <button type="button" class="clay-card" data-exam-mode="practice" style="padding:11px 12px;text-align:left;cursor:pointer;border:1.5px solid ${mode === 'practice' ? 'var(--ac-brand)' : 'var(--ac-border)'};background:${mode === 'practice' ? 'var(--ac-brand-soft)' : 'var(--ac-surface)'};">
               <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Thi Luyện Tập (Tier 0)</div>
-              <div style="font-size:11.5px;color:var(--ac-muted);margin-top:2px;">0 Camera · Không khóa lại · Chấm AI ngay</div>
+              <div style="font-size:11.5px;color:var(--ac-muted);margin-top:2px;">0 Camera · Không khóa lại · Chấm AI ngay · Bậc 1–2 có phiên âm bấm hiện</div>
             </button>
             <button type="button" class="clay-card" data-exam-mode="official" style="padding:11px 12px;text-align:left;cursor:pointer;border:1.5px solid ${mode === 'official' ? 'var(--ac-brand)' : 'var(--ac-border)'};background:${mode === 'official' ? 'var(--ac-brand-soft)' : 'var(--ac-surface)'};">
               <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Thi Chính Thức (Cấp Hồ Sơ)</div>
-              <div style="font-size:11.5px;color:var(--ac-muted);margin-top:2px;">Tier ${spec.proctoringTier} · Open Badges 3.0 · Ký số</div>
+              <div style="font-size:11.5px;color:var(--ac-muted);margin-top:2px;">Tier ${spec.proctoringTier} · Open Badges 3.0 · Ký số · Tắt hẳn phiên âm như thi thật</div>
             </button>
           </div>
 
@@ -603,6 +605,7 @@ export async function renderExamHallScreen(
           <div>
             <div style="font-size:11.5px;font-weight:800;color:var(--ac-brand-text);">Phần ${sectionIdx + 1}/${sections.length} · Bậc ${selectedBand}/10 · ${downgradedToPractice ? 'ĐÃ HẠ XUỐNG LUYỆN TẬP (3-STRIKES)' : mode === 'official' ? 'CA THI CHÍNH THỨC' : 'THI LUYỆN TẬP'}</div>
             <div style="font-size:16px;font-weight:900;color:var(--ac-ink);">${escapeHtml(sec.titleVi)}</div>
+            <div data-exam-phonetic-note style="font-size:12px;font-weight:700;color:var(--ac-muted);margin-top:2px;">${escapeHtml(resolveExamPhoneticSupport({ lang, band: selectedBand, mode, downgradedToPractice }).modeNoteVi)}</div>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <span style="padding:5px 11px;border-radius:999px;background:${strikes > 0 ? 'var(--ac-err-soft)' : 'var(--ac-surface-soft)'};color:${strikes > 0 ? 'var(--ac-err)' : 'var(--ac-muted)'};font-size:12px;font-weight:800;">
@@ -645,9 +648,19 @@ export async function renderExamHallScreen(
                     }
                     ${
                       item.passageZh
-                        ? `<div style="padding:12px 14px;border-radius:11px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);font-size:17px;line-height:1.7;color:var(--ac-ink);margin-bottom:10px;user-select:none;">
-                            ${escapeHtml(item.passageZh)}
-                          </div>`
+                        ? (() => {
+                            const phonetic = resolveExamPhoneticSupport({ lang, band: selectedBand, mode, downgradedToPractice });
+                            const shown = phonetic.allowed && phoneticShownItems.has(item.id);
+                            return `<div style="padding:12px 14px;border-radius:11px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);margin-bottom:10px;">
+                            <div style="font-size:17px;line-height:1.7;color:var(--ac-ink);user-select:none;">${escapeHtml(item.passageZh)}</div>
+                            ${
+                              phonetic.allowed && item.passagePhonetic
+                                ? `<button type="button" class="btn btn-sm ${shown ? 'btn-comm' : 'btn-soft'}" data-exam-toggle-phonetic="${escapeHtml(item.id)}" aria-pressed="${shown ? 'true' : 'false'}" style="margin-top:8px;padding:3px 10px;min-height:28px;font-size:12px;">${phonetic.labelVi}: ${shown ? 'Đang hiện — bấm để ẩn' : 'Bấm để hiện'}</button>
+                                   ${shown ? `<div data-exam-passage-phonetic style="margin-top:8px;font-size:14.5px;line-height:1.65;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(item.passagePhonetic)}</div>` : ''}`
+                                : ''
+                            }
+                          </div>`;
+                          })()
                         : ''
                     }
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;">
@@ -942,6 +955,16 @@ export async function renderExamHallScreen(
     // Exam Room handlers
     body.querySelector<HTMLButtonElement>('[data-exam-next-section]')?.addEventListener('click', () => {
       advanceOrSubmitSection();
+    });
+
+    body.querySelectorAll<HTMLButtonElement>('[data-exam-toggle-phonetic]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.examTogglePhonetic ?? '';
+        if (!id) return;
+        if (phoneticShownItems.has(id)) phoneticShownItems.delete(id);
+        else phoneticShownItems.add(id);
+        render();
+      });
     });
 
     body.querySelectorAll<HTMLButtonElement>('[data-exam-flag]').forEach((btn) => {

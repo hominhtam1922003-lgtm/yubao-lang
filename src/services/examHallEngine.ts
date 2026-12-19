@@ -30,6 +30,8 @@ export interface ExamQuestionItem {
   kind: 'mcq' | 'handwriting' | 'essay' | 'summary-10m' | 'speak-prompt';
   promptVi: string;
   passageZh?: string;
+  /** Phiên âm của đoạn văn (Pinyin/Furigana/IPA) — chỉ hiện khi quy chế cho phép bấm hiện. */
+  passagePhonetic?: string;
   audioText?: string;
   options?: string[];
   correctIndex?: number;
@@ -264,6 +266,10 @@ export function buildRealExamSections(lang: ActiveLanguage, band: number): ExamS
               band <= 2
                 ? '小王每天早上七点起床，先喝一杯温水，然后去公园跑步半个小时。他说运动以后精神特别好。'
                 : '近年来，越来越多年轻人选择在周末学习一门新语言。研究表明，每天坚持十五分钟间隔重复复习，比考前突击背诵三小时的长期记忆效果高出两倍以上。',
+            passagePhonetic:
+              band <= 2
+                ? 'Xiǎo Wáng měitiān zǎoshang qī diǎn qǐchuáng, xiān hē yì bēi wēnshuǐ, ránhòu qù gōngyuán pǎobù bàn gè xiǎoshí. Tā shuō yùndòng yǐhòu jīngshén tèbié hǎo.'
+                : 'Jìnnián lái, yuè lái yuè duō niánqīngrén xuǎnzé zài zhōumò xuéxí yì mén xīn yǔyán. Yánjiū biǎomíng, měitiān jiānchí shíwǔ fēnzhōng jiàngé chóngfù fùxí, bǐ kǎoqián tūjī bèisòng sān xiǎoshí de chángqī jìyì xiàoguǒ gāo chū liǎng bèi yǐshàng.',
             options:
               band <= 2
                 ? ['Tiểu Vương chạy bộ nửa tiếng ở công viên mỗi sáng', 'Tiểu Vương ngủ dậy lúc 9 giờ sáng', 'Tiểu Vương uống cà phê trước khi chạy', 'Tiểu Vương không thích vận động']
@@ -282,6 +288,12 @@ export function buildRealExamSections(lang: ActiveLanguage, band: number): ExamS
                 : band <= 2
                   ? '我每天晚上都＿＿半个小时中文。'
                   : '无论遇到什么困难，我们都应该冷静地＿＿解决问题的方法。',
+            passagePhonetic:
+              band >= 6
+                ? undefined
+                : band <= 2
+                  ? 'Wǒ měitiān wǎnshang dōu ＿＿ bàn gè xiǎoshí Zhōngwén.'
+                  : 'Wúlùn yùdào shénme kùnnán, wǒmen dōu yīnggāi lěngjìng de ＿＿ jiějué wèntí de fāngfǎ.',
             options:
               band >= 6
                 ? ['通过这次交流，我们加深了彼此的了解。', '通过这次交流，使我们加深了彼此的了解。', '由于天气太冷的原因，所以我们取消了活动。', '他的中文水平比去年提高了两倍左右以上。']
@@ -302,6 +314,10 @@ export function buildRealExamSections(lang: ActiveLanguage, band: number): ExamS
               lang === 'en'
                 ? 'Spaced repetition helps learners retain vocabulary far longer than cramming the night before an exam.'
                 : '毎日十五分ずつ復習すると、試験の前にまとめて勉強するより長く覚えられます。',
+            passagePhonetic:
+              lang === 'en'
+                ? '/speɪst ˌrepəˈtɪʃn helps ˈlɜːrnərz rɪˈteɪn vəˈkæbjəleri fɑːr ˈlɔːŋɡər ðæn ˈkræmɪŋ ðə naɪt bɪˈfɔːr ən ɪɡˈzæm/'
+                : 'まいにち じゅうごふん ずつ ふくしゅう すると、しけん の まえ に まとめて べんきょう する より ながく おぼえられます。',
             options: ['Ôn tập ngắt quãng mỗi ngày giúp nhớ từ lâu hơn học nhồi', 'Học nhồi 1 đêm trước thi nhớ lâu hơn', 'Không cần ôn tập lại từ cũ', 'Mỗi tuần chỉ nên học 1 lần'],
             correctIndex: 0,
             grammarTag: 'reading-core',
@@ -573,8 +589,9 @@ export async function buildDynamicExamSectionsAsync(
       id: `r-dyn-${band}-${i - 11}`,
       section: 'reading',
       kind: 'mcq',
-      promptVi: ex ? 'Đọc câu ngữ cảnh (0% Pinyin) và chọn từ điền vào chỗ trống:' : `Chọn chữ Hán đúng nghĩa "${w.v}"${w.hv ? ` (Hán–Việt: ${w.hv})` : ''}:`,
+      promptVi: ex ? 'Đọc câu ngữ cảnh và chọn từ điền vào chỗ trống:' : `Chọn chữ Hán đúng nghĩa "${w.v}"${w.hv ? ` (Hán–Việt: ${w.hv})` : ''}:`,
       passageZh: ex ? ex.h.replace(w.h, '＿＿') : undefined,
+      passagePhonetic: ex?.p ? ex.p.replace(w.p, '＿＿') : undefined,
       options,
       correctIndex: swap,
       grammarTag: `band-${band}-reading`,

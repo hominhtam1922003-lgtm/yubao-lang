@@ -1,5 +1,4 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
-import { State } from 'ts-fsrs';
 import { renderAppShell } from '../components/AppShell';
 import { renderReviewHubNavHtml } from '../components/HubNav';
 import { audioService } from '../services/audioPlayer';
@@ -10,9 +9,14 @@ import type { SrsCardRecord } from '../services/db';
 import { loadLangProgress, recordDailyQuestProgress } from '../services/langProgressStore';
 import { resolvePackagedAudioPath, speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { getMistakeCount } from '../services/mistakeBank';
+import {
+  applyRatingToDoneKeys,
+  computeReviewCounts,
+  dueTodayCards,
+} from '../services/reviewCounts';
 import { emitProgressMutated, safeScopedGetItem, safeScopedSetItem } from '../services/storageGuard';
 import { getBookmarkedCardKeys, getStudyPrefs, isCardBookmarked, toggleBookmarkedCard } from '../services/studyPrefs';
-import { getTrustedIsoDate } from '../services/trustedClock';
+import { getTrustedIsoDate, getTrustedNowMs } from '../services/trustedClock';
 import {
   createVisibilityPausedTimer,
   shouldFadePinyinForCard,
@@ -54,6 +58,30 @@ function loadReviewedTodayCount(): number {
     // ignore corrupted storage
   }
   return 0;
+}
+
+const REVIEW_DONE_TODAY_KEY = 'yubao-fsrs-done-today-v1';
+
+function loadDoneTodayKeys(): Set<string> {
+  try {
+    const raw = safeScopedGetItem(REVIEW_DONE_TODAY_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw) as { date?: string; keys?: unknown };
+    if (parsed.date === getTrustedIsoDate() && Array.isArray(parsed.keys)) {
+      return new Set(parsed.keys.filter((k): k is string => typeof k === 'string'));
+    }
+  } catch {
+    // ignore corrupted storage
+  }
+  return new Set();
+}
+
+function saveDoneTodayKeys(keys: ReadonlySet<string>): void {
+  safeScopedSetItem(
+    REVIEW_DONE_TODAY_KEY,
+    JSON.stringify({ date: getTrustedIsoDate(), keys: Array.from(keys) }),
+    'ReviewScreen:saveDoneToday',
+  );
 }
 
 function saveReviewedTodayCount(count: number): void {
@@ -110,6 +138,8 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     xpAwarded: number;
     gemsAwarded: number;
     wasDue: boolean;
+    prevQueue: SrsCardRecord[];
+    prevDoneKeys: Set<string>;
   } | null = null;
   let undoNotice = '';
   let queueGeneration = 0;
@@ -122,6 +152,8 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   let userToggledPhonetic = false;
   let forceAllDueCards = false;
   let deferredBacklogCount = 0;
+  // Thẻ đã chấm xong hôm nay trong phiên (Hard/Good/Easy) — nguồn trừ dần số đến hạn.
+  let doneTodayKeys = loadDoneTodayKeys();
   const responseTimer = createVisibilityPausedTimer();
 
   const updateNativeBadgesAndMedia = (curCard?: SrsCardRecord | null) => {
@@ -135,7 +167,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
           setActionHandler?: (action: string, handler: (() => void) | null) => void;
         };
       };
-      const dueTotal = filterDueCards(allCards, 'due').length;
+      const dueTotal = computeReviewCounts(allCards, doneTodayKeys, getTrustedNowMs()).dueRemaining;
       if (dueTotal > 0 && typeof navAny.setAppBadge === 'function') {
         void navAny.setAppBadge(dueTotal).catch(() => {});
       } else if (dueTotal === 0 && typeof navAny.clearAppBadge === 'function') {
@@ -306,7 +338,8 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       const bmSet = new Set(getBookmarkedCardKeys());
       queue = scoped.filter((c) => bmSet.has(c.key));
     } else if (filter === 'due') {
-      const rawDue = filterDueCards(scoped, 'due');
+      // Đến hạn hôm nay = hạn <= cuối ngày hôm nay, trừ thẻ đã ôn xong trong phiên.
+      const rawDue = dueTodayCards(scoped, getTrustedNowMs()).filter((c) => !doneTodayKeys.has(c.key));
       const triaged = triageReviewQueue(rawDue, {
         dailyGoalMinutes: settings.dailyGoalMinutes ?? 10,
         forceAll: forceAllDueCards,
@@ -358,12 +391,14 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     const myGen = queueGeneration;
     try {
       const cardBefore: SrsCardRecord = JSON.parse(JSON.stringify(cur)) as SrsCardRecord;
-      const isCardDue = filterDueCards([cur], 'due').length > 0;
+      const prevQueue = [...queue];
+      const prevDoneKeys = new Set(doneTodayKeys);
+      const isCardDue = dueTodayCards([cur], getTrustedNowMs()).length > 0 && !doneTodayKeys.has(cur.key);
       undoNotice = '';
       if (!isCardDue && filter === 'all') {
         audioService.playSfx(rating === 'Again' ? 'err' : 'ok');
         if (myGen !== queueGeneration) return;
-        lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: false, wasEarlyPractice: true, xpAwarded: 0, gemsAwarded: 0, wasDue: false };
+        lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: false, wasEarlyPractice: true, xpAwarded: 0, gemsAwarded: 0, wasDue: false, prevQueue, prevDoneKeys };
         reviewed += 1;
         totalReviewedInVisit += 1;
         saveReviewedTodayCount(totalReviewedInVisit);
@@ -391,25 +426,27 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         recordDailyQuestProgress({ lessons: 1 });
       }
       emitProgressMutated('review:rate');
+      // Số đến hạn trừ dần: Hard/Good/Easy = xong hôm nay (trừ ngay kể cả khi
+      // FSRS xếp bước học tiếp sau ít phút); Again = chưa xong, quay lại cuối hàng đợi.
+      doneTodayKeys = applyRatingToDoneKeys(doneTodayKeys, res.card.key, rating);
+      saveDoneTodayKeys(doneTodayKeys);
       if (filter === 'due') {
-        const stillDue = filterDueCards([res.card], 'due').length > 0;
-        if (!stillDue) {
-          lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: true, wasEarlyPractice: false, xpAwarded: res.xpAwarded, gemsAwarded: res.gemsAwarded, wasDue: res.wasDue };
+        if (rating === 'Again') {
+          lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: false, wasEarlyPractice: false, xpAwarded: res.xpAwarded, gemsAwarded: res.gemsAwarded, wasDue: res.wasDue, prevQueue, prevDoneKeys };
+          queue.splice(idx, 1);
+          queue.push(res.card);
+          if (idx >= queue.length) idx = 0;
+        } else {
+          lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: true, wasEarlyPractice: false, xpAwarded: res.xpAwarded, gemsAwarded: res.gemsAwarded, wasDue: res.wasDue, prevQueue, prevDoneKeys };
           queue.splice(idx, 1);
           if (queue.length === 0) {
             confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
           }
           if (idx >= queue.length) idx = queue.length;
-        } else {
-          lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: false, wasEarlyPractice: false, xpAwarded: res.xpAwarded, gemsAwarded: res.gemsAwarded, wasDue: res.wasDue };
-          queue[idx] = res.card;
-          if (idx + 1 >= queue.length) {
-            confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
-          }
-          idx += 1;
         }
       } else {
-        lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: false, wasEarlyPractice: false, xpAwarded: res.xpAwarded, gemsAwarded: res.gemsAwarded, wasDue: res.wasDue };
+        lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: false, wasEarlyPractice: false, xpAwarded: res.xpAwarded, gemsAwarded: res.gemsAwarded, wasDue: res.wasDue, prevQueue, prevDoneKeys };
+        queue[idx] = res.card;
         if (idx + 1 >= queue.length) {
           confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
         }
@@ -438,11 +475,10 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         const pos = allCards.findIndex((c) => c.key === snap.cardBefore.key);
         if (pos >= 0) allCards[pos] = snap.cardBefore;
       }
-      if (snap.wasRemovedFromQueue) {
-        queue.splice(Math.min(snap.prevIdx, queue.length), 0, snap.cardBefore);
-      } else if (queue[snap.prevIdx]) {
-        queue[snap.prevIdx] = snap.cardBefore;
-      }
+      queue = [...snap.prevQueue];
+      doneTodayKeys = new Set(snap.prevDoneKeys);
+      saveDoneTodayKeys(doneTodayKeys);
+      if (queue[snap.prevIdx]) queue[snap.prevIdx] = snap.cardBefore;
       idx = Math.max(0, Math.min(snap.prevIdx, Math.max(0, queue.length - 1)));
       reviewed = Math.max(0, reviewed - 1);
       totalReviewedInVisit = Math.max(0, totalReviewedInVisit - 1);
@@ -456,24 +492,18 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     }
   };
 
-  const render = () => {
+  const renderInner = () => {
     const langScoped = getLangFiltered();
-    const dueCount = filterDueCards(langScoped, 'due').length;
+    const reviewCounts = computeReviewCounts(langScoped, doneTodayKeys, getTrustedNowMs());
+    const dueCount = reviewCounts.dueRemaining;
     const weakCount = filterDueCards(langScoped, 'weak').length;
     const bmKeySet = new Set(getBookmarkedCardKeys());
     const bookmarkedCount = langScoped.filter((c) => bmKeySet.has(c.key)).length;
     const mistakeCount = activeLang === 'zh' ? getMistakeCount() : loadLangProgress(activeLang).mistakes.length;
     const mistakesHref = activeLang === 'zh' ? '#/duo/mistakes' : `#/${activeLang}/mistakes`;
-    const masteredCount = langScoped.filter(
-      (c) => c.card.state === State.Review && c.card.stability >= 7 && (c.card.reps ?? 0) >= 2,
-    ).length;
-    const learningCount = langScoped.filter(
-      (c) =>
-        c.card.state === State.Learning ||
-        c.card.state === State.Relearning ||
-        (c.card.state === State.Review && (c.card.stability < 7 || (c.card.reps ?? 0) < 2)),
-    ).length;
-    const newCount = Math.max(0, langScoped.length - masteredCount - learningCount);
+    const masteredCount = reviewCounts.masteredCount;
+    const learningCount = reviewCounts.learningCount;
+    const newCount = reviewCounts.newDueRemaining;
     const hasMultiLangCards =
       new Set(allCards.map((c) => cardLang(c))).size > 1;
     const cur = queue[idx];
@@ -609,7 +639,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       const rFront = rcl === 'zh' ? formatHanziForDisplay(rq.card.hanzi) : rq.card.hanzi;
       body.innerHTML = `
         ${headerHtml}
-        <section class="clay-card" data-rv-recall-card style="padding:26px 22px;text-align:center;">
+        <section class="clay-card" data-rv-recall-card style="padding:26px 22px;text-align:center;overflow-anchor:none;">
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--ac-muted);margin-bottom:12px;">
             <span>Câu ${recallIdx + 1}/${recallQuestions.length}</span>
             <span>Đúng: ${recallScore}</span>
@@ -617,11 +647,13 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
           <div lang="${rcl === 'zh' ? 'zh-Hans' : rcl}" class="${rcl === 'zh' ? 'hanzi' : rcl === 'ja' ? 'ja-text' : ''}" style="font-size:38px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">
             ${escapeHtml(rFront)}
           </div>
-          ${
-            rq.picked && rq.card.pinyin
-              ? `<div class="${rcl === 'zh' ? 'pinyin' : ''}" style="font-size:17px;margin-bottom:8px;">${rcl === 'zh' ? colorizeTonePinyin(rq.card.pinyin) : escapeHtml(rq.card.pinyin)}</div>`
-              : ''
-          }
+          <div style="min-height:32px;margin-bottom:8px;">
+            ${
+              rq.picked && rq.card.pinyin
+                ? `<div class="${rcl === 'zh' ? 'pinyin' : ''}" style="font-size:17px;">${rcl === 'zh' ? colorizeTonePinyin(rq.card.pinyin) : escapeHtml(rq.card.pinyin)}</div>`
+                : ''
+            }
+          </div>
           <div style="margin-bottom:16px;">
             <button type="button" class="btn btn-sm btn-listen" data-rv-recall-play>Nghe phát âm</button>
           </div>
@@ -666,6 +698,8 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
           if (res) {
             const pos = allCards.findIndex((c) => c.key === res.card.key);
             if (pos >= 0) allCards[pos] = res.card;
+            doneTodayKeys = applyRatingToDoneKeys(doneTodayKeys, res.card.key, ok ? 'Good' : 'Again');
+            saveDoneTodayKeys(doneTodayKeys);
             totalReviewedInVisit += 1;
             saveReviewedTodayCount(totalReviewedInVisit);
             emitProgressMutated('review:recall');
@@ -723,7 +757,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     }
 
     const intervals = previewIntervals(cur);
-    const isCurDue = filterDueCards([cur], 'due').length > 0;
+    const isCurDue = dueTodayCards([cur], getTrustedNowMs()).length > 0 && !doneTodayKeys.has(cur.key);
     const cl = cardLang(cur);
     const displayFront = cl === 'zh' ? formatHanziForDisplay(cur.hanzi) : cur.hanzi;
     const langTag = cl === 'zh' ? '中 Hoa Ngữ' : cl === 'en' ? 'EN Anh Ngữ' : '日 Nhật Ngữ';
@@ -739,9 +773,9 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
 
     body.innerHTML = `
       ${headerHtml}
-      <section class="clay-card" data-rv-card style="padding:28px 22px;text-align:center;min-height:300px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;touch-action:pan-y;transition:transform 140ms ease,border-color 140ms ease;position:relative;">
+      <section class="clay-card" data-rv-card style="padding:28px 22px;text-align:center;min-height:520px;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:12px;touch-action:pan-y;transition:transform 140ms ease,border-color 140ms ease;position:relative;overflow-anchor:none;">
         <div style="width:100%;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--ac-muted);margin-bottom:4px;">
-          <span data-rv-queue-counter>${filter === 'due' ? `Thẻ ${idx + 1}/${queue.length} (còn ${Math.max(0, queue.length - idx)} đến hạn)` : `Thẻ ${idx + 1}/${queue.length}`}</span>
+          <span data-rv-queue-counter>${filter === 'due' ? `Thẻ ${idx + 1}/${queue.length} (còn ${dueCount} đến hạn hôm nay)` : `Thẻ ${idx + 1}/${queue.length}`}</span>
           <span class="yw-room-pill" style="padding:2px 9px;font-size:11px;">${langTag}</span>
           <span data-rv-reviewed-counter>Đã ôn: ${totalReviewedInVisit}</span>
         </div>
@@ -820,7 +854,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
 
         ${
           flipped
-            ? `<div style="margin-top:6px;padding:14px 18px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);width:100%;max-width:480px;">
+            ? `<div data-rv-answer style="margin-top:6px;padding:14px 18px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);width:100%;max-width:480px;min-height:132px;box-sizing:border-box;">
                  <div class="${cl === 'zh' ? 'pinyin' : cl === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:17px;color:var(--ac-brand-text);margin-bottom:4px;">${
                    cl === 'zh'
                      ? colorizeTonePinyin(cur.pinyin)
@@ -833,7 +867,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
                  <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">${escapeHtml(cur.meaningVi)}</div>
                  ${cur.example ? `<div style="font-size:13.5px;color:var(--ac-muted);margin-top:8px;">${escapeHtml(cl === 'zh' ? formatHanziForDisplay(cur.example.hanzi) : cur.example.hanzi)} — ${escapeHtml(cur.example.vi)}</div>` : ''}
                </div>
-               <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:500px;margin-top:10px;">
+               <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:500px;margin-top:10px;min-height:76px;align-content:start;">
                  ${(
                    [
                      ['Again', '1 · Quên', 'btn-soft'],
@@ -852,7 +886,10 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
                    .join('')}
                 </div>
                 <div style="font-size:11.5px;color:var(--ac-muted);margin-top:2px;">Phím tắt: Space lật · 1 Quên · 2 Ngập ngừng · 3 Nhớ chắc · Vuốt phải/trái trên màn hình cảm ứng</div>`
-            : `<button type="button" class="btn btn-comm" data-rv-flip style="min-width:220px;margin-top:10px;">Lật xem đáp án (Space)</button>`
+            : `<div data-rv-answer-placeholder aria-hidden="true" style="margin-top:6px;min-height:132px;width:100%;max-width:480px;visibility:hidden;"></div>
+               <div style="min-height:76px;display:flex;align-items:flex-start;justify-content:center;width:100%;max-width:500px;">
+                 <button type="button" class="btn btn-comm" data-rv-flip style="min-width:220px;margin-top:10px;">Lật xem đáp án (Space)</button>
+               </div>`
         }
       </section>
     `;
@@ -969,6 +1006,16 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       cardEl.addEventListener('pointercancel', endDrag);
       cardEl.addEventListener('pointerleave', endDrag);
     }
+  };
+
+  // Chống nhảy cuộn (iPad Safari): blur nút đang focus trước khi thay DOM
+  // (nút bị xoá khỏi DOM khiến Safari tự nhảy cuộn), giữ nguyên scrollY sau render.
+  const render = () => {
+    const scrollY = window.scrollY;
+    const active = document.activeElement as HTMLElement | null;
+    if (active && active !== document.body && typeof active.blur === 'function') active.blur();
+    renderInner();
+    if (scrollY > 0 && window.scrollY !== scrollY) window.scrollTo(0, scrollY);
   };
 
   const onKey = (e: KeyboardEvent) => {
