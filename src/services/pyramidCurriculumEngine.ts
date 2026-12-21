@@ -48,7 +48,7 @@ export const GOAL_PYRAMID_PROFILES: Record<LearningGoalId, GoalPyramidProfile> =
       'đường', 'khách sạn', 'nhà nghỉ', 'sân bay', 'nhà ga', 'ga tàu', 'trạm xe', 'bản đồ',
       'phòng', 'giường', 'vệ sinh', 'hộ chiếu', 'hành lý', 'hải quan', 'visa', 'thị thực',
       'ăn uống', 'bữa ăn', 'nhà hàng', 'quán ăn', 'thực đơn', 'gọi món', 'cơm', 'trà', 'cà phê',
-      'nước uống', 'ngon', 'cay', 'mua sắm', 'tiền', 'giá tiền', 'đắt', 'rẻ', 'giảm giá',
+      'nước uống', 'ngon', 'cay', 'mua sắm', 'tiền mặt', 'tiền lẻ', 'bao nhiêu tiền', 'rút tiền', 'giá tiền', 'đắt', 'rẻ', 'giảm giá',
       'thanh toán', 'trả tiền', 'hóa đơn', 'thẻ ngân hàng', 'đổi tiền', 'hỏi đường', 'chỉ đường',
       'giúp đỡ', 'xin lỗi', 'cảm ơn', 'chào', 'tạm biệt', 'bao nhiêu', 'ở đâu', 'mấy giờ',
       'bên trái', 'bên phải', 'đi thẳng', 'bệnh viện', 'thuốc', 'cảnh sát', 'khẩn cấp', 'lạc đường',
@@ -612,6 +612,7 @@ function buildCompoundBridgeUnits(
       const unitWords: BandDictWord[] = [];
       const curChars = new Set<string>();
       const curMeanings = new Set<string>();
+      const curPrimaryGlosses = new Set<string>();
       const bridgeSet = new Set<string>();
       const novelSet = new Set<string>();
 
@@ -643,7 +644,8 @@ function buildCompoundBridgeUnits(
             if (curChars.has(ch)) curHits += 1;
           }
           const mNorm = compounds[idx].v.trim().toLowerCase();
-          const dupPenalty = curMeanings.has(mNorm) ? 200 : 0;
+          const primaryGloss = mNorm.split(/[;,]/)[0].trim();
+          const dupPenalty = curMeanings.has(mNorm) ? 300 : primaryGloss && curPrimaryGlosses.has(primaryGloss) ? 160 : 0;
           const score = prevHits * 11 + curHits * 6 + gScores[idx] * 0.4 - (bandRanks[idx] - 1) * 2.0 - dupPenalty;
           if (nv < bestNovel || (nv === bestNovel && score > bestScore)) {
             bestNovel = nv;
@@ -658,7 +660,10 @@ function buildCompoundBridgeUnits(
 
         const w = compounds[bestIdx];
         unitWords.push(w);
-        curMeanings.add(w.v.trim().toLowerCase());
+        const wMeanNorm = w.v.trim().toLowerCase();
+        curMeanings.add(wMeanNorm);
+        const wPrimary = wMeanNorm.split(/[;,]/)[0].trim();
+        if (wPrimary) curPrimaryGlosses.add(wPrimary);
         for (const ch of uniqChars[bestIdx]) {
           if (prevChars.has(ch)) bridgeSet.add(ch);
           if (!knownChars.has(ch)) {
@@ -693,6 +698,27 @@ function buildCompoundBridgeUnits(
 
   packPhase(pureQueue, true);
   packPhase(boundQueue, false);
+
+  // Cân lại bài lẻ Phase B quá nhỏ (1–2 từ, vd 高速公路) bằng cách chuyển 1–2 từ cuối từ bài trước (5+1 -> 3+3, 5+2 -> 4+3)
+  // để 0 còn bài cụt 1–2 từ mà vẫn giữ nguyên bất biến pure -> bound!
+  if (chunks.length >= 2) {
+    const last = chunks[chunks.length - 1];
+    const prev = chunks[chunks.length - 2];
+    if (last.words.length < 3) {
+      if (prev.words.length >= 4) {
+        const take = Math.min(3 - last.words.length, prev.words.length - 3);
+        if (take > 0) {
+          const tailWords = prev.words.splice(prev.words.length - take, take);
+          last.words.unshift(...tailWords);
+        }
+      } else if (last.words.length + prev.words.length <= WORDS_PER_PYRAMID_UNIT + 2) {
+        prev.words.push(...last.words);
+        prev.novelChars = Array.from(new Set([...prev.novelChars, ...last.novelChars]));
+        if (last.phase === 'bound-morpheme') prev.phase = 'bound-morpheme';
+        chunks.pop();
+      }
+    }
+  }
 
   // Đính tổng số thuần / phụ thuộc vào phần tử đầu (để caller đọc nhanh)
   if (chunks.length > 0) {

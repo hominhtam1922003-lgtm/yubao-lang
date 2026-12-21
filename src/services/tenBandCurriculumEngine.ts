@@ -112,6 +112,34 @@ export async function loadTenBandDictionaryChars(): Promise<Record<string, BandD
   return cachedChars ?? {};
 }
 
+/**
+ * Hợp nhất `singleCharLookup` từ `words` (1 chữ) + `dict.chars` (10.848 chữ):
+ * - BỎ pinyin dạng số (`ding1`), dạng liệt kê (`shang3/shang4`) và `*` từ `dict.chars` (3.835/10.848 mục!)
+ *   để `buildMorphemeBreakdown` luôn fallback về `pinyinForHanzi(ch)` có dấu thanh chuẩn (`dīng`, `shàng`).
+ */
+export function buildEnrichedSingleCharLookup(
+  allWords: readonly BandDictWord[],
+  dictChars: Record<string, BandDictCharEntry>,
+): Map<string, { pinyin?: string; meaningVi?: string; hanViet?: string }> {
+  const map = new Map<string, { pinyin?: string; meaningVi?: string; hanViet?: string }>();
+  for (const w of allWords) {
+    if (w.h.length === 1 && !map.has(w.h)) {
+      map.set(w.h, { pinyin: w.p, meaningVi: w.v, hanViet: w.hv });
+    }
+  }
+  for (const [ch, entry] of Object.entries(dictChars)) {
+    if (map.has(ch) || !Array.isArray(entry)) continue;
+    const hv = String(entry[0] || '').trim();
+    const py = String(entry[1] || '').trim();
+    const cleanPy = py && py !== '*' && !/[0-9/]/.test(py) ? py : undefined;
+    map.set(ch, {
+      pinyin: cleanPy,
+      hanViet: hv ? hv.toUpperCase() : undefined,
+    });
+  }
+  return map;
+}
+
 const CJK_CHAR_RE = /[\u4e00-\u9fff]/g;
 
 function extractHanziChars(text: string): string[] {

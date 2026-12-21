@@ -9,7 +9,7 @@ import {
   getCumulativeTaughtPyramidContext,
   validatePyramidPlanInvariants,
 } from './pyramidCurriculumEngine';
-import type { BandDictWord } from './tenBandCurriculumEngine';
+import { buildEnrichedSingleCharLookup, type BandDictWord } from './tenBandCurriculumEngine';
 
 const ROOT = process.cwd();
 const loadDictWords = (): BandDictWord[] => {
@@ -161,7 +161,52 @@ describe('PyramidCurriculumEngine (1 → 2 → 3 → 4+ chữ toàn cục & theo
     const pyrScreenSrc = fs.readFileSync(path.join(ROOT, 'src/screens/PyramidPathScreen.ts'), 'utf8');
     expect(pyrScreenSrc).toContain('data-pyr-runtime-locked');
     expect(pyrScreenSrc).toContain('restoreSearchFocus');
-    expect(pyrScreenSrc).toContain('loadTenBandDictionaryChars');
+    expect(pyrScreenSrc).toContain('buildEnrichedSingleCharLookup');
     expect(pyrScreenSrc).toContain('findNextPyramidUnit(plan, freshMastered');
+  });
+
+  it('Hồi quy Vòng 4 (thanh tra sâu): lọc pinyin số/gạch chéo trong dict.chars, khử thiên lệch vị trí đáp án A, xóa bài cụt 1–2 từ & loại 工资 khỏi Du lịch', () => {
+    // 1. dict.chars raw numbered/slash/* pinyin bị lọc để fallback diacritic chuẩn
+    const lookup = buildEnrichedSingleCharLookup([], {
+      丁: ['đinh', 'ding1'],
+      上: ['thượng', 'shang3/shang4'],
+      一: ['nhất', '*'],
+      好: ['hảo', 'hǎo'],
+    });
+    expect(lookup.get('丁')?.pinyin).toBeUndefined();
+    expect(lookup.get('丁')?.hanViet).toBe('ĐINH');
+    expect(lookup.get('上')?.pinyin).toBeUndefined();
+    expect(lookup.get('一')?.pinyin).toBeUndefined();
+    expect(lookup.get('好')?.pinyin).toBe('hǎo');
+
+    // 2. Xóa bài cụt < 3 từ trên mọi mục tiêu (trừ trường hợp cả tầng chỉ có < 3 từ)
+    for (const g of ['travel_crash', 'work_business', 'daily_life', 'taiwan_trad', 'study_abroad', 'kids'] as const) {
+      const p = compilePyramidCurriculum(dictWords, { mode: 'goal', goalId: g, level: 2 });
+      expect(validatePyramidPlanInvariants(p), `inv ${g}`).toEqual([]);
+      for (const t of p.tiers) {
+        if (t.wordCount < 3) continue;
+        const tiny = p.units.filter((u) => u.tier === t.tier && u.words.length < 3);
+        expect(tiny.map((u) => `U${u.unitIndex}(n=${u.words.length})`), `${g}:T${t.tier}`).toEqual([]);
+      }
+    }
+
+    // 3. Sharpened 'tiền' keywords eliminate 工资 from travel_crash
+    const travel = compilePyramidCurriculum(dictWords, { mode: 'goal', goalId: 'travel_crash', level: 2 });
+    expect(travel.units.flatMap((u) => u.words).some((w) => w.h === '工资')).toBe(false);
+
+    // 4. Phân bố vị trí đáp án đúng trong buildBandQuestions cân bằng (không dồn 33% vào ô A)
+    const hist = [0, 0, 0, 0];
+    for (const u of travel.units.slice(0, 20)) {
+      const { taughtWords, taughtChars } = getCumulativeTaughtPyramidContext(travel, u.unitIndex);
+      for (const q of buildBandQuestions(u.words, taughtWords, taughtChars)) {
+        const idx = q.options.indexOf(q.correctAnswer);
+        if (idx >= 0) hist[idx] += 1;
+      }
+    }
+    const total = hist.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < 4; i++) {
+      expect(hist[i] / total, `answer slot ${i} hist=${JSON.stringify(hist)}`).toBeLessThanOrEqual(0.32);
+      expect(hist[i] / total, `answer slot ${i} hist=${JSON.stringify(hist)}`).toBeGreaterThanOrEqual(0.18);
+    }
   });
 });

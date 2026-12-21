@@ -21,6 +21,7 @@ import {
 } from '../services/sentenceCurriculumGate';
 import { buildMorphemeBreakdown } from '../services/staircaseCurriculumCompiler';
 import {
+  buildEnrichedSingleCharLookup,
   getBandMicroUnit,
   getCumulativeTaughtBandContext,
   loadTenBandDictionaryChars,
@@ -33,6 +34,7 @@ import { renderArticulationCoachHtml } from '../services/zhArticulationCoach';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
 import { colorizeTonePinyin } from '../utils/pinyinLookup';
+import { shuffleWithSeed } from '../utils/shuffle';
 
 interface BandQuestion {
   kind: 'hanzi-to-vi' | 'vi-to-hanzi' | 'cloze';
@@ -75,7 +77,8 @@ export function buildBandQuestions(
   // Vòng 1: Hán tự (+ âm thanh) -> Nghĩa tiếng Việt (khớp 1:1 5 từ vừa giới thiệu)
   for (let i = 0; i < unitWords.length; i++) {
     const w = unitWords[i];
-    const opts = [w.v.trim(), ...pickDistractors(w, 'v')].sort((a, b) => ((a.length + i) % 5) - ((b.length + i) % 5));
+    const seed = 1009 + i * 97 + w.h.charCodeAt(0) * 31 + (w.h.charCodeAt(1) || 7) * 17;
+    const opts = shuffleWithSeed([w.v.trim(), ...pickDistractors(w, 'v')], seed);
     qs.push({
       kind: 'hanzi-to-vi',
       word: w,
@@ -106,7 +109,8 @@ export function buildBandQuestions(
 
   for (let i = 0; i < unitWords.length; i++) {
     const w = unitWords[i];
-    const opts = [w.h.trim(), ...pickDistractors(w, 'h')].sort((a, b) => ((a.charCodeAt(0) + i) % 7) - ((b.charCodeAt(0) + i) % 7));
+    const seed = 4099 + i * 131 + w.h.charCodeAt(0) * 41 + (w.h.charCodeAt(1) || 11) * 19;
+    const opts = shuffleWithSeed([w.h.trim(), ...pickDistractors(w, 'h')], seed);
     // Khóa tháp 1 → 2 → 3+: bài chữ đơn 1 chữ luyện thuần mặt chữ đơn (`vi-to-hanzi`), không nhồi câu ghép nhiều chữ!
     if (isSingleCharUnit) {
       qs.push({
@@ -204,22 +208,8 @@ export async function renderBandLessonScreen(
   }
 
   const { taughtWords, taughtChars } = getCumulativeTaughtBandContext(allWords, unit.band, unit.unitIndex);
-  const singleCharLookup = new Map<string, { pinyin?: string; meaningVi?: string; hanViet?: string }>();
+  const singleCharLookup = buildEnrichedSingleCharLookup(allWords, dictChars);
   const taughtSingleSet = new Set<string>();
-  for (const w of allWords) {
-    if (w.h.length === 1 && !singleCharLookup.has(w.h)) {
-      singleCharLookup.set(w.h, { pinyin: w.p, meaningVi: w.v, hanViet: w.hv });
-    }
-  }
-  for (const [ch, entry] of Object.entries(dictChars)) {
-    if (singleCharLookup.has(ch) || !Array.isArray(entry)) continue;
-    const hv = String(entry[0] || '').trim();
-    const py = String(entry[1] || '').trim();
-    singleCharLookup.set(ch, {
-      pinyin: py && py !== '*' ? py : undefined,
-      hanViet: hv ? hv.toUpperCase() : undefined,
-    });
-  }
   for (const tw of taughtWords) {
     if (tw.h.length === 1) taughtSingleSet.add(tw.h);
   }

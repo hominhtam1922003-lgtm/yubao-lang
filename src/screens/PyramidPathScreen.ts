@@ -45,10 +45,10 @@ import {
 } from '../services/srsEngine';
 import { buildMorphemeBreakdown } from '../services/staircaseCurriculumCompiler';
 import {
+  buildEnrichedSingleCharLookup,
   loadTenBandDictionaryChars,
   loadTenBandDictionaryWords,
   pickZeroLeakBandExample,
-  type BandDictCharEntry,
   type BandDictWord,
 } from '../services/tenBandCurriculumEngine';
 import { renderArticulationCoachHtml } from '../services/zhArticulationCoach';
@@ -99,28 +99,6 @@ function pickDiagDistractors(cur: BandDictWord, allWords: readonly BandDictWord[
     out.push(m);
   }
   return out;
-}
-
-function enrichSingleCharLookup(
-  allWords: readonly BandDictWord[],
-  dictChars: Record<string, BandDictCharEntry>,
-): Map<string, { pinyin?: string; meaningVi?: string; hanViet?: string }> {
-  const map = new Map<string, { pinyin?: string; meaningVi?: string; hanViet?: string }>();
-  for (const w of allWords) {
-    if (w.h.length === 1 && !map.has(w.h)) {
-      map.set(w.h, { pinyin: w.p, meaningVi: w.v, hanViet: w.hv });
-    }
-  }
-  for (const [ch, entry] of Object.entries(dictChars)) {
-    if (map.has(ch) || !Array.isArray(entry)) continue;
-    const hv = String(entry[0] || '').trim();
-    const py = String(entry[1] || '').trim();
-    map.set(ch, {
-      pinyin: py && py !== '*' ? py : undefined,
-      hanViet: hv ? hv.toUpperCase() : undefined,
-    });
-  }
-  return map;
 }
 
 function mergeSrsMasteredWords(base: Set<string>, cards: readonly { hanzi?: string; card?: { reps?: number } }[]): Set<string> {
@@ -691,7 +669,7 @@ export async function renderPyramidLessonScreen(
   for (const w of allWords) {
     if (w.h.length === 1 && !singleDictMap.has(w.h)) singleDictMap.set(w.h, w);
   }
-  const singleCharLookup = enrichSingleCharLookup(allWords, dictChars);
+  const singleCharLookup = buildEnrichedSingleCharLookup(allWords, dictChars);
   const { taughtWords, taughtChars } = getCumulativeTaughtPyramidContext(
     plan,
     unit.unitIndex,
