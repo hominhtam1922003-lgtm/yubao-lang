@@ -21,6 +21,7 @@ import {
   type DailyQuestId,
 } from './langProgressStore';
 import { sortAndCapZhMistakes, type DuoCloudSnapshot } from './mistakeBank';
+import type { PyramidCloudSnapshot, PyramidTier } from './pyramidCurriculumEngine';
 import type { LangBrainState, YubaoBrainStore } from './yubaoBrain';
 
 /** 512 KB tính theo ký tự (524.288 ký tự) — khớp trực tiếp `request.resource.data.json.size() <= 524288` trong `firestore.rules`. */
@@ -254,6 +255,30 @@ function sanitizeDailyQuests(raw: unknown): DailyQuestCloudSnapshot | undefined 
     claimedByDate: Object.keys(claimedByDate).length > 0 ? claimedByDate : undefined,
     progressByDate: Object.keys(progressByDate).length > 0 ? progressByDate : undefined,
   };
+}
+
+function sanitizePyramidState(raw: unknown): PyramidCloudSnapshot | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const src = raw as Partial<PyramidCloudSnapshot>;
+  const masteredWords = Array.isArray(src.masteredWords)
+    ? Array.from(new Set(src.masteredWords.filter((s): s is string => typeof s === 'string' && s.trim().length > 0 && s.length <= 16))).slice(0, 6000)
+    : [];
+  const verifiedChars = Array.isArray(src.verifiedChars)
+    ? Array.from(new Set(src.verifiedChars.filter((s): s is string => typeof s === 'string' && s.trim().length === 1))).slice(0, 2000)
+    : [];
+  const unlockedTiers: PyramidTier[] = [1];
+  if (Array.isArray(src.unlockedTiers)) {
+    for (const n of src.unlockedTiers) {
+      if ((n === 2 || n === 3 || n === 4) && !unlockedTiers.includes(n)) unlockedTiers.push(n);
+    }
+  }
+  unlockedTiers.sort();
+  return { masteredWords, verifiedChars, unlockedTiers };
+}
+
+function sanitizeTenBandDoneUnits(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  return Array.from(new Set(raw.filter((s): s is string => typeof s === 'string' && /^b([1-9]|10):u\d{1,4}$/.test(s)))).slice(0, 3000);
 }
 
 function sanitizeBrainState(raw: unknown): YubaoBrainStore | undefined {
@@ -801,6 +826,8 @@ export function validateAndSanitizeBackup(
     brainState: sanitizeBrainState(parsed.brainState),
     weaknessProfiles: sanitizeWeaknessProfiles(parsed.weaknessProfiles),
     monthlyAttemptRollups: sanitizeMonthlyAttemptRollups(parsed.monthlyAttemptRollups),
+    ...(parsed.pyramidState ? { pyramidState: sanitizePyramidState(parsed.pyramidState) } : {}),
+    ...(parsed.tenBandDoneUnits ? { tenBandDoneUnits: sanitizeTenBandDoneUnits(parsed.tenBandDoneUnits) } : {}),
   };
 
   const wasClamped = clampedFields.length > 0;

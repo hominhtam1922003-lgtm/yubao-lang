@@ -101,6 +101,19 @@ import {
   type YubaoBrainStore,
 } from './yubaoBrain';
 import { clearMockBestScores } from './yubaoScore';
+import {
+  clearPyramidLocalData,
+  exportPyramidCloudSnapshot,
+  importPyramidCloudSnapshot,
+  mergePyramidCloudSnapshots,
+  type PyramidCloudSnapshot,
+} from './pyramidCurriculumEngine';
+import {
+  clearTenBandLocalData,
+  exportTenBandCloudSnapshot,
+  importTenBandCloudSnapshot,
+  mergeTenBandCloudSnapshots,
+} from './tenBandCurriculumEngine';
 
 export const CLOUD_BACKUP_DOC_ID = 'backup_v3' as const;
 export const PENDING_CLOUD_SYNC_KEY = 'yubao-pending-cloud-sync-v1';
@@ -407,6 +420,10 @@ export interface LangCloudBackup {
   weaknessProfiles?: WeaknessProfileRecord[];
   /** Tổng hợp lỗi theo tháng sau nén 90 ngày (YL-146 / D-05). */
   monthlyAttemptRollups?: MonthlyAttemptRollup[];
+  /** Tiến độ Kim Tự Tháp 1→2→3→4+ (dùng chung mọi mục tiêu + chữ cơ bản đã xác nhận). */
+  pyramidState?: PyramidCloudSnapshot;
+  /** Danh sách bài 10 Bậc đã hoàn tất (`b1:u1`..). */
+  tenBandDoneUnits?: string[];
 }
 
 let state: AuthState = { kind: 'guest' };
@@ -881,6 +898,12 @@ async function exportFullBackupUnlocked(): Promise<LangCloudBackup> {
   const { progress, settings, cards } = await readProgressAndSettingsUnlocked();
   const [weaknessProfiles] = await Promise.all([listWeaknessProfiles()]);
   const monthlyAttemptRollups = getMonthlyAttemptRollups();
+  const pyramidState = exportPyramidCloudSnapshot();
+  const tenBandDoneUnits = exportTenBandCloudSnapshot();
+  const hasPyramidData =
+    pyramidState.masteredWords.length > 0 ||
+    pyramidState.verifiedChars.length > 0 ||
+    pyramidState.unlockedTiers.length > 1;
   return {
     version: 2,
     exportedAt: getTrustedNowIso(),
@@ -893,6 +916,8 @@ async function exportFullBackupUnlocked(): Promise<LangCloudBackup> {
     brainState: exportBrainCloudSnapshot(),
     ...(weaknessProfiles.length > 0 ? { weaknessProfiles: mergeWeaknessProfileSnapshots(weaknessProfiles, []) } : {}),
     ...(monthlyAttemptRollups.length > 0 ? { monthlyAttemptRollups } : {}),
+    ...(hasPyramidData ? { pyramidState } : {}),
+    ...(tenBandDoneUnits.length > 0 ? { tenBandDoneUnits } : {}),
   };
 }
 
@@ -1266,6 +1291,12 @@ export function mergeFullBackups(local: LangCloudBackup, cloud: LangCloudBackup)
 
   const mergedWeaknessProfiles = mergeWeaknessProfileSnapshots(local.weaknessProfiles, cloud.weaknessProfiles);
   const mergedMonthlyRollups = mergeMonthlyAttemptRollups(local.monthlyAttemptRollups, cloud.monthlyAttemptRollups);
+  const mergedPyramid = mergePyramidCloudSnapshots(local.pyramidState, cloud.pyramidState);
+  const hasMergedPyramid =
+    mergedPyramid.masteredWords.length > 0 ||
+    mergedPyramid.verifiedChars.length > 0 ||
+    mergedPyramid.unlockedTiers.length > 1;
+  const mergedTenBand = mergeTenBandCloudSnapshots(local.tenBandDoneUnits, cloud.tenBandDoneUnits);
 
   return {
     version: 2,
@@ -1279,6 +1310,8 @@ export function mergeFullBackups(local: LangCloudBackup, cloud: LangCloudBackup)
     brainState: mergeBrainCloudSnapshots(local.brainState, cloud.brainState),
     ...(mergedWeaknessProfiles.length > 0 ? { weaknessProfiles: mergedWeaknessProfiles } : {}),
     ...(mergedMonthlyRollups.length > 0 ? { monthlyAttemptRollups: mergedMonthlyRollups } : {}),
+    ...(hasMergedPyramid ? { pyramidState: mergedPyramid } : {}),
+    ...(mergedTenBand.length > 0 ? { tenBandDoneUnits: mergedTenBand } : {}),
   };
 }
 
@@ -1321,6 +1354,12 @@ async function applyBackupLocallyUnlocked(
   }
   if (backup.monthlyAttemptRollups || opts?.replace) {
     importMonthlyAttemptRollups(backup.monthlyAttemptRollups, { replace: opts?.replace });
+  }
+  if (backup.pyramidState || opts?.replace) {
+    importPyramidCloudSnapshot(backup.pyramidState, { replace: opts?.replace });
+  }
+  if (backup.tenBandDoneUnits || opts?.replace) {
+    importTenBandCloudSnapshot(backup.tenBandDoneUnits, { replace: opts?.replace });
   }
 }
 
@@ -1418,6 +1457,8 @@ async function clearAllLocalLearningDataUnlocked(): Promise<void> {
   clearLangLocalData();
   resetAllBrainStates();
   clearMockBestScores();
+  clearPyramidLocalData();
+  clearTenBandLocalData();
   clearSessionDraft();
   clearPendingOfflineSync();
   clearMonthlyAttemptRollups();
@@ -1525,6 +1566,8 @@ async function clearGuestScopedStoresUnlocked(): Promise<void> {
   clearLangLocalData();
   resetAllBrainStates();
   clearMockBestScores();
+  clearPyramidLocalData();
+  clearTenBandLocalData();
   clearMonthlyAttemptRollups();
   importDailyQuestCloudSnapshot({}, { replace: true });
   await importWeaknessProfiles([], { replace: true });

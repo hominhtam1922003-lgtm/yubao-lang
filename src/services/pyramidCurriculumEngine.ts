@@ -18,7 +18,7 @@
  */
 import type { LearningGoalId } from './db';
 import type { BandDictWord } from './tenBandCurriculumEngine';
-import { safeScopedGetItem, safeScopedSetItem } from './storageGuard';
+import { safeScopedGetItem, safeScopedRemoveItem, safeScopedSetItem } from './storageGuard';
 
 export type PyramidScopeMode = 'goal' | 'global';
 export type PyramidTier = 1 | 2 | 3 | 4;
@@ -1069,6 +1069,58 @@ export function unlockPyramidTierByDiagnostic(tier: PyramidTier): void {
   const cur = getUnlockedPyramidTiers();
   for (let t = 1; t <= tier; t++) cur.add(t as PyramidTier);
   safeScopedSetItem(UNLOCKED_TIERS_KEY, JSON.stringify(Array.from(cur)), `pyramid:unlockTier(${tier})`);
+}
+
+export interface PyramidCloudSnapshot {
+  masteredWords: string[];
+  verifiedChars: string[];
+  unlockedTiers: PyramidTier[];
+}
+
+export function exportPyramidCloudSnapshot(): PyramidCloudSnapshot {
+  return {
+    masteredWords: Array.from(getMasteredPyramidWords()).slice(0, 6000),
+    verifiedChars: Array.from(getVerifiedKnownChars()).slice(0, 2000),
+    unlockedTiers: Array.from(getUnlockedPyramidTiers()).sort(),
+  };
+}
+
+export function mergePyramidCloudSnapshots(
+  a?: Partial<PyramidCloudSnapshot>,
+  b?: Partial<PyramidCloudSnapshot>,
+): PyramidCloudSnapshot {
+  const mw = new Set<string>([...(a?.masteredWords ?? []), ...(b?.masteredWords ?? [])]);
+  const vc = new Set<string>([...(a?.verifiedChars ?? []), ...(b?.verifiedChars ?? [])]);
+  const ut = new Set<PyramidTier>([1, ...(a?.unlockedTiers ?? []), ...(b?.unlockedTiers ?? [])]);
+  return {
+    masteredWords: Array.from(mw).filter((s) => typeof s === 'string' && s.trim()).slice(0, 6000),
+    verifiedChars: Array.from(vc).filter((s) => typeof s === 'string' && s.trim().length === 1).slice(0, 2000),
+    unlockedTiers: Array.from(ut).filter((n): n is PyramidTier => n === 1 || n === 2 || n === 3 || n === 4).sort(),
+  };
+}
+
+export function importPyramidCloudSnapshot(
+  snap?: Partial<PyramidCloudSnapshot>,
+  opts?: { replace?: boolean },
+): void {
+  if (opts?.replace) {
+    safeScopedSetItem(MASTERED_WORDS_KEY, JSON.stringify((snap?.masteredWords ?? []).slice(0, 6000)), 'pyramid:importReplace');
+    safeScopedSetItem(VERIFIED_KNOWN_CHARS_KEY, JSON.stringify((snap?.verifiedChars ?? []).slice(0, 2000)), 'pyramid:importReplace');
+    const tiers = new Set<PyramidTier>([1, ...(snap?.unlockedTiers ?? [])]);
+    safeScopedSetItem(UNLOCKED_TIERS_KEY, JSON.stringify(Array.from(tiers).sort()), 'pyramid:importReplace');
+    return;
+  }
+  if (!snap) return;
+  const merged = mergePyramidCloudSnapshots(exportPyramidCloudSnapshot(), snap);
+  safeScopedSetItem(MASTERED_WORDS_KEY, JSON.stringify(merged.masteredWords), 'pyramid:importMerge');
+  safeScopedSetItem(VERIFIED_KNOWN_CHARS_KEY, JSON.stringify(merged.verifiedChars), 'pyramid:importMerge');
+  safeScopedSetItem(UNLOCKED_TIERS_KEY, JSON.stringify(merged.unlockedTiers), 'pyramid:importMerge');
+}
+
+export function clearPyramidLocalData(): void {
+  safeScopedRemoveItem(MASTERED_WORDS_KEY, 'pyramid:clear');
+  safeScopedRemoveItem(VERIFIED_KNOWN_CHARS_KEY, 'pyramid:clear');
+  safeScopedRemoveItem(UNLOCKED_TIERS_KEY, 'pyramid:clear');
 }
 
 export function isPyramidUnitDone(

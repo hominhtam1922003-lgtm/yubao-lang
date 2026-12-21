@@ -9,6 +9,7 @@
  *   tách hình vị (`buildMorphemeBreakdown`) và đồng bộ tiến độ sang cả FSRS lẫn Shared Mastery.
  */
 import { renderAppShell } from '../components/AppShell';
+import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { audioService } from '../services/audioPlayer';
 import type { LearningGoalId } from '../services/db';
 import { normalizeLearningGoal } from '../services/learnerIntentPlanner';
@@ -52,18 +53,19 @@ import {
   type BandDictWord,
 } from '../services/tenBandCurriculumEngine';
 import { renderArticulationCoachHtml } from '../services/zhArticulationCoach';
-import { formatHanziForDisplay } from '../utils/hanziScript';
+import { formatHanziForDisplay, getHanziScriptMode, setHanziScriptMode } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
 import { colorizeTonePinyin } from '../utils/pinyinLookup';
-import { buildBandQuestions } from './BandLessonScreen';
+import { buildBandQuestions, formatConciseOptionGloss } from './BandLessonScreen';
 
-const GOAL_ORDER: LearningGoalId[] = [
+const ADULT_GOAL_ORDER: LearningGoalId[] = [
   'travel_crash',
   'work_business',
   'daily_life',
   'taiwan_trad',
   'study_abroad',
 ];
+const CHILD_7_11_GOAL_ORDER: LearningGoalId[] = ['kids', 'daily_life', 'travel_crash'];
 
 const LEVEL_LABELS: Record<number, string> = {
   1: 'Mới hoàn toàn',
@@ -120,16 +122,20 @@ export async function renderPyramidPathScreen(
     getAllCards().catch(() => []),
   ]);
   const body = renderAppShell({ root, lang: 'zh', progress, settings });
+  const activeAgeBand = resolveEffectiveAgeBand(settings);
+  const isChild7To11 = activeAgeBand === '7-11';
+  const allowedGoals = isChild7To11 ? CHILD_7_11_GOAL_ORDER : ADULT_GOAL_ORDER;
 
-  let mode: PyramidScopeMode = query?.get('mode') === 'global' ? 'global' : 'goal';
+  let mode: PyramidScopeMode = !isChild7To11 && query?.get('mode') === 'global' ? 'global' : 'goal';
   const rawGoal = query?.get('goal');
   let goalId: LearningGoalId =
-    rawGoal === 'hsk_full'
+    !isChild7To11 && rawGoal === 'hsk_full'
       ? 'hsk_full'
       : normalizeLearningGoal(rawGoal ?? settings.learningGoal, settings.reason);
-  if (goalId === 'kids') goalId = 'daily_life';
-  if (goalId === 'hsk_full') mode = 'global';
-  let level = Math.max(1, Math.min(5, Number(query?.get('level')) || settings.startingLevel || 1));
+  if (!isChild7To11 && goalId === 'kids') goalId = 'daily_life';
+  if (isChild7To11 && !allowedGoals.includes(goalId)) goalId = 'kids';
+  if (!isChild7To11 && goalId === 'hsk_full') mode = 'global';
+  let level = Math.max(1, Math.min(isChild7To11 ? 2 : 5, Number(query?.get('level')) || settings.startingLevel || 1));
   let activeTierFilter: PyramidTier = 1;
   let searchQ = '';
   let maxShown = 60;
@@ -193,7 +199,12 @@ export async function renderPyramidPathScreen(
       if (u.tier !== activeTierFilter) return false;
       if (!qNorm) return true;
       return u.words.some(
-        (w) => w.h.includes(qNorm) || w.p.toLowerCase().includes(qNorm) || w.v.toLowerCase().includes(qNorm),
+        (w) =>
+          w.h.includes(qNorm) ||
+          (w.t ? w.t.includes(qNorm) : false) ||
+          formatHanziForDisplay(w.h).includes(qNorm) ||
+          w.p.toLowerCase().includes(qNorm) ||
+          w.v.toLowerCase().includes(qNorm),
       );
     });
     const shownUnits = filteredUnits.slice(0, maxShown);
@@ -237,7 +248,7 @@ export async function renderPyramidPathScreen(
         const passAll = ds.failed.length === 0 || ds.passed.length >= Math.max(4, ds.items.length - 1);
         return `
           <div class="yw-guidebook-modal" style="position:fixed;inset:0;z-index:80;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:16px;">
-            <div class="clay-card" style="max-width:480px;width:100%;padding:22px 24px;background:var(--ac-surface);">
+            <div class="clay-card" style="max-width:480px;width:100%;max-height:90vh;overflow-y:auto;padding:22px 24px;background:var(--ac-surface);">
               <div class="yw-room-pill" style="margin-bottom:8px;">Kết quả kiểm tra nhanh</div>
               <h2 style="margin:0 0 8px;font-size:20px;font-weight:900;color:var(--ac-ink);">Đúng ${ds.passed.length}/${ds.items.length} chữ</h2>
               <p style="margin:0 0 14px;font-size:13.5px;color:var(--ac-muted);line-height:1.5;">
@@ -261,7 +272,7 @@ export async function renderPyramidPathScreen(
       const options = [cur.v.trim(), ...distractors].sort((a, b) => ((a.length + ds.idx) % 5) - ((b.length + ds.idx) % 5));
       return `
         <div class="yw-guidebook-modal" data-pyr-diag-backdrop style="position:fixed;inset:0;z-index:80;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:16px;">
-          <div class="clay-card" style="max-width:500px;width:100%;padding:22px 24px;background:var(--ac-surface);">
+          <div class="clay-card" style="max-width:500px;width:100%;max-height:90vh;overflow-y:auto;padding:22px 24px;background:var(--ac-surface);">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
               <span class="yw-room-pill" style="font-size:11px;">${ds.kind === 'basic-skip' ? 'Kiểm tra chữ cơ bản' : `Kiểm tra vượt Tầng ${ds.targetTier}`} · ${ds.idx + 1}/${ds.items.length}</span>
               <button type="button" class="btn btn-sm btn-soft" data-pyr-diag-close>Đóng</button>
@@ -287,7 +298,7 @@ export async function renderPyramidPathScreen(
                         ? 'var(--ac-err-soft)'
                         : 'var(--ac-surface)'
                     : 'var(--ac-surface)';
-                  return `<button type="button" class="clay-card" data-pyr-diag-opt="${escapeHtml(opt)}" ${ds.picked ? 'disabled' : ''} style="padding:11px 12px;text-align:left;cursor:${ds.picked ? 'default' : 'pointer'};border:1.5px solid ${border};background:${bg};color:var(--ac-ink);font-size:13.5px;font-weight:700;">${escapeHtml(opt)}</button>`;
+                  return `<button type="button" class="clay-card" data-pyr-diag-opt="${escapeHtml(opt)}" ${ds.picked ? 'disabled' : ''} style="padding:11px 12px;text-align:left;cursor:${ds.picked ? 'default' : 'pointer'};border:1.5px solid ${border};background:${bg};color:var(--ac-ink);font-size:13.5px;font-weight:700;">${escapeHtml(formatConciseOptionGloss(opt))}</button>`;
                 })
                 .join('')}
             </div>
@@ -342,17 +353,24 @@ export async function renderPyramidPathScreen(
 
           <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
             <span style="font-size:12px;font-weight:800;color:var(--ac-muted);margin-right:4px;">Nhu cầu:</span>
-            ${GOAL_ORDER.map((gid) => {
+            ${allowedGoals.map((gid) => {
               const p = GOAL_PYRAMID_PROFILES[gid];
               const active = mode === 'goal' && goalId === gid;
               return `<button type="button" class="btn btn-sm ${active ? 'btn-comm' : 'btn-soft'}" data-pyr-goal="${gid}">${escapeHtml(p.shortVi)}</button>`;
             }).join('')}
-            <button type="button" class="btn btn-sm ${mode === 'global' ? 'btn-comm' : 'btn-soft'}" data-pyr-global>Toàn kho 11.533 từ</button>
+            ${
+              !isChild7To11
+                ? `<button type="button" class="btn btn-sm ${mode === 'global' ? 'btn-comm' : 'btn-soft'}" data-pyr-global>Toàn kho 11.533 từ</button>`
+                : ''
+            }
+            <button type="button" class="btn btn-sm btn-soft" data-pyr-toggle-script style="margin-left:auto;">
+              Chữ: ${getHanziScriptMode() === 'traditional' ? 'Phồn thể' : 'Giản thể'}
+            </button>
           </div>
 
           <div style="margin-top:9px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
             <span style="font-size:12px;font-weight:800;color:var(--ac-muted);margin-right:4px;">Trình độ:</span>
-            ${[1, 2, 3, 4, 5]
+            ${(isChild7To11 ? [1, 2] : [1, 2, 3, 4, 5])
               .map(
                 (lv) =>
                   `<button type="button" class="btn btn-sm ${level === lv ? 'btn-comm' : 'btn-soft'}" data-pyr-level="${lv}" style="padding:4px 10px;">${lv}. ${escapeHtml(LEVEL_LABELS[lv])}</button>`,
@@ -487,12 +505,18 @@ export async function renderPyramidPathScreen(
       b.addEventListener('click', () => {
         mode = 'goal';
         goalId = (b.dataset.pyrGoal as LearningGoalId) || 'travel_crash';
+        if (goalId === 'taiwan_trad') setHanziScriptMode('traditional');
         activeTierFilter = 1;
         maxShown = 60;
-        toastVi = '';
+        toastVi = goalId === 'taiwan_trad' ? 'Đã chuyển sang hiển thị chữ Phồn thể (có thể đổi lại ở nút Chữ).' : '';
         syncUrl();
         render();
       });
+    });
+    body.querySelector('[data-pyr-toggle-script]')?.addEventListener('click', () => {
+      const next = getHanziScriptMode() === 'traditional' ? 'simplified' : 'traditional';
+      setHanziScriptMode(next);
+      render();
     });
     body.querySelector('[data-pyr-global]')?.addEventListener('click', () => {
       mode = 'global';
@@ -626,6 +650,19 @@ export async function renderPyramidLessonScreen(
     preloadLangAudioManifest('zh').catch(() => null),
   ]);
   const body = renderAppShell({ root, lang: 'zh', progress, settings });
+  const activeAgeBand = resolveEffectiveAgeBand(settings);
+  const isChild7To11 = activeAgeBand === '7-11';
+  if (isChild7To11 && (mode === 'global' || !CHILD_7_11_GOAL_ORDER.includes(goalId))) {
+    body.innerHTML = `
+      <section class="clay-card" data-pyr-child-goal-blocked="1" style="padding:24px 26px;max-width:560px;margin:24px auto;text-align:center;">
+        <div class="yw-room-pill" style="margin-bottom:10px;">Chế độ Học sinh 7–11 tuổi</div>
+        <h1 style="margin:0 0 8px;font-size:20px;font-weight:900;color:var(--ac-ink);">Mục tiêu này dành cho người lớn</h1>
+        <p style="margin:0 0 18px;font-size:13.5px;color:var(--ac-muted);line-height:1.55;">Hồ sơ 7–11 tuổi chỉ mở các mục tiêu Trẻ em, Đời sống và Du lịch để giữ từ vựng vừa sức và an toàn.</p>
+        <a href="#/pyramid?mode=goal&goal=kids&level=1" class="btn btn-comm">Mở Kim Tự Tháp Trẻ em →</a>
+      </section>
+    `;
+    return () => {};
+  }
   const plan = compilePyramidCurriculum(allWords, { mode, goalId, level });
   const safeUnitIdx = Math.max(1, Math.min(plan.units.length, Math.round(unitNum || 1)));
   const unit = plan.units[safeUnitIdx - 1];
@@ -882,7 +919,7 @@ export async function renderPyramidLessonScreen(
                     : 'var(--ac-surface)';
                   return `
                     <button type="button" class="clay-card" data-pyr-opt="${escapeHtml(opt)}" ${pickedAnswer ? 'disabled' : ''} style="padding:14px 16px;text-align:left;cursor:${pickedAnswer ? 'default' : 'pointer'};border:1.5px solid ${border};background:${bg};color:var(--ac-ink);font-size:${q.kind === 'hanzi-to-vi' ? '14.5px' : '20px'};font-weight:800;">
-                      ${escapeHtml(q.kind === 'hanzi-to-vi' ? opt : formatHanziForDisplay(opt))}
+                      ${escapeHtml(q.kind === 'hanzi-to-vi' ? formatConciseOptionGloss(opt) : formatHanziForDisplay(opt))}
                     </button>`;
                 })
                 .join('')}

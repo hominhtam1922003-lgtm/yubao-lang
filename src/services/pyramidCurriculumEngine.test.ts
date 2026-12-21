@@ -1,15 +1,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildBandQuestions } from '../screens/BandLessonScreen';
+import { buildBandQuestions, formatConciseOptionGloss } from '../screens/BandLessonScreen';
+import { isSensitiveStorageKey } from './localDataCrypto';
 import { resolveGoalAwareStartPlan } from './learnerIntentPlanner';
 import {
   compilePyramidCurriculum,
   evaluatePyramidTierLocks,
   getCumulativeTaughtPyramidContext,
+  mergePyramidCloudSnapshots,
   validatePyramidPlanInvariants,
 } from './pyramidCurriculumEngine';
-import { buildEnrichedSingleCharLookup, type BandDictWord } from './tenBandCurriculumEngine';
+import {
+  buildEnrichedSingleCharLookup,
+  mergeTenBandCloudSnapshots,
+  type BandDictWord,
+} from './tenBandCurriculumEngine';
 
 const ROOT = process.cwd();
 const loadDictWords = (): BandDictWord[] => {
@@ -208,5 +214,33 @@ describe('PyramidCurriculumEngine (1 → 2 → 3 → 4+ chữ toàn cục & theo
       expect(hist[i] / total, `answer slot ${i} hist=${JSON.stringify(hist)}`).toBeLessThanOrEqual(0.32);
       expect(hist[i] / total, `answer slot ${i} hist=${JSON.stringify(hist)}`).toBeGreaterThanOrEqual(0.18);
     }
+  });
+
+  it('Hồi quy Vòng 5 (chuyên gia & persona): mã hoá localStorage, cloud merge không mất tiến độ, rút gọn nghĩa nút MCQ & bảo vệ 7–11 / Phồn thể', () => {
+    expect(isSensitiveStorageKey('yubao-pyramid-mastered-words-v1')).toBe(true);
+    expect(isSensitiveStorageKey('yubao-pyramid-verified-chars-v1')).toBe(true);
+    expect(isSensitiveStorageKey('yubao-ten-band-done-units-v1')).toBe(true);
+
+    const mergedPyr = mergePyramidCloudSnapshots(
+      { masteredWords: ['你', '车'], verifiedChars: ['我'], unlockedTiers: [1] },
+      { masteredWords: ['车', '车票'], verifiedChars: ['好'], unlockedTiers: [1, 2] },
+    );
+    expect(mergedPyr.masteredWords).toEqual(['你', '车', '车票']);
+    expect(mergedPyr.verifiedChars).toEqual(['我', '好']);
+    expect(mergedPyr.unlockedTiers).toEqual([1, 2]);
+
+    expect(mergeTenBandCloudSnapshots(['b1:u1', 'bad-key'], ['b1:u1', 'b2:u3'])).toEqual(['b1:u1', 'b2:u3']);
+
+    const longDef =
+      'đường; con đường (LT:条,股); (hình thức kết hợp) cách; lý do; nguyên tắc; (hình thức kết hợp) nói; kể';
+    const shortDef = formatConciseOptionGloss(longDef, 60);
+    expect(shortDef.length).toBeLessThanOrEqual(60);
+    expect(shortDef).toContain('đường');
+
+    const pyrSrc = fs.readFileSync(path.join(ROOT, 'src/screens/PyramidPathScreen.ts'), 'utf8');
+    expect(pyrSrc).toContain('data-pyr-toggle-script');
+    expect(pyrSrc).toContain('data-pyr-child-goal-blocked');
+    expect(pyrSrc).toContain('formatHanziForDisplay(w.h).includes(qNorm)');
+    expect(pyrSrc).toContain('max-height:90vh;overflow-y:auto');
   });
 });

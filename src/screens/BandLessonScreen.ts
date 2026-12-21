@@ -46,6 +46,22 @@ interface BandQuestion {
   explainVi: string;
 }
 
+export function formatConciseOptionGloss(raw: string, maxLen = 60): string {
+  const s = String(raw ?? '').trim();
+  if (s.length <= maxLen) return s;
+  const parts = s.split(/[;]/).map((p) => p.trim()).filter(Boolean);
+  let acc = '';
+  for (const p of parts) {
+    if (!acc) acc = p;
+    else if (acc.length + 2 + p.length <= maxLen) acc = `${acc}; ${p}`;
+    else break;
+  }
+  if (acc.length > maxLen) {
+    return `${acc.slice(0, maxLen - 1).trimEnd()}…`;
+  }
+  return acc;
+}
+
 export function buildBandQuestions(
   unitWords: BandDictWord[],
   taughtWords: BandDictWord[],
@@ -409,7 +425,7 @@ export async function renderBandLessonScreen(
                     : 'var(--ac-surface)';
                   return `
                     <button type="button" class="clay-card" data-band-opt="${escapeHtml(opt)}" ${pickedAnswer ? 'disabled' : ''} style="padding:14px 16px;text-align:left;cursor:${pickedAnswer ? 'default' : 'pointer'};border:1.5px solid ${border};background:${bg};color:var(--ac-ink);font-size:${q.kind === 'hanzi-to-vi' ? '14.5px' : '20px'};font-weight:800;">
-                      ${escapeHtml(q.kind === 'hanzi-to-vi' ? opt : formatHanziForDisplay(opt))}
+                      ${escapeHtml(q.kind === 'hanzi-to-vi' ? formatConciseOptionGloss(opt) : formatHanziForDisplay(opt))}
                     </button>`;
                 })
                 .join('')}

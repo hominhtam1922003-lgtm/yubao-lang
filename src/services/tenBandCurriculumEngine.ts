@@ -7,7 +7,7 @@
  */
 import { CONTENT_VAULT_VER } from '../config/releaseVersion';
 import { unsealContentBytesToJson } from './contentVault';
-import { safeScopedGetItem, safeScopedSetItem } from './storageGuard';
+import { safeScopedGetItem, safeScopedRemoveItem, safeScopedSetItem } from './storageGuard';
 
 export interface BandDictExample {
   h: string;
@@ -448,6 +448,29 @@ export function markBandUnitCompleted(band: number, unitIndex: number): string[]
   const arr = Array.from(cur);
   safeScopedSetItem(BAND_PROGRESS_KEY, JSON.stringify(arr), 'tenBand:markDone');
   return arr;
+}
+
+export function exportTenBandCloudSnapshot(): string[] {
+  return getCompletedBandUnitKeys().slice(0, 3000);
+}
+
+export function mergeTenBandCloudSnapshots(a?: readonly string[], b?: readonly string[]): string[] {
+  const set = new Set<string>([...(a ?? []), ...(b ?? [])]);
+  return Array.from(set).filter((k) => /^b([1-9]|10):u\d{1,4}$/.test(k)).slice(0, 3000);
+}
+
+export function importTenBandCloudSnapshot(keys?: readonly string[], opts?: { replace?: boolean }): void {
+  if (opts?.replace) {
+    safeScopedSetItem(BAND_PROGRESS_KEY, JSON.stringify(mergeTenBandCloudSnapshots([], keys)), 'tenBand:importReplace');
+    return;
+  }
+  if (!keys || keys.length === 0) return;
+  const merged = mergeTenBandCloudSnapshots(getCompletedBandUnitKeys(), keys);
+  safeScopedSetItem(BAND_PROGRESS_KEY, JSON.stringify(merged), 'tenBand:importMerge');
+}
+
+export function clearTenBandLocalData(): void {
+  safeScopedRemoveItem(BAND_PROGRESS_KEY, 'tenBand:clear');
 }
 
 export function getBandCompletionSummary(band: number, totalUnits: number): {

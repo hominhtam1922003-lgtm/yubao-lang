@@ -36,6 +36,8 @@ const SENSITIVE_KEY_PREFIXES = [
   'yubao-academy-',
   'yubao-session-',
   'yubao-match-',
+  'yubao-pyramid-',
+  'yubao-ten-band-',
 ] as const;
 
 const EXEMPT_META_KEYS = new Set<string>([
