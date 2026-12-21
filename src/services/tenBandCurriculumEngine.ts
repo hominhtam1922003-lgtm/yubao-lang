@@ -30,8 +30,11 @@ export interface BandDictWord {
   ex?: BandDictExample[];
 }
 
+export type BandDictCharEntry = readonly [hanViet: string, pinyinHint: string];
+
 interface RawDictPayload {
   words: BandDictWord[];
+  chars?: Record<string, BandDictCharEntry>;
 }
 
 export interface BandMicroUnit {
@@ -45,9 +48,10 @@ export interface BandMicroUnit {
 const BAND_PROGRESS_KEY = 'yubao-ten-band-done-units-v1';
 
 let cachedWords: BandDictWord[] | null = null;
+let cachedChars: Record<string, BandDictCharEntry> | null = null;
 let inflightLoad: Promise<BandDictWord[]> | null = null;
 
-/** Nạp kho 6.331 từ đã niêm phong (`.ybc` ở production, `.json` ở dev/test) có bộ nhớ đệm. */
+/** Nạp kho từ điển đã niêm phong (`.ybc` ở production, `.json` ở dev/test) có bộ nhớ đệm (kèm bảng `chars` 10.848 chữ). */
 export async function loadTenBandDictionaryWords(): Promise<BandDictWord[]> {
   if (cachedWords) return cachedWords;
   if (inflightLoad) return inflightLoad;
@@ -72,6 +76,7 @@ export async function loadTenBandDictionaryWords(): Promise<BandDictWord[]> {
           const parsed = JSON.parse(jsonText) as RawDictPayload;
           if (parsed && Array.isArray(parsed.words)) {
             cachedWords = parsed.words;
+            cachedChars = parsed.chars ?? {};
             return parsed.words;
           }
         }
@@ -85,6 +90,7 @@ export async function loadTenBandDictionaryWords(): Promise<BandDictWord[]> {
         const parsed = (await res.json()) as RawDictPayload;
         if (parsed && Array.isArray(parsed.words)) {
           cachedWords = parsed.words;
+          cachedChars = parsed.chars ?? {};
           return parsed.words;
         }
       }
@@ -96,6 +102,14 @@ export async function loadTenBandDictionaryWords(): Promise<BandDictWord[]> {
   })();
 
   return inflightLoad;
+}
+
+/** Trả bảng 10.848 chữ đơn `[hanViet, pinyinHint]` từ cùng lần nạp `zh-dictionary.ybc` (0 request thêm). */
+export async function loadTenBandDictionaryChars(): Promise<Record<string, BandDictCharEntry>> {
+  if (!cachedChars) {
+    await loadTenBandDictionaryWords();
+  }
+  return cachedChars ?? {};
 }
 
 const CJK_CHAR_RE = /[\u4e00-\u9fff]/g;

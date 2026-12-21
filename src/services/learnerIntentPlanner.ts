@@ -41,6 +41,115 @@ const GOAL_META: Record<LearningGoalId, { labelVi: string; practiceKind: 'radio'
   kids: { labelVi: 'Học vui cho bé', practiceKind: 'stories' },
 };
 
+const GOAL_PRIORITY_TOPICS: Record<LearningGoalId, readonly number[]> = {
+  hsk_full: [1, 2, 3, 4, 5, 6, 7, 8],
+  work_business: [1, 2, 3, 5, 12, 15, 25, 26, 27, 28],
+  travel_crash: [1, 3, 5, 6, 7, 8, 13, 21, 28],
+  daily_life: [1, 2, 3, 4, 5, 6, 7, 9, 10, 14, 15, 16],
+  taiwan_trad: [1, 2, 3, 4, 5, 6, 7, 8, 10, 15, 21, 22],
+  study_abroad: [1, 2, 3, 11, 17, 21, 22, 24, 25, 26, 27],
+  kids: [1, 3, 4, 6, 10],
+};
+
+export function getGoalPriorityTopicIds(goalId: LearningGoalId): readonly number[] {
+  return GOAL_PRIORITY_TOPICS[goalId] ?? GOAL_PRIORITY_TOPICS.daily_life;
+}
+
+export function resolveGoalAwareStartPlan(opts: {
+  lang: ActiveLanguage;
+  level: number;
+  ageBand: string;
+  learningGoal?: LearningGoalId;
+  autostart?: boolean;
+  useGoalPyramid?: boolean;
+}): {
+  stage: 1 | 2 | 3 | 4;
+  lessonHref: string;
+  shortTitle: string;
+  descVi: string;
+  usesPyramid: boolean;
+} {
+  const { lang, level, ageBand, autostart = false, useGoalPyramid = true } = opts;
+  const suffix = autostart ? '?autostart=1' : '';
+  if (ageBand === '4-6') {
+    return {
+      stage: 1,
+      lessonHref: `${lang === 'zh' ? '#/duo/unit/1/1' : `#/${lang}/lesson/1/1`}${suffix}`,
+      shortTitle: 'Bài 1 · Nghe & Chạm hình',
+      descVi: 'chế độ 4–6 tuổi: 2–3 từ lõi, nghe tiếng + chạm hình lớn, không bắt viết nét hay gõ chữ',
+      usesPyramid: false,
+    };
+  }
+  const goalId = normalizeLearningGoal(opts.learningGoal);
+  // ZH với mục tiêu cụ thể (chỉ khi user đã qua Màn 2 chọn mục tiêu): điều hướng thẳng vào Kim Tự Tháp 1→2→3→4+
+  if (useGoalPyramid && lang === 'zh' && goalId !== 'kids' && goalId !== 'hsk_full') {
+    const label = GOAL_META[goalId].labelVi;
+    const lvNote =
+      level >= 2
+        ? `lọc nhanh chữ cơ bản chưa chắc → học hết chữ đơn 1 chữ "${label}" → mới ghép 2→3→4+ chữ`
+        : `học trọn chữ đơn 1 chữ "${label}" → ghép 2 chữ nối cầu → 3→4+ chữ`;
+    return {
+      stage: 1,
+      lessonHref: `#/pyramid?mode=goal&goal=${encodeURIComponent(goalId)}&level=${Math.max(1, Math.min(5, level))}`,
+      shortTitle: `Kim Tự Tháp · ${label}`,
+      descVi: lvNote,
+      usesPyramid: true,
+    };
+  }
+  if (useGoalPyramid && lang === 'zh' && goalId === 'hsk_full' && level <= 1) {
+    return {
+      stage: 1,
+      lessonHref: `#/pyramid?mode=global&goal=hsk_full&level=1`,
+      shortTitle: 'Kim Tự Tháp Toàn Kho (1.571 chữ đơn trước)',
+      descVi: 'học xong 100% 1.571 chữ đơn rồi mới lên 2 chữ → 3 chữ → 4+ chữ',
+      usesPyramid: true,
+    };
+  }
+  if (level >= 5 && ageBand === 'adult') {
+    return {
+      stage: 4,
+      lessonHref: `${lang === 'zh' ? '#/duo/unit/25/1' : `#/${lang}/lesson/13/1`}${suffix}`,
+      shortTitle: 'Chặng 4 · Giao tiếp chuyên sâu',
+      descVi: 'vào thẳng Chặng 4 giao tiếp chuyên sâu',
+      usesPyramid: false,
+    };
+  }
+  if (level === 4) {
+    return {
+      stage: 3,
+      lessonHref: `${lang === 'zh' ? '#/duo/unit/17/1' : `#/${lang}/lesson/9/1`}${suffix}`,
+      shortTitle: 'Chặng 3 · Đọc hiểu & trò chuyện',
+      descVi: 'vào thẳng Chặng 3 đọc hiểu & trò chuyện nhiều chủ đề',
+      usesPyramid: false,
+    };
+  }
+  if (level === 3) {
+    return {
+      stage: 2,
+      lessonHref: `${lang === 'zh' ? '#/duo/unit/9/1' : `#/${lang}/lesson/5/1`}${suffix}`,
+      shortTitle: 'Chặng 2 · Giao tiếp hằng ngày',
+      descVi: 'vào thẳng Chặng 2 giao tiếp đời sống hằng ngày',
+      usesPyramid: false,
+    };
+  }
+  if (level === 2) {
+    return {
+      stage: 1,
+      lessonHref: `${lang === 'zh' ? '#/duo/unit/2/1' : `#/${lang}/lesson/2/1`}${suffix}`,
+      shortTitle: 'Cấp 1 · Chủ đề 2',
+      descVi: 'vào ngay Chủ đề 2 kèm đủ bài ghép câu & phiên âm',
+      usesPyramid: false,
+    };
+  }
+  return {
+    stage: 1,
+    lessonHref: `${lang === 'zh' ? '#/duo/unit/1/1' : `#/${lang}/lesson/1/1`}${suffix}`,
+    shortTitle: 'Bài 1 · Chào hỏi đầu tiên',
+    descVi: 'vào thẳng Bài 1 dưới 60 giây, mặc định bật phiên âm hỗ trợ',
+    usesPyramid: false,
+  };
+}
+
 export function normalizeLearningGoal(raw?: string, fallbackReason?: string): LearningGoalId {
   const v = (raw || fallbackReason || 'daily_life').trim();
   if (

@@ -109,7 +109,10 @@ export async function renderMasteryAndGenZScreen(
             <h1 style="margin:3px 0 4px;font-size:21px;font-weight:900;color:var(--ac-ink);">Lộ Trình Trọn Bộ 10 Bậc (300 → 11.500+ từ)</h1>
             <div style="font-size:13px;color:var(--ac-muted);">Mọi từ vựng đã học ở Lộ trình Giao tiếp tự động cộng dồn vào đồ thị 10 Bậc — phủ đầy đủ trọn bộ 11.533 mục từ từ Bậc 1 đến Bậc 10 theo thứ tự 1→2→3→4+ chữ, 0 rò chữ chưa học.</div>
           </div>
-          <a href="#/exam-hall" class="btn btn-sm btn-comm">Mở Phòng Thi Thực Tế →</a>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="#/pyramid?mode=global&goal=hsk_full" class="btn btn-sm btn-soft">Kim Tự Tháp Toàn Kho (1→2→3→4+) →</a>
+            <a href="#/exam-hall" class="btn btn-sm btn-comm">Mở Phòng Thi Thực Tế →</a>
+          </div>
         </div>
       </section>
 

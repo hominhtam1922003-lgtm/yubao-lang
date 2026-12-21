@@ -23,6 +23,7 @@ import { buildMorphemeBreakdown } from '../services/staircaseCurriculumCompiler'
 import {
   getBandMicroUnit,
   getCumulativeTaughtBandContext,
+  loadTenBandDictionaryChars,
   loadTenBandDictionaryWords,
   markBandUnitCompleted,
   pickZeroLeakBandExample,
@@ -181,10 +182,11 @@ export async function renderBandLessonScreen(
   const safeBand = Math.max(1, Math.min(10, Math.round(bandNum || 1)));
   const safeUnit = Math.max(1, Math.round(unitNum || 1));
 
-  const [progress, settings, allWords] = await Promise.all([
+  const [progress, settings, allWords, dictChars] = await Promise.all([
     ensureProgress(),
     ensureSettings(),
     loadTenBandDictionaryWords(),
+    loadTenBandDictionaryChars(),
     preloadLangAudioManifest('zh').catch(() => null),
   ]);
   const body = renderAppShell({ root, lang: 'zh', progress, settings });
@@ -208,6 +210,15 @@ export async function renderBandLessonScreen(
     if (w.h.length === 1 && !singleCharLookup.has(w.h)) {
       singleCharLookup.set(w.h, { pinyin: w.p, meaningVi: w.v, hanViet: w.hv });
     }
+  }
+  for (const [ch, entry] of Object.entries(dictChars)) {
+    if (singleCharLookup.has(ch) || !Array.isArray(entry)) continue;
+    const hv = String(entry[0] || '').trim();
+    const py = String(entry[1] || '').trim();
+    singleCharLookup.set(ch, {
+      pinyin: py && py !== '*' ? py : undefined,
+      hanViet: hv ? hv.toUpperCase() : undefined,
+    });
   }
   for (const tw of taughtWords) {
     if (tw.h.length === 1) taughtSingleSet.add(tw.h);

@@ -61,6 +61,8 @@ export function prefetchRouteModule(hash: string): void {
     void import('./screens/MockTestScreen').catch(noop);
   } else if (p0 === 'mastery-path' || p0 === 'mastery' || p0 === 'genz-lab' || p0 === 'band-readings') {
     void import('./screens/MasteryAndGenZScreen').catch(noop);
+  } else if (p0 === 'pyramid' || p0 === 'pyramid-lesson') {
+    void import('./screens/PyramidPathScreen').catch(noop);
   } else if (p0 === 'band-lesson') {
     void import('./screens/BandLessonScreen').catch(noop);
   } else if (p0 === 'exam-hall') {
@@ -267,6 +269,7 @@ function isReturnableAppRoute(hash: string): boolean {
     p0 === 'mastery' ||
     p0 === 'band-readings' ||
     p0 === 'genz-lab' ||
+    p0 === 'pyramid' ||
     p0 === 'exam-hall'
   ) {
     return true;
@@ -594,6 +597,33 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             const initialTab = parts[0] === 'genz-lab' ? 'genz' : parts[0] === 'band-readings' ? 'readings' : 'mastery';
             const bandArg = parts[0] === 'band-readings' && parts[1] ? Number(parts[1]) : undefined;
             cleanup = await renderMasteryAndGenZScreen(root, initialTab, bandArg);
+          }
+        } else if (parts[0] === 'pyramid') {
+          if (isPreschoolProfile) {
+            renderPreschoolBlockedCard(root, 'pyramid', 'Kim Tự Tháp 1→2→3→4+ chữ', '#/path');
+          } else {
+            if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
+            if (seq !== navSeq) return;
+            const { renderPyramidPathScreen } = await safeDynamicImport(() => import('./screens/PyramidPathScreen'));
+            if (seq !== navSeq) return;
+            const qIdx = curHashForHistory.indexOf('?');
+            const qParams = qIdx >= 0 ? new URLSearchParams(curHashForHistory.slice(qIdx + 1)) : undefined;
+            cleanup = await renderPyramidPathScreen(root, qParams);
+          }
+        } else if (parts[0] === 'pyramid-lesson') {
+          if (isPreschoolProfile) {
+            renderPreschoolBlockedCard(root, 'pyramid-lesson', 'Bài học Kim Tự Tháp', '#/path');
+          } else {
+            if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
+            if (seq !== navSeq) return;
+            const modeArg = parts[1] || 'goal';
+            const goalArg = parts[2] || 'travel_crash';
+            const unitArg = Number(parts[3]) || 1;
+            const qIdx = curHashForHistory.indexOf('?');
+            const qParams = qIdx >= 0 ? new URLSearchParams(curHashForHistory.slice(qIdx + 1)) : undefined;
+            const { renderPyramidLessonScreen } = await safeDynamicImport(() => import('./screens/PyramidPathScreen'));
+            if (seq !== navSeq) return;
+            cleanup = await renderPyramidLessonScreen(root, modeArg, goalArg, unitArg, qParams);
           }
         } else if (parts[0] === 'band-lesson') {
           if (isPreschoolProfile) {

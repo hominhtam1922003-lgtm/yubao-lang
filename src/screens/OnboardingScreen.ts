@@ -34,6 +34,7 @@ import {
   stopLangSpeech,
 } from '../services/langSpeech';
 import { applyAccessibilityDocumentClasses, getAccessibilityPrefs, setFontScale } from '../services/accessibilityPrefs';
+import { resolveGoalAwareStartPlan } from '../services/learnerIntentPlanner';
 import { setHanziScriptMode } from '../utils/hanziScript';
 import { bindInAppBrowserBanner, renderInAppBrowserBannerHtml } from '../services/platformEnv';
 import { ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
@@ -175,54 +176,10 @@ function resolveLevelStartPlan(
   level: number,
   ageBand: AgeBand,
   autostart = false,
+  learningGoal?: LearningGoalId,
+  useGoalPyramid = true,
 ): { stage: 1 | 2 | 3 | 4; lessonHref: string; shortTitle: string; descVi: string } {
-  const suffix = autostart ? '?autostart=1' : '';
-  if (ageBand === '4-6') {
-    return {
-      stage: 1,
-      lessonHref: `${lang === 'zh' ? '#/duo/unit/1/1' : `#/${lang}/lesson/1/1`}${suffix}`,
-      shortTitle: 'Bài 1 · Nghe & Chạm hình',
-      descVi: 'chế độ 4–6 tuổi: 2–3 từ lõi, nghe tiếng + chạm hình lớn, không bắt viết nét hay gõ chữ',
-    };
-  }
-  if (level >= 5 && ageBand === 'adult') {
-    return {
-      stage: 4,
-      lessonHref: `${lang === 'zh' ? '#/duo/unit/25/1' : `#/${lang}/lesson/13/1`}${suffix}`,
-      shortTitle: 'Chặng 4 · Giao tiếp chuyên sâu',
-      descVi: 'vào thẳng Chặng 4 giao tiếp chuyên sâu',
-    };
-  }
-  if (level === 4) {
-    return {
-      stage: 3,
-      lessonHref: `${lang === 'zh' ? '#/duo/unit/17/1' : `#/${lang}/lesson/9/1`}${suffix}`,
-      shortTitle: 'Chặng 3 · Đọc hiểu & trò chuyện',
-      descVi: 'vào thẳng Chặng 3 đọc hiểu & trò chuyện nhiều chủ đề',
-    };
-  }
-  if (level === 3) {
-    return {
-      stage: 2,
-      lessonHref: `${lang === 'zh' ? '#/duo/unit/9/1' : `#/${lang}/lesson/5/1`}${suffix}`,
-      shortTitle: 'Chặng 2 · Giao tiếp hằng ngày',
-      descVi: 'vào thẳng Chặng 2 giao tiếp đời sống hằng ngày',
-    };
-  }
-  if (level === 2) {
-    return {
-      stage: 1,
-      lessonHref: `${lang === 'zh' ? '#/duo/unit/2/1' : `#/${lang}/lesson/2/1`}${suffix}`,
-      shortTitle: 'Cấp 1 · Chủ đề 2',
-      descVi: 'vào ngay Chủ đề 2 kèm đủ bài ghép câu & phiên âm',
-    };
-  }
-  return {
-    stage: 1,
-    lessonHref: `${lang === 'zh' ? '#/duo/unit/1/1' : `#/${lang}/lesson/1/1`}${suffix}`,
-    shortTitle: 'Bài 1 · Chào hỏi đầu tiên',
-    descVi: 'vào thẳng Bài 1 dưới 60 giây, mặc định bật phiên âm hỗ trợ',
-  };
+  return resolveGoalAwareStartPlan({ lang, level, ageBand, learningGoal, autostart, useGoalPyramid });
 }
 
 const OB_DRAFT_SESSION_KEY = 'yubao-onboarding-draft-v1';
@@ -315,7 +272,9 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
     const band = selectedAgeBand;
     const isChild = isChildAgeBand(band);
     const effectiveLevel = band === '4-6' ? 1 : band === '7-11' ? Math.min(2, selectedLevel) : selectedLevel;
-    const startPlan = resolveLevelStartPlan(selectedLang, effectiveLevel, band, autostart);
+    const effectiveGoalForPlan: LearningGoalId = isChild ? 'kids' : selectedLearningGoal;
+    // Ở Màn 1 ("Học thử Bài 1 ngay"), người mới chưa chọn mục tiêu -> vào thẳng Bài 1 <60s; chỉ định tuyến Kim Tự Tháp khi ở Màn 2
+    const startPlan = resolveLevelStartPlan(selectedLang, effectiveLevel, band, autostart, effectiveGoalForPlan, step === 1);
     const rawTrack: CurriculumTrack = 'co-ban';
     const chosenTrack = resolveSafeTrackForSettings(rawTrack, { ageBand: band });
     // YL-014: Người mới / Chặng 1 mặc định luôn BẬT Pinyin & Furigana!
@@ -515,6 +474,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
         isPreschool ? 1 : isPrimaryKid ? Math.min(2, selectedLevel) : selectedLevel,
         band,
         true,
+        isPreschool ? 'kids' : selectedLearningGoal,
       );
 
       contentHtml = `

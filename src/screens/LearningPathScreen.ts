@@ -737,15 +737,15 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                             ? 'Đọc hiểu (Pinyin từ mới)'
                             : 'Chuyên sâu (Ẩn Pinyin mặc định)';
             const reasonMeta: Record<string, { label: string; cta: string; href: string }> = {
-              hsk_full: { label: 'Lộ trình toàn diện 4 kỹ năng từ cơ bản đến chuyên sâu', cta: 'Kiểm tra →', href: '#/mock-test' },
-              work_business: { label: 'Ưu tiên giao tiếp công sở & kinh doanh', cta: 'Kiểm tra →', href: '#/mock-test' },
-              travel_crash: { label: 'Cấp tốc 14 ngày · Ưu tiên nghe nói sinh tồn', cta: 'Radio →', href: '#/radio' },
-              daily_life: { label: 'Giao tiếp đời sống · Truyện & SingLab', cta: 'Học qua nhạc →', href: '#/songs' },
-              taiwan_trad: { label: 'Tiếng Trung Phồn thể · Đài Loan (TOCFL)', cta: 'Từ điển →', href: '#/dictionary' },
-              study_abroad: { label: 'Du học & săn học bổng · Đọc & viết học thuật', cta: 'Kiểm tra →', href: '#/mock-test' },
-              career: { label: 'Ưu tiên giao tiếp công sở', cta: 'Kiểm tra →', href: '#/mock-test' },
+              hsk_full: { label: 'Trọn bộ chuẩn HSK · Kim Tự Tháp Toàn Kho', cta: 'Tháp Toàn kho →', href: '#/pyramid?mode=global&goal=hsk_full' },
+              work_business: { label: 'Công sở & kinh doanh · Kim Tự Tháp 1→2→3→4+', cta: 'Tháp Công sở →', href: `#/pyramid?mode=goal&goal=work_business&level=${Math.max(1, Math.min(5, settings.startingLevel ?? 1))}` },
+              travel_crash: { label: 'Du lịch cấp tốc · Kim Tự Tháp 1→2→3→4+ chữ', cta: 'Tháp Du lịch →', href: `#/pyramid?mode=goal&goal=travel_crash&level=${Math.max(1, Math.min(5, settings.startingLevel ?? 1))}` },
+              daily_life: { label: 'Giao tiếp đời sống · Kim Tự Tháp 1→2→3→4+', cta: 'Tháp Đời sống →', href: `#/pyramid?mode=goal&goal=daily_life&level=${Math.max(1, Math.min(5, settings.startingLevel ?? 1))}` },
+              taiwan_trad: { label: 'Phồn thể · Đài Loan (TOCFL) · Kim Tự Tháp', cta: 'Tháp Đài Loan →', href: `#/pyramid?mode=goal&goal=taiwan_trad&level=${Math.max(1, Math.min(5, settings.startingLevel ?? 1))}` },
+              study_abroad: { label: 'Du học & học thuật · Kim Tự Tháp 1→2→3→4+', cta: 'Tháp Du học →', href: `#/pyramid?mode=goal&goal=study_abroad&level=${Math.max(1, Math.min(5, settings.startingLevel ?? 1))}` },
+              career: { label: 'Công sở & kinh doanh · Kim Tự Tháp 1→2→3→4+', cta: 'Tháp Công sở →', href: `#/pyramid?mode=goal&goal=work_business&level=${Math.max(1, Math.min(5, settings.startingLevel ?? 1))}` },
               exam: { label: 'Ôn đều 4 kỹ năng', cta: 'Kiểm tra →', href: '#/mock-test' },
-              travel: { label: 'Ưu tiên nghe nói thực chiến', cta: 'Radio →', href: '#/radio' },
+              travel: { label: 'Du lịch cấp tốc · Kim Tự Tháp 1→2→3→4+ chữ', cta: 'Tháp Du lịch →', href: `#/pyramid?mode=goal&goal=travel_crash&level=${Math.max(1, Math.min(5, settings.startingLevel ?? 1))}` },
               culture: { label: 'Ưu tiên đọc hiểu', cta: 'Truyện →', href: '#/stories' },
               brain: { label: 'Ôn tập nhẹ nhàng mỗi ngày', cta: 'Ôn tập →', href: '#/review' },
             };
@@ -843,6 +843,11 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         const bigUpdateStripHtml =
           activeBand === '12+' || activeBand === 'adult'
             ? `<section class="yc-big-hub-strip" data-big-update-hub aria-label="Hệ sinh thái Nâng cao Yubao">
+                <a href="#/pyramid?mode=goal&goal=${encodeURIComponent(settings.learningGoal && settings.learningGoal !== 'kids' ? settings.learningGoal : 'travel_crash')}&level=${Math.max(1, Math.min(5, settings.startingLevel ?? 1))}" class="yc-big-hub-card is-accent">
+                  <div class="yc-big-hub-kicker">Mới · 1→2→3→4+ Nối Cầu</div>
+                  <div class="yc-big-hub-title">Kim Tự Tháp Theo Nhu Cầu</div>
+                  <div class="yc-big-hub-sub">Học hết 1 chữ gốc (1.571 chữ) trước khi lên 2–3–4+ chữ</div>
+                </a>
                 <a href="#/mastery-path" class="yc-big-hub-card">
                   <div class="yc-big-hub-kicker">N-Chặng · Shared Mastery</div>
                   <div class="yc-big-hub-title">Trọn bộ 10 Bậc</div>
@@ -853,7 +858,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                   <div class="yc-big-hub-title">Gen Z · Hot Mạng Trung</div>
                   <div class="yc-big-hub-sub">Nguồn gốc meme, cảnh báo ngữ cảnh &amp; từ chuẩn</div>
                 </a>
-                <a href="#/exam-hall" class="yc-big-hub-card is-accent">
+                <a href="#/exam-hall" class="yc-big-hub-card">
                   <div class="yc-big-hub-kicker">Tier 1–4 · 2 Camera DET · Ed25519</div>
                   <div class="yc-big-hub-title">Phòng Thi Thực Tế</div>
                   <div class="yc-big-hub-sub">Khóa đồng hồ 4 kỹ năng, Sandbox IME &amp; Hồ Sơ Số</div>
