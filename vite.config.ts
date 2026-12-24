@@ -32,7 +32,7 @@ export default defineConfig({
     strictPort: true,
     headers: SECURITY_HEADERS,
     watch: {
-      ignored: ['**/reference/**'],
+      ignored: ['**/reference/**', '**/public/audio/**', '**/dist/**', '**/dist-mirror/**'],
     },
   },
   preview: {

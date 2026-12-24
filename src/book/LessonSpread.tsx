@@ -29,7 +29,13 @@ import {
   type ProgressSnapshot,
   type QuizQuestion,
 } from '../core/worldStore';
-import { playHanziAudio, stopHanziAudio, subscribeAudioState } from '../core/audio';
+import {
+  playHanziAudio,
+  playHanziAudioAsync,
+  preloadPaddedAudio,
+  stopHanziAudio,
+  subscribeAudioState,
+} from '../core/audio';
 import { playBookChime } from '../core/pageSound';
 import { startLanguageMicSession, type MicResult } from '../core/speechMic';
 import {
@@ -171,7 +177,9 @@ export function LessonSpread({
   const [mobilePane, setMobilePane] = useState<'study' | 'practice'>('study');
   const [playingAudioKey, setPlayingAudioKey] = useState<string | null>(null);
   const [isPlayingAll, setIsPlayingAll] = useState(false);
+  const [shadowCue, setShadowCue] = useState<string | null>(null);
   const playAllTimersRef = useRef<number[]>([]);
+  const shadowRunIdRef = useRef(0);
   const [micState, setMicState] = useState<MicResult | null>(null);
   const [micLevel, setMicLevel] = useState(0);
   const stopMicRef = useRef<(() => void) | null>(null);
@@ -234,10 +242,20 @@ export function LessonSpread({
   }, []);
 
   const stopPlayAll = () => {
+    shadowRunIdRef.current++;
     for (const id of playAllTimersRef.current) window.clearTimeout(id);
     playAllTimersRef.current = [];
     setIsPlayingAll(false);
+    setShadowCue(null);
   };
+
+  // Pre-warm zero-clip padded WAV audio for all words in this lesson on mount
+  useEffect(() => {
+    preloadPaddedAudio(
+      lesson.w.map((id) => corpus.atoms[id]?.a),
+      corpus.audioBaseUrl,
+    );
+  }, [lesson.id, corpus]);
 
   // Reset state whenever turning to another lesson page
   useEffect(() => {
@@ -277,41 +295,101 @@ export function LessonSpread({
     };
   }, []);
 
-  const handlePlayAllWords = () => {
+  const waitShadowPause = (ms: number, runId: number) =>
+    new Promise<boolean>((resolve) => {
+      const tid = window.setTimeout(() => {
+        resolve(shadowRunIdRef.current === runId);
+      }, ms);
+      playAllTimersRef.current.push(tid);
+    });
+
+  // Single-word Echo Shadowing: Listen clear (0.68–0.70x) -> Pause -> Slow confirm -> Repeat pause
+  const handleShadowWord = async (wordId: string) => {
+    const a = corpus.atoms[wordId];
+    if (!a) return;
+    if (shadowCue && !isPlayingAll) {
+      stopPlayAll();
+      stopHanziAudio();
+      return;
+    }
+    stopPlayAll();
+    stopMicRef.current?.();
+    stopMicRef.current = null;
+    const runId = ++shadowRunIdRef.current;
+    const clearRate = profile.audioRate;
+    const slowRate = Math.max(0.56, Number((clearRate - 0.1).toFixed(2)));
+
+    setShadowCue(`Lần 1 · Nghe rõ「${wordId}」(${clearRate.toFixed(2)}x)...`);
+    const ok1 = await playHanziAudioAsync(wordId, a.a, corpus.audioBaseUrl, clearRate, `sh1:${wordId}`, meta.bcp47);
+    if (!ok1 || shadowRunIdRef.current !== runId) return;
+
+    setShadowCue(`Nghỉ nhịp · chuẩn bị nghe chậm「${wordId}」...`);
+    if (!(await waitShadowPause(550, runId))) return;
+
+    setShadowCue(`Lần 2 · Nghe chậm chốt âm「${wordId}」(${slowRate.toFixed(2)}x)...`);
+    const ok2 = await playHanziAudioAsync(wordId, a.a, corpus.audioBaseUrl, slowRate, `sh2:${wordId}`, meta.bcp47);
+    if (!ok2 || shadowRunIdRef.current !== runId) return;
+
+    setShadowCue(`Đến lượt bạn đọc theo「${wordId}」!`);
+    if (!(await waitShadowPause(1700, runId))) return;
+    if (shadowRunIdRef.current === runId) setShadowCue(null);
+  };
+
+  // Sequential Lesson Shadowing: NEVER cuts off words — 2x clear/slow listen + 1.6s repeat pause per word
+  const handlePlayAllWords = async () => {
     if (isPlayingAll) {
       stopPlayAll();
       stopHanziAudio();
       return;
     }
+    stopPlayAll();
     stopMicRef.current?.();
     stopMicRef.current = null;
+    const runId = ++shadowRunIdRef.current;
     setIsPlayingAll(true);
-    const stepMs = profile.audioRate < 0.85 ? 1650 : 1350;
-    lesson.w.forEach((id, idx) => {
-      const tid = window.setTimeout(() => {
-        setSelectedIdx(idx);
-        const a = corpus.atoms[id];
-        if (a) speak(id, a.a, profile.audioRate, `sum:${id}`);
-      }, idx * stepMs);
-      playAllTimersRef.current.push(tid);
-    });
-    const endTid = window.setTimeout(() => {
+    const clearRate = profile.audioRate;
+    const slowRate = Math.max(0.56, Number((clearRate - 0.1).toFixed(2)));
+
+    for (let idx = 0; idx < lesson.w.length; idx++) {
+      if (shadowRunIdRef.current !== runId) return;
+      const id = lesson.w[idx];
+      const a = corpus.atoms[id];
+      if (!a) continue;
+      setSelectedIdx(idx);
+
+      setShadowCue(`Từ ${idx + 1}/${lesson.w.length} · Nghe rõ「${id}」(${clearRate.toFixed(2)}x)...`);
+      const ok1 = await playHanziAudioAsync(id, a.a, corpus.audioBaseUrl, clearRate, `sum:${id}`, meta.bcp47);
+      if (!ok1 || shadowRunIdRef.current !== runId) return;
+
+      if (!(await waitShadowPause(500, runId))) return;
+
+      setShadowCue(`Từ ${idx + 1}/${lesson.w.length} · Nghe chậm「${id}」(${slowRate.toFixed(2)}x)...`);
+      const ok2 = await playHanziAudioAsync(id, a.a, corpus.audioBaseUrl, slowRate, `sum-slow:${id}`, meta.bcp47);
+      if (!ok2 || shadowRunIdRef.current !== runId) return;
+
+      setShadowCue(`Đến lượt bạn đọc theo「${id}」(${a.p})...`);
+      if (!(await waitShadowPause(1650, runId))) return;
+    }
+
+    if (shadowRunIdRef.current === runId) {
       setIsPlayingAll(false);
-      playAllTimersRef.current = [];
-    }, lesson.w.length * stepMs + 250);
-    playAllTimersRef.current.push(endTid);
+      setShadowCue(null);
+    }
   };
 
   const curWordId = lesson.w[selectedIdx] ?? lesson.w[0];
   const curAtom = corpus.atoms[curWordId];
   const showPinyinInQuiz = profile.ageGroup === 'kid' || lesson.t <= 2;
 
-  // Dual Coding auto-audio: pronounce Guided & Listening prompts cleanly
+  // Dual Coding auto-audio: calm 280ms breathing pause so eyes settle before clear spoken prompt
   useEffect(() => {
     if (phase !== 'quiz') return;
     const q = quizQueue[qIdx];
     if (!q || (q.scaffold !== 'guided' && q.kind !== 'listen-to-hz')) return;
-    speak(q.atomId, q.atom.a, profile.audioRate, `quiz-auto:${q.atomId}:${qIdx}`);
+    const tid = window.setTimeout(() => {
+      speak(q.atomId, q.atom.a, profile.audioRate, `quiz-auto:${q.atomId}:${qIdx}`);
+    }, 280);
+    return () => window.clearTimeout(tid);
   }, [phase, qIdx, quizQueue]);
 
   // High-Scaffold 1-Word Lock Check options for the current character in 'learn' phase
@@ -603,7 +681,7 @@ export function LessonSpread({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
+  }, [phase, picked, qIdx, quizQueue, wrongAttempts, curAtom, curWordId, prevLesson, nextLesson, nextLessonUnlocked, justCompleted, profile.audioRate]);
 
   const canTurnNext = Boolean(nextLesson && (nextLessonUnlocked || justCompleted));
   const pageLeftNum = lesson.u * 2 - 1;
@@ -892,19 +970,36 @@ export function LessonSpread({
                 className={`bk-paper-btn ${playingAudioKey === normalAudioKey ? 'is-playing' : ''}`}
                 data-testid="btn-audio-normal"
                 aria-pressed={playingAudioKey === normalAudioKey}
-                onClick={() => speak(curWordId, curAtom.a, profile.audioRate, normalAudioKey)}
+                onClick={() => {
+                  stopPlayAll();
+                  speak(curWordId, curAtom.a, profile.audioRate, normalAudioKey);
+                }}
               >
                 <Volume2 size={15} />{' '}
-                {playingAudioKey === normalAudioKey ? 'Đang phát...' : `Nghe (${profile.audioRate}x)`}
+                {playingAudioKey === normalAudioKey
+                  ? 'Đang phát...'
+                  : `Nghe (${profile.audioRate.toFixed(2)}x)`}
               </button>
               <button
                 type="button"
                 className={`bk-paper-btn ${playingAudioKey === slowAudioKey ? 'is-playing' : ''}`}
                 data-testid="btn-audio-slow"
                 aria-pressed={playingAudioKey === slowAudioKey}
-                onClick={() => speak(curWordId, curAtom.a, 0.7, slowAudioKey)}
+                onClick={() => {
+                  stopPlayAll();
+                  speak(curWordId, curAtom.a, 0.58, slowAudioKey);
+                }}
               >
-                {playingAudioKey === slowAudioKey ? 'Đang đọc chậm...' : 'Nghe chậm (0.7x)'}
+                {playingAudioKey === slowAudioKey ? 'Đang đọc chậm...' : 'Nghe chậm (0.58x)'}
+              </button>
+              <button
+                type="button"
+                className={`bk-paper-btn ${shadowCue && !isPlayingAll ? 'is-playing' : ''}`}
+                data-testid="btn-audio-shadow"
+                aria-pressed={Boolean(shadowCue && !isPlayingAll)}
+                onClick={() => void handleShadowWord(curWordId)}
+              >
+                <Volume2 size={15} /> {shadowCue && !isPlayingAll ? 'Dừng đọc theo' : 'Đọc theo (2×)'}
               </button>
               <button
                 type="button"
@@ -942,6 +1037,13 @@ export function LessonSpread({
                 );
               })()}
             </div>
+
+            {shadowCue && (
+              <div className="bk-shadow-cue" role="status" aria-live="polite" data-testid="shadow-cue-banner">
+                <Volume2 size={14} />
+                <span>{shadowCue}</span>
+              </div>
+            )}
 
             {micState && (
               <div
@@ -1340,9 +1442,9 @@ export function LessonSpread({
                   type="button"
                   className={`bk-paper-btn ${isPlayingAll ? 'is-playing' : ''}`}
                   data-testid="btn-play-all"
-                  onClick={handlePlayAllWords}
+                  onClick={() => void handlePlayAllWords()}
                 >
-                  <Volume2 size={15} /> {isPlayingAll ? 'Đang đọc cả trang...' : 'Nghe cả bài'}
+                  <Volume2 size={15} /> {isPlayingAll ? 'Dừng đọc mẫu' : 'Nghe & Đọc theo cả bài'}
                 </button>
               </div>
 
@@ -1403,11 +1505,20 @@ export function LessonSpread({
           const id = microChecks[microIdx];
           const atom = corpus.atoms[id];
           const correctV = atom.v.split(/[;,]/)[0].trim();
-          const allT1 = Object.entries(corpus.atoms).filter(([k, a]) => a.t === 1 && k !== id);
           const opts = [{ label: correctV, ok: true }];
-          for (let i = 0; i < allT1.length && opts.length < 4; i += 37) {
-            const g = allT1[i][1].v.split(/[;,]/)[0].trim();
-            if (g && !opts.some((o) => o.label === g)) opts.push({ label: g, ok: false });
+          for (let li = 0; li < corpus.lessons.length && opts.length < 4; li += 5) {
+            const l = corpus.lessons[li];
+            if (l.t !== 1) continue;
+            for (const wid of l.w) {
+              if (wid === id) continue;
+              const a = corpus.atoms[wid];
+              if (!a) continue;
+              const g = a.v.split(/[;,]/)[0].trim();
+              if (g && !opts.some((o) => o.label === g)) {
+                opts.push({ label: g, ok: false });
+                break;
+              }
+            }
           }
           opts.sort((a, b) => a.label.localeCompare(b.label));
 
@@ -1541,9 +1652,9 @@ export function LessonSpread({
                         <button
                           type="button"
                           className="bk-mini-btn"
-                          onClick={() => speak(q.atomId, q.atom.a, 0.7, `ql-slow:${q.atomId}`)}
+                          onClick={() => speak(q.atomId, q.atom.a, 0.58, `ql-slow:${q.atomId}`)}
                         >
-                          Nghe chậm 0.7x
+                          Nghe chậm 0.58x
                         </button>
                       </div>
                     ) : q.kind === 'context-cloze' && q.clozeSentence ? (

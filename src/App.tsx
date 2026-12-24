@@ -285,7 +285,7 @@ export default function App() {
       setView('toc');
       setTocPanel('chapters');
       triggerTurn('open-in');
-    }, 520);
+    }, 240);
   };
 
   const handleCloseBook = () => {
@@ -498,18 +498,6 @@ export default function App() {
       data-paper={profile.paperTone}
       data-lang={profile.lang}
     >
-      <svg className="bk-svg-defs" aria-hidden="true">
-        <defs>
-          <filter id="bk-paper-grain">
-            <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="3" stitchTiles="stitch" result="noise" />
-            <feColorMatrix
-              type="matrix"
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.038 0"
-              result="grain"
-            />
-          </filter>
-        </defs>
-      </svg>
       <a href="#main-book-content" className="bk-skip-link">
         Bỏ qua tới nội dung chính
       </a>
@@ -524,10 +512,10 @@ export default function App() {
             <motion.div
               key="scene-shelf"
               className="bk-scene-wrap"
-              initial={{ opacity: 0, scale: 0.99 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.975 }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.14, ease: 'easeOut' }}
             >
               <LibraryBookshelfIntro
                 corpus={corpus}
@@ -543,10 +531,10 @@ export default function App() {
             <motion.div
               key={`scene-cover-${profile.lang}`}
               className="bk-scene-wrap"
-              initial={{ opacity: 0, y: 12, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.02 }}
-              transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.14, ease: 'easeOut' }}
             >
               <BookCover
                 corpus={corpus}
@@ -568,10 +556,10 @@ export default function App() {
               key={`scene-open-book-${profile.lang}`}
               className="bk-desk is-open"
               aria-label={`Quyển sách ${activeBookMeta.bookNameVi} đang mở trên bàn`}
-              initial={{ opacity: 0, scale: 0.985 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.985 }}
-              transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.14, ease: 'easeOut' }}
             >
               <AmbientDustCanvas mode={profile.deskAmbiance} />
               <div className="bk-book-wrapper">

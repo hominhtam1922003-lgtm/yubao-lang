@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-24T10:35:06.318Z",
+  "generatedAt": "2026-12-24T15:51:13.991Z",
   "languageCount": 8,
   "totalAtoms": 30452,
   "totalLessons": 10150,
-  "totalBytes": 11860244,
+  "totalBytes": 11860356,
   "languages": [
     {
       "id": "zh",
@@ -23,8 +23,8 @@
         "3": 803,
         "4": 582
       },
-      "bytes": 4126906,
-      "sha256": "5253fdce72ac20219501a9ede7e629a60c3adaddb411f0fec55bc247275f5d63",
+      "bytes": 4126920,
+      "sha256": "27730a1c9d22845b02ed099559935b5d30be969519080457810227dfe0f3622e",
       "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
     },
     {
@@ -44,8 +44,8 @@
         "3": 212,
         "4": 59
       },
-      "bytes": 1867002,
-      "sha256": "e9140534ac822f8c5348a8f05d73a9e95d01a798a1b648c3d5be2b864b6efa0b",
+      "bytes": 1867016,
+      "sha256": "e3eb64355ba0181fc0c2a850d06e1d5b5b1fe1eeb88a0c7b70b7b4597e8651d5",
       "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
     },
     {
@@ -65,8 +65,8 @@
         "3": 52,
         "4": 14
       },
-      "bytes": 677045,
-      "sha256": "3b517da7ac0a5744dcf3e41a35f49c57161457040abb15ceaa6901a247e6eea7",
+      "bytes": 677059,
+      "sha256": "a93446fd56221e79f66cf0598784409272dc0989a1cf63a56214c1eef86337d0",
       "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
     },
     {
@@ -86,8 +86,8 @@
         "3": 198,
         "4": 76
       },
-      "bytes": 1232843,
-      "sha256": "da70893aa34fb34ab28e2fc120b06d78ba14dd9f8cf15cadc0628f87aa4629c1",
+      "bytes": 1232857,
+      "sha256": "f09574c0b99e19bef8fb069eec627c0299ce534cf20a0d11f7e202e2115b86d1",
       "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
     },
     {
@@ -107,8 +107,8 @@
         "3": 240,
         "4": 83
       },
-      "bytes": 1220162,
-      "sha256": "59caec0427dcb116446f4eb9ce29b4798c7c63669b8720d391a49cd33493f121",
+      "bytes": 1220176,
+      "sha256": "bf9448109ab05b74d46b25350f58966fc307902feee2633ea9364b4e522bedb4",
       "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
     },
     {
@@ -128,8 +128,8 @@
         "3": 47,
         "4": 12
       },
-      "bytes": 1012683,
-      "sha256": "ff3d6b81258fbc1ed7b169931b973c11aba17fb1a015c4913c331d83e5ff979d",
+      "bytes": 1012697,
+      "sha256": "11717bb91d84441ec73134f0a417436875f10444d0a261751295b8f291779670",
       "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
     },
     {
@@ -149,8 +149,8 @@
         "3": 42,
         "4": 12
       },
-      "bytes": 1012355,
-      "sha256": "9b3c7c396aa40666c475f095f41355a5f89ef6294b565eeafbbd13fec0cbb7fb",
+      "bytes": 1012369,
+      "sha256": "47683019c32a5d573caafa60b614fafe67f11f23809e69ae570a5c6263cae878",
       "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
     },
     {
@@ -170,8 +170,8 @@
         "3": 24,
         "4": 12
       },
-      "bytes": 711248,
-      "sha256": "004e13be8e9ed57da30c6fd353b48b906b2db36331f89d078d32f1963dd62413",
+      "bytes": 711262,
+      "sha256": "b84288b3f6bea1028780fd0838bdcbb62878e60c858807669b156547cea9a833",
       "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
     }
   ]

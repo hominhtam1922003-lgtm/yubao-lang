@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import { ArrowRight, BookOpen, Check, Compass, Layers, Moon, Sparkles, Sun, Volume2, VolumeX } from 'lucide-react';
 import { FOREST_LANGUAGES, type CompiledCorpus, type LangId } from '../core/types';
 import type { LearnerProfile } from '../core/profileStore';
@@ -62,38 +61,12 @@ function InteractiveShelfVolume({
 }: InteractiveShelfVolumeProps) {
   return (
     <div className="lib-volume-slot" role="listitem">
-      <motion.button
+      <button
         type="button"
         data-testid={`shelf-book-${book.id}`}
-        className={`lib-hardcover ${isSelected ? 'is-selected' : ''} is-live`}
-        whileHover={!isPicking && !isSelected ? { y: -7 } : undefined}
+        className={`lib-hardcover is-live ${isSelected ? 'is-selected' : ''} ${isPicking ? 'is-picking' : ''} ${isDimmed ? 'is-dimmed' : ''}`}
         onMouseEnter={() => playPageFlipSound('hover')}
         onClick={onClickBook}
-        animate={
-          isPicking
-            ? {
-                y: 32,
-                scale: 1.08,
-                opacity: 0.92,
-                zIndex: 20,
-                transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
-              }
-            : isDimmed
-              ? { opacity: 0.34, scale: 0.95, transition: { duration: 0.2 } }
-              : isSelected
-                ? {
-                    y: -12,
-                    scale: 1.04,
-                    opacity: 1,
-                    transition: { type: 'spring', stiffness: 320, damping: 28 },
-                  }
-                : {
-                    y: 0,
-                    scale: 0.96,
-                    opacity: 0.93,
-                    transition: { duration: 0.2, ease: [0.16, 1, 0.3, 1] },
-                  }
-        }
         aria-pressed={isSelected}
       >
         <span className="lib-hc-spine" style={{ background: book.spineColor }} aria-hidden="true">
@@ -126,7 +99,7 @@ function InteractiveShelfVolume({
           </span>
         </span>
         <span className="lib-hc-pages" aria-hidden="true" />
-      </motion.button>
+      </button>
     </div>
   );
 }
@@ -201,7 +174,7 @@ export function LibraryBookshelfIntro({
       return;
     }
     setPickingLang(lang);
-    window.setTimeout(() => onPickBook(lang), 480);
+    window.setTimeout(() => onPickBook(lang), 200);
   };
 
   const handleBookClick = (lang: LangId) => {

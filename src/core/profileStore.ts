@@ -33,25 +33,25 @@ export const AGE_GROUPS: readonly AgeGroupSpec[] = [
     id: 'kid',
     labelVi: 'Thiếu nhi',
     rangeVi: '6–11 tuổi',
-    defaultRate: 0.78,
+    defaultRate: 0.68,
     fontScale: 1.12,
-    hintVi: 'Chữ lớn hơn, đọc chậm 0.78x, 3 lựa chọn gọn nhẹ, luôn hiện phiên âm đầy đủ.',
+    hintVi: 'Chữ lớn hơn, đọc chậm rõ 0.68x, 3 lựa chọn gọn nhẹ, luôn hiện phiên âm đầy đủ.',
   },
   {
     id: 'teen',
     labelVi: 'Học sinh',
     rangeVi: '12–17 tuổi',
-    defaultRate: 0.92,
+    defaultRate: 0.69,
     fontScale: 1.03,
-    hintVi: 'Tốc độ đọc rõ 0.92x, kèm phân tích gốc từ và cấu tạo từ ghép.',
+    hintVi: 'Tốc độ đọc rõ 0.69x, bắt trọn thanh điệu & phân tích cấu tạo từ ghép.',
   },
   {
     id: 'adult',
     labelVi: 'Người lớn',
     rangeVi: '18+ tuổi',
-    defaultRate: 1.0,
+    defaultRate: 0.7,
     fontScale: 1.0,
-    hintVi: 'Tốc độ tự nhiên 1.0x, tối ưu phản xạ đọc & cấu trúc ngôn ngữ.',
+    hintVi: 'Tốc độ chuẩn rõ 0.70x, tròn âm đầu-đuôi, dễ bắt phát âm & thanh điệu.',
   },
 ];
 
@@ -65,6 +65,7 @@ export interface LearnerProfile {
   lockMode: LockMode;
   activeRing: WorldRing;
   audioRate: number;
+  audioRateVersion?: number;
   lastLessonId: string | null;
   bookOpened: boolean;
   foleyEnabled: boolean;
@@ -75,6 +76,7 @@ export interface LearnerProfile {
 
 const PROFILE_KEY = 'linhthu-book-profile-v1';
 const FAMILY_KEY = 'moc-thu-family-profiles-v1';
+const AUDIO_RATE_SCHEMA_VERSION = 2;
 
 export function getAgeGroupSpec(id: AgeGroup): AgeGroupSpec {
   return AGE_GROUPS.find((a) => a.id === id) ?? AGE_GROUPS[2];
@@ -141,7 +143,8 @@ export function createDefaultProfile(): LearnerProfile {
     ageGroup: 'adult',
     lockMode: 'ring-wave',
     activeRing: 1,
-    audioRate: 1.0,
+    audioRate: 0.7,
+    audioRateVersion: AUDIO_RATE_SCHEMA_VERSION,
     lastLessonId: null,
     bookOpened: false,
     foleyEnabled: true,
@@ -169,12 +172,14 @@ export function loadLearnerProfile(): LearnerProfile {
     const lockMode: LockMode = p.lockMode === 'full-tree' ? 'full-tree' : 'ring-wave';
     const ringNum = Number(p.activeRing);
     const activeRing = (ringNum >= 1 && ringNum <= 7 ? ringNum : 1) as WorldRing;
+    // Migrate legacy 0.78–1.0x profiles once to the clear 0.68–0.70x learning pace
+    const isCurrentAudioSchema = p.audioRateVersion === AUDIO_RATE_SCHEMA_VERSION;
     const audioRate =
-      typeof p.audioRate === 'number' && p.audioRate >= 0.6 && p.audioRate <= 1.25
+      isCurrentAudioSchema && typeof p.audioRate === 'number' && p.audioRate >= 0.5 && p.audioRate <= 1.25
         ? p.audioRate
         : getAgeGroupSpec(ageGroup).defaultRate;
 
-    return {
+    const hydrated: LearnerProfile = {
       profileId,
       authMode,
       name: typeof p.name === 'string' ? p.name : '',
@@ -184,6 +189,7 @@ export function loadLearnerProfile(): LearnerProfile {
       lockMode,
       activeRing,
       audioRate,
+      audioRateVersion: AUDIO_RATE_SCHEMA_VERSION,
       lastLessonId: typeof p.lastLessonId === 'string' ? p.lastLessonId : null,
       bookOpened: Boolean(p.bookOpened),
       foleyEnabled: typeof p.foleyEnabled === 'boolean' ? p.foleyEnabled : true,
@@ -194,6 +200,10 @@ export function loadLearnerProfile(): LearnerProfile {
           ? p.dailyGoalOverride
           : undefined,
     };
+    if (!isCurrentAudioSchema) {
+      saveLearnerProfile(hydrated);
+    }
+    return hydrated;
   } catch {
     return def;
   }

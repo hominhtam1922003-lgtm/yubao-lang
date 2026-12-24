@@ -173,11 +173,11 @@ export function BookCover({
 
       <motion.div
         className={`bk-desk-pairing ${isOpening ? 'is-opening' : ''}`}
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={
           isOpening
-            ? { opacity: 0.12, scale: 1.03, transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] } }
-            : { opacity: 1, y: 0, scale: 1, transition: { duration: 0.36, ease: [0.16, 1, 0.3, 1] } }
+            ? { opacity: 0.18, transition: { duration: 0.22, ease: 'easeOut' } }
+            : { opacity: 1, y: 0, transition: { duration: 0.2, ease: 'easeOut' } }
         }
       >
         {/* COLLECTOR FOLIO SOCIETY CLOTHBOUND HARDCOVER — rock-solid under cursor, majestic 3D swing open on click */}
@@ -223,8 +223,8 @@ export function BookCover({
               className="bk-tome-cover"
               animate={
                 isOpening
-                  ? { rotateY: -152, transition: { duration: 0.52, ease: [0.22, 1, 0.36, 1] } }
-                  : { rotateY: 0, transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] } }
+                  ? { rotateY: -135, transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } }
+                  : { rotateY: 0, transition: { duration: 0.18, ease: 'easeOut' } }
               }
             >
               <img src={bookMeta.coverImg} alt="" className="bk-tome-art" draggable={false} />

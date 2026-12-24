@@ -130,10 +130,15 @@ export function TableOfContentsSpread({
   const [lockedNotice, setLockedNotice] = useState<{ lesson: CompiledLesson; reason: string } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedThemeId, setSelectedThemeId] = useState<string | null>(null);
+  const [themeTierFilter, setThemeTierFilter] = useState<0 | WorldTier>(0);
+  const [themeVisibleCount, setThemeVisibleCount] = useState(32);
 
-  // Blitz inline state
+  // Blitz inline state (lazy-built only when Blitz panel is open)
   const [blitzRing, setBlitzRing] = useState<WorldRing>(profile.activeRing);
-  const blitzItems = useMemo(() => buildBlitzProbe(corpus, blitzRing, 20), [corpus, blitzRing]);
+  const blitzItems = useMemo(
+    () => (activePanel === 'blitz' ? buildBlitzProbe(corpus, blitzRing, 20) : []),
+    [corpus, blitzRing, activePanel],
+  );
   const [blitzIdx, setBlitzIdx] = useState(0);
   const [blitzPassed, setBlitzPassed] = useState<string[]>([]);
   const [blitzFailedId, setBlitzFailedId] = useState<string | null>(null);
@@ -199,13 +204,34 @@ export function TableOfContentsSpread({
     return out;
   }, [corpus, searchQuery]);
 
-  // Interference-Aware Smart FSRS-5 Review Queue & Live Memory Telemetry
-  const reviewQueue = useMemo(() => buildSmartFsrsQueue(progress, corpus), [progress, corpus]);
-  const memoryTelemetry = useMemo(
-    () => computeMemoryTelemetry(progress.fsrsCardsByAtom, progress.fsrsDueByAtom),
-    [progress.fsrsCardsByAtom, progress.fsrsDueByAtom],
+  // Interference-Aware Smart FSRS-5 Review Queue & Live Memory Telemetry (lazy-computed only when needed)
+  const needsReviewData = activePanel === 'review';
+  const reviewQueue = useMemo(
+    () =>
+      needsReviewData
+        ? buildSmartFsrsQueue(progress, corpus)
+        : { items: [], dueCount: evalState.dueCount, isInterferenceOrdered: false },
+    [needsReviewData, progress, corpus, evalState.dueCount],
   );
-  const topConfusions = useMemo(() => getTopConfusedPairs(progress, corpus, 4), [progress, corpus]);
+  const memoryTelemetry = useMemo(
+    () =>
+      activePanel === 'review' || activePanel === 'profile'
+        ? computeMemoryTelemetry(progress.fsrsCardsByAtom, progress.fsrsDueByAtom)
+        : {
+            trackedCount: 0,
+            learningCount: 0,
+            consolidatingCount: 0,
+            durableCount: 0,
+            fadingCount: 0,
+            avgRetrievabilityPct: 100,
+            avgStabilityDays: 0,
+          },
+    [activePanel, progress.fsrsCardsByAtom, progress.fsrsDueByAtom],
+  );
+  const topConfusions = useMemo(
+    () => (needsReviewData ? getTopConfusedPairs(progress, corpus, 4) : []),
+    [needsReviewData, progress, corpus],
+  );
 
   const currentReviewId = reviewQueue.items[reviewIdx % Math.max(1, reviewQueue.items.length)] ?? null;
   const currentReviewAtom = currentReviewId ? corpus.atoms[currentReviewId] : null;
@@ -225,20 +251,30 @@ export function TableOfContentsSpread({
     () => themesList.find((t) => t.id === selectedThemeId) ?? null,
     [themesList, selectedThemeId],
   );
-  const themeSampleWords = useMemo(() => {
-    if (!selectedThemeId) return [];
-    const out: { atomId: string; lesson: CompiledLesson }[] = [];
+  const themeMatches = useMemo(() => {
+    if (!selectedThemeId) return { all: [] as { atomId: string; lesson: CompiledLesson }[], starterLesson: null as CompiledLesson | null };
+    const all: { atomId: string; lesson: CompiledLesson }[] = [];
+    let starterLesson: CompiledLesson | null = null;
+    const completedSet = new Set(progress.completedLessonIds);
+
     for (const l of corpus.lessons) {
+      if (themeTierFilter !== 0 && l.t !== themeTierFilter) continue;
       for (const id of l.w) {
         const a = corpus.atoms[id];
         if (a?.th?.includes(selectedThemeId)) {
-          out.push({ atomId: id, lesson: l });
-          if (out.length >= 24) return out;
+          all.push({ atomId: id, lesson: l });
+          if (!starterLesson && !completedSet.has(l.id)) {
+            starterLesson = l;
+          }
+          if (all.length >= 160) break;
         }
       }
+      if (all.length >= 160) break;
     }
-    return out;
-  }, [corpus, selectedThemeId]);
+    if (!starterLesson && all.length > 0) starterLesson = all[0].lesson;
+    return { all, starterLesson };
+  }, [corpus, selectedThemeId, themeTierFilter, progress.completedLessonIds]);
+  const themeSampleWords = themeMatches.all.slice(0, themeVisibleCount);
 
   const handleLessonRowClick = (lesson: CompiledLesson) => {
     const status = evalState.statusByLesson.get(lesson.id) ?? 'locked';
@@ -752,7 +788,11 @@ export function TableOfContentsSpread({
                     type="button"
                     data-testid={`theme-card-${th.id}`}
                     className="bk-theme-card"
-                    onClick={() => setSelectedThemeId(th.id)}
+                    onClick={() => {
+                      setSelectedThemeId(th.id);
+                      setThemeTierFilter(0);
+                      setThemeVisibleCount(32);
+                    }}
                   >
                     <div className="bk-theme-top">
                       <strong>{th.nameVi}</strong>
@@ -765,12 +805,47 @@ export function TableOfContentsSpread({
             ) : (
               <>
                 <div className="bk-audit-summary">
-                  <strong>{activeTheme.nameVi}</strong>: {activeTheme.descVi} ({activeTheme.wordCount.toLocaleString('vi-VN')} từ; hiển thị {themeSampleWords.length} từ tiêu biểu).
+                  <strong>{activeTheme.nameVi}</strong>: {activeTheme.descVi} ({activeTheme.wordCount.toLocaleString('vi-VN')} từ · mở học tự do theo chủ đề).
                 </div>
+
+                {themeMatches.starterLesson && (
+                  <button
+                    type="button"
+                    className="bk-primary-cta"
+                    data-testid="btn-theme-start-study"
+                    onClick={() => onOpenLesson(themeMatches.starterLesson!)}
+                  >
+                    <Play size={15} />
+                    <span>
+                      Bắt đầu học chủ đề {activeTheme.nameVi} (Bài #{themeMatches.starterLesson.tu} · Tầng {themeMatches.starterLesson.t})
+                    </span>
+                    <ArrowRight size={15} />
+                  </button>
+                )}
+
+                <div className="bk-tier-tabs" role="tablist" aria-label="Lọc tầng từ trong chủ đề">
+                  {([0, 1, 2, 3, 4] as const).map((tierVal) => (
+                    <button
+                      key={tierVal}
+                      type="button"
+                      role="tab"
+                      aria-selected={themeTierFilter === tierVal}
+                      className={`bk-tier-tab ${themeTierFilter === tierVal ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setThemeTierFilter(tierVal);
+                        setThemeVisibleCount(32);
+                      }}
+                    >
+                      {tierVal === 0 ? 'Tất cả' : meta.tierLabels[tierVal - 1]}
+                    </button>
+                  ))}
+                </div>
+
                 <div className="bk-search-results">
                   {themeSampleWords.map(({ atomId, lesson }) => {
                     const a = corpus.atoms[atomId];
                     const st = evalState.statusByLesson.get(lesson.id) ?? 'locked';
+                    const isDone = st === 'verified' || st === 'provisional' || st === 'due';
                     return (
                       <div key={`${lesson.id}-${atomId}`} className="bk-search-row">
                         <div className="bk-search-hz">{atomId}</div>
@@ -793,14 +868,24 @@ export function TableOfContentsSpread({
                         </button>
                         <button
                           type="button"
-                          className="bk-mini-btn"
-                          onClick={() => handleLessonRowClick(lesson)}
+                          className={`bk-mini-btn ${isDone ? '' : 'is-accent'}`}
+                          data-testid={`btn-theme-study-${lesson.id}`}
+                          onClick={() => onOpenLesson(lesson)}
                         >
-                          {st === 'locked' ? 'Xem khóa' : 'Mở bài'}
+                          {isDone ? 'Ôn bài' : 'Học ngay'}
                         </button>
                       </div>
                     );
                   })}
+                  {themeMatches.all.length > themeVisibleCount && (
+                    <button
+                      type="button"
+                      className="bk-mini-btn"
+                      onClick={() => setThemeVisibleCount((c) => c + 32)}
+                    >
+                      Xem thêm từ trong chủ đề ({themeVisibleCount}/{themeMatches.all.length})
+                    </button>
+                  )}
                 </div>
               </>
             )}
@@ -1313,14 +1398,14 @@ export function TableOfContentsSpread({
                   Tốc độ phát âm: <strong>{profile.audioRate.toFixed(2)}x</strong>
                 </span>
                 <div className="bk-rate-btns">
-                  {[0.75, 0.9, 1.0].map((r) => (
+                  {[0.58, 0.68, 0.7, 0.85, 1.0].map((r) => (
                     <button
                       key={r}
                       type="button"
-                      className={`bk-mini-btn ${Math.abs(profile.audioRate - r) < 0.04 ? 'is-accent' : ''}`}
+                      className={`bk-mini-btn ${Math.abs(profile.audioRate - r) < 0.015 ? 'is-accent' : ''}`}
                       onClick={() => onUpdateProfile({ audioRate: r })}
                     >
-                      {r}x
+                      {r.toFixed(2)}x
                     </button>
                   ))}
                 </div>

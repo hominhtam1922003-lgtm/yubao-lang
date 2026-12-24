@@ -1,7 +1,11 @@
 // Gentle, language-locked multi-language speaking practice via Web Speech API + Local RAM Playback
 // Supports all 8 book languages (zh-CN, en-US, en-AU, ja-JP, ko-KR, th-TH, de-DE, fr-FR)
-// Fixes false-positive substring grading via normalized Levenshtein + length-ratio + tone/diacritic awareness.
-// Never penalizes learners unfairly when microphone is noisy, unsupported, or denied.
+// iOS / iPadOS Safari Hardened:
+// - NEVER invokes concurrent getUserMedia() during webkitSpeechRecognition on iOS/iPadOS/Safari
+//   (CoreAudio enforces a single exclusive mic session; concurrent getUserMedia steals audio from ASR).
+// - Enables interimResults = true for real-time feedback + immediate match on single-character words.
+// - Adds 6.5s watchdog auto-stop so Safari never hangs indefinitely on "Đang nghe...".
+// - Normalizes Arabic digits <-> CJK numerals (e.g. Safari transcribing "yī" as "1").
 // Privacy guarantee: self-playback recordings stay strictly in browser RAM (objectURL revoked immediately).
 
 export type MicStatus =
@@ -21,6 +25,15 @@ export interface MicResult {
   playbackUrl?: string | null;
 }
 
+interface SpeechRecognitionAlternativeLike {
+  transcript: string;
+  confidence: number;
+}
+
+interface SpeechRecognitionResultLike extends ArrayLike<SpeechRecognitionAlternativeLike> {
+  isFinal?: boolean;
+}
+
 interface SpeechRecognitionLike {
   lang: string;
   interimResults: boolean;
@@ -29,9 +42,10 @@ interface SpeechRecognitionLike {
   start: () => void;
   stop: () => void;
   abort: () => void;
-  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string; confidence: number }>> }) => void) | null;
+  onresult: ((ev: { results: ArrayLike<SpeechRecognitionResultLike> }) => void) | null;
   onerror: ((ev: { error: string }) => void) | null;
   onend: (() => void) | null;
+  onspeechend?: (() => void) | null;
 }
 
 type SpeechCtor = new () => SpeechRecognitionLike;
@@ -45,9 +59,33 @@ function getSpeechCtor(): SpeechCtor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
+function isAppleWebKit(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  const isIos = /iPad|iPhone|iPod/i.test(ua);
+  // iPadOS 13+ reports "Macintosh" in desktop Safari mode with maxTouchPoints > 1
+  const isIpadDesktopUa = /Macintosh/i.test(ua) && (navigator.maxTouchPoints ?? 0) > 1;
+  const isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Android/i.test(ua);
+  return isIos || isIpadDesktopUa || isSafari;
+}
+
 export function isSpeechMicSupported(): boolean {
   return getSpeechCtor() !== null;
 }
+
+const DIGIT_TO_CJK: Record<string, string> = {
+  '0': '零',
+  '1': '一',
+  '2': '二',
+  '3': '三',
+  '4': '四',
+  '5': '五',
+  '6': '六',
+  '7': '七',
+  '8': '八',
+  '9': '九',
+  '10': '十',
+};
 
 function stripPunct(s: string): string {
   return s
@@ -59,6 +97,24 @@ function stripPunct(s: string): string {
 
 function stripDiacritics(s: string): string {
   return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function expandDigitVariants(rawList: string[], targetText: string): string[] {
+  const out = [...rawList];
+  const hasCjk = /[\u4e00-\u9fff]/.test(targetText);
+  if (!hasCjk) return out;
+  for (const r of rawList) {
+    const t = stripPunct(r);
+    if (DIGIT_TO_CJK[t]) out.push(DIGIT_TO_CJK[t]);
+    else if (/^\d+$/.test(t)) {
+      const mapped = t
+        .split('')
+        .map((ch) => DIGIT_TO_CJK[ch] ?? ch)
+        .join('');
+      if (mapped !== t) out.push(mapped);
+    }
+  }
+  return out;
 }
 
 export function levenshteinDistance(a: string, b: string): number {
@@ -92,6 +148,7 @@ export function computeNormalizedSimilarity(a: string, b: string): number {
  * Evaluates ASR transcripts against target text with strict anti-false-positive guards:
  * - Requires length ratio >= 0.55 for multi-character targets (prevents 1-letter substring cheating)
  * - Distinguishes exact match (diacritics/tones intact) from near-match (base letters right, tone/accent off)
+ * - Handles Safari ASR numeric output ("1" for "一")
  * - Always returns constructive Vietnamese coaching and NEVER deducts score/XP.
  */
 export function evaluateSpokenMatch(
@@ -105,11 +162,13 @@ export function evaluateSpokenMatch(
     .replace(/[/\s·ˈˌː]/g, '')
     .toLowerCase();
 
+  const expanded = expandDigitVariants(transcripts, targetText);
+
   let bestExactSim = 0;
   let bestLooseSim = 0;
   let bestTranscript = '';
 
-  for (const raw of transcripts) {
+  for (const raw of expanded) {
     const clean = stripPunct(raw);
     if (!clean) continue;
 
@@ -210,13 +269,28 @@ export function startLanguageMicSession(
     return () => {};
   }
 
+  const appleWebKit = isAppleWebKit();
   let finished = false;
   let mediaStream: MediaStream | null = null;
   let recorder: MediaRecorder | null = null;
   let audioCtx: AudioContext | null = null;
   let rafId: number | null = null;
+  let watchdogTimer: number | null = null;
+  let settleTimer: number | null = null;
   let recordedChunks: Blob[] = [];
   let pendingResult: MicResult | null = null;
+  let latestTranscripts: string[] = [];
+
+  const clearTimers = () => {
+    if (watchdogTimer !== null) {
+      window.clearTimeout(watchdogTimer);
+      watchdogTimer = null;
+    }
+    if (settleTimer !== null) {
+      window.clearTimeout(settleTimer);
+      settleTimer = null;
+    }
+  };
 
   const stopAuxAudio = () => {
     if (rafId !== null) {
@@ -241,8 +315,10 @@ export function startLanguageMicSession(
     }
   };
 
-  // Optional RAM-only self-playback & live volume meter (fails silently if browser restricts concurrent mic)
-  if (typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
+  // CRITICAL iOS / iPadOS SAFARI FIX:
+  // Never call getUserMedia() concurrently with webkitSpeechRecognition on Apple WebKit!
+  // CoreAudio enforces one exclusive mic stream — concurrent getUserMedia steals all audio from ASR and hangs forever.
+  if (!appleWebKit && typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
     navigator.mediaDevices
       .getUserMedia({ audio: true })
       .then((stream) => {
@@ -299,11 +375,22 @@ export function startLanguageMicSession(
       .catch(() => {
         // Web Speech Recognition still works independently
       });
+  } else if (appleWebKit && onVolume) {
+    // Gentle visual pulse indicator on iPad/iOS while Safari's native Dictation owns the exclusive mic
+    let phase = 0;
+    const pulse = () => {
+      if (finished) return;
+      phase += 0.14;
+      onVolume(0.22 + 0.18 * Math.abs(Math.sin(phase)));
+      rafId = window.requestAnimationFrame(pulse);
+    };
+    pulse();
   }
 
   const rec = new Ctor();
   rec.lang = langBcp47;
-  rec.interimResults = false;
+  // Enable interimResults so iOS/iPadOS Safari emits single-character utterances cleanly without stalling
+  rec.interimResults = true;
   rec.maxAlternatives = 5;
   rec.continuous = false;
 
@@ -315,6 +402,7 @@ export function startLanguageMicSession(
   });
 
   const finalize = (res: MicResult) => {
+    clearTimers();
     pendingResult = res;
     onUpdate(res);
     stopAuxAudio();
@@ -322,28 +410,72 @@ export function startLanguageMicSession(
 
   rec.onresult = (ev) => {
     if (finished) return;
-    finished = true;
     const alts: string[] = [];
-    const firstResult = ev.results?.[0];
-    if (firstResult) {
-      for (let i = 0; i < firstResult.length; i++) {
-        const t = firstResult[i]?.transcript;
-        if (t) alts.push(t);
+    let hasFinal = false;
+
+    for (let r = 0; r < (ev.results?.length ?? 0); r++) {
+      const seg = ev.results[r];
+      if (!seg) continue;
+      if (seg.isFinal) hasFinal = true;
+      for (let i = 0; i < seg.length; i++) {
+        const t = seg[i]?.transcript?.trim();
+        if (t && !alts.includes(t)) alts.push(t);
       }
     }
-    finalize(evaluateSpokenMatch(targetText, targetPhonetic, alts));
+
+    if (alts.length === 0) return;
+    latestTranscripts = alts;
+
+    const evalRes = evaluateSpokenMatch(targetText, targetPhonetic, alts);
+
+    // If final OR already an exact match on interim, finish immediately!
+    if (hasFinal || evalRes.status === 'matched') {
+      finished = true;
+      try {
+        rec.stop();
+      } catch {
+        // ignore
+      }
+      finalize(evalRes);
+      return;
+    }
+
+    // Show live interim transcript so the iPad user sees the mic IS actively hearing them
+    onUpdate({
+      status: 'listening',
+      transcript: alts[0],
+      similarity: evalRes.similarity,
+      feedbackVi: `Đang nghe thấy「${alts[0]}」... giữ nhịp hoặc đọc lại「${targetText}」(${targetPhonetic}).`,
+    });
+
+    // On Safari/iPadOS, if no new speech arrives for 1.35s after an interim transcript, grade it cleanly
+    if (settleTimer !== null) window.clearTimeout(settleTimer);
+    settleTimer = window.setTimeout(() => {
+      if (finished) return;
+      finished = true;
+      try {
+        rec.stop();
+      } catch {
+        // ignore
+      }
+      finalize(evaluateSpokenMatch(targetText, targetPhonetic, latestTranscripts));
+    }, 1350);
   };
 
   rec.onerror = (ev) => {
     if (finished) return;
     finished = true;
+    if (latestTranscripts.length > 0) {
+      finalize(evaluateSpokenMatch(targetText, targetPhonetic, latestTranscripts));
+      return;
+    }
     if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
       finalize({
         status: 'denied',
         transcript: '',
         similarity: 0,
         feedbackVi:
-          'Quyền Micro đang bị tắt. Bạn có thể cấp quyền trên thanh địa chỉ hoặc bấm Nghe mẫu và tự đọc tiếp — không ảnh hưởng tiến độ.',
+          'Quyền Micro hoặc Siri/Dictation trên iPad/iPhone đang tắt. Vào Cài đặt → Safari → Micro (Cho phép) và bật Đọc chính tả, hoặc nghe mẫu tự đọc tiếp.',
       });
       return;
     }
@@ -352,21 +484,46 @@ export function startLanguageMicSession(
       transcript: '',
       similarity: 0,
       feedbackVi:
-        'Micro chưa nhận đủ âm thanh (không trừ điểm). Bạn có thể thử đọc lại hoặc tự đọc tiếp.',
+        'Micro chưa nhận đủ âm thanh (không trừ điểm). Hãy nói gần micro hơn, chờ 0.5 giây rồi bấm Đọc thử lại.',
     });
   };
 
   rec.onend = () => {
-    if (!finished) {
-      finished = true;
+    if (finished) return;
+    finished = true;
+    if (latestTranscripts.length > 0) {
+      finalize(evaluateSpokenMatch(targetText, targetPhonetic, latestTranscripts));
+      return;
+    }
+    finalize({
+      status: 'uncertain',
+      transcript: '',
+      similarity: 0,
+      feedbackVi: 'Hết nhịp nghe mà chưa bắt rõ giọng (không trừ điểm). Bạn có thể thử lại hoặc tự đọc tiếp.',
+    });
+  };
+
+  // Hard 6.5s watchdog so Safari/iPadOS can NEVER get stuck forever on "Đang nghe..."
+  watchdogTimer = window.setTimeout(() => {
+    if (finished) return;
+    finished = true;
+    try {
+      rec.stop();
+    } catch {
+      // ignore
+    }
+    if (latestTranscripts.length > 0) {
+      finalize(evaluateSpokenMatch(targetText, targetPhonetic, latestTranscripts));
+    } else {
       finalize({
         status: 'uncertain',
         transcript: '',
         similarity: 0,
-        feedbackVi: 'Hết nhịp nghe mà chưa bắt rõ giọng (không trừ điểm). Bạn có thể thử lại hoặc tự đọc tiếp.',
+        feedbackVi:
+          'Hết 6 giây chưa nghe rõ giọng (không trừ điểm). Trên iPad/iOS hãy đảm bảo đã bật Micro & Đọc chính tả (Dictation) trong Cài đặt.',
       });
     }
-  };
+  }, 6500);
 
   try {
     rec.start();
@@ -382,6 +539,7 @@ export function startLanguageMicSession(
 
   return () => {
     finished = true;
+    clearTimers();
     stopAuxAudio();
     try {
       rec.abort();
