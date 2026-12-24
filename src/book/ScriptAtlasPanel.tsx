@@ -275,6 +275,8 @@ export function ScriptAtlasPanel({ meta, audioRate }: ScriptAtlasPanelProps) {
               ))}
             </div>
             <input
+              id="atlas-de-noun"
+              name="deNoun"
               type="text"
               className="bk-atlas-input"
               value={deNoun}

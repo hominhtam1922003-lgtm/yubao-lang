@@ -355,6 +355,8 @@ export function BookCover({
                             <label className="bk-field-paper">
                               <span>Tên người học *</span>
                               <input
+                                id="cover-learner-name"
+                                name="learnerName"
                                 type="text"
                                 autoComplete="name"
                                 value={nameInput}
@@ -370,6 +372,8 @@ export function BookCover({
                           <label className="bk-field-paper">
                             <span>Email *</span>
                             <input
+                              id="cover-learner-email"
+                              name="email"
                               type="email"
                               autoComplete="email"
                               value={emailInput}
@@ -385,6 +389,8 @@ export function BookCover({
                             <span>Mật khẩu * (tối thiểu 8 ký tự, gồm chữ & số)</span>
                             <div className="bk-pw-wrap">
                               <input
+                                id="cover-learner-password"
+                                name="password"
                                 type={showPassword ? 'text' : 'password'}
                                 autoComplete={accountAction === 'register' ? 'new-password' : 'current-password'}
                                 value={passwordInput}

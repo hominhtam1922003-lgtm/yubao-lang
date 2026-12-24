@@ -23,6 +23,7 @@ import {
 } from '../core/types';
 import {
   buildZeroLeakQuiz,
+  cleanShortGloss,
   extractCjk,
   getAtomComponents,
   type ProgressSnapshot,
@@ -779,7 +780,7 @@ export function LessonSpread({
                   <span className="bk-bridge-label">Cầu nối:</span>
                   {bridgeIds.map((bid) => {
                     const ba = corpus.atoms[bid];
-                    const shortVi = ba?.v ? ba.v.split(/[;,]/)[0].trim() : '';
+                    const shortVi = cleanShortGloss(ba?.v, 26);
                     return (
                       <button
                         key={bid}
@@ -857,7 +858,7 @@ export function LessonSpread({
                 <span className="bk-word-tab-py fx-pill-label">{corpus.atoms[id]?.p}</span>
                 {!(phase === 'quiz' && !peekDuringQuiz) && corpus.atoms[id]?.v && (
                   <span className="bk-word-tab-vi fx-pill-label">
-                    {corpus.atoms[id].v.split(/[;,]/)[0].trim()}
+                    {cleanShortGloss(corpus.atoms[id].v, 30)}
                   </span>
                 )}
               </button>
@@ -1265,6 +1266,8 @@ export function LessonSpread({
                 {writeMode === 'type' ? (
                   <div className="bk-write-type-row">
                     <input
+                      id="lesson-write-practice"
+                      name="writePractice"
                       type="text"
                       className={`bk-write-input ${typeMatched ? 'is-ok' : ''}`}
                       data-testid="input-write-practice"

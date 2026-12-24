@@ -9374,3 +9374,43 @@ a:focus-visible {
 .bk-app[data-paper='night'] .bk-passport-card small {
   color: #b8ac9a;
 }
+
+/* WCAG 2.2 Accessible Touch Targets (Desktop >=36px, Touch >=44px) */
+.bk-auth-subtabs button {
+  min-height: 36px;
+  padding: 6px 12px;
+}
+
+.bk-pw-toggle,
+.bk-icon-btn.is-sm {
+  min-width: 36px;
+  min-height: 36px;
+}
+
+.bk-unlock-chip {
+  min-height: 36px;
+}
+
+.bk-paper-dot {
+  width: 32px;
+  height: 32px;
+  padding: 5px;
+  background-clip: content-box;
+}
+
+@media (pointer: coarse) {
+  .bk-auth-subtabs button,
+  .bk-pw-toggle,
+  .bk-icon-btn.is-sm,
+  .bk-unlock-chip,
+  .bk-speed-chip {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .bk-paper-dot {
+    width: 40px;
+    height: 40px;
+    padding: 8px;
+  }
+}

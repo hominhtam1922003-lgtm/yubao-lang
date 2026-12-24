@@ -43,6 +43,7 @@ import {
 } from '../core/profileStore';
 import {
   buildBlitzProbe,
+  cleanShortGloss,
   computeStudyStreak,
   getLocalDateKey,
   type EvaluatedTreeState,
@@ -523,6 +524,8 @@ export function TableOfContentsSpread({
         <div className="bk-quick-search">
           <Search size={15} />
           <input
+            id="toc-quick-search"
+            name="quickSearch"
             type="search"
             value={searchQuery}
             data-testid="search-input"
@@ -702,7 +705,7 @@ export function TableOfContentsSpread({
                             .map((wid) => {
                               const a = corpus.atoms[wid];
                               if (!a) return '';
-                              const gv = a.v.split(/[;,]/)[0].trim();
+                              const gv = cleanShortGloss(a.v, 28);
                               return a.p ? `${a.p} (${gv})` : gv;
                             })
                             .filter(Boolean)

@@ -149,6 +149,16 @@ export function storageKeyForLang(lang: LangId = 'zh', profileId = activeProfile
   return lang === 'zh' ? prefix : `${prefix}:${lang}`;
 }
 
+export function cleanShortGloss(raw: string | undefined, maxLen = 48): string {
+  if (!raw) return '';
+  const parts = String(raw)
+    .split(/[;,]/)
+    .map((p) => p.replace(/^\([^)]{2,60}\)\s*/g, '').replace(/\s*\([^)]{24,}\)$/g, '').trim())
+    .filter(Boolean);
+  const first = parts[0] || String(raw).trim();
+  return first.length > maxLen ? `${first.slice(0, maxLen - 1).trim()}…` : first;
+}
+
 export function extractCjk(s: string): string[] {
   return String(s || '').match(CJK_RE) ?? [];
 }
@@ -653,7 +663,7 @@ export function buildZeroLeakQuiz(
   lesson.w.forEach((id, idx) => {
     const atom = corpus.atoms[id];
     if (!atom) return;
-    const shortV = atom.v.split(/[;,]/)[0].trim();
+    const shortV = cleanShortGloss(atom.v);
 
     // Rank distractors: prioritize confused minimal pairs, then closest length to prevent length-bias answer leakage
     const confusedRow = confusionMatrix[id] ?? {};
@@ -665,8 +675,8 @@ export function buildZeroLeakQuiz(
           const cb = confusedRow[b] ?? 0;
           if (ca !== cb) return cb - ca;
           const lenTarget = byMeaning ? shortV.length : id.length;
-          const la = byMeaning ? corpus.atoms[a].v.split(/[;,]/)[0].trim().length : a.length;
-          const lb = byMeaning ? corpus.atoms[b].v.split(/[;,]/)[0].trim().length : b.length;
+          const la = byMeaning ? cleanShortGloss(corpus.atoms[a].v).length : a.length;
+          const lb = byMeaning ? cleanShortGloss(corpus.atoms[b].v).length : b.length;
           return Math.abs(la - lenTarget) - Math.abs(lb - lenTarget);
         });
 
@@ -680,7 +690,7 @@ export function buildZeroLeakQuiz(
         optionsList.push({
           label: cid,
           sub: ca?.p || '',
-          meaning: ca?.v.split(/[;,]/)[0].trim() || '',
+          meaning: cleanShortGloss(ca?.v),
           value: cid,
           correct: false,
         });
@@ -706,7 +716,7 @@ export function buildZeroLeakQuiz(
         if (opts1.length >= maxChoices) break;
         const ca = corpus.atoms[cid];
         if (!ca) continue;
-        const cv = ca.v.split(/[;,]/)[0].trim();
+        const cv = cleanShortGloss(ca.v);
         if (!cv || seenV.has(cv.toLowerCase())) continue;
         seenV.add(cv.toLowerCase());
         opts1.push({ label: cv, value: cid, correct: false });
