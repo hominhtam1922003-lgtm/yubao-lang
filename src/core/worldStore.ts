@@ -834,7 +834,7 @@ export function buildBlitzProbe(corpus: CompiledCorpus, ring: WorldRing, count =
     const id = ringT1[Math.floor((k * ringT1.length) / n)];
     const atom = corpus.atoms[id];
     if (!atom) continue;
-    const correctGloss = atom.v.split(/[;,]/)[0].trim();
+    const correctGloss = cleanShortGloss(atom.v);
     const seen = new Set<string>([correctGloss.toLowerCase()]);
     const opts: { label: string; correct: boolean }[] = [{ label: correctGloss, correct: true }];
     const stride = Math.max(1, Math.floor(allT1.length / 29));
@@ -843,7 +843,7 @@ export function buildBlitzProbe(corpus: CompiledCorpus, ring: WorldRing, count =
       if (cid === id) continue;
       const ca = corpus.atoms[cid];
       if (!ca) continue;
-      const g = ca.v.split(/[;,]/)[0].trim();
+      const g = cleanShortGloss(ca.v);
       if (!g || seen.has(g.toLowerCase())) continue;
       seen.add(g.toLowerCase());
       opts.push({ label: g, correct: false });

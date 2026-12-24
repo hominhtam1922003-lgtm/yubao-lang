@@ -1,5 +1,7 @@
-/* Tủ Sách Mộc Thư — Versioned Offline-First Service Worker */
-const CACHE_NAME = 'moc-thu-v2-2026-12';
+/* Tủ Sách Mộc Thư — Versioned Offline-First Service Worker (v3 with bounded MP3 cache) */
+const CACHE_NAME = 'moc-thu-v3-2026-12';
+const AUDIO_CACHE_NAME = 'moc-thu-audio-v1';
+const MAX_AUDIO_CACHE_ENTRIES = 360;
 const PRECACHE_URLS = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
@@ -12,10 +14,25 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k !== CACHE_NAME && k !== AUDIO_CACHE_NAME)
+            .map((k) => caches.delete(k)),
+        ),
+      )
       .then(() => self.clients.claim()),
   );
 });
+
+async function trimAudioCache(cache) {
+  const keys = await cache.keys();
+  if (keys.length <= MAX_AUDIO_CACHE_ENTRIES) return;
+  const excess = keys.length - MAX_AUDIO_CACHE_ENTRIES;
+  for (let i = 0; i < excess; i++) {
+    await cache.delete(keys[i]);
+  }
+}
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
@@ -26,7 +43,23 @@ self.addEventListener('fetch', (event) => {
   // Never cache authenticated API calls
   if (url.pathname.startsWith('/api/')) return;
 
-  // Stale-while-revalidate for language corpora JSON & images
+  // Cache-first with bounded LRU cap for learned MP3 word audio (0ms offline replay!)
+  if (url.pathname.startsWith('/audio/v1/')) {
+    event.respondWith(
+      caches.open(AUDIO_CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        const res = await fetch(req);
+        if (res.ok) {
+          cache.put(req, res.clone()).then(() => trimAudioCache(cache));
+        }
+        return res;
+      }),
+    );
+    return;
+  }
+
+  // Stale-while-revalidate for language corpora JSON, images & hashed JS/CSS chunks
   if (url.pathname.startsWith('/data/') || url.pathname.startsWith('/images/') || url.pathname.startsWith('/assets/')) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {

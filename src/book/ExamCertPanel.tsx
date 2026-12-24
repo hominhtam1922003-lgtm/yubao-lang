@@ -10,7 +10,7 @@ import { Award, CheckCircle2, Clock, Printer, RotateCcw, Volume2 } from 'lucide-
 import { getCorpusMeta, type CompiledCorpus, type WorldRing } from '../core/types';
 import { getLanguageBook } from '../core/languageRegistry';
 import { playHanziAudio } from '../core/audio';
-import { getLocalDateKey, type ProgressSnapshot } from '../core/worldStore';
+import { cleanShortGloss, getLocalDateKey, type ProgressSnapshot } from '../core/worldStore';
 
 interface ExamQuestion {
   id: string;
@@ -63,7 +63,7 @@ function buildExamQuestions(corpus: CompiledCorpus, ring: WorldRing, seed: numbe
 
   return selectedIds.map((id, idx) => {
     const atom = corpus.atoms[id];
-    const shortV = atom.v.split(/[;,]/)[0].trim();
+    const shortV = cleanShortGloss(atom.v);
     let skill = skills[idx % skills.length];
     if (skill === 'context' && (!atom.ex?.[0] || !atom.ex[0].toLowerCase().includes(id.toLowerCase()))) {
       skill = 'reading';
@@ -75,8 +75,8 @@ function buildExamQuestions(corpus: CompiledCorpus, ring: WorldRing, seed: numbe
     const cands = ringAtoms
       .filter((cid) => cid !== id && Boolean(corpus.atoms[cid]))
       .sort((a, b) => {
-        const la = byMeaning ? corpus.atoms[a].v.split(/[;,]/)[0].trim().length : a.length;
-        const lb = byMeaning ? corpus.atoms[b].v.split(/[;,]/)[0].trim().length : b.length;
+        const la = byMeaning ? cleanShortGloss(corpus.atoms[a].v).length : a.length;
+        const lb = byMeaning ? cleanShortGloss(corpus.atoms[b].v).length : b.length;
         return Math.abs(la - targetLen) - Math.abs(lb - targetLen);
       });
 
@@ -87,7 +87,7 @@ function buildExamQuestions(corpus: CompiledCorpus, ring: WorldRing, seed: numbe
     for (const cid of cands) {
       if (opts.length >= 4) break;
       const ca = corpus.atoms[cid];
-      const lbl = byMeaning ? ca.v.split(/[;,]/)[0].trim() : cid;
+      const lbl = byMeaning ? cleanShortGloss(ca.v) : cid;
       if (!lbl || seen.has(lbl.toLowerCase())) continue;
       seen.add(lbl.toLowerCase());
       opts.push({ label: lbl, sub: byMeaning ? undefined : ca.p, value: cid, correct: false });

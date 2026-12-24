@@ -139,6 +139,59 @@ test('Library manifest is synchronized with all 8 compiled JSON corpora', () => 
   assert.ok(fs.existsSync(manifestPath));
   const m = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   assert.equal(m.languageCount, 8);
-  assert.ok(m.totalAtoms >= 27000, `Expected >=27k atoms, got ${m.totalAtoms}`);
-  assert.ok(m.totalLessons >= 9000, `Expected >=9k lessons, got ${m.totalLessons}`);
+  assert.ok(m.totalAtoms >= 30000, `Expected >=30k atoms, got ${m.totalAtoms}`);
+  assert.ok(m.totalLessons >= 10000, `Expected >=10k lessons, got ${m.totalLessons}`);
+});
+
+test('30-Round Invariants: 100% MP3 coverage, 100% examples, 0 self-bridges, 0 verbose >140c glosses across all 8 books', () => {
+  const langs = ['zh', 'en', 'en-AU', 'ja', 'ko', 'th', 'de', 'fr'];
+  let totalAtoms = 0;
+  let totalMp3 = 0;
+  let totalEx = 0;
+  let selfBridges = 0;
+  let longGlosses = 0;
+  for (const l of langs) {
+    const c = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), `public/data/${l}-world-compiled.json`), 'utf8'));
+    for (const les of c.lessons) {
+      if (les.br && les.br.length > 0 && les.br.length === les.w.length && les.br.every((x) => les.w.includes(x))) {
+        selfBridges++;
+      }
+    }
+    for (const a of Object.values(c.atoms)) {
+      totalAtoms++;
+      const rel = String(a.a || '').split('?')[0];
+      if (rel && fs.existsSync(path.resolve(process.cwd(), 'public', rel.replace(/^\//, '')))) totalMp3++;
+      if (a.ex && a.ex[0] && a.ex[1] && a.ex[2]) totalEx++;
+      if ((a.v || '').length > 140) longGlosses++;
+    }
+  }
+  assert.equal(totalAtoms, 30452);
+  assert.equal(totalMp3, 30452, 'All 30,452 atoms must have a real MP3 file on disk');
+  assert.equal(totalEx, 30452, 'All 30,452 atoms must have complete example sentences (target, phonetic, vi)');
+  assert.equal(selfBridges, 0, 'Zero self-bridging lessons allowed');
+  assert.equal(longGlosses, 0, 'Zero overly verbose >140-char glosses allowed');
+});
+
+test('Mic homophone callback & CJK digit normalization accept accurate pronunciation on iOS Dictation', async () => {
+  const { evaluateSpokenMatch } = await loadTsModule('src/core/speechMic.ts');
+  const digitMatch = evaluateSpokenMatch('一', 'yī', ['1']);
+  assert.equal(digitMatch.status, 'matched');
+  const homophoneMatch = evaluateSpokenMatch('大', 'dà', ['达'], (spoken) => spoken === '达');
+  assert.equal(homophoneMatch.status, 'matched');
+  assert.ok(homophoneMatch.feedbackVi.includes('đồng âm'));
+});
+
+test('cleanShortGloss strips Wiktionary parenthetical prefixes cleanly for quiz buttons', async () => {
+  const esbuild = await import('esbuild');
+  const built = esbuild.buildSync({
+    entryPoints: [path.resolve(process.cwd(), 'src/core/worldStore.ts')],
+    bundle: true,
+    write: false,
+    format: 'esm',
+    platform: 'neutral',
+  });
+  const code = built.outputFiles[0].text;
+  const mod = await import(`data:text/javascript;base64,${Buffer.from(code, 'utf8').toString('base64')}`);
+  assert.equal(mod.cleanShortGloss('(hình thức liên kết) toàn bộ; hoàn chỉnh'), 'toàn bộ');
+  assert.equal(mod.cleanShortGloss('(sau động từ hoặc tính từ) người mà ...; kẻ'), 'người mà ...');
 });

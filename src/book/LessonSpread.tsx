@@ -185,7 +185,7 @@ export function LessonSpread({
   const [mobilePane, setMobilePane] = useState<'study' | 'practice'>('study');
   const [playingAudioKey, setPlayingAudioKey] = useState<string | null>(null);
   const [isPlayingAll, setIsPlayingAll] = useState(false);
-  const [shadowCue, setShadowCue] = useState<string | null>(null);
+  const [shadowCue, setShadowCue] = useState<{ step: 1 | 2 | 3; text: string } | null>(null);
   const playAllTimersRef = useRef<number[]>([]);
   const shadowRunIdRef = useRef(0);
   const [micState, setMicState] = useState<MicResult | null>(null);
@@ -331,18 +331,18 @@ export function LessonSpread({
     const clearRate = profile.audioRate;
     const slowRate = Math.max(0.56, Number((clearRate - 0.1).toFixed(2)));
 
-    setShadowCue(`Lần 1 · Nghe rõ「${wordId}」(${clearRate.toFixed(2)}x)...`);
+    setShadowCue({ step: 1, text: `Lần 1 · Nghe rõ「${wordId}」(${clearRate.toFixed(2)}x)...` });
     const ok1 = await playHanziAudioAsync(wordId, a.a, corpus.audioBaseUrl, clearRate, `sh1:${wordId}`, meta.bcp47);
     if (!ok1 || shadowRunIdRef.current !== runId) return;
 
-    setShadowCue(`Nghỉ nhịp · chuẩn bị nghe chậm「${wordId}」...`);
+    setShadowCue({ step: 2, text: `Nghỉ nhịp · chuẩn bị nghe chậm「${wordId}」...` });
     if (!(await waitShadowPause(550, runId))) return;
 
-    setShadowCue(`Lần 2 · Nghe chậm chốt âm「${wordId}」(${slowRate.toFixed(2)}x)...`);
+    setShadowCue({ step: 2, text: `Lần 2 · Nghe chậm chốt âm「${wordId}」(${slowRate.toFixed(2)}x)...` });
     const ok2 = await playHanziAudioAsync(wordId, a.a, corpus.audioBaseUrl, slowRate, `sh2:${wordId}`, meta.bcp47);
     if (!ok2 || shadowRunIdRef.current !== runId) return;
 
-    setShadowCue(`Đến lượt bạn đọc theo「${wordId}」!`);
+    setShadowCue({ step: 3, text: `Đến lượt bạn đọc theo「${wordId}」!` });
     if (!(await waitShadowPause(1700, runId))) return;
     if (shadowRunIdRef.current === runId) setShadowCue(null);
   };
@@ -369,17 +369,17 @@ export function LessonSpread({
       if (!a) continue;
       setSelectedIdx(idx);
 
-      setShadowCue(`Từ ${idx + 1}/${lesson.w.length} · Nghe rõ「${id}」(${clearRate.toFixed(2)}x)...`);
+      setShadowCue({ step: 1, text: `Từ ${idx + 1}/${lesson.w.length} · Nghe rõ「${id}」(${clearRate.toFixed(2)}x)...` });
       const ok1 = await playHanziAudioAsync(id, a.a, corpus.audioBaseUrl, clearRate, `sum:${id}`, meta.bcp47);
       if (!ok1 || shadowRunIdRef.current !== runId) return;
 
       if (!(await waitShadowPause(500, runId))) return;
 
-      setShadowCue(`Từ ${idx + 1}/${lesson.w.length} · Nghe chậm「${id}」(${slowRate.toFixed(2)}x)...`);
+      setShadowCue({ step: 2, text: `Từ ${idx + 1}/${lesson.w.length} · Nghe chậm「${id}」(${slowRate.toFixed(2)}x)...` });
       const ok2 = await playHanziAudioAsync(id, a.a, corpus.audioBaseUrl, slowRate, `sum-slow:${id}`, meta.bcp47);
       if (!ok2 || shadowRunIdRef.current !== runId) return;
 
-      setShadowCue(`Đến lượt bạn đọc theo「${id}」(${a.p})...`);
+      setShadowCue({ step: 3, text: `Đến lượt bạn đọc theo「${id}」(${a.p})...` });
       if (!(await waitShadowPause(1650, runId))) return;
     }
 
@@ -672,6 +672,26 @@ export function LessonSpread({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (phase === 'learn' && !lockedWords[curWordId] && ['1', '2', '3'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        const opt = learnLockOptions[idx];
+        if (opt) {
+          if (opt.correct) {
+            setLockedWords((prev) => ({ ...prev, [curWordId]: true }));
+            setLockWrong(null);
+            playBookChime('lock');
+            if (curAtom) speak(curWordId, curAtom.a, profile.audioRate, `lock:${curWordId}`);
+          } else {
+            setLockWrong(opt.value);
+          }
+        }
+        return;
+      }
+      if (phase === 'done' && nextLesson && e.key === 'Enter') {
+        e.preventDefault();
+        onTurnToLesson(nextLesson, 'next');
+        return;
+      }
       if (phase === 'quiz' && picked === null && ['1', '2', '3', '4'].includes(e.key)) {
         const idx = Number(e.key) - 1;
         const opt = quizQueue[qIdx]?.options[idx];
@@ -1142,8 +1162,15 @@ export function LessonSpread({
 
             {shadowCue && (
               <div className="bk-shadow-cue" role="status" aria-live="polite" data-testid="shadow-cue-banner">
-                <Volume2 size={14} />
-                <span>{shadowCue}</span>
+                <div className="bk-shadow-steps" aria-hidden="true">
+                  <span className={shadowCue.step >= 1 ? 'is-on' : ''}>1. Nghe rõ</span>
+                  <span className={shadowCue.step >= 2 ? 'is-on' : ''}>2. Nghe chậm</span>
+                  <span className={shadowCue.step >= 3 ? 'is-on' : ''}>3. Bạn đọc theo</span>
+                </div>
+                <div className="bk-shadow-text">
+                  <Volume2 size={14} />
+                  <span>{shadowCue.text}</span>
+                </div>
               </div>
             )}
 
@@ -1289,13 +1316,40 @@ export function LessonSpread({
                         }
                       }}
                     />
-                    <span className={`bk-write-status ${typeMatched ? 'is-ok' : ''}`}>
-                      {typeMatched
-                        ? 'Chuẩn chính tả!'
-                        : typeInput.trim().length > 0
-                          ? `Gợi ý: bắt đầu bằng「${curWordId.slice(0, Math.min(3, curWordId.length))}」`
-                          : 'Gõ đúng từng ký tự'}
-                    </span>
+                    {(() => {
+                      const norm = (s: string) =>
+                        s.normalize('NFC').replace(/‿/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+                      const cleanTarget = norm(curWordId);
+                      const cleanTyped = norm(typeInput);
+                      let matchedLen = 0;
+                      while (
+                        matchedLen < cleanTyped.length &&
+                        matchedLen < cleanTarget.length &&
+                        cleanTyped[matchedLen] === cleanTarget[matchedLen]
+                      ) {
+                        matchedLen++;
+                      }
+                      const hasMismatch = cleanTyped.length > matchedLen;
+                      return (
+                        <div className={`bk-write-status ${typeMatched ? 'is-ok' : hasMismatch ? 'is-warn' : ''}`}>
+                          {typeMatched ? (
+                            'Chuẩn chính tả! Đã phát lại âm chuẩn.'
+                          ) : cleanTyped.length === 0 ? (
+                            'Gõ đúng từng ký tự (có phân biệt mạo từ/dấu nếu có)'
+                          ) : hasMismatch ? (
+                            <>
+                              Khớp <strong className="bk-diff-ok">{curWordId.slice(0, matchedLen)}</strong> — ký tự kế tiếp là{' '}
+                              <strong className="bk-diff-next">「{curWordId[matchedLen] ?? ''}」</strong>
+                            </>
+                          ) : (
+                            <>
+                              Đúng rồi ({matchedLen}/{cleanTarget.length}):{' '}
+                              <strong className="bk-diff-ok">{curWordId.slice(0, matchedLen)}</strong>… tiếp tục nhé!
+                            </>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 ) : (
                   <div className="bk-write-draw-wrap">
@@ -2098,17 +2152,34 @@ export function LessonSpread({
 
             <div className="bk-done-actions">
               {nextLesson && (
-                <MagneticButton
-                  type="button"
-                  className="bk-primary-cta"
-                  data-testid="btn-turn-next-lesson"
-                  onClick={() => onTurnToLesson(nextLesson, 'next')}
-                >
-                  <span>
-                    Lật sang Bài #{nextLesson.tu} ({nextLesson.w.slice(0, 3).join(' · ')})
-                  </span>
-                  <ArrowRight size={16} />
-                </MagneticButton>
+                <>
+                  <div className="bk-next-preview" data-testid="done-next-preview">
+                    <span className="bk-next-preview-kicker">SẮP MỞ · BÀI #{nextLesson.tu}</span>
+                    <div className="bk-next-preview-words">
+                      {nextLesson.w.map((nid) => {
+                        const na = corpus.atoms[nid];
+                        return (
+                          <span key={nid} className="bk-next-preview-pill">
+                            <strong lang={meta.bcp47}>{nid}</strong>
+                            {na?.p && <span>{na.p}</span>}
+                            {na?.v && <small>· {cleanShortGloss(na.v, 20)}</small>}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <MagneticButton
+                    type="button"
+                    className="bk-primary-cta"
+                    data-testid="btn-turn-next-lesson"
+                    onClick={() => onTurnToLesson(nextLesson, 'next')}
+                  >
+                    <span>
+                      Lật sang Bài #{nextLesson.tu} (Enter)
+                    </span>
+                    <ArrowRight size={16} />
+                  </MagneticButton>
+                </>
               )}
               <div className="bk-done-secondary">
                 <button type="button" className="bk-mini-btn" onClick={startPractice}>

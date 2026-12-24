@@ -264,6 +264,27 @@ export default function ArcanePortalCanvas({ activeLang, mode, warping }: Arcane
     ring3.rotation.set(0.22, 0.52, -0.18);
     portalGroup.add(ring3);
 
+    // 3b. 8-Point Celestial Constellation Star-Mandala Weave (1 LineSegments draw call!)
+    const constPts: number[] = [];
+    const cRad = 4.65;
+    for (let i = 0; i < 8; i++) {
+      const a1 = (i / 8) * Math.PI * 2;
+      const a2 = ((i + 3) % 8 / 8) * Math.PI * 2;
+      constPts.push(Math.cos(a1) * cRad, Math.sin(a1) * cRad, -1.55);
+      constPts.push(Math.cos(a2) * cRad, Math.sin(a2) * cRad, -1.55);
+    }
+    const constGeo = new THREE.BufferGeometry();
+    constGeo.setAttribute('position', new THREE.Float32BufferAttribute(constPts, 3));
+    const constMat = new THREE.LineBasicMaterial({
+      color: currentRing,
+      transparent: true,
+      opacity: 0.24,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const constellationLines = new THREE.LineSegments(constGeo, constMat);
+    portalGroup.add(constellationLines);
+
     // 4. Orbital Starlight & Portal Vortex Particles (1 single Points draw call!)
     const starCount = isMobile ? 180 : 380;
     const starPositions = new Float32Array(starCount * 3);
@@ -343,21 +364,47 @@ export default function ArcanePortalCanvas({ activeLang, mode, warping }: Arcane
     };
     window.addEventListener('resize', onResize, { passive: true });
 
+    let contextLost = false;
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      contextLost = true;
+    };
+    const onContextRestored = () => {
+      contextLost = false;
+      onResize();
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost, false);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored, false);
+
     let rafId = 0;
     let warpFactor = 0;
     let lastTime = performance.now();
     let elapsed = 0;
+    let slowFrames = 0;
+    let dprThrottled = false;
 
     const tick = (now: number) => {
       rafId = window.requestAnimationFrame(tick);
-      if (document.hidden) {
+      if (document.hidden || contextLost) {
         lastTime = now;
         return;
       }
 
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      const rawMs = now - lastTime;
+      const dt = Math.min(0.05, Math.max(0.001, rawMs / 1000));
       lastTime = now;
       elapsed += dt;
+
+      // Auto-adaptive DPR guard for low-power mobile/tablet GPUs
+      if (!dprThrottled && rawMs > 28 && rawMs < 200) {
+        slowFrames++;
+        if (slowFrames >= 20) {
+          dprThrottled = true;
+          renderer.setPixelRatio(0.85);
+        }
+      } else if (rawMs <= 22) {
+        slowFrames = Math.max(0, slowFrames - 1);
+      }
 
       // Smoothly lerp palette toward active book's language realm
       const realm = LANGUAGE_REALMS[targetLangRef.current] ?? LANGUAGE_REALMS.zh;
@@ -375,12 +422,16 @@ export default function ArcanePortalCanvas({ activeLang, mode, warping }: Arcane
       ring1Mat.color.copy(currentRing);
       ring2Mat.color.copy(currentPrimary);
       ring3Mat.color.copy(currentSecondary);
+      constMat.color.copy(currentRing);
       starMat.color.copy(currentSecondary);
 
       const isMorning = modeRef.current === 'morning';
+      const breathe = 1 + 0.045 * Math.sin(elapsed * 0.9);
+      coreSprite.scale.set(13.5 * breathe, 13.5 * breathe, 1);
       coreMat.opacity = (isMorning ? 0.2 : 0.42) + warpFactor * 0.35;
       innerHaloMat.opacity = (isMorning ? 0.16 : 0.34) + warpFactor * 0.45;
       runeMat.opacity = (isMorning ? 0.32 : 0.62) + warpFactor * 0.28;
+      constMat.opacity = (isMorning ? 0.14 : 0.26) + warpFactor * 0.24;
       starMat.opacity = isMorning ? 0.48 : 0.88;
 
       // Xuyên Không portal warp acceleration when picking a book
@@ -389,6 +440,7 @@ export default function ArcanePortalCanvas({ activeLang, mode, warping }: Arcane
 
       const spinBoost = 1 + warpFactor * 7.5;
       runeDisc.rotation.z -= dt * 0.085 * spinBoost;
+      constellationLines.rotation.z += dt * 0.05 * spinBoost;
       ring1.rotation.z += dt * 0.16 * spinBoost;
       ring1.rotation.x = 0.38 + Math.sin(elapsed * 0.4) * 0.06;
       ring2.rotation.y -= dt * 0.22 * spinBoost;
@@ -454,6 +506,8 @@ export default function ArcanePortalCanvas({ activeLang, mode, warping }: Arcane
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', onResize);
       if (!isMobile) window.removeEventListener('pointermove', onPointerMove);
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       glyphSpritesRef.current = [];
       for (const sp of glyphSprites) {
         const m = sp.material as THREE.SpriteMaterial;
@@ -470,6 +524,8 @@ export default function ArcanePortalCanvas({ activeLang, mode, warping }: Arcane
       ring2Mat.dispose();
       ring3Geo.dispose();
       ring3Mat.dispose();
+      constGeo.dispose();
+      constMat.dispose();
       starGeo.dispose();
       starMat.dispose();
       coreMat.dispose();

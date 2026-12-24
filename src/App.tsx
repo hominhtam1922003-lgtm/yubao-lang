@@ -79,6 +79,8 @@ export default function App() {
   const corpusCacheRef = useRef<Map<LangId, CompiledCorpus>>(new Map());
   const prefetchCorpus = (lang: LangId) => {
     if (corpusCacheRef.current.has(lang)) return;
+    const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
     void fetch(withBase(`/data/${lang}-world-compiled.json`))
       .then((res) => (res.ok ? res.json() : null))
       .then((data: CompiledCorpus | null) => {
