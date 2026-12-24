@@ -193,10 +193,21 @@ def load_checkpoint() -> set:
 
 
 def save_checkpoint(done_set: set):
+    data = json.dumps(sorted(done_set))
     tmp = CHECKPOINT_PATH.with_suffix(".tmp")
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(sorted(done_set), f)
-    os.replace(tmp, CHECKPOINT_PATH)
+    for attempt in range(5):
+        try:
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(data)
+            os.replace(tmp, CHECKPOINT_PATH)
+            return
+        except PermissionError:
+            time.sleep(0.1 * (attempt + 1))
+    try:
+        with open(CHECKPOINT_PATH, "w", encoding="utf-8") as f:
+            f.write(data)
+    except Exception:
+        pass
 
 
 def patch_corpora_and_manifest(corpora, done_set: set):
