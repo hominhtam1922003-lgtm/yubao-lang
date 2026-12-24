@@ -705,6 +705,17 @@ export function TableOfContentsSpread({
                         <span className="bk-lesson-words" lang={meta.bcp47}>
                           {lesson.w.join(' · ')}
                         </span>
+                        <span className="bk-lesson-gloss">
+                          {lesson.w
+                            .map((wid) => {
+                              const a = corpus.atoms[wid];
+                              if (!a) return '';
+                              const gv = a.v.split(/[;,]/)[0].trim();
+                              return a.p ? `${a.p} (${gv})` : gv;
+                            })
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
                         {themeName && <span className="bk-lesson-theme">{themeName}</span>}
                       </span>
                       <span className="bk-lesson-status">

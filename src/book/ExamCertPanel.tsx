@@ -20,7 +20,7 @@ interface ExamQuestion {
   promptSub?: string;
   audioText?: string;
   audioRelPath?: string;
-  options: { label: string; value: string; correct: boolean }[];
+  options: { label: string; sub?: string; value: string; correct: boolean }[];
 }
 
 interface ExamCertPanelProps {
@@ -81,15 +81,16 @@ function buildExamQuestions(corpus: CompiledCorpus, ring: WorldRing, seed: numbe
       });
 
     const seen = new Set<string>([(byMeaning ? shortV : id).toLowerCase()]);
-    const opts: { label: string; value: string; correct: boolean }[] = [
-      { label: byMeaning ? shortV : id, value: id, correct: true },
+    const opts: { label: string; sub?: string; value: string; correct: boolean }[] = [
+      { label: byMeaning ? shortV : id, sub: byMeaning ? undefined : atom.p, value: id, correct: true },
     ];
     for (const cid of cands) {
       if (opts.length >= 4) break;
-      const lbl = byMeaning ? corpus.atoms[cid].v.split(/[;,]/)[0].trim() : cid;
+      const ca = corpus.atoms[cid];
+      const lbl = byMeaning ? ca.v.split(/[;,]/)[0].trim() : cid;
       if (!lbl || seen.has(lbl.toLowerCase())) continue;
       seen.add(lbl.toLowerCase());
-      opts.push({ label: lbl, value: cid, correct: false });
+      opts.push({ label: lbl, sub: byMeaning ? undefined : ca.p, value: cid, correct: false });
     }
 
     // Deterministic rotation to eliminate position bias
@@ -326,7 +327,12 @@ export function ExamCertPanel({
                 onClick={() => handlePick(opt.value, opt.correct)}
               >
                 <span className="bk-opt-key">{idx + 1}</span>
-                <span lang={curQ.skill === 'reading' ? 'vi' : meta.bcp47}>{opt.label}</span>
+                <span className="bk-choice-content">
+                  <span lang={curQ.skill === 'reading' ? 'vi' : meta.bcp47}>{opt.label}</span>
+                  {curQ.skill !== 'listening' && opt.sub && (
+                    <small className="bk-choice-sub">{opt.sub}</small>
+                  )}
+                </span>
               </button>
             ))}
           </div>

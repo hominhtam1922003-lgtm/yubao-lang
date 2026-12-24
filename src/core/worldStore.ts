@@ -602,9 +602,9 @@ export interface QuizQuestion {
   atom: CompiledAtom;
   kind: 'hz-to-vi' | 'vi-to-hz' | 'listen-to-hz' | 'context-cloze' | 'compose-word';
   scaffold: 'guided' | 'recall';
-  options: { label: string; sub?: string; value: string; correct: boolean }[];
-  clozeSentence?: { maskedZh: string; vi: string; fullZh: string; audio?: string };
-  composeTiles?: { id: string; char: string; hint: string }[];
+  options: { label: string; sub?: string; meaning?: string; value: string; correct: boolean }[];
+  clozeSentence?: { maskedZh: string; maskedPinyin?: string; fullPinyin?: string; vi: string; fullZh: string; audio?: string };
+  composeTiles?: { id: string; char: string; hint: string; meaning?: string }[];
   composeExpectedParts?: string[];
 }
 
@@ -671,12 +671,19 @@ export function buildZeroLeakQuiz(
         });
 
     const makeTargetOptions = (salt: string) => {
-      const optionsList: { label: string; sub?: string; value: string; correct: boolean }[] = [
-        { label: id, value: id, correct: true },
+      const optionsList: { label: string; sub?: string; meaning?: string; value: string; correct: boolean }[] = [
+        { label: id, sub: atom.p, meaning: shortV, value: id, correct: true },
       ];
       for (const cid of rankCandidates(pool, false)) {
         if (optionsList.length >= maxChoices) break;
-        optionsList.push({ label: cid, value: cid, correct: false });
+        const ca = corpus.atoms[cid];
+        optionsList.push({
+          label: cid,
+          sub: ca?.p || '',
+          meaning: ca?.v.split(/[;,]/)[0].trim() || '',
+          value: cid,
+          correct: false,
+        });
       }
       return deterministicShuffle(optionsList, `${lesson.id}:${salt}:${idx}:${id}`);
     };
@@ -716,10 +723,11 @@ export function buildZeroLeakQuiz(
     // Round 2 (Active Recall: Compositional Tile Builder / Context Cloze / Direct Recall)
     const parts = getAtomComponents(id, corpus);
     if (idx === 0 && lesson.t >= 2 && parts.length >= 2 && parts.length <= 4) {
-      const rawTiles: { id: string; char: string; hint: string }[] = parts.map((ch, ci) => ({
+      const rawTiles: { id: string; char: string; hint: string; meaning?: string }[] = parts.map((ch, ci) => ({
         id: `t-${ci}-${ch}`,
         char: ch,
         hint: corpus.atoms[ch]?.p || '',
+        meaning: corpus.atoms[ch]?.v.split(/[;,]/)[0].trim() || '',
       }));
       const usedSet = new Set(parts);
       const distractorTarget = Math.min(6, parts.length + 2);
@@ -727,7 +735,12 @@ export function buildZeroLeakQuiz(
         if (rawTiles.length >= distractorTarget) break;
         if (usedSet.has(dch) || !corpus.atoms[dch]) continue;
         usedSet.add(dch);
-        rawTiles.push({ id: `d-${rawTiles.length}-${dch}`, char: dch, hint: corpus.atoms[dch].p });
+        rawTiles.push({
+          id: `d-${rawTiles.length}-${dch}`,
+          char: dch,
+          hint: corpus.atoms[dch].p,
+          meaning: corpus.atoms[dch].v.split(/[;,]/)[0].trim(),
+        });
       }
       recallRound.push({
         atomId: id,
@@ -747,6 +760,25 @@ export function buildZeroLeakQuiz(
     ) {
       const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const maskedZh = atom.ex[0].replace(new RegExp(escaped, 'i'), '〔 ＿＿ 〕');
+      const fullPinyin = atom.ex[1] || '';
+      let maskedPinyin = '';
+      if (fullPinyin && atom.p) {
+        const stripAcc = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const targetPyTokens = atom.p.trim().split(/\s+/).filter(Boolean);
+        const firstTargetBase = stripAcc(targetPyTokens[0] || '');
+        const tokens = fullPinyin.split(/(\s+)/);
+        let didMask = false;
+        const outToks = tokens.map((tok) => {
+          if (didMask || !tok.trim()) return tok;
+          const cleanTok = stripAcc(tok.replace(/[.,!?;:'"()（）]/g, ''));
+          if (firstTargetBase && (cleanTok === firstTargetBase || (firstTargetBase.length >= 2 && cleanTok.startsWith(firstTargetBase) && cleanTok.length <= firstTargetBase.length + 1))) {
+            didMask = true;
+            return tok.replace(/[A-Za-zÀ-ỹāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+/, '〔 ___ 〕');
+          }
+          return tok;
+        });
+        maskedPinyin = didMask ? outToks.join('') : fullPinyin;
+      }
       recallRound.push({
         atomId: id,
         atom,
@@ -755,6 +787,8 @@ export function buildZeroLeakQuiz(
         options: makeTargetOptions('cloze'),
         clozeSentence: {
           maskedZh,
+          maskedPinyin,
+          fullPinyin,
           vi: atom.ex[2] || '',
           fullZh: atom.ex[0],
           audio: atom.ex[3] || '',

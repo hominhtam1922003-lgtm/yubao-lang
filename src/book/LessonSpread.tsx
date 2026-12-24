@@ -231,6 +231,7 @@ export function LessonSpread({
   const [requeueCount, setRequeueCount] = useState(0);
   const [earnedXp, setEarnedXp] = useState(30);
   const [peekDuringQuiz, setPeekDuringQuiz] = useState(false);
+  const [showOptionPinyin, setShowOptionPinyin] = useState(true);
   const [justCompleted, setJustCompleted] = useState(false);
   const completionFiredRef = useRef(false);
 
@@ -738,15 +739,41 @@ export function LessonSpread({
           {isPreviouslyDone && <span className="bk-pill-done">Đã học</span>}
         </div>
 
-        {/* Bridge line connecting previous lesson */}
-        <div className="bk-bridge-strip">
-          <span className="bk-bridge-tag">{BRIDGE_TEXT[lesson.bt]}</span>
-          {lesson.br.length > 0 && (
-            <span className="bk-bridge-chars">
-              Cầu nối: <strong>{lesson.br.join(' · ')}</strong>
-            </span>
-          )}
-        </div>
+        {/* Bridge line connecting previous lesson (auto-fixes self-bridges to point at prevLesson + shows pinyin & Vietnamese) */}
+        {(() => {
+          const isSelfBridge =
+            lesson.br.length > 0 &&
+            lesson.br.length === lesson.w.length &&
+            lesson.br.every((b) => lesson.w.includes(b));
+          const bridgeIds = isSelfBridge && prevLesson ? prevLesson.w : lesson.br;
+          return (
+            <div className="bk-bridge-strip" data-testid="lesson-bridge-strip">
+              <span className="bk-bridge-tag">{BRIDGE_TEXT[lesson.bt]}</span>
+              {bridgeIds.length > 0 && (
+                <div className="bk-bridge-chips">
+                  <span className="bk-bridge-label">Cầu nối:</span>
+                  {bridgeIds.map((bid) => {
+                    const ba = corpus.atoms[bid];
+                    const shortVi = ba?.v ? ba.v.split(/[;,]/)[0].trim() : '';
+                    return (
+                      <button
+                        key={bid}
+                        type="button"
+                        className="bk-bridge-chip"
+                        title={ba ? `${bid} (${ba.p}) — ${ba.v}` : bid}
+                        onClick={() => ba && speak(bid, ba.a, profile.audioRate, `br:${bid}`)}
+                      >
+                        <strong lang={meta.bcp47}>{bid}</strong>
+                        {ba?.p && <span className="bk-bridge-py">{ba.p}</span>}
+                        {shortVi && <small className="bk-bridge-vi">{shortVi}</small>}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {/* Prerequisite Decay Interleaver: warns if any Tier 1 root for this compound faded below 85% R(t) */}
         {decayingRoots.length > 0 && (
@@ -806,6 +833,11 @@ export function LessonSpread({
                   {id}
                 </span>
                 <span className="bk-word-tab-py fx-pill-label">{corpus.atoms[id]?.p}</span>
+                {!(phase === 'quiz' && !peekDuringQuiz) && corpus.atoms[id]?.v && (
+                  <span className="bk-word-tab-vi fx-pill-label">
+                    {corpus.atoms[id].v.split(/[;,]/)[0].trim()}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -1174,6 +1206,7 @@ export function LessonSpread({
                       {curAtom.up.slice(0, 6).map((w) => {
                         const isSelected = activeCompoundId === w;
                         const compAtom = corpus.atoms[w];
+                        const compVi = compAtom?.v ? compAtom.v.split(/[;,]/)[0].trim() : '';
                         return (
                           <button
                             key={w}
@@ -1181,7 +1214,6 @@ export function LessonSpread({
                             className={`bk-unlock-chip ${isSelected ? 'is-active' : ''}`}
                             data-testid={`hanzigraph-chip-${w}`}
                             aria-pressed={isSelected}
-                            lang={meta.bcp47}
                             onClick={() => {
                               setPreviewCompoundId(isSelected ? null : w);
                               if (compAtom) {
@@ -1189,7 +1221,9 @@ export function LessonSpread({
                               }
                             }}
                           >
-                            {w}
+                            <span lang={meta.bcp47}>{w}</span>
+                            {compAtom?.p && <small className="bk-chip-sub">{compAtom.p}</small>}
+                            {compVi && <small className="bk-chip-vi">· {compVi}</small>}
                           </button>
                         );
                       })}
@@ -1601,7 +1635,18 @@ export function LessonSpread({
                 <span>
                   Câu {qIdx + 1} / {quizQueue.length} · {modeBadge}
                 </span>
-                <span>Đúng ngay lần đầu: {correctCount}</span>
+                <div className="bk-quiz-meta-actions">
+                  <button
+                    type="button"
+                    className={`bk-mini-btn ${showOptionPinyin ? 'is-accent' : ''}`}
+                    data-testid="btn-toggle-quiz-pinyin"
+                    onClick={() => setShowOptionPinyin((v) => !v)}
+                    title={`Bật hoặc ẩn ${meta.phoneticLabel} trên câu hỏi và đáp án`}
+                  >
+                    {showOptionPinyin ? `Đang hiện ${meta.phoneticLabel}` : `Hiện ${meta.phoneticLabel}`}
+                  </button>
+                  <span>Đúng lần đầu: {correctCount}</span>
+                </div>
               </div>
               <div className="bk-bar-track" aria-hidden="true">
                 <motion.div
@@ -1662,6 +1707,11 @@ export function LessonSpread({
                         <div className="bk-cloze-zh" lang={meta.bcp47}>
                           {answered ? q.clozeSentence.fullZh : q.clozeSentence.maskedZh}
                         </div>
+                        {showOptionPinyin && (answered ? q.clozeSentence.fullPinyin : q.clozeSentence.maskedPinyin) && (
+                          <div className="bk-cloze-pinyin" data-testid="cloze-pinyin">
+                            {answered ? q.clozeSentence.fullPinyin : q.clozeSentence.maskedPinyin}
+                          </div>
+                        )}
                         <div className="bk-cloze-vi">{q.clozeSentence.vi}</div>
                         <button
                           type="button"
@@ -1754,8 +1804,9 @@ export function LessonSpread({
                             className={`bk-compose-tile ${used ? 'is-used' : ''}`}
                             onClick={() => handleTapComposeTile(tile.id)}
                           >
-                            <strong lang="zh-Hans">{tile.char}</strong>
-                            <small>{tile.hint}</small>
+                            <strong lang={meta.bcp47}>{tile.char}</strong>
+                            {showOptionPinyin && tile.hint && <small>{tile.hint}</small>}
+                            {tile.meaning && <span className="bk-tile-vi">{tile.meaning}</span>}
                           </button>
                         );
                       })}
@@ -1774,6 +1825,12 @@ export function LessonSpread({
                             : picked === opt.value
                               ? 'is-wrong'
                               : 'is-dim';
+                        const showSub =
+                          isHanziOpt &&
+                          Boolean(opt.sub) &&
+                          (answered ||
+                            (showOptionPinyin &&
+                              (q.kind !== 'listen-to-hz' || wrongAttempts.length > 0 || profile.ageGroup === 'kid')));
                         return (
                           <button
                             key={opt.value}
@@ -1787,7 +1844,13 @@ export function LessonSpread({
                             <span className="bk-choice-key" aria-hidden="true">
                               {oIdx + 1}
                             </span>
-                            <span lang={isHanziOpt ? meta.bcp47 : 'vi'}>{opt.label}</span>
+                            <span className="bk-choice-content">
+                              <span lang={isHanziOpt ? meta.bcp47 : 'vi'}>{opt.label}</span>
+                              {showSub && <small className="bk-choice-sub">{opt.sub}</small>}
+                              {answered && isHanziOpt && opt.meaning && (
+                                <small className="bk-choice-meaning">{opt.meaning}</small>
+                              )}
+                            </span>
                           </button>
                         );
                       })}
@@ -1856,11 +1919,17 @@ export function LessonSpread({
               {lesson.w.length} từ vào lịch ôn FSRS ({earnedXp === 10 ? '+10 XP ôn tập' : '+30 XP'}).
             </p>
             <div className="bk-unlock-pills">
-              {lesson.w.map((id) => (
-                <span key={id} className="bk-unlock-chip" lang="zh-Hans">
-                  {id}
-                </span>
-              ))}
+              {lesson.w.map((id) => {
+                const a = corpus.atoms[id];
+                const shortV = a?.v ? a.v.split(/[;,]/)[0].trim() : '';
+                return (
+                  <span key={id} className="bk-unlock-chip">
+                    <span lang={meta.bcp47}>{id}</span>
+                    {a?.p && <small className="bk-chip-sub">{a.p}</small>}
+                    {shortV && <small className="bk-chip-vi">· {shortV}</small>}
+                  </span>
+                );
+              })}
             </div>
 
             <div className="bk-done-actions">

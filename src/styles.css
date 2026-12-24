@@ -8828,3 +8828,162 @@ a:focus-visible {
   border-color: rgba(110, 212, 178, 0.36);
   color: #9be8cd;
 }
+
+/* Beginner Pinyin / Phonetic & Vietnamese Scaffolding Across Quiz, Bridge, Tabs & TOC */
+.bk-bridge-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.bk-bridge-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--bk-ink-muted);
+}
+
+.bk-bridge-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--pg-rule, rgba(114, 90, 56, 0.24));
+  background: var(--pg-elev, rgba(255, 252, 245, 0.72));
+  color: var(--bk-ink);
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.bk-bridge-chip:hover {
+  border-color: var(--bk-accent);
+}
+
+.bk-bridge-chip strong {
+  font-family: var(--font-hanzi);
+  font-size: 14px;
+  color: var(--bk-accent);
+}
+
+.bk-bridge-py {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--bk-ink);
+}
+
+.bk-bridge-vi {
+  font-size: 11px;
+  color: var(--bk-ink-muted);
+}
+
+.bk-word-tab-vi {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--bk-ink-muted);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+
+.bk-word-tab.is-active .bk-word-tab-vi {
+  color: var(--bk-ink);
+}
+
+.bk-quiz-meta-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bk-cloze-pinyin {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--bk-accent);
+  line-height: 1.45;
+  margin-top: 2px;
+}
+
+.bk-choice-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.bk-choice-sub {
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--bk-accent);
+  line-height: 1.2;
+}
+
+.bk-choice-meaning {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--bk-ink-muted);
+  line-height: 1.2;
+}
+
+.bk-tile-vi {
+  display: block;
+  font-size: 10px;
+  color: var(--bk-ink-muted);
+  line-height: 1.15;
+}
+
+.bk-chip-sub {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--bk-accent);
+  margin-left: 4px;
+}
+
+.bk-chip-vi {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--bk-ink-muted);
+  margin-left: 2px;
+}
+
+.bk-unlock-chip.is-active .bk-chip-sub,
+.bk-unlock-chip.is-active .bk-chip-vi {
+  color: inherit;
+  opacity: 0.92;
+}
+
+.bk-lesson-gloss {
+  display: block;
+  font-size: 11.5px;
+  color: var(--bk-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.bk-app[data-paper='night'] .bk-cloze-pinyin,
+.bk-app[data-paper='night'] .bk-choice-sub,
+.bk-app[data-paper='night'] .bk-chip-sub,
+.bk-app[data-paper='night'] .bk-bridge-chip strong {
+  color: #84dbb9;
+}
+
+.bk-app[data-paper='night'] .bk-bridge-vi,
+.bk-app[data-paper='night'] .bk-word-tab-vi,
+.bk-app[data-paper='night'] .bk-choice-meaning,
+.bk-app[data-paper='night'] .bk-chip-vi,
+.bk-app[data-paper='night'] .bk-lesson-gloss {
+  color: #b8ac9a;
+}
