@@ -1,12 +1,26 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, Check, Compass, Layers, Moon, Sparkles, Sun, Volume2, VolumeX } from 'lucide-react';
+import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react';
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  Compass,
+  Layers,
+  Moon,
+  Orbit,
+  Sparkles,
+  Sun,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import { FOREST_LANGUAGES, type CompiledCorpus, type LangId } from '../core/types';
 import type { LearnerProfile } from '../core/profileStore';
 import { playPageFlipSound } from '../core/pageSound';
-import { AmbientDustCanvas, MagneticButton, SpotlightSurface } from './LuxuryMotionFX';
-
+import { MagneticButton, SpotlightSurface } from './LuxuryMotionFX';
 import { withBase } from '../core/assetUrl';
 import { LANGUAGE_REGISTRY } from '../core/languageRegistry';
+import { LANGUAGE_REALMS } from './realmSpecs';
+
+const ArcanePortalCanvas = lazy(() => import('./ArcanePortalCanvas'));
 
 export interface ShelfBookMeta {
   id: LangId;
@@ -42,6 +56,7 @@ export const SHELF_BOOKS: readonly ShelfBookMeta[] = LANGUAGE_REGISTRY.map((l) =
 
 interface InteractiveShelfVolumeProps {
   book: ShelfBookMeta;
+  realmPrimary: string;
   isSelected: boolean;
   isPicking: boolean;
   isDimmed: boolean;
@@ -52,6 +67,7 @@ interface InteractiveShelfVolumeProps {
 
 function InteractiveShelfVolume({
   book,
+  realmPrimary,
   isSelected,
   isPicking,
   isDimmed,
@@ -65,6 +81,7 @@ function InteractiveShelfVolume({
         type="button"
         data-testid={`shelf-book-${book.id}`}
         className={`lib-hardcover is-live ${isSelected ? 'is-selected' : ''} ${isPicking ? 'is-picking' : ''} ${isDimmed ? 'is-dimmed' : ''}`}
+        style={{ ['--book-aura' as string]: realmPrimary } as CSSProperties}
         onMouseEnter={() => playPageFlipSound('hover')}
         onClick={onClickBook}
         aria-pressed={isSelected}
@@ -109,6 +126,7 @@ interface LibraryBookshelfIntroProps {
   profile: LearnerProfile;
   progressByLang: Record<LangId, { lessons: number; xp: number; due: number }>;
   onToggleFoley: () => void;
+  onTogglePortal3d: () => void;
   onToggleAmbiance: () => void;
   onPrefetchBook?: (lang: LangId) => void;
   onPickBook: (lang: LangId) => void;
@@ -118,6 +136,7 @@ export function LibraryBookshelfIntro({
   profile,
   progressByLang,
   onToggleFoley,
+  onTogglePortal3d,
   onToggleAmbiance,
   onPrefetchBook,
   onPickBook,
@@ -127,10 +146,12 @@ export function LibraryBookshelfIntro({
 
   const activeBook = SHELF_BOOKS.find((b) => b.id === (pickingLang ?? selectedLang)) ?? SHELF_BOOKS[0];
   const activeSpec = FOREST_LANGUAGES.find((l) => l.id === activeBook.id) ?? FOREST_LANGUAGES[0];
+  const activeRealm = LANGUAGE_REALMS[activeBook.id] ?? LANGUAGE_REALMS.zh;
 
   const totalLibraryWords = FOREST_LANGUAGES.reduce((s, l) => s + l.wordCountHint, 0);
   const totalUserLessons = Object.values(progressByLang).reduce((s, v) => s + v.lessons, 0);
   const totalUserXp = Object.values(progressByLang).reduce((s, v) => s + v.xp, 0);
+  const totalDueCards = Object.values(progressByLang).reduce((s, v) => s + v.due, 0);
 
   const upperRow = SHELF_BOOKS.slice(0, 4);
   const lowerRow = SHELF_BOOKS.slice(4, 8);
@@ -155,7 +176,9 @@ export function LibraryBookshelfIntro({
       }
       e.preventDefault();
       playPageFlipSound('hover');
-      setSelectedLang(SHELF_BOOKS[nextIdx].id);
+      const nextLang = SHELF_BOOKS[nextIdx].id;
+      setSelectedLang(nextLang);
+      onPrefetchBook?.(nextLang);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -164,17 +187,18 @@ export function LibraryBookshelfIntro({
   const handlePickVolume = (lang: LangId) => {
     if (pickingLang) return;
     setSelectedLang(lang);
+    onPrefetchBook?.(lang);
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (prefersReduced) {
+    if (prefersReduced || !profile.portal3dEnabled) {
       onPickBook(lang);
       return;
     }
     setPickingLang(lang);
-    window.setTimeout(() => onPickBook(lang), 200);
+    window.setTimeout(() => onPickBook(lang), 440);
   };
 
   const handleBookClick = (lang: LangId) => {
@@ -188,15 +212,34 @@ export function LibraryBookshelfIntro({
     handlePickVolume(lang);
   };
 
+  const stageStyle = {
+    ['--realm-primary' as string]: activeRealm.primaryHex,
+    ['--realm-secondary' as string]: activeRealm.secondaryHex,
+  } as CSSProperties;
+
   return (
     <main
-      className="lib-stage"
+      className={`lib-stage is-arcane ${pickingLang ? 'is-warping-portal' : ''}`}
+      style={stageStyle}
       data-testid="library-intro"
-      aria-label="Tủ Sách Mộc Thư — Bộ 8 cuốn sách ngôn ngữ chính thức"
+      aria-label="Tủ Sách Mộc Thư — Thư viện xuyên không 8 thế giới ngôn ngữ"
     >
       <div className="lib-bg-photo" aria-hidden="true" />
       <div className="lib-bg-vignette" aria-hidden="true" />
-      <AmbientDustCanvas mode={profile.deskAmbiance} />
+      <div className="lib-realm-nebula" aria-hidden="true" />
+
+      {profile.portal3dEnabled && (
+        <Suspense fallback={null}>
+          <ArcanePortalCanvas
+            activeLang={activeBook.id}
+            mode={profile.deskAmbiance}
+            warping={pickingLang !== null}
+          />
+        </Suspense>
+      )}
+
+      {/* Golden Portal Warp Iris overlay during the 440ms Xuyên Không transition */}
+      <div className={`lib-warp-iris ${pickingLang ? 'is-active' : ''}`} aria-hidden="true" />
 
       <div className="lib-layout">
         <header className="lib-topbar">
@@ -204,22 +247,38 @@ export function LibraryBookshelfIntro({
             <span className="lib-brand-mark" aria-hidden="true">書</span>
             <div>
               <strong>TỦ SÁCH MỘC THƯ</strong>
-              <span>Mỗi cuốn sách là một ngôn ngữ chính thức</span>
+              <span>Thư viện xuyên không · 8 thế giới ngôn ngữ</span>
             </div>
           </div>
 
           <div className="lib-stat-pills">
             <span className="lib-stat-pill">
-              <Compass size={13} /> 8 ngôn ngữ chính thức
+              <Compass size={13} /> 8 thế giới ngôn ngữ
             </span>
             <span className="lib-stat-pill">
-              <Layers size={13} /> {totalLibraryWords.toLocaleString('vi-VN')} từ đóng kín
+              <Layers size={13} /> {totalLibraryWords.toLocaleString('vi-VN')} từ · 100% âm thanh
             </span>
+            {totalDueCards > 0 && (
+              <span className="lib-stat-pill is-gold">
+                <Sparkles size={13} /> {totalDueCards} thẻ đến hạn ôn
+              </span>
+            )}
             {totalUserLessons > 0 && (
               <span className="lib-stat-pill is-gold">
                 <Check size={13} /> {totalUserLessons} bài · {totalUserXp} XP
               </span>
             )}
+            <button
+              type="button"
+              className={`lib-sound-btn ${profile.portal3dEnabled ? 'is-active-3d' : ''}`}
+              data-testid="btn-toggle-portal3d"
+              onClick={onTogglePortal3d}
+              title={profile.portal3dEnabled ? 'Tắt cổng không gian 3D (chế độ siêu nhẹ)' : 'Bật cổng không gian 3D Three.js'}
+              aria-label={profile.portal3dEnabled ? 'Tắt cổng không gian 3D' : 'Bật cổng không gian 3D'}
+              aria-pressed={profile.portal3dEnabled}
+            >
+              <Orbit size={15} />
+            </button>
             <button
               type="button"
               className="lib-sound-btn"
@@ -247,9 +306,9 @@ export function LibraryBookshelfIntro({
           <section className="lib-shelf-zone" aria-label="Kệ sách 8 ngôn ngữ chính thức">
             <div className="lib-headline">
               <div className="lib-kicker">
-                <Sparkles size={13} /> CHỌN SÁCH TRÊN KỆ · ĐẶT LÊN BÀN ĐỌC
+                <Sparkles size={13} /> {activeRealm.realmNameVi.toUpperCase()} · {activeRealm.realmTagVi.toUpperCase()}
               </div>
-              <h1 className="lib-h1">Mở một cuốn sách, làm chủ một ngôn ngữ</h1>
+              <h1 className="lib-h1">Chạm một cuốn sách, xuyên không vào thế giới ngôn ngữ</h1>
             </div>
 
             <div className="lib-two-tier-case">
@@ -261,6 +320,7 @@ export function LibraryBookshelfIntro({
                     <InteractiveShelfVolume
                       key={book.id}
                       book={book}
+                      realmPrimary={(LANGUAGE_REALMS[book.id] ?? LANGUAGE_REALMS.zh).primaryHex}
                       isSelected={activeBook.id === book.id}
                       isPicking={pickingLang === book.id}
                       isDimmed={pickingLang !== null && pickingLang !== book.id}
@@ -281,6 +341,7 @@ export function LibraryBookshelfIntro({
                     <InteractiveShelfVolume
                       key={book.id}
                       book={book}
+                      realmPrimary={(LANGUAGE_REALMS[book.id] ?? LANGUAGE_REALMS.zh).primaryHex}
                       isSelected={activeBook.id === book.id}
                       isPicking={pickingLang === book.id}
                       isDimmed={pickingLang !== null && pickingLang !== book.id}
@@ -294,12 +355,15 @@ export function LibraryBookshelfIntro({
               </div>
             </div>
 
-            <SpotlightSurface variant="gold" className="lib-action-dock" data-testid="shelf-focus-card">
+            <SpotlightSurface variant="gold" className="lib-action-dock is-arcane-dock" data-testid="shelf-focus-card">
               <div className="lib-dock-info">
                 <div className="lib-dock-title">
                   <strong>{activeBook.bookNameVi}</strong>
                   <span className="lib-dock-pill is-live">
-                    {activeBook.titleVi} · Mở học ngay
+                    {activeRealm.realmNameVi}
+                  </span>
+                  <span className="lib-dock-pill">
+                    Nghe · Nói · Đọc · Viết
                   </span>
                 </div>
                 <p>
@@ -309,14 +373,14 @@ export function LibraryBookshelfIntro({
 
               <MagneticButton
                 type="button"
-                className="lib-dock-cta"
+                className="lib-dock-cta is-portal-cta"
                 data-testid="btn-take-book"
                 disabled={pickingLang !== null}
                 onClick={() => handlePickVolume(activeBook.id)}
               >
                 <BookOpen size={17} />
                 <span>
-                  {pickingLang ? 'Đang đặt lên bàn...' : `Lấy sách ${activeBook.titleVi}`}
+                  {pickingLang ? 'Đang mở cổng xuyên không...' : `Xuyên không vào ${activeBook.titleVi}`}
                 </span>
                 <ArrowRight size={17} />
               </MagneticButton>

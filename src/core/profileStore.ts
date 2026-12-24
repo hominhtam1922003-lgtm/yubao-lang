@@ -69,6 +69,7 @@ export interface LearnerProfile {
   lastLessonId: string | null;
   bookOpened: boolean;
   foleyEnabled: boolean;
+  portal3dEnabled: boolean;
   deskAmbiance: DeskAmbiance;
   paperTone: PaperTone;
   dailyGoalOverride?: number;
@@ -148,6 +149,7 @@ export function createDefaultProfile(): LearnerProfile {
     lastLessonId: null,
     bookOpened: false,
     foleyEnabled: true,
+    portal3dEnabled: true,
     deskAmbiance: 'evening',
     paperTone: 'warm',
   };
@@ -193,6 +195,7 @@ export function loadLearnerProfile(): LearnerProfile {
       lastLessonId: typeof p.lastLessonId === 'string' ? p.lastLessonId : null,
       bookOpened: Boolean(p.bookOpened),
       foleyEnabled: typeof p.foleyEnabled === 'boolean' ? p.foleyEnabled : true,
+      portal3dEnabled: typeof p.portal3dEnabled === 'boolean' ? p.portal3dEnabled : true,
       deskAmbiance: p.deskAmbiance === 'morning' ? 'morning' : 'evening',
       paperTone: p.paperTone === 'sage' || p.paperTone === 'night' ? p.paperTone : 'warm',
       dailyGoalOverride:

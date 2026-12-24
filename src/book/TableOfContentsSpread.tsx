@@ -27,6 +27,7 @@ import {
   getCorpusMeta,
   type CompiledCorpus,
   type CompiledLesson,
+  type LangId,
   type LockMode,
   type WorldRing,
   type WorldTier,
@@ -91,6 +92,8 @@ interface TableOfContentsSpreadProps {
   onToggleFoley: () => void;
   onToggleAmbiance: () => void;
   onSelectPaperTone: (tone: PaperTone) => void;
+  progressByLang?: Record<LangId, { lessons: number; xp: number; due: number }>;
+  onSwitchBookLang?: (lang: LangId) => void;
   onNotify: (msg: string) => void;
 }
 
@@ -122,6 +125,8 @@ export function TableOfContentsSpread({
   onToggleFoley,
   onToggleAmbiance,
   onSelectPaperTone,
+  progressByLang,
+  onSwitchBookLang,
   onNotify,
 }: TableOfContentsSpreadProps) {
   const [selectedTier, setSelectedTier] = useState<WorldTier>(1);
@@ -1360,10 +1365,36 @@ export function TableOfContentsSpread({
             </form>
 
             <div className="bk-setting-group">
-              <div className="bk-section-kicker">CUỐN SÁCH ĐANG MỞ</div>
+              <div className="bk-section-kicker">HỘ CHIẾU 8 THẾ GIỚI NGÔN NGỮ (ĐỔI SÁCH NHANH)</div>
+              <div className="bk-passport-grid" data-testid="polyglot-passport">
+                {FOREST_LANGUAGES.map((lang) => {
+                  const st = progressByLang?.[lang.id] ?? { lessons: 0, xp: 0, due: 0 };
+                  const isCur = profile.lang === lang.id;
+                  return (
+                    <button
+                      key={lang.id}
+                      type="button"
+                      data-testid={`passport-lang-${lang.id}`}
+                      className={`bk-passport-card ${isCur ? 'is-current' : ''}`}
+                      onClick={() => {
+                        if (!isCur && onSwitchBookLang) onSwitchBookLang(lang.id);
+                      }}
+                    >
+                      <div className="bk-passport-top">
+                        <strong>{lang.nameVi}</strong>
+                        <span>{isCur ? 'Đang mở' : `${st.lessons} bài`}</span>
+                      </div>
+                      <small>
+                        {lang.wordCountHint.toLocaleString('vi-VN')} từ · {st.xp} XP
+                        {st.due > 0 ? ` · ${st.due} ôn` : ''}
+                      </small>
+                    </button>
+                  );
+                })}
+              </div>
               <div className="bk-rate-row">
                 <span>
-                  <strong>{activeLangSpec.treeNameVi}</strong> ({activeLangSpec.nameVi})
+                  Đang đọc: <strong>{activeLangSpec.treeNameVi}</strong>
                 </span>
                 <button
                   type="button"
@@ -1371,7 +1402,7 @@ export function TableOfContentsSpread({
                   data-testid="profile-return-shelf"
                   onClick={onReturnToShelf}
                 >
-                  Đổi cuốn khác trên kệ
+                  Về Kệ Sách 3D
                 </button>
               </div>
             </div>

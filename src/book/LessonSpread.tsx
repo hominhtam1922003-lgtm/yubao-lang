@@ -60,6 +60,7 @@ interface LessonSpreadProps {
   onToggleBookmark: (atomId: string) => void;
   onBackToToc: () => void;
   onSelectPaperTone: (tone: PaperTone) => void;
+  onChangeAudioRate?: (rate: number) => void;
   onTurnToLesson: (target: CompiledLesson, dir: 'next' | 'prev') => void;
 }
 
@@ -168,6 +169,7 @@ export function LessonSpread({
   onToggleBookmark,
   onBackToToc,
   onSelectPaperTone,
+  onChangeAudioRate,
   onTurnToLesson,
 }: LessonSpreadProps) {
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -1119,6 +1121,22 @@ export function LessonSpread({
                   </button>
                 );
               })()}
+              {onChangeAudioRate && (
+                <div className="bk-inline-speed-bar" role="group" aria-label="Chỉnh nhanh tốc độ đọc">
+                  {([0.58, 0.68, 0.7, 0.85] as const).map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      data-testid={`lesson-rate-${r}`}
+                      className={`bk-speed-chip ${Math.abs(profile.audioRate - r) < 0.015 ? 'is-active' : ''}`}
+                      onClick={() => onChangeAudioRate(r)}
+                      title={`Đổi tốc độ đọc sang ${r.toFixed(2)}x`}
+                    >
+                      {r.toFixed(2)}x
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {shadowCue && (

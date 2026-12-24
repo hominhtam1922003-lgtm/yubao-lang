@@ -406,6 +406,12 @@ export default function App() {
     flashToast(next ? 'Đã bật âm thanh lật trang giấy.' : 'Đã tắt âm thanh lật trang giấy.');
   };
 
+  const handleTogglePortal3d = () => {
+    const next = !profile.portal3dEnabled;
+    updateProfile({ portal3dEnabled: next });
+    flashToast(next ? 'Đã bật cổng không gian 3D Three.js.' : 'Đã chuyển sang nền huyền ảo siêu nhẹ (tắt 3D).');
+  };
+
   const handleToggleAmbiance = () => {
     const next = profile.deskAmbiance === 'evening' ? 'morning' : 'evening';
     updateProfile({ deskAmbiance: next });
@@ -513,6 +519,7 @@ export default function App() {
                 profile={profile}
                 progressByLang={progressByLang}
                 onToggleFoley={handleToggleFoley}
+                onTogglePortal3d={handleTogglePortal3d}
                 onToggleAmbiance={handleToggleAmbiance}
                 onPrefetchBook={prefetchCorpus}
                 onPickBook={handlePickBookFromShelf}
@@ -630,6 +637,13 @@ export default function App() {
                         onToggleFoley={handleToggleFoley}
                         onToggleAmbiance={handleToggleAmbiance}
                         onSelectPaperTone={handleSelectPaperTone}
+                        progressByLang={progressByLang}
+                        onSwitchBookLang={(lang) => {
+                          setActiveLessonId(null);
+                          updateProfile({ lang, activeRing: 1, lastLessonId: null, bookOpened: true });
+                          setTocPanel('chapters');
+                          flashToast(`Đã mở sách ${FOREST_LANGUAGES.find((l) => l.id === lang)?.nameVi ?? lang}.`);
+                        }}
                         onNotify={flashToast}
                       />
                     ) : (
@@ -680,6 +694,10 @@ export default function App() {
                         }}
                         onBackToToc={handleBackToToc}
                         onSelectPaperTone={handleSelectPaperTone}
+                        onChangeAudioRate={(rate) => {
+                          updateProfile({ audioRate: rate });
+                          flashToast(`Đã đổi tốc độ đọc sang ${rate.toFixed(2)}x.`);
+                        }}
                         onTurnToLesson={(target, dir) => handleOpenLesson(target, dir)}
                       />
                     )}

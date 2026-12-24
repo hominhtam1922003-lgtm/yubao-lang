@@ -16,6 +16,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined;
+          if (id.includes('three')) return 'lazy-three-portal';
           if (id.includes('hanzi-writer')) return 'lazy-hanzi-writer';
           if (id.includes('canvas-confetti')) return 'lazy-confetti';
           if (id.includes('lucide-react')) return 'vendor-icons';

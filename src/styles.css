@@ -9169,3 +9169,208 @@ a:focus-visible {
 .bk-app[data-paper='night'] .bk-write-status.is-ok {
   color: #84dbb9;
 }
+
+/* ==========================================================================
+   THREE.JS ARCANE LIBRARY PORTAL ("THƯ VIỆN XUYÊN KHÔNG NGÔN NGỮ")
+   - Mystical dynamic realm nebula, astrolabe WebGL canvas, luminous levitating book halo
+   - Zero backdrop-filter/drop-shadow/mix-blend-mode GPU bottlenecks
+   - 1-Tap Lesson Speed Chips + 8-Language Polyglot Passport
+   ========================================================================== */
+
+.lib-portal-canvas-host {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 280ms ease;
+}
+
+.lib-portal-webgl {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.lib-realm-nebula {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 56% 52% at 68% 46%, color-mix(in srgb, var(--realm-primary, #2dd4a0) 24%, transparent) 0%, transparent 68%),
+    radial-gradient(ellipse 42% 40% at 24% 26%, color-mix(in srgb, var(--realm-secondary, #f5cf7a) 16%, transparent) 0%, transparent 64%);
+  transition: background 420ms ease;
+}
+
+.bk-app[data-ambiance='morning'] .lib-realm-nebula {
+  opacity: 0.42;
+}
+
+.lib-stage.is-arcane .lib-layout {
+  position: relative;
+  z-index: 3;
+}
+
+.lib-stage.is-arcane .lib-h1 {
+  max-width: 26ch;
+  font-size: clamp(23px, 2.35vw, 30px);
+  line-height: 1.14;
+}
+
+.lib-stage.is-arcane .lib-kicker {
+  color: var(--realm-secondary, #f5cf7a);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--realm-primary, #2dd4a0) 45%, transparent);
+}
+
+.lib-stage.is-arcane .lib-hardcover.is-selected {
+  box-shadow:
+    0 24px 38px rgba(0, 0, 0, 0.72),
+    0 0 28px color-mix(in srgb, var(--book-aura, #2dd4a0) 44%, transparent),
+    0 0 0 1.5px color-mix(in srgb, var(--book-aura, #2dd4a0) 72%, #f6dca6);
+}
+
+.lib-stage.is-arcane .lib-shelf-glow {
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    color-mix(in srgb, var(--realm-primary, #2dd4a0) 28%, rgba(255, 224, 158, 0.24)) 0%,
+    transparent 74%
+  );
+}
+
+.lib-sound-btn.is-active-3d {
+  border-color: color-mix(in srgb, var(--realm-primary, #2dd4a0) 78%, #f5cf7a);
+  color: var(--realm-secondary, #ffe3a8);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--realm-primary, #2dd4a0) 34%, transparent);
+}
+
+.lib-action-dock.is-arcane-dock {
+  border-color: color-mix(in srgb, var(--realm-primary, #2dd4a0) 44%, rgba(212, 175, 106, 0.4));
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 color-mix(in srgb, var(--realm-secondary, #f5cf7a) 28%, transparent);
+}
+
+.lib-dock-cta.is-portal-cta {
+  background: linear-gradient(
+    135deg,
+    var(--realm-secondary, #f2d28b) 0%,
+    #d6a34c 58%,
+    color-mix(in srgb, var(--realm-primary, #2dd4a0) 22%, #c48d36) 100%
+  );
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.45),
+    0 0 22px color-mix(in srgb, var(--realm-primary, #2dd4a0) 32%, transparent);
+}
+
+/* Luminous Xuyên Không Warp Iris Transition */
+.lib-warp-iris {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 58% 48%,
+    rgba(255, 248, 226, 0.94) 0%,
+    color-mix(in srgb, var(--realm-secondary, #f5cf7a) 72%, transparent) 24%,
+    color-mix(in srgb, var(--realm-primary, #2dd4a0) 46%, transparent) 54%,
+    rgba(12, 9, 6, 0.88) 100%
+  );
+  transform: scale(0.75);
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lib-warp-iris.is-active {
+  opacity: 0.92;
+  transform: scale(1.18);
+}
+
+.lib-stage.is-warping-portal .lib-layout {
+  opacity: 0.22;
+  transform: scale(1.03);
+  transition: opacity 340ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 1-Tap Inline Lesson Speed Bar */
+.bk-inline-speed-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--pg-rule, rgba(114, 90, 56, 0.24));
+  background: var(--pg-elev, rgba(252, 248, 239, 0.65));
+}
+
+.bk-speed-chip {
+  min-height: 30px;
+  padding: 2px 8px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bk-ink-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bk-speed-chip.is-active {
+  background: var(--bk-accent);
+  color: #fbf7ee;
+}
+
+/* 8-Language Polyglot Passport Grid inside Profile */
+.bk-passport-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.bk-passport-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--pg-rule, rgba(114, 90, 56, 0.22));
+  background: var(--pg-base, #f4efe4);
+  color: var(--bk-ink);
+  text-align: left;
+}
+
+.bk-passport-card:hover {
+  border-color: var(--bk-accent);
+}
+
+.bk-passport-card.is-current {
+  border-color: var(--bk-accent);
+  background: var(--bk-accent-soft);
+}
+
+.bk-passport-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.bk-passport-top span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--bk-accent);
+}
+
+.bk-passport-card small {
+  font-size: 11px;
+  color: var(--bk-ink-muted);
+}
+
+.bk-app[data-paper='night'] .bk-passport-top span {
+  color: #84dbb9;
+}
+
+.bk-app[data-paper='night'] .bk-passport-card small {
+  color: #b8ac9a;
+}
