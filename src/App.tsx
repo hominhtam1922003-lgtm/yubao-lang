@@ -411,7 +411,7 @@ export default function App() {
   const handleTogglePortal3d = () => {
     const next = !profile.portal3dEnabled;
     updateProfile({ portal3dEnabled: next });
-    flashToast(next ? 'Đã bật cổng không gian 3D Three.js.' : 'Đã chuyển sang nền huyền ảo siêu nhẹ (tắt 3D).');
+    flashToast(next ? 'Đã bật sách 3D tương tác.' : 'Đã chuyển sang chế độ sách 2D tối giản.');
   };
 
   const handleToggleAmbiance = () => {

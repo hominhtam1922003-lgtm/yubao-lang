@@ -8868,10 +8868,10 @@ opacity: 0.13;
 }
 
 /* ==========================================================================
-   THREE.JS ARCANE LIBRARY PORTAL ("THƯ VIỆN XUYÊN KHÔNG NGÔN NGỮ")
-   - Mystical dynamic realm nebula, astrolabe WebGL canvas, luminous levitating book halo
-   - Zero backdrop-filter/drop-shadow/mix-blend-mode GPU bottlenecks
-   - 1-Tap Lesson Speed Chips + 8-Language Polyglot Passport
+   MỘC THƯ SANCTUM — MUSEUM-GRADE 3D COLLECTOR BOOK STAGE
+   - Unified warm obsidian-walnut chamber (evening) & sunlit linen gallery (morning)
+   - Full-viewport interactive Three.js PBR 3D Hardcover Tome + 8-Book Collector Rail
+   - Zero backdrop-filter / drop-shadow / mix-blend-mode GPU bottlenecks (144 FPS)
    ========================================================================== */
 
 .lib-portal-canvas-host {
@@ -8889,104 +8889,693 @@ opacity: 0.13;
   display: block;
 }
 
-.lib-realm-nebula {
+.sanctum-stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 640px;
+  overflow: hidden;
+  background: #0d0907;
+  color: #f6efe2;
+  isolation: isolate;
+}
+
+.sanctum-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 56% 52% at 68% 46%, color-mix(in srgb, var(--realm-primary, #2dd4a0) 24%, transparent) 0%, transparent 68%),
-    radial-gradient(ellipse 42% 40% at 24% 26%, color-mix(in srgb, var(--realm-secondary, #f5cf7a) 16%, transparent) 0%, transparent 64%);
-  transition: background 420ms ease;
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(196, 152, 86, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse 65% 65% at 72% 46%, rgba(42, 30, 20, 0.72) 0%, transparent 72%),
+    linear-gradient(168deg, #120d0a 0%, #0b0806 52%, #140e0a 100%);
 }
 
-.bk-app[data-ambiance='morning'] .lib-realm-nebula {
-  opacity: 0.42;
+.sanctum-ambient-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle 460px at 69% 46%,
+      color-mix(in srgb, var(--realm-primary, #2f8f6f) 20%, transparent) 0%,
+      color-mix(in srgb, var(--realm-secondary, #e6c57a) 8%, transparent) 44%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 44% 24% at 69% 73%,
+      rgba(226, 186, 114, 0.1) 0%,
+      transparent 70%
+    );
+  transition: background 480ms ease;
 }
 
-.lib-stage.is-arcane .lib-layout {
-  position: relative;
-  z-index: 3;
-}
-
-.lib-stage.is-arcane .lib-h1 {
-  max-width: 26ch;
-  font-size: clamp(23px, 2.35vw, 30px);
-  line-height: 1.14;
-}
-
-.lib-stage.is-arcane .lib-kicker {
-  color: var(--realm-secondary, #f5cf7a);
-  text-shadow: 0 0 18px color-mix(in srgb, var(--realm-primary, #2dd4a0) 45%, transparent);
-}
-
-.lib-stage.is-arcane .lib-hardcover.is-selected {
-  box-shadow:
-    0 24px 38px rgba(0, 0, 0, 0.72),
-    0 0 28px color-mix(in srgb, var(--book-aura, #2dd4a0) 44%, transparent),
-    0 0 0 1.5px color-mix(in srgb, var(--book-aura, #2dd4a0) 72%, #f6dca6);
-}
-
-.lib-stage.is-arcane .lib-shelf-glow {
-  background: radial-gradient(
-    ellipse at 50% 0%,
-    color-mix(in srgb, var(--realm-primary, #2dd4a0) 28%, rgba(255, 224, 158, 0.24)) 0%,
-    transparent 74%
-  );
-}
-
-.lib-sound-btn.is-active-3d {
-  border-color: color-mix(in srgb, var(--realm-primary, #2dd4a0) 78%, #f5cf7a);
-  color: var(--realm-secondary, #ffe3a8);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--realm-primary, #2dd4a0) 34%, transparent);
-}
-
-.lib-action-dock.is-arcane-dock {
-  border-color: color-mix(in srgb, var(--realm-primary, #2dd4a0) 44%, rgba(212, 175, 106, 0.4));
-  box-shadow:
-    0 18px 40px rgba(0, 0, 0, 0.42),
-    inset 0 1px 0 color-mix(in srgb, var(--realm-secondary, #f5cf7a) 28%, transparent);
-}
-
-.lib-dock-cta.is-portal-cta {
-  background: linear-gradient(
-    135deg,
-    var(--realm-secondary, #f2d28b) 0%,
-    #d6a34c 58%,
-    color-mix(in srgb, var(--realm-primary, #2dd4a0) 22%, #c48d36) 100%
-  );
-  box-shadow:
-    0 10px 24px rgba(0, 0, 0, 0.45),
-    0 0 22px color-mix(in srgb, var(--realm-primary, #2dd4a0) 32%, transparent);
-}
-
-/* Luminous Xuyên Không Warp Iris Transition */
-.lib-warp-iris {
+.sanctum-dive-veil {
   position: fixed;
   inset: 0;
   z-index: 30;
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(
-    circle at 58% 48%,
-    rgba(255, 248, 226, 0.94) 0%,
-    color-mix(in srgb, var(--realm-secondary, #f5cf7a) 72%, transparent) 24%,
-    color-mix(in srgb, var(--realm-primary, #2dd4a0) 46%, transparent) 54%,
-    rgba(12, 9, 6, 0.88) 100%
+    circle at 64% 46%,
+    rgba(255, 248, 228, 0.96) 0%,
+    rgba(232, 198, 132, 0.68) 32%,
+    rgba(16, 11, 8, 0.92) 86%
   );
-  transform: scale(0.75);
-  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.lib-warp-iris.is-active {
-  opacity: 0.92;
-  transform: scale(1.18);
+.sanctum-dive-veil.is-active {
+  opacity: 0.96;
 }
 
-.lib-stage.is-warping-portal .lib-layout {
-  opacity: 0.22;
-  transform: scale(1.03);
+.sanctum-stage.is-diving .sanctum-shell {
+  opacity: 0.12;
+  transform: scale(0.985);
   transition: opacity 340ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sanctum-shell {
+  position: relative;
+  z-index: 3;
+  width: min(1320px, 100%);
+  max-width: 100%;
+  height: 100%;
+  margin: 0 auto;
+  padding: clamp(18px, 2.4vw, 30px) clamp(20px, 3.6vw, 48px) clamp(16px, 2.2vw, 26px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(12px, 1.8vh, 22px);
+  pointer-events: none;
+}
+
+.sanctum-topbar,
+.sanctum-hero,
+.sanctum-editorial,
+.sanctum-rail-wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sanctum-topbar,
+.sanctum-editorial,
+.sanctum-fallback-tome,
+.sanctum-rail-wrap {
+  pointer-events: auto;
+}
+
+/* TOP BAR */
+.sanctum-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sanctum-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sanctum-seal {
+  width: 36px;
+  height: 36px;
+  border-radius: 7px;
+  border: 1px solid rgba(223, 192, 123, 0.45);
+  background: rgba(154, 42, 32, 0.24);
+  color: #f3d79d;
+  font-family: var(--font-hanzi);
+  font-size: 19px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sanctum-brand-copy strong {
+  display: block;
+  font-size: 12.5px;
+  letter-spacing: 0.2em;
+  color: #f7efe0;
+  font-weight: 700;
+}
+
+.sanctum-brand-copy span {
+  display: block;
+  margin-top: 1px;
+  font-size: 11px;
+  color: rgba(231, 217, 193, 0.62);
+}
+
+.sanctum-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sanctum-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(223, 192, 123, 0.2);
+  background: rgba(22, 16, 12, 0.72);
+  color: rgba(238, 226, 204, 0.82);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.sanctum-meta-chip.is-accent {
+  border-color: rgba(223, 192, 123, 0.48);
+  color: #f5da9f;
+  background: rgba(223, 192, 123, 0.12);
+}
+
+.sanctum-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(223, 192, 123, 0.24);
+  background: rgba(22, 16, 12, 0.72);
+  color: rgba(242, 224, 186, 0.85);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+}
+
+.sanctum-icon-btn:hover {
+  border-color: rgba(235, 206, 144, 0.7);
+  color: #fff3d6;
+}
+
+.sanctum-icon-btn.is-on {
+  border-color: rgba(228, 196, 128, 0.56);
+  color: #f4d694;
+}
+
+/* CENTER HERO SPLIT */
+.sanctum-hero {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 500px) 1fr;
+  align-items: center;
+  gap: 32px;
+}
+
+.sanctum-editorial {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(14px, 1.9vh, 20px);
+}
+
+.sanctum-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--realm-secondary, #e6c57a);
+}
+
+.sanctum-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(230, 197, 122, 0.55);
+}
+
+.sanctum-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(34px, 3.85vw, 54px);
+  line-height: 1.06;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #faf3e6;
+  text-wrap: balance;
+}
+
+.sanctum-desc {
+  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(14px, 1.15vw, 15.5px);
+  line-height: 1.62;
+  color: rgba(234, 221, 198, 0.78);
+}
+
+.sanctum-specs {
+  margin: 2px 0 0;
+  padding: 14px 0;
+  width: 100%;
+  max-width: 440px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  border-top: 1px solid rgba(223, 192, 123, 0.18);
+  border-bottom: 1px solid rgba(223, 192, 123, 0.18);
+}
+
+.sanctum-specs > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 3px;
+}
+
+.sanctum-specs dt {
+  font-size: 11px;
+  color: rgba(226, 211, 184, 0.58);
+  font-weight: 500;
+}
+
+.sanctum-specs dd {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 700;
+  color: #f6e7c8;
+  letter-spacing: 0.01em;
+}
+
+.sanctum-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.sanctum-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(252, 232, 184, 0.6);
+  background: linear-gradient(135deg, #f0d391 0%, #d4a652 55%, #be8d3a 100%);
+  color: #161009;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+}
+
+.sanctum-cta:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.52);
+}
+
+.sanctum-hint {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(226, 211, 184, 0.48);
+}
+
+.sanctum-tome-window {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+}
+
+/* Crisp CSS 3D Hardcover fallback when user turns 3D off */
+.sanctum-fallback-tome {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  padding: 0;
+  border: none;
+  background: transparent;
+  transform: perspective(1100px) rotateY(-18deg) rotateX(4deg);
+  box-shadow: -20px 28px 54px rgba(0, 0, 0, 0.62);
+  border-radius: 4px 10px 10px 4px;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sanctum-fallback-tome:hover {
+  transform: perspective(1100px) rotateY(-10deg) rotateX(2deg) translateY(-6px);
+}
+
+.sanctum-fb-spine {
+  width: 24px;
+  border-radius: 4px 0 0 4px;
+  box-shadow: inset -4px 0 8px rgba(0, 0, 0, 0.45);
+}
+
+.sanctum-fb-cover {
+  width: clamp(220px, 20vw, 278px);
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  display: block;
+  border-radius: 0 8px 8px 0;
+}
+
+.sanctum-fb-pages {
+  width: 12px;
+  margin: 6px 0;
+  border-radius: 0 4px 4px 0;
+  background: repeating-linear-gradient(90deg, #ede0c4 0px, #ede0c4 1px, #d2bc93 1px, #d2bc93 2px);
+}
+
+/* BOTTOM 8-BOOK MUSEUM GALLERY RAIL */
+.sanctum-rail-wrap {
+  position: relative;
+  padding-top: 12px;
+}
+
+.sanctum-rail-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(223, 192, 123, 0.24) 14%,
+    rgba(223, 192, 123, 0.24) 86%,
+    transparent 100%
+  );
+}
+
+.sanctum-rail {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: clamp(8px, 1.1vw, 16px);
+  align-items: end;
+}
+
+.sanctum-rail-item {
+  min-width: 0;
+}
+
+.sanctum-mini-book {
+  position: relative;
+  width: 100%;
+  padding: 6px 4px 10px;
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-align: center;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  opacity: 0.72;
+}
+
+.sanctum-mini-book::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 24%;
+  right: 24%;
+  height: 2px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background 220ms ease, transform 220ms ease;
+  transform: scaleX(0.4);
+}
+
+.sanctum-mini-book.is-selected::after {
+  background: linear-gradient(90deg, transparent, #e8c77b, transparent);
+  transform: scaleX(1);
+}
+
+.sanctum-mini-book:hover {
+  opacity: 0.96;
+  transform: translateY(-5px);
+}
+
+.sanctum-mini-book.is-selected {
+  opacity: 1;
+  transform: translateY(-9px);
+}
+
+.sanctum-mini-vol {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: min(86px, 100%);
+  aspect-ratio: 3 / 4.05;
+  border-radius: 3px 6px 6px 3px;
+  overflow: hidden;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.56);
+  border: 1px solid rgba(255, 240, 206, 0.12);
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.sanctum-mini-book.is-selected .sanctum-mini-vol {
+  border-color: rgba(235, 203, 134, 0.85);
+  box-shadow:
+    0 18px 32px rgba(0, 0, 0, 0.68),
+    0 0 0 1px rgba(235, 203, 134, 0.45);
+}
+
+.sanctum-mini-spine {
+  width: 7px;
+  flex-shrink: 0;
+  box-shadow: inset -2px 0 4px rgba(0, 0, 0, 0.45);
+}
+
+.sanctum-mini-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sanctum-mini-pages {
+  width: 4px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #e7d7b6 0%, #cdb587 100%);
+}
+
+.sanctum-mini-label {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  width: 100%;
+}
+
+.sanctum-mini-label strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(247, 239, 224, 0.86);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sanctum-mini-book.is-selected .sanctum-mini-label strong {
+  color: #f6dca3;
+}
+
+.sanctum-mini-label small {
+  font-size: 10.5px;
+  color: rgba(226, 211, 184, 0.5);
+}
+
+/* MORNING GALLERY LIGHT MODE — WARM MUSEUM DAYLIGHT LINEN */
+.bk-app[data-ambiance='morning'] .sanctum-stage {
+  background: #ede5d6;
+  color: #261c14;
+}
+
+.bk-app[data-ambiance='morning'] .sanctum-backdrop {
+  background:
+    radial-gradient(ellipse 80% 55% at 50% -10%, rgba(255, 250, 238, 0.85) 0%, transparent 64%),
+    linear-gradient(168deg, #f3ece0 0%, #e9decb 55%, #e1d4be 100%);
+}
+
+.bk-app[data-ambiance='morning'] .sanctum-ambient-glow {
+  background:
+    radial-gradient(
+      circle 440px at 69% 46%,
+      color-mix(in srgb, var(--realm-primary, #2f8f6f) 14%, transparent) 0%,
+      transparent 72%
+    );
+}
+
+.bk-app[data-ambiance='morning'] .sanctum-seal {
+  background: #9e2b20;
+  border-color: #9e2b20;
+  color: #fff7e6;
+}
+
+.bk-app[data-ambiance='morning'] .sanctum-brand-copy strong,
+.bk-app[data-ambiance='morning'] .sanctum-title,
+.bk-app[data-ambiance='morning'] .sanctum-specs dd {
+  color: #211810;
+}
+
+.bk-app[data-ambiance='morning'] .sanctum-brand-copy span,
+.bk-app[data-ambiance='morning'] .sanctum-desc,
+.bk-app[data-ambiance='morning'] .sanctum-specs dt,
+.bk-app[data-ambiance='morning'] .sanctum-hint,
+.bk-app[data-ambiance='morning'] .sanctum-mini-label small {
+  color: rgba(54, 40, 26, 0.68);
+}
+
+.bk-app[data-ambiance='morning'] .sanctum-eyebrow {
+  color: #7d5b22;
+}
+
+.bk-app[data-ambiance='morning'] .sanctum-meta-chip,
+.bk-app[data-ambiance='morning'] .sanctum-icon-btn {
+  background: rgba(255, 252, 245, 0.8);
+  border-color: rgba(122, 92, 46, 0.24);
+  color: #3a2b1c;
+}
+
+.bk-app[data-ambiance='morning'] .sanctum-specs {
+  border-color: rgba(122, 92, 46, 0.2);
+}
+
+.bk-app[data-ambiance='morning'] .sanctum-cta {
+  background: linear-gradient(135deg, #214e3d 0%, #16372b 100%);
+  border-color: #16372b;
+  color: #fbf5e8;
+  box-shadow: 0 12px 28px rgba(22, 55, 43, 0.28);
+}
+
+.bk-app[data-ambiance='morning'] .sanctum-mini-label strong {
+  color: #2c2016;
+}
+
+.bk-app[data-ambiance='morning'] .sanctum-mini-book.is-selected .sanctum-mini-label strong {
+  color: #174c3a;
+}
+
+.bk-app[data-ambiance='morning'] .sanctum-mini-book.is-selected .sanctum-mini-vol {
+  border-color: #1c5b46;
+  box-shadow: 0 14px 26px rgba(36, 26, 16, 0.24), 0 0 0 1.5px #1c5b46;
+}
+
+/* TABLET & MOBILE RESPONSIVE */
+@media (max-width: 1024px) {
+  .sanctum-stage {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
+
+  .sanctum-shell {
+    height: auto;
+    min-height: 100dvh;
+    padding: 16px 20px 22px;
+  }
+
+  .sanctum-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 0.78fr);
+    gap: 20px;
+    padding: 12px 0;
+  }
+
+  .sanctum-rail {
+    display: flex;
+    overflow-x: auto;
+    gap: 12px;
+    padding: 12px 2px 6px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .sanctum-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sanctum-rail-item {
+    flex: 0 0 88px;
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 767px) {
+  .sanctum-shell {
+    padding: 14px 16px 18px;
+  }
+
+  .sanctum-topbar {
+    gap: 8px;
+  }
+
+  .sanctum-brand-copy span {
+    display: none;
+  }
+
+  .sanctum-meta-chip:not(.is-accent) {
+    display: none;
+  }
+
+  .sanctum-icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .sanctum-hero {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: end;
+    padding-top: 274px;
+    gap: 10px;
+  }
+
+  .sanctum-tome-window {
+    display: none;
+  }
+
+  .sanctum-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .sanctum-title {
+    font-size: clamp(26px, 7.2vw, 33px);
+  }
+
+  .sanctum-desc {
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .sanctum-specs {
+    max-width: 100%;
+    padding: 10px 0;
+    gap: 10px;
+  }
+
+  .sanctum-specs dd {
+    font-size: 17px;
+  }
+
+  .sanctum-cta-row,
+  .sanctum-cta {
+    width: 100%;
+  }
+
+  .sanctum-hint {
+    display: none;
+  }
+
+  .sanctum-rail-item {
+    flex: 0 0 82px;
+  }
 }
 
 /* 1-Tap Inline Lesson Speed Bar */
