@@ -137,6 +137,7 @@ interface LibraryBookshelfIntroProps {
   progressByLang: Record<LangId, { lessons: number; xp: number; due: number }>;
   onToggleFoley: () => void;
   onToggleAmbiance: () => void;
+  onPrefetchBook?: (lang: LangId) => void;
   onPickBook: (lang: LangId) => void;
 }
 
@@ -145,6 +146,7 @@ export function LibraryBookshelfIntro({
   progressByLang,
   onToggleFoley,
   onToggleAmbiance,
+  onPrefetchBook,
   onPickBook,
 }: LibraryBookshelfIntroProps) {
   const [selectedLang, setSelectedLang] = useState<LangId>(profile.lang || 'zh');
@@ -207,6 +209,7 @@ export function LibraryBookshelfIntro({
     if (selectedLang !== lang) {
       playPageFlipSound('hover');
       setSelectedLang(lang);
+      onPrefetchBook?.(lang);
       return;
     }
     handlePickVolume(lang);

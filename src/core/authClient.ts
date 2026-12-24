@@ -224,8 +224,11 @@ async function tryServerJson<T>(
   path: string,
   init?: RequestInit,
 ): Promise<{ ok: boolean; status: number; data: T | null; available: boolean }> {
-  const isViteDev = Boolean((import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV);
-  if (serverApiKnownUnavailable || isViteDev) {
+  // Only probe server /api/* endpoints when explicitly enabled (e.g. Cloudflare Workers deployment).
+  // Static GitHub Pages deployments run zero-404 local PBKDF2-SHA256 vaults cleanly.
+  const isServerApiEnabled =
+    (import.meta as unknown as { env?: { VITE_AUTH_API_ENABLED?: string } }).env?.VITE_AUTH_API_ENABLED === 'true';
+  if (serverApiKnownUnavailable || !isServerApiEnabled) {
     return { ok: false, status: 0, data: null, available: false };
   }
   try {

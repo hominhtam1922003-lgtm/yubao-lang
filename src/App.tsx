@@ -78,6 +78,17 @@ export default function App() {
   });
 
   const corpusCacheRef = useRef<Map<LangId, CompiledCorpus>>(new Map());
+  const prefetchCorpus = (lang: LangId) => {
+    if (corpusCacheRef.current.has(lang)) return;
+    void fetch(withBase(`/data/${lang}-world-compiled.json`))
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: CompiledCorpus | null) => {
+        if (data) corpusCacheRef.current.set(lang, data);
+      })
+      .catch(() => {
+        // ignore prefetch failure
+      });
+  };
 
   useEffect(() => {
     installGlobalPaperTexture();
@@ -524,6 +535,7 @@ export default function App() {
                 progressByLang={progressByLang}
                 onToggleFoley={handleToggleFoley}
                 onToggleAmbiance={handleToggleAmbiance}
+                onPrefetchBook={prefetchCorpus}
                 onPickBook={handlePickBookFromShelf}
               />
             </motion.div>
