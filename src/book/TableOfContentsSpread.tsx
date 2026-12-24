@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Award,
@@ -612,13 +611,7 @@ export function TableOfContentsSpread({
                         setLockedNotice(null);
                       }}
                     >
-                      {active && (
-                        <motion.span
-                          layoutId="toc-hsk-pill"
-                          className="fx-pill-bg is-emerald"
-                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        />
-                      )}
+                      {active && <span className="fx-pill-bg is-emerald" aria-hidden="true" />}
                       <span className="fx-pill-label">{meta.ringNames[idx] ?? `${meta.ringLabel} ${r}`}</span>
                     </button>
                   );
@@ -643,13 +636,7 @@ export function TableOfContentsSpread({
                       setLockedNotice(null);
                     }}
                   >
-                    {active && (
-                      <motion.span
-                        layoutId="toc-tier-pill"
-                        className="fx-pill-bg is-jade-soft"
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      />
-                    )}
+                    {active && <span className="fx-pill-bg is-jade-soft" aria-hidden="true" />}
                     <span className="fx-pill-label">{meta.tierLabels[t - 1]}</span>
                   </button>
                 );

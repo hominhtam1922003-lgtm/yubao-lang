@@ -18,7 +18,6 @@ export default defineConfig({
           if (!id.includes('node_modules')) return undefined;
           if (id.includes('hanzi-writer')) return 'lazy-hanzi-writer';
           if (id.includes('canvas-confetti')) return 'lazy-confetti';
-          if (id.includes('framer-motion')) return 'vendor-motion';
           if (id.includes('lucide-react')) return 'vendor-icons';
           if (id.includes('react-dom') || id.includes('/react/')) return 'vendor-react';
           if (id.includes('ts-fsrs')) return 'vendor-fsrs';

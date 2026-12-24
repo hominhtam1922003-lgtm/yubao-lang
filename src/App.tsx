@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen } from 'lucide-react';
 import {
   FOREST_LANGUAGES,
@@ -507,16 +506,8 @@ export default function App() {
         </div>
       )}
       <div id="main-book-content" className="bk-app-main">
-        <AnimatePresence mode="wait">
           {view === 'shelf' ? (
-            <motion.div
-              key="scene-shelf"
-              className="bk-scene-wrap"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.14, ease: 'easeOut' }}
-            >
+            <div key="scene-shelf" className="bk-scene-wrap bk-anim-fade">
               <LibraryBookshelfIntro
                 corpus={corpus}
                 profile={profile}
@@ -526,16 +517,9 @@ export default function App() {
                 onPrefetchBook={prefetchCorpus}
                 onPickBook={handlePickBookFromShelf}
               />
-            </motion.div>
+            </div>
           ) : view === 'cover' ? (
-            <motion.div
-              key={`scene-cover-${profile.lang}`}
-              className="bk-scene-wrap"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.14, ease: 'easeOut' }}
-            >
+            <div key={`scene-cover-${profile.lang}`} className="bk-scene-wrap bk-anim-fade">
               <BookCover
                 corpus={corpus}
                 profile={profile}
@@ -550,16 +534,12 @@ export default function App() {
                 onBackToShelf={handleBackToShelf}
                 onOpenBook={handleOpenBookFromCover}
               />
-            </motion.div>
+            </div>
           ) : (
-            <motion.main
+            <main
               key={`scene-open-book-${profile.lang}`}
-              className="bk-desk is-open"
+              className="bk-desk is-open bk-anim-fade"
               aria-label={`Quyển sách ${activeBookMeta.bookNameVi} đang mở trên bàn`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.14, ease: 'easeOut' }}
             >
               <AmbientDustCanvas mode={profile.deskAmbiance} />
               <div className="bk-book-wrapper">
@@ -706,9 +686,8 @@ export default function App() {
                   </div>
                 </div>
               </div>
-            </motion.main>
+            </main>
           )}
-        </AnimatePresence>
       </div>
 
       {toast && (

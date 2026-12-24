@@ -155,6 +155,7 @@ export function evaluateSpokenMatch(
   targetText: string,
   targetPhonetic: string,
   transcripts: string[],
+  homophoneCheck?: (spoken: string) => boolean,
 ): MicResult {
   const cleanTarget = stripPunct(targetText);
   const cleanTargetAscii = stripDiacritics(cleanTarget);
@@ -182,6 +183,16 @@ export function evaluateSpokenMatch(
         transcript: raw,
         similarity: 1,
         feedbackVi: `Nghe rất rõ「${raw}」— khớp chính xác mục tiêu「${targetText}」!`,
+      };
+    }
+
+    // Exact same-pronunciation homophone match (crucial for Mandarin/Japanese single chars on iOS Dictation!)
+    if (homophoneCheck && homophoneCheck(raw.trim())) {
+      return {
+        status: 'matched',
+        transcript: raw,
+        similarity: 0.96,
+        feedbackVi: `Phát âm chuẩn âm「${targetPhonetic}」(máy ghi nhận đồng âm「${raw}」cho「${targetText}」)!`,
       };
     }
 
@@ -256,6 +267,7 @@ export function startLanguageMicSession(
   langBcp47 = 'zh-CN',
   langNameVi = 'Tiếng Trung',
   onVolume?: (level01: number) => void,
+  homophoneCheck?: (spoken: string) => boolean,
 ): () => void {
   const Ctor = getSpeechCtor();
   if (!Ctor) {
@@ -426,7 +438,7 @@ export function startLanguageMicSession(
     if (alts.length === 0) return;
     latestTranscripts = alts;
 
-    const evalRes = evaluateSpokenMatch(targetText, targetPhonetic, alts);
+    const evalRes = evaluateSpokenMatch(targetText, targetPhonetic, alts, homophoneCheck);
 
     // If final OR already an exact match on interim, finish immediately!
     if (hasFinal || evalRes.status === 'matched') {
@@ -458,7 +470,7 @@ export function startLanguageMicSession(
       } catch {
         // ignore
       }
-      finalize(evaluateSpokenMatch(targetText, targetPhonetic, latestTranscripts));
+      finalize(evaluateSpokenMatch(targetText, targetPhonetic, latestTranscripts, homophoneCheck));
     }, 1350);
   };
 
@@ -466,7 +478,7 @@ export function startLanguageMicSession(
     if (finished) return;
     finished = true;
     if (latestTranscripts.length > 0) {
-      finalize(evaluateSpokenMatch(targetText, targetPhonetic, latestTranscripts));
+      finalize(evaluateSpokenMatch(targetText, targetPhonetic, latestTranscripts, homophoneCheck));
       return;
     }
     if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
@@ -492,7 +504,7 @@ export function startLanguageMicSession(
     if (finished) return;
     finished = true;
     if (latestTranscripts.length > 0) {
-      finalize(evaluateSpokenMatch(targetText, targetPhonetic, latestTranscripts));
+      finalize(evaluateSpokenMatch(targetText, targetPhonetic, latestTranscripts, homophoneCheck));
       return;
     }
     finalize({
@@ -513,7 +525,7 @@ export function startLanguageMicSession(
       // ignore
     }
     if (latestTranscripts.length > 0) {
-      finalize(evaluateSpokenMatch(targetText, targetPhonetic, latestTranscripts));
+      finalize(evaluateSpokenMatch(targetText, targetPhonetic, latestTranscripts, homophoneCheck));
     } else {
       finalize({
         status: 'uncertain',

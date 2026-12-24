@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -171,15 +170,7 @@ export function BookCover({
         </button>
       </header>
 
-      <motion.div
-        className={`bk-desk-pairing ${isOpening ? 'is-opening' : ''}`}
-        initial={{ opacity: 0, y: 8 }}
-        animate={
-          isOpening
-            ? { opacity: 0.18, transition: { duration: 0.22, ease: 'easeOut' } }
-            : { opacity: 1, y: 0, transition: { duration: 0.2, ease: 'easeOut' } }
-        }
-      >
+      <div className={`bk-desk-pairing bk-anim-fade ${isOpening ? 'is-opening' : ''}`}>
         {/* COLLECTOR FOLIO SOCIETY CLOTHBOUND HARDCOVER — rock-solid under cursor, majestic 3D swing open on click */}
         <div
           className="bk-tome-wrap"
@@ -219,14 +210,7 @@ export function BookCover({
             </div>
 
             {/* Hinged Clothbound Front Cover — seamless emerald-to-gold-foil bookplate (zero black sticker box!) */}
-            <motion.div
-              className="bk-tome-cover"
-              animate={
-                isOpening
-                  ? { rotateY: -135, transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } }
-                  : { rotateY: 0, transition: { duration: 0.18, ease: 'easeOut' } }
-              }
-            >
+            <div className={`bk-tome-cover ${isOpening ? 'is-opening' : ''}`}>
               <img src={bookMeta.coverImg} alt="" className="bk-tome-art" draggable={false} />
               <div className="bk-tome-scrim" aria-hidden="true" />
 
@@ -254,7 +238,7 @@ export function BookCover({
                   </p>
                 </div>
               </div>
-            </motion.div>
+            </div>
           </div>
 
           <div className="bk-tome-pages" aria-hidden="true" />
@@ -505,7 +489,7 @@ export function BookCover({
             </div>
           </form>
         </SpotlightSurface>
-      </motion.div>
+      </div>
     </main>
   );
 }

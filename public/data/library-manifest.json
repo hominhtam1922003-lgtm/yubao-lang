@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-24T16:12:24.733Z",
+  "generatedAt": "2026-12-24T17:10:46.623Z",
   "languageCount": 8,
   "totalAtoms": 30452,
   "totalLessons": 10150,
-  "totalBytes": 11963648,
+  "totalBytes": 11894390,
   "languages": [
     {
       "id": "zh",
@@ -23,8 +23,8 @@
         "3": 803,
         "4": 582
       },
-      "bytes": 4148235,
-      "sha256": "28ea8e7b69ed0bd2a0a253fbddf7d7b1164c77eb997fa467a28e5befe569382e",
+      "bytes": 4078977,
+      "sha256": "46a925076041be74b145288a4a953429f6d5253b78b20394afe13d64fd355ff0",
       "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
     },
     {

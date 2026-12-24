@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -173,6 +172,12 @@ export function LessonSpread({
 }: LessonSpreadProps) {
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [showStroke, setShowStroke] = useState(false);
+  const [showWritePad, setShowWritePad] = useState(false);
+  const [writeMode, setWriteMode] = useState<'type' | 'draw'>('type');
+  const [typeInput, setTypeInput] = useState('');
+  const [typeMatched, setTypeMatched] = useState(false);
+  const drawCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const isDrawingRef = useRef(false);
   const [previewCompoundId, setPreviewCompoundId] = useState<string | null>(null);
   const [mobilePane, setMobilePane] = useState<'study' | 'practice'>('study');
   const [playingAudioKey, setPlayingAudioKey] = useState<string | null>(null);
@@ -266,6 +271,9 @@ export function LessonSpread({
     stopHanziAudio();
     setSelectedIdx(0);
     setShowStroke(false);
+    setShowWritePad(false);
+    setTypeInput('');
+    setTypeMatched(false);
     setPreviewCompoundId(null);
     setMobilePane('study');
     setMicState(null);
@@ -627,6 +635,20 @@ export function LessonSpread({
     }
     stopHanziAudio();
     stopMicRef.current?.();
+    const normPy = (s: string) =>
+      s
+        .normalize('NFC')
+        .replace(/[\s·]/g, '')
+        .toLowerCase();
+    const targetPyNorm = normPy(curAtom.p || '');
+    const homophoneCheck =
+      targetPyNorm.length >= 2
+        ? (spoken: string) => {
+            const spAtom = corpus.atoms[spoken];
+            if (!spAtom || !spAtom.p) return false;
+            return normPy(spAtom.p) === targetPyNorm;
+          }
+        : undefined;
     stopMicRef.current = startLanguageMicSession(
       curWordId,
       curAtom.p,
@@ -639,6 +661,7 @@ export function LessonSpread({
       meta.bcp47,
       activeLangSpec.nameVi,
       (lvl) => setMicLevel(lvl),
+      homophoneCheck,
     );
   };
 
@@ -815,6 +838,9 @@ export function LessonSpread({
                   setMicState(null);
                   setSelectedIdx(idx);
                   setShowStroke(false);
+                  setShowWritePad(false);
+                  setTypeInput('');
+                  setTypeMatched(false);
                   setPreviewCompoundId(null);
                   const atom = corpus.atoms[id];
                   if (atom) {
@@ -822,13 +848,7 @@ export function LessonSpread({
                   }
                 }}
               >
-                {active && (
-                  <motion.span
-                    layoutId="lesson-word-pill"
-                    className="fx-pill-bg is-jade-soft"
-                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                  />
-                )}
+                {active && <span className="fx-pill-bg is-jade-soft" aria-hidden="true" />}
                 <span className="bk-word-tab-hz fx-pill-label" lang={meta.bcp47}>
                   {id}
                 </span>
@@ -868,20 +888,14 @@ export function LessonSpread({
                   !isCjkLike ? 'is-non-cjk' : ''
                 } ${curWordId.length >= 10 ? 'is-phrase' : ''}`}
               >
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={curWordId}
-                    className="bk-hanzi-glyph"
-                    data-testid="study-hanzi"
-                    lang={meta.bcp47}
-                    initial={{ opacity: 0, scale: 0.9, y: 4 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.94, y: -4 }}
-                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    {curWordId}
-                  </motion.div>
-                </AnimatePresence>
+                <div
+                  key={curWordId}
+                  className="bk-hanzi-glyph bk-anim-pop"
+                  data-testid="study-hanzi"
+                  lang={meta.bcp47}
+                >
+                  {curWordId}
+                </div>
               </div>
               <div className="bk-word-details">
                 <div className="bk-word-py-row">
@@ -953,14 +967,38 @@ export function LessonSpread({
               </div>
             </div>
 
-            {curAtom.mn && (
-              <div className="bk-mnemonic-box" data-testid="word-mnemonic">
-                <Lightbulb size={15} className="bk-mnemonic-icon" />
-                <div>
-                  <strong>Mẹo nhớ nhanh:</strong> {curAtom.mn}
+            {(() => {
+              const autoMnemonic = (() => {
+                if (curAtom.mn) return curAtom.mn;
+                const parts = curAtom.t >= 2 ? getAtomComponents(curWordId, corpus) : [];
+                if (parts.length >= 2) {
+                  const breakdown = parts
+                    .map((p) => {
+                      const pa = corpus.atoms[p];
+                      const gv = pa?.v ? pa.v.split(/[;,]/)[0].trim() : '';
+                      return pa ? `「${p}」(${pa.p}${gv ? ` · ${gv}` : ''})` : `「${p}」`;
+                    })
+                    .join(' + ');
+                  return `Ghép từ gốc đã học: ${breakdown} → 「${curWordId}」(${curAtom.v.split(/[;,]/)[0].trim()}).`;
+                }
+                const clues = [
+                  curAtom.hv ? `${meta.cognateLabel}: ${curAtom.hv}` : '',
+                  curAtom.rad
+                    ? `${meta.structLabel}: ${curAtom.rad}${corpus.radMeanings?.[curAtom.rad] ? ` (${corpus.radMeanings[curAtom.rad]})` : ''}`
+                    : '',
+                  `đọc ${curAtom.p} = ${curAtom.v.split(/[;,]/)[0].trim()}`,
+                ].filter(Boolean);
+                return clues.length > 0 ? `Neo trí nhớ nhanh: ${clues.join(' · ')}.` : '';
+              })();
+              return autoMnemonic ? (
+                <div className="bk-mnemonic-box" data-testid="word-mnemonic">
+                  <Lightbulb size={15} className="bk-mnemonic-icon" />
+                  <div>
+                    <strong>Mẹo nhớ nhanh:</strong> {autoMnemonic}
+                  </div>
                 </div>
-              </div>
-            )}
+              ) : null;
+            })()}
 
             {meta.lang === 'zh' && curAtom.t >= 2 && (() => {
               const sandhi = detectToneSandhi(curWordId, curAtom.p);
@@ -1043,7 +1081,7 @@ export function LessonSpread({
                 {micState?.status === 'listening' ? <MicOff size={14} /> : <Mic size={14} />}
                 {micState?.status === 'listening' ? 'Dừng nghe' : 'Đọc thử (Mic)'}
               </button>
-              {canShowStroke && (
+              {canShowStroke ? (
                 <button
                   type="button"
                   className={`bk-paper-btn ${showStroke ? 'is-active' : ''}`}
@@ -1051,6 +1089,19 @@ export function LessonSpread({
                   onClick={() => setShowStroke((s) => !s)}
                 >
                   <PenTool size={14} /> {showStroke ? 'Ẩn tập viết' : 'Tập viết nét'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={`bk-paper-btn ${showWritePad ? 'is-active' : ''}`}
+                  data-testid="btn-toggle-write-pad"
+                  onClick={() => {
+                    setShowWritePad((s) => !s);
+                    setTypeInput('');
+                    setTypeMatched(false);
+                  }}
+                >
+                  <PenTool size={14} /> {showWritePad ? 'Ẩn tập viết' : 'Tập viết / Gõ'}
                 </button>
               )}
               {(() => {
@@ -1166,6 +1217,122 @@ export function LessonSpread({
                           : `Thứ tự nét chuẩn cho chữ「${curWordId}」— chuyển sang "Tự đồ nét" để tập viết tay!`}
                   </span>
                 </div>
+              </div>
+            )}
+
+            {showWritePad && !canShowStroke && (
+              <div className="bk-write-pad" data-testid="universal-write-pad">
+                <div className="bk-write-pad-head">
+                  <div className="bk-stroke-actions">
+                    <button
+                      type="button"
+                      className={`bk-mini-btn ${writeMode === 'type' ? 'is-accent' : ''}`}
+                      onClick={() => setWriteMode('type')}
+                    >
+                      Gõ chính tả
+                    </button>
+                    <button
+                      type="button"
+                      className={`bk-mini-btn ${writeMode === 'draw' ? 'is-accent' : ''}`}
+                      onClick={() => setWriteMode('draw')}
+                    >
+                      Viết tay trên giấy
+                    </button>
+                  </div>
+                  <span className="bk-write-pad-target" lang={meta.bcp47}>
+                    Mẫu: <strong>{curWordId}</strong> ({curAtom.p})
+                  </span>
+                </div>
+
+                {writeMode === 'type' ? (
+                  <div className="bk-write-type-row">
+                    <input
+                      type="text"
+                      className={`bk-write-input ${typeMatched ? 'is-ok' : ''}`}
+                      data-testid="input-write-practice"
+                      lang={meta.bcp47}
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={typeInput}
+                      placeholder={`Gõ lại「${curWordId}」để nhớ chính tả...`}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setTypeInput(val);
+                        const norm = (s: string) =>
+                          s.normalize('NFC').replace(/‿/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+                        const ok = norm(val) === norm(curWordId);
+                        setTypeMatched(ok);
+                        if (ok) {
+                          playBookChime('lock');
+                          speak(curWordId, curAtom.a, profile.audioRate, `wr:${curWordId}`);
+                        }
+                      }}
+                    />
+                    <span className={`bk-write-status ${typeMatched ? 'is-ok' : ''}`}>
+                      {typeMatched
+                        ? 'Chuẩn chính tả!'
+                        : typeInput.trim().length > 0
+                          ? `Gợi ý: bắt đầu bằng「${curWordId.slice(0, Math.min(3, curWordId.length))}」`
+                          : 'Gõ đúng từng ký tự'}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="bk-write-draw-wrap">
+                    <div className="bk-draw-surface">
+                      <span className="bk-draw-guide" aria-hidden="true" lang={meta.bcp47}>
+                        {curWordId}
+                      </span>
+                      <canvas
+                        ref={drawCanvasRef}
+                        width={360}
+                        height={120}
+                        className="bk-draw-canvas"
+                        onPointerDown={(e) => {
+                          const c = drawCanvasRef.current;
+                          if (!c) return;
+                          const ctx = c.getContext('2d');
+                          if (!ctx) return;
+                          const r = c.getBoundingClientRect();
+                          isDrawingRef.current = true;
+                          c.setPointerCapture(e.pointerId);
+                          ctx.strokeStyle = profile.paperTone === 'night' ? '#84dbb9' : '#1a5c48';
+                          ctx.lineWidth = 3.2;
+                          ctx.lineCap = 'round';
+                          ctx.lineJoin = 'round';
+                          ctx.beginPath();
+                          ctx.moveTo(((e.clientX - r.left) / r.width) * c.width, ((e.clientY - r.top) / r.height) * c.height);
+                        }}
+                        onPointerMove={(e) => {
+                          if (!isDrawingRef.current) return;
+                          const c = drawCanvasRef.current;
+                          if (!c) return;
+                          const ctx = c.getContext('2d');
+                          if (!ctx) return;
+                          const r = c.getBoundingClientRect();
+                          ctx.lineTo(((e.clientX - r.left) / r.width) * c.width, ((e.clientY - r.top) / r.height) * c.height);
+                          ctx.stroke();
+                        }}
+                        onPointerUp={() => {
+                          isDrawingRef.current = false;
+                        }}
+                        onPointerCancel={() => {
+                          isDrawingRef.current = false;
+                        }}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      className="bk-mini-btn"
+                      onClick={() => {
+                        const c = drawCanvasRef.current;
+                        const ctx = c?.getContext('2d');
+                        if (c && ctx) ctx.clearRect(0, 0, c.width, c.height);
+                      }}
+                    >
+                      <RotateCcw size={12} /> Xóa viết lại
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 
@@ -1649,27 +1816,16 @@ export function LessonSpread({
                 </div>
               </div>
               <div className="bk-bar-track" aria-hidden="true">
-                <motion.div
+                <div
                   className="bk-bar-fill"
-                  initial={false}
-                  animate={{ width: `${Math.round(((qIdx + (answered ? 1 : 0)) / quizQueue.length) * 100)}%` }}
-                  transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+                  style={{ width: `${Math.round(((qIdx + (answered ? 1 : 0)) / quizQueue.length) * 100)}%` }}
                 />
               </div>
 
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`${qIdx}-${q.atomId}-${q.kind}`}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={
-                    shakeTick > 0 && !answered
-                      ? { opacity: 1, y: 0, x: [0, -7, 7, -4, 4, 0] }
-                      : { opacity: 1, y: 0, x: 0 }
-                  }
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                  className="bk-quiz-card-wrap"
-                >
+              <div
+                key={`${qIdx}-${q.atomId}-${q.kind}-${shakeTick > 0 && !answered ? shakeTick : 0}`}
+                className={`bk-quiz-card-wrap bk-anim-fade ${shakeTick > 0 && !answered ? 'is-shaking' : ''}`}
+              >
                   <div className="bk-quiz-prompt-box">
                     <div className="bk-quiz-instruction">
                       {q.kind === 'hz-to-vi'
@@ -1856,8 +2012,7 @@ export function LessonSpread({
                       })}
                     </div>
                   )}
-                </motion.div>
-              </AnimatePresence>
+              </div>
 
               {answered && (
                 <div className={`bk-feedback-bar ${isCorrect ? 'is-ok' : 'is-err'}`} data-testid="quiz-feedback">
@@ -1895,23 +2050,11 @@ export function LessonSpread({
         })()}
 
         {phase === 'done' && (
-          <motion.div
-            className="bk-done-panel"
-            data-testid="phase-done"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-          >
-            <motion.div
-              className="bk-ink-stamp"
-              aria-hidden="true"
-              initial={{ scale: 2.3, rotate: -26, opacity: 0 }}
-              animate={{ scale: 1, rotate: -8, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 360, damping: 20, delay: 0.08 }}
-            >
+          <div className="bk-done-panel bk-anim-fade" data-testid="phase-done">
+            <div className="bk-ink-stamp bk-anim-stamp" aria-hidden="true">
               <span>印</span>
               <small>ĐẠT</small>
-            </motion.div>
+            </div>
             <h2>Hoàn thành Bài #{lesson.tu}</h2>
             <p>
               Đúng ngay lần đầu{' '}
@@ -1955,7 +2098,7 @@ export function LessonSpread({
                 </button>
               </div>
             </div>
-          </motion.div>
+          </div>
         )}
 
         <div className="bk-page-foot">
