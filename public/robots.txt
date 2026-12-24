@@ -1,42 +1,4 @@
-# Cho phép Google Search, Bing và các công cụ AI Search (ChatGPT Search, Perplexity, Gemini, Claude Search)
-# đọc và đề xuất các trang giới thiệu công khai của Yubao Lang, đồng thời vẫn khóa chặt kho dữ liệu bài học/media.
-User-agent: OAI-SearchBot
-Allow: /
-Disallow: /content/
-Disallow: /audio/
-Disallow: /strokes/
-
-User-agent: ChatGPT-User
-Allow: /
-Disallow: /content/
-Disallow: /audio/
-Disallow: /strokes/
-
-User-agent: PerplexityBot
-Allow: /
-Disallow: /content/
-Disallow: /audio/
-Disallow: /strokes/
-
-User-agent: Claude-SearchBot
-Allow: /
-Disallow: /content/
-Disallow: /audio/
-Disallow: /strokes/
-
-User-agent: Bytespider
-Disallow: /
-
-User-agent: CCBot
-Disallow: /
-
-User-agent: Scrapy
-Disallow: /
-
 User-agent: *
 Allow: /
-Disallow: /content/
-Disallow: /audio/
-Disallow: /strokes/
-
-Sitemap: https://yubao.online/sitemap.xml
+Disallow: /api/
+Sitemap: /sitemap.xml

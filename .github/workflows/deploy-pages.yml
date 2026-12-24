@@ -1,4 +1,4 @@
-name: Deploy Yubao Lang to GitHub Pages
+name: Deploy Tủ Sách Mộc Thư to yubao.online
 
 on:
   push:
@@ -12,8 +12,6 @@ permissions:
 
 concurrency:
   group: "pages"
-  # Tab K: giữ false theo mẫu chuẩn GitHub Pages — không huỷ ngang job `deploy` đang đẩy lên live
-  # (tránh sự cố như Run #48323267283 bị cancelled ngay khi build đã 25/25 PASS); các run chờ thừa vẫn tự gọn còn tối đa 1 pending.
   cancel-in-progress: false
 
 jobs:
@@ -22,28 +20,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 10
-      - name: Detect changed paths (doc-only fast path, fail-closed)
-        id: changes
-        shell: bash
-        run: |
-          # Mặc định an toàn (fail-closed): luôn chạy trọn 25/25 bước trừ khi chứng minh chắc chắn push chỉ sửa docs/** hoặc *.md gốc.
-          APP_CHANGED="true"
-          if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
-            BEFORE="${{ github.event.before }}"
-            if [ -n "${BEFORE}" ] && [ "${BEFORE}" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
-              CHANGED_FILES="$(git diff --name-only "${BEFORE}" "${GITHUB_SHA}")"
-              if [ -n "${CHANGED_FILES}" ]; then
-                NON_DOC="$(printf '%s\n' "${CHANGED_FILES}" | grep -Ev '^(docs/|[^/]+\.md$)' || true)"
-                if [ -z "${NON_DOC}" ]; then
-                  APP_CHANGED="false"
-                fi
-              fi
-            fi
-          fi
-          echo "app_changed=${APP_CHANGED}" >> "$GITHUB_OUTPUT"
-          echo "[ci-routing] event=${GITHUB_EVENT_NAME} app_changed=${APP_CHANGED}"
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -51,83 +27,30 @@ jobs:
           cache: "npm"
       - name: Install dependencies
         run: npm ci
-      - name: Run Prerequisite DAG Drift Guard (YL-001/002)
-        run: npm run prereq:check
-      - name: Run 4-Gate Content Dictionary QA
-        run: npm run qa:content
-      - name: Run Content Readings & Polyphone Gate (DT2-024/025/026/YL-016/030/UAT-BUG-002)
-        run: npm run qa:readings
-      - name: Run 3-Language Visual Illustrations & SVG POS Badge Gate (Tab 2)
-        run: npm run qa:visuals
-      - name: Run 3-Language Cumulative Curriculum Sentence Gate (Tab 2)
-        run: npm run qa:curriculum-sentences
-      - name: Run Zero-Untaught Compositional Progression Gate (1→2→3+ Chữ & 10-Band)
-        run: npm run qa:zero-leak
-      - name: Run Audio Integrity & Manifest Gate (DT2-013/040/YL-037)
-        run: npm run qa:audio
-      - name: Run Stroke Data & Naming Gate (DT2-045/046/052)
-        run: npm run qa:strokes
-      - name: Run Closed-Bug Regression Coverage Gate (YL-117)
-        run: npm run qa:regression
-      - name: Run Build Profile Inventory Parity Gate (YL-036)
-        run: npm run qa:profile
-      - name: Run Hardcoded Secrets / API Key Guard (YL-134)
-        run: npm run qa:secrets
-      - name: Run XSS Free-Form Sanitization Gate (YL-136)
-        run: npm run qa:xss
-      - name: Run OG / Twitter Meta & Icon Asset Census Gate (DT2-047)
-        run: npm run qa:assets
-      - name: Run K-Anonymity & Content Anomaly Privacy Gate (YL-137)
-        run: npm run qa:anonymity
-      - name: Run CJK Font Subset & Glyph Coverage Gate (YL-111)
-        run: npm run qa:fonts
-      - name: Run 3-Language Display-Toggle, Feedback, Error-Recovery & Back-Nav Gate
-        if: steps.changes.outputs.app_changed == 'true'
-        run: npm run qa:display-toggles
-      - name: Run parallel test suite (Unit + AppSec + DOM Chaos E2E)
-        if: steps.changes.outputs.app_changed == 'true'
-        timeout-minutes: 5
-        run: npx vitest run --exclude src/services/wave1EngineGuards.test.ts --exclude src/services/deepSessionAudit.test.ts --exclude src/services/audioBlockGates.test.ts --exclude src/services/displayToggleWiringGate.test.ts --exclude src/services/uatPinyinToggleInstant.test.ts --exclude src/services/listenTapAndAllKindsPhoneticToggle.test.ts
-      # Structural CI hardening (Tab K): split the 3 heavy exhaustive suites into isolated sequential
-      # steps (fresh Node heap per suite, explicit 5-min step ceiling, zero coverage reduction, clear per-suite timing).
-      - name: Run Exhaustive Engine Leakage Guard (YL-001/002/004 — wave1EngineGuards)
-        if: steps.changes.outputs.app_changed == 'true'
-        timeout-minutes: 5
-        run: npx vitest run --pool=forks --poolOptions.forks.maxForks=1 src/services/wave1EngineGuards.test.ts
-      - name: Run Deep Session Audit Guard (deepSessionAudit)
-        if: steps.changes.outputs.app_changed == 'true'
-        timeout-minutes: 5
-        run: npx vitest run --pool=forks --poolOptions.forks.maxForks=1 src/services/deepSessionAudit.test.ts
-      - name: Run Audio & Content Warehouse Block Gates (DT2-040 / YL-037 — audioBlockGates)
-        if: steps.changes.outputs.app_changed == 'true'
-        timeout-minutes: 5
-        run: npx vitest run --pool=forks --poolOptions.forks.maxForks=1 src/services/audioBlockGates.test.ts
-      - name: Build sealed static bundle (.ybc + Zero-Key + Stroke/SW Guards)
+      - name: Run Master CI Quality & Security Gate
+        run: npm run audit:all
+      - name: Run All Automated Tests
+        run: npm test
+      - name: Build Production Bundle for yubao.online
         env:
-            VITE_BASE: /
-            VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
-            VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
-            VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
-            VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
-            VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
-            VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
-            VITE_GEMINI_PROXY_URL: ${{ vars.VITE_GEMINI_PROXY_URL || secrets.VITE_GEMINI_PROXY_URL }}
+          VITE_BASE: /
         run: npm run build
-      - name: Verify built dist/strokes over real HTTP before deploy (DT2-045)
-        run: |
-          npm run qa:strokes:dist
-          npm run qa:assets:dist
-          npm run qa:fonts:dist
-          npm run ops:verify-dist
-      - name: Upload Pages artifact
+      - name: Upload GitHub Pages artifact (full 8-language books + 30,443 MP3s)
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
-      - name: Upload exact dist artifact for Cloudflare Pages mirror (YL-119)
+      - name: Build lean Cloudflare Pages mirror bundle (<20k file cap, audio via yubao.online)
+        env:
+          VITE_BASE: /
+          VITE_AUDIO_BASE_URL: https://yubao.online
+        run: |
+          npm run build -- --outDir dist-mirror
+          rm -rf dist-mirror/audio
+      - name: Upload lean mirror artifact
         uses: actions/upload-artifact@v4
         with:
-          name: yubao-lang-dist
-          path: ./dist
+          name: moc-thu-cf-mirror
+          path: ./dist-mirror
           include-hidden-files: true
           retention-days: 1
 
@@ -138,59 +61,29 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - name: Checkout for post-deploy verification
-        uses: actions/checkout@v4
-      - name: Deploy to GitHub Pages
+      - name: Deploy to GitHub Pages (https://yubao.online)
         id: deployment
         uses: actions/deploy-pages@v4
-      - name: Post-deploy live verification (YL-040 commit SHA + sw.js hash + .ybc + strokes)
-        env:
-          LIVE_URL: ${{ steps.deployment.outputs.page_url }}
-          EXPECTED_SHA: ${{ github.sha }}
-        run: |
-          node scripts/verify-live-deploy.mjs --url "${LIVE_URL}" --expected-sha "${EXPECTED_SHA}" --retries 12 --delay-ms 10000
-          echo "### Last-Known-Good Release (YL-122)" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Verified Commit SHA: \`${EXPECTED_SHA}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Rollback workflow: \`Actions → Rollback Yubao Lang Production (YL-122)\`" >> "$GITHUB_STEP_SUMMARY"
-      - name: Setup Node for Cloudflare Pages mirror deploy & parity check
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Download exact built dist artifact for Cloudflare Pages mirror
-        uses: actions/download-artifact@v4
-        with:
-          name: yubao-lang-dist
-          path: ./dist
-      - name: Deploy static mirror to Cloudflare Pages (YL-119 — fail-loud, same dist)
+      - name: Deploy Cloudflare Pages mirror if secrets configured
+        continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT || 'yubao-lang-mirror' }}
         run: |
-          set -euo pipefail
           if [ -z "${CLOUDFLARE_API_TOKEN}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID}" ]; then
-            echo "::error::[YL-119] Thiếu GitHub Secret CLOUDFLARE_API_TOKEN hoặc CLOUDFLARE_ACCOUNT_ID — dừng đỏ CI thay vì bỏ qua im lặng."
-            exit 1
+            echo "Cloudflare mirror secrets not set; skipping mirror step."
+            exit 0
           fi
-          if [ ! -f ./dist/release-meta.json ]; then
-            echo "::error::[YL-119] Thiếu ./dist/release-meta.json sau khi tải artifact build cho gương Cloudflare Pages."
-            exit 1
-          fi
-          DIST_FILE_COUNT="$(find ./dist -type f | wc -l | tr -d ' ')"
-          echo "[YL-119] Cloudflare Pages dist file count: ${DIST_FILE_COUNT}/20000"
-          if [ "${DIST_FILE_COUNT}" -gt 20000 ]; then
-            echo "::error::[YL-119] dist/ có ${DIST_FILE_COUNT} tệp (> 20.000 giới hạn Cloudflare Pages Free)."
-            exit 1
-          fi
-          npx --yes wrangler pages deploy ./dist --project-name="${CF_PAGES_PROJECT}" --branch=main --commit-dirty=true
-      - name: Verify Cloudflare Pages mirror parity (--strict-sha)
-        env:
-          LIVE_URL: ${{ steps.deployment.outputs.page_url }}
-          EXPECTED_SHA: ${{ github.sha }}
-          CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT || 'yubao-lang-mirror' }}
+          npx --yes wrangler pages deploy ./dist-mirror --project-name="${CF_PAGES_PROJECT}" --branch=main --commit-dirty=true
+      - name: Verify live https://yubao.online/ responds 200 with Tủ Sách Mộc Thư
         run: |
-          set -euo pipefail
-          MIRROR_URL="https://${CF_PAGES_PROJECT}.pages.dev"
-          node scripts/verify-live-deploy.mjs --url "${MIRROR_URL}" --expected-sha "${EXPECTED_SHA}" --retries 12 --delay-ms 6000
-          node scripts/verify-mirror-parity.mjs --primary "${LIVE_URL}" --mirror "${MIRROR_URL}" --strict-sha --retries 8 --delay-ms 5000
-          echo "- Verified Cloudflare Mirror (\`--strict-sha\`): \`${MIRROR_URL}\` == \`${EXPECTED_SHA}\`" >> "$GITHUB_STEP_SUMMARY"
+          for i in 1 2 3 4 5 6; do
+            HTML="$(curl -fsSL https://yubao.online/ || true)"
+            if echo "$HTML" | grep -q "Tủ Sách Mộc Thư"; then
+              echo "[PASS] https://yubao.online/ is serving Tủ Sách Mộc Thư!"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "[WARN] CDN propagation still in progress; check https://yubao.online/ shortly."

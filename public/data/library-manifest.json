@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-24T10:35:06.318Z",
+  "languageCount": 8,
+  "totalAtoms": 30452,
+  "totalLessons": 10150,
+  "totalBytes": 11860244,
+  "languages": [
+    {
+      "id": "zh",
+      "dataFile": "/data/zh-world-compiled.json",
+      "version": 4,
+      "bcp47": "zh-CN",
+      "scriptMode": "cjk",
+      "atomCount": 13342,
+      "lessonCount": 4455,
+      "themeCount": 16,
+      "ringCount": 7,
+      "ringLabel": "HSK",
+      "tierCounts": {
+        "1": 3047,
+        "2": 8910,
+        "3": 803,
+        "4": 582
+      },
+      "bytes": 4126906,
+      "sha256": "5253fdce72ac20219501a9ede7e629a60c3adaddb411f0fec55bc247275f5d63",
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
+    },
+    {
+      "id": "en",
+      "dataFile": "/data/en-world-compiled.json",
+      "version": 2,
+      "bcp47": "en-US",
+      "scriptMode": "latin",
+      "atomCount": 4318,
+      "lessonCount": 1439,
+      "themeCount": 10,
+      "ringCount": 4,
+      "ringLabel": "CEFR",
+      "tierCounts": {
+        "1": 2874,
+        "2": 1173,
+        "3": 212,
+        "4": 59
+      },
+      "bytes": 1867002,
+      "sha256": "e9140534ac822f8c5348a8f05d73a9e95d01a798a1b648c3d5be2b864b6efa0b",
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
+    },
+    {
+      "id": "en-AU",
+      "dataFile": "/data/en-AU-world-compiled.json",
+      "version": 2,
+      "bcp47": "en-AU",
+      "scriptMode": "latin",
+      "atomCount": 1568,
+      "lessonCount": 521,
+      "themeCount": 10,
+      "ringCount": 4,
+      "ringLabel": "Úc",
+      "tierCounts": {
+        "1": 1120,
+        "2": 382,
+        "3": 52,
+        "4": 14
+      },
+      "bytes": 677045,
+      "sha256": "3b517da7ac0a5744dcf3e41a35f49c57161457040abb15ceaa6901a247e6eea7",
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
+    },
+    {
+      "id": "ja",
+      "dataFile": "/data/ja-world-compiled.json",
+      "version": 2,
+      "bcp47": "ja-JP",
+      "scriptMode": "ja",
+      "atomCount": 2563,
+      "lessonCount": 852,
+      "themeCount": 10,
+      "ringCount": 4,
+      "ringLabel": "JLPT",
+      "tierCounts": {
+        "1": 1360,
+        "2": 929,
+        "3": 198,
+        "4": 76
+      },
+      "bytes": 1232843,
+      "sha256": "da70893aa34fb34ab28e2fc120b06d78ba14dd9f8cf15cadc0628f87aa4629c1",
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
+    },
+    {
+      "id": "ko",
+      "dataFile": "/data/ko-world-compiled.json",
+      "version": 2,
+      "bcp47": "ko-KR",
+      "scriptMode": "ko",
+      "atomCount": 2764,
+      "lessonCount": 920,
+      "themeCount": 10,
+      "ringCount": 4,
+      "ringLabel": "TOPIK",
+      "tierCounts": {
+        "1": 1673,
+        "2": 768,
+        "3": 240,
+        "4": 83
+      },
+      "bytes": 1220162,
+      "sha256": "59caec0427dcb116446f4eb9ce29b4798c7c63669b8720d391a49cd33493f121",
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
+    },
+    {
+      "id": "th",
+      "dataFile": "/data/th-world-compiled.json",
+      "version": 2,
+      "bcp47": "th-TH",
+      "scriptMode": "th",
+      "atomCount": 1852,
+      "lessonCount": 618,
+      "themeCount": 10,
+      "ringCount": 4,
+      "ringLabel": "Cấp",
+      "tierCounts": {
+        "1": 1487,
+        "2": 306,
+        "3": 47,
+        "4": 12
+      },
+      "bytes": 1012683,
+      "sha256": "ff3d6b81258fbc1ed7b169931b973c11aba17fb1a015c4913c331d83e5ff979d",
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
+    },
+    {
+      "id": "de",
+      "dataFile": "/data/de-world-compiled.json",
+      "version": 2,
+      "bcp47": "de-DE",
+      "scriptMode": "latin",
+      "atomCount": 2198,
+      "lessonCount": 731,
+      "themeCount": 10,
+      "ringCount": 4,
+      "ringLabel": "Goethe",
+      "tierCounts": {
+        "1": 1513,
+        "2": 631,
+        "3": 42,
+        "4": 12
+      },
+      "bytes": 1012355,
+      "sha256": "9b3c7c396aa40666c475f095f41355a5f89ef6294b565eeafbbd13fec0cbb7fb",
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
+    },
+    {
+      "id": "fr",
+      "dataFile": "/data/fr-world-compiled.json",
+      "version": 2,
+      "bcp47": "fr-FR",
+      "scriptMode": "latin",
+      "atomCount": 1847,
+      "lessonCount": 614,
+      "themeCount": 10,
+      "ringCount": 4,
+      "ringLabel": "DELF",
+      "tierCounts": {
+        "1": 1698,
+        "2": 113,
+        "3": 24,
+        "4": 12
+      },
+      "bytes": 711248,
+      "sha256": "004e13be8e9ed57da30c6fd353b48b906b2db36331f89d078d32f1963dd62413",
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
+    }
+  ]
+}

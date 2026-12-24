@@ -1,36 +1,19 @@
 {
-  "id": "/",
-  "name": "Yubao Lang — Học Ngoại Ngữ 4 Kỹ Năng",
-  "short_name": "Yubao Lang",
-  "description": "Ứng dụng học Tiếng Trung, Tiếng Anh và Tiếng Nhật cho người Việt: lộ trình cá nhân hóa, ôn tập FSRS, chấm phát âm & khẩu hình, viết nét Hán tự, 44 âm IPA, Kana & Kanji.",
+  "name": "Tủ Sách Mộc Thư — Học 8 Ngôn Ngữ Đóng Kín",
+  "short_name": "Mộc Thư",
+  "description": "Bộ 8 cuốn sách học ngôn ngữ tương tác chính thức (Trung, Anh, Anh Úc, Nhật, Hàn, Thái, Đức, Pháp) với 30.452 từ đóng kín 1→2→3→4+ và FSRS-5.",
   "lang": "vi",
-  "dir": "ltr",
-  "scope": "/",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#F6F5F0",
-  "theme_color": "#0F766E",
-  "categories": ["education"],
-  "prefer_related_applications": false,
+  "background_color": "#14362b",
+  "theme_color": "#14362b",
   "icons": [
     {
-      "src": "icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-512-maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }

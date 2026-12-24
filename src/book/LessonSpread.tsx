@@ -1,0 +1,1816 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  Bookmark,
+  BookOpen,
+  CheckCircle2,
+  Lightbulb,
+  List,
+  Mic,
+  MicOff,
+  PenTool,
+  RotateCcw,
+  Volume2,
+} from 'lucide-react';
+import {
+  FOREST_LANGUAGES,
+  getCorpusMeta,
+  type CompiledCorpus,
+  type CompiledLesson,
+  type LessonVisualStatus,
+} from '../core/types';
+import {
+  buildZeroLeakQuiz,
+  extractCjk,
+  getAtomComponents,
+  type ProgressSnapshot,
+  type QuizQuestion,
+} from '../core/worldStore';
+import { playHanziAudio, stopHanziAudio, subscribeAudioState } from '../core/audio';
+import { playBookChime } from '../core/pageSound';
+import { startLanguageMicSession, type MicResult } from '../core/speechMic';
+import {
+  buildContrastiveFeedback,
+  findDecayingRootPrerequisites,
+} from '../core/adaptiveEngine';
+import { PAPER_TONES, type LearnerProfile, type PaperTone } from '../core/profileStore';
+import { MagneticButton } from './LuxuryMotionFX';
+
+interface LessonSpreadProps {
+  corpus: CompiledCorpus;
+  lesson: CompiledLesson;
+  lessonStatus: LessonVisualStatus;
+  progress: ProgressSnapshot;
+  profile: LearnerProfile;
+  prevLesson: CompiledLesson | null;
+  nextLesson: CompiledLesson | null;
+  nextLessonUnlocked: boolean;
+  onComplete: (lesson: CompiledLesson) => void;
+  onPromoteAtom: (atomId: string) => void;
+  onDemoteAtom: (atomId: string) => void;
+  onRecordConfusion?: (expectedId: string, wrongPickedId: string) => void;
+  onToggleBookmark: (atomId: string) => void;
+  onBackToToc: () => void;
+  onSelectPaperTone: (tone: PaperTone) => void;
+  onTurnToLesson: (target: CompiledLesson, dir: 'next' | 'prev') => void;
+}
+
+function detectMandarinTone(pinyinStr: string): { tone: 1 | 2 | 3 | 4 | 5; label: string; path: string } | null {
+  const firstSyllable = String(pinyinStr || '').trim().split(/\s+/)[0] || '';
+  if (!firstSyllable) return null;
+  if (/[āēīōūǖ]/.test(firstSyllable)) {
+    return { tone: 1, label: 'Thanh 1 · Ngang 55', path: 'M 2 4 L 22 4' };
+  }
+  if (/[áéíóúǘ]/.test(firstSyllable)) {
+    return { tone: 2, label: 'Thanh 2 · Lên 35', path: 'M 2 12 L 22 3' };
+  }
+  if (/[ǎěǐǒǔǚ]/.test(firstSyllable)) {
+    return { tone: 3, label: 'Thanh 3 · Vòng 214', path: 'M 2 9 Q 10 15 22 6' };
+  }
+  if (/[àèìòùǜ]/.test(firstSyllable)) {
+    return { tone: 4, label: 'Thanh 4 · Xuống 51', path: 'M 2 3 L 22 14' };
+  }
+  return { tone: 5, label: 'Thanh nhẹ', path: 'M 10 8 A 2 2 0 1 0 14 8 A 2 2 0 1 0 10 8' };
+}
+
+function detectToneSandhi(hanzi: string, pinyinStr: string): string | null {
+  const syls = String(pinyinStr || '').trim().split(/\s+/).filter(Boolean);
+  if (syls.length < 2) return null;
+  const isT3 = (s: string) => /[ǎěǐǒǔǚ]/.test(s);
+  const isT4 = (s: string) => /[àèìòùǜ]/.test(s);
+  for (let i = 0; i < syls.length - 1; i++) {
+    if (isT3(syls[i]) && isT3(syls[i + 1])) {
+      return `Biến điệu thanh 3: hai thanh 3 liền nhau (${syls[i]} + ${syls[i + 1]}), khi đọc tự nhiên âm đầu nâng thành thanh 2!`;
+    }
+  }
+  if (hanzi.startsWith('不') && isT4(syls[1])) {
+    return 'Biến điệu chữ 不: đứng trước thanh 4, 「不」đổi từ bù sang thanh 2 (bú).';
+  }
+  if (hanzi.startsWith('一') && syls.length >= 2) {
+    return isT4(syls[1])
+      ? 'Biến điệu chữ 一: đứng trước thanh 4, 「一」đổi từ yī sang thanh 2 (yí).'
+      : 'Biến điệu chữ 一: đứng trước thanh 1/2/3, 「一」đổi từ yī sang thanh 4 (yì).';
+  }
+  return null;
+}
+
+const KO_L = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const KO_V = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+const KO_T = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+
+function decomposeHangulJamo(word: string): string | null {
+  const parts: string[] = [];
+  for (const ch of word) {
+    const code = ch.charCodeAt(0);
+    if (code >= 0xac00 && code <= 0xd7a3) {
+      const s = code - 0xac00;
+      const l = Math.floor(s / 588);
+      const v = Math.floor((s % 588) / 28);
+      const t = s % 28;
+      parts.push(t > 0 ? `${KO_L[l]}+${KO_V[v]}+${KO_T[t]}` : `${KO_L[l]}+${KO_V[v]}`);
+    }
+  }
+  return parts.length > 0 && parts.length <= 4 ? parts.join(' · ') : null;
+}
+
+function detectGermanGender(word: string): { cls: string; label: string } | null {
+  if (/^der\s/i.test(word)) return { cls: 'is-de-m', label: 'der · Giống đực' };
+  if (/^die\s/i.test(word)) return { cls: 'is-de-f', label: 'die · Giống cái' };
+  if (/^das\s/i.test(word)) return { cls: 'is-de-n', label: 'das · Giống trung' };
+  return null;
+}
+
+function detectFrenchGender(word: string): { cls: string; label: string } | null {
+  if (/^le\s/i.test(word)) return { cls: 'is-fr-m', label: 'le · Giống đực' };
+  if (/^la\s/i.test(word)) return { cls: 'is-fr-f', label: 'la · Giống cái' };
+  if (/^l[’']/i.test(word)) return { cls: 'is-fr-e', label: 'l’ · Lược âm' };
+  return null;
+}
+
+function detectThaiToneBadge(hvStr: string): { cls: string; label: string } | null {
+  if (/Thanh ngang/i.test(hvStr)) return { cls: 'is-t1', label: 'Thanh ngang' };
+  if (/Thanh huyền/i.test(hvStr)) return { cls: 'is-t2', label: 'Thanh huyền' };
+  if (/Thanh rơi/i.test(hvStr)) return { cls: 'is-t4', label: 'Thanh rơi' };
+  if (/Thanh cao/i.test(hvStr)) return { cls: 'is-t1', label: 'Thanh cao' };
+  if (/Thanh hỏi/i.test(hvStr)) return { cls: 'is-t3', label: 'Thanh hỏi' };
+  return null;
+}
+
+const BRIDGE_TEXT: Record<CompiledLesson['bt'], string> = {
+  root: 'Khởi điểm gốc rễ Tầng 1',
+  coocc: 'Nối cầu đồng xuất hiện trực tiếp từ trang liền trước',
+  rad: 'Nối cầu cùng bộ thủ với trang liền trước',
+  shared: 'Nối cầu chung chữ gốc từ trang liền trước',
+  anchor: 'Neo vững vào chữ đơn đã học ở tầng dưới',
+};
+
+export function LessonSpread({
+  corpus,
+  lesson,
+  lessonStatus,
+  progress,
+  profile,
+  prevLesson,
+  nextLesson,
+  nextLessonUnlocked,
+  onComplete,
+  onPromoteAtom,
+  onDemoteAtom,
+  onRecordConfusion,
+  onToggleBookmark,
+  onBackToToc,
+  onSelectPaperTone,
+  onTurnToLesson,
+}: LessonSpreadProps) {
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [showStroke, setShowStroke] = useState(false);
+  const [previewCompoundId, setPreviewCompoundId] = useState<string | null>(null);
+  const [mobilePane, setMobilePane] = useState<'study' | 'practice'>('study');
+  const [playingAudioKey, setPlayingAudioKey] = useState<string | null>(null);
+  const [isPlayingAll, setIsPlayingAll] = useState(false);
+  const playAllTimersRef = useRef<number[]>([]);
+  const [micState, setMicState] = useState<MicResult | null>(null);
+  const [micLevel, setMicLevel] = useState(0);
+  const stopMicRef = useRef<(() => void) | null>(null);
+
+  const meta = useMemo(() => getCorpusMeta(corpus), [corpus]);
+  const activeLangSpec = FOREST_LANGUAGES.find((l) => l.id === meta.lang) ?? FOREST_LANGUAGES[0];
+  const isCjkLike = meta.lang === 'zh' || meta.lang === 'ja';
+  const speak = (text: string, audioRelPath?: string, rate = profile.audioRate, keyOverride?: string) =>
+    playHanziAudio(text, audioRelPath, corpus.audioBaseUrl, rate, keyOverride, meta.bcp47);
+
+  const decayingRoots = useMemo(
+    () => findDecayingRootPrerequisites(lesson, progress, corpus),
+    [lesson, progress, corpus],
+  );
+
+  // Practice phase on the right page
+  const microChecks = useMemo(() => {
+    if (lesson.t < 2) return [];
+    const prov = new Set(progress.provisionalAtoms);
+    const ver = new Set(progress.verifiedAtoms);
+    const ids = new Set<string>();
+    for (const w of lesson.w) {
+      for (const ch of getAtomComponents(w, corpus)) {
+        if (prov.has(ch) && !ver.has(ch) && corpus.atoms[ch]) ids.add(ch);
+      }
+    }
+    return [...ids];
+  }, [corpus, lesson, progress.provisionalAtoms, progress.verifiedAtoms]);
+
+  const baseQuestions = useMemo(
+    () => buildZeroLeakQuiz(corpus, lesson, { ageGroup: profile.ageGroup, confusionPairs: progress.confusionPairs }),
+    [corpus, lesson, profile.ageGroup, progress.confusionPairs],
+  );
+  const isInitDone =
+    lessonStatus === 'verified' || lessonStatus === 'provisional' || lessonStatus === 'due';
+  const [phase, setPhase] = useState<'learn' | 'ready' | 'micro' | 'quiz' | 'done'>(() =>
+    isInitDone ? 'ready' : 'learn',
+  );
+  const [lockedWords, setLockedWords] = useState<Record<string, boolean>>({});
+  const [lockWrong, setLockWrong] = useState<string | null>(null);
+  const [quizQueue, setQuizQueue] = useState<(QuizQuestion & { isRetry?: boolean })[]>(baseQuestions);
+  const [microIdx, setMicroIdx] = useState(0);
+  const [qIdx, setQIdx] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [wrongAttempts, setWrongAttempts] = useState<string[]>([]);
+  const [composedTileIds, setComposedTileIds] = useState<string[]>([]);
+  const [shakeTick, setShakeTick] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [requeueCount, setRequeueCount] = useState(0);
+  const [earnedXp, setEarnedXp] = useState(30);
+  const [peekDuringQuiz, setPeekDuringQuiz] = useState(false);
+  const [justCompleted, setJustCompleted] = useState(false);
+  const completionFiredRef = useRef(false);
+
+  const strokeRef = useRef<HTMLDivElement>(null);
+
+  // Track global single-channel audio playback state
+  useEffect(() => {
+    return subscribeAudioState((_st, key) => setPlayingAudioKey(key));
+  }, []);
+
+  const stopPlayAll = () => {
+    for (const id of playAllTimersRef.current) window.clearTimeout(id);
+    playAllTimersRef.current = [];
+    setIsPlayingAll(false);
+  };
+
+  // Reset state whenever turning to another lesson page
+  useEffect(() => {
+    stopPlayAll();
+    stopMicRef.current?.();
+    stopMicRef.current = null;
+    stopHanziAudio();
+    setSelectedIdx(0);
+    setShowStroke(false);
+    setPreviewCompoundId(null);
+    setMobilePane('study');
+    setMicState(null);
+    const alreadyDone =
+      lessonStatus === 'verified' || lessonStatus === 'provisional' || lessonStatus === 'due';
+    setPhase(alreadyDone ? 'ready' : 'learn');
+    setLockedWords({});
+    setLockWrong(null);
+    setQuizQueue(baseQuestions);
+    setRequeueCount(0);
+    setMicroIdx(0);
+    setQIdx(0);
+    setPicked(null);
+    setWrongAttempts([]);
+    setComposedTileIds([]);
+    setShakeTick(0);
+    setCorrectCount(0);
+    setJustCompleted(false);
+    completionFiredRef.current = false;
+  }, [lesson.id]);
+
+  // Cleanup mic & audio on unmount
+  useEffect(() => {
+    return () => {
+      stopPlayAll();
+      stopMicRef.current?.();
+      stopHanziAudio();
+    };
+  }, []);
+
+  const handlePlayAllWords = () => {
+    if (isPlayingAll) {
+      stopPlayAll();
+      stopHanziAudio();
+      return;
+    }
+    stopMicRef.current?.();
+    stopMicRef.current = null;
+    setIsPlayingAll(true);
+    const stepMs = profile.audioRate < 0.85 ? 1650 : 1350;
+    lesson.w.forEach((id, idx) => {
+      const tid = window.setTimeout(() => {
+        setSelectedIdx(idx);
+        const a = corpus.atoms[id];
+        if (a) speak(id, a.a, profile.audioRate, `sum:${id}`);
+      }, idx * stepMs);
+      playAllTimersRef.current.push(tid);
+    });
+    const endTid = window.setTimeout(() => {
+      setIsPlayingAll(false);
+      playAllTimersRef.current = [];
+    }, lesson.w.length * stepMs + 250);
+    playAllTimersRef.current.push(endTid);
+  };
+
+  const curWordId = lesson.w[selectedIdx] ?? lesson.w[0];
+  const curAtom = corpus.atoms[curWordId];
+  const showPinyinInQuiz = profile.ageGroup === 'kid' || lesson.t <= 2;
+
+  // Dual Coding auto-audio: pronounce Guided & Listening prompts cleanly
+  useEffect(() => {
+    if (phase !== 'quiz') return;
+    const q = quizQueue[qIdx];
+    if (!q || (q.scaffold !== 'guided' && q.kind !== 'listen-to-hz')) return;
+    speak(q.atomId, q.atom.a, profile.audioRate, `quiz-auto:${q.atomId}:${qIdx}`);
+  }, [phase, qIdx, quizQueue]);
+
+  // High-Scaffold 1-Word Lock Check options for the current character in 'learn' phase
+  const learnLockOptions = useMemo(() => {
+    if (!curAtom) return [];
+    const correctV = curAtom.v.split(/[;,]/)[0].trim();
+    const seen = new Set<string>([correctV.toLowerCase()]);
+    const opts: { label: string; value: string; correct: boolean }[] = [
+      { label: correctV, value: curWordId, correct: true },
+    ];
+    for (const wid of lesson.w) {
+      if (wid === curWordId || opts.length >= 3) continue;
+      const a = corpus.atoms[wid];
+      const v = a?.v.split(/[;,]/)[0].trim();
+      if (v && !seen.has(v.toLowerCase())) {
+        seen.add(v.toLowerCase());
+        opts.push({ label: v, value: wid, correct: false });
+      }
+    }
+    // Deterministic rotate by selectedIdx so correct answer isn't always slot 0
+    const shift = (selectedIdx + lesson.u) % Math.max(1, opts.length);
+    return [...opts.slice(shift), ...opts.slice(0, shift)];
+  }, [curAtom, curWordId, lesson.w, lesson.u, selectedIdx, corpus.atoms]);
+
+  const [strokeStatus, setStrokeStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
+  const [strokeMode, setStrokeMode] = useState<'animate' | 'trace'>('animate');
+  const [traceFeedback, setTraceFeedback] = useState<string>('');
+  const writerRef = useRef<{ animateCharacter: () => void; quiz: (opts?: Record<string, unknown>) => void } | null>(null);
+
+  const canShowStroke = Boolean(
+    meta.supportsStrokeWriter && curAtom?.t === 1 && curWordId && extractCjk(curWordId).length === 1 && curWordId.length === 1,
+  );
+
+  useEffect(() => {
+    if (!showStroke || !strokeRef.current || !canShowStroke) return;
+    let alive = true;
+    const el = strokeRef.current;
+    el.innerHTML = '';
+    writerRef.current = null;
+    setStrokeStatus('loading');
+    setTraceFeedback('');
+    void import('hanzi-writer').then(({ default: HanziWriter }) => {
+      if (!alive || !strokeRef.current) return;
+      try {
+        const isNightPaper = profile.paperTone === 'night';
+        const writer = HanziWriter.create(el, curWordId, {
+          width: 124,
+          height: 124,
+          padding: 8,
+          strokeColor: isNightPaper ? '#e8decb' : '#1a5c48',
+          radicalColor: isNightPaper ? '#f08b7d' : '#c23b2b',
+          outlineColor: isNightPaper ? 'rgba(220, 200, 165, 0.28)' : '#d9cbb3',
+          drawingColor: isNightPaper ? '#70c7aa' : '#1a5c48',
+          drawingWidth: 18,
+          showOutline: true,
+          showHintAfterMisses: 2,
+          onLoadCharDataSuccess: () => {
+            if (!alive) return;
+            setStrokeStatus('ready');
+            writerRef.current = writer;
+            if (strokeMode === 'trace') {
+              setTraceFeedback(`Dùng chuột hoặc ngón tay đồ từng nét chữ「${curWordId}」...`);
+              writer.quiz({
+                onCorrectStroke: (data: { strokeNum: number; strokesRemaining: number }) => {
+                  if (!alive) return;
+                  setTraceFeedback(
+                    data.strokesRemaining > 0
+                      ? `Chuẩn nét ${data.strokeNum + 1}! Còn ${data.strokesRemaining} nét nữa.`
+                      : `Tuyệt vời! Bạn đã viết trọn chữ「${curWordId}」!`,
+                  );
+                },
+                onMistake: () => {
+                  if (!alive) return;
+                  setTraceFeedback('Chưa khớp hướng nét — đi theo nét mờ gợi ý nhé.');
+                },
+                onComplete: () => {
+                  if (!alive) return;
+                  setTraceFeedback(`Hoàn thành xuất sắc nét viết chữ「${curWordId}」!`);
+                },
+              });
+            } else {
+              writer.animateCharacter();
+            }
+          },
+          onLoadCharDataError: () => {
+            if (!alive) return;
+            el.innerHTML = '';
+            setStrokeStatus('fallback');
+          },
+        });
+      } catch {
+        setStrokeStatus('fallback');
+      }
+    });
+    return () => {
+      alive = false;
+      writerRef.current = null;
+    };
+  }, [showStroke, strokeMode, curWordId, curAtom?.t, profile.paperTone]);
+
+  const finishLessonOnce = () => {
+    if (completionFiredRef.current) return;
+    completionFiredRef.current = true;
+    const wasDone =
+      lessonStatus === 'verified' || lessonStatus === 'provisional' || lessonStatus === 'due';
+    setEarnedXp(wasDone ? 10 : 30);
+    onComplete(lesson);
+    setJustCompleted(true);
+    setPhase('done');
+    playBookChime('complete');
+    if (
+      typeof window !== 'undefined' &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      void import('canvas-confetti').then(({ default: fireConfetti }) =>
+        fireConfetti({
+          particleCount: 40,
+          spread: 62,
+          origin: { y: 0.65 },
+          colors: ['#1d5b47', '#d4af6a', '#f4e3b8'],
+        }),
+      );
+    }
+  };
+
+  const handleSelectQuizOption = (optValue: string, isCorrect: boolean) => {
+    const q = quizQueue[qIdx];
+    if (!q || picked !== null) return;
+
+    if (isCorrect) {
+      setPicked(optValue);
+      // Full credit on first try (original questions only)
+      if (wrongAttempts.length === 0 && !q.isRetry) {
+        setCorrectCount((c) => c + 1);
+      }
+      playBookChime('lock');
+      speak(q.atomId, q.atom.a, profile.audioRate, `quiz:${q.atomId}`);
+      return;
+    }
+
+    setShakeTick((n) => n + 1);
+    onRecordConfusion?.(q.atomId, optValue);
+
+    // Progressive hint pedagogy: 1st mistake teaches with contrastive feedback + mnemonic & lets learner retry
+    if (wrongAttempts.length === 0 && !wrongAttempts.includes(optValue)) {
+      setWrongAttempts([optValue]);
+      return;
+    }
+
+    // 2nd mistake reveals answer AND Expanding Retrieval re-queues 1 mastery retry at end of session (max 3)
+    setWrongAttempts((prev) => (prev.includes(optValue) ? prev : [...prev, optValue]));
+    setPicked(optValue);
+    if (!q.isRetry && requeueCount < 3) {
+      setRequeueCount((n) => n + 1);
+      setQuizQueue((prev) => [...prev, { ...q, isRetry: true }]);
+    }
+    speak(q.atomId, q.atom.a, profile.audioRate, `quiz:${q.atomId}`);
+  };
+
+  const handleTapComposeTile = (tileId: string) => {
+    const q = quizQueue[qIdx];
+    if (!q || q.kind !== 'compose-word' || !q.composeTiles || picked !== null) return;
+    if (composedTileIds.includes(tileId)) return;
+    const expectedParts = q.composeExpectedParts ?? getAtomComponents(q.atomId, corpus);
+    const targetLen = expectedParts.length;
+    const nextIds = [...composedTileIds, tileId];
+    setComposedTileIds(nextIds);
+
+    const tile = q.composeTiles.find((t) => t.id === tileId);
+    if (tile && corpus.atoms[tile.char]) {
+      speak(tile.char, corpus.atoms[tile.char].a, profile.audioRate, `tile:${tile.char}`);
+    }
+
+    if (nextIds.length >= targetLen) {
+      const builtParts = nextIds.map((tid) => q.composeTiles!.find((t) => t.id === tid)?.char || '');
+      const isExactMatch =
+        builtParts.length === expectedParts.length &&
+        builtParts.every((p, idx) => p === expectedParts[idx]);
+      if (isExactMatch) {
+        handleSelectQuizOption(q.atomId, true);
+      } else {
+        const builtStr = builtParts.join(' + ');
+        setShakeTick((n) => n + 1);
+        if (wrongAttempts.length === 0) {
+          setWrongAttempts([builtStr]);
+          window.setTimeout(() => setComposedTileIds([]), 420);
+        } else {
+          handleSelectQuizOption(builtStr, false);
+        }
+      }
+    }
+  };
+
+  const advanceQuestion = () => {
+    if (qIdx + 1 < quizQueue.length) {
+      setQIdx((i) => i + 1);
+      setPicked(null);
+      setWrongAttempts([]);
+      setComposedTileIds([]);
+      setPeekDuringQuiz(false);
+    } else {
+      finishLessonOnce();
+    }
+  };
+
+  const startPractice = () => {
+    setPeekDuringQuiz(false);
+    stopMicRef.current?.();
+    stopMicRef.current = null;
+    setMobilePane('practice');
+    setQuizQueue(baseQuestions);
+    setRequeueCount(0);
+    setCorrectCount(0);
+    setPicked(null);
+    setWrongAttempts([]);
+    setComposedTileIds([]);
+    setQIdx(0);
+    completionFiredRef.current = false;
+    if (microChecks.length > 0) {
+      setMicroIdx(0);
+      setPhase('micro');
+    } else {
+      setPhase('quiz');
+    }
+  };
+
+  const handleToggleMic = () => {
+    if (!curAtom) return;
+    if (micState?.status === 'listening') {
+      stopMicRef.current?.();
+      stopMicRef.current = null;
+      setMicState(null);
+      return;
+    }
+    stopHanziAudio();
+    stopMicRef.current?.();
+    stopMicRef.current = startLanguageMicSession(
+      curWordId,
+      curAtom.p,
+      (res) => {
+        setMicState(res);
+        if (res.status !== 'listening') {
+          stopMicRef.current = null;
+        }
+      },
+      meta.bcp47,
+      activeLangSpec.nameVi,
+      (lvl) => setMicLevel(lvl),
+    );
+  };
+
+  // Keyboard shortcuts for effortless book navigation (1-4 pick option, Enter next, ArrowLeft/Right turn page)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (phase === 'quiz' && picked === null && ['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        const opt = quizQueue[qIdx]?.options[idx];
+        if (opt && !wrongAttempts.includes(opt.value)) {
+          handleSelectQuizOption(opt.value, opt.correct);
+        }
+        return;
+      }
+      if (phase === 'quiz' && picked !== null && e.key === 'Enter') {
+        e.preventDefault();
+        advanceQuestion();
+        return;
+      }
+      if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) {
+        e.preventDefault();
+        if (phase === 'quiz' && quizQueue[qIdx]) {
+          const q = quizQueue[qIdx];
+          speak(q.atomId, q.atom.a, profile.audioRate, `qspace:${q.atomId}`);
+        } else if (curAtom) {
+          speak(curWordId, curAtom.a, profile.audioRate, normalAudioKey);
+        }
+        return;
+      }
+      if (e.key === 'ArrowLeft' && prevLesson && phase !== 'quiz') {
+        onTurnToLesson(prevLesson, 'prev');
+      } else if (
+        e.key === 'ArrowRight' &&
+        nextLesson &&
+        (nextLessonUnlocked || justCompleted) &&
+        phase !== 'quiz'
+      ) {
+        onTurnToLesson(nextLesson, 'next');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const canTurnNext = Boolean(nextLesson && (nextLessonUnlocked || justCompleted));
+  const pageLeftNum = lesson.u * 2 - 1;
+  const pageRightNum = lesson.u * 2;
+  const isPreviouslyDone =
+    lessonStatus === 'verified' || lessonStatus === 'provisional' || lessonStatus === 'due';
+
+  const normalAudioKey = `study:${curWordId}:norm`;
+  const slowAudioKey = `study:${curWordId}:slow`;
+
+  return (
+    <div className="bk-spread is-lesson" data-testid="lesson-spread" data-lesson-id={lesson.id}>
+      {/* Mobile-only pane switcher so one face fits 100% cleanly on narrow screens */}
+      <div className="bk-mobile-pane-bar" role="tablist" aria-label="Chuyển mặt trang bài học">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePane === 'study'}
+          data-testid="mobile-tab-study"
+          className={mobilePane === 'study' ? 'is-active' : ''}
+          onClick={() => setMobilePane('study')}
+        >
+          <BookOpen size={15} /> Trang học chữ
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePane === 'practice'}
+          data-testid="mobile-tab-practice"
+          className={mobilePane === 'practice' ? 'is-active' : ''}
+          onClick={() => setMobilePane('practice')}
+        >
+          <CheckCircle2 size={15} /> Trang luyện tập
+        </button>
+      </div>
+
+      {/* LEFT PAGE: Lesson Reading, Audio Playback State, Speaking Mic & Stroke Order */}
+      <section
+        className={`bk-page bk-page-left ${mobilePane === 'practice' ? 'is-mobile-hidden' : ''}`}
+        aria-label="Trang học từ vựng"
+      >
+        <div className="bk-page-head">
+          <button
+            type="button"
+            className="bk-link-btn"
+            data-testid="btn-back-toc"
+            onClick={onBackToToc}
+          >
+            <List size={15} /> Mục lục
+          </button>
+          <span className="bk-running-head">
+            {(meta.ringNames[lesson.r - 1] ?? `VÒNG ${lesson.r}`).toUpperCase()} · {meta.tierLabels[lesson.t - 1].toUpperCase()} · BÀI #{lesson.tu}
+          </span>
+          {isPreviouslyDone && <span className="bk-pill-done">Đã học</span>}
+        </div>
+
+        {/* Bridge line connecting previous lesson */}
+        <div className="bk-bridge-strip">
+          <span className="bk-bridge-tag">{BRIDGE_TEXT[lesson.bt]}</span>
+          {lesson.br.length > 0 && (
+            <span className="bk-bridge-chars">
+              Cầu nối: <strong>{lesson.br.join(' · ')}</strong>
+            </span>
+          )}
+        </div>
+
+        {/* Prerequisite Decay Interleaver: warns if any Tier 1 root for this compound faded below 85% R(t) */}
+        {decayingRoots.length > 0 && (
+          <div className="bk-decay-banner" data-testid="decay-interleave-banner">
+            <span>Gốc sắp quên — bấm ôn nhanh trước khi ghép:</span>
+            <div className="bk-decay-chips">
+              {decayingRoots.map((dr) => (
+                <button
+                  key={dr.rootId}
+                  type="button"
+                  className="bk-decay-chip"
+                  onClick={() => speak(dr.rootId, corpus.atoms[dr.rootId]?.a, profile.audioRate, `decay:${dr.rootId}`)}
+                >
+                  <strong lang={meta.bcp47}>{dr.rootId}</strong>
+                  <small>
+                    {dr.meaning} ({dr.retrievabilityPct}%)
+                  </small>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Selectable word tabs for the lesson with spring sliding indicator */}
+        <div className="bk-word-tabs" role="tablist" aria-label="Các từ trong bài">
+          {lesson.w.map((id, idx) => {
+            const active = selectedIdx === idx;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-testid={`word-tab-${idx}`}
+                className={`bk-word-tab ${active ? 'is-active' : ''}`}
+                onClick={() => {
+                  stopMicRef.current?.();
+                  stopMicRef.current = null;
+                  setMicState(null);
+                  setSelectedIdx(idx);
+                  setShowStroke(false);
+                  setPreviewCompoundId(null);
+                  const atom = corpus.atoms[id];
+                  if (atom) {
+                    speak(id, atom.a, profile.audioRate, `study:${id}:norm`);
+                  }
+                }}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="lesson-word-pill"
+                    className="fx-pill-bg is-jade-soft"
+                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                  />
+                )}
+                <span className="bk-word-tab-hz fx-pill-label" lang={meta.bcp47}>
+                  {id}
+                </span>
+                <span className="bk-word-tab-py fx-pill-label">{corpus.atoms[id]?.p}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Hero word display — softly veiled during active quiz so answers never spoil */}
+        {curAtom && phase === 'quiz' && !peekDuringQuiz ? (
+          <div className="bk-quiz-veil" data-testid="quiz-study-veil">
+            <span className="bk-section-kicker">CHẾ ĐỘ LUYỆN PHẢN XẠ</span>
+            <strong>Đang ẩn nghĩa để luyện trí nhớ thật</strong>
+            <p>
+              Hãy tự nhớ và chọn đáp án ở trang phải. Hoàn thành 6 câu để đóng dấu ĐẠT và mở lại sổ tra đầy đủ.
+            </p>
+            <button
+              type="button"
+              className="bk-paper-btn"
+              data-testid="btn-peek-hint"
+              onClick={() => setPeekDuringQuiz(true)}
+            >
+              <BookOpen size={14} /> Mở xem lại thẻ chữ (gợi ý)
+            </button>
+          </div>
+        ) : curAtom && (
+          <div className="bk-word-stage">
+            <div className={`bk-word-hero-row ${!isCjkLike && curWordId.length > 5 ? 'is-wide-word' : ''}`}>
+              <div
+                className={`bk-tianzige-box ${curWordId.length > 1 ? 'is-multi' : ''} ${
+                  !isCjkLike ? 'is-non-cjk' : ''
+                } ${curWordId.length >= 10 ? 'is-phrase' : ''}`}
+              >
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={curWordId}
+                    className="bk-hanzi-glyph"
+                    data-testid="study-hanzi"
+                    lang={meta.bcp47}
+                    initial={{ opacity: 0, scale: 0.9, y: 4 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.94, y: -4 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    {curWordId}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+              <div className="bk-word-details">
+                <div className="bk-word-py-row">
+                  <div className="bk-word-pinyin">{curAtom.p}</div>
+                  {meta.lang === 'zh' && curAtom.t === 1 && (() => {
+                    const toneInfo = detectMandarinTone(curAtom.p);
+                    return toneInfo ? (
+                      <span className={`bk-tone-pill is-t${toneInfo.tone}`} data-testid="tone-badge">
+                        <svg className="bk-tone-svg" viewBox="0 0 24 18" width="22" height="14" aria-hidden="true">
+                          <path d={toneInfo.path} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                        </svg>
+                        {toneInfo.label}
+                      </span>
+                    ) : null;
+                  })()}
+                  {meta.lang === 'th' && (() => {
+                    const thTone = detectThaiToneBadge(curAtom.hv);
+                    return thTone ? (
+                      <span className={`bk-tone-pill ${thTone.cls}`} data-testid="tone-badge">
+                        {thTone.label}
+                      </span>
+                    ) : null;
+                  })()}
+                  {meta.lang === 'de' && (() => {
+                    const g = detectGermanGender(curWordId);
+                    return g ? (
+                      <span className={`bk-tone-pill ${g.cls}`} data-testid="gender-badge">
+                        {g.label}
+                      </span>
+                    ) : null;
+                  })()}
+                  {meta.lang === 'fr' && (() => {
+                    const g = detectFrenchGender(curWordId);
+                    return g ? (
+                      <span className={`bk-tone-pill ${g.cls}`} data-testid="gender-badge">
+                        {g.label}
+                      </span>
+                    ) : null;
+                  })()}
+                  {meta.lang === 'ko' && (() => {
+                    const jamo = decomposeHangulJamo(curWordId);
+                    return jamo ? (
+                      <span className="bk-tone-pill is-ko-jamo" data-testid="jamo-badge" lang="ko">
+                        {jamo}
+                      </span>
+                    ) : null;
+                  })()}
+                </div>
+                <div className="bk-word-meaning">{curAtom.v}</div>
+                <div className="bk-meta-chips">
+                  {curAtom.hv && (
+                    <span className="bk-meta-chip">
+                      {meta.cognateLabel}: {curAtom.hv}
+                    </span>
+                  )}
+                  {curAtom.rad && (
+                    <span className="bk-meta-chip">
+                      {meta.structLabel}: {curAtom.rad}
+                      {corpus.radMeanings?.[curAtom.rad] ? ` (${corpus.radMeanings[curAtom.rad]})` : ''}
+                    </span>
+                  )}
+                  {curAtom.mc === 'paired' && <span className="bk-meta-chip is-warm">Cặp liên miên</span>}
+                  {curAtom.mc === 'bound' && (
+                    <span className="bk-meta-chip is-warm">
+                      {meta.lang === 'ja' ? 'Kanji gốc bao đóng' : 'Hình vị gốc'}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {curAtom.mn && (
+              <div className="bk-mnemonic-box" data-testid="word-mnemonic">
+                <Lightbulb size={15} className="bk-mnemonic-icon" />
+                <div>
+                  <strong>Mẹo nhớ nhanh:</strong> {curAtom.mn}
+                </div>
+              </div>
+            )}
+
+            {meta.lang === 'zh' && curAtom.t >= 2 && (() => {
+              const sandhi = detectToneSandhi(curWordId, curAtom.p);
+              return sandhi ? (
+                <div className="bk-sandhi-tip" data-testid="tone-sandhi-tip">
+                  <Volume2 size={14} />
+                  <span>{sandhi}</span>
+                </div>
+              ) : null;
+            })()}
+
+            {curAtom.ex && curAtom.ex[0] && (
+              <div className="bk-example-box" data-testid="word-example">
+                <button
+                  type="button"
+                  className="bk-icon-btn is-sm"
+                  title="Nghe câu ví dụ"
+                  aria-label="Nghe câu ví dụ"
+                  onClick={() =>
+                    speak(curAtom.ex![0], curAtom.ex![3] || '', profile.audioRate, `ex:${curWordId}`)
+                  }
+                >
+                  <Volume2 size={14} />
+                </button>
+                <div className="bk-example-copy">
+                  <div className="bk-example-zh" lang={meta.bcp47}>
+                    {curAtom.ex[0]}
+                  </div>
+                  <div className="bk-example-sub">
+                    <span>{curAtom.ex[1]}</span> · {curAtom.ex[2]}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="bk-audio-controls">
+              <button
+                type="button"
+                className={`bk-paper-btn ${playingAudioKey === normalAudioKey ? 'is-playing' : ''}`}
+                data-testid="btn-audio-normal"
+                aria-pressed={playingAudioKey === normalAudioKey}
+                onClick={() => speak(curWordId, curAtom.a, profile.audioRate, normalAudioKey)}
+              >
+                <Volume2 size={15} />{' '}
+                {playingAudioKey === normalAudioKey ? 'Đang phát...' : `Nghe (${profile.audioRate}x)`}
+              </button>
+              <button
+                type="button"
+                className={`bk-paper-btn ${playingAudioKey === slowAudioKey ? 'is-playing' : ''}`}
+                data-testid="btn-audio-slow"
+                aria-pressed={playingAudioKey === slowAudioKey}
+                onClick={() => speak(curWordId, curAtom.a, 0.7, slowAudioKey)}
+              >
+                {playingAudioKey === slowAudioKey ? 'Đang đọc chậm...' : 'Nghe chậm (0.7x)'}
+              </button>
+              <button
+                type="button"
+                className={`bk-paper-btn ${micState?.status === 'listening' ? 'is-listening' : ''}`}
+                data-testid="btn-speak-mic"
+                aria-pressed={micState?.status === 'listening'}
+                onClick={handleToggleMic}
+              >
+                {micState?.status === 'listening' ? <MicOff size={14} /> : <Mic size={14} />}
+                {micState?.status === 'listening' ? 'Dừng nghe' : 'Đọc thử (Mic)'}
+              </button>
+              {canShowStroke && (
+                <button
+                  type="button"
+                  className={`bk-paper-btn ${showStroke ? 'is-active' : ''}`}
+                  data-testid="btn-toggle-stroke"
+                  onClick={() => setShowStroke((s) => !s)}
+                >
+                  <PenTool size={14} /> {showStroke ? 'Ẩn tập viết' : 'Tập viết nét'}
+                </button>
+              )}
+              {(() => {
+                const isSaved = (progress.bookmarkedAtoms ?? []).includes(curWordId);
+                return (
+                  <button
+                    type="button"
+                    className={`bk-paper-btn ${isSaved ? 'is-active bk-bookmark-active' : ''}`}
+                    data-testid="btn-bookmark-word"
+                    aria-pressed={isSaved}
+                    onClick={() => onToggleBookmark(curWordId)}
+                  >
+                    <Bookmark size={14} fill={isSaved ? 'currentColor' : 'none'} />
+                    {isSaved ? 'Đã lưu từ khó' : 'Lưu từ khó'}
+                  </button>
+                );
+              })()}
+            </div>
+
+            {micState && (
+              <div
+                className={`bk-mic-feedback is-${micState.status}`}
+                role="status"
+                aria-live="polite"
+                data-testid="mic-feedback"
+              >
+                <div className="bk-mic-fb-copy">
+                  <span>{micState.feedbackVi}</span>
+                  {micState.status === 'listening' && (
+                    <div className="bk-mic-meter" aria-hidden="true">
+                      <div className="bk-mic-meter-fill" style={{ width: `${Math.max(8, Math.round(micLevel * 100))}%` }} />
+                    </div>
+                  )}
+                  <small className="bk-mic-privacy">
+                    Bản thu chỉ lưu tạm trong RAM trình duyệt, tự hủy khi rời bài — không gửi ra ngoài.
+                  </small>
+                </div>
+                <div className="bk-mic-fb-actions">
+                  {micState.playbackUrl && (
+                    <button
+                      type="button"
+                      className="bk-mini-btn is-accent"
+                      onClick={() => {
+                        const a = new Audio(micState.playbackUrl!);
+                        void a.play().catch(() => {});
+                      }}
+                    >
+                      <Volume2 size={12} /> Nghe lại giọng mình
+                    </button>
+                  )}
+                  {micState.status !== 'listening' && (
+                    <button
+                      type="button"
+                      className="bk-mini-btn"
+                      onClick={() => {
+                        if (micState.playbackUrl) URL.revokeObjectURL(micState.playbackUrl);
+                        setMicState(null);
+                      }}
+                    >
+                      Tự đọc tiếp
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {showStroke && (
+              <div className="bk-stroke-panel" data-testid="stroke-panel">
+                <div className="bk-stroke-canvas">
+                  <div ref={strokeRef} />
+                  {strokeStatus === 'fallback' && (
+                    <span className="bk-stroke-fallback-glyph" aria-label={`Mẫu chữ ${curWordId}`} lang="zh-Hans">
+                      {curWordId}
+                    </span>
+                  )}
+                </div>
+                <div className="bk-stroke-meta">
+                  <div className="bk-stroke-actions">
+                    <button
+                      type="button"
+                      className={`bk-mini-btn ${strokeMode === 'animate' ? 'is-accent' : ''}`}
+                      data-testid="btn-stroke-animate"
+                      onClick={() => {
+                        if (strokeMode === 'animate') writerRef.current?.animateCharacter();
+                        else setStrokeMode('animate');
+                      }}
+                    >
+                      Xem nét mẫu
+                    </button>
+                    <button
+                      type="button"
+                      className={`bk-mini-btn ${strokeMode === 'trace' ? 'is-accent' : ''}`}
+                      data-testid="btn-stroke-trace"
+                      onClick={() => setStrokeMode('trace')}
+                    >
+                      Tự đồ nét
+                    </button>
+                  </div>
+                  <span className="bk-stroke-note" data-testid="stroke-feedback">
+                    {strokeStatus === 'loading'
+                      ? `Đang nạp thứ tự nét cho chữ「${curWordId}」...`
+                      : strokeStatus === 'fallback'
+                        ? `Chữ「${curWordId}」hiển thị ô điền tự tập viết chuẩn.`
+                        : strokeMode === 'trace'
+                          ? traceFeedback || `Dùng chuột hoặc ngón tay vẽ từng nét chữ「${curWordId}」.`
+                          : `Thứ tự nét chuẩn cho chữ「${curWordId}」— chuyển sang "Tự đồ nét" để tập viết tay!`}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Interactive Word Family / Compositional Graph (all 8 languages) */}
+            {curAtom.t >= 2 && getAtomComponents(curWordId, corpus).length > 0 ? (
+              <div className="bk-morph-card">
+                <div className="bk-section-kicker">GHÉP TỪ GỐC ĐÃ HỌC (BẤM TỪNG PHẦN ĐỂ NGHE)</div>
+                <div className="bk-morph-list">
+                  {getAtomComponents(curWordId, corpus).map((ch, idx) => {
+                    const sub = corpus.atoms[ch];
+                    return (
+                      <button
+                        key={`${ch}-${idx}`}
+                        type="button"
+                        className="bk-morph-item is-clickable"
+                        data-testid={`morph-char-${idx}`}
+                        onClick={() => sub && speak(ch, sub.a, profile.audioRate, `morph:${ch}`)}
+                      >
+                        <strong lang={meta.bcp47}>{ch}</strong>
+                        <span>{sub?.hv || sub?.p || ''}</span>
+                        <small>{sub?.v.split(/[;,]/)[0] || ''}</small>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              curAtom.up.length > 0 && (() => {
+                const activeCompoundId =
+                  previewCompoundId && curAtom.up.includes(previewCompoundId) ? previewCompoundId : null;
+                const activeCompound = activeCompoundId ? corpus.atoms[activeCompoundId] : null;
+                return (
+                  <div className="bk-morph-card" data-testid="hanzigraph-family">
+                    <div className="bk-section-kicker">
+                      NHÁNH TỪ GHÉP TỪ「{curWordId}」· MỞ KHÓA {curAtom.prod} TỪ TẦNG TRÊN
+                    </div>
+                    <div className="bk-unlock-pills">
+                      {curAtom.up.slice(0, 6).map((w) => {
+                        const isSelected = activeCompoundId === w;
+                        const compAtom = corpus.atoms[w];
+                        return (
+                          <button
+                            key={w}
+                            type="button"
+                            className={`bk-unlock-chip ${isSelected ? 'is-active' : ''}`}
+                            data-testid={`hanzigraph-chip-${w}`}
+                            aria-pressed={isSelected}
+                            lang={meta.bcp47}
+                            onClick={() => {
+                              setPreviewCompoundId(isSelected ? null : w);
+                              if (compAtom) {
+                                speak(w, compAtom.a, profile.audioRate, `hg:${w}`);
+                              }
+                            }}
+                          >
+                            {w}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {activeCompoundId && activeCompound && (
+                      <div className="bk-hanzigraph-preview" data-testid="hanzigraph-preview">
+                        <div className="bk-hg-eq" aria-label={`Cấu tạo ${activeCompoundId}`}>
+                          {getAtomComponents(activeCompoundId, corpus).map((ch, ci) => {
+                            const piece = corpus.atoms[ch];
+                            const isRoot = ch === curWordId;
+                            return (
+                              <span key={`${ch}-${ci}`} className="bk-hg-piece-wrap">
+                                {ci > 0 && <span className="bk-hg-plus">+</span>}
+                                <span className={`bk-hg-char ${isRoot ? 'is-root' : ''}`}>
+                                  <strong lang={meta.bcp47}>{ch}</strong>
+                                  <small>{piece?.v.split(/[;,]/)[0].trim().slice(0, 14) || piece?.p || ''}</small>
+                                </span>
+                              </span>
+                            );
+                          })}
+                          <span className="bk-hg-plus">=</span>
+                          <span className="bk-hg-result">
+                            <strong lang={meta.bcp47}>{activeCompoundId}</strong>
+                            <span>{activeCompound.p}</span>
+                          </span>
+                        </div>
+                        <div className="bk-hg-meta">
+                          <span>
+                            <strong>{activeCompound.v.split(/[;,]/)[0].trim()}</strong>
+                            {activeCompound.hv ? ` · ${activeCompound.hv}` : ''}
+                          </span>
+                          <span className="bk-hg-badge">
+                            {meta.ringNames[activeCompound.r - 1] ?? `Vòng ${activeCompound.r}`} · Tầng {activeCompound.t}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()
+            )}
+          </div>
+        )}
+
+        {/* Mobile CTA to move to right practice page */}
+        <div className="bk-mobile-next-pane">
+          <button type="button" className="bk-primary-cta" onClick={startPractice}>
+            Sang trang luyện tập <ArrowRight size={16} />
+          </button>
+        </div>
+
+        <div className="bk-page-foot">
+          {prevLesson ? (
+            <button
+              type="button"
+              className="bk-turn-link"
+              data-testid="btn-prev-lesson"
+              onClick={() => onTurnToLesson(prevLesson, 'prev')}
+            >
+              <ArrowLeft size={14} /> Trang trước (Bài #{prevLesson.tu})
+            </button>
+          ) : (
+            <span>Đầu chương</span>
+          )}
+          <span>Trang {pageLeftNum}</span>
+        </div>
+      </section>
+
+      {/* CENTER BOOK SPINE / GUTTER */}
+      <div className="bk-gutter" aria-hidden="true" />
+
+      {/* RIGHT PAGE: Zero-Leak Practice with Progressive Hint Retry & Turn to Next Page */}
+      <section
+        className={`bk-page bk-page-right ${mobilePane === 'study' ? 'is-mobile-hidden' : ''}`}
+        aria-label="Trang luyện tập và hoàn thành bài"
+      >
+        <div className="bk-page-head">
+          <span className="bk-running-head">
+            {phase === 'learn' ? 'HỌC TỪNG CHỮ · KHÓA TRÍ NHỚ' : 'LUYỆN PHẢN XẠ · 0 CHỮ LẠ'}
+          </span>
+          <div className="bk-head-actions">
+            <div className="bk-paper-swatches" role="radiogroup" aria-label="Chọn màu giấy chống mỏi mắt">
+              {PAPER_TONES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={profile.paperTone === t.id}
+                  data-testid={`lesson-paper-${t.id}`}
+                  className={`bk-paper-dot ${profile.paperTone === t.id ? 'is-active' : ''}`}
+                  style={{ ['--dot-swatch' as string]: t.swatch } as React.CSSProperties}
+                  title={`${t.labelVi}: ${t.hintVi}`}
+                  aria-label={`Chế độ ${t.labelVi}`}
+                  onClick={() => onSelectPaperTone(t.id)}
+                />
+              ))}
+            </div>
+            <span className="bk-pill-muted">
+              {phase === 'learn' ? `${lesson.w.length} bước học` : `${quizQueue.length} câu hỏi`}
+            </span>
+          </div>
+        </div>
+
+        {phase === 'learn' && curAtom && (() => {
+          const isCurLocked = Boolean(lockedWords[curWordId]);
+          const lockedCount = lesson.w.filter((id) => lockedWords[id]).length;
+          const nextUnlearnedIdx = lesson.w.findIndex((id, idx) => idx > selectedIdx && !lockedWords[id]);
+          const fallbackUnlearnedIdx = lesson.w.findIndex((id) => !lockedWords[id]);
+          const nextStepIdx = nextUnlearnedIdx !== -1 ? nextUnlearnedIdx : fallbackUnlearnedIdx;
+          const allLocked = lockedCount >= lesson.w.length;
+
+          return (
+            <div className="bk-practice-ready" data-testid="phase-learn">
+              <div className="bk-ready-card">
+                <div className="bk-learn-step-head">
+                  <span className="bk-section-kicker">
+                    HỌC TỪNG CHỮ · BƯỚC {selectedIdx + 1} / {lesson.w.length}
+                  </span>
+                  <span className="bk-pill-done">
+                    Đã nạp {lockedCount}/{lesson.w.length}
+                  </span>
+                </div>
+
+                <h2 className="bk-ready-title">
+                  Khóa nhanh {isCjkLike ? 'chữ' : 'từ'}「{curWordId}」({curAtom.p}) vào trí nhớ
+                </h2>
+
+                <div className="bk-learn-prompt">
+                  <button
+                    type="button"
+                    className="bk-paper-btn"
+                    onClick={() => speak(curWordId, curAtom.a, profile.audioRate, `lock:${curWordId}`)}
+                  >
+                    <Volume2 size={15} /> Nghe lại「{curWordId} · {curAtom.p}」
+                  </button>
+                  <p>
+                    Nhìn mục từ & mẹo nhớ bên trang trái, rồi bấm chọn đúng nghĩa tiếng Việt của{' '}
+                    <strong lang={meta.bcp47}>{curWordId}</strong>:
+                  </p>
+                </div>
+
+                <div className="bk-lock-choices">
+                  {learnLockOptions.map((opt) => {
+                    const isPickedWrong = lockWrong === opt.value;
+                    const isCorrectDone = isCurLocked && opt.correct;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        data-testid={`lock-opt-${opt.value}`}
+                        data-correct={opt.correct ? 'true' : 'false'}
+                        className={`bk-choice-btn ${isCorrectDone ? 'is-correct' : isPickedWrong ? 'is-wrong' : ''}`}
+                        onClick={() => {
+                          if (opt.correct) {
+                            setLockWrong(null);
+                            setLockedWords((prev) => ({ ...prev, [curWordId]: true }));
+                            playBookChime('lock');
+                            speak(curWordId, curAtom.a, profile.audioRate, `lock-ok:${curWordId}`);
+                          } else {
+                            setLockWrong(opt.value);
+                          }
+                        }}
+                      >
+                        <span>{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {lockWrong && !isCurLocked && (
+                  <div className="bk-hint-banner" role="status">
+                    <Lightbulb size={15} />
+                    <span>
+                      Chưa đúng rồi — liếc sang trang trái đọc mẹo nhớ chữ <strong lang="zh-Hans">{curWordId}</strong> rồi bấm lại nhé!
+                    </span>
+                  </div>
+                )}
+
+                {isCurLocked ? (
+                  <div className="bk-learn-next-box">
+                    <div className="bk-feedback-bar is-ok">
+                      <div className="bk-feedback-msg">
+                        <CheckCircle2 size={16} /> Đã khóa chữ <strong lang="zh-Hans">{curWordId}</strong> ({curAtom.p} ={' '}
+                        {curAtom.v.split(/[;,]/)[0].trim()})!
+                      </div>
+                    </div>
+
+                    {!allLocked && nextStepIdx !== -1 ? (
+                      <MagneticButton
+                        type="button"
+                        className="bk-primary-cta is-hero"
+                        data-testid="btn-learn-next-word"
+                        onClick={() => {
+                          setSelectedIdx(nextStepIdx);
+                          setLockWrong(null);
+                          setShowStroke(false);
+                          const nextId = lesson.w[nextStepIdx];
+                          const nextAtom = corpus.atoms[nextId];
+                          if (nextAtom) {
+                            speak(nextId, nextAtom.a, profile.audioRate, `study:${nextId}:norm`);
+                          }
+                        }}
+                      >
+                        <span>
+                          Học chữ tiếp theo ({nextStepIdx + 1}/{lesson.w.length} · {lesson.w[nextStepIdx]})
+                        </span>
+                        <ArrowRight size={16} />
+                      </MagneticButton>
+                    ) : (
+                      <MagneticButton
+                        type="button"
+                        className="bk-primary-cta is-hero"
+                        data-testid="btn-start-quiz"
+                        onClick={() => {
+                          stopPlayAll();
+                          startPractice();
+                        }}
+                      >
+                        <span>Đã nạp đủ {lesson.w.length} chữ · Vào luyện phản xạ (6 câu)</span>
+                        <ArrowRight size={16} />
+                      </MagneticButton>
+                    )}
+                  </div>
+                ) : (
+                  <div className="bk-learn-fasttrack">
+                    <button
+                      type="button"
+                      className="bk-more-toggle"
+                      data-testid="btn-skip-to-ready"
+                      onClick={() => setPhase('ready')}
+                    >
+                      Đã quen {lesson.w.length} {isCjkLike ? 'chữ' : 'từ'} này? Xem bảng tổng hợp & vào phản xạ ngay
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })()}
+
+        {phase === 'ready' && (
+          <div className="bk-practice-ready" data-testid="practice-ready">
+            <div className="bk-ready-editorial">
+              <div className="bk-ready-top">
+                <div>
+                  <div className="bk-section-kicker">BẢNG TỪ TRANG BÀI #{lesson.tu}</div>
+                  <h2 className="bk-ready-title">{lesson.w.length} từ cốt lõi trên trang này</h2>
+                </div>
+                <button
+                  type="button"
+                  className={`bk-paper-btn ${isPlayingAll ? 'is-playing' : ''}`}
+                  data-testid="btn-play-all"
+                  onClick={handlePlayAllWords}
+                >
+                  <Volume2 size={15} /> {isPlayingAll ? 'Đang đọc cả trang...' : 'Nghe cả bài'}
+                </button>
+              </div>
+
+              <div className="bk-summary-list">
+                {lesson.w.map((id, i) => {
+                  const a = corpus.atoms[id];
+                  if (!a) return null;
+                  const rowKey = `sum:${id}`;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`bk-summary-row ${selectedIdx === i ? 'is-focused' : ''} ${playingAudioKey === rowKey ? 'is-playing' : ''}`}
+                      onClick={() => {
+                        stopPlayAll();
+                        setSelectedIdx(i);
+                        speak(id, a.a, profile.audioRate, rowKey);
+                      }}
+                    >
+                      <span className="bk-summary-idx">0{i + 1}</span>
+                      <span className="bk-summary-hz" lang={meta.bcp47}>
+                        {id}
+                      </span>
+                      <span className="bk-summary-mid">
+                        <span className="bk-summary-py">{a.p}</span>
+                        <span className="bk-summary-v">{a.v.split(/[;,]/)[0]}</span>
+                      </span>
+                      <Volume2 size={15} className="bk-summary-spk" />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="bk-marginalia">
+                <strong>Mẹo nhớ nhanh trang này:</strong>{' '}
+                {lesson.t === 1
+                  ? 'Bấm từng chữ để nghe phát âm, xem thứ tự nét ở trang trái hoặc bấm Đọc thử (Mic) trước khi làm bài.'
+                  : 'Mỗi từ ghép trên trang này đều cấu thành từ các chữ đơn bạn đã học — không có chữ lạ.'}
+              </div>
+
+              <MagneticButton
+                type="button"
+                className="bk-primary-cta is-hero"
+                data-testid="btn-start-quiz"
+                onClick={() => {
+                  stopPlayAll();
+                  startPractice();
+                }}
+              >
+                <span>{isPreviouslyDone ? 'Làm lại bài luyện phản xạ' : 'Bắt đầu luyện phản xạ (6 câu)'}</span>
+                <ArrowRight size={16} />
+              </MagneticButton>
+            </div>
+          </div>
+        )}
+
+        {phase === 'micro' && microChecks[microIdx] && (() => {
+          const id = microChecks[microIdx];
+          const atom = corpus.atoms[id];
+          const correctV = atom.v.split(/[;,]/)[0].trim();
+          const allT1 = Object.entries(corpus.atoms).filter(([k, a]) => a.t === 1 && k !== id);
+          const opts = [{ label: correctV, ok: true }];
+          for (let i = 0; i < allT1.length && opts.length < 4; i += 37) {
+            const g = allT1[i][1].v.split(/[;,]/)[0].trim();
+            if (g && !opts.some((o) => o.label === g)) opts.push({ label: g, ok: false });
+          }
+          opts.sort((a, b) => a.label.localeCompare(b.label));
+
+          return (
+            <div className="bk-quiz-body" data-testid="phase-micro">
+              <div className="bk-section-kicker">
+                XÁC THỰC CHỮ BLITZ ({microIdx + 1}/{microChecks.length})
+              </div>
+              <p className="bk-quiz-note">
+                Chọn đúng nghĩa để xác thực vĩnh viễn chữ gốc. Chọn sai sẽ đưa chữ về hàng đợi ôn Tầng 1.
+              </p>
+              <div className="bk-quiz-prompt-box">
+                <div className="bk-hanzi-glyph" lang="zh-Hans">
+                  {id}
+                </div>
+                <div className="bk-word-pinyin">{atom.p}</div>
+              </div>
+              <div className="bk-options-grid">
+                {opts.map((o) => (
+                  <button
+                    key={o.label}
+                    type="button"
+                    className="bk-choice-btn"
+                    onClick={() => {
+                      if (o.ok) {
+                        onPromoteAtom(id);
+                        if (microIdx + 1 < microChecks.length) {
+                          setMicroIdx((i) => i + 1);
+                        } else {
+                          setPhase('quiz');
+                        }
+                      } else {
+                        onDemoteAtom(id);
+                        onBackToToc();
+                      }
+                    }}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+
+        {phase === 'quiz' && quizQueue[qIdx] && (() => {
+          const q = quizQueue[qIdx];
+          const answered = picked !== null;
+          const isCorrect = picked === q.atomId;
+          const hasRetryHint = !answered && wrongAttempts.length > 0;
+
+          const hintText = q.atom.mn
+            ? `${q.atom.mn} (đọc là ${q.atom.p})`
+            : [
+                q.atom.p ? `Pinyin: ${q.atom.p}` : '',
+                q.atom.hv ? `Hán-Việt: ${q.atom.hv}` : '',
+                q.atom.rad
+                  ? `Bộ thủ: ${q.atom.rad}${corpus.radMeanings?.[q.atom.rad] ? ` (${corpus.radMeanings[q.atom.rad]})` : ''}`
+                  : '',
+              ]
+                .filter(Boolean)
+                .join(' · ');
+
+          const modeBadge =
+            q.isRetry
+              ? 'Ôn lại để nhớ chắc'
+              : q.kind === 'listen-to-hz'
+                ? 'Luyện nghe phân biệt âm'
+                : q.kind === 'compose-word'
+                  ? 'Ghép chữ đơn thành từ'
+                  : q.kind === 'context-cloze'
+                    ? 'Điền từ vào câu thật'
+                    : q.scaffold === 'guided'
+                      ? 'Vòng 1/2: Nhận diện'
+                      : 'Vòng 2/2: Gợi nhớ';
+
+          return (
+            <div className="bk-quiz-body" data-testid="phase-quiz" data-quiz-kind={q.kind}>
+              <div className="bk-quiz-progress-row">
+                <span>
+                  Câu {qIdx + 1} / {quizQueue.length} · {modeBadge}
+                </span>
+                <span>Đúng ngay lần đầu: {correctCount}</span>
+              </div>
+              <div className="bk-bar-track" aria-hidden="true">
+                <motion.div
+                  className="bk-bar-fill"
+                  initial={false}
+                  animate={{ width: `${Math.round(((qIdx + (answered ? 1 : 0)) / quizQueue.length) * 100)}%` }}
+                  transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+                />
+              </div>
+
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`${qIdx}-${q.atomId}-${q.kind}`}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={
+                    shakeTick > 0 && !answered
+                      ? { opacity: 1, y: 0, x: [0, -7, 7, -4, 4, 0] }
+                      : { opacity: 1, y: 0, x: 0 }
+                  }
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="bk-quiz-card-wrap"
+                >
+                  <div className="bk-quiz-prompt-box">
+                    <div className="bk-quiz-instruction">
+                      {q.kind === 'hz-to-vi'
+                        ? `Nghe & nhìn từ ${activeLangSpec.nameVi} — chọn nghĩa tiếng Việt đúng:`
+                        : q.kind === 'listen-to-hz'
+                          ? `Nghe phát âm ${activeLangSpec.nameVi} (ẩn chữ) — chọn đáp án đúng:`
+                          : q.kind === 'context-cloze'
+                            ? 'Đọc câu giao tiếp — chọn từ điền vào ô trống:'
+                            : q.kind === 'compose-word'
+                              ? 'Bấm ghép đúng thứ tự các gốc đã học để tạo thành từ ghép:'
+                              : `Chọn từ ${activeLangSpec.nameVi} tương ứng với nghĩa:`}
+                    </div>
+
+                    {q.kind === 'listen-to-hz' ? (
+                      <div className="bk-listen-prompt">
+                        <button
+                          type="button"
+                          className="bk-listen-orb"
+                          data-testid="btn-quiz-listen-main"
+                          onClick={() => speak(q.atomId, q.atom.a, profile.audioRate, `ql:${q.atomId}`)}
+                        >
+                          <Volume2 size={24} />
+                          <span>Nghe phát âm</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="bk-mini-btn"
+                          onClick={() => speak(q.atomId, q.atom.a, 0.7, `ql-slow:${q.atomId}`)}
+                        >
+                          Nghe chậm 0.7x
+                        </button>
+                      </div>
+                    ) : q.kind === 'context-cloze' && q.clozeSentence ? (
+                      <div className="bk-cloze-prompt">
+                        <div className="bk-cloze-zh" lang={meta.bcp47}>
+                          {answered ? q.clozeSentence.fullZh : q.clozeSentence.maskedZh}
+                        </div>
+                        <div className="bk-cloze-vi">{q.clozeSentence.vi}</div>
+                        <button
+                          type="button"
+                          className="bk-mini-btn"
+                          onClick={() =>
+                            speak(q.clozeSentence!.fullZh, q.clozeSentence!.audio || '', profile.audioRate, `qcloze:${q.atomId}`)
+                          }
+                        >
+                          <Volume2 size={13} /> Nghe cả câu mẫu
+                        </button>
+                      </div>
+                    ) : q.kind === 'compose-word' ? (
+                      <div className="bk-compose-prompt">
+                        <div className="bk-quiz-vi-prompt">{q.atom.v.split(/[;,]/)[0].trim()}</div>
+                        <div className="bk-quiz-audio-row">
+                          <span className="bk-word-pinyin">{q.atom.p}</span>
+                          <button
+                            type="button"
+                            className="bk-mini-btn"
+                            onClick={() => speak(q.atomId, q.atom.a, profile.audioRate, `qcmp:${q.atomId}`)}
+                          >
+                            <Volume2 size={13} /> Nghe từ mẫu
+                          </button>
+                        </div>
+                        <div className="bk-compose-slots" data-testid="compose-slots">
+                          {(q.composeExpectedParts ?? getAtomComponents(q.atomId, corpus)).map((_, si) => {
+                            const tid = composedTileIds[si];
+                            const tile = tid ? q.composeTiles?.find((t) => t.id === tid) : null;
+                            return (
+                              <button
+                                key={si}
+                                type="button"
+                                className={`bk-compose-slot ${tile ? 'is-filled' : ''} ${answered ? (isCorrect ? 'is-ok' : 'is-err') : ''}`}
+                                disabled={!tile || answered}
+                                onClick={() => setComposedTileIds((prev) => prev.filter((_, i) => i !== si))}
+                              >
+                                <span lang={meta.bcp47}>{tile ? tile.char : ''}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div
+                          className={q.kind === 'hz-to-vi' ? `bk-hanzi-glyph ${!isCjkLike ? 'is-latin-quiz' : ''}` : 'bk-quiz-vi-prompt'}
+                          lang={q.kind === 'hz-to-vi' ? meta.bcp47 : 'vi'}
+                        >
+                          {q.kind === 'hz-to-vi' ? q.atomId : q.atom.v.split(/[;,]/)[0].trim()}
+                        </div>
+                        <div className="bk-quiz-audio-row">
+                          {q.kind === 'hz-to-vi' && showPinyinInQuiz && (
+                            <span className="bk-word-pinyin">{q.atom.p}</span>
+                          )}
+                          <button
+                            type="button"
+                            className="bk-mini-btn"
+                            onClick={() => speak(q.atomId, q.atom.a, profile.audioRate, `qprompt:${q.atomId}`)}
+                          >
+                            <Volume2 size={13} /> {q.kind === 'hz-to-vi' ? 'Nghe lại' : 'Nghe âm gợi ý'}
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {hasRetryHint && (() => {
+                    const contrastive = buildContrastiveFeedback(q.atomId, wrongAttempts[0], corpus);
+                    return (
+                      <div className="bk-hint-banner" role="status" aria-live="polite" data-testid="quiz-retry-hint">
+                        <Lightbulb size={16} />
+                        <span>
+                          {contrastive ? `${contrastive} · ` : ''}
+                          Gợi ý nhớ nhanh: <strong>{hintText || 'Bấm Nghe lại phát âm'}</strong>
+                        </span>
+                      </div>
+                    );
+                  })()}
+
+                  {q.kind === 'compose-word' && q.composeTiles ? (
+                    <div className="bk-compose-bank" data-testid="compose-bank">
+                      {q.composeTiles.map((tile) => {
+                        const used = composedTileIds.includes(tile.id);
+                        return (
+                          <button
+                            key={tile.id}
+                            type="button"
+                            disabled={used || answered}
+                            data-testid={`compose-tile-${tile.char}`}
+                            className={`bk-compose-tile ${used ? 'is-used' : ''}`}
+                            onClick={() => handleTapComposeTile(tile.id)}
+                          >
+                            <strong lang="zh-Hans">{tile.char}</strong>
+                            <small>{tile.hint}</small>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className={`bk-options-grid ${q.options.length === 3 ? 'is-three' : ''}`}>
+                      {q.options.map((opt, oIdx) => {
+                        const wasEliminated = wrongAttempts.includes(opt.value);
+                        const isHanziOpt = q.kind !== 'hz-to-vi';
+                        const stateCls = !answered
+                          ? wasEliminated
+                            ? 'is-wrong is-dim'
+                            : ''
+                          : opt.correct
+                            ? 'is-correct'
+                            : picked === opt.value
+                              ? 'is-wrong'
+                              : 'is-dim';
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            disabled={answered || wasEliminated}
+                            data-correct={opt.correct ? 'true' : 'false'}
+                            data-testid={`quiz-opt-${opt.value}`}
+                            className={`bk-choice-btn ${isHanziOpt ? 'is-hanzi' : ''} ${stateCls}`}
+                            onClick={() => handleSelectQuizOption(opt.value, opt.correct)}
+                          >
+                            <span className="bk-choice-key" aria-hidden="true">
+                              {oIdx + 1}
+                            </span>
+                            <span lang={isHanziOpt ? meta.bcp47 : 'vi'}>{opt.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+
+              {answered && (
+                <div className={`bk-feedback-bar ${isCorrect ? 'is-ok' : 'is-err'}`} data-testid="quiz-feedback">
+                  <div className="bk-feedback-msg">
+                    {isCorrect ? (
+                      <>
+                        <CheckCircle2 size={16} />{' '}
+                        {wrongAttempts.length > 0
+                          ? `Đúng rồi! Nhớ kỹ「${q.atomId}」(${q.atom.p}) nhé.`
+                          : 'Chính xác!'}
+                      </>
+                    ) : (
+                      <>
+                        <AlertTriangle size={16} /> Đáp án đúng: <strong lang="zh-Hans">{q.atomId}</strong> ({q.atom.p} ·{' '}
+                        {q.atom.v.split(/[;,]/)[0].trim()})
+                      </>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    className="bk-mini-btn is-accent"
+                    data-testid="btn-quiz-next"
+                    onClick={advanceQuestion}
+                  >
+                    {qIdx + 1 < quizQueue.length ? 'Câu tiếp theo' : 'Hoàn thành trang'} <ArrowRight size={14} />
+                  </button>
+                </div>
+              )}
+
+              <div className="bk-kbd-hint" aria-hidden="true">
+                Phím tắt: 1–4 chọn đáp án · Enter sang câu tiếp
+              </div>
+            </div>
+          );
+        })()}
+
+        {phase === 'done' && (
+          <motion.div
+            className="bk-done-panel"
+            data-testid="phase-done"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+          >
+            <motion.div
+              className="bk-ink-stamp"
+              aria-hidden="true"
+              initial={{ scale: 2.3, rotate: -26, opacity: 0 }}
+              animate={{ scale: 1, rotate: -8, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 20, delay: 0.08 }}
+            >
+              <span>印</span>
+              <small>ĐẠT</small>
+            </motion.div>
+            <h2>Hoàn thành Bài #{lesson.tu}</h2>
+            <p>
+              Đúng ngay lần đầu{' '}
+              <strong>{Math.round((correctCount * 100) / Math.max(1, baseQuestions.length))}%</strong> · Đã lưu{' '}
+              {lesson.w.length} từ vào lịch ôn FSRS ({earnedXp === 10 ? '+10 XP ôn tập' : '+30 XP'}).
+            </p>
+            <div className="bk-unlock-pills">
+              {lesson.w.map((id) => (
+                <span key={id} className="bk-unlock-chip" lang="zh-Hans">
+                  {id}
+                </span>
+              ))}
+            </div>
+
+            <div className="bk-done-actions">
+              {nextLesson && (
+                <MagneticButton
+                  type="button"
+                  className="bk-primary-cta"
+                  data-testid="btn-turn-next-lesson"
+                  onClick={() => onTurnToLesson(nextLesson, 'next')}
+                >
+                  <span>
+                    Lật sang Bài #{nextLesson.tu} ({nextLesson.w.slice(0, 3).join(' · ')})
+                  </span>
+                  <ArrowRight size={16} />
+                </MagneticButton>
+              )}
+              <div className="bk-done-secondary">
+                <button type="button" className="bk-mini-btn" onClick={startPractice}>
+                  <RotateCcw size={14} /> Ôn lại trang này
+                </button>
+                <button type="button" className="bk-mini-btn" onClick={onBackToToc}>
+                  <List size={14} /> Về Mục lục
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        <div className="bk-page-foot">
+          <span>Trang {pageRightNum}</span>
+          {nextLesson ? (
+            <button
+              type="button"
+              className="bk-turn-link"
+              disabled={!canTurnNext}
+              data-testid="btn-foot-next-lesson"
+              title={
+                canTurnNext
+                  ? `Lật sang Bài #${nextLesson.tu} (phím →)`
+                  : 'Hoàn thành bài này để mở khóa trang tiếp theo'
+              }
+              onClick={() => canTurnNext && onTurnToLesson(nextLesson, 'next')}
+            >
+              {canTurnNext ? `Trang sau (Bài #${nextLesson.tu})` : 'Hoàn thành để lật tiếp'} <ArrowRight size={14} />
+            </button>
+          ) : (
+            <span>Hết chương</span>
+          )}
+        </div>
+
+        {/* Tactile corner-peel hover hint on bottom-right corner of open lesson page */}
+        {canTurnNext && nextLesson && (
+          <button
+            type="button"
+            className="bk-corner-peel"
+            aria-label={`Lật góc trang sang Bài #${nextLesson.tu}`}
+            title={`Bấm góc trang để lật sang Bài #${nextLesson.tu}`}
+            onClick={() => onTurnToLesson(nextLesson, 'next')}
+          />
+        )}
+      </section>
+    </div>
+  );
+}

@@ -2,187 +2,49 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0F766E" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="application-name" content="Yubao Lang" />
-    <meta name="apple-mobile-web-app-title" content="Yubao Lang" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://apis.google.com https://www.gstatic.com https://www.google.com https://challenges.cloudflare.com https://cdn.jsdelivr.net https://www.youtube.com https://www.youtube-nocookie.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://www.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://www.gstatic.com https://www.google.com https://i.ytimg.com; font-src 'self' data:; media-src 'self' data: blob: https://yubao.online https://pub-f60deff3353b453b89413d9d226392b1.r2.dev https://audio.yubao.online; connect-src 'self' data: blob: https://yubao.online https://pub-f60deff3353b453b89413d9d226392b1.r2.dev https://audio.yubao.online https://auth.yubao.online https://api.github.com https://ccoreilly.github.io https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.google.com https://www.gstatic.com https://challenges.cloudflare.com https://yubao-gemini-proxy.yubao-app.workers.dev https://yubao-otp.yubao-app.workers.dev wss://generativelanguage.googleapis.com; frame-src 'self' https://auth.yubao.online https://baobao-b23ad.firebaseapp.com https://accounts.google.com https://www.google.com https://challenges.cloudflare.com https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';"
+      name="description"
+      content="Tủ Sách Mộc Thư — Bộ 8 cuốn sách học ngôn ngữ tương tác chính thức (Trung, Anh, Anh Úc, Nhật, Hàn, Thái, Đức, Pháp): 30.452 đơn vị đóng kín 1→2→3→4+, 10.150 trang bài học, FSRS-5 và Atlas Hệ chữ."
     />
-    <meta name="description" content="Yubao Lang (yubao.online) — Ứng dụng học Tiếng Trung, Tiếng Anh &amp; Tiếng Nhật cho người Việt: lộ trình cá nhân hóa, ôn tập FSRS, chấm phát âm &amp; khẩu hình, viết nét Hán tự, 44 âm IPA, Kana &amp; SingLab." />
-    <link rel="canonical" href="https://yubao.online/" />
+    <meta name="theme-color" content="#14362b" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Yubao Lang" />
     <meta property="og:locale" content="vi_VN" />
-    <meta property="og:title" content="Yubao Lang — Học Tiếng Trung, Anh, Nhật cho người Việt" />
-    <meta property="og:description" content="Ứng dụng miễn phí học Tiếng Trung, Tiếng Anh &amp; Tiếng Nhật 4 kỹ năng cho người Việt: lộ trình cá nhân hóa, ôn tập FSRS, chấm phát âm &amp; khẩu hình, viết nét Hán tự, 44 âm IPA, Kana &amp; Kanji, an toàn cho trẻ em." />
-    <meta property="og:url" content="https://yubao.online/" />
-    <meta property="og:image" content="https://yubao.online/icons/og-yubao-lang.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Yubao Lang — Ứng dụng học Tiếng Trung, Tiếng Anh và Tiếng Nhật cho người Việt" />
+    <meta property="og:title" content="Tủ Sách Mộc Thư · Bộ Sách Học 8 Ngôn Ngữ" />
+    <meta
+      property="og:description"
+      content="Học 8 ngôn ngữ theo phương pháp sách đóng kín 1→2→3→4+ chữ (30.452 từ, 10.150 trang bài học, FSRS-5 DSR thực thụ, hỗ trợ trẻ em, học sinh và người lớn)."
+    />
+    <meta property="og:image" content="/images/cover-zh.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Yubao Lang — Học Tiếng Trung, Anh, Nhật cho người Việt" />
-    <meta name="twitter:description" content="Ứng dụng miễn phí học Tiếng Trung, Tiếng Anh &amp; Tiếng Nhật 4 kỹ năng: lộ trình cá nhân hóa, ôn tập FSRS, chấm phát âm &amp; khẩu hình, viết nét Hán tự, 44 âm IPA, Kana &amp; Kanji." />
-    <meta name="twitter:image" content="https://yubao.online/icons/og-yubao-lang.png" />
-    <link rel="icon" href="%BASE_URL%favicon.ico?v=20261216" sizes="any" />
-    <link rel="icon" type="image/png" sizes="48x48" href="%BASE_URL%icons/icon-48.png?v=20261216" />
-    <link rel="icon" type="image/png" sizes="96x96" href="%BASE_URL%icons/icon-96.png?v=20261216" />
-    <link rel="icon" type="image/png" sizes="192x192" href="%BASE_URL%icons/icon-192.png?v=20261216" />
-    <link rel="icon" type="image/png" sizes="512x512" href="%BASE_URL%icons/icon-512.png?v=20261216" />
-    <link rel="icon" type="image/svg+xml" href="%BASE_URL%icons/bao-icon.svg?v=20261216" />
-    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%icons/icon-180.png" />
-    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
-    <title>Yubao Lang — Học Tiếng Trung, Anh, Nhật cho người Việt</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <title>Tủ Sách Mộc Thư · Bộ Sách Học 8 Ngôn Ngữ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Noto+Sans+JP:wght@500;700&family=Noto+Sans+KR:wght@500;700&family=Noto+Sans+Thai:wght@500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap"
+      rel="stylesheet"
+    />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "WebSite",
-            "@id": "https://yubao.online/#website",
-            "url": "https://yubao.online/",
-            "name": "Yubao Lang",
-            "alternateName": ["Yubao", "yubao.online"],
-            "description": "Ứng dụng miễn phí học Tiếng Trung, Tiếng Anh và Tiếng Nhật cho người Việt: chấm phát âm thông minh, viết nét Hán tự, 44 âm IPA, Kana & Kanji, không quảng cáo.",
-            "inLanguage": "vi",
-            "publisher": { "@id": "https://yubao.online/#organization" }
-          },
-          {
-            "@type": "Organization",
-            "@id": "https://yubao.online/#organization",
-            "name": "Yubao Lang",
-            "alternateName": ["Yubao Online", "Yubao Hoa Ngữ", "Yubao Language Academy"],
-            "url": "https://yubao.online/",
-            "email": "admin@yubao.online",
-            "sameAs": [
-              "https://yubao.online/",
-              "https://github.com/hominhtam1922003-lgtm/yubao-lang"
-            ],
-            "logo": {
-              "@type": "ImageObject",
-              "url": "https://yubao.online/icons/icon-512.png",
-              "width": 512,
-              "height": 512
-            }
-          },
-          {
-            "@type": "WebApplication",
-            "@id": "https://yubao.online/#app",
-            "name": "Yubao Lang",
-            "url": "https://yubao.online/",
-            "description": "Nền tảng tự học Tiếng Trung, Tiếng Anh và Tiếng Nhật 4 kỹ năng cho người Việt với lộ trình cá nhân hóa, ôn tập FSRS, chấm phát âm & khẩu hình, viết nét Hán tự, 44 âm IPA, Kana & Kanji và chế độ riêng an toàn cho trẻ em.",
-            "applicationCategory": "EducationalApplication",
-            "operatingSystem": "Web, Android, iOS, Windows, macOS",
-            "browserRequirements": "Requires JavaScript. Modern HTML5 browser.",
-            "inLanguage": ["vi", "zh", "en", "ja"],
-            "isAccessibleForFree": true,
-            "image": "https://yubao.online/icons/og-yubao-lang.png",
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "VND"
-            },
-            "publisher": { "@id": "https://yubao.online/#organization" }
-          },
-          {
-            "@type": "FAQPage",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "Yubao Lang (yubao.online) là ứng dụng gì?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yubao Lang (https://yubao.online) là ứng dụng tự học Tiếng Trung, Tiếng Anh và Tiếng Nhật miễn phí, không quảng cáo cho người Việt với lộ trình cá nhân hóa theo mục tiêu, bảng Pinyin & 5 thanh điệu, tập viết nét Hán tự, 44 âm IPA, bảng chữ cái Hiragana/Katakana, SingLab học qua bài hát và chế độ an toàn cho trẻ em."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Học trên Yubao Lang có miễn phí và dùng được trên điện thoại không?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Hoàn toàn miễn phí, không quảng cáo và chạy trực tiếp trên trình duyệt Chrome/Safari của điện thoại, iPad và máy tính (hỗ trợ cài PWA ra màn hình chính)."
-                }
-              }
-            ]
-          }
-        ]
+        "@type": "WebApplication",
+        "name": "Tủ Sách Mộc Thư",
+        "applicationCategory": "EducationalApplication",
+        "inLanguage": "vi",
+        "operatingSystem": "Web, PWA",
+        "description": "Bộ 8 cuốn sách học ngôn ngữ đóng kín 1→2→3→4+ (Trung, Anh, Anh Úc, Nhật, Hàn, Thái, Đức, Pháp) với FSRS-5 và Atlas Hệ chữ tương tác.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "VND"
+        }
       }
     </script>
-    <script>
-      try {
-        var validBackdrops = ['default', 'mist', 'forest', 'dusk', 'sand', 'sakura', 'dawn', 'jade', 'night'];
-        var savedBd = localStorage.getItem('yubao-lang-backdrop');
-        document.documentElement.dataset.theme = 'light';
-        document.documentElement.dataset.backdrop = validBackdrops.indexOf(savedBd) >= 0 ? savedBd : 'default';
-        if (savedBd === 'night') document.documentElement.style.colorScheme = 'dark';
-      } catch (e) {}
-    </script>
-    <style>
-      [data-app-splash] {
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 14px;
-        background: #F7F9FA;
-        color: #0F172A;
-        font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-        padding: 24px;
-        text-align: center;
-      }
-      [data-app-splash] .splash-title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: #0F172A; }
-      [data-app-splash] .splash-sub { font-size: 13.5px; font-weight: 600; color: #64748B; }
-      html[data-backdrop='night'] [data-app-splash] {
-        background: linear-gradient(135deg, #16191F 0%, #1C212A 54%, #151920 100%);
-        color: #D9DEE7;
-      }
-      html[data-backdrop='night'] [data-app-splash] .splash-title { color: #D9DEE7; }
-      html[data-backdrop='night'] [data-app-splash] .splash-sub { color: #828C9E; }
-    </style>
   </head>
   <body>
-    <div id="app">
-      <div data-app-splash role="status" aria-live="polite">
-        <div
-          aria-hidden="true"
-          style="width:84px;height:84px;border-radius:24px;background:linear-gradient(135deg,#2563EB 0%,#0EA5E9 52%,#10B981 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 14px 32px -8px rgba(14,165,233,0.42),inset 0 1.5px 0 rgba(255,255,255,0.38);"
-        >
-          <svg width="56" height="56" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M29 33C29 29.7 31.7 27 35 27H43.5C46.2 27 48.5 28.8 49.3 31.4C51.6 38.6 55.6 44.8 61.5 49.4C58.1 53.7 55.5 58.6 53.8 64.2C42.5 57.6 33.4 47.4 29.6 35.1C29.2 34.4 29 33.7 29 33Z" fill="#FFFFFF"/>
-            <path d="M99 33C99 29.7 96.3 27 93 27H84.5C81.8 27 79.5 28.8 78.7 31.4C75.7 41.2 69.8 48.5 63.2 54.4C57.6 59.4 55.2 65.5 55.2 73.2V92.5C55.2 97.2 59 101 63.7 101H64.3C69 101 72.8 97.2 72.8 92.5V74.4C72.8 69.2 74.5 65.5 78.4 61.9C88.3 53.4 95.8 44.3 98.5 34.9C98.8 34.3 99 33.6 99 33Z" fill="#FFFFFF"/>
-          </svg>
-        </div>
-        <div class="splash-title">Yubao Lang</div>
-        <div class="splash-sub">Đang mở không gian học Tiếng Trung · Anh · Nhật…</div>
-      </div>
-    </div>
-    <noscript>
-      <main style="max-width:780px;margin:24px auto;padding:24px;font-family:system-ui,-apple-system,sans-serif;line-height:1.65;color:#0F172A;">
-        <h1>Yubao Lang — Ứng dụng học Tiếng Trung, Tiếng Anh &amp; Tiếng Nhật miễn phí cho người Việt</h1>
-        <p>Yubao Lang (https://yubao.online) là nền tảng tự học ngoại ngữ miễn phí, không quảng cáo với lộ trình cá nhân hóa theo mục tiêu, bảng phiên âm Pinyin &amp; 5 thanh điệu, chấm phát âm &amp; khẩu hình bằng micro, tập viết nét Hán tự, 44 âm IPA, Kana &amp; Kanji, phòng SingLab học qua bài hát và chế độ riêng an toàn cho trẻ em.</p>
-        <h2>Các chuyên mục tự học miễn phí trên Yubao Lang</h2>
-        <ul>
-          <li><a href="/hoc-tieng-trung-mien-phi/">Tự học Tiếng Trung miễn phí từ con số 0</a></li>
-          <li><a href="/bang-pinyin-tieng-trung/">Bảng phiên âm Pinyin đầy đủ, 4 thanh điệu &amp; cách đọc nguyên âm ü</a></li>
-          <li><a href="/luyen-viet-han-tu/">Tập viết chữ Hán theo thứ tự nét &amp; 214 bộ thủ online</a></li>
-          <li><a href="/hoc-tieng-anh-ipa/">Bảng phiên âm 44 âm IPA Tiếng Anh &amp; luyện phát âm US/UK</a></li>
-          <li><a href="/bang-chu-cai-tieng-nhat/">Bảng chữ cái Tiếng Nhật Hiragana, Katakana &amp; tự học N5</a></li>
-          <li><a href="/hoc-ngoai-ngu-qua-bai-hat/">Học Tiếng Trung, Anh, Nhật qua bài hát có Pinyin &amp; lời dịch</a></li>
-          <li><a href="/cham-phat-am-ai-mien-phi/">Kiểm tra &amp; chấm phát âm Tiếng Trung, Anh, Nhật miễn phí bằng micro</a></li>
-          <li><a href="/hoc-ngoai-ngu-cho-tre-em/">Không gian học ngoại ngữ an toàn cho trẻ em không quảng cáo</a></li>
-        </ul>
-        <p>Vui lòng bật JavaScript để mở ứng dụng tương tác. Xem thêm: <a href="/privacy/">Chính sách bảo mật</a> · <a href="/terms/">Điều khoản sử dụng</a>.</p>
-      </main>
-    </noscript>
-    <script type="module" src="/src/main.ts"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

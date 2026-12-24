@@ -1,26 +1,16 @@
-# YUBAO LANG — TRẠNG THÁI PHÁT HÀNH v22 (16/12/2026)
+# HANDOFF_NEXT.md — Trạng thái bàn giao Tủ Sách Mộc Thư
 
-> **LUẬT CỨNG REPO (xem `AGENTS.md`)**: Máy phát triển reset ổ `C:` sau mỗi phiên. Mọi file đã làm xong (code, content, audio, asset tốn quota API) **BẮT BUỘC hoàn tất và đẩy thẳng lên GitHub / Cloudflare R2 ngay trong cùng phiên**.
-> **Bảo mật**: Không ghi plaintext key (`SPEECHIFY_API_KEYS`, `R2_*`, Gemini key...) vào repo/file/git (luật cứng YL-134 & `qa:secrets`).
+## Đã hoàn thành & Kiểm chứng xanh
+- **Kho dữ liệu 8 ngôn ngữ**: `17.866` đơn vị / `5.966` trang bài học / `0,00%` rò chữ, có `public/data/library-manifest.json` kèm SHA-256.
+- **Học tập & Đánh giá**: FSRS-5 DSR đầy đủ, Phòng Sửa Lỗi không lộ đáp án, Thi thử & Chứng nhận nội bộ 8 ngôn ngữ, Hồ sơ gia đình đa người dùng, chống cày XP trong ngày, lọc độ dài đáp án nhiễu chống lộ đáp án.
+- **Mic & Audio**: Sửa lỗi chấm dương tính giả bằng Levenshtein chuẩn hóa + ngưỡng tỉ lệ độ dài + phát lại giọng đọc chỉ trong RAM; tách hoàn toàn khỏi bucket R2 ngoài; sẵn sàng pipeline Speechify 8 ngôn ngữ (`23.163` job / `180.763` ký tự tổng toàn bộ 8 cuốn).
+- **Bảo mật & PWA**: Worker chống timing-oracle, chống CSRF Origin, CSP bỏ `unsafe-inline` script, đồng bộ 8 ngôn ngữ `/api/progress`, `/api/entitlements`, `/api/auth/change-password`, `DELETE /api/auth/account`, PWA `manifest.webmanifest` + `sw.js`.
 
----
-
-## 1. Đã hoàn tất v21 → v22 (16/12/2026)
-
-- **Cutover 100% âm thanh dạy học lên Cloudflare R2 (`audio-v9`) + Sao lưu bản cũ lên Google Drive:**
-  - Kéo toàn bộ `24.069/24.069` MP3 bản `v8` cũ (`440,39 MB`, `0` lỗi) đóng gói thành `yubao-audio-r2-backup-v8-2026-12-16.tar` và đẩy lên Google Drive thư mục `Yubao-Audio-Backup-R2` (`1GTTSxbnjeIdwrRFQjJTk4GOguZa11sQF`, File ID: `1eyirl1aOCfo47hANvHHfj_vZVsWMeJoc`).
-  - Đồng bộ MD5 lên Cloudflare R2 bucket `yubao-audio`: **`18.919/18.919` file mới/đã đổi (`352,04 MB`) upload PASS + `5.150` file trùng khớp giữ nguyên = `24.069/24.069` khớp 100%**, xác minh live CDN `HTTP 200` khớp từng byte (`的`/`我`/`着`).
-  - Nâng `RELEASE_NUM = 22`, `AUDIO_ASSET_VER = 'v9'` trong `src/config/releaseVersion.ts` và `public/sw.js` (`yubao-lang-v22`, `yubao-lang-audio-v9`).
-- **Phòng Nghe Bài Khóa & Trình Phát Karaoke 3 Dòng (`5691542a2`):**
-  - `src/services/listeningRoomService.ts` + `src/components/KaraokeListeningRoom.ts` + Media Session tập trung trong `src/services/audioPlayer.ts`, gắn vào `StoriesScreen`, `RadioScreen`, `LangStoriesScreen`, `LangRadioScreen` cho cả 3 ngôn ngữ ZH/EN/JA (3 chế độ Nghe liền / Nghe – nhại / Chỉ tiếng đích, tốc độ, lặp câu, yêu thích, hẹn giờ ngủ, đếm phút nghe hôm nay).
-- **Tra từ bôi đen & chạm từ toàn app + Android Native `ACTION_PROCESS_TEXT` + Quy chuẩn iOS App Store:**
-  - `src/services/dictionaryLookupService.ts` + `src/components/QuickLookupSheet.ts` + `src/services/nativeQuickLookup.ts`.
-  - Android Capacitor 7 Java: `ProcessTextActivity.java`, `YubaoVaultDecoder.java` (giải mã offline `zh-dictionary.ybc`), `YubaoMediaService.java` (`FOREGROUND_SERVICE_MEDIA_PLAYBACK`), `YubaoQuickLookupPlugin.java`.
-  - Quy chuẩn vượt kiểm định Apple App Store & kiến trúc iOS Action Extension / `AVAudioSession`: `docs/ops/MOBILE-ANDROID-IOS-SPEC.md`.
-
----
-
-## 2. Việc tiếp theo
-
-1. **Bấm Push origin trong GitHub Desktop** để CI tự động deploy bản `v22` (`audio-v9` + Karaoke + QuickLookup) lên live `yubao.online`.
-2. Sau khi workflow `Deploy Yubao Lang to GitHub Pages` xanh, mở `https://yubao.online/#/stories` và `#/dictionary` (Hard Reload `Ctrl+Shift+R`) xác nhận live nhận `audio-v9` và Phòng Nghe Karaoke.
+## Hạng mục BLOCKED cần chủ sản phẩm quyết định / cấp hạ tầng
+1. **Git Remote & Đẩy code bền vững**: Thư mục hiện chưa gắn GitHub remote (`NO_GIT_REPO`) — cần khởi tạo/gắn remote theo tài khoản chủ sản phẩm để tránh mất dữ liệu khi reset ổ C.
+2. **Speechify Bulk Audio Synthesis (`180.763` ký tự)**:
+   - 10 key từng dán trong chat đã bị lộ trong lịch sử hội thoại (`K02` trả `401 Unauthorized`, 9 key còn lại `200 OK`, rate limit `20/s`, quota API không trả header nên ghi `UNKNOWN`).
+   - Tổng toàn bộ 8 ngôn ngữ chỉ tốn **180.763 ký tự** (vừa gọn trong 1 key hợp lệ duy nhất, KHÔNG cần xoay 10 tài khoản).
+   - Cần chủ sản phẩm thu hồi key đã dán chat, tạo 1 key mới đặt vào biến môi trường `SPEECHIFY_API_KEY`, và tạo bucket **Cloudflare R2 riêng cho Mộc Thư** (`VITE_AUDIO_BASE_URL` + `AUDIO_CDN_ORIGIN`).
+3. **Cloudflare KV & Production Deploy**: Cần gắn binding `USERS_KV` thật trong `wrangler.jsonc` và đặt secrets `SESSION_SECRET`, `PASSWORD_PEPPER`.
+4. **Native Store (Android APK / iOS IPA / Windows EXE)**: Chưa có tài khoản Developer Apple/Google Play, chứng chỉ ký số và máy thật iPad/Android yếu để nghiệm thu.
