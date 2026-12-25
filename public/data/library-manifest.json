@@ -1,10 +1,10 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2026-12-25T16:24:59.757Z",
+  "generatedAt": "2026-12-25T16:30:49.601Z",
   "languageCount": 8,
   "totalAtoms": 30450,
   "totalLessons": 10187,
-  "totalBytes": 14675653,
+  "totalBytes": 14676357,
   "verificationPolicy": {
     "automatedChecked": 30450,
     "themePendingVerification": 12447,
@@ -207,8 +207,8 @@
         "3": 198,
         "4": 76
       },
-      "bytes": 1310919,
-      "sha256": "219066d8c8c8ab82b221b4de0980f84fa054220fe3699f4b08d4590c90690fa5",
+      "bytes": 1311359,
+      "sha256": "01e8fd39dbb3e875ea3eafefcfb11b9fe9655582d0d3f7bfc28377fa4450d3de",
       "compositionPending": {
         "pendingAtoms": 245,
         "missingDeclaredAtoms": 245,
@@ -219,7 +219,7 @@
         "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
       },
       "quarantinedExamples": 402,
-      "audioPendingReview": 403,
+      "audioPendingReview": 413,
       "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 403,
       "sensePendingReview": 190,
@@ -319,8 +319,8 @@
         "3": 47,
         "4": 12
       },
-      "bytes": 1103636,
-      "sha256": "91eb11e2f45e4bfef92bdda99b0f89b5d084b45fe7b0f84e76015641e364b8f7",
+      "bytes": 1103900,
+      "sha256": "717b8e0f4481d346ce5f825a212cb670f4fb2f905e5ef1f83fbb516fd3f24bba",
       "compositionPending": {
         "pendingAtoms": 7,
         "missingDeclaredAtoms": 7,
@@ -331,7 +331,7 @@
         "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
       },
       "quarantinedExamples": 1624,
-      "audioPendingReview": 0,
+      "audioPendingReview": 6,
       "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 0,
       "sensePendingReview": 0,

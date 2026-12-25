@@ -1,5 +1,5 @@
-/* Tủ Sách Mộc Thư — Versioned Offline-First Service Worker (v15 topic integrity; retain existing MP3 cache) */
-const CACHE_NAME = 'moc-thu-v15-topic-integrity-2026-12';
+/* Tủ Sách Mộc Thư — Versioned Offline-First Service Worker (v16 audio review guard; retain existing MP3 cache) */
+const CACHE_NAME = 'moc-thu-v16-audio-review-2026-12';
 const AUDIO_CACHE_NAME = 'moc-thu-audio-v1';
 const MAX_AUDIO_CACHE_ENTRIES = 360;
 const PRECACHE_URLS = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest'];

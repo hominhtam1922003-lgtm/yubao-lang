@@ -1,3 +1,4 @@
+import {preAudioGuardCorpus,audioGuard} from './fixtures/audio-review-guard-16-legacy-view.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import crypto from 'node:crypto';import {execFileSync} from 'node:child_process';import {build} from 'esbuild';
 import {normalizeThemeTags,unreviewedThemeTags,sharedThemeIds,validateTopicCatalog,summarizeTopicCatalog} from '../scripts/theme-integrity.mjs';
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8')),proof=read('tests/fixtures/topic-phase9-public.json'),manifest=read('public/data/library-manifest.json');
@@ -8,8 +9,8 @@ const {evaluateLessons}=await mod('src/core/worldStore.ts');
 test('All exact Phase9 30,450 atom non-theme fields, identities and 10,187 lesson IDs/order/coordinates/bridges, registry metadata unchanged',()=>{
  let total=0,lessons=0,pending=0,classified=0,complete=0;
  for(const [lang,p] of Object.entries(proof.languages)){
-  const d=load(lang),m=manifest.languages.find(x=>x.id===lang),actual=validateTopicCatalog(d);
-  assert.equal(rawSha(fs.readFileSync('public/data/'+lang+'-world-compiled.json')),p.afterSHA);
+  const actualCorpus=load(lang),d=preAudioGuardCorpus(actualCorpus),m=manifest.languages.find(x=>x.id===lang),actual=validateTopicCatalog(actualCorpus);
+  assert.equal(rawSha(fs.readFileSync('public/data/'+lang+'-world-compiled.json')),audioGuard.corpora[lang].afterSHA);assert.equal(rawSha(JSON.stringify(d)),p.afterSHA);
   assert.equal(sha(Object.keys(d.atoms)),p.identityDigest);
   assert.equal(sha(Object.entries(d.atoms).map(([id,a])=>[id,omit(a,['th','themeReview'])])),p.nonThemeAtomDigest);
   assert.equal(sha(d.lessons.map(l=>omit(l,['th']))),p.nonThemeLessonsDigest);
