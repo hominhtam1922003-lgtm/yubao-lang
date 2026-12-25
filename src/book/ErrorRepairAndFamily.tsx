@@ -157,6 +157,7 @@ export function ErrorRepairRoom({
 
 interface FamilyAndBadgesSectionProps {
   section?: 'identity' | 'data' | 'all';
+  corpus: CompiledCorpus;
   activeProfileId: string;
   familyProfiles: FamilyProfileSlot[];
   progress: ProgressSnapshot;
@@ -168,6 +169,7 @@ interface FamilyAndBadgesSectionProps {
 
 export function FamilyAndBadgesSection({
   section = 'all',
+  corpus,
   activeProfileId,
   familyProfiles,
   progress,
@@ -188,7 +190,7 @@ export function FamilyAndBadgesSection({
     () => ALL_LANG_IDS.filter((id) => (summaryByLang[id]?.lessons ?? 0) > 0).length,
     [summaryByLang],
   );
-  const badges = useMemo(() => computeHonestBadges(progress, startedBooksCount), [progress, startedBooksCount]);
+  const badges = useMemo(() => computeHonestBadges(progress, startedBooksCount, corpus), [progress, startedBooksCount,corpus]);
 
   return (
     <>
@@ -196,13 +198,14 @@ export function FamilyAndBadgesSection({
       {/* HONEST EARNED BADGES */}
       <div className="bk-setting-group" data-testid="honest-badges-section">
         <div className="bk-section-kicker">
-          <Award size={12} /> HUY HIỆU NĂNG LỰC
+          <Award size={12} /> DẤU MỐC HỌC TẬP
         </div>
+        <p className="bk-setting-note">Mốc xác thực tính theo sách hiện tại. Mốc hoạt động ghi nhận lịch sử học; tiến độ cũ vẫn được giữ nguyên.</p>
         <div className="bk-badge-grid">
           {badges.map((b) => (
-            <div key={b.id} className={`bk-badge-pill ${b.earned ? 'is-earned' : ''}`} title={b.descVi}>
+            <div key={b.id} className={`bk-badge-pill ${b.earned ? 'is-earned' : ''}`} title={b.descVi} data-testid={`study-badge-${b.id}`} data-badge-kind={b.kind}>
               <strong>{b.titleVi}</strong>
-              <small>{b.earned ? 'Đã đạt' : b.progressLabel}</small>
+              <small>{b.earned ? (b.kind==='verified'?'Đã xác thực':'Đã ghi nhận') : b.progressLabel}</small>
             </div>
           ))}
         </div>

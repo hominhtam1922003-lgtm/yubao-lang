@@ -1,4 +1,4 @@
-import { exactComponents, inspectSentence, lessonPrerequisiteIssue, verifiedStudyAtoms, isUsableExample, reviewEligibility, buildRepairChoices, studyOrder, hasRecordedLessonEvidence, correctedSenseKey, hasReassessedSense } from './lessonIntegrity';
+import { exactComponents, inspectSentence, lessonPrerequisiteIssue, lessonStructuralIssue, verifiedStudyAtoms, isUsableExample, reviewEligibility, buildRepairChoices, studyOrder, hasRecordedLessonEvidence, correctedSenseKey, hasReassessedSense } from './lessonIntegrity';
 import {
   reviewCardFsrs5,
   type ReviewGrade,
@@ -42,53 +42,59 @@ export interface HonestBadge {
   descVi: string;
   earned: boolean;
   progressLabel: string;
+  kind: 'verified' | 'history';
 }
 
+/** Current competencies use only the same canonical evidence as study/review.
+ * Historical activity milestones remain visible, without claiming current mastery. */
 export function computeHonestBadges(
   snap: ProgressSnapshot,
-  totalLanguagesStarted = 1,
+  totalLanguagesStarted = 0,
+  corpus?: CompiledCorpus,
 ): HonestBadge[] {
   const streak = computeStudyStreak(snap.activeDates ?? []);
-  const cards = Object.values(snap.fsrsCardsByAtom ?? {});
-  const durableCount = cards.filter((c) => c.stability >= 14).length;
-  const lessonsDone = snap.completedLessonIds.length;
-  const wordsDone = snap.verifiedAtoms.length;
+  const known = corpus ? verifiedStudyAtoms(corpus,snap) : new Set<string>();
+  const wordsDone = corpus ? [...known].filter(id=>corpus.atoms[id]?.t===1).length : 0;
+  const durableCount = Object.entries(snap.fsrsCardsByAtom ?? {})
+    .filter(([id,c])=>known.has(id) && !!c && Number.isFinite(c.stability) && c.stability>=14).length;
+  const lessonsDone = corpus ? corpus.lessons.filter(l=>l.w.length>0&&l.w.every(id=>known.has(id))&&!lessonStructuralIssue(corpus,l)).length : 0;
+  const verifiedLabel=(n:number,total:number,unit:string)=>corpus?`${Math.min(total,n)}/${total} ${unit}`:'Cần tải sách để kiểm định';
 
   return [
     {
-      id: 'first-page',
+      id: 'first-page', kind:'verified',
       titleVi: 'Trang Sách Đầu Tiên',
-      descVi: 'Hoàn tất bài học đầu tiên với kiểm tra không lộ đáp án',
+      descVi: 'Hoàn thành một bài hợp lệ với toàn bộ đơn vị hiện được xác thực',
       earned: lessonsDone >= 1,
-      progressLabel: `${Math.min(1, lessonsDone)}/1 bài`,
+      progressLabel: verifiedLabel(lessonsDone,1,'bài'),
     },
     {
-      id: 'steady-7',
+      id: 'steady-7', kind:'history',
       titleVi: 'Nhịp Đọc 7 Ngày',
-      descVi: 'Duy trì mạch học đều 7 ngày liên tiếp (không ép cày)',
+      descVi: 'Lịch sử hoạt động học được ghi nhận trong 7 ngày liên tiếp',
       earned: streak >= 7,
       progressLabel: `${Math.min(7, streak)}/7 ngày`,
     },
     {
-      id: 'roots-50',
+      id: 'roots-50', kind:'verified',
       titleVi: 'Nền Móng 50 Từ',
-      descVi: 'Xác thực 50 từ vựng gốc đóng kín trong sách',
+      descVi: '50 đơn vị từ vựng bậc 1 có bằng chứng xác thực hợp lệ trong sách hiện tại',
       earned: wordsDone >= 50,
-      progressLabel: `${Math.min(50, wordsDone)}/50 từ`,
+      progressLabel: verifiedLabel(wordsDone,50,'từ'),
     },
     {
-      id: 'durable-20',
+      id: 'durable-20', kind:'verified',
       titleVi: 'Trí Nhớ Dài Hạn',
-      descVi: '20 thẻ đạt độ bền ghi nhớ từ 14 ngày trở lên',
+      descVi: '20 thẻ từ đã xác thực có độ bền ghi nhớ ước tính từ 14 ngày trở lên',
       earned: durableCount >= 20,
-      progressLabel: `${Math.min(20, durableCount)}/20 thẻ`,
+      progressLabel: verifiedLabel(durableCount,20,'thẻ'),
     },
     {
-      id: 'polyglot-2',
-      titleVi: 'Khám Phá Đa Ngữ',
-      descVi: 'Mở và học thật ít nhất 2 cuốn sách trong Tủ Sách Mộc Thư',
+      id: 'polyglot-2', kind:'history',
+      titleVi: 'Dấu Mốc Đa Ngữ',
+      descVi: 'Có lịch sử hoàn thành bài được lưu trong ít nhất 2 cuốn sách, không phải chứng nhận năng lực hiện tại',
       earned: totalLanguagesStarted >= 2,
-      progressLabel: `${Math.min(2, totalLanguagesStarted)}/2 cuốn`,
+      progressLabel: `${Math.min(2,totalLanguagesStarted)}/2 cuốn`,
     },
   ];
 }

@@ -233,7 +233,8 @@ export function TableOfContentsSpread({
   const ageSpec = getAgeGroupSpec(profile.ageGroup);
   const curriculumStatus = useMemo(() => describeCurriculumStatus(corpus, progress, evalState, profile.lockMode), [corpus, progress, evalState, profile.lockMode]);
   const savedResume=resolveLastOpenLesson(corpus,progress,evalState,profile.lastLessonId);
-  const nextLesson = savedResume.lesson ?? curriculumStatus.nextSafe;
+  const resumeNotice=curriculumStatus.resumeNotice(savedResume.blocked);
+  const nextLesson = savedResume.lesson ?? resumeNotice?.foundation ?? curriculumStatus.nextSafe;
   const effectiveRing = Math.min(profile.activeRing, meta.rings[meta.rings.length - 1] ?? 1) as WorldRing;
 
   const totalDone =
@@ -668,8 +669,12 @@ export function TableOfContentsSpread({
         </div>
 
         {/* #1 HERO ACTION — impossible to miss */}
-        {savedResume.blocked && (
-          <div className="bk-lock-banner" role="status" data-testid="resume-foundation-required"><Lock size={18}/><div className="bk-lock-copy"><strong>Bài #{savedResume.blocked.tu} đã mở trước đó đang cần nền tảng.</strong><span>Tiến độ đã lưu được giữ nguyên. {nextLesson ? 'Hãy xác thực Bài #'+nextLesson.tu+' trước khi tiếp tục.' : 'Hãy xác thực lại nền tảng cần thiết trước khi tiếp tục.'}</span></div></div>
+        {resumeNotice && (
+          <div className="bk-lock-banner" role="status" data-testid="resume-foundation-required" data-kind={resumeNotice.kind}>
+            <Lock size={18}/><div className="bk-lock-copy"><strong>{resumeNotice.heading}</strong>
+              <span>Tiến độ đã lưu được giữ nguyên. {resumeNotice.reason} {resumeNotice.route}</span>
+            </div>
+          </div>
         )}
         {nextLesson ? (
           <MagneticButton
@@ -681,7 +686,7 @@ export function TableOfContentsSpread({
             <Play size={18} fill="currentColor" />
             <span className="bk-cta-text">
               <strong>
-                {savedResume.lesson ? 'Tiếp tục Bài #'+nextLesson.tu+' đang học' : totalDone > 0 ? `Học tiếp · Bài #${nextLesson.tu}` : 'Bắt đầu học trang đầu tiên'}
+                {savedResume.lesson ? 'Tiếp tục Bài #'+nextLesson.tu+' đang học' : resumeNotice?.foundation ? `Học nền tảng · Bài #${nextLesson.tu}` : resumeNotice ? `Học bài khác theo đề xuất · Bài #${nextLesson.tu}` : totalDone > 0 ? `Học tiếp · Bài #${nextLesson.tu}` : 'Bắt đầu học trang đầu tiên'}
               </strong>
               <small>
                 {meta.ringNames[nextLesson.r - 1] ?? `Vòng ${nextLesson.r}`} · {meta.tierLabels[nextLesson.t - 1]} ·{' '}
@@ -1781,6 +1786,7 @@ export function TableOfContentsSpread({
             </button>
             <FamilyAndBadgesSection
               section="identity"
+              corpus={corpus}
               activeProfileId={profile.profileId || 'default'}
               familyProfiles={familyProfiles}
               progress={progress}
@@ -1997,7 +2003,7 @@ export function TableOfContentsSpread({
               </p>
             </div>
 
-            <FamilyAndBadgesSection section="data" activeProfileId={profile.profileId || 'default'}
+            <FamilyAndBadgesSection section="data" corpus={corpus} activeProfileId={profile.profileId || 'default'}
               familyProfiles={familyProfiles} progress={progress} onSwitchProfile={onSwitchFamilyProfile}
               onAddProfile={onAddFamilyProfile} onRemoveProfile={onRemoveFamilyProfile} onImportBackup={onImportBackup}/>
               </>

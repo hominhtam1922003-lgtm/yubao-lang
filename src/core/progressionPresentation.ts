@@ -17,10 +17,21 @@ export function describeCurriculumStatus(corpus: CompiledCorpus, progress: Progr
   const complete=corpus.lessons.length>0&&verifiedCount===corpus.lessons.length;
   const nextSafe=evaluated.nextActiveLesson && !studyGate(corpus,evaluated.nextActiveLesson,learned,evaluated.statusByLesson)?evaluated.nextActiveLesson:null;
   const classify=(lesson:CompiledLesson):'review-required'|'prerequisite'|'available'=>structuralIds.has(lesson.id)?'review-required':studyGate(corpus,lesson,learned,evaluated.statusByLesson)?'prerequisite':'available';
+  const foundationFor=(lesson:CompiledLesson)=>classify(lesson)==='prerequisite'?prerequisiteFoundation(corpus,[lesson],learned,evaluated.statusByLesson,mode):null;
   const lockMessage=(lesson:CompiledLesson)=>{
     const reason=evaluated.lockReasonByLesson.get(lesson.id)??studyGate(corpus,lesson,learned,evaluated.statusByLesson)??'';
-    const foundation=classify(lesson)==='prerequisite'?prerequisiteFoundation(corpus,[lesson],learned,evaluated.statusByLesson,mode):null;
+    const foundation=foundationFor(lesson);
     return foundation?`${reason} Có thể học bài nền tảng #${foundation.tu} (Vòng ${foundation.r}, Tầng ${foundation.t}).`:reason;
   };
-  return {kind:complete?'complete' as const:nextSafe?'ready' as const:structural.length||!corpus.lessons.length?'review-required' as const:'prerequisite' as const,nextSafe,structuralCount:structural.length,verifiedCount,verifiedReviewIds,classify,lockMessage};
+  const resumeNotice=(blocked:CompiledLesson|null)=>{
+    if(!blocked)return null;
+    const kind=classify(blocked);
+    if(kind==='available')return null;
+    const foundation=foundationFor(blocked);
+    const reason=evaluated.lockReasonByLesson.get(blocked.id)??studyGate(corpus,blocked,learned,evaluated.statusByLesson)??'Bài chưa đủ điều kiện hiện tại.';
+    const heading=kind==='review-required'?`Bài #${blocked.tu} đã lưu đang chờ kiểm định.`:`Bài #${blocked.tu} đã lưu cần xác thực nền tảng.`;
+    const route=foundation?`Có thể học Bài #${foundation.tu} (Vòng ${foundation.r}, Tầng ${foundation.t}) vì đây là nền tảng cần thiết của bài đã lưu.`:kind==='review-required'?'Chưa có đường học đã xác minh cho bài này; có thể học bài khác đủ điều kiện hoặc chờ kiểm định nội dung.':'Chưa có bài nền tảng đủ điều kiện đã được xác minh cho bài này.';
+    return {kind,heading,reason,route,foundation};
+  };
+  return {kind:complete?'complete' as const:nextSafe?'ready' as const:structural.length||!corpus.lessons.length?'review-required' as const:'prerequisite' as const,nextSafe,structuralCount:structural.length,verifiedCount,verifiedReviewIds,classify,lockMessage,foundationFor,resumeNotice};
 }
