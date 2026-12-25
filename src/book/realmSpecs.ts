@@ -14,7 +14,7 @@ export const LANGUAGE_REALMS: Record<LangId, RealmVisualSpec> = {
   zh: {
     realmNameVi: 'Cõi Hán Tự Cửu Châu',
     realmTagVi: 'Ngọc Bích · Kim Sa',
-    poeticDescVi: 'Đi từ nét gốc 1 chữ đến giao tiếp tinh thông — 13.342 mục từ có âm đọc, Hán-Việt rõ ràng và 16 chủ đề đời sống.',
+    poeticDescVi: 'Đi từ nét gốc 1 chữ đến giao tiếp tinh thông — 13.343 mục từ có âm đọc, Hán-Việt rõ ràng và 16 chủ đề đời sống.',
     primaryHex: '#2f8f6f',
     secondaryHex: '#e6c57a',
     ringHex: '#d4b064',

@@ -58,6 +58,7 @@ for (const langId of LANG_ORDER) {
     sha256,
     quarantinedExamples: Object.values(atoms).filter(a => a.exReview).length,
     audioPendingReview: Object.values(atoms).filter(a => a.audioReview).length,
+    audioMachineTextVerifiedPendingNative: Object.values(atoms).filter(a => a.audioVerification).length,
     readingReferences: Object.values(atoms).filter(a => a.readingReview).length,
     sensePendingReview: Object.values(atoms).filter(a => a.senseReview).length,
     verificationLevels: {

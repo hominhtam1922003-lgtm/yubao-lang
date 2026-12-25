@@ -9,7 +9,7 @@ const mod=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputF
 for(const lang of langs)mod.registerCorpusAudioReview(load(lang));
 
 test('release SHA pins all eight public corpora and rejects stale same-count JSON',async()=>{
-  assert.equal(mod.CORPUS_REVISION,'phase23-20261225');
+  assert.equal(mod.CORPUS_REVISION,'zh-when-20261225');
   for(const lang of langs){const bytes=fs.readFileSync('public/data/'+lang+'-world-compiled.json');const d=await mod.decodeReleaseCorpus(lang,new Response(bytes));assert.equal(d.audit.closedTotal,Object.keys(d.atoms).length);}
   const stale=load('ja');delete stale.atoms['試'].audioReview;
   await assert.rejects(mod.decodeReleaseCorpus('ja',new Response(JSON.stringify(stale))),/Corpus release mismatch/);
@@ -45,4 +45,11 @@ test('pending playback and silent prefetch do not create Audio elements, fetch a
     mod.preloadPaddedAudio([a.a]);
     assert.deepEqual({audio,fetch,tts},{audio:0,fetch:0,tts:0});
   } finally {Object.assign(globalThis,originals);}
+});
+
+test('machine-text-verified supplement can play educational audio but is not a blocked pending path',()=>{
+ const a=load('zh').atoms['什么时候'];assert.equal(a.audioVerification,'machine-text-verified-needs-human-review');
+ assert.equal(mod.isAtomAudioPending(a),false);
+ assert.equal(mod.isPendingAudioPath(a.a),false);
+ assert.equal(mod.isPendingAudioPlayback('什么时候',a.a,'zh-CN'),false);
 });

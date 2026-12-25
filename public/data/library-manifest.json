@@ -1,14 +1,14 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2026-12-25T14:22:59.840Z",
+  "generatedAt": "2026-12-25T14:32:31.975Z",
   "languageCount": 8,
-  "totalAtoms": 30445,
-  "totalLessons": 10150,
-  "totalBytes": 14385782,
+  "totalAtoms": 30446,
+  "totalLessons": 10151,
+  "totalBytes": 14386493,
   "verificationPolicy": {
-    "automatedChecked": 30445,
+    "automatedChecked": 30446,
     "expertReviewed": 0,
-    "needsHumanReview": 30445,
+    "needsHumanReview": 30446,
     "audioSource": "TTS_GENERATED (Microsoft Neural + Speechify; 0 human-recorded)"
   },
   "languages": [
@@ -18,8 +18,8 @@
       "version": 4,
       "bcp47": "zh-CN",
       "scriptMode": "cjk",
-      "atomCount": 13342,
-      "lessonCount": 4455,
+      "atomCount": 13343,
+      "lessonCount": 4456,
       "themeCount": 16,
       "ringCount": 7,
       "ringLabel": "HSK",
@@ -27,25 +27,26 @@
         "1": 3047,
         "2": 8910,
         "3": 803,
-        "4": 582
+        "4": 583
       },
-      "bytes": 6188954,
-      "sha256": "777b389bfdb97b3d8e1caa64c9c2fbc9aea7f973ef7d325c93ec5dec091a1bdf",
+      "bytes": 6189665,
+      "sha256": "f2e00c856bda73219c132e00787fcf8af1a2636c582e938794b9532e6a6fa4b1",
       "quarantinedExamples": 0,
       "audioPendingReview": 0,
+      "audioMachineTextVerifiedPendingNative": 1,
       "readingReferences": 0,
       "sensePendingReview": 0,
       "verificationLevels": {
-        "structureChecked": 13342,
-        "automatedChecked": 13342,
+        "structureChecked": 13343,
+        "automatedChecked": 13343,
         "sourceChecked": 0,
         "expertReviewed": 0,
-        "needsHumanReview": 13342
+        "needsHumanReview": 13343
       },
       "audioProvenance": {
-        "ttsGenerated": 13342,
+        "ttsGenerated": 13343,
         "ttsMicrosoftNeural": 3056,
-        "ttsSpeechify": 10286,
+        "ttsSpeechify": 10287,
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
@@ -72,6 +73,7 @@
       "sha256": "a69df6b00d099b3b4af07385508932849cf7b405947dd25e4d2ca8860f26b10d",
       "quarantinedExamples": 4104,
       "audioPendingReview": 3,
+      "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 0,
       "sensePendingReview": 0,
       "verificationLevels": {
@@ -111,6 +113,7 @@
       "sha256": "776c03487c46832ed94c3bf8f644723abbcd88348290aad9be6cdeba03849cbf",
       "quarantinedExamples": 1375,
       "audioPendingReview": 3,
+      "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 0,
       "sensePendingReview": 0,
       "verificationLevels": {
@@ -150,6 +153,7 @@
       "sha256": "25293088040a5b536d6775e55d2567896fa4eeae1155fbe4db2d3f6d25d52236",
       "quarantinedExamples": 382,
       "audioPendingReview": 403,
+      "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 403,
       "sensePendingReview": 186,
       "verificationLevels": {
@@ -189,6 +193,7 @@
       "sha256": "c66e053e711b9bac661f939dce4d64ce8f763289b6a5107c0118659688348594",
       "quarantinedExamples": 2419,
       "audioPendingReview": 0,
+      "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 0,
       "sensePendingReview": 0,
       "verificationLevels": {
@@ -228,6 +233,7 @@
       "sha256": "17344df4c912a5f9f81c987cd42238dd2b735ff7f709f47b2e7918c2c88e3946",
       "quarantinedExamples": 1624,
       "audioPendingReview": 0,
+      "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 0,
       "sensePendingReview": 0,
       "verificationLevels": {
@@ -267,6 +273,7 @@
       "sha256": "537daddc189c37ba17ccaadf2578e641f8c29c2a178e8561e03edd09cfefcb0c",
       "quarantinedExamples": 2005,
       "audioPendingReview": 1,
+      "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 0,
       "sensePendingReview": 0,
       "verificationLevels": {
@@ -306,6 +313,7 @@
       "sha256": "43234495fa630c3d27de6fd457f231a0d7cc0eef8cd24a5aa09c580275005df0",
       "quarantinedExamples": 1692,
       "audioPendingReview": 6,
+      "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 0,
       "sensePendingReview": 0,
       "verificationLevels": {

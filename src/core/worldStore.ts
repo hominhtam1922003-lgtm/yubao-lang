@@ -770,6 +770,14 @@ export function buildZeroLeakQuiz(
   // Earlier distractors must come from mastery evidence, not the lesson index.
   const learned = new Set(Array.from(opts?.masteredAtomIds ?? []).filter((id) => Boolean(corpus.atoms[id])));
   const allowed = new Set([...learned, ...lesson.w]);
+  // Curated supplements defer scored practice until two distinct mastered related meanings exist.
+  if (lesson.w.some((id) => {
+    const atom = corpus.atoms[id];
+    if (!atom?.studyDistractors) return false;
+    const target = cleanShortGloss(atom.v).toLowerCase();
+    const meanings = new Set(atom.studyDistractors.filter((k) => learned.has(k) && corpus.atoms[k]).map((k) => cleanShortGloss(corpus.atoms[k].v).toLowerCase()).filter((v) => v && v !== target));
+    return meanings.size < 2;
+  })) return [];
   const recentLearned = [...learned].reverse().filter((id) => corpus.atoms[id].t === lesson.t).slice(0, 60);
   const pool = [...new Set([...lesson.w, ...recentLearned])];
   const learnedSinglePool = [...learned].reverse().filter((id) => corpus.atoms[id].t === 1).slice(0, 48);
@@ -784,8 +792,8 @@ export function buildZeroLeakQuiz(
     // Rank distractors: prioritize confused minimal pairs, then closest length to prevent length-bias answer leakage
     const confusedRow = confusionMatrix[id] ?? {};
     const rankCandidates = (cands: string[], byMeaning: boolean) =>
-      [...cands]
-        .filter((cid) => cid !== id && Boolean(corpus.atoms[cid]))
+      [...(atom.studyDistractors ? atom.studyDistractors.filter((cid) => learned.has(cid)) : cands)]
+        .filter((cid) => cid !== id && Boolean(corpus.atoms[cid]) && (!atom.studyDistractors || atom.studyDistractors.includes(cid)) && (!corpus.atoms[cid].studyDistractors || corpus.atoms[cid].studyDistractors!.includes(id)))
         .sort((a, b) => {
           const ca = confusedRow[a] ?? 0;
           const cb = confusedRow[b] ?? 0;
@@ -805,7 +813,7 @@ export function buildZeroLeakQuiz(
       const ranked = rankCandidates(pool, false);
       const isAmbiguous = (ca: CompiledAtom | undefined) => {
         if (!ca) return true;
-        if (salt === 'listen' && (ca.audioReview || ca.readingReview)) return true;
+        if (salt === 'listen' && (ca.audioReview || ca.readingReview || ca.audioVerification)) return true;
         if (salt === 'listen' && targetPy && (ca.p || '').trim().toLowerCase() === targetPy) return true;
         if ((salt === 'vi' || salt === 'cloze') && targetGloss && cleanShortGloss(ca.v).toLowerCase() === targetGloss) return true;
         return false;
@@ -828,7 +836,7 @@ export function buildZeroLeakQuiz(
     };
 
     // Round 1 (Guided)
-    if (idx === 2 && lesson.w.length >= 3 && !atom.audioReview && !atom.readingReview) {
+    if (idx === 2 && lesson.w.length >= 3 && !atom.audioReview && !atom.readingReview && !atom.audioVerification) {
       guidedRound.push({
         atomId: id,
         atom,
@@ -870,7 +878,7 @@ export function buildZeroLeakQuiz(
       }));
       const usedSet = new Set(parts);
       const distractorTarget = Math.min(6, parts.length + 2);
-      for (const dch of learnedSinglePool) {
+      for (const dch of atom.studyDistractors ? atom.studyDistractors.filter(x => learned.has(x)) : learnedSinglePool) {
         if (rawTiles.length >= distractorTarget) break;
         if (usedSet.has(dch) || !corpus.atoms[dch]) continue;
         usedSet.add(dch);

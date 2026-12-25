@@ -20,6 +20,8 @@ export interface CompiledAtom {
   th?: string[]; // thematic topic IDs
   mn?: string;   // visual/component/cultural memory note in Vietnamese
   parts?: string[]; // explicit Tier 1 constituent roots for non-CJK & compositional languages
+  studyDistractors?: string[]; // contextual distractors, still restricted to mastered IDs
+  audioVerification?: 'machine-text-verified-needs-human-review'; // educational playback only; do not score listening/pronunciation
   readingReview?: 'official-context' | 'official-reading-list' | 'special-compound'; // kanji reading reference, not a standalone spoken-answer key
   senseReview?: 'needs-character-sense-verification'; // character mnemonic retained; not formal assessed lexical sense
   audioReview?: 'needs-phonetic-verification'; // Existing clip retained, but never assessed until reviewed against corrected phonetics

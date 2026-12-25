@@ -35,7 +35,7 @@ test('Phase2 pronunciation review never selected for listening target/distractor
 });
 test('Phase2 public corrections preserve counts and review metadata without publishing staging evidence',()=>{
  const manifest=JSON.parse(fs.readFileSync('public/data/library-manifest.json','utf8'));
- assert.equal(manifest.totalAtoms,30445);
+ assert.equal(manifest.totalAtoms,30446);
  let pending=0;
  for(const meta of manifest.languages){const d=load(meta.id);assert.equal(Object.keys(d.atoms).length,meta.atomCount);const count=Object.values(d.atoms).filter(a=>a.audioReview).length;assert.equal(count,meta.audioPendingReview);pending+=count;}
  assert.equal(pending,416);

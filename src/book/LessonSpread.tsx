@@ -735,7 +735,7 @@ export function LessonSpread({
   };
 
   const handleToggleMic = () => {
-    if (!curAtom || curAtom.audioReview || curAtom.readingReview) return;
+    if (!curAtom || curAtom.audioReview || curAtom.audioVerification || curAtom.readingReview) return;
     if (micState?.status === 'listening') {
       stopMicRef.current?.();
       stopMicRef.current = null;
@@ -886,8 +886,9 @@ export function LessonSpread({
   }, [phase, picked, qIdx, quizQueue, wrongAttempts, lockedWords, learnLockOptions, selectedIdx, lesson.w, curAtom, curWordId, prevLesson, nextLesson, nextLessonUnlocked, justCompleted, profile.audioRate, showKbdSheet]);
 
   const canTurnNext = Boolean(nextLesson && nextLessonUnlocked);
-  const pageLeftNum = lesson.u * 2 - 1;
-  const pageRightNum = lesson.u * 2;
+  const displayLessonPosition = Math.max(1, corpus.lessons.findIndex(l => l.id === lesson.id) + 1);
+  const pageLeftNum = displayLessonPosition * 2 - 1;
+  const pageRightNum = displayLessonPosition * 2;
   const isPreviouslyDone =
     lessonStatus === 'verified' || lessonStatus === 'provisional' || lessonStatus === 'due';
 
@@ -1203,6 +1204,7 @@ export function LessonSpread({
               ) : null;
             })()}
 
+            {curAtom.audioVerification && <div className="bk-hint-banner" data-testid="audio-machine-reviewed">Âm TTS đã đối chiếu đúng nội dung bằng máy; thanh điệu bản ngữ chưa xác minh. Chỉ dùng để nghe học, chưa chấm nghe/nói.</div>}
             {curAtom.readingReview && <div className="bk-hint-banner" data-testid="kanji-reading-review">Âm On/Kun tham khảo theo từ; không phải một cách phát âm riêng lẻ bắt buộc.</div>}
             {curAtom.senseReview && <div className="bk-hint-banner">Nghĩa ghi nhớ của chữ đang chờ đối chiếu theo từ; chưa dùng cho thi thử.</div>}
             {isAtomAudioPending(curAtom) && <div className="bk-hint-banner" data-testid="audio-review-pending">Âm thanh đang chờ đối chiếu phiên âm. Chưa dùng để đánh giá nghe.</div>}
@@ -1280,8 +1282,8 @@ export function LessonSpread({
                 className={`bk-paper-btn ${micState?.status === 'listening' ? 'is-listening' : ''}`}
                 data-testid="btn-speak-mic"
                 aria-pressed={micState?.status === 'listening'}
-                disabled={Boolean(curAtom.audioReview || curAtom.readingReview)}
-                title={curAtom.audioReview || curAtom.readingReview ? "Đọc và âm thanh đang chờ xác minh" : undefined}
+                disabled={Boolean(curAtom.audioReview || curAtom.audioVerification || curAtom.readingReview)}
+                title={curAtom.audioReview || curAtom.audioVerification || curAtom.readingReview ? "Đọc và âm thanh đang chờ xác minh" : undefined}
                 onClick={handleToggleMic}
               >
                 {micState?.status === 'listening' ? <MicOff size={14} /> : <Mic size={14} />}
@@ -1891,7 +1893,7 @@ export function LessonSpread({
                           startPractice();
                         }}
                       >
-                        <span>Đã nạp đủ {lesson.w.length} chữ · Vào luyện phản xạ (6 câu)</span>
+                        <span>Đã nạp đủ {lesson.w.length} chữ · Vào luyện phản xạ ({baseQuestions.length} câu)</span>
                         <ArrowRight size={16} />
                       </MagneticButton>
                     )}
@@ -1993,7 +1995,7 @@ export function LessonSpread({
                   startPractice();
                 }}
               >
-                <span>{isPreviouslyDone ? 'Làm lại bài luyện phản xạ' : 'Bắt đầu luyện phản xạ (6 câu)'}</span>
+                <span>{isPreviouslyDone ? 'Làm lại bài luyện phản xạ' : `Bắt đầu luyện phản xạ (${baseQuestions.length} câu)`}</span>
                 <ArrowRight size={16} />
               </MagneticButton>
             </div>

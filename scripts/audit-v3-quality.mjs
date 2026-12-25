@@ -265,6 +265,7 @@ for (const lang of LANGS) {
     validRecords,
     quarantinedExamples: Object.values(atoms).filter(a => a.exReview).length,
     audioPendingReview: Object.values(atoms).filter(a => a.audioReview).length,
+    audioMachineTextVerifiedPendingNative: Object.values(atoms).filter(a => a.audioVerification).length,
     readingReferences: Object.values(atoms).filter(a => a.readingReview).length,
     sensePendingReview: Object.values(atoms).filter(a => a.senseReview).length,
     nearDuplicates,
@@ -417,6 +418,7 @@ console.log(`Total atoms: ${grandTotalAtoms} | Valid: ${grandValidAtoms} | Missi
 console.log(`Examples quarantined: ${summary.exampleReviewSummary.quarantined} (not learner-facing; structural valid does not mean language verified)`);
 console.log(`Audio: ${allReferencedMp3.size} referenced | ${totalDiskMp3} on disk | ${grandAudioMissing} missing | ${orphanMp3} orphan | ${grandAudioHeaderBad} badHeader | 0 humanRecorded (100% TTS_GENERATED, NEEDS_HUMAN_REVIEW)`);
 console.log(`Audio pending corrected phonetics: ${summary.audioSummary.pendingCorrectedPhonetics} | reading references: ${perLangReports.reduce((n,r)=>n+r.readingReferences,0)} | sense review excluded from formal exams: ${perLangReports.reduce((n,r)=>n+r.sensePendingReview,0)}`);
+console.log(`Machine-text verified learning-only audio: ${perLangReports.reduce((n,r)=>n+r.audioMachineTextVerifiedPendingNative,0)} (native tone not verified; no scored audio)`);
 console.log(`Retained public legacy audio paths: ${legacyOrphansVerified ? 2248 : "UNEXPECTED INVENTORY"} | SHA-256 ${legacyOrphanDigest}`);
 console.log(`EN vs EN-AU: en=${enKeys.size}, en-AU=${auKeys.length}, shared=${auSharedWithEn} (${summary.enVsAuCoreOverlap.overlapPct}%), uniqueAU=${auUnique}, deltaOverlay=${deltaOverlayParity.checked ? `${deltaOverlayParity.deltaKB}KB (mismatches=${deltaOverlayParity.mismatches})` : 'missing'}`);
 for (const r of perLangReports) {

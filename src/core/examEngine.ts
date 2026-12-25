@@ -37,6 +37,7 @@ type Candidate = {
   senses: Set<string>;
   phonetics: Set<string>;
   audioRelPath: string | null;
+  allowedDistractors?: ReadonlySet<string>;
 };
 
 const normalizeKey = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
@@ -126,7 +127,7 @@ function shuffled<T>(values: readonly T[], rand: () => number): T[] {
   return copy;
 }
 function compatible(target: Candidate, option: Candidate, skill: ExamSkill): boolean {
-  if (target.idKey === option.idKey || intersect(target.senses, option.senses)) return false;
+  if (target.idKey === option.idKey || intersect(target.senses, option.senses) || (target.allowedDistractors && !target.allowedDistractors.has(option.id)) || (option.allowedDistractors && !option.allowedDistractors.has(target.id))) return false;
   if (skill === 'listening') {
     if (!target.audioRelPath || !option.audioRelPath || !target.phonetics.size || !option.phonetics.size || intersect(target.phonetics, option.phonetics) ||
       target.audioRelPath === option.audioRelPath) return false;
@@ -134,6 +135,10 @@ function compatible(target: Candidate, option: Candidate, skill: ExamSkill): boo
   if (skill === 'reading' && containsExamTarget(option.meaning, target.id)) return false;
   if (skill === 'recall' && containsExamTarget(target.meaning, option.id)) return false;
   return true;
+}
+
+export function getExamAtomAudioPath(atom: CompiledAtom, lang: string): string | null {
+  return atom.audioReview || atom.audioVerification || atom.readingReview ? null : getExamAudioPath(atom.a, lang);
 }
 
 export function buildExamPlan(corpus: CompiledCorpus, progress: Mastery, ring: WorldRing, seed: number): ExamPlan {
@@ -150,7 +155,8 @@ export function buildExamPlan(corpus: CompiledCorpus, progress: Mastery, ring: W
       meaning,
       senses: meaningKeys(meaning),
       phonetics: pronunciationKeys(atom.p),
-      audioRelPath: (atom.audioReview || atom.readingReview) ? null : getExamAudioPath(atom.a, lang),
+      audioRelPath: getExamAtomAudioPath(atom, lang),
+      allowedDistractors: atom.studyDistractors ? new Set(atom.studyDistractors) : undefined,
     }];
   });
   const targetCandidates = candidates.filter(candidate => corpus.atoms[candidate.id].r === ring);
