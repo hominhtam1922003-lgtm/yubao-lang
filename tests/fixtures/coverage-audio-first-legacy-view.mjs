@@ -1,3 +1,4 @@
+import {maybePreBulkCorpus} from './mandarin-bulk-legacy-view.mjs';
 import {next3,preNext3Corpus} from './human-next3-legacy-view.mjs';
 import {new4,preNew4Corpus} from './human-new4-legacy-view.mjs';
 import {preAUCorpus,preAUManifestRaw} from './au-compound-audio-legacy-view.mjs';
@@ -7,7 +8,7 @@ const hash=b=>createHash('sha256').update(b).digest('hex'),manifest=JSON.parse(f
 assert.equal(coverage.entries.length,2);assert.deepEqual(coverage.entries.map(e=>[e.lang,e.id]),[['en','school'],['fr','le menu']]);
 /** Restore exactly the two release additions, not any unrelated change. */
 export function preCoverageCorpus(corpus,stat=rel=>{const b=fs.readFileSync('public'+rel);return {bytes:b.length,sha256:hash(b)}}){
- if(next3.entries.some(e=>e.lang===corpus.lang&&Object.hasOwn(corpus.atoms,e.id)))corpus=preNext3Corpus(corpus,stat);if(new4.entries.some(e=>e.lang===corpus.lang&&Object.hasOwn(corpus.atoms,e.id)))corpus=preNew4Corpus(corpus,stat);corpus=preAUCorpus(corpus,stat);const lang=corpus.lang??'zh',p=coverage.languages[lang];if(!p)return corpus;
+ corpus=maybePreBulkCorpus(corpus);if(next3.entries.some(e=>e.lang===corpus.lang&&Object.hasOwn(corpus.atoms,e.id)))corpus=preNext3Corpus(corpus,stat);if(new4.entries.some(e=>e.lang===corpus.lang&&Object.hasOwn(corpus.atoms,e.id)))corpus=preNew4Corpus(corpus,stat);corpus=preAUCorpus(corpus,stat);const lang=corpus.lang??'zh',p=coverage.languages[lang];if(!p)return corpus;
  const digest=hash(JSON.stringify(corpus));if(digest===p.beforeSHA)return corpus;assert.equal(digest,p.afterSHA,lang+' unexpected coverage corpus bytes');
  const e=coverage.entries.find(e=>e.lang===lang),d=structuredClone(corpus);assert.deepEqual(d.atoms[e.id],e.atom);assert.deepEqual(d.lessons.filter(l=>l.id===e.lesson.id),[e.lesson]);
  const record=manifest.files[e.record.sha256.slice(0,20)];assert.deepEqual(record,e.record);assert.deepEqual(stat(record.relPath),{bytes:record.bytes,sha256:record.sha256});assert.equal(record.reviewStatus,'NEEDS_HUMAN_REVIEW');assert.equal(record.transcriptVerification.nativeAccentToneVerified,false);

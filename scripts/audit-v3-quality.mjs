@@ -1,3 +1,4 @@
+import {retainedBulkHumanAudio} from './mandarin-human-history.mjs';
 import {isVerifiedNext3Record} from '../tests/fixtures/human-next3-legacy-view.mjs';
 import {isVerifiedNew4Record} from '../tests/fixtures/human-new4-legacy-view.mjs';
 import {retainedHumanAudio,isVerifiedHumanRecord,humanStatus} from '../tests/fixtures/ja-human2-legacy-view.mjs';
@@ -327,7 +328,7 @@ for (const lang of LANGS) {
 // Orphan MP3 scan on disk
 let totalDiskMp3 = 0;
 let orphanMp3 = 0;
-const retainedAU=new Set([...retainedAUAudio(),...retainedHumanAudio()]);let retainedAUMp3=0;
+const retainedAU=new Set([...retainedAUAudio(),...retainedHumanAudio(),...retainedBulkHumanAudio()]);let retainedAUMp3=0;
 const orphanPaths = [];
 const walkAudio = (dir) => {
   if (!fs.existsSync(dir)) return;
@@ -346,7 +347,7 @@ walkAudio(AUDIO_DIR);
 // Any unexpected missing/added legacy path still fails; we never silently ignore extra files.
 const legacyOrphanDigest = crypto.createHash('sha256').update(orphanPaths.sort().join('\n')).digest('hex');
 const expectedLegacyOrphanDigest = '53bd84e71f93d7f3e67984120ac81d83a28b2b63f5deb0de228a10ebe9cec1a4';
-const legacyOrphansVerified = retainedAUMp3===4 && orphanMp3 === 2248 && legacyOrphanDigest === expectedLegacyOrphanDigest;
+const legacyOrphansVerified = retainedAUMp3===retainedAU.size && orphanMp3 === 2248 && legacyOrphanDigest === expectedLegacyOrphanDigest;
 
 // Section 15: English vs Australian English shared-core analysis + delta overlay fidelity check
 const enKeys = new Set(Object.keys(atomMaps.en || {}).map((k) => k.toLowerCase()));

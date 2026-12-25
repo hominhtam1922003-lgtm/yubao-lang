@@ -1,3 +1,7 @@
+import {BULK_HUMAN_LEARNING} from './humanLearningAudioBulk.generated.ts';
+import {withBase} from './assetUrl.ts';
+import {trustedHumanKey} from './trustedHumanKey.mjs';
+export {trustedHumanKey} from './trustedHumanKey.mjs';
 // Exact, content-addressed human learning-only clips. No dependencies on profile or corpus loaders.
 const normalizeText = (text:string) => String(text||'').normalize('NFC').trim().toLowerCase();
 const normalizeLocale = (locale:string) => locale.trim().toLowerCase();
@@ -15,10 +19,11 @@ export const HUMAN_LEARNING = [
   {id:"do",locale:"en-au",path:"/audio/v1/en-AU/words/42bfd5dd67d279f74926.mp3?v=human-42bfd5dd67d2",retired:'',addLead:0,addTail:0.0,lessonId:"en-AU:r1:t1:coverage-do",lang:"en-AU"},
   {id:"have",locale:"en-au",path:"/audio/v1/en-AU/words/b03bee5988cd516feb71.mp3?v=human-b03bee5988cd",retired:'',addLead:0,addTail:0.01,lessonId:"en-AU:r1:t1:coverage-have",lang:"en-AU"},
   {id:"สอง",locale:"th-th",path:"/audio/v1/th/words/b396b51497cf1d07a4f4.mp3?v=human-b396b51497cf",retired:'',addLead:0,addTail:0.0,lessonId:"th:r1:t1:coverage-two",lang:"th"},
+  ...BULK_HUMAN_LEARNING,
 ] as const;
 export function getHumanLearningClip(path?:string) {
   if(!path)return undefined;
-  try{const u=new URL(path,'https://local.invalid');const key=mediaPath(path)+u.search;return HUMAN_LEARNING.find(x=>x.path===key);}catch{return undefined;}
+  const origin=(typeof window!=='undefined'&&window.location?.origin)||'https://local.invalid';const key=trustedHumanKey(path,origin,withBase('/'));return HUMAN_LEARNING.find(x=>x.path===key);
 }
 export function isHumanLearningAudioPath(path?:string):boolean {
   const key=mediaPath(path);return Boolean(key&&HUMAN_LEARNING.some(x=>mediaPath(x.path)===key));
