@@ -1,3 +1,4 @@
+import { getHumanLearningClip } from './humanLearningAudio';
 import { normalizeTopicRecallProofs, type TopicRecallProof } from './topicPilot';
 import { exactComponents, inspectSentence, lessonPrerequisiteIssue, lessonStructuralIssue, verifiedStudyAtoms, verifiedFullLessonIds, standardRecordedStudyAtoms, isUsableExample, reviewEligibility, buildRepairChoices, studyOrder, hasRecordedLessonEvidence, correctedSenseKey, hasReassessedSense } from './lessonIntegrity';
 import {
@@ -212,8 +213,8 @@ const confirmedCanonicalEnglishProfiles = new Set<string>();
 
 export function isCanonicalEnglishCorpus(corpus: CompiledCorpus): boolean {
   const legacy = LEGACY_ATOM_MIGRATIONS.en!;
-  if (corpus.lang !== 'en' || corpus.version !== 2 || corpus.audit?.closedTotal !== 4312 ||
-      !corpus.atoms || Object.keys(corpus.atoms).length !== 4312 || !Array.isArray(corpus.lessons)) return false;
+  if (corpus.lang !== 'en' || corpus.version !== 2 || corpus.audit?.closedTotal !== 4314 ||
+      !corpus.atoms || Object.keys(corpus.atoms).length !== 4314 || !Array.isArray(corpus.lessons)) return false;
   return Object.entries(legacy).every(([lower, canonical]) => !corpus.atoms[lower] && Boolean(corpus.atoms[canonical])) &&
     !corpus.lessons.some(lesson => lesson.w.some(id => Object.hasOwn(legacy, id)));
 }
@@ -658,7 +659,9 @@ function deterministicShuffle<T>(arr: T[], seedStr: string): T[] {
 export function isCoverageSingletonTypedLesson(corpus: CompiledCorpus, lesson: CompiledLesson): boolean {
   if (lesson.r !== 1 || lesson.t !== 1 || lesson.w.length !== 1) return false;
   const id = lesson.w[0], atom = corpus.atoms[id];
-  if (!atom || atom.r !== 1 || atom.t !== 1 || atom.audioVerification !== 'machine-text-verified-needs-human-review') return false;
+  if (!atom || atom.r !== 1 || atom.t !== 1) return false;
+  if (atom.audioVerification === 'human-recorded-text-verified-needs-native-review') { const h=getHumanLearningClip(atom.a);return !!h&&'lessonId' in h&&h.lessonId===lesson.id&&h.lang===corpus.lang&&h.id===id;}
+  if (atom.audioVerification !== 'machine-text-verified-needs-human-review') return false;
   return (corpus.lang === 'en' && id === 'school' && lesson.id === 'en:r1:t1:coverage-school' && atom.a === '/audio/v1/en/words/a0258c06c536c1f7e092.mp3?v=offline-a0258c06c536')
     || (corpus.lang === 'fr' && id === 'le menu' && lesson.id === 'fr:r1:t1:coverage-menu' && atom.a === '/audio/v1/fr/words/e14c02d30f97aaaea2e3.mp3?v=offline-e14c02d30f97');
 }

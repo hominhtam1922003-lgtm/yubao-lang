@@ -21,7 +21,7 @@ export function registerCorpusAudioReview(corpus: CompiledCorpus): void {
   const texts = new Set<string>(), paths = new Set<string>();
   for (const [id, atom] of Object.entries(corpus.atoms)) {
     const h=getHumanLearningClip(atom.a);
-    if(h&&h.id===id&&h.locale===locale&&atom.audioVerification==='human-recorded-text-verified-needs-native-review'&&atom.retiredAudioPaths?.includes(h.retired)) paths.add(h.retired);
+    if(h&&h.id===id&&h.locale===locale&&atom.audioVerification==='human-recorded-text-verified-needs-native-review'&&h.retired&&atom.retiredAudioPaths?.includes(h.retired)) paths.add(h.retired);
     if (!isAtomAudioPending(atom)) continue;
     texts.add(normalizeText(id));
     const path = mediaPath(atom.a);

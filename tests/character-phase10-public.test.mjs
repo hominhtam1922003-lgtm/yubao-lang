@@ -1,3 +1,4 @@
+import {preNew4Corpus} from './fixtures/human-new4-legacy-view.mjs';
 import {preJATailCorpus} from './fixtures/ja-tail-audio-legacy-view.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,7 +9,7 @@ import {build} from 'esbuild';
 import {character10 as ledger,preCharacter10Corpus} from './fixtures/character-phase10-legacy-view.mjs';
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8')), sha=b=>createHash('sha256').update(b).digest('hex');
 
-const raw=Object.fromEntries(['ja','de'].map(l=>[l,Buffer.from(JSON.stringify(preJATailCorpus(read('public/data/'+l+'-world-compiled.json'))))]));
+const raw=Object.fromEntries(['ja','de'].map(l=>[l,Buffer.from(JSON.stringify(preJATailCorpus(preNew4Corpus(read('public/data/'+l+'-world-compiled.json')))))]));
 const stat=rel=>{const b=fs.readFileSync('public'+rel);return {sha256:sha(b),bytes:b.length}};
 const old=Object.fromEntries(Object.entries(raw).map(([l,b])=>[l,Buffer.from(JSON.stringify(preCharacter10Corpus(JSON.parse(b),stat)))]));
 const current=Object.fromEntries(Object.entries(raw).map(([l,b])=>[l,JSON.parse(b)]));
@@ -30,7 +31,7 @@ test('Exact 16 authorized records, previous hashes, source proof, unchanged IDs,
 
 });
 test('Actual core all eight structural closure counts, prior JA and DE exact comparison, no unrelated graph changes',()=>{
- const expected={zh:[4458,0,4458,13345],en:[1449,101,1348,4014],'en-AU':[524,19,505,1515],ja:[870,421,368,1063],ko:[922,20,902,2706],th:[618,5,613,1837],de:[732,13,719,2160],fr:[616,20,596,1789]};
+ const expected={zh:[4458,0,4458,13345],en:[1451,101,1350,4016],'en-AU':[525,19,506,1516],ja:[870,421,368,1063],ko:[922,20,902,2706],th:[618,5,613,1837],de:[733,13,720,2161],fr:[616,20,596,1789]};
  for(const [lang,e] of Object.entries(expected)){const c=read('public/data/'+lang+'-world-compiled.json');assert.deepEqual(stats(c),e,lang);}
  assert.deepEqual(stats(historical.ja),[870,463,347,1000]);assert.deepEqual(stats(historical.de),[732,14,718,2156]);
 });

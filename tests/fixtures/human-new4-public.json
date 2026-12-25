@@ -1,0 +1,457 @@
+{
+  "base": "799f618fed54b12064f29d6f69a6d6cd4cb9ced4",
+  "languages": {
+    "en": {
+      "beforeSHA": "d7f289c106781e61acf17f1e9c92b9e2239125b3c138240587322b93561e5b35",
+      "afterSHA": "f8d0bf64f521e6147a4cde869887cdda0ab367eb9110ffdd301afde736d2e831"
+    },
+    "en-AU": {
+      "beforeSHA": "715d4b22c1ad0432074877fe685f8a83ca99c44189b1e9608f43e97e79bb6956",
+      "afterSHA": "430a9d8db979544b0b6fa31f12b8c6a58cd7b1d4c81117a8966017cae956bc89"
+    },
+    "de": {
+      "beforeSHA": "63f5d0f23d20ed4ff953ee1944691221b71fcf2b76aea19107849145f1d3e0df",
+      "afterSHA": "aaf9cefb59414a9c5efbbb1c017ed0fec64bddd5749dd938a5dac63d60e3af1d"
+    }
+  },
+  "entries": [
+    {
+      "lang": "en",
+      "id": "menu",
+      "atom": {
+        "r": 1,
+        "t": 1,
+        "p": "/ˈmen.juː/",
+        "v": "thực đơn; trình đơn (máy tính)",
+        "hv": "Danh từ",
+        "rad": "Đơn vị từ vựng độc lập; không ghép giả thành tố.",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "parts": [],
+        "th": [
+          "food"
+        ],
+        "studyDistractors": [
+          "cafe",
+          "food",
+          "tip"
+        ],
+        "a": "/audio/v1/en/words/924d76d2f97e6bea6546.mp3?v=human-924d76d2f97e",
+        "audioVerification": "human-recorded-text-verified-needs-native-review"
+      },
+      "lesson": {
+        "id": "en:r1:t1:coverage-menu",
+        "u": 1450,
+        "tu": 270,
+        "r": 1,
+        "t": 1,
+        "w": [
+          "menu"
+        ],
+        "bt": "root",
+        "br": [],
+        "th": "food"
+      },
+      "insertAfter": "en:r1:t1:coverage-school",
+      "sources": [
+        "https://dictionary.cambridge.org/us/dictionary/english/menu",
+        "https://dictionary.cambridge.org/pronunciation/english/menu"
+      ],
+      "record": {
+        "relPath": "/audio/v1/en/words/924d76d2f97e6bea6546.mp3",
+        "lang": "en",
+        "locale": "en-US",
+        "atomId": "menu",
+        "purpose": "word",
+        "audioText": "menu",
+        "expectedPronunciation": "/ˈmen.juː/",
+        "provider": "commons-human",
+        "humanRecorded": true,
+        "aiGenerated": false,
+        "sourceRecordingTitle": "En-us-menu.ogg",
+        "speakerAttribution": "Dvortygirl",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:En-us-menu.ogg",
+        "sourceDownloadURL": "https://upload.wikimedia.org/wikipedia/commons/f/fd/En-us-menu.ogg",
+        "sourceSHA256": "af01d2631cd7b685ab2e6fbe785b4ca7390ee2cd1a447a38eae0c9f14543c3b6",
+        "sourceBytes": 14299,
+        "sourceLicense": "CC BY-SA 3.0",
+        "sourceLicenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "sourceLocaleEvidence": "US English, author self-described native English; public self-description girl",
+        "attribution": "menu (en) — human pronunciation recorded by Dvortygirl, source https://commons.wikimedia.org/wiki/File:En-us-menu.ogg; licensed CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/; modified: Tempo .87x pitch-preserving, static gain, conservative outer silence only (60ms margin), 150/200ms guards, MP3 mono 44.1kHz 128kbps; no within-word cut or limiter. No endorsement implied. Derivative audio file retains source CC BY-SA license where applicable; project code/other files retain their own licenses.",
+        "modifications": "Tempo .87x pitch-preserving, static gain, conservative outer silence only (60ms margin), 150/200ms guards, MP3 mono 44.1kHz 128kbps; no within-word cut or limiter.",
+        "sha256": "924d76d2f97e6bea65460d2dd1ab43eba32f2f6d935752f043e7d83e212acd2d",
+        "bytes": 22612,
+        "durationSeconds": 1.35,
+        "headSilenceSeconds": 0.15,
+        "tailSilenceSeconds": 0.2,
+        "lufsI": -19.51,
+        "truePeakDb": -3.9,
+        "clippedRatio": 0,
+        "status": "ok",
+        "trimmed": "human-tempo-level-outer-silence-padded",
+        "nativeReviewed": false,
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "transcriptVerification": {
+          "status": "VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS",
+          "noPrompt": true,
+          "nativeAccentToneVerified": false,
+          "rawAndNormalized": [
+            {
+              "stage": "original",
+              "model": "base",
+              "transcript": "Menu."
+            },
+            {
+              "stage": "original",
+              "model": "small",
+              "transcript": "menu."
+            },
+            {
+              "stage": "final",
+              "model": "base",
+              "transcript": "Menu"
+            },
+            {
+              "stage": "final",
+              "model": "small",
+              "transcript": "Menu"
+            }
+          ]
+        },
+        "userAuditionApprovedSoundQuality": true
+      }
+    },
+    {
+      "lang": "en",
+      "id": "price",
+      "atom": {
+        "r": 1,
+        "t": 1,
+        "p": "/praɪs/",
+        "v": "giá bán; giá tiền (một mặt hàng hoặc dịch vụ)",
+        "hv": "Danh từ",
+        "rad": "Đơn vị từ vựng độc lập; không ghép giả thành tố.",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "parts": [],
+        "th": [
+          "work"
+        ],
+        "studyDistractors": [
+          "sale",
+          "voucher",
+          "money",
+          "coin"
+        ],
+        "a": "/audio/v1/en/words/7e02f27e0ba3f9ec7841.mp3?v=human-7e02f27e0ba3",
+        "audioVerification": "human-recorded-text-verified-needs-native-review"
+      },
+      "lesson": {
+        "id": "en:r1:t1:coverage-price",
+        "u": 1451,
+        "tu": 271,
+        "r": 1,
+        "t": 1,
+        "w": [
+          "price"
+        ],
+        "bt": "root",
+        "br": [],
+        "th": "work"
+      },
+      "insertAfter": "en:r1:t1:coverage-menu",
+      "sources": [
+        "https://dictionary.cambridge.org/us/dictionary/english/price",
+        "https://dictionary.cambridge.org/us/pronunciation/english/price"
+      ],
+      "record": {
+        "relPath": "/audio/v1/en/words/7e02f27e0ba3f9ec7841.mp3",
+        "lang": "en",
+        "locale": "en-US",
+        "atomId": "price",
+        "purpose": "word",
+        "audioText": "price",
+        "expectedPronunciation": "/praɪs/",
+        "provider": "commons-human",
+        "humanRecorded": true,
+        "aiGenerated": false,
+        "sourceRecordingTitle": "En-us-price.ogg",
+        "speakerAttribution": "Dvortygirl",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:En-us-price.ogg",
+        "sourceDownloadURL": "https://upload.wikimedia.org/wikipedia/commons/0/04/En-us-price.ogg",
+        "sourceSHA256": "19c022d3b5f9f23e38b496da25f724e6733110114ea43187665ccd9cba88197d",
+        "sourceBytes": 12400,
+        "sourceLicense": "CC BY-SA 3.0",
+        "sourceLicenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "sourceLocaleEvidence": "US English, author self-described native English; public self-description girl",
+        "attribution": "price (en) — human pronunciation recorded by Dvortygirl, source https://commons.wikimedia.org/wiki/File:En-us-price.ogg; licensed CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/; modified: Tempo .87x pitch-preserving, static gain, conservative outer silence only (60ms margin), 150/200ms guards, MP3 mono 44.1kHz 128kbps; no within-word cut or limiter. For price: original peak near 0dB, moderate 2.5:1 soft-knee compression, +5.17dB static gain then 40ms extra outer silence each; reverified. No endorsement implied. Derivative audio file retains source CC BY-SA license where applicable; project code/other files retain their own licenses.",
+        "modifications": "Tempo .87x pitch-preserving, static gain, conservative outer silence only (60ms margin), 150/200ms guards, MP3 mono 44.1kHz 128kbps; no within-word cut or limiter. For price: original peak near 0dB, moderate 2.5:1 soft-knee compression, +5.17dB static gain then 40ms extra outer silence each; reverified.",
+        "sha256": "7e02f27e0ba3f9ec7841fff4a0e0eae7e1598b2622438c02783938b9e0c32ae1",
+        "bytes": 20941,
+        "durationSeconds": 1.25,
+        "headSilenceSeconds": 0.15,
+        "tailSilenceSeconds": 0.19999999999999996,
+        "lufsI": -19.32,
+        "truePeakDb": -4.42,
+        "clippedRatio": 0,
+        "status": "ok",
+        "trimmed": "human-tempo-level-outer-silence-padded",
+        "nativeReviewed": false,
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "transcriptVerification": {
+          "status": "VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS",
+          "noPrompt": true,
+          "nativeAccentToneVerified": false,
+          "rawAndNormalized": [
+            {
+              "stage": "original",
+              "model": "base",
+              "transcript": "price"
+            },
+            {
+              "stage": "original",
+              "model": "small",
+              "transcript": "price."
+            },
+            {
+              "stage": "final",
+              "model": "base",
+              "transcript": "Price"
+            },
+            {
+              "stage": "final",
+              "model": "small",
+              "transcript": "Price."
+            }
+          ]
+        },
+        "userAuditionApprovedSoundQuality": true
+      }
+    },
+    {
+      "lang": "en-AU",
+      "id": "port",
+      "atom": {
+        "r": 1,
+        "t": 1,
+        "p": "/poːt/",
+        "v": "cảng; bến cảng",
+        "hv": "Danh từ",
+        "rad": "Đơn vị từ vựng độc lập; không ghép giả thành tố.",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "parts": [],
+        "th": [
+          "city"
+        ],
+        "studyDistractors": [
+          "carpark",
+          "servo",
+          "tram"
+        ],
+        "a": "/audio/v1/en-AU/words/e141a263957b26a984b6.mp3?v=human-e141a263957b",
+        "audioVerification": "human-recorded-text-verified-needs-native-review"
+      },
+      "lesson": {
+        "id": "en-AU:r1:t1:coverage-port",
+        "u": 525,
+        "tu": 102,
+        "r": 1,
+        "t": 1,
+        "w": [
+          "port"
+        ],
+        "bt": "root",
+        "br": [],
+        "th": "city"
+      },
+      "insertAfter": "r1-t1-u101",
+      "sources": [
+        "https://dictionary.cambridge.org/dictionary/english/port",
+        "https://www.mq.edu.au/faculty-of-medicine-health-and-human-sciences/departments-and-schools/school-of-linguistics-and-human-communication/our-research/phonetics-and-phonology/speech/australian-english-pronunciation-and-transcription/chapter-2-vowels",
+        "https://www.mq.edu.au/faculty-of-medicine-health-and-human-sciences/departments-and-schools/school-of-linguistics-and-human-communication/our-research/phonetics-and-phonology/speech/phonetics-and-phonology/transcription/phonemic-broad-transcription-of-australian-english"
+      ],
+      "record": {
+        "relPath": "/audio/v1/en-AU/words/e141a263957b26a984b6.mp3",
+        "lang": "en-AU",
+        "locale": "en-AU",
+        "atomId": "port",
+        "purpose": "word",
+        "audioText": "port",
+        "expectedPronunciation": "/poːt/",
+        "provider": "commons-human",
+        "humanRecorded": true,
+        "aiGenerated": false,
+        "sourceRecordingTitle": "En-au-port.ogg",
+        "speakerAttribution": "Commander Keane",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:En-au-port.ogg",
+        "sourceDownloadURL": "https://upload.wikimedia.org/wikipedia/commons/4/49/En-au-port.ogg",
+        "sourceSHA256": "0cff0059a22660b5d114bf41b042573d7cad79b3b0d3c3007503663b036a3e16",
+        "sourceBytes": 16999,
+        "sourceLicense": "CC BY-SA 4.0",
+        "sourceLicenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourceLocaleEvidence": "Source page male Australian accent",
+        "attribution": "port (en-AU) — human pronunciation recorded by Commander Keane, source https://commons.wikimedia.org/wiki/File:En-au-port.ogg; licensed CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/; modified: Tempo .87x pitch-preserving, static gain, conservative outer silence only (60ms margin), 150/200ms guards, MP3 mono 44.1kHz 128kbps; no within-word cut or limiter. No endorsement implied. Derivative audio file retains source CC BY-SA license where applicable; project code/other files retain their own licenses.",
+        "modifications": "Tempo .87x pitch-preserving, static gain, conservative outer silence only (60ms margin), 150/200ms guards, MP3 mono 44.1kHz 128kbps; no within-word cut or limiter.",
+        "sha256": "e141a263957b26a984b6d3029ecd6a8ffb0cc8fa5a454ed1b48553d3eeb9a622",
+        "bytes": 14671,
+        "durationSeconds": 0.86,
+        "headSilenceSeconds": 0.15,
+        "tailSilenceSeconds": 0.2,
+        "lufsI": -19.42,
+        "truePeakDb": -4.32,
+        "clippedRatio": 0,
+        "status": "ok",
+        "trimmed": "human-tempo-level-outer-silence-padded",
+        "nativeReviewed": false,
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "transcriptVerification": {
+          "status": "VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS",
+          "noPrompt": true,
+          "nativeAccentToneVerified": false,
+          "rawAndNormalized": [
+            {
+              "stage": "original",
+              "model": "base",
+              "transcript": "Port"
+            },
+            {
+              "stage": "original",
+              "model": "small",
+              "transcript": "Port."
+            },
+            {
+              "stage": "final",
+              "model": "base",
+              "transcript": "port"
+            },
+            {
+              "stage": "final",
+              "model": "small",
+              "transcript": "port"
+            }
+          ]
+        },
+        "userAuditionApprovedSoundQuality": true
+      }
+    },
+    {
+      "lang": "de",
+      "id": "die Apotheke",
+      "atom": {
+        "r": 1,
+        "t": 1,
+        "p": "/diː apoˈteːkə/",
+        "v": "nhà thuốc; hiệu thuốc",
+        "hv": "Danh từ giống cái; die Apotheke",
+        "rad": "Đơn vị từ vựng độc lập; không ghép giả thành tố.",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "parts": [],
+        "th": [
+          "health"
+        ],
+        "studyDistractors": [
+          "der Arzt",
+          "krank"
+        ],
+        "a": "/audio/v1/de/words/eabc8020e0c12b7cd49b.mp3?v=human-eabc8020e0c1",
+        "audioVerification": "human-recorded-text-verified-needs-native-review"
+      },
+      "lesson": {
+        "id": "de:r1:t1:coverage-apotheke",
+        "u": 733,
+        "tu": 135,
+        "r": 1,
+        "t": 1,
+        "w": [
+          "die Apotheke"
+        ],
+        "bt": "root",
+        "br": [],
+        "th": "health"
+      },
+      "insertAfter": "r1-t1-u134",
+      "sources": [
+        "https://www.duden.de/rechtschreibung/Apotheke",
+        "https://dictionary.cambridge.org/dictionary/german-english/apotheke",
+        "https://www.goethe.de/pro/relaunch/prf/de/A1_SD1_Wortliste_02.pdf#page=11"
+      ],
+      "record": {
+        "relPath": "/audio/v1/de/words/eabc8020e0c12b7cd49b.mp3",
+        "lang": "de",
+        "locale": "de-DE",
+        "atomId": "die Apotheke",
+        "purpose": "word",
+        "audioText": "die Apotheke",
+        "expectedPronunciation": "/diː apoˈteːkə/",
+        "provider": "lingua-libre-human",
+        "humanRecorded": true,
+        "aiGenerated": false,
+        "sourceRecordingTitle": "LL-Q188_(deu)-Natschoba-die_Apotheke.wav",
+        "speakerAttribution": "Natschoba",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:LL-Q188_%28deu%29-Natschoba-die_Apotheke.wav",
+        "sourceDownloadURL": "https://upload.wikimedia.org/wikipedia/commons/5/56/LL-Q188_%28deu%29-Natschoba-die_Apotheke.wav",
+        "sourceSHA256": "df2d9d566cffa1c1bc2917a8dd083365a3b752c15ef96720eba1d7df0a1bd39c",
+        "sourceBytes": 133932,
+        "sourceLicense": "CC BY-SA 4.0",
+        "sourceLicenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourceLocaleEvidence": "Exact language/lexeme from Lingua Libre source, own voice recording; no gender or native region self-certification found",
+        "attribution": "die Apotheke — Natschoba, own pronunciation recording via Lingua Libre/Wikimedia Commons, https://commons.wikimedia.org/wiki/File:LL-Q188_%28deu%29-Natschoba-die_Apotheke.wav; CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/; modified: Tempo .87x pitch-preserving, conservative outer silence only, level and 150/200ms safety border, MP3 mono 44.1kHz/128kbps. Original unusually quiet peaks; moderate 3:1 soft-knee compressor and +10dB static gain plus 40ms extra each border, no limiter or internal cut. No endorsement implied. Derivative audio file retains source CC BY-SA license where applicable, not project code.",
+        "modifications": "Tempo .87x pitch-preserving, conservative outer silence only, level and 150/200ms safety border, MP3 mono 44.1kHz/128kbps. Original unusually quiet peaks; moderate 3:1 soft-knee compressor and +10dB static gain plus 40ms extra each border, no limiter or internal cut.",
+        "sha256": "eabc8020e0c12b7cd49b118cae53d8d54ccd39b83b643583e95c2e40ded5546a",
+        "bytes": 23866,
+        "durationSeconds": 1.42,
+        "headSilenceSeconds": 0.18,
+        "tailSilenceSeconds": 0.19999999999999996,
+        "lufsI": -22.16,
+        "truePeakDb": -4.25,
+        "clippedRatio": 0,
+        "status": "ok",
+        "trimmed": "human-tempo-level-outer-silence-padded",
+        "nativeReviewed": false,
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "transcriptVerification": {
+          "status": "VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS",
+          "noPrompt": true,
+          "nativeAccentToneVerified": false,
+          "rawAndNormalized": [
+            {
+              "stage": "original",
+              "model": "base",
+              "transcript": "die Apotheke"
+            },
+            {
+              "stage": "original",
+              "model": "small",
+              "transcript": "die Apotheke"
+            },
+            {
+              "stage": "final",
+              "model": "base",
+              "transcript": "die Apotheke."
+            },
+            {
+              "stage": "final",
+              "model": "small",
+              "transcript": "die Apotheke."
+            }
+          ]
+        },
+        "userAuditionApprovedSoundQuality": true
+      }
+    }
+  ],
+  "oldManifestSHA": "a356a4faad2c78674e9bf89fbd16d3c812e8ea7bc7a460a4ac7d3dc4f139382a",
+  "newManifestSHA": "93380cd0331657c7593662eddb03c21da03c9d4fd94e710d43eb1741bed9cba8",
+  "oldManifestEntriesSHA": "39c02c17a23bfc964c07a47043dc53ffbd8b69ba8cb5284103120a3fc9017316",
+  "priorHeader": {
+    "updatedAt": "2026-12-25T19:27:05.000Z",
+    "totalFiles": 32551,
+    "trimmedFiles": 30451
+  }
+}
