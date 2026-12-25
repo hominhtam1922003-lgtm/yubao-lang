@@ -1,3 +1,4 @@
+import {preJATailCorpus} from './fixtures/ja-tail-audio-legacy-view.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,7 +8,7 @@ import {build} from 'esbuild';
 import {character10 as ledger,preCharacter10Corpus} from './fixtures/character-phase10-legacy-view.mjs';
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8')), sha=b=>createHash('sha256').update(b).digest('hex');
 
-const raw=Object.fromEntries(['ja','de'].map(l=>[l,fs.readFileSync('public/data/'+l+'-world-compiled.json')]));
+const raw=Object.fromEntries(['ja','de'].map(l=>[l,Buffer.from(JSON.stringify(preJATailCorpus(read('public/data/'+l+'-world-compiled.json'))))]));
 const stat=rel=>{const b=fs.readFileSync('public'+rel);return {sha256:sha(b),bytes:b.length}};
 const old=Object.fromEntries(Object.entries(raw).map(([l,b])=>[l,Buffer.from(JSON.stringify(preCharacter10Corpus(JSON.parse(b),stat)))]));
 const current=Object.fromEntries(Object.entries(raw).map(([l,b])=>[l,JSON.parse(b)]));

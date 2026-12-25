@@ -1,0 +1,310 @@
+{
+  "base": "2812c812793a2d94187067683eb5b26d0eb7bd68",
+  "source": "4fae8ab023951bf1bb3204606ea1b26d3a5529f9",
+  "beforeSHA": "2b1a87b38a528003c23913337d3258c441b945671072da6a2be52423e167c427",
+  "afterSHA": "25be24f0b205b2d44f079836f8a18a470f3f27b6b93566e56d3eda625c40634c",
+  "manifestSHA": "853723e38cd48d456602a75a283b3ab6780e51095a7609c229ce8ee091224bec",
+  "manifestEntriesSHA": "a541c04c240fea6d039f4ae40c71d2e65c572969ba89151e6969fa5f183e2e7f",
+  "changes": [
+    {
+      "id": "スプーン",
+      "before": {
+        "t": 1,
+        "r": 1,
+        "p": "すぷーん · supuun",
+        "v": "cái thìa / muỗng",
+        "hv": "Danh từ; đơn vị từ vựng độc lập",
+        "rad": "Từ vựng độc lập (không tách từng ký tự Kana)",
+        "a": "/audio/v1/ja/words/f7af336a4025142fb285.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "food"
+        ],
+        "ex": [
+          "スプーンを一つください。",
+          "すぷーんをひとつください。",
+          "Cho tôi xin một cái thìa nhé.",
+          ""
+        ],
+        "studyDistractors": [
+          "はし",
+          "お皿",
+          "杯"
+        ],
+        "exReview": "prerequisite-pending"
+      },
+      "after": {
+        "t": 1,
+        "r": 1,
+        "p": "すぷーん · supuun",
+        "v": "cái thìa / muỗng",
+        "hv": "Danh từ; đơn vị từ vựng độc lập",
+        "rad": "Từ vựng độc lập (không tách từng ký tự Kana)",
+        "a": "/audio/v1/ja/words/f7af336a4025142fb285.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "food"
+        ],
+        "ex": [
+          "スプーンを一つください。",
+          "すぷーんをひとつください。",
+          "Cho tôi xin một cái thìa nhé.",
+          ""
+        ],
+        "studyDistractors": [
+          "はし",
+          "お皿",
+          "杯"
+        ],
+        "exReview": "prerequisite-pending",
+        "audioReview": "needs-phonetic-verification"
+      },
+      "url": "/audio/v1/ja/words/f7af336a4025142fb285.mp3",
+      "sha256": "3d0fde7f44806548bc5936e2e2c86abd873dfcbbc620c7ef69c3f0ab8ac8968b",
+      "bytes": 14253,
+      "lessonId": "r1-t2-u24",
+      "manifestRecord": {
+        "relPath": "/audio/v1/ja/words/f7af336a4025142fb285.mp3",
+        "lang": "ja",
+        "atomId": "スプーン",
+        "purpose": "word",
+        "voiceId": "akari",
+        "model": "simba-3.5",
+        "bytes": 14253,
+        "sha256": "3d0fde7f44806548bc5936e2e2c86abd873dfcbbc620c7ef69c3f0ab8ac8968b",
+        "billableChars": 4,
+        "status": "ok",
+        "trimmed": "trimmed-padded"
+      }
+    },
+    {
+      "id": "ケーキ",
+      "before": {
+        "t": 1,
+        "r": 1,
+        "p": "けーき · keeki",
+        "v": "bánh ngọt / bánh kem",
+        "hv": "Danh từ; đơn vị từ vựng độc lập",
+        "rad": "Từ vựng độc lập (không tách từng ký tự Kana)",
+        "a": "/audio/v1/ja/words/5cac1aaeec6826d65312.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "food"
+        ],
+        "ex": [
+          "誕生日のケーキを買います。",
+          "たんじょうびのけーきをかいます。",
+          "Tôi mua bánh kem sinh nhật.",
+          ""
+        ],
+        "studyDistractors": [
+          "ドーナツ",
+          "プディング",
+          "シャーベット",
+          "ショートブレッド"
+        ],
+        "exReview": "prerequisite-pending"
+      },
+      "after": {
+        "t": 1,
+        "r": 1,
+        "p": "けーき · keeki",
+        "v": "bánh ngọt / bánh kem",
+        "hv": "Danh từ; đơn vị từ vựng độc lập",
+        "rad": "Từ vựng độc lập (không tách từng ký tự Kana)",
+        "a": "/audio/v1/ja/words/5cac1aaeec6826d65312.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "food"
+        ],
+        "ex": [
+          "誕生日のケーキを買います。",
+          "たんじょうびのけーきをかいます。",
+          "Tôi mua bánh kem sinh nhật.",
+          ""
+        ],
+        "studyDistractors": [
+          "ドーナツ",
+          "プディング",
+          "シャーベット",
+          "ショートブレッド"
+        ],
+        "exReview": "prerequisite-pending",
+        "audioReview": "needs-phonetic-verification"
+      },
+      "url": "/audio/v1/ja/words/5cac1aaeec6826d65312.mp3",
+      "sha256": "a65183d5833acc0c055260b75a3bb2bcc6f28428ad4760cf76daf0cd538f7d1f",
+      "bytes": 14253,
+      "lessonId": "ja:r1:t1:lex-cake",
+      "manifestRecord": {
+        "relPath": "/audio/v1/ja/words/5cac1aaeec6826d65312.mp3",
+        "lang": "ja",
+        "atomId": "ケーキ",
+        "purpose": "word",
+        "voiceId": "akari",
+        "model": "simba-3.5",
+        "bytes": 14253,
+        "sha256": "a65183d5833acc0c055260b75a3bb2bcc6f28428ad4760cf76daf0cd538f7d1f",
+        "billableChars": 3,
+        "trimmed": "trimmed-padded",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "コップ",
+      "before": {
+        "t": 1,
+        "r": 1,
+        "p": "こっぷ · koppu",
+        "v": "cái cốc / ly",
+        "hv": "Danh từ; đơn vị từ vựng độc lập",
+        "rad": "Từ vựng độc lập (không tách từng ký tự Kana)",
+        "a": "/audio/v1/ja/words/a31086073c22f3aaa86a.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "food"
+        ],
+        "ex": [
+          "コップに水を注ぎます。",
+          "こっぷにみずをそそぎます。",
+          "Rót nước vào cốc.",
+          ""
+        ],
+        "studyDistractors": [
+          "はし",
+          "お皿",
+          "席"
+        ],
+        "exReview": "prerequisite-pending"
+      },
+      "after": {
+        "t": 1,
+        "r": 1,
+        "p": "こっぷ · koppu",
+        "v": "cái cốc / ly",
+        "hv": "Danh từ; đơn vị từ vựng độc lập",
+        "rad": "Từ vựng độc lập (không tách từng ký tự Kana)",
+        "a": "/audio/v1/ja/words/a31086073c22f3aaa86a.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "food"
+        ],
+        "ex": [
+          "コップに水を注ぎます。",
+          "こっぷにみずをそそぎます。",
+          "Rót nước vào cốc.",
+          ""
+        ],
+        "studyDistractors": [
+          "はし",
+          "お皿",
+          "席"
+        ],
+        "exReview": "prerequisite-pending",
+        "audioReview": "needs-phonetic-verification"
+      },
+      "url": "/audio/v1/ja/words/a31086073c22f3aaa86a.mp3",
+      "sha256": "d8d57fd90137d2344cdb85d6f11b87cb9965317c841d884efbd5da9cdf0e6c9d",
+      "bytes": 14061,
+      "lessonId": "r1-t2-u24",
+      "manifestRecord": {
+        "relPath": "/audio/v1/ja/words/a31086073c22f3aaa86a.mp3",
+        "lang": "ja",
+        "atomId": "コップ",
+        "purpose": "word",
+        "voiceId": "akari",
+        "model": "simba-3.5",
+        "bytes": 14061,
+        "sha256": "d8d57fd90137d2344cdb85d6f11b87cb9965317c841d884efbd5da9cdf0e6c9d",
+        "billableChars": 3,
+        "trimmed": "trimmed-padded",
+        "status": "ok"
+      }
+    },
+    {
+      "id": "いいえ",
+      "before": {
+        "t": 1,
+        "r": 1,
+        "p": "iie",
+        "v": "không (lời đáp phủ định lịch sự)",
+        "hv": "Thán từ; đơn vị từ vựng độc lập",
+        "rad": "Kana biểu thị một từ hoàn chỉnh, không tách thành từng âm giả",
+        "a": "/audio/v1/ja/words/9945bb370b065abf7313.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "greeting"
+        ],
+        "ex": [
+          "いいえ。",
+          "iie",
+          "Không ạ.",
+          ""
+        ],
+        "studyDistractors": [
+          "はい",
+          "無",
+          "有"
+        ]
+      },
+      "after": {
+        "t": 1,
+        "r": 1,
+        "p": "iie",
+        "v": "không (lời đáp phủ định lịch sự)",
+        "hv": "Thán từ; đơn vị từ vựng độc lập",
+        "rad": "Kana biểu thị một từ hoàn chỉnh, không tách thành từng âm giả",
+        "a": "/audio/v1/ja/words/9945bb370b065abf7313.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "greeting"
+        ],
+        "ex": [
+          "いいえ。",
+          "iie",
+          "Không ạ.",
+          ""
+        ],
+        "studyDistractors": [
+          "はい",
+          "無",
+          "有"
+        ],
+        "audioReview": "needs-phonetic-verification"
+      },
+      "url": "/audio/v1/ja/words/9945bb370b065abf7313.mp3",
+      "sha256": "2acf9bfc4fec7d0493a93e3ce4b1c507a4914184ea116b285465ca3a36eadf85",
+      "bytes": 13293,
+      "lessonId": "ja:r1:t1:repair-no",
+      "manifestRecord": {
+        "relPath": "/audio/v1/ja/words/9945bb370b065abf7313.mp3",
+        "lang": "ja",
+        "atomId": "いいえ",
+        "purpose": "word",
+        "voiceId": "akari",
+        "model": "simba-3.5",
+        "bytes": 13293,
+        "sha256": "2acf9bfc4fec7d0493a93e3ce4b1c507a4914184ea116b285465ca3a36eadf85",
+        "billableChars": 3,
+        "status": "ok",
+        "trimmed": "trimmed-padded"
+      }
+    }
+  ]
+}

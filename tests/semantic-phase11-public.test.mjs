@@ -24,7 +24,7 @@ test('All eight actual core closure counts unchanged; no graph migration or new 
   let changed=true;while(changed){changed=false;for(const l of d.lessons)if(!done.has(l.id)&&!m.lessonPrerequisiteIssue(d,l,known,memo)){for(const id of l.w)known.add(id);done.add(l.id);changed=true;}}
   assert.deepEqual([d.lessons.length,blocked,done.size,known.size],e,lang);
  }
- const manifest=read('public/data/library-manifest.json');assert.equal(manifest.totalAtoms,30452);assert.equal(manifest.totalLessons,10189);assert.equal(manifest.verificationPolicy.compositionPending,687);assert.equal(manifest.languages.reduce((n,l)=>n+l.sensePendingReview,0),214);assert.equal(manifest.languages.reduce((n,l)=>n+l.audioPendingReview,0),467);
+ const manifest=read('public/data/library-manifest.json');assert.equal(manifest.totalAtoms,30452);assert.equal(manifest.totalLessons,10189);assert.equal(manifest.verificationPolicy.compositionPending,687);assert.equal(manifest.languages.reduce((n,l)=>n+l.sensePendingReview,0),214);assert.equal(manifest.languages.reduce((n,l)=>n+l.audioPendingReview,0),471);
 });
 test('Old mastered four roots await current actual sense, no review/exam/Blitz or duplicate XP, audio holds on both hi',()=>{
  for(const x of ledger.changes){memory.clear();const d=cur[x.lang],l=lesson(d,x.id),p=profile(x.lang,d,l.w);p.bookmarkedAtoms=[x.id];p.reassessedSenseKeys=[m.correctedSenseKey(x.id,x.before)];const original=JSON.stringify(p);

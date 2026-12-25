@@ -24,7 +24,7 @@ test('Exact ten semantic records, two changed phonetics guarded, prior corpus by
  }
  assert.deepEqual(ledger.changes.filter(x=>x.before.p!==x.after.p).map(x=>x.lang+'/'+x.id),['en-AU/bye','en/surgery']);
  const lib=read('public/data/library-manifest.json');assert.equal(lib.totalAtoms,30452);assert.equal(lib.totalLessons,10189);assert.equal(lib.verificationPolicy.compositionPending,687);
- assert.equal(lib.verificationPolicy.themePendingVerification,12447);assert.equal(lib.languages.reduce((n,l)=>n+l.sensePendingReview,0),214);assert.equal(lib.languages.reduce((n,l)=>n+l.audioPendingReview,0),467);
+ assert.equal(lib.verificationPolicy.themePendingVerification,12447);assert.equal(lib.languages.reduce((n,l)=>n+l.sensePendingReview,0),214);assert.equal(lib.languages.reduce((n,l)=>n+l.audioPendingReview,0),471);
 });
 test('Historical proof rejects partial/extra change, altered clip, exact prior topic proof remains intact',()=>{
  const x=ledger.changes[0],mutate=fn=>{const d=structuredClone(corpora[x.lang]);fn(d);return d;};

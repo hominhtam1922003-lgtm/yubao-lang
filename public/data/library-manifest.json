@@ -1,10 +1,10 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2026-12-25T18:45:47.840Z",
+  "generatedAt": "2026-12-25T19:07:34.452Z",
   "languageCount": 8,
   "totalAtoms": 30452,
   "totalLessons": 10189,
-  "totalBytes": 14681349,
+  "totalBytes": 14681525,
   "verificationPolicy": {
     "automatedChecked": 30452,
     "themePendingVerification": 12447,
@@ -213,8 +213,8 @@
         "3": 198,
         "4": 76
       },
-      "bytes": 1312890,
-      "sha256": "2b1a87b38a528003c23913337d3258c441b945671072da6a2be52423e167c427",
+      "bytes": 1313066,
+      "sha256": "25be24f0b205b2d44f079836f8a18a470f3f27b6b93566e56d3eda625c40634c",
       "compositionPending": {
         "pendingAtoms": 245,
         "missingDeclaredAtoms": 245,
@@ -226,7 +226,7 @@
       },
       "quarantinedExamples": 417,
       "missingExamples": 0,
-      "audioPendingReview": 413,
+      "audioPendingReview": 417,
       "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 403,
       "sensePendingReview": 190,

@@ -1,3 +1,4 @@
+import {preJATailCorpus} from './fixtures/ja-tail-audio-legacy-view.mjs';
 import {phase8LessonLayout} from './fixtures/topic-phase9-legacy-view.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +12,7 @@ const {evaluateLessons,buildZeroLeakQuiz}=await mod('src/core/worldStore.ts');
 const {buildExamPlan}=await mod('src/core/examEngine.ts');
 const snap=(known=[],done=[],xp=4321)=>({verifiedAtoms:[...known],provisionalAtoms:[],demotedAtoms:[],completedLessonIds:done,bookmarkedAtoms:[],blitzRings:[],fsrsDueByAtom:{},xp,activeDates:[],todayDate:'',todayLessons:0});
 test('Phase8 exact source 16 independent lexical atoms, four unsafe sibling relations held, old reading, raw example and clip retained',()=>{
- const d=load(),records=source.groups.flatMap(g=>g.records);
+ const d=preJATailCorpus(load()),records=source.groups.flatMap(g=>g.records);
  assert.equal(records.length,16);assert.equal(ledger.atomChanges.length,22);
  for(const q of records){
   const a=d.atoms[q.id],row=ledger.atomChanges.find(x=>x.id===q.id);
