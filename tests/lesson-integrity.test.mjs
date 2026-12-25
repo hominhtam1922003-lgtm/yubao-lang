@@ -10,7 +10,7 @@ async function load(rel) {
   return import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
 }
 const integrity = await load('src/core/lessonIntegrity.ts');
-const {buildZeroLeakQuiz} = await load('src/core/worldStore.ts');
+const {buildZeroLeakQuiz, migrateProgressAtomIds} = await load('src/core/worldStore.ts');
 const atom = (t, v, opts={}) => ({t,v,p:v,...opts});
 const a = {id:'a', t:1,r:1,u:1,tu:1,w:['one'],br:[]};
 const b = {id:'b', t:1,r:1,u:2,tu:2,w:['two'],br:['one']};
@@ -65,4 +65,13 @@ test('all eight actual corpora: quiz answer choices and composition tiles use on
   }
   // Existing public corpus is 30,452 atoms; two age groups and two questions per atom.
   assert.equal(total,121808);
+});
+
+test('public production preserves existing lowercase weekday progress until corpus deduplication ships', () => {
+  const en = JSON.parse(fs.readFileSync(path.join(root, 'public/data/en-world-compiled.json'), 'utf8'));
+  for (const id of ['monday','tuesday','wednesday','thursday','friday','saturday','sunday']) {
+    assert.ok(en.atoms[id] && en.atoms[id[0].toUpperCase()+id.slice(1)]);
+  }
+  const snapshot = {verifiedAtoms:['monday','Monday'], fsrsDueByAtom:{monday:'2026-12-25T00:00:00Z',Monday:'2026-12-26T00:00:00Z'}};
+  assert.strictEqual(migrateProgressAtomIds(snapshot, 'en'), snapshot);
 });

@@ -185,17 +185,8 @@ export function getAtomComponents(atomId: string, corpus: CompiledCorpus): strin
   return [];
 }
 
-const LEGACY_ATOM_MIGRATIONS: Partial<Record<LangId, Record<string, string>>> = {
-  en: {
-    monday: 'Monday',
-    tuesday: 'Tuesday',
-    wednesday: 'Wednesday',
-    thursday: 'Thursday',
-    friday: 'Friday',
-    saturday: 'Saturday',
-    sunday: 'Sunday',
-  },
-};
+// The public deployment still has independently addressable lowercase EN weekday IDs. Activate their migration only together with the corpus deduplication release.
+const LEGACY_ATOM_MIGRATIONS: Partial<Record<LangId, Record<string, string>>> = {};
 
 export function migrateProgressAtomIds(snap: ProgressSnapshot, lang: LangId): ProgressSnapshot {
   const map = LEGACY_ATOM_MIGRATIONS[lang];
