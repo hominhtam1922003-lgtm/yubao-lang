@@ -71,5 +71,5 @@ test('Corrected status preserves full public AU corpus and UI separate from unre
  assert.match(ui,/data-testid="meaning-reassessment-pending"/);
  assert.match(ui,/senseReview === 'needs-character-sense-verification'/);
  const m=read('public/data/library-manifest.json');
- assert.equal(m.totalAtoms,30450);assert.equal(m.totalLessons,10187);assert.equal(m.verificationPolicy.compositionPending,688);
+ assert.equal(m.totalAtoms,30450);assert.equal(m.totalLessons,10187);assert.equal(m.verificationPolicy.compositionPending,687);
 });

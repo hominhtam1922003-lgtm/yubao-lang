@@ -6,7 +6,7 @@ import {build} from 'esbuild';
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 const source=read('tests/fixtures/ja-lexical-phase8-public.json'),ledger=source,load=()=>read('public/data/ja-world-compiled.json');
 async function mod(entry){const out=await build({entryPoints:[entry],bundle:true,format:'esm',platform:'node',write:false});return import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'))}
-const {exactComponents,lessonPrerequisiteIssue,studyGate,inspectSentence,isUsableExample,planThemeLessons}=await mod('src/core/lessonIntegrity.ts');
+const {exactComponents,lessonPrerequisiteIssue,studyGate,inspectSentence,isUsableExample,planThemeLessons,correctedSenseKey}=await mod('src/core/lessonIntegrity.ts');
 const {evaluateLessons,buildZeroLeakQuiz}=await mod('src/core/worldStore.ts');
 const {buildExamPlan}=await mod('src/core/examEngine.ts');
 const snap=(known=[],done=[],xp=4321)=>({verifiedAtoms:[...known],provisionalAtoms:[],demotedAtoms:[],completedLessonIds:done,bookmarkedAtoms:[],blitzRings:[],fsrsDueByAtom:{},xp,activeDates:[],todayDate:'',todayLessons:0});
@@ -52,7 +52,7 @@ test('Fresh or completed-only profiles cannot jump; ideal earlier study opens ac
   assert.equal(studyGate(d,neo,new Set(),evaluateLessons(d,fake,'ring-wave').statusByLesson),null);assert.notEqual(evaluateLessons(d,fake,'ring-wave').statusByLesson.get(neo.id),'verified');
   const before=d.lessons.slice(0,d.lessons.indexOf(neo)),known=new Set(),done=[];
   for(const l of before){if(!lessonPrerequisiteIssue(d,l,known)){l.w.forEach(k=>known.add(k));done.push(l.id)}}
-  const p=snap(known,done),s=evaluateLessons(d,p,'ring-wave');assert.equal(studyGate(d,neo,known,s.statusByLesson),null,neo.id);assert.equal(s.nextActiveLesson?.id,neo.id);
+  const p=snap(known,done);p.reassessedSenseKeys=[...known].filter(id=>d.atoms[id].senseReview==='corrected-meaning-needs-reassessment').map(id=>correctedSenseKey(id,d.atoms[id]));const s=evaluateLessons(d,p,'ring-wave');assert.equal(studyGate(d,neo,known,s.statusByLesson),null,neo.id);assert.equal(s.nextActiveLesson?.id,neo.id);
   const theme=planThemeLessons(d,'food',known,s.statusByLesson,'ring-wave');assert.equal(theme.starterLesson?.id,neo.id);
   const quiz=buildZeroLeakQuiz(d,neo,{ageGroup:'adult',masteredAtomIds:known});assert.equal(quiz.length,neo.w.length*2,neo.id);
   for(const q of quiz){const a=d.atoms[q.atomId];assert.ok(q.options.length>=3,q.atomId+' insufficient choices');assert.ok(q.options.every(o=>o.value===q.atomId||known.has(o.value)&&a.studyDistractors.includes(o.value)));assert.ok(q.kind!=='compose-word'&&q.kind!=='context-cloze');}
@@ -79,6 +79,6 @@ test('Phase8 manifest, registry, prior examples and graph counters exactly match
  const d=load(),m=read('public/data/library-manifest.json'),ja=m.languages.find(l=>l.id==='ja'),{LANGUAGE_REGISTRY,getTotalLibraryAtoms,getTotalLibraryLessons}=await mod('src/core/languageRegistry.ts'),j=LANGUAGE_REGISTRY.find(l=>l.id==='ja');
  assert.equal(m.totalAtoms,30450);assert.equal(m.totalLessons,10187);assert.equal(getTotalLibraryAtoms(),30450);assert.equal(getTotalLibraryLessons(),10187);assert.equal(j.lessonCountHint,870);assert.equal(ja.lessonCount,870);
  assert.deepEqual(ja.tierCounts,{1:1388,2:901,3:198,4:76});assert.deepEqual([ja.compositionPending.pendingAtoms,ja.compositionPending.pendingLessons,ja.compositionPending.graphReachableLessons],[245,152,718]);
- assert.equal(m.verificationPolicy.compositionPending,688);assert.equal(m.languages.reduce((s,row)=>s+row.compositionPending.pendingLessons,0),331);assert.equal(m.languages.reduce((s,row)=>s+row.compositionPending.graphReachableLessons,0),9856);assert.equal(m.languages.reduce((s,row)=>s+row.quarantinedExamples,0),13612);
+ assert.equal(m.verificationPolicy.compositionPending,687);assert.equal(m.languages.reduce((s,row)=>s+row.compositionPending.pendingLessons,0),330);assert.equal(m.languages.reduce((s,row)=>s+row.compositionPending.graphReachableLessons,0),9857);assert.equal(m.languages.reduce((s,row)=>s+row.quarantinedExamples,0),13628);
  assert.ok(j.tiersVi[0].includes('1.388')&&j.tiersVi[1].includes('901'));
 });

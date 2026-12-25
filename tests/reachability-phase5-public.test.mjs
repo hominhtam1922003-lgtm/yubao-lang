@@ -80,7 +80,7 @@ test('Public fallback book counts and tier claims reflect phase5 exact manifests
 test('Every real corpus: composition manifest/audit pending counts match the strict runtime (no false semantic certification)',async()=>{
  const {compositionSummary}=await import('../scripts/composition-summary.mjs');const m=read('public/data/library-manifest.json');let total=0,pendingLessons=0,graph=0;
  for(const row of m.languages){const d=load(row.id),all=new Set(Object.keys(d.atoms)),actual=compositionSummary(d);assert.deepEqual(row.compositionPending,actual);assert.equal(actual.pendingAtoms,Object.keys(d.atoms).filter(id=>exactComponents(d,id)===null).length);assert.ok(actual.pendingLessons<=d.lessons.filter(l=>lessonPrerequisiteIssue(d,l,all)!==null).length);const known=new Set(),done=new Set();let change=true;while(change){change=false;for(const l of d.lessons)if(!done.has(l.id)&&!lessonPrerequisiteIssue(d,l,known)){l.w.forEach(w=>known.add(w));done.add(l.id);change=true}}assert.ok(actual.graphReachableLessons>=done.size);assert.ok(actual.graphReachableAtoms>=known.size);total+=actual.pendingAtoms;pendingLessons+=actual.pendingLessons;graph+=actual.graphReachableLessons;}
- assert.equal(total,688);assert.equal(pendingLessons,331);assert.equal(graph,9856);assert.equal(m.verificationPolicy.compositionPending,total);
+ assert.equal(total,687);assert.equal(pendingLessons,330);assert.equal(graph,9857);assert.equal(m.verificationPolicy.compositionPending,total);
 });
 
 
