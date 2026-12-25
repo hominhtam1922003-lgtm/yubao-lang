@@ -50,3 +50,4 @@ for(const [name,mutate] of [
 ])test('reject '+name,()=>{let f=fixture();mutate(f);assert.throws(()=>planBulk(f))});
 test('retained bytes altered -> inverse fails',()=>{const f=fixture(),p=planBulk(f);assert.throws(()=>reverseBulk(p.buffers,p.manifest,p.proof,r=>r===oldPath?{sha256:h3,bytes:20}:f.stat(r),themeUpdate))});
 test('modified proof corpus/manifest -> inverse fails',()=>{const f=fixture(),p=planBulk(f);p.manifest.files.old.bytes++;assert.throws(()=>reverseBulk(p.buffers,p.manifest,p.proof,f.stat,themeUpdate))});
+test('bounded grouped bulk admission rejects >100 entries before any partial plan',()=>{const f=fixture();f.ledger.entries=Array.from({length:101},()=>f.ledger.entries[0]);assert.throws(()=>planBulk(f));});

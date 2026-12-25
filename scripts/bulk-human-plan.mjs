@@ -3,7 +3,7 @@ import {verifyToneEvidence,verifyIsolatedPitchCorroboration,verifySingleSyllable
 import {createHash} from 'node:crypto';
 export const STATUS='human-recorded-text-verified-needs-native-review';
 const LOCALE={zh:'zh-CN',en:'en-US','en-AU':'en-AU',ja:'ja-JP',ko:'ko-KR',th:'th-TH',de:'de-DE',fr:'fr-FR'};
-const LICENSE={'CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/','CC BY-SA 4.0':'https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 3.0':'https://creativecommons.org/licenses/by-sa/3.0/','CC0 1.0':'https://creativecommons.org/publicdomain/zero/1.0/'};
+const LICENSE={'CC BY 2.0 fr':'https://creativecommons.org/licenses/by/2.0/fr/deed.en','CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/','CC BY-SA 4.0':'https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 3.0':'https://creativecommons.org/licenses/by-sa/3.0/','CC0 1.0':'https://creativecommons.org/publicdomain/zero/1.0/'};
 const H=/^[0-9a-f]{64}$/;
 const hash=x=>createHash('sha256').update(x).digest('hex'), json=x=>Buffer.from(JSON.stringify(x)), clone=structuredClone;
 const key=r=>r.split('?')[0].split('/').at(-1).replace(/\.mp3$/,'');
@@ -16,6 +16,7 @@ const licenseUrl=r=>LICENSE[r.sourceLicense];
 const https=s=>{try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port}catch{return false}};
 const host=s=>new URL(s).hostname;
 const sourceHosts={
+ 'wei-gao-human':[['commons.wikimedia.org'],['upload.wikimedia.org']],
  'commons-human':[['commons.wikimedia.org'],['upload.wikimedia.org']],
  'lingua-libre-human':[['commons.wikimedia.org','lingualibre.org'],['upload.wikimedia.org','lingualibre.org']],
  'audio-cmn-human':[['github.com'],['raw.githubusercontent.com']],
@@ -28,14 +29,14 @@ function recordCheck(q,atom,stat) {
  const r=q.record;
  assert.ok(LOCALE[q.lang]);assert.deepEqual([r.atomId,r.lang,r.locale,r.audioText,r.expectedPronunciation],[q.id,q.lang,LOCALE[q.lang],q.id,atom.p]);
  assert.deepEqual([r.humanRecorded,r.aiGenerated,r.nativeReviewed,r.reviewStatus],[true,false,false,'NEEDS_HUMAN_REVIEW']);
- assert.ok(['commons-human','lingua-libre-human','wanikani-human','shtooka-human','tatoeba-human','audio-cmn-human'].includes(r.provider));
+ assert.ok(['commons-human','lingua-libre-human','wanikani-human','shtooka-human','tatoeba-human','audio-cmn-human','wei-gao-human'].includes(r.provider));
  assert.ok(r.speakerAttribution&&r.sourceRecordingTitle&&r.sourceLocaleEvidence&&r.attribution&&r.modifications);
  assert.ok(https(r.sourcePage)&&https(r.sourceDownloadURL)&&licenseUrl(r)&&licenseUrl(r)===r.sourceLicenseURL);const hosts=sourceHosts[r.provider];assert.ok(hosts[0].includes(host(r.sourcePage))&&hosts[1].includes(host(r.sourceDownloadURL)),'unapproved source host');if(r.provider==='audio-cmn-human')assert.ok(new URL(r.sourcePage).pathname.startsWith('/hugolpz/audio-cmn/')&&new URL(r.sourceDownloadURL).pathname.startsWith('/hugolpz/audio-cmn/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/'),'pinned Audio-CMN source required');if(r.provider==='wanikani-human')assert.ok(new URL(r.sourcePage).pathname.toLowerCase().startsWith('/tofugu/'),'official source repository required');
  assert.match(r.sourceSHA256,H);assert.ok(r.sourceBytes>0);
  assert.equal(r.relPath,canonicalPath(q.lang,r.sha256));inspect(stat,r.relPath,r.sha256,r.bytes);
  assert.ok(r.truePeakDb<=-3&&r.lufsI>=-23&&r.lufsI<=-18&&r.clippedRatio===0);
  assert.ok(r.headSilenceSeconds>=.14&&r.tailSilenceSeconds>=.19&&r.durationSeconds>0);
- const t=r.transcriptVerification;const aliasStatus=t.status==='VERIFIED_PHONETIC_EQUIVALENCE_TWO_OFFLINE_MODELS',pairStatus=t.status==='VERIFIED_EXACT_LEXICAL_PAIR_TWO_OFFLINE_MODELS';assert.deepEqual([t.noPrompt,t.nativeAccentToneVerified],[true,false]);assert.ok(t.status==='VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS'||((aliasStatus||pairStatus)&&r.provider==='audio-cmn-human'));
+ const t=r.transcriptVerification;const aliasStatus=t.status==='VERIFIED_PHONETIC_EQUIVALENCE_TWO_OFFLINE_MODELS',pairStatus=t.status==='VERIFIED_EXACT_LEXICAL_PAIR_TWO_OFFLINE_MODELS';assert.deepEqual([t.noPrompt,t.nativeAccentToneVerified],[true,false]);assert.ok(t.status==='VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS'||((aliasStatus||pairStatus)&&['audio-cmn-human','wei-gao-human'].includes(r.provider)));
  assert.equal(t.rawAndNormalized.length,4);
  const stages=['original','final'];let models;
  for(const stage of stages){const rows=t.rawAndNormalized.filter(x=>x.stage===stage);assert.equal(rows.length,2);const names=rows.map(x=>x.model).sort();assert.equal(new Set(names).size,2);assert.ok(names.every(m=>ASR_MODELS.has(m)));if(!aliasStatus&&!pairStatus)assert.ok(rows.every(x=>normalize(x.transcript)===normalize(q.id)),'raw/final dual ASR mismatch');if(models)assert.deepEqual(names,models);models=names;}
@@ -46,10 +47,10 @@ function recordCheck(q,atom,stat) {
  assert.ok(e.localeEvidenceRef&&e.lexicalEvidenceRef&&e.qaReportSHA256&&H.test(e.qaReportSHA256));
  assert.ok(['user-audition-approved','strict-two-model-human-source'].includes(e.disposition));
  if(e.disposition==='user-audition-approved')assert.equal(r.userAuditionApprovedSoundQuality,true);
- if(r.provider==='audio-cmn-human'){
+ if(['audio-cmn-human','wei-gao-human'].includes(r.provider)){
   assert.equal(q.lang,'zh');const cmn=q.mandarinSourceRow,ph=q.mandarinToneEvidence;assert.ok(cmn&&ph);
   assert.deepEqual([cmn.atomId,cmn.text,cmn.pinyin,cmn.meaningVI,cmn.sourceUrl,cmn.sourceBytes],[q.id,q.id,atom.p,atom.v,r.sourceDownloadURL,r.sourceBytes]);
-  assert.deepEqual([ph.rawSourceSHA256,ph.finalSHA256],[r.sourceSHA256,r.sha256]);assert.equal(q.action,'replace');if(aliasStatus){const v=verifySingleSyllableASR(cmn,t.rawAndNormalized.map(x=>({...x,variant:x.stage==='original'?'raw':'final'})),q.mandarinAliases);assert.equal(v.status,t.status);assert.equal(t.characterIdentityCertified,false);assert.deepEqual(t.phoneticAliasEvidence,v.rows);}if(pairStatus){const v=verifyWholeWordASR(cmn,t.rawAndNormalized.map(x=>({...x,variant:x.stage==='original'?'raw':'final'})),q.mandarinOrthographyPair);assert.equal(v.status,t.status);assert.deepEqual(t.lexicalPairEvidence,v.rows);}assert.deepEqual([cmn.oldAudioUrl,cmn.oldSha256,cmn.oldBytes],[q.before.a,q.oldRecord.sha256,q.oldRecord.bytes]);
+  assert.deepEqual([ph.rawSourceSHA256,ph.finalSHA256],[r.sourceSHA256,r.sha256]);if(r.provider==='audio-cmn-human')assert.equal(ph.exactSourceGitBlobVerified,true);else {assert.equal(ph.exactPublishedSourceSHA1Verified,true);assert.equal(r.sourcePublishedSHA1,cmn.sourcePublishedSHA1);assert.match(r.sourcePublishedSHA1,/^[0-9a-f]{40}$/);assert.equal(r.speakerAttribution,'Wei Gao, Vion Nicolas');assert.equal(r.sourceLicense,'CC BY 2.0 fr');assert.equal(cmn.sourceDistinctFromHeld,true);assert.ok(r.sourcePage.startsWith('https://commons.wikimedia.org/wiki/File:Zh-'));}assert.equal(q.action,'replace');if(aliasStatus){const v=verifySingleSyllableASR(cmn,t.rawAndNormalized.map(x=>({...x,variant:x.stage==='original'?'raw':'final'})),q.mandarinAliases);assert.equal(v.status,t.status);assert.equal(t.characterIdentityCertified,false);assert.deepEqual(t.phoneticAliasEvidence,v.rows);}if(pairStatus){const v=verifyWholeWordASR(cmn,t.rawAndNormalized.map(x=>({...x,variant:x.stage==='original'?'raw':'final'})),q.mandarinOrthographyPair);assert.equal(v.status,t.status);assert.deepEqual(t.lexicalPairEvidence,v.rows);}assert.deepEqual([cmn.oldAudioUrl,cmn.oldSha256,cmn.oldBytes],[q.before.a,q.oldRecord.sha256,q.oldRecord.bytes]);
   if(ph.method==='isolated-f0-corroboration-v1')verifyIsolatedPitchCorroboration(cmn,ph);else if(ph.method==='compound-source-text-pitch-stability-v1')verifyCompoundSourceTextStability(cmn,ph);else verifyToneEvidence(cmn,ph);
  }
  return r;
@@ -79,13 +80,13 @@ function updateCounts(d,n,topicUpdate){for(const k of counters){assert.ok(Number
 export function planBulk({raw,manifest,manifestRaw,ledger,base,stat,evidenceStat,mandarinAliasMap,mandarinPairs,topicUpdate}) {
  assert.match(base,/^[0-9a-f]{40}$/);assert.equal(ledger.base,base);assert.equal(hash(manifestRaw),ledger.oldManifestSHA);assert.deepEqual(JSON.parse(manifestRaw),manifest);
  assert.equal(typeof evidenceStat,"function","independent raw and QA artifact observations required");assert.equal(ledger.schemaVersion,1);assert.ok(/^\d{4}-\d{2}-\d{2}T.*Z$/.test(ledger.releaseUtc));
- assert.ok(ledger.entries.length>=1&&ledger.entries.length<=50);
+ assert.ok(ledger.entries.length>=1&&ledger.entries.length<=100);
  const m=clone(manifest),d={},languages={},entries=[];
  const named=new Set(),hashes=new Set(Object.values(m.files).map(x=>x.sha256).filter(Boolean)),sources=new Set(),active=new Set(Object.values(m.files).map(x=>x.relPath));const claimed=new Map();
  for(const [lang,b] of Object.entries(raw)){d[lang]=JSON.parse(b);for(const [id,a] of Object.entries(d[lang].atoms)){if(a.a){const p=rawPath(a.a);if(!claimed.has(p))claimed.set(p,[]);claimed.get(p).push([lang,id])}}}
  for(const q of ledger.entries){
-  if(q.record.provider==="audio-cmn-human"&&q.record.transcriptVerification.status==="VERIFIED_PHONETIC_EQUIVALENCE_TWO_OFFLINE_MODELS"){assert.ok(mandarinAliasMap);for(const [k,v] of Object.entries(q.mandarinAliases)){assert.deepEqual(v,mandarinAliasMap[k],"alias source evidence drift")}}
-  if(q.record.provider==="audio-cmn-human"&&q.record.transcriptVerification.status==="VERIFIED_EXACT_LEXICAL_PAIR_TWO_OFFLINE_MODELS")assert.deepEqual(q.mandarinOrthographyPair,mandarinPairs?.[q.id],"dictionary lexical pair evidence drift");
+  if(["audio-cmn-human","wei-gao-human"].includes(q.record.provider)&&q.record.transcriptVerification.status==="VERIFIED_PHONETIC_EQUIVALENCE_TWO_OFFLINE_MODELS"){assert.ok(mandarinAliasMap);for(const [k,v] of Object.entries(q.mandarinAliases)){assert.deepEqual(v,mandarinAliasMap[k],"alias source evidence drift")}}
+  if(["audio-cmn-human","wei-gao-human"].includes(q.record.provider)&&q.record.transcriptVerification.status==="VERIFIED_EXACT_LEXICAL_PAIR_TWO_OFFLINE_MODELS")assert.deepEqual(q.mandarinOrthographyPair,mandarinPairs?.[q.id],"dictionary lexical pair evidence drift");
   const {lang,id}=q,k=lang+'|'+id;assert.ok(!named.has(k),'duplicate target');named.add(k);
   assert.ok(d[lang]);assert.equal(hash(raw[lang]),ledger.oldCorpusSHA[lang]);const x=d[lang],before=x.atoms[id];
   assert.ok(['replace','append-root'].includes(q.action));
@@ -102,7 +103,7 @@ export function planBulk({raw,manifest,manifestRaw,ledger,base,stat,evidenceStat
    assert.ok(topicUpdate);pos=addCheck(x,q);recordCheck(q,q.atom,stat);newAtom={...q.atom,a:canonicalUrl(lang,q.record.sha256),audioVerification:STATUS};
    x.lessons.splice(pos+1,0,clone(q.lesson));updateCounts(x,1,()=>{}); // update catalog after insertion below
   }
-  const r=q.record;assert.deepEqual(evidenceStat(q),{rawSHA256:r.sourceSHA256,rawBytes:r.sourceBytes,qaReportSHA256:q.evidence.qaReportSHA256,...(r.provider==="audio-cmn-human"?{rawGitBlobSHA:q.mandarinSourceRow.sourceGitBlobSHA}:{})},"raw and QA artifact identity");assert.ok(!hashes.has(r.sha256)&&!sources.has(r.sourceSHA256)&&!m.files[key(r.relPath)]&&!active.has(r.relPath),'duplicate bytes/source/path or prefix collision');
+  const r=q.record;assert.deepEqual(evidenceStat(q),{rawSHA256:r.sourceSHA256,rawBytes:r.sourceBytes,qaReportSHA256:q.evidence.qaReportSHA256,...(r.provider==="audio-cmn-human"?{rawGitBlobSHA:q.mandarinSourceRow.sourceGitBlobSHA}:r.provider==="wei-gao-human"?{rawPublishedSHA1:q.mandarinSourceRow.sourcePublishedSHA1}:{})},"raw and QA artifact identity");assert.ok(!hashes.has(r.sha256)&&!sources.has(r.sourceSHA256)&&!m.files[key(r.relPath)]&&!active.has(r.relPath),'duplicate bytes/source/path or prefix collision');
   // Existing prior same raw source forbidden too: no cross-fanout.
   assert.ok(!Object.values(manifest.files).some(v=>v.sourceSHA256===r.sourceSHA256),'raw source already used');
   hashes.add(r.sha256);sources.add(r.sourceSHA256);active.add(r.relPath);
