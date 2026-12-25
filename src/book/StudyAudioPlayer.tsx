@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { isAtomAudioPending } from '../core/audioReviewPolicy';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Headphones, Pause, Play, Repeat, SkipBack, SkipForward, Square } from 'lucide-react';
 import type { CompiledAtom } from '../core/types';
 import { playHanziAudioAsync, stopHanziAudio } from '../core/audio';
@@ -27,12 +28,13 @@ interface StudyAudioPlayerProps {
  */
 export function StudyAudioPlayer({
   title,
-  tracks,
+  tracks: sourceTracks,
   audioBaseUrl,
   bcp47,
   audioRate,
   onActiveTrackChange,
 }: StudyAudioPlayerProps) {
+  const tracks = useMemo(() => sourceTracks.filter(track => !isAtomAudioPending(track.atom)), [sourceTracks]);
   const [playing, setPlaying] = useState(false);
   const [idx, setIdx] = useState(0);
   const [echoSlow, setEchoSlow] = useState(false);

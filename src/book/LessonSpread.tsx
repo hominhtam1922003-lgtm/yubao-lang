@@ -1,3 +1,4 @@
+import { isAtomAudioPending } from '../core/audioReviewPolicy';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { masteredAtoms, inspectSentence, safeAnnotation, exactComponents, isUsableExample } from '../core/lessonIntegrity';
 import {
@@ -233,7 +234,11 @@ export function LessonSpread({
   const activeLangSpec = FOREST_LANGUAGES.find((l) => l.id === meta.lang) ?? FOREST_LANGUAGES[0];
   const isCjkLike = meta.lang === 'zh' || meta.lang === 'ja';
   const speak = (text: string, audioRelPath?: string, rate = profile.audioRate, keyOverride?: string) =>
-    playHanziAudio(text, audioRelPath, corpus.audioBaseUrl, rate, keyOverride, meta.bcp47);
+    {
+      const contextId = keyOverride?.startsWith('ex:') || keyOverride?.startsWith('qcloze:') ? keyOverride.slice(keyOverride.indexOf(':') + 1) : undefined;
+      if (isAtomAudioPending(corpus.atoms[text]) || (contextId && isAtomAudioPending(corpus.atoms[contextId]))) return;
+      playHanziAudio(text, audioRelPath, corpus.audioBaseUrl, rate, keyOverride, meta.bcp47);
+    };
 
   const decayingRoots = useMemo(
     () => findDecayingRootPrerequisites(lesson, progress, corpus),
@@ -305,7 +310,7 @@ export function LessonSpread({
   // Pre-warm zero-clip padded WAV audio for all words in this lesson on mount
   useEffect(() => {
     preloadPaddedAudio(
-      lesson.w.map((id) => corpus.atoms[id]?.a),
+      lesson.w.filter(id => !isAtomAudioPending(corpus.atoms[id])).map((id) => corpus.atoms[id]?.a),
       corpus.audioBaseUrl,
     );
   }, [lesson.id, corpus]);
@@ -367,7 +372,7 @@ export function LessonSpread({
   // Single-word Echo Shadowing: Listen clear (0.68–0.70x) -> Pause -> Slow confirm -> Repeat pause
   const handleShadowWord = async (wordId: string) => {
     const a = corpus.atoms[wordId];
-    if (!a) return;
+    if (!a || isAtomAudioPending(a)) return;
     if (shadowCue && !isPlayingAll) {
       stopPlayAll();
       stopHanziAudio();
@@ -415,7 +420,7 @@ export function LessonSpread({
       if (shadowRunIdRef.current !== runId) return;
       const id = lesson.w[idx];
       const a = corpus.atoms[id];
-      if (!a) continue;
+      if (!a || isAtomAudioPending(a)) continue;
       if (phase === 'learn' && !canSelectStudyWord(idx)) break;
       setSelectedIdx(idx);
 
@@ -691,7 +696,7 @@ export function LessonSpread({
     if (!raw) return;
     const normIn = normalizeRecallInput(raw);
     const normWord = normalizeRecallInput(q.atomId);
-    const normPy = normalizeRecallInput(q.atom.p || '');
+    const normPy = q.atom.readingReview || q.atom.audioReview ? '' : normalizeRecallInput(q.atom.p || '');
     const isOk =
       Boolean(normIn) &&
       (normIn === normWord || (normPy.length > 0 && normIn === normPy) || raw.toLowerCase() === q.atomId.toLowerCase());
@@ -730,7 +735,7 @@ export function LessonSpread({
   };
 
   const handleToggleMic = () => {
-    if (!curAtom) return;
+    if (!curAtom || curAtom.audioReview || curAtom.readingReview) return;
     if (micState?.status === 'listening') {
       stopMicRef.current?.();
       stopMicRef.current = null;
@@ -1198,6 +1203,9 @@ export function LessonSpread({
               ) : null;
             })()}
 
+            {curAtom.readingReview && <div className="bk-hint-banner" data-testid="kanji-reading-review">Âm On/Kun tham khảo theo từ; không phải một cách phát âm riêng lẻ bắt buộc.</div>}
+            {curAtom.senseReview && <div className="bk-hint-banner">Nghĩa ghi nhớ của chữ đang chờ đối chiếu theo từ; chưa dùng cho thi thử.</div>}
+            {isAtomAudioPending(curAtom) && <div className="bk-hint-banner" data-testid="audio-review-pending">Âm thanh đang chờ đối chiếu phiên âm. Chưa dùng để đánh giá nghe.</div>}
             {curAtom.ex && curAtom.ex[0] && !safeExample && <div className="bk-hint-banner">Câu ví dụ chờ đủ kiến thức tiên quyết hoặc xác minh ngôn ngữ.</div>}
             {safeExample && curAtom.ex && curAtom.ex[0] && (
               <div className="bk-example-box" data-testid="word-example">
@@ -1206,6 +1214,7 @@ export function LessonSpread({
                   className="bk-icon-btn is-sm"
                   title="Nghe câu ví dụ"
                   aria-label="Nghe câu ví dụ"
+                  disabled={isAtomAudioPending(curAtom)}
                   onClick={() =>
                     speak(curAtom.ex![0], curAtom.ex![3] || '', profile.audioRate, `ex:${curWordId}`)
                   }
@@ -1228,6 +1237,8 @@ export function LessonSpread({
                 type="button"
                 className={`bk-paper-btn ${playingAudioKey === normalAudioKey ? 'is-playing' : ''}`}
                 data-testid="btn-audio-normal"
+                disabled={isAtomAudioPending(curAtom)}
+                title={isAtomAudioPending(curAtom) ? 'Âm thanh đang chờ xác minh' : undefined}
                 aria-pressed={playingAudioKey === normalAudioKey}
                 onClick={() => {
                   stopPlayAll();
@@ -1243,6 +1254,8 @@ export function LessonSpread({
                 type="button"
                 className={`bk-paper-btn ${playingAudioKey === slowAudioKey ? 'is-playing' : ''}`}
                 data-testid="btn-audio-slow"
+                disabled={isAtomAudioPending(curAtom)}
+                title={isAtomAudioPending(curAtom) ? 'Âm thanh đang chờ xác minh' : undefined}
                 aria-pressed={playingAudioKey === slowAudioKey}
                 onClick={() => {
                   stopPlayAll();
@@ -1255,6 +1268,8 @@ export function LessonSpread({
                 type="button"
                 className={`bk-paper-btn ${shadowCue && !isPlayingAll ? 'is-playing' : ''}`}
                 data-testid="btn-audio-shadow"
+                disabled={isAtomAudioPending(curAtom)}
+                title={isAtomAudioPending(curAtom) ? 'Âm thanh đang chờ xác minh' : undefined}
                 aria-pressed={Boolean(shadowCue && !isPlayingAll)}
                 onClick={() => void handleShadowWord(curWordId)}
               >
@@ -1265,6 +1280,8 @@ export function LessonSpread({
                 className={`bk-paper-btn ${micState?.status === 'listening' ? 'is-listening' : ''}`}
                 data-testid="btn-speak-mic"
                 aria-pressed={micState?.status === 'listening'}
+                disabled={Boolean(curAtom.audioReview || curAtom.readingReview)}
+                title={curAtom.audioReview || curAtom.readingReview ? "Đọc và âm thanh đang chờ xác minh" : undefined}
                 onClick={handleToggleMic}
               >
                 {micState?.status === 'listening' ? <MicOff size={14} /> : <Mic size={14} />}
@@ -1778,6 +1795,7 @@ export function LessonSpread({
                   <button
                     type="button"
                     className="bk-paper-btn"
+                    disabled={isAtomAudioPending(curAtom)}
                     onClick={() => speak(curWordId, curAtom.a, profile.audioRate, `lock:${curWordId}`)}
                   >
                     <Volume2 size={15} /> Nghe lại「{curWordId} · {curAtom.p}」
@@ -2190,7 +2208,7 @@ export function LessonSpread({
                         {answered && <div className="bk-cloze-vi">{q.clozeSentence.vi}</div>}
                         <button
                           type="button"
-                          disabled={!answered}
+                          disabled={!answered || isAtomAudioPending(q.atom)}
                           className="bk-mini-btn"
                           onClick={() =>
                             answered && speak(q.clozeSentence!.fullZh, q.clozeSentence!.audio || '', profile.audioRate, `qcloze:${q.atomId}`)
@@ -2207,6 +2225,7 @@ export function LessonSpread({
                           <button
                             type="button"
                             className="bk-mini-btn"
+                            disabled={isAtomAudioPending(q.atom)}
                             onClick={() => speak(q.atomId, q.atom.a, profile.audioRate, `qcmp:${q.atomId}`)}
                           >
                             <Volume2 size={13} /> Nghe từ mẫu
@@ -2246,7 +2265,7 @@ export function LessonSpread({
                           <button
                             type="button"
                             className="bk-mini-btn"
-                            disabled={q.kind !== 'hz-to-vi' && !answered}
+                            disabled={isAtomAudioPending(q.atom) || (q.kind !== 'hz-to-vi' && !answered)}
                           onClick={() => speak(q.atomId, q.atom.a, profile.audioRate, `qprompt:${q.atomId}`)}
                           >
                             <Volume2 size={13} /> {q.kind === 'hz-to-vi' ? 'Nghe lại' : 'Nghe âm gợi ý'}
@@ -2300,13 +2319,13 @@ export function LessonSpread({
                           type="text"
                           className={`bk-typing-input ${answered ? (isCorrect ? 'is-ok' : 'is-err') : ''}`}
                           data-testid="input-typing-recall"
-                          aria-label={`Gõ từ hoặc ${meta.phoneticLabel} đúng`}
+                          aria-label={q.atom.readingReview || q.atom.audioReview ? "Gõ chữ hoặc từ đúng" : `Gõ từ hoặc ${meta.phoneticLabel} đúng`}
                           autoComplete="off"
                           autoCapitalize="off"
                           spellCheck={false}
                           disabled={answered}
                           value={typingAnswer}
-                          placeholder={`Gõ ${activeLangSpec.nameVi} hoặc ${meta.phoneticLabel}...`}
+                          placeholder={q.atom.readingReview || q.atom.audioReview ? "Gõ chữ hoặc từ đúng..." : `Gõ ${activeLangSpec.nameVi} hoặc ${meta.phoneticLabel}...`}
                           onChange={(e) => setTypingAnswer(e.target.value)}
                         />
                         <button
@@ -2331,7 +2350,7 @@ export function LessonSpread({
                         )}
                         {typingHintShown && !answered && (
                           <span className="bk-typing-hint-pill" data-testid="typing-hint-text">
-                            Mở đầu: <strong>{(q.atom.p || q.atomId).slice(0, 2)}…</strong> ({q.atomId.length} ký tự)
+                            Mở đầu: <strong>{(isAtomAudioPending(q.atom) ? q.atomId : (q.atom.p || q.atomId)).slice(0, 2)}…</strong> ({q.atomId.length} ký tự)
                           </span>
                         )}
                       </div>

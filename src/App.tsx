@@ -51,6 +51,8 @@ import {
 } from './core/authClient';
 import { setActiveProgressProfileId, saveProgress, isCanonicalEnglishCorpus, confirmCanonicalEnglishCorpus } from './core/worldStore';
 import { stopHanziAudio } from './core/audio';
+import { registerCorpusAudioReview } from './core/audioReviewPolicy';
+import { CORPUS_REVISION, decodeReleaseCorpus } from './core/corpusRevision';
 import { playPageFlipSound, setFoleyEnabled } from './core/pageSound';
 import { withBase } from './core/assetUrl';
 import { masteredAtoms, planThemeLessons, studyGate } from './core/lessonIntegrity';
@@ -58,14 +60,14 @@ import { masteredAtoms, planThemeLessons, studyGate } from './core/lessonIntegri
 async function fetchLanguageCorpus(lang: LangId, cache: Map<LangId, CompiledCorpus>, signal?: AbortSignal): Promise<CompiledCorpus> {
   const cached = cache.get(lang);
   if (cached) return cached;
-  const res = await fetch(withBase(`/data/${lang}-world-compiled.json?v=phase1-20261225`), { signal, cache: 'no-cache' });
-  if (!res.ok) throw new Error(`Corpus unavailable: ${res.status}`);
-  const data: CompiledCorpus = await res.json();
+  const res = await fetch(withBase(`/data/${lang}-world-compiled.json?v=${CORPUS_REVISION}`), { signal, cache: 'no-cache' });
+
+  const data = await decodeReleaseCorpus(lang, res);
   // The migration is paired with the canonical corpus; reject an old CDN/offline EN payload.
   if (lang === 'en' && !isCanonicalEnglishCorpus(data)) {
     throw new Error('Phiên bản dữ liệu Anh ngữ chưa cập nhật. Vui lòng kết nối mạng và tải lại.');
   }
-  if (!signal?.aborted) cache.set(lang, data);
+  if (!signal?.aborted) { registerCorpusAudioReview(data); cache.set(lang, data); }
   return data;
 }
 import { LibraryBookshelfIntro, SHELF_BOOKS } from './book/LibraryBookshelfIntro';
@@ -150,6 +152,7 @@ export default function App() {
   useEffect(() => {
     const lang = profile.lang;
     const installCorpus = (data: CompiledCorpus) => {
+      registerCorpusAudioReview(data);
       if (lang === 'en' && confirmCanonicalEnglishCorpus(data)) {
         setProgress(loadProgress('en'));
         setProgressByLang(getSavedProgressSummaryByLang());

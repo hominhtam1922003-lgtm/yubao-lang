@@ -1,3 +1,4 @@
+import { isPendingAudioPlayback } from '../core/audioReviewPolicy';
 import { useEffect, useMemo, useState } from 'react';
 import { Grid3X3, Sliders, Tag, Volume2 } from 'lucide-react';
 import type { ResolvedCorpusMeta } from '../core/types';
@@ -169,6 +170,7 @@ export function ScriptAtlasPanel({ meta, audioRate }: ScriptAtlasPanelProps) {
               <button
                 type="button"
                 className="bk-mini-btn"
+                disabled={isPendingAudioPlayback(thaiResult.example.split(' ')[0], undefined, meta.bcp47)}
                 onClick={() => speak(thaiResult.example.split(' ')[0])}
               >
                 <Volume2 size={13} /> Nghe ví dụ
@@ -190,6 +192,7 @@ export function ScriptAtlasPanel({ meta, audioRate }: ScriptAtlasPanelProps) {
                 data-testid="hangul-assembled-syllable"
                 lang="ko-KR"
                 aria-label={`Nghe âm tiết Hangul ${koResult.syllable} (${koResult.romanization})`}
+                disabled={isPendingAudioPlayback(koResult.syllable, undefined, meta.bcp47)}
                 onClick={() => speak(koResult.syllable)}
                 title="Bấm để nghe âm tiết vừa ghép"
               >
@@ -334,6 +337,7 @@ export function ScriptAtlasPanel({ meta, audioRate }: ScriptAtlasPanelProps) {
                       type="button"
                       className="bk-mini-btn"
                       data-testid="btn-de-speak-result"
+                      disabled={isPendingAudioPlayback(speakDe, undefined, meta.bcp47)}
                       onClick={() => speak(speakDe)}
                     >
                       <Volume2 size={13} /> Nghe phát âm
@@ -358,7 +362,8 @@ export function ScriptAtlasPanel({ meta, audioRate }: ScriptAtlasPanelProps) {
                   key={`${cell.glyph}-${idx}`}
                   type="button"
                   className={`bk-atlas-cell is-${cell.tone ?? 'jade'}`}
-                  onClick={() => speak(cell.speakText ?? cell.glyph)}
+                  disabled={isPendingAudioPlayback(cell.glyph, undefined, meta.bcp47) || isPendingAudioPlayback(cell.speakText ?? cell.glyph, undefined, meta.bcp47)}
+                  onClick={() => { if (!isPendingAudioPlayback(cell.glyph, undefined, meta.bcp47)) speak(cell.speakText ?? cell.glyph); }}
                   title={`Bấm nghe phát âm: ${cell.speakText ?? cell.glyph}`}
                 >
                   <strong lang={meta.bcp47}>{cell.glyph}</strong>

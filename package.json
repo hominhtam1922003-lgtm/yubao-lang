@@ -9,7 +9,7 @@
     "tts:plan": "node scripts/speechify-tts-pipeline.mjs",
     "audit:all": "node scripts/audit-all-gates.mjs",
     "audit:v3": "node scripts/audit-v3-quality.mjs",
-    "test": "node --test tests/corpus-and-pedagogy.test.mjs tests/multilang-corpora.test.mjs tests/algorithms-and-engines.test.mjs tests/progression-and-auth.test.mjs tests/worker-auth-api.test.mjs tests/security-mic-pedagogy-1000.test.mjs tests/exam-integrity.test.mjs tests/lesson-integrity.test.mjs tests/corpus-phase1.test.mjs",
+    "test": "node --test tests/corpus-and-pedagogy.test.mjs tests/multilang-corpora.test.mjs tests/algorithms-and-engines.test.mjs tests/progression-and-auth.test.mjs tests/worker-auth-api.test.mjs tests/security-mic-pedagogy-1000.test.mjs tests/exam-integrity.test.mjs tests/lesson-integrity.test.mjs tests/corpus-phase1.test.mjs tests/corpus-phase2.test.mjs tests/corpus-phase3.test.mjs tests/audio-review-policy.test.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"

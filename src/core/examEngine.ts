@@ -128,7 +128,7 @@ function shuffled<T>(values: readonly T[], rand: () => number): T[] {
 function compatible(target: Candidate, option: Candidate, skill: ExamSkill): boolean {
   if (target.idKey === option.idKey || intersect(target.senses, option.senses)) return false;
   if (skill === 'listening') {
-    if (!target.phonetics.size || !option.phonetics.size || intersect(target.phonetics, option.phonetics) ||
+    if (!target.audioRelPath || !option.audioRelPath || !target.phonetics.size || !option.phonetics.size || intersect(target.phonetics, option.phonetics) ||
       target.audioRelPath === option.audioRelPath) return false;
   }
   if (skill === 'reading' && containsExamTarget(option.meaning, target.id)) return false;
@@ -141,7 +141,7 @@ export function buildExamPlan(corpus: CompiledCorpus, progress: Mastery, ring: W
   const lang = corpus.lang ?? 'zh';
   const candidates = mastered.flatMap((id): Candidate[] => {
     const atom = corpus.atoms[id];
-    if (!atom || typeof atom.v !== 'string' || typeof atom.p !== 'string') return [];
+    if (!atom || atom.senseReview || typeof atom.v !== 'string' || typeof atom.p !== 'string') return [];
     const meaning = meaningLabel(atom.v);
     if (!meaning || containsExamTarget(meaning, id)) return [];
     return [{
@@ -150,7 +150,7 @@ export function buildExamPlan(corpus: CompiledCorpus, progress: Mastery, ring: W
       meaning,
       senses: meaningKeys(meaning),
       phonetics: pronunciationKeys(atom.p),
-      audioRelPath: getExamAudioPath(atom.a, lang),
+      audioRelPath: (atom.audioReview || atom.readingReview) ? null : getExamAudioPath(atom.a, lang),
     }];
   });
   const targetCandidates = candidates.filter(candidate => corpus.atoms[candidate.id].r === ring);

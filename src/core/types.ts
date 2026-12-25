@@ -20,6 +20,9 @@ export interface CompiledAtom {
   th?: string[]; // thematic topic IDs
   mn?: string;   // visual/component/cultural memory note in Vietnamese
   parts?: string[]; // explicit Tier 1 constituent roots for non-CJK & compositional languages
+  readingReview?: 'official-context' | 'official-reading-list' | 'special-compound'; // kanji reading reference, not a standalone spoken-answer key
+  senseReview?: 'needs-character-sense-verification'; // character mnemonic retained; not formal assessed lexical sense
+  audioReview?: 'needs-phonetic-verification'; // Existing clip retained, but never assessed until reviewed against corrected phonetics
   exReview?: 'template' | 'phonetics-mismatch'; // raw example retained for editorial review, never learner-facing
   ex?: [string, string, string, string]; // [targetSentence, phonetic, vi, audioPath]
 }

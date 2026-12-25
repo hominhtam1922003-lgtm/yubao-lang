@@ -1,3 +1,4 @@
+import { isAtomAudioPending } from '../core/audioReviewPolicy';
 /**
  * Error Repair Room (zero premature answer reveal) + Family Multi-Profile + Honest Badges + Legal/Privacy Panel
  */
@@ -99,6 +100,7 @@ export function ErrorRepairRoom({
         <button
           type="button"
           className="bk-mini-btn"
+          disabled={isAtomAudioPending(targetAtom)}
           onClick={() =>
             playHanziAudio(targetId, targetAtom.a, corpus.audioBaseUrl, audioRate, `repair:${targetId}`, meta.bcp47)
           }

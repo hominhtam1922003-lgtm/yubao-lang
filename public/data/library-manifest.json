@@ -1,10 +1,10 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2026-12-25T14:01:28.619Z",
+  "generatedAt": "2026-12-25T14:22:59.840Z",
   "languageCount": 8,
   "totalAtoms": 30445,
   "totalLessons": 10150,
-  "totalBytes": 14338729,
+  "totalBytes": 14385782,
   "verificationPolicy": {
     "automatedChecked": 30445,
     "expertReviewed": 0,
@@ -29,9 +29,12 @@
         "3": 803,
         "4": 582
       },
-      "bytes": 6188629,
-      "sha256": "a50d50010b911716d016072d222f907aa064c960339a4a750e2827505088da13",
+      "bytes": 6188954,
+      "sha256": "777b389bfdb97b3d8e1caa64c9c2fbc9aea7f973ef7d325c93ec5dec091a1bdf",
       "quarantinedExamples": 0,
+      "audioPendingReview": 0,
+      "readingReferences": 0,
+      "sensePendingReview": 0,
       "verificationLevels": {
         "structureChecked": 13342,
         "automatedChecked": 13342,
@@ -56,7 +59,7 @@
       "scriptMode": "latin",
       "atomCount": 4311,
       "lessonCount": 1439,
-      "themeCount": 10,
+      "themeCount": 11,
       "ringCount": 4,
       "ringLabel": "CEFR",
       "tierCounts": {
@@ -65,9 +68,12 @@
         "3": 212,
         "4": 59
       },
-      "bytes": 1993897,
-      "sha256": "2ab076220333f8ca9c8e4d1bffb31fdd8a063bf62b707b4445cf00ba1a215062",
+      "bytes": 1994342,
+      "sha256": "a69df6b00d099b3b4af07385508932849cf7b405947dd25e4d2ca8860f26b10d",
       "quarantinedExamples": 4104,
+      "audioPendingReview": 3,
+      "readingReferences": 0,
+      "sensePendingReview": 0,
       "verificationLevels": {
         "structureChecked": 4311,
         "automatedChecked": 4311,
@@ -92,7 +98,7 @@
       "scriptMode": "latin",
       "atomCount": 1568,
       "lessonCount": 521,
-      "themeCount": 13,
+      "themeCount": 14,
       "ringCount": 4,
       "ringLabel": "Úc",
       "tierCounts": {
@@ -101,9 +107,12 @@
         "3": 52,
         "4": 14
       },
-      "bytes": 720531,
-      "sha256": "5d0cef82e1a21d7dc012d8fbd03e510f5bd73461ad328186441f149d6cc3daa6",
+      "bytes": 720957,
+      "sha256": "776c03487c46832ed94c3bf8f644723abbcd88348290aad9be6cdeba03849cbf",
       "quarantinedExamples": 1375,
+      "audioPendingReview": 3,
+      "readingReferences": 0,
+      "sensePendingReview": 0,
       "verificationLevels": {
         "structureChecked": 1568,
         "automatedChecked": 1568,
@@ -128,7 +137,7 @@
       "scriptMode": "ja",
       "atomCount": 2563,
       "lessonCount": 852,
-      "themeCount": 10,
+      "themeCount": 11,
       "ringCount": 4,
       "ringLabel": "JLPT",
       "tierCounts": {
@@ -137,9 +146,12 @@
         "3": 198,
         "4": 76
       },
-      "bytes": 1251976,
-      "sha256": "c906bcbd77d1a09eedf3803daeebca6f50e045adf7444b18acf82fe8f7a3790d",
+      "bytes": 1297063,
+      "sha256": "25293088040a5b536d6775e55d2567896fa4eeae1155fbe4db2d3f6d25d52236",
       "quarantinedExamples": 382,
+      "audioPendingReview": 403,
+      "readingReferences": 403,
+      "sensePendingReview": 186,
       "verificationLevels": {
         "structureChecked": 2563,
         "automatedChecked": 2563,
@@ -164,7 +176,7 @@
       "scriptMode": "ko",
       "atomCount": 2764,
       "lessonCount": 920,
-      "themeCount": 10,
+      "themeCount": 11,
       "ringCount": 4,
       "ringLabel": "TOPIK",
       "tierCounts": {
@@ -173,9 +185,12 @@
         "3": 240,
         "4": 83
       },
-      "bytes": 1283485,
-      "sha256": "421bd8b566c685a45172804a0df5418d31ff867ff1bea11075aef4f75e580a16",
+      "bytes": 1283707,
+      "sha256": "c66e053e711b9bac661f939dce4d64ce8f763289b6a5107c0118659688348594",
       "quarantinedExamples": 2419,
+      "audioPendingReview": 0,
+      "readingReferences": 0,
+      "sensePendingReview": 0,
       "verificationLevels": {
         "structureChecked": 2764,
         "automatedChecked": 2764,
@@ -200,7 +215,7 @@
       "scriptMode": "th",
       "atomCount": 1852,
       "lessonCount": 618,
-      "themeCount": 10,
+      "themeCount": 11,
       "ringCount": 4,
       "ringLabel": "Cấp",
       "tierCounts": {
@@ -209,9 +224,12 @@
         "3": 47,
         "4": 12
       },
-      "bytes": 1058406,
-      "sha256": "d1dd0a3133bd771428729f9d03b8a42a48cba11879fb024b674dfc3c84a34092",
+      "bytes": 1058470,
+      "sha256": "17344df4c912a5f9f81c987cd42238dd2b735ff7f709f47b2e7918c2c88e3946",
       "quarantinedExamples": 1624,
+      "audioPendingReview": 0,
+      "readingReferences": 0,
+      "sensePendingReview": 0,
       "verificationLevels": {
         "structureChecked": 1852,
         "automatedChecked": 1852,
@@ -245,9 +263,12 @@
         "3": 42,
         "4": 12
       },
-      "bytes": 1066882,
-      "sha256": "6191165cf92b05ad2936947923b6310e7c59358b1c8d17170fa45a5057b97c63",
+      "bytes": 1066966,
+      "sha256": "537daddc189c37ba17ccaadf2578e641f8c29c2a178e8561e03edd09cfefcb0c",
       "quarantinedExamples": 2005,
+      "audioPendingReview": 1,
+      "readingReferences": 0,
+      "sensePendingReview": 0,
       "verificationLevels": {
         "structureChecked": 2198,
         "automatedChecked": 2198,
@@ -281,9 +302,12 @@
         "3": 24,
         "4": 12
       },
-      "bytes": 774923,
-      "sha256": "0ff4b30a64530aa02a567bbed38c415eeaa8e79bbbfcaf1d350b45bd4afd10d4",
+      "bytes": 775323,
+      "sha256": "43234495fa630c3d27de6fd457f231a0d7cc0eef8cd24a5aa09c580275005df0",
       "quarantinedExamples": 1692,
+      "audioPendingReview": 6,
+      "readingReferences": 0,
+      "sensePendingReview": 0,
       "verificationLevels": {
         "structureChecked": 1847,
         "automatedChecked": 1847,

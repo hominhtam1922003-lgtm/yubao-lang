@@ -805,6 +805,7 @@ export function buildZeroLeakQuiz(
       const ranked = rankCandidates(pool, false);
       const isAmbiguous = (ca: CompiledAtom | undefined) => {
         if (!ca) return true;
+        if (salt === 'listen' && (ca.audioReview || ca.readingReview)) return true;
         if (salt === 'listen' && targetPy && (ca.p || '').trim().toLowerCase() === targetPy) return true;
         if ((salt === 'vi' || salt === 'cloze') && targetGloss && cleanShortGloss(ca.v).toLowerCase() === targetGloss) return true;
         return false;
@@ -827,7 +828,7 @@ export function buildZeroLeakQuiz(
     };
 
     // Round 1 (Guided)
-    if (idx === 2 && lesson.w.length >= 3) {
+    if (idx === 2 && lesson.w.length >= 3 && !atom.audioReview && !atom.readingReview) {
       guidedRound.push({
         atomId: id,
         atom,

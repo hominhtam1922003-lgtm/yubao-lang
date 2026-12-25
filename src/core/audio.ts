@@ -9,6 +9,7 @@
 // - Supports both instant one-shot play (`playHanziAudio`) and sequential shadowing (`playHanziAudioAsync`).
 
 import { withBase } from './assetUrl';
+import { isPendingAudioPath, isPendingAudioPlayback } from './audioReviewPolicy';
 
 export type AudioPlayState = 'idle' | 'playing';
 type StateListener = (state: AudioPlayState, activeKey: string | null) => void;
@@ -217,6 +218,7 @@ export function preloadPaddedAudio(relPaths: readonly (string | undefined)[], au
   const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
   if (conn?.saveData) return;
   for (const rel of relPaths) {
+    if (isPendingAudioPath(rel)) continue;
     const url = resolveRawAudioUrl(rel, audioBaseUrl);
     if (url && !paddedWavCache.has(url)) {
       void getPaddedAudioUrl(url);
@@ -308,6 +310,7 @@ export function playHanziAudioAsync(
   langBcp47 = 'zh-CN',
   toggleIfSame = false,
 ): Promise<boolean> {
+  if (isPendingAudioPlayback(text, audioRelPath, langBcp47)) return Promise.resolve(false);
   const cleanSpeakText = String(text || '').replace(/‿/g, ' ').trim();
   const clampedRate = Math.max(0.5, Math.min(1.25, Number.isFinite(rate) ? rate : DEFAULT_CLEAR_RATE));
   const playKey = keyOverride ?? `${langBcp47}:${cleanSpeakText}@${clampedRate}`;

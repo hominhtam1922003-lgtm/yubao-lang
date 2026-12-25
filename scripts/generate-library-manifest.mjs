@@ -57,6 +57,9 @@ for (const langId of LANG_ORDER) {
     bytes: rawBuf.length,
     sha256,
     quarantinedExamples: Object.values(atoms).filter(a => a.exReview).length,
+    audioPendingReview: Object.values(atoms).filter(a => a.audioReview).length,
+    readingReferences: Object.values(atoms).filter(a => a.readingReview).length,
+    sensePendingReview: Object.values(atoms).filter(a => a.senseReview).length,
     verificationLevels: {
       structureChecked: atomCount,
       automatedChecked: atomCount,

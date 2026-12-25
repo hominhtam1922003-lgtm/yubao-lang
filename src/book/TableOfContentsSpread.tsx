@@ -1,3 +1,4 @@
+import { isAtomAudioPending } from '../core/audioReviewPolicy';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
@@ -1099,6 +1100,8 @@ export function TableOfContentsSpread({
                           type="button"
                           className="bk-icon-btn"
                           aria-label={`Nghe phát âm ${atomId}`}
+                          disabled={isAtomAudioPending(a)}
+                          title={isAtomAudioPending(a) ? "Âm thanh đang chờ xác minh" : undefined}
                           onClick={() => playHanziAudio(atomId, a.a, corpus.audioBaseUrl, profile.audioRate, undefined, meta.bcp47)}
                         >
                           <Volume2 size={15} />
@@ -1200,6 +1203,8 @@ export function TableOfContentsSpread({
                         type="button"
                         className="bk-icon-btn"
                         aria-label={`Nghe phát âm ${atomId}`}
+                        disabled={isAtomAudioPending(a)}
+                        title={isAtomAudioPending(a) ? "Âm thanh đang chờ xác minh" : undefined}
                         onClick={() => playHanziAudio(atomId, a.a, corpus.audioBaseUrl, profile.audioRate, undefined, meta.bcp47)}
                       >
                         <Volume2 size={15} />
@@ -1370,6 +1375,7 @@ export function TableOfContentsSpread({
                 <button
                   type="button"
                   className="bk-mini-btn"
+                  disabled={isAtomAudioPending(currentReviewAtom)}
                   onClick={() =>
                     playHanziAudio(currentReviewId, currentReviewAtom.a, corpus.audioBaseUrl, profile.audioRate, undefined, meta.bcp47)
                   }
@@ -1503,6 +1509,7 @@ export function TableOfContentsSpread({
                   <button
                     type="button"
                     className="bk-mini-btn"
+                    disabled={isAtomAudioPending(blitzItems[blitzIdx].atom)}
                     onClick={() =>
                       playHanziAudio(
                         blitzItems[blitzIdx].atomId,
