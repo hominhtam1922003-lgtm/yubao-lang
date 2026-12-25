@@ -82,7 +82,10 @@ export function planThemeLessons(
 /** Quarantined examples are never displayed, spoken or tested. For old cached corpora, also reject known bad shape. */
 export function isUsableExample(id: string, atom: CompiledAtom | undefined): boolean {
   if (!atom?.ex?.[0] || !atom.ex[1] || !atom.ex[2] || atom.exReview) return false;
-  return !(atom.ex[0] !== id && atom.ex[1] === atom.p);
+  // A complete standalone expression may differ only by sentence punctuation/case.
+  // Still quarantine any actual added lexical material carrying only the target IPA.
+  const phrase = (value: string) => value.normalize('NFC').trim().replace(/^[\p{P}\s]+|[\p{P}\s]+$/gu, '').toLocaleLowerCase();
+  return !(phrase(atom.ex[0]) !== phrase(id) && atom.ex[1] === atom.p);
 }
 const fold = (value: string) => value.normalize('NFC').toLocaleLowerCase();
 const indexCache = new WeakMap<CompiledCorpus, Map<string, string[]>>();

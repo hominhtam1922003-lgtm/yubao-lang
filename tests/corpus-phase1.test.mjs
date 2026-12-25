@@ -6,11 +6,12 @@ const out=await build({entryPoints:['src/core/lessonIntegrity.ts'],bundle:true,f
 const {isUsableExample,exactComponents}=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
 const load=l=>JSON.parse(fs.readFileSync('public/data/'+l+'-world-compiled.json','utf8'));
 const langs=['zh','en','en-AU','ja','ko','th','de','fr'];
+const lexicalPhrase=s=>String(s??'').normalize('NFC').trim().replace(/^[\p{P}\s]+|[\p{P}\s]+$/gu,'').toLocaleLowerCase();
 test('phase 1: quarantined examples cannot be used and mismatched phonetics fail closed',()=>{
   let flagged=0;
   for(const l of langs)for(const [id,a] of Object.entries(load(l).atoms)){
     if(a.exReview){flagged++;assert.equal(isUsableExample(id,a),false,l+' '+id);}
-    if(a.ex?.[0]!==id&&a.ex?.[1]===a.p)assert.equal(isUsableExample(id,a),false,l+' '+id);
+    if(lexicalPhrase(a.ex?.[0])!==lexicalPhrase(id)&&a.ex?.[1]===a.p)assert.equal(isUsableExample(id,a),false,l+' '+id);
   }
   assert.ok(flagged>13000);
   assert.equal(isUsableExample('x',{p:'x',ex:['example x','abc','dịch',''],exReview:'template'}),false);

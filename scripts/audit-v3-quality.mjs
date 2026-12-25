@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { compositionSummary } from './composition-summary.mjs';
 import { isDeepStrictEqual } from 'node:util';
 
 /**
@@ -263,6 +264,7 @@ for (const lang of LANGS) {
     totalRecords,
     uniqueIds: totalRecords,
     validRecords,
+    compositionPending: compositionSummary(data),
     quarantinedExamples: Object.values(atoms).filter(a => a.exReview).length,
     audioPendingReview: Object.values(atoms).filter(a => a.audioReview).length,
     audioMachineTextVerifiedPendingNative: Object.values(atoms).filter(a => a.audioVerification).length,
@@ -379,6 +381,7 @@ const summary = {
   grandValidAtoms,
   exampleReviewSummary: { quarantined: perLangReports.reduce((n,r)=>n+r.quarantinedExamples,0), note: "Structural validity is not example lexical/phonetic verification" },
   grandMissingDeps,
+  compositionReviewSummary: { pendingAtoms: perLangReports.reduce((n,r)=>n+r.compositionPending.pendingAtoms,0), missingDeclaredAtoms: perLangReports.reduce((n,r)=>n+r.compositionPending.missingDeclaredAtoms,0), invalidDeclaredAtoms: perLangReports.reduce((n,r)=>n+r.compositionPending.invalidDeclaredAtoms,0), pendingLessons: perLangReports.reduce((n,r)=>n+r.compositionPending.pendingLessons,0), graphReachableLessons: perLangReports.reduce((n,r)=>n+r.compositionPending.graphReachableLessons,0), note: "Graph-only ceiling excludes whole-tier/ring gate; storage shape validity is not semantic or pronunciation certification." },
   grandCyclicDeps,
   grandOutOfOrder,
   audioSummary: {
@@ -414,8 +417,9 @@ if (process.env.V3_AUDIT_OUTPUT) {
 }
 
 console.log('=== NGÔN THƯ CÁC — V3 DETERMINISTIC QUALITY AUDIT ===');
-console.log(`Total atoms: ${grandTotalAtoms} | Valid: ${grandValidAtoms} | MissingDeps: ${grandMissingDeps} | Cycles: ${grandCyclicDeps} | OutOfOrder: ${grandOutOfOrder}`);
+console.log(`Total atoms: ${grandTotalAtoms} | ShapeValid: ${grandValidAtoms} | MissingDeps: ${grandMissingDeps} | Cycles: ${grandCyclicDeps} | OutOfOrder: ${grandOutOfOrder}`);
 console.log(`Examples quarantined: ${summary.exampleReviewSummary.quarantined} (not learner-facing; structural valid does not mean language verified)`);
+console.log(`Composition pending: ${summary.compositionReviewSummary.pendingAtoms} atoms (${summary.compositionReviewSummary.missingDeclaredAtoms} missing declarations; ${summary.compositionReviewSummary.invalidDeclaredAtoms} invalid declared), ${summary.compositionReviewSummary.pendingLessons} lessons; graph-only reachable ${summary.compositionReviewSummary.graphReachableLessons} lessons (not global-gate mastery)`);
 console.log(`Audio: ${allReferencedMp3.size} referenced | ${totalDiskMp3} on disk | ${grandAudioMissing} missing | ${orphanMp3} orphan | ${grandAudioHeaderBad} badHeader | 0 humanRecorded (100% TTS_GENERATED, NEEDS_HUMAN_REVIEW)`);
 console.log(`Audio pending corrected phonetics: ${summary.audioSummary.pendingCorrectedPhonetics} | reading references: ${perLangReports.reduce((n,r)=>n+r.readingReferences,0)} | sense review excluded from formal exams: ${perLangReports.reduce((n,r)=>n+r.sensePendingReview,0)}`);
 console.log(`Machine-text verified learning-only audio: ${perLangReports.reduce((n,r)=>n+r.audioMachineTextVerifiedPendingNative,0)} (native tone not verified; no scored audio)`);
@@ -423,7 +427,7 @@ console.log(`Retained public legacy audio paths: ${legacyOrphansVerified ? 2248 
 console.log(`EN vs EN-AU: en=${enKeys.size}, en-AU=${auKeys.length}, shared=${auSharedWithEn} (${summary.enVsAuCoreOverlap.overlapPct}%), uniqueAU=${auUnique}, deltaOverlay=${deltaOverlayParity.checked ? `${deltaOverlayParity.deltaKB}KB (mismatches=${deltaOverlayParity.mismatches})` : 'missing'}`);
 for (const r of perLangReports) {
   console.log(
-    `  [${r.lang.padEnd(5)}] total=${String(r.totalRecords).padStart(5)} valid=${String(r.validRecords).padStart(5)} tier=Bậc ${r.releaseTierAchieved} nearDup=${r.nearDuplicates} domainErr=${r.domainRuleViolations} missDep=${r.dependencyGraph.missingDeps} cyc=${r.dependencyGraph.cyclicDeps} orderErr=${r.dependencyGraph.outOfOrder} audio=${r.audio.present}/${r.totalRecords} (ms70=${r.audio.provenance.TTS_GENERATED_MICROSOFT_NEURAL}, sp=${r.audio.provenance.TTS_GENERATED_SPEECHIFY})`,
+    `  [${r.lang.padEnd(5)}] total=${String(r.totalRecords).padStart(5)} shapeValid=${String(r.validRecords).padStart(5)} pendingComp=${r.compositionPending.pendingAtoms} tier=Bậc ${r.releaseTierAchieved} nearDup=${r.nearDuplicates} domainErr=${r.domainRuleViolations} missDep=${r.dependencyGraph.missingDeps} cyc=${r.dependencyGraph.cyclicDeps} orderErr=${r.dependencyGraph.outOfOrder} audio=${r.audio.present}/${r.totalRecords} (ms70=${r.audio.provenance.TTS_GENERATED_MICROSOFT_NEURAL}, sp=${r.audio.provenance.TTS_GENERATED_SPEECHIFY})`,
   );
   if (r.dependencyGraph.sampleOrderErrors.length) {
     console.log(`          orderErr samples: ${r.dependencyGraph.sampleOrderErrors.join(' ; ')}`);

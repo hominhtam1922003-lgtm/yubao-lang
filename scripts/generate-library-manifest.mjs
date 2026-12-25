@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { compositionSummary } from './composition-summary.mjs';
 
 const DATA_DIR = path.resolve(process.cwd(), 'public/data');
 const OUT_FILE = path.join(DATA_DIR, 'library-manifest.json');
@@ -56,6 +57,7 @@ for (const langId of LANG_ORDER) {
     tierCounts,
     bytes: rawBuf.length,
     sha256,
+    compositionPending: compositionSummary(data),
     quarantinedExamples: Object.values(atoms).filter(a => a.exReview).length,
     audioPendingReview: Object.values(atoms).filter(a => a.audioReview).length,
     audioMachineTextVerifiedPendingNative: Object.values(atoms).filter(a => a.audioVerification).length,
@@ -75,7 +77,7 @@ for (const langId of LANG_ORDER) {
       humanRecorded: 0,
       nativeReviewed: 0,
     },
-    licenseNote: 'Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (automated 0.00% closure check; TTS audio; NEEDS_HUMAN_REVIEW for native sign-off)',
+    licenseNote: 'Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)',
   });
 }
 
@@ -88,6 +90,8 @@ const manifest = {
   totalBytes,
   verificationPolicy: {
     automatedChecked: totalAtoms,
+    compositionPending: entries.reduce((n,e)=>n+e.compositionPending.pendingAtoms,0),
+    note: "Storage/declared graph checks and component declarations are not semantic, native pronunciation, or mastery certification.",
     expertReviewed: 0,
     needsHumanReview: totalAtoms,
     audioSource: 'TTS_GENERATED (Microsoft Neural + Speechify; 0 human-recorded)',

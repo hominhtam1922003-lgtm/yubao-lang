@@ -1,12 +1,14 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2026-12-25T15:03:03.903Z",
+  "generatedAt": "2026-12-25T15:18:51.576Z",
   "languageCount": 8,
   "totalAtoms": 30450,
-  "totalLessons": 10155,
-  "totalBytes": 14389768,
+  "totalLessons": 10162,
+  "totalBytes": 14392119,
   "verificationPolicy": {
     "automatedChecked": 30450,
+    "compositionPending": 719,
+    "note": "Storage/declared graph checks and component declarations are not semantic, native pronunciation, or mastery certification.",
     "expertReviewed": 0,
     "needsHumanReview": 30450,
     "audioSource": "TTS_GENERATED (Microsoft Neural + Speechify; 0 human-recorded)"
@@ -31,6 +33,15 @@
       },
       "bytes": 6190970,
       "sha256": "e391ee82a2f71d1eea31420822d35d2a847cd49c7e4f7ec92d0b657f93e57dbe",
+      "compositionPending": {
+        "pendingAtoms": 0,
+        "missingDeclaredAtoms": 0,
+        "invalidDeclaredAtoms": 0,
+        "pendingLessons": 0,
+        "graphReachableLessons": 4458,
+        "graphReachableAtoms": 13345,
+        "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
+      },
       "quarantinedExamples": 0,
       "audioPendingReview": 0,
       "audioMachineTextVerifiedPendingNative": 3,
@@ -50,7 +61,7 @@
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (automated 0.00% closure check; TTS audio; NEEDS_HUMAN_REVIEW for native sign-off)"
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "en",
@@ -59,7 +70,7 @@
       "bcp47": "en-US",
       "scriptMode": "latin",
       "atomCount": 4311,
-      "lessonCount": 1439,
+      "lessonCount": 1440,
       "themeCount": 11,
       "ringCount": 4,
       "ringLabel": "CEFR",
@@ -69,10 +80,19 @@
         "3": 212,
         "4": 59
       },
-      "bytes": 1994342,
-      "sha256": "a69df6b00d099b3b4af07385508932849cf7b405947dd25e4d2ca8860f26b10d",
-      "quarantinedExamples": 4104,
-      "audioPendingReview": 3,
+      "bytes": 1994721,
+      "sha256": "944c5cc6f0b466b79cad157a2b680feeefd0f60855fc7ff5c052db96b240ee94",
+      "compositionPending": {
+        "pendingAtoms": 295,
+        "missingDeclaredAtoms": 295,
+        "invalidDeclaredAtoms": 0,
+        "pendingLessons": 103,
+        "graphReachableLessons": 1337,
+        "graphReachableAtoms": 4003,
+        "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
+      },
+      "quarantinedExamples": 4103,
+      "audioPendingReview": 6,
       "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 0,
       "sensePendingReview": 0,
@@ -90,7 +110,7 @@
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (automated 0.00% closure check; TTS audio; NEEDS_HUMAN_REVIEW for native sign-off)"
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "en-AU",
@@ -99,7 +119,7 @@
       "bcp47": "en-AU",
       "scriptMode": "latin",
       "atomCount": 1569,
-      "lessonCount": 522,
+      "lessonCount": 523,
       "themeCount": 14,
       "ringCount": 4,
       "ringLabel": "Úc",
@@ -109,10 +129,19 @@
         "3": 52,
         "4": 14
       },
-      "bytes": 721729,
-      "sha256": "70fcfd1a1866550147475290f405b038b688710ad89e4eed8effd254effc7e6b",
+      "bytes": 721961,
+      "sha256": "7ad96698af3d2ebbf2d8b5b91e44e39530f3f11846d7d858c0c880cfa057527c",
+      "compositionPending": {
+        "pendingAtoms": 40,
+        "missingDeclaredAtoms": 40,
+        "invalidDeclaredAtoms": 0,
+        "pendingLessons": 19,
+        "graphReachableLessons": 504,
+        "graphReachableAtoms": 1514,
+        "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
+      },
       "quarantinedExamples": 1375,
-      "audioPendingReview": 5,
+      "audioPendingReview": 8,
       "audioMachineTextVerifiedPendingNative": 1,
       "readingReferences": 0,
       "sensePendingReview": 0,
@@ -130,7 +159,7 @@
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (automated 0.00% closure check; TTS audio; NEEDS_HUMAN_REVIEW for native sign-off)"
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "ja",
@@ -139,18 +168,27 @@
       "bcp47": "ja-JP",
       "scriptMode": "ja",
       "atomCount": 2563,
-      "lessonCount": 852,
+      "lessonCount": 854,
       "themeCount": 11,
       "ringCount": 4,
       "ringLabel": "JLPT",
       "tierCounts": {
-        "1": 1360,
-        "2": 929,
+        "1": 1362,
+        "2": 927,
         "3": 198,
         "4": 76
       },
-      "bytes": 1297063,
-      "sha256": "25293088040a5b536d6775e55d2567896fa4eeae1155fbe4db2d3f6d25d52236",
+      "bytes": 1297967,
+      "sha256": "c7f2871108ce1b91b201e671a4939854903b86bc0eb595adc28a9085ea7b92db",
+      "compositionPending": {
+        "pendingAtoms": 267,
+        "missingDeclaredAtoms": 267,
+        "invalidDeclaredAtoms": 0,
+        "pendingLessons": 161,
+        "graphReachableLessons": 693,
+        "graphReachableAtoms": 2078,
+        "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
+      },
       "quarantinedExamples": 382,
       "audioPendingReview": 403,
       "audioMachineTextVerifiedPendingNative": 0,
@@ -170,7 +208,7 @@
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (automated 0.00% closure check; TTS audio; NEEDS_HUMAN_REVIEW for native sign-off)"
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "ko",
@@ -179,7 +217,7 @@
       "bcp47": "ko-KR",
       "scriptMode": "ko",
       "atomCount": 2764,
-      "lessonCount": 920,
+      "lessonCount": 922,
       "themeCount": 11,
       "ringCount": 4,
       "ringLabel": "TOPIK",
@@ -189,13 +227,22 @@
         "3": 240,
         "4": 83
       },
-      "bytes": 1283707,
-      "sha256": "c66e053e711b9bac661f939dce4d64ce8f763289b6a5107c0118659688348594",
-      "quarantinedExamples": 2419,
+      "bytes": 1284388,
+      "sha256": "6db4b32da8332eeee7e22d688620716d6d8db3691e4ace2fbdf64d85fd56910c",
+      "compositionPending": {
+        "pendingAtoms": 30,
+        "missingDeclaredAtoms": 30,
+        "invalidDeclaredAtoms": 0,
+        "pendingLessons": 20,
+        "graphReachableLessons": 902,
+        "graphReachableAtoms": 2706,
+        "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
+      },
+      "quarantinedExamples": 2417,
       "audioPendingReview": 0,
       "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 0,
-      "sensePendingReview": 0,
+      "sensePendingReview": 1,
       "verificationLevels": {
         "structureChecked": 2764,
         "automatedChecked": 2764,
@@ -210,7 +257,7 @@
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (automated 0.00% closure check; TTS audio; NEEDS_HUMAN_REVIEW for native sign-off)"
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "th",
@@ -231,6 +278,15 @@
       },
       "bytes": 1058470,
       "sha256": "17344df4c912a5f9f81c987cd42238dd2b735ff7f709f47b2e7918c2c88e3946",
+      "compositionPending": {
+        "pendingAtoms": 7,
+        "missingDeclaredAtoms": 7,
+        "invalidDeclaredAtoms": 0,
+        "pendingLessons": 5,
+        "graphReachableLessons": 613,
+        "graphReachableAtoms": 1837,
+        "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
+      },
       "quarantinedExamples": 1624,
       "audioPendingReview": 0,
       "audioMachineTextVerifiedPendingNative": 0,
@@ -250,7 +306,7 @@
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (automated 0.00% closure check; TTS audio; NEEDS_HUMAN_REVIEW for native sign-off)"
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "de",
@@ -271,6 +327,15 @@
       },
       "bytes": 1067628,
       "sha256": "c121e18ea3fe351470a9362a342fabea5b0f3c7f1b35f57fc498c3e278456457",
+      "compositionPending": {
+        "pendingAtoms": 36,
+        "missingDeclaredAtoms": 36,
+        "invalidDeclaredAtoms": 0,
+        "pendingLessons": 14,
+        "graphReachableLessons": 718,
+        "graphReachableAtoms": 2156,
+        "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
+      },
       "quarantinedExamples": 2005,
       "audioPendingReview": 1,
       "audioMachineTextVerifiedPendingNative": 1,
@@ -290,7 +355,7 @@
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (automated 0.00% closure check; TTS audio; NEEDS_HUMAN_REVIEW for native sign-off)"
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "fr",
@@ -299,7 +364,7 @@
       "bcp47": "fr-FR",
       "scriptMode": "latin",
       "atomCount": 1847,
-      "lessonCount": 614,
+      "lessonCount": 615,
       "themeCount": 10,
       "ringCount": 4,
       "ringLabel": "DELF",
@@ -309,10 +374,19 @@
         "3": 24,
         "4": 12
       },
-      "bytes": 775859,
-      "sha256": "978b26236c0660b447add0d3130ccfe39b91a68454fa2bbffe5eca9742405aa5",
+      "bytes": 776014,
+      "sha256": "0a2f1130f2e0a5bed141ebde8d4843f96156c172a8d00b0a6458d56b17035f65",
+      "compositionPending": {
+        "pendingAtoms": 44,
+        "missingDeclaredAtoms": 44,
+        "invalidDeclaredAtoms": 0,
+        "pendingLessons": 20,
+        "graphReachableLessons": 595,
+        "graphReachableAtoms": 1788,
+        "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
+      },
       "quarantinedExamples": 1692,
-      "audioPendingReview": 18,
+      "audioPendingReview": 19,
       "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 0,
       "sensePendingReview": 0,
@@ -330,7 +404,7 @@
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (automated 0.00% closure check; TTS audio; NEEDS_HUMAN_REVIEW for native sign-off)"
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
     }
   ]
 }
