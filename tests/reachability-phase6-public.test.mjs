@@ -9,7 +9,7 @@ const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 const source=read('tests/fixtures/reachability-phase6-public.json'),ledger=source;
 const load=l=>read('public/data/'+l+'-world-compiled.json');
 async function mod(entry){const out=await build({entryPoints:[entry],bundle:true,format:'esm',platform:'node',write:false});return import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'))}
-const {exactComponents,lessonPrerequisiteIssue,atomStructuralIssue,studyGate,isUsableExample,inspectSentence,planThemeLessons}=await mod('src/core/lessonIntegrity.ts');
+const {exactComponents,lessonPrerequisiteIssue,atomStructuralIssue,correctedSenseKey,studyGate,isUsableExample,inspectSentence,planThemeLessons}=await mod('src/core/lessonIntegrity.ts');
 const {buildZeroLeakQuiz,evaluateLessons}=await mod('src/core/worldStore.ts');
 const {getExamAtomAudioPath}=await mod('src/core/examEngine.ts');
 const snap=(known,done=[],xp=1234)=>({verifiedAtoms:[...known],provisionalAtoms:[],demotedAtoms:[],completedLessonIds:done,bookmarkedAtoms:[],blitzRings:[],fsrsDueByAtom:{},xp,activeDates:[],todayDate:'',todayLessons:0});
@@ -46,11 +46,12 @@ test('Genuine earlier mastered valid lessons open same-rank repaired targets; te
  for(const q of source.repairs.filter(q=>q.ring===1)){
   const d=load(q.lang),l=d.lessons.find(x=>x.id===q.lessonId),prior=d.lessons.slice(0,d.lessons.indexOf(l)),known=new Set(),done=[];
   for(const p of prior)if(!lessonPrerequisiteIssue(d,p,known)){p.w.forEach(id=>known.add(id));done.push(p.id)}
-  const state=evaluateLessons(d,snap(known,done),'ring-wave').statusByLesson;assert.equal(studyGate(d,l,known,state),null,q.id);
+  const evidence=(ids,completed)=>({...snap(ids,completed),reassessedSenseKeys:[...ids].filter(id=>d.atoms[id].senseReview==='corrected-meaning-needs-reassessment').map(id=>correctedSenseKey(id,d.atoms[id]))});
+  const state=evaluateLessons(d,evidence(known,done),'ring-wave').statusByLesson;assert.equal(studyGate(d,l,known,state),null,q.id);
   const theme=planThemeLessons(d,l.th,known,state,'ring-wave');assert.equal(theme.starterLesson?.id,l.id);
   const quiz=buildZeroLeakQuiz(d,l,{ageGroup:'adult',masteredAtomIds:known});assert.equal(quiz.length,2,q.id);assert.ok(quiz.every(z=>z.options.every(o=>o.value===q.id||known.has(o.value)&&q.studyDistractors.includes(o.value))),q.id+' unrelated options');
-  for(const missing of new Set(q.parts)){const k=new Set([...known].filter(x=>x!==missing));assert.ok(studyGate(d,l,k,evaluateLessons(d,snap(k,done),'ring-wave').statusByLesson));}
-  const ret=snap(new Set([...known,q.id]),[...done,q.oldLesson],1234);ret.bookmarkedAtoms=[q.id];const before=JSON.stringify(ret);assert.equal(evaluateLessons(d,ret,'ring-wave').statusByLesson.get(l.id),'verified');assert.equal(JSON.stringify(ret),before);
+  for(const missing of new Set(q.parts)){const k=new Set([...known].filter(x=>x!==missing));assert.ok(studyGate(d,l,k,evaluateLessons(d,evidence(k,done),'ring-wave').statusByLesson));}
+  const ret=evidence(new Set([...known,q.id]),[...done,q.oldLesson]);ret.bookmarkedAtoms=[q.id];const before=JSON.stringify(ret);assert.equal(evaluateLessons(d,ret,'ring-wave').statusByLesson.get(l.id),'verified');assert.equal(JSON.stringify(ret),before);
  }
 });
 test('Newly released residual siblings: earlier exact roots, evidence-corrected meaning/context and safe pronunciation gating',()=>{

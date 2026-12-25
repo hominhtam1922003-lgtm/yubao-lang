@@ -1,4 +1,5 @@
-import { exactComponents, inspectSentence, lessonPrerequisiteIssue, lessonStructuralIssue, verifiedStudyAtoms, isUsableExample, reviewEligibility, buildRepairChoices, studyOrder, hasRecordedLessonEvidence, correctedSenseKey, hasReassessedSense } from './lessonIntegrity';
+import { normalizeTopicRecallProofs, type TopicRecallProof } from './topicPilot';
+import { exactComponents, inspectSentence, lessonPrerequisiteIssue, lessonStructuralIssue, verifiedStudyAtoms, verifiedFullLessonIds, standardRecordedStudyAtoms, isUsableExample, reviewEligibility, buildRepairChoices, studyOrder, hasRecordedLessonEvidence, correctedSenseKey, hasReassessedSense } from './lessonIntegrity';
 import {
   reviewCardFsrs5,
   type ReviewGrade,
@@ -24,6 +25,7 @@ export interface ProgressSnapshot {
   demotedAtoms: string[];
   bookmarkedAtoms: string[];
   completedLessonIds: string[];
+  topicRecallProofs?: TopicRecallProof[]; // independent text-only objective topic evidence; no full lesson/XP/FSRS
   reassessedSenseKeys?: string[]; // actual completed lesson evidence for exact corrected meaning/reading version
   blitzRings: number[];
   fsrsDueByAtom: Record<string, string>; // Legacy & fast due index (ISO due date)
@@ -53,11 +55,11 @@ export function computeHonestBadges(
   corpus?: CompiledCorpus,
 ): HonestBadge[] {
   const streak = computeStudyStreak(snap.activeDates ?? []);
-  const known = corpus ? verifiedStudyAtoms(corpus,snap) : new Set<string>();
+  const known = corpus ? standardRecordedStudyAtoms(corpus,snap) : new Set<string>();
   const wordsDone = corpus ? [...known].filter(id=>corpus.atoms[id]?.t===1).length : 0;
   const durableCount = Object.entries(snap.fsrsCardsByAtom ?? {})
     .filter(([id,c])=>known.has(id) && !!c && Number.isFinite(c.stability) && c.stability>=14).length;
-  const lessonsDone = corpus ? corpus.lessons.filter(l=>l.w.length>0&&l.w.every(id=>known.has(id))&&!lessonStructuralIssue(corpus,l)).length : 0;
+  const lessonsDone = corpus ? verifiedFullLessonIds(corpus,snap).size : 0;
   const verifiedLabel=(n:number,total:number,unit:string)=>corpus?`${Math.min(total,n)}/${total} ${unit}`:'Cần tải sách để kiểm định';
 
   return [
@@ -286,6 +288,7 @@ export function loadProgress(lang: LangId = 'zh'): ProgressSnapshot {
         bookmarkedAtoms: cleanStrList(p.bookmarkedAtoms),
         completedLessonIds: cleanStrList(p.completedLessonIds),
         reassessedSenseKeys: cleanStrList(p.reassessedSenseKeys),
+        topicRecallProofs: normalizeTopicRecallProofs(p.topicRecallProofs),
         blitzRings: cleanNumList(p.blitzRings),
         fsrsDueByAtom: p.fsrsDueByAtom && typeof p.fsrsDueByAtom === 'object' && !Array.isArray(p.fsrsDueByAtom) ? p.fsrsDueByAtom : {},
         fsrsCardsByAtom: p.fsrsCardsByAtom && typeof p.fsrsCardsByAtom === 'object' && !Array.isArray(p.fsrsCardsByAtom) ? p.fsrsCardsByAtom : {},
@@ -317,6 +320,7 @@ export function loadProgress(lang: LangId = 'zh'): ProgressSnapshot {
     bookmarkedAtoms: [],
     completedLessonIds: [],
     reassessedSenseKeys: [],
+    topicRecallProofs: [],
     blitzRings: [],
     fsrsDueByAtom: {},
     fsrsCardsByAtom: {},
@@ -398,6 +402,7 @@ export function completeLesson(
     bookmarkedAtoms: snap.bookmarkedAtoms ?? [],
     completedLessonIds: [...completed],
     reassessedSenseKeys: [...reassessed],
+    topicRecallProofs: normalizeTopicRecallProofs(snap.topicRecallProofs),
     blitzRings: snap.blitzRings,
     fsrsDueByAtom: dueMap,
     fsrsCardsByAtom: cardsMap,
@@ -544,6 +549,7 @@ export function resetProgress(lang: LangId = 'zh'): ProgressSnapshot {
     bookmarkedAtoms: [],
     completedLessonIds: [],
     reassessedSenseKeys: [],
+    topicRecallProofs: [],
     blitzRings: [],
     fsrsDueByAtom: {},
     fsrsCardsByAtom: {},
@@ -575,6 +581,7 @@ export interface EvaluatedTreeState {
 
 export function evaluateLessons(corpus: CompiledCorpus, snap: ProgressSnapshot, mode: LockMode): EvaluatedTreeState {
   const learned = verifiedStudyAtoms(corpus, snap);
+  const standard = standardRecordedStudyAtoms(corpus,snap,learned);
   const ordered = studyOrder(corpus, mode);
   const tierDone: Record<WorldTier, number> = {1:0,2:0,3:0,4:0};
   const tierTotal: Record<WorldTier, number> = {1:0,2:0,3:0,4:0};
@@ -590,7 +597,7 @@ export function evaluateLessons(corpus: CompiledCorpus, snap: ProgressSnapshot, 
     if (reason) {
       lockReasonByLesson.set(lesson.id,reason);
       statusByLesson.set(lesson.id,'locked');
-    } else if (lesson.w.every(id=>learned.has(id))) {
+    } else if (lesson.w.every(id=>standard.has(id))) {
       tierDone[lesson.t]++;
       statusByLesson.set(lesson.id,lesson.w.some(due)?'due':'verified');
     } else if (!nextActiveLesson) {
@@ -603,7 +610,7 @@ export function evaluateLessons(corpus: CompiledCorpus, snap: ProgressSnapshot, 
     }
   }
   const totalDone = tierDone[1]+tierDone[2]+tierDone[3]+tierDone[4];
-  return {statusByLesson,lockReasonByLesson,nextActiveLesson,tierDone,tierTotal,overallProgress01:corpus.lessons.length ? totalDone/corpus.lessons.length : 0,dueCount:[...learned].filter(due).length};
+  return {statusByLesson,lockReasonByLesson,nextActiveLesson,tierDone,tierTotal,overallProgress01:corpus.lessons.length ? totalDone/corpus.lessons.length : 0,dueCount:[...standard].filter(due).length};
 }
 
 export function exactTypedRecall(input:string,target:string):boolean {
@@ -869,7 +876,7 @@ export function planBlitzReview(
   if (!Array.isArray(progress?.verifiedAtoms) || !Array.isArray(progress?.provisionalAtoms) || !Array.isArray(progress?.demotedAtoms) || !Array.isArray(progress?.completedLessonIds) || !Array.isArray(progress?.blitzRings)) {
     return { items: [], eligible: 0, legacyUnconfirmed: 0, reason: 'insufficient-verified' };
   }
-  const learned = verifiedStudyAtoms(corpus, progress);
+  const learned = standardRecordedStudyAtoms(corpus, progress);
   const oldBlitzRings = new Set(progress.blitzRings);
   const confirmedByLesson = hasRecordedLessonEvidence(corpus,progress);
   let legacyUnconfirmed = 0;

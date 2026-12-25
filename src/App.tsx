@@ -54,7 +54,8 @@ import { registerCorpusAudioReview } from './core/audioReviewPolicy';
 import { CORPUS_REVISION, decodeReleaseCorpus } from './core/corpusRevision';
 import { playPageFlipSound, setFoleyEnabled } from './core/pageSound';
 import { withBase } from './core/assetUrl';
-import { verifiedStudyAtoms, planThemeLessons, studyGate } from './core/lessonIntegrity';
+import { verifiedStudyAtoms, standardRecordedStudyAtoms, planThemeLessons, studyGate } from './core/lessonIntegrity';
+import {readTopicResume,clearTopicResume} from './core/topicTargetRuntime';
 import {readLastOpenLesson,rememberLastOpenLesson,clearLastOpenLesson,resolveLastOpenLesson,completePersistedLesson} from './core/resumeStore';
 // Public production contains complete independent corpora; do not require a private delta overlay.
 async function fetchLanguageCorpus(lang: LangId, cache: Map<LangId, CompiledCorpus>, signal?: AbortSignal): Promise<CompiledCorpus> {
@@ -145,7 +146,7 @@ export default function App() {
   }, []);
 
   const [view, setView] = useState<AppView>(() => (profile.bookOpened ? profile.resumeOnReload&&profile.lastLessonId?'lesson':'toc' : 'shelf'));
-  const [tocPanel, setTocPanel] = useState<TocPanel>('chapters');
+  const [tocPanel, setTocPanel] = useState<TocPanel>(()=>profile.bookOpened&&!profile.resumeOnReload&&readTopicResume(profile.profileId,profile.lang)?'themes':'chapters');
   const [topicGoal, setTopicGoal] = useState<{ id: string; tier: number } | null>(null);
   const resumePendingRef=useRef(Boolean(profile.bookOpened&&profile.resumeOnReload&&profile.lastLessonId));
   const [activeLessonId, setActiveLessonId] = useState<string | null>(profile.lastLessonId);
@@ -328,13 +329,13 @@ export default function App() {
     const idx = orderedLessons.findIndex((l) => l.id === activeLesson.id);
     if (topicGoal) {
       const plan = planThemeLessons(corpus, topicGoal.id, learned, evalState.statusByLesson, profile.lockMode, topicGoal.tier);
-      const done = activeLesson.w.every((id) => learned.has(id));
+      const done = ['verified','due'].includes(evalState.statusByLesson.get(activeLesson.id)??'locked');
       const candidate = done && !plan.reviewOnly ? plan.starterLesson ?? plan.foundationLesson : null;
       return { prevLesson: null, nextLesson: candidate && candidate.id !== activeLesson.id ? candidate : null };
     }
-    const prev = idx > 0 ? orderedLessons.slice(0,idx).reverse().find(l=>l.w.every(id=>learned.has(id))&&eligible(l))??null : null;
-    const currentDone = activeLesson.w.every(id=>learned.has(id));
-    const next = currentDone ? orderedLessons.find(l=>l.id!==activeLesson.id&&l.w.some(id=>!learned.has(id))&&eligible(l))??null : null;
+    const prev = idx > 0 ? orderedLessons.slice(0,idx).reverse().find(l=>['verified','due'].includes(evalState.statusByLesson.get(l.id)??'locked')&&eligible(l))??null : null;
+    const currentDone = ['verified','due'].includes(evalState.statusByLesson.get(activeLesson.id)??'locked');
+    const next = currentDone ? orderedLessons.find(l=>l.id!==activeLesson.id&&!['verified','due'].includes(evalState.statusByLesson.get(l.id)??'locked')&&eligible(l))??null : null;
     return { prevLesson: prev, nextLesson: next };
   }, [activeLesson, orderedLessons, corpus, evalState, learned, topicGoal, profile.lockMode]);
 
@@ -490,7 +491,7 @@ export default function App() {
     const curId = profile.profileId || 'default';
     setActiveProgressProfileId(slotId);
     resetAllLanguagesProgress();
-    for(const lang of ALL_LANG_IDS)clearLastOpenLesson(slotId,lang);
+    for(const lang of ALL_LANG_IDS){clearLastOpenLesson(slotId,lang);clearTopicResume(slotId,lang);}
     const updated = removeFamilyProfile(slotId);
     setFamilyProfiles(updated);
     if (curId === slotId) {
@@ -596,6 +597,7 @@ export default function App() {
     refreshShelfSummaries();
     setActiveLessonId(null);
     clearLastOpenLesson(profile.profileId,profile.lang);
+    clearTopicResume(profile.profileId,profile.lang);
     updateProfile({ lastLessonId: null,resumeOnReload:false });
     const langName = FOREST_LANGUAGES.find((l) => l.id === profile.lang)?.nameVi ?? 'sách này';
     flashToast(`Đã đặt lại toàn bộ tiến độ học của cuốn ${langName}.`);
@@ -606,11 +608,11 @@ export default function App() {
     for (const slot of familyProfiles) {
       setActiveProgressProfileId(slot.id);
       resetAllLanguagesProgress();
-      for(const lang of ALL_LANG_IDS)clearLastOpenLesson(slot.id,lang);
+      for(const lang of ALL_LANG_IDS){clearLastOpenLesson(slot.id,lang);clearTopicResume(slot.id,lang);}
     }
     setActiveProgressProfileId('default');
     resetAllLanguagesProgress();
-    for(const lang of ALL_LANG_IDS)clearLastOpenLesson('default',lang);
+    for(const lang of ALL_LANG_IDS){clearLastOpenLesson('default',lang);clearTopicResume('default',lang);}
     setFamilyProfiles(resetFamilyProfiles());
     setProgress(loadProgress('zh'));
     refreshShelfSummaries();
@@ -712,7 +714,7 @@ export default function App() {
                 profile={profile}
                 authSession={authSession}
                 completedCount={totalDoneLessons}
-                verifiedAtomsCount={learned.size}
+                verifiedAtomsCount={corpus?standardRecordedStudyAtoms(corpus,progress,learned).size:0}
                 xp={progress.xp}
                 isOpening={isOpeningCover}
                 onUpdateProfile={updateProfile}
@@ -827,6 +829,7 @@ export default function App() {
                         onLogout={handleLogout}
                         onOpenLesson={(l, theme) => handleOpenLesson(l, 'next', theme ?? null)}
                         onReviewGrade={handleReviewGrade}
+                        onTopicProgress={(next)=>{if(getActiveProgressProfileId()!==profile.profileId||liveProfileRef.current.lang!==profile.lang)return;setProgress(next);refreshShelfSummaries();void syncProgressToAccount(next,authSession.mode,authSession.user?.email??null);}}
                         onResetProgress={handleResetProgress}
                         onEraseAllData={handleEraseAllData}
                         onCloseBook={handleCloseBook}

@@ -1,4 +1,4 @@
-import { reviewEligibility } from './lessonIntegrity';
+import { reviewEligibility, standardRecordedStudyAtoms } from './lessonIntegrity';
 /**
  * Adaptive Learning, Confusion Matrix & Prerequisite Decay Engine (`src/core/adaptiveEngine.ts`)
  * Implements research-backed spaced discrimination & interleaving guardrails:
@@ -71,6 +71,7 @@ export function findDecayingRootPrerequisites(
 ): DecayingRootAlert[] {
   if (lesson.t < 2) return [];
   const demoted = new Set(snap.demotedAtoms);
+  const standard=standardRecordedStudyAtoms(corpus,snap);
   const seen = new Set<string>();
   const alerts: DecayingRootAlert[] = [];
 
@@ -79,7 +80,7 @@ export function findDecayingRootPrerequisites(
       if (seen.has(rootId)) continue;
       seen.add(rootId);
       const atom = corpus.atoms[rootId];
-      if (!atom) continue;
+      if (!atom||!standard.has(rootId)) continue;
       const card = snap.fsrsCardsByAtom?.[rootId];
       const fallbackDue = snap.fsrsDueByAtom[rootId];
       if (!card && !fallbackDue && !demoted.has(rootId)) continue;

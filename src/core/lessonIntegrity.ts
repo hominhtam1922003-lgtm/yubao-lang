@@ -1,13 +1,14 @@
 import type { CompiledAtom, CompiledCorpus, CompiledLesson, LessonVisualStatus, LockMode } from './types';
 import type { ProgressSnapshot } from './worldStore';
 import { HISTORICAL_LESSON_MEMBERSHIPS } from './historicalLessonMemberships.ts';
+import { topicProofsByAtom } from './topicPilot.ts';
 
 /** Historical raw IDs are useful for preserving records, never for unlocking. */
 export function masteredAtoms(progress: Pick<ProgressSnapshot, 'verifiedAtoms' | 'demotedAtoms'>): Set<string> {
   const demoted = new Set(progress.demotedAtoms);
   return new Set(progress.verifiedAtoms.filter((id) => !demoted.has(id)));
 }
-export type StudyEvidence = Pick<ProgressSnapshot, 'verifiedAtoms' | 'demotedAtoms'> & Partial<Pick<ProgressSnapshot, 'provisionalAtoms' | 'completedLessonIds' | 'reassessedSenseKeys'>>;
+export type StudyEvidence = Pick<ProgressSnapshot, 'verifiedAtoms' | 'demotedAtoms'> & Partial<Pick<ProgressSnapshot, 'provisionalAtoms' | 'completedLessonIds' | 'reassessedSenseKeys' | 'topicRecallProofs'>>;
 export const pendingLexicalSense = (atom: CompiledAtom | undefined): boolean => !!atom && (atom.senseReview === 'needs-character-sense-verification' || atom.senseReview === 'needs-composition-sense-verification');
 /** Exact lexical version, not a generic correctness assertion. Only a completed real
  * standard lesson records it. A later change to gloss or pronunciation invalidates it. */
@@ -72,25 +73,45 @@ export function hasRecordedLessonEvidence(corpus: CompiledCorpus, progress: Stud
   for (const [id, oldIds] of Object.entries(historical)) if (current.has(id) && oldIds.some(old => completed.has(old))) membership.add(id);
   return membership;
 }
-export function verifiedStudyAtoms(corpus: CompiledCorpus, progress: StudyEvidence): Set<string> {
+/** Study closure accepts exact topic text proofs only as independent units.
+ * The standard-only closure below never accepts them as formal assessment evidence. */
+export function verifiedStudyAtoms(corpus: CompiledCorpus, progress: StudyEvidence, includeTopic=true): Set<string> {
   const recorded = hasRecordedLessonEvidence(corpus, progress);
   const verified = new Set(progress.verifiedAtoms ?? []);
   const provisional = new Set(progress.provisionalAtoms ?? []);
   const demoted = new Set(progress.demotedAtoms ?? []);
   const senses = new Set(progress.reassessedSenseKeys ?? []);
+  const topic=includeTopic?topicProofsByAtom(corpus,progress.topicRecallProofs):new Map<string,never>();
   const memo = new Map<string, boolean>();
   const qualifies = (id: string): boolean => {
     if (memo.has(id)) return memo.get(id)!;
     memo.set(id, false);
-    if (!Object.hasOwn(corpus.atoms, id) || !recorded.has(id) || !verified.has(id) || provisional.has(id) || demoted.has(id)) return false;
-    const atom = corpus.atoms[id];
-    if (pendingLexicalSense(atom)) return false;
-    if (atom.senseReview === 'corrected-meaning-needs-reassessment' && !senses.has(correctedSenseKey(id, atom))) return false;
-    const parts = exactComponents(corpus, id);
-    const ok = parts !== null && parts.every(qualifies);
-    memo.set(id, ok);return ok;
+    if (!Object.hasOwn(corpus.atoms,id)||provisional.has(id)||demoted.has(id))return false;
+    const standard=recorded.has(id)&&verified.has(id),topicEvidence=topic.get(id);
+    if(!standard&&!topicEvidence)return false;
+    const atom=corpus.atoms[id];
+    if(pendingLexicalSense(atom))return false;
+    if(atom.senseReview==='corrected-meaning-needs-reassessment'&&!senses.has(correctedSenseKey(id,atom)))return false;
+    const parts=exactComponents(corpus,id);
+    const ok=parts!==null&&parts.every(qualifies)&&(standard||!!topicEvidence&&topicEvidence.anchor.prefix.every(qualifies));
+    memo.set(id,ok);return ok;
   };
-  return new Set([...verified].filter(qualifies));
+  return new Set([...new Set([...verified,...topic.keys()])].filter(qualifies));
+}
+
+/** Full lesson / exam / FSRS evidence is never inferred from a topic unit proof.
+ * Recorded standard atoms can depend on a genuinely learned topic unit for study,
+ * but formal mock deliberately uses the stricter recursive standard-only set. */
+export function verifiedStandardStudyAtoms(corpus:CompiledCorpus,progress:StudyEvidence):Set<string>{
+  return verifiedStudyAtoms(corpus,progress,false);
+}
+export function standardRecordedStudyAtoms(corpus:CompiledCorpus,progress:StudyEvidence,known:ReadonlySet<string>=verifiedStudyAtoms(corpus,progress)):Set<string>{
+  const recorded=hasRecordedLessonEvidence(corpus,progress),raw=new Set(progress.verifiedAtoms??[]);
+  return new Set([...known].filter(id=>raw.has(id)&&recorded.has(id)));
+}
+export function verifiedFullLessonIds(corpus:CompiledCorpus,progress:StudyEvidence,known:ReadonlySet<string>=verifiedStudyAtoms(corpus,progress)):Set<string>{
+  const standard=standardRecordedStudyAtoms(corpus,progress,known),memo=new Map<string,string|null>();
+  return new Set(corpus.lessons.filter(l=>l.w.length>0&&l.w.every(id=>standard.has(id))&&!lessonPrerequisiteIssue(corpus,l,known,memo)).map(l=>l.id));
 }
 
 /** Returns all direct, relevant prerequisite IDs not yet established. */
@@ -158,7 +179,7 @@ export function themeCoverage(corpus: CompiledCorpus) {
 
 /** Topic review shares the exact independently documented prerequisite closure. */
 export function topicReviewMasteredAtoms(corpus: CompiledCorpus, progress: StudyEvidence): Set<string> {
-  return verifiedStudyAtoms(corpus, progress);
+  return standardRecordedStudyAtoms(corpus, progress);
 }
 /** Word-only review must not open a mixed lesson, teach unknown siblings, or count as mastery. */
 export function verifiedThemeReviewIds(corpus: CompiledCorpus, themeId: string, learned: ReadonlySet<string>, tierFilter = 0): string[] {
@@ -217,10 +238,10 @@ export function planThemeLessons(
   const memo = new Map<string,string|null>();
   const structurallyValid = (l: CompiledLesson) => !lessonStructuralIssue(corpus,l,memo);
   const reviewIds = new Set(verifiedThemeReviewIds(corpus, themeId, reviewLearned, tierFilter));
-  const completed = matchingLessons.filter(l => l.w.every(id => reviewIds.has(id)) && eligible(l));
+  const completed = matchingLessons.filter(l => ['verified','due'].includes(statuses.get(l.id)??'locked') && l.w.every(id => reviewIds.has(id)) && eligible(l));
   const structuralPendingLessons = matchingLessons.filter(l => !structurallyValid(l)).length;
   const pendingMatchingLessons = matchingLessons.length - completed.length;
-  const unfinishedValid = matchingLessons.filter(l => structurallyValid(l) && l.w.some(id => !learned.has(id)));
+  const unfinishedValid = matchingLessons.filter(l => structurallyValid(l) && !['verified','due'].includes(statuses.get(l.id)??'locked'));
   const match = unfinishedValid.find(eligible);
   const reviewOnly = matchingLessons.length > 0 && pendingMatchingLessons === 0;
   // No homogeneous lesson is not a learner lock. Do not invent a themed foundation or route to arbitrary content.
@@ -309,7 +330,7 @@ export function safeAnnotation(corpus: CompiledCorpus, value: string, allowed: R
  * completion and verified ID before awarding anything from a review path.
  */
 export function reviewEligibility(corpus: CompiledCorpus, progress: StudyEvidence) {
-  const known = verifiedStudyAtoms(corpus, progress);
+  const known = standardRecordedStudyAtoms(corpus, progress);
   const taught = hasRecordedLessonEvidence(corpus, progress);
   const verified = new Set(progress.verifiedAtoms);
   const provisional = new Set(progress.provisionalAtoms ?? []);

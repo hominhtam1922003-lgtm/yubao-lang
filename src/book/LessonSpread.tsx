@@ -1,6 +1,6 @@
 import { isAtomAudioPending } from '../core/audioReviewPolicy';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { verifiedStudyAtoms, inspectSentence, safeAnnotation, exactComponents, isUsableExample } from '../core/lessonIntegrity';
+import { verifiedStudyAtoms, standardRecordedStudyAtoms, inspectSentence, safeAnnotation, exactComponents, isUsableExample } from '../core/lessonIntegrity';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -244,9 +244,10 @@ export function LessonSpread({
 
   // Practice phase on the right page
   const mastered = useMemo(() => verifiedStudyAtoms(corpus,progress), [corpus,progress]);
+  const quizMastered=useMemo(()=>{const standard=standardRecordedStudyAtoms(corpus,progress,mastered);for(const id of lesson.w.flatMap(id=>exactComponents(corpus,id)??[]))if(mastered.has(id))standard.add(id);return standard;},[corpus,progress,mastered,lesson]);
   const baseQuestions = useMemo(
-    () => buildZeroLeakQuiz(corpus, lesson, { ageGroup: profile.ageGroup, confusionPairs: progress.confusionPairs, masteredAtomIds: mastered }),
-    [corpus, lesson, profile.ageGroup, progress.confusionPairs, mastered],
+    () => buildZeroLeakQuiz(corpus, lesson, { ageGroup: profile.ageGroup, confusionPairs: progress.confusionPairs, masteredAtomIds: quizMastered }),
+    [corpus, lesson, profile.ageGroup, progress.confusionPairs, quizMastered],
   );
   const isInitDone = lesson.w.every((id) => mastered.has(id));
   const [phase, setPhase] = useState<'learn' | 'ready' | 'quiz' | 'done'>(() =>
@@ -465,7 +466,7 @@ export function LessonSpread({
     const opts: { label: string; value: string; correct: boolean }[] = [
       { label: correctV, value: curWordId, correct: true },
     ];
-    const candidates = [...new Set([...lesson.w.filter((id) => lockedWords[id]), ...mastered])].reverse();
+    const candidates = [...new Set([...lesson.w.filter((id) => lockedWords[id]), ...quizMastered])].reverse();
     for (const wid of candidates) {
       if (wid === curWordId || opts.length >= 3) continue;
       const a = corpus.atoms[wid];
@@ -478,7 +479,7 @@ export function LessonSpread({
     // Deterministic rotate by selectedIdx so correct answer isn't always slot 0
     const shift = (selectedIdx + lesson.u) % Math.max(1, opts.length);
     return [...opts.slice(shift), ...opts.slice(0, shift)];
-  }, [curAtom, curWordId, lesson.w, lesson.u, selectedIdx, corpus, lockedWords, mastered, exposureSet]);
+  }, [curAtom, curWordId, lesson.w, lesson.u, selectedIdx, corpus, lockedWords, quizMastered, exposureSet]);
 
   const [strokeStatus, setStrokeStatus] = useState<'loading' | 'ready' | 'fallback'>('loading');
   const [strokeMode, setStrokeMode] = useState<'animate' | 'trace'>('animate');

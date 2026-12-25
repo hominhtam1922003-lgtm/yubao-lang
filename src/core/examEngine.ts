@@ -3,7 +3,7 @@
  * productive speaking/writing, or unverified contextual competence.
  */
 import type { CompiledAtom, CompiledCorpus, WorldRing } from './types';
-import { verifiedStudyAtoms, type StudyEvidence } from './lessonIntegrity.ts';
+import { verifiedStandardStudyAtoms, type StudyEvidence } from './lessonIntegrity.ts';
 
 export const EXAM_SKILLS = ['reading', 'recall', 'listening'] as const;
 export type ExamSkill = typeof EXAM_SKILLS[number];
@@ -44,7 +44,7 @@ const normalizeKey = (text: string) => text.normalize('NFKC').toLowerCase().repl
 const intersect = (a: Set<string>, b: Set<string>): boolean => [...a].some((key) => b.has(key));
 /** Mock exam only uses independently established, transitively valid mastery. */
 export function getMasteredExamIds(corpus: CompiledCorpus, progress: Mastery, ring: WorldRing): string[] {
-  const known = verifiedStudyAtoms(corpus, progress);
+  const known = verifiedStandardStudyAtoms(corpus, progress);
   return [...new Set(corpus.lessons.filter(l=>l.r<=ring).flatMap(l=>l.w))].filter(id=>known.has(id) && corpus.atoms[id].r<=ring);
 }
 

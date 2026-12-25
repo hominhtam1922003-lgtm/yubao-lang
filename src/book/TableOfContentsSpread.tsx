@@ -58,6 +58,8 @@ import {
 import { playHanziAudio } from '../core/audio';
 import { playBookChime, playPageFlipSound } from '../core/pageSound';
 import { startReviewPass, inspectReviewPass, rateReviewPass, type ReviewPass, lessonMatchesTheme, verifiedStudyAtoms, planThemeLessons, studyGate, themeCoverage, topicReviewMasteredAtoms, verifiedThemeReviewIds, reviewEligibility } from '../core/lessonIntegrity';
+import { planTopicTargets, readTopicResume, validateTopicResume } from '../core/topicTargetRuntime';
+import { TopicTargetPanel } from './TopicTargetPanel';
 import {resolveLastOpenLesson} from '../core/resumeStore';
 import { describeCurriculumStatus } from '../core/progressionPresentation';
 import { type AuthSessionState } from '../core/authClient';
@@ -97,6 +99,7 @@ interface TableOfContentsSpreadProps {
   onLogout: () => Promise<void>;
   onOpenLesson: (lesson: CompiledLesson, theme?: { id: string; tier: number }) => void;
   onReviewGrade: (atomId: string, grade: ReviewGrade) => void;
+  onTopicProgress: (progress:ProgressSnapshot)=>void;
   onResetProgress: () => void;
   onEraseAllData: () => void;
   onCloseBook: () => void;
@@ -131,6 +134,7 @@ export function TableOfContentsSpread({
   onLogout,
   onOpenLesson,
   onReviewGrade,
+  onTopicProgress,
   onResetProgress,
   onEraseAllData,
   onCloseBook,
@@ -146,7 +150,15 @@ export function TableOfContentsSpread({
   const [listPage, setListPage] = useState(0);
   const [lockedNotice, setLockedNotice] = useState<{ lesson: CompiledLesson; reason: string; kind: 'review-required' | 'prerequisite' } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedThemeId, setSelectedThemeId] = useState<string | null>(null);
+  const topicContext=`${profile.profileId}:${profile.lang}`;
+  const initialTopic=()=>readTopicResume(profile.profileId,profile.lang);
+  const [selectedThemeId,setSelectedThemeId]=useState<string|null>(()=>initialTopic()?.themeId??null);
+  const [topicSelection,setTopicSelection]=useState<{context:string;key:string}|null>(()=>{
+    const marker=validateTopicResume(corpus,profile.profileId,profile.lang,progress);
+    return activePanel==='themes'&&marker&&!marker.reason?{context:topicContext,key:marker.marker.anchorKey}:null;
+  });
+  const activeTopicKey=topicSelection?.context===topicContext?topicSelection.key:null;
+  const setActiveTopicKey=(key:string|null)=>setTopicSelection(key?{context:topicContext,key}:null);
   const [themeTierFilter, setThemeTierFilter] = useState<0 | WorldTier>(0);
   const [themeVisibleCount, setThemeVisibleCount] = useState(32);
   const [activePodcastAtomId, setActivePodcastAtomId] = useState<string | null>(null);
@@ -203,7 +215,10 @@ export function TableOfContentsSpread({
 
   // Reset book-scoped UI state cleanly whenever switching to another language book
   useEffect(() => {
-    setSelectedThemeId(null);
+    const marker=readTopicResume(profile.profileId,profile.lang);
+    setSelectedThemeId(marker?.themeId??null);
+    const validated=validateTopicResume(corpus,profile.profileId,profile.lang,progress);
+    setActiveTopicKey(activePanel==='themes'&&validated&&!validated.reason?validated.marker.anchorKey:null);
     setThemeTierFilter(0);
     setThemeVisibleCount(32);
     beginReviewPass();
@@ -217,6 +232,8 @@ export function TableOfContentsSpread({
     setBlitzFailedId(null);
     setBlitzDone(false);
   }, [profile.lang, profile.profileId]);
+
+  useEffect(()=>{if(activePanel!=='themes')setTopicSelection(null);},[activePanel]);
 
   const navigatePanel = (panel: TocPanel) => {
     onSelectPanel(panel);
@@ -450,6 +467,8 @@ export function TableOfContentsSpread({
     return { ...plan, all };
   }, [corpus, selectedThemeId, themeTierFilter, learned, topicLearned, evalState.statusByLesson, profile.lockMode]);
   const themeSampleWords = themeMatches.all.slice(0, themeVisibleCount);
+  const themePilotPlan=useMemo(()=>planTopicTargets(corpus,selectedThemeId??"",themeTierFilter,progress),[corpus,selectedThemeId,themeTierFilter,progress]);
+  const topicMarker=validateTopicResume(corpus,profile.profileId,profile.lang,progress);
   const startTopicReview = (ids: string[]) => {
     if (!selectedThemeId || !ids.length) return;
     setTopicReview({ themeId: selectedThemeId, ids });
@@ -1022,7 +1041,7 @@ export function TableOfContentsSpread({
                   type="button"
                   className="bk-mini-btn"
                   data-testid="btn-themes-back"
-                  onClick={() => setSelectedThemeId(null)}
+                  onClick={() => {setActiveTopicKey(null);setSelectedThemeId(null);}}
                 >
                   Tất cả chủ đề
                 </button>
@@ -1045,7 +1064,7 @@ export function TableOfContentsSpread({
                     data-testid={`theme-card-${th.id}`}
                     className="bk-theme-card"
                     onClick={() => {
-                      setSelectedThemeId(th.id);
+                      setActiveTopicKey(null);setSelectedThemeId(th.id);
                       setThemeTierFilter(0);
                       setThemeVisibleCount(32);
                     }}
@@ -1059,19 +1078,30 @@ export function TableOfContentsSpread({
                 ))}
               </div>
               </>
+            ) : activeTopicKey ? (
+              <TopicTargetPanel key={`${profile.profileId}:${profile.lang}:${activeTopicKey}`} corpus={corpus} anchorKey={activeTopicKey}
+                profileId={profile.profileId} lang={profile.lang} onProgress={onTopicProgress} onClose={()=>setActiveTopicKey(null)}/>
             ) : (
               <>
                 <div className="bk-audit-summary" data-testid="theme-coverage">
                   <strong>{activeTheme.nameVi}</strong>: {activeTheme.descVi}
                   <p>{themeMatches.matchCount.toLocaleString('vi-VN')} mục đã phân loại · {themeMatches.reviewedWordCount.toLocaleString('vi-VN')} đã xác thực để ôn · {themeMatches.matchingLessons.length.toLocaleString('vi-VN')} bài trọn chủ đề.</p>
-                  {themeMatches.mixedTaggedCount > 0 && <p>{themeMatches.mixedTaggedCount.toLocaleString('vi-VN')} mục thuộc chủ đề nằm trong bài hỗn hợp; học theo lộ trình chung, không bỏ qua các từ nền tảng.</p>}
+                  {themeMatches.mixedTaggedCount > 0 && <p>{themeMatches.mixedTaggedCount.toLocaleString('vi-VN')} mục thuộc chủ đề nằm trong bài hỗn hợp; mục có bằng chứng thử nghiệm có thể học riêng, các mục khác theo lộ trình chung, không bỏ qua các từ nền tảng.</p>}
                 </div>
+                {themePilotPlan.total>0&&<div className="bk-audit-summary" data-testid="topic-pilot-coverage">
+                  <strong>Học từng từ theo chủ đề · Thử nghiệm đã đối chiếu nguồn</strong>
+                  <p>{themePilotPlan.total} mục trong thử nghiệm này · {themePilotPlan.known} đã biết · {themePilotPlan.ready} đủ điều kiện học · {themePilotPlan.pending} chờ xác minh/nền tảng. Không phải toàn bộ chủ đề.</p>
+                  {topicMarker?.marker.themeId===activeTheme.id&&!topicMarker.reason&&<button type="button" className="bk-mini-btn is-accent" data-testid="btn-topic-resume" onClick={()=>setActiveTopicKey(topicMarker.marker.anchorKey)}>Tiếp tục mục đang lưu</button>}
+                  {topicMarker?.marker.themeId===activeTheme.id&&topicMarker.reason&&<p role="status">{topicMarker.reason}</p>}
+                  {themePilotPlan.nextKey&&<button type="button" className="bk-primary-cta" data-testid="btn-topic-start-target" onClick={()=>{onUpdateProfile({resumeOnReload:false});setActiveTopicKey(themePilotPlan.nextKey);}}>Học một từ chủ đề <ArrowRight size={15}/></button>}
+                  {!themePilotPlan.nextKey&&themePilotPlan.pending>0&&<p>{themePilotPlan.reason??'Chưa có mục thử nghiệm đủ điều kiện.'} Không tự chuyển sang mục khác.</p>}
+                </div>}
                 {themeMatches.matchingLessons.length === 0 && (
                   <div className="bk-audit-summary" role="status" data-testid="theme-no-full-lesson">
-                    {themeMatches.matchCount ? 'Chưa có bài trọn chủ đề ở lựa chọn này. Các mục đã phân loại vẫn được học trong bài hỗn hợp theo lộ trình chung.' : 'Chưa có mục được phân loại vào chủ đề ở lựa chọn này. Mục chưa phân loại vẫn nằm trong lộ trình chung.'}
+                    {themeMatches.matchCount ? 'Chưa có bài trọn chủ đề ở lựa chọn này. Các mục thử nghiệm đủ căn cứ có thể học riêng; các mục khác theo lộ trình chung.' : 'Chưa có mục được phân loại vào chủ đề ở lựa chọn này. Mục chưa phân loại vẫn nằm trong lộ trình chung.'}
                   </div>
                 )}
-                {themeMatches.reviewOnly && <div className="bk-audit-summary" role="status" data-testid="theme-full-lessons-verified">Đã xác thực toàn bộ {themeMatches.completedMatchingLessons} bài trọn chủ đề ở lựa chọn này; các mục trong bài hỗn hợp vẫn học theo lộ trình chung.</div>}
+                {themeMatches.reviewOnly && <div className="bk-audit-summary" role="status" data-testid="theme-full-lessons-verified">Đã xác thực toàn bộ {themeMatches.completedMatchingLessons} bài trọn chủ đề ở lựa chọn này. Không có nghĩa đã học hết chủ đề: mục thử nghiệm đủ điều kiện có thể học riêng; các mục khác vẫn học theo lộ trình chung.</div>}
                 {themeMatches.all.length > 0 && <button type="button" className="bk-mini-btn is-accent" data-testid="btn-theme-review-verified" onClick={() => startTopicReview(themeMatches.all.map(x => x.atomId))}>Ôn {themeMatches.all.length} từ đã xác thực</button>}
 
                 {!themeMatches.starterLesson && themeMatches.foundationLesson && (
@@ -1157,7 +1187,7 @@ export function TableOfContentsSpread({
                       const a = corpus.atoms[atomId];
                       const st = evalState.statusByLesson.get(lesson.id) ?? 'locked';
                       const isDone = st === 'verified' || st === 'provisional' || st === 'due';
-                      const canStudyThemed = lessonMatchesTheme(corpus, lesson, activeTheme.id) && !studyGate(corpus, lesson, learned, evalState.statusByLesson) && lesson.w.some(id=>!learned.has(id));
+                      const canStudyThemed = lessonMatchesTheme(corpus, lesson, activeTheme.id) && !studyGate(corpus, lesson, learned, evalState.statusByLesson) && !['verified','due'].includes(evalState.statusByLesson.get(lesson.id)??'locked');
                       return (
                         <div
                           key={`${lesson.id}-${atomId}`}

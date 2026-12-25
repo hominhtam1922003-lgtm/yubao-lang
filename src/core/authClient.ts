@@ -1,3 +1,4 @@
+import { normalizeTopicRecallProofs } from './topicPilot';
 /**
  * Hardened Multi-Language Authentication & Sync Client (`src/core/authClient.ts`):
  * - Uses Cloudflare Worker Edge Auth API (/api/auth/* with HttpOnly HMAC cookies + PBKDF2-SHA256) when online/deployed.
@@ -167,6 +168,7 @@ export function mergeProgressSnapshots(local: ProgressSnapshot, remote: Partial<
     bookmarkedAtoms: bookmarked,
     completedLessonIds: completed,
     reassessedSenseKeys: [...new Set([...safeStringArray(local.reassessedSenseKeys), ...safeStringArray(r.reassessedSenseKeys)])],
+    topicRecallProofs: normalizeTopicRecallProofs([...normalizeTopicRecallProofs(local.topicRecallProofs),...normalizeTopicRecallProofs(r.topicRecallProofs)]),
     blitzRings,
     fsrsDueByAtom,
     fsrsCardsByAtom,
