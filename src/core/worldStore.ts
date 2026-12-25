@@ -390,44 +390,16 @@ export function completeLesson(
   return next;
 }
 
+/** Legacy compatibility entry point. Quick review is never evidence for new mastery or XP. */
 export function applyRingBlitzPass(
   snap: ProgressSnapshot,
-  corpus: CompiledCorpus,
-  ring: WorldRing,
-  verifiedProbeIds: readonly string[],
-  lang: LangId = 'zh',
+  _corpus: CompiledCorpus,
+  _ring: WorldRing,
+  _verifiedProbeIds: readonly string[],
+  _lang: LangId = 'zh',
 ): ProgressSnapshot {
-  const verified = new Set(snap.verifiedAtoms);
-  const provisional = new Set(snap.provisionalAtoms);
-  const demoted = new Set(snap.demotedAtoms);
-  const blitzRings = new Set(snap.blitzRings);
-
-  for (const id of verifiedProbeIds) {
-    verified.add(id);
-    provisional.delete(id);
-    demoted.delete(id);
-  }
-  for (const l of corpus.lessons) {
-    if (l.t === 1 && l.r === ring) {
-      for (const id of l.w) {
-        if (!verified.has(id)) provisional.add(id);
-      }
-    }
-  }
-  const alreadyPassed = blitzRings.has(ring);
-  blitzRings.add(ring);
-  const dayMeta = recordStudyDay(snap, 0);
-  const next: ProgressSnapshot = {
-    ...snap,
-    verifiedAtoms: [...verified],
-    provisionalAtoms: [...provisional],
-    demotedAtoms: [...demoted],
-    blitzRings: [...blitzRings],
-    xp: snap.xp + (alreadyPassed ? 0 : 60),
-    ...dayMeta,
-  };
-  saveProgress(next, lang);
-  return next;
+  // Intentionally no persistence, XP, provisional/verified promotion, streak, or ring flag.
+  return snap;
 }
 
 export function demoteAtom(snap: ProgressSnapshot, atomId: string, lang: LangId = 'zh'): ProgressSnapshot {
@@ -938,38 +910,93 @@ export function buildZeroLeakQuiz(
   return [...guidedRound, ...recallRound];
 }
 
+export const BLITZ_REVIEW_SIZE = 20;
 export interface BlitzItem {
   atomId: string;
   atom: CompiledAtom;
-  options: { label: string; correct: boolean }[];
+  options: { atomId: string; label: string; correct: boolean }[];
+}
+export interface BlitzReviewPlan {
+  items: BlitzItem[];
+  eligible: number;
+  legacyUnconfirmed: number;
+  reason: 'insufficient-verified' | 'insufficient-distinct-choices' | null;
 }
 
-export function buildBlitzProbe(corpus: CompiledCorpus, ring: WorldRing, count = 20): BlitzItem[] {
-  const ringT1 = corpus.lessons.filter((l) => l.r === ring && l.t === 1).flatMap((l) => l.w);
-  const allT1 = corpus.lessons.filter((l) => l.t === 1).flatMap((l) => l.w);
-  const n = Math.min(count, ringT1.length);
-  const items: BlitzItem[] = [];
+function blitzGlossKeys(atom: CompiledAtom): Set<string> {
+  const norm = (v: string) => v.normalize('NFC').trim().toLocaleLowerCase('vi');
+  return new Set([norm(cleanShortGloss(atom.v)), ...String(atom.v ?? '').replace(/\([^)]*\)/g, '').split(/[;,/]/).map(norm)].filter(Boolean));
+}
 
-  for (let k = 0; k < n; k++) {
-    const id = ringT1[Math.floor((k * ringT1.length) / n)];
-    const atom = corpus.atoms[id];
-    if (!atom) continue;
-    const correctGloss = cleanShortGloss(atom.v);
-    const seen = new Set<string>([correctGloss.toLowerCase()]);
-    const opts: { label: string; correct: boolean }[] = [{ label: correctGloss, correct: true }];
-    const stride = Math.max(1, Math.floor(allT1.length / 29));
-    for (let j = 0; j < allT1.length && opts.length < 6; j++) {
-      const cid = allT1[(k * 19 + j * stride) % allT1.length];
-      if (cid === id) continue;
-      const ca = corpus.atoms[cid];
-      if (!ca) continue;
-      const g = cleanShortGloss(ca.v);
-      if (!g || seen.has(g.toLowerCase())) continue;
-      seen.add(g.toLowerCase());
-      opts.push({ label: g, correct: false });
-    }
-    const shuffled = deterministicShuffle(opts, `blitz:${ring}:${k}:${id}`);
-    items.push({ atomId: id, atom, options: shuffled });
+/** Only previously verified, non-demoted root words, never provisional or lesson order alone.
+ * Historical Blitz stored verified IDs without their origin. For a ring with a legacy
+ * Blitz flag, accept only a verified ID that also belongs to an independently completed
+ * lesson. A lone FSRS card may come from self-rating a provisional item; not sufficient.
+ * Preserve the old data, including flags, and let regular study re-establish evidence.
+ */
+export function planBlitzReview(
+  corpus: CompiledCorpus,
+  ring: WorldRing,
+  progress: Pick<ProgressSnapshot, 'verifiedAtoms' | 'provisionalAtoms' | 'demotedAtoms' | 'completedLessonIds' | 'blitzRings'>,
+): BlitzReviewPlan {
+  const limit = BLITZ_REVIEW_SIZE;
+  if (!Array.isArray(progress?.verifiedAtoms) || !Array.isArray(progress?.provisionalAtoms) || !Array.isArray(progress?.demotedAtoms) || !Array.isArray(progress?.completedLessonIds) || !Array.isArray(progress?.blitzRings)) {
+    return { items: [], eligible: 0, legacyUnconfirmed: 0, reason: 'insufficient-verified' };
   }
-  return items;
+  const learned = masteredAtoms(progress);
+  for (const id of progress.provisionalAtoms) learned.delete(id); // contradictory legacy/import state fails closed
+  const oldBlitzRings = new Set(progress.blitzRings);
+  const completed = new Set(progress.completedLessonIds);
+  const confirmedByLesson = new Set(corpus.lessons.filter(l => completed.has(l.id)).flatMap(l => l.w));
+  let legacyUnconfirmed = 0;
+  const rooted = [...new Set(corpus.lessons.filter(l => l.t === 1 && l.r <= ring).flatMap(l => l.w.filter(id => corpus.atoms[id]?.r === l.r && corpus.atoms[id]?.t === l.t)))];
+  const pool = rooted.filter(id => {
+    const a = corpus.atoms[id];
+    if (!a || a.r > ring || a.t !== 1 || a.senseReview || !learned.has(id) || !cleanShortGloss(a.v)) return false;
+    if (oldBlitzRings.has(a.r) && !confirmedByLesson.has(id)) {
+      if (a.r === ring) legacyUnconfirmed++;
+      return false;
+    }
+    return true;
+  });
+  const targets = pool.filter(id => corpus.atoms[id].r === ring);
+  if (targets.length < limit) return {items: [], eligible: targets.length, legacyUnconfirmed, reason: 'insufficient-verified'};
+  const keysById = new Map(pool.map(id => [id, blitzGlossKeys(corpus.atoms[id])]));
+  // Spread target order deterministically across the learned ring, with all remaining
+  // known targets available when a sampled item has too few unambiguous choices.
+  const initial = Array.from({length: limit}, (_,k) => targets[Math.floor(k * targets.length / limit)]);
+  const ordered = [...new Set([...initial, ...targets])];
+  const items: BlitzItem[] = [];
+  for (const id of ordered) {
+    if (items.length >= limit) break;
+    const atom = corpus.atoms[id], correctGloss = cleanShortGloss(atom.v), seen = new Set(keysById.get(id));
+    const options: BlitzItem['options'] = [{atomId:id,label: correctGloss,correct:true}];
+    const theme = new Set(atom.th ?? []);
+    const candidates = pool.filter(cid => cid !== id && (!atom.studyDistractors || atom.studyDistractors.includes(cid)) &&
+      (!corpus.atoms[cid].studyDistractors || corpus.atoms[cid].studyDistractors!.includes(id)));
+    const ranked = deterministicShuffle(candidates, `blitz-choice:${ring}:${id}`).sort((a,b) => {
+      const score = (x: string) => (corpus.atoms[x].r === ring ? 2 : 0) + (corpus.atoms[x].th?.some(t => theme.has(t)) ? 4 : 0);
+      return score(b)-score(a);
+    });
+    for (const cid of ranked) {
+      if (options.length >= 4) break;
+      const ca=corpus.atoms[cid], gloss=cleanShortGloss(ca.v), keys=keysById.get(cid)!;
+      if (!gloss || [...keys].some(k=>seen.has(k))) continue;
+      for (const k of keys) seen.add(k);
+      options.push({atomId:cid,label:gloss,correct:false});
+    }
+    if(options.length !== 4) continue;
+    items.push({atomId:id,atom,options:deterministicShuffle(options, `blitz-review:${ring}:${id}`)});
+  }
+  return items.length === limit ? {items,eligible:targets.length,legacyUnconfirmed,reason:null}
+    : {items:[],eligible:targets.length,legacyUnconfirmed,reason:'insufficient-distinct-choices'};
+}
+
+/** Convenience API for old internal callers. Missing/malformed progress fails closed. */
+export function buildBlitzProbe(
+  corpus: CompiledCorpus,
+  ring: WorldRing,
+  progress: Parameters<typeof planBlitzReview>[2],
+): BlitzItem[] {
+  return planBlitzReview(corpus, ring, progress).items;
 }

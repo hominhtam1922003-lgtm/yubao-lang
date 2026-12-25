@@ -11,7 +11,6 @@ import {
   type WorldRing,
 } from './core/types';
 import {
-  applyRingBlitzPass,
   completeLesson,
   demoteAtom,
   evaluateLessons,
@@ -407,15 +406,6 @@ export default function App() {
     );
   };
 
-  const handleBlitzPass = (ring: WorldRing, verifiedIds: string[]) => {
-    setProgress((prev) => {
-      const next = applyRingBlitzPass(prev, corpus!, ring, verifiedIds, profile.lang);
-      refreshShelfSummaries();
-      void syncProgressToAccount(next, authSession.mode, authSession.user?.email ?? null);
-      return next;
-    });
-    flashToast(`Đã vượt Kỳ Xếp Tầng Vòng ${ring} — mở khóa Tầng 2.`);
-  };
 
   const handleAuthSuccess = (session: AuthSessionState) => {
     setAuthSession(session);
@@ -784,7 +774,6 @@ export default function App() {
                         onAuthSuccess={handleAuthSuccess}
                         onLogout={handleLogout}
                         onOpenLesson={(l, theme) => handleOpenLesson(l, 'next', theme ?? null)}
-                        onBlitzPass={handleBlitzPass}
                         onReviewGrade={handleReviewGrade}
                         onResetProgress={handleResetProgress}
                         onEraseAllData={handleEraseAllData}

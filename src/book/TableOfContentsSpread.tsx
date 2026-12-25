@@ -1,5 +1,5 @@
 import { isAtomAudioPending } from '../core/audioReviewPolicy';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -46,7 +46,8 @@ import {
   type PaperTone,
 } from '../core/profileStore';
 import {
-  buildBlitzProbe,
+  BLITZ_REVIEW_SIZE,
+  planBlitzReview,
   cleanShortGloss,
   computeStudyStreak,
   getLocalDateKey,
@@ -94,7 +95,6 @@ interface TableOfContentsSpreadProps {
   onAuthSuccess: (session: AuthSessionState) => void;
   onLogout: () => Promise<void>;
   onOpenLesson: (lesson: CompiledLesson, theme?: { id: string; tier: number }) => void;
-  onBlitzPass: (ring: WorldRing, verifiedIds: string[]) => void;
   onReviewGrade: (atomId: string, grade: ReviewGrade) => void;
   onResetProgress: () => void;
   onEraseAllData: () => void;
@@ -129,7 +129,6 @@ export function TableOfContentsSpread({
   onToggleBookmark,
   onLogout,
   onOpenLesson,
-  onBlitzPass,
   onReviewGrade,
   onResetProgress,
   onEraseAllData,
@@ -151,16 +150,26 @@ export function TableOfContentsSpread({
   const [themeVisibleCount, setThemeVisibleCount] = useState(32);
   const [activePodcastAtomId, setActivePodcastAtomId] = useState<string | null>(null);
 
-  // Blitz inline state (lazy-built only when Blitz panel is open)
+  // Review-only Blitz: no skipped tier, XP, or mastery grants.
   const [blitzRing, setBlitzRing] = useState<WorldRing>(profile.activeRing);
-  const blitzItems = useMemo(
-    () => (activePanel === 'blitz' ? buildBlitzProbe(corpus, blitzRing, 20) : []),
-    [corpus, blitzRing, activePanel],
+  const blitzPlan = useMemo(
+    () => (activePanel === 'blitz' ? planBlitzReview(corpus, blitzRing, progress) : null),
+    [corpus, blitzRing, activePanel, progress],
   );
+  const blitzItems = blitzPlan?.items ?? [];
+  const blitzAnswerLock = useRef<string | null>(null);
   const [blitzIdx, setBlitzIdx] = useState(0);
   const [blitzPassed, setBlitzPassed] = useState<string[]>([]);
   const [blitzFailedId, setBlitzFailedId] = useState<string | null>(null);
   const [blitzDone, setBlitzDone] = useState(false);
+  // Profile synchronization or a changed pool invalidates the in-flight review.
+  useEffect(() => {
+    blitzAnswerLock.current = null;
+    setBlitzIdx(0);
+    setBlitzPassed([]);
+    setBlitzFailedId(null);
+    setBlitzDone(false);
+  }, [blitzPlan]);
 
   // Review queue inline state (tracks reviewed IDs in this pass so grading never skips shifted items)
   const [reviewShowAnswer, setReviewShowAnswer] = useState(false);
@@ -437,6 +446,7 @@ export function TableOfContentsSpread({
   };
 
   const resetBlitz = (ring: WorldRing) => {
+    blitzAnswerLock.current = null;
     setBlitzRing(ring);
     setBlitzIdx(0);
     setBlitzPassed([]);
@@ -444,36 +454,37 @@ export function TableOfContentsSpread({
     setBlitzDone(false);
   };
 
-  // Keyboard shortcuts 1-6 during Blitz skip-tier probe
+  const answerBlitz = useCallback((idx: number) => {
+    const cur = blitzItems[blitzIdx], opt = cur?.options[idx];
+    const key = `${blitzRing}:${blitzIdx}`;
+    if (blitzDone || !cur || !opt || blitzAnswerLock.current === key) return;
+    blitzAnswerLock.current = key;
+    if (!opt.correct) {
+      playBookChime('incorrect');
+      setBlitzFailedId(cur.atomId);
+      setBlitzDone(true);
+      return;
+    }
+    playBookChime('lock');
+    setBlitzPassed(prev => [...prev, cur.atomId]);
+    if (blitzIdx + 1 >= blitzItems.length) setBlitzDone(true);
+    else setBlitzIdx(i => i + 1);
+  }, [blitzDone, blitzItems, blitzIdx, blitzRing]);
+
+  // Keyboard shortcuts 1-4 during the review-only quick quiz.
   useEffect(() => {
     if (activePanel !== 'blitz' || blitzDone || !blitzItems[blitzIdx]) return;
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      const idx = ['1', '2', '3', '4', '5', '6'].indexOf(e.key);
-      const cur = blitzItems[blitzIdx];
-      const opt = idx >= 0 ? cur?.options[idx] : undefined;
-      if (!cur || !opt) return;
+      if (e.repeat || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const idx = ['1', '2', '3', '4'].indexOf(e.key);
+      if (idx < 0) return;
       e.preventDefault();
-      if (!opt.correct) {
-          playBookChime('incorrect');
-        setBlitzFailedId(cur.atomId);
-        setBlitzDone(true);
-        return;
-      }
-      playBookChime('lock');
-      const nextPassed = [...blitzPassed, cur.atomId];
-      setBlitzPassed(nextPassed);
-      if (blitzIdx + 1 >= blitzItems.length) {
-        onBlitzPass(blitzRing, nextPassed);
-        setBlitzDone(true);
-      } else {
-        setBlitzIdx((i) => i + 1);
-      }
+      answerBlitz(idx);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activePanel, blitzDone, blitzItems, blitzIdx, blitzPassed, blitzRing, onBlitzPass]);
+  }, [activePanel, blitzDone, blitzItems, blitzIdx, answerBlitz]);
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
@@ -741,7 +752,7 @@ export function TableOfContentsSpread({
             <Award size={15}/> Đề thi thử
           </button>
           <button type="button" data-testid="toc-nav-blitz" className={`bk-mini-btn ${activePanel === 'blitz' ? 'is-accent' : ''}`} onClick={() => navigatePanel('blitz')}>
-            <Zap size={15}/> Kỳ xếp tầng
+            <Zap size={15}/> Ôn nhanh
           </button>
         </div>
 
@@ -1484,7 +1495,7 @@ export function TableOfContentsSpread({
         {activePanel === 'blitz' && (
           <div className="bk-panel" data-testid="panel-blitz">
             <div className="bk-page-head">
-              <span className="bk-running-head">KỲ XẾP TẦNG · 20 CÂU</span>
+              <span className="bk-running-head">ÔN NHANH · 20 CÂU</span>
               <div className="bk-head-actions">
                 <span className="bk-pill-muted">Vòng {blitzRing}</span>
                 <button
@@ -1498,7 +1509,7 @@ export function TableOfContentsSpread({
               </div>
             </div>
 
-            <div className="bk-ring-pills" role="group" aria-label="Chọn vòng kiểm chứng">
+            <div className="bk-ring-pills" role="group" aria-label="Chọn vòng ôn tập">
               {meta.rings.map((r, idx) => (
                 <button
                   key={r}
@@ -1511,11 +1522,20 @@ export function TableOfContentsSpread({
               ))}
             </div>
 
-            {!blitzDone && blitzItems[blitzIdx] ? (
+            {blitzPlan?.legacyUnconfirmed ? (
+              <div className="bk-hint-banner" data-testid="blitz-legacy-notice">Một số từ của kỳ xếp tầng cũ chưa có bài hoàn thành để đối chiếu ({blitzPlan.legacyUnconfirmed}). Lịch sử được giữ nguyên; hãy học lại các bài tương ứng trước khi ôn nhanh.</div>
+            ) : null}
+            {!blitzItems.length ? (
+              <div className="bk-empty-card" data-testid="blitz-insufficient">
+                <h3>{blitzPlan?.reason === 'insufficient-distinct-choices' ? 'Chưa đủ lựa chọn khác nghĩa để ôn' : 'Chưa đủ từ đã học để ôn nhanh'}</h3>
+                <p>Có {blitzPlan?.eligible ?? 0} từ gốc đủ điều kiện trong vòng này; cần ít nhất {BLITZ_REVIEW_SIZE} từ và các lựa chọn khác nghĩa. Chỉ ôn các từ đã học và đã xác thực, không dùng từ mới. Ôn nhanh không cấp XP, không mở tầng hay đổi tiến độ.</p>
+                <button type="button" className="bk-mini-btn is-accent" onClick={() => onSelectPanel('chapters')}>Quay lại học</button>
+              </div>
+            ) : !blitzDone && blitzItems[blitzIdx] ? (
               <div className="bk-blitz-body">
                 <div className="bk-blitz-head">
                   <span>
-                    Câu {blitzIdx + 1}/{blitzItems.length} · Đúng 100% để mở khóa Tầng 2 Vòng {blitzRing}
+                    Câu {blitzIdx + 1}/{blitzItems.length} · Ôn từ đã học, không đổi tiến độ
                   </span>
                 </div>
                 <div className="bk-blitz-hero">
@@ -1545,24 +1565,7 @@ export function TableOfContentsSpread({
                       type="button"
                       className="bk-choice-btn"
                       data-testid={`blitz-opt-${idx}`}
-                      onClick={() => {
-                        const cur = blitzItems[blitzIdx];
-                        if (!opt.correct) {
-          playBookChime('incorrect');
-                          setBlitzFailedId(cur.atomId);
-                          setBlitzDone(true);
-                          return;
-                        }
-                        playBookChime('lock');
-      const nextPassed = [...blitzPassed, cur.atomId];
-                        setBlitzPassed(nextPassed);
-                        if (blitzIdx + 1 >= blitzItems.length) {
-                          onBlitzPass(blitzRing, nextPassed);
-                          setBlitzDone(true);
-                        } else {
-                          setBlitzIdx((i) => i + 1);
-                        }
-                      }}
+                      onClick={() => answerBlitz(idx)}
                     >
                       <span className="bk-choice-key">{idx + 1}</span>
                       <span>{opt.label}</span>
@@ -1571,22 +1574,22 @@ export function TableOfContentsSpread({
                 </div>
               </div>
             ) : (
-              <div className="bk-empty-card">
-                <h3>{blitzFailedId ? `Dừng tại chữ「${blitzFailedId}」` : `Vượt Kỳ Xếp Tầng Vòng ${blitzRing}!`}</h3>
+              <div className="bk-empty-card" data-testid="blitz-review-result">
+                <h3>{blitzFailedId ? `Dừng tại từ “${blitzFailedId}”` : `Hoàn thành lượt ôn Vòng ${blitzRing}!`}</h3>
                 <p>
                   {blitzFailedId
                     ? `Chữ ${blitzFailedId} (${corpus.atoms[blitzFailedId]?.p} = ${corpus.atoms[blitzFailedId]?.v}) chưa chính xác.`
-                    : `Đạt ${blitzPassed.length}/${blitzItems.length} chữ — Tầng 2 Vòng ${blitzRing} đã mở khóa!`}
+                    : `Đúng ${blitzPassed.length}/${blitzItems.length} câu. Kết quả chỉ để ôn, không cấp XP hay mở tầng.`}
                 </p>
                 <button type="button" className="bk-mini-btn is-accent" onClick={() => resetBlitz(blitzRing)}>
-                  Làm lại Kỳ Xếp Tầng
+                  Ôn lại
                 </button>
               </div>
             )}
 
             <div className="bk-page-foot">
               <span>Trang vi</span>
-              <span>Kiểm chứng nhanh</span>
+              <span>Ôn tập nhanh</span>
             </div>
           </div>
         )}
