@@ -214,6 +214,8 @@ function resolveRawAudioUrl(audioRelPath?: string, audioBaseUrl = CONFIGURED_AUD
  */
 export function preloadPaddedAudio(relPaths: readonly (string | undefined)[], audioBaseUrl = CONFIGURED_AUDIO_BASE): void {
   if (typeof window === 'undefined') return;
+  const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
+  if (conn?.saveData) return;
   for (const rel of relPaths) {
     const url = resolveRawAudioUrl(rel, audioBaseUrl);
     if (url && !paddedWavCache.has(url)) {
@@ -320,7 +322,12 @@ export function playHanziAudioAsync(
   emit('playing', playKey);
 
   return new Promise<boolean>((resolve) => {
+    let fallbackWatchdog: number | null = null;
     const finish = (completed: boolean) => {
+      if (fallbackWatchdog !== null) {
+        window.clearTimeout(fallbackWatchdog);
+        fallbackWatchdog = null;
+      }
       if (pendingResolve === finish) pendingResolve = null;
       if (myToken === activePlayToken && activeKey === playKey) {
         emit('idle', null);
@@ -343,6 +350,9 @@ export function playHanziAudioAsync(
         u.rate = clampedRate;
         u.onend = () => finish(true);
         u.onerror = () => finish(false);
+        fallbackWatchdog = window.setTimeout(() => {
+          if (myToken === activePlayToken) finish(false);
+        }, 12_000);
         window.speechSynthesis.speak(u);
       } catch {
         finish(false);
@@ -396,6 +406,11 @@ export function playHanziAudioAsync(
         if (myToken !== activePlayToken) return;
         speakFallback();
       };
+
+      // Guard against hung HTMLAudioElement streams on flaky mobile networks (never leave UI stuck on "Đang phát...")
+      fallbackWatchdog = window.setTimeout(() => {
+        if (myToken === activePlayToken) finish(false);
+      }, 15_000);
 
       audio.play().then(
         () => {

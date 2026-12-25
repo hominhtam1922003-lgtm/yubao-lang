@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Award,
   BarChart3,
+  Bookmark,
   BookMarked,
+  BookOpen,
   CheckCircle2,
   Clock,
   Download,
@@ -20,6 +22,7 @@ import {
   UserRound,
   Volume2,
   VolumeX,
+  X,
   Zap,
 } from 'lucide-react';
 import {
@@ -51,6 +54,8 @@ import {
   type ReviewGrade,
 } from '../core/worldStore';
 import { playHanziAudio } from '../core/audio';
+import { playBookChime, playPageFlipSound } from '../core/pageSound';
+import { masteredAtoms, planThemeLessons, studyGate } from '../core/lessonIntegrity';
 import { type AuthSessionState } from '../core/authClient';
 import {
   computeMemoryTelemetry,
@@ -62,6 +67,7 @@ import { MagneticButton } from './LuxuryMotionFX';
 import { ScriptAtlasPanel } from './ScriptAtlasPanel';
 import { ExamCertPanel } from './ExamCertPanel';
 import { ErrorRepairRoom, FamilyAndBadgesSection } from './ErrorRepairAndFamily';
+import { StudyAudioPlayer } from './StudyAudioPlayer';
 
 export type TocPanel = 'chapters' | 'themes' | 'atlas' | 'review' | 'exam' | 'search' | 'blitz' | 'audit' | 'profile';
 
@@ -78,12 +84,14 @@ interface TableOfContentsSpreadProps {
   onUpdateProfile: (patch: Partial<LearnerProfile>) => void;
   onSwitchFamilyProfile: (slot: FamilyProfileSlot) => void;
   onAddFamilyProfile: (label: string, ageGroup: AgeGroup) => void;
+  onRemoveFamilyProfile?: (slotId: string) => void;
   onImportBackup: (file: File) => void;
   onPromoteAtom: (atomId: string) => void;
   onRecordConfusion: (expectedId: string, wrongId: string) => void;
+  onToggleBookmark?: (atomId: string) => void;
   onAuthSuccess: (session: AuthSessionState) => void;
   onLogout: () => Promise<void>;
-  onOpenLesson: (lesson: CompiledLesson) => void;
+  onOpenLesson: (lesson: CompiledLesson, theme?: { id: string; tier: number }) => void;
   onBlitzPass: (ring: WorldRing, verifiedIds: string[]) => void;
   onReviewGrade: (atomId: string, grade: ReviewGrade) => void;
   onResetProgress: () => void;
@@ -112,9 +120,11 @@ export function TableOfContentsSpread({
   onUpdateProfile,
   onSwitchFamilyProfile,
   onAddFamilyProfile,
+  onRemoveFamilyProfile,
   onImportBackup,
   onPromoteAtom,
   onRecordConfusion,
+  onToggleBookmark,
   onLogout,
   onOpenLesson,
   onBlitzPass,
@@ -137,6 +147,7 @@ export function TableOfContentsSpread({
   const [selectedThemeId, setSelectedThemeId] = useState<string | null>(null);
   const [themeTierFilter, setThemeTierFilter] = useState<0 | WorldTier>(0);
   const [themeVisibleCount, setThemeVisibleCount] = useState(32);
+  const [activePodcastAtomId, setActivePodcastAtomId] = useState<string | null>(null);
 
   // Blitz inline state (lazy-built only when Blitz panel is open)
   const [blitzRing, setBlitzRing] = useState<WorldRing>(profile.activeRing);
@@ -149,14 +160,52 @@ export function TableOfContentsSpread({
   const [blitzFailedId, setBlitzFailedId] = useState<string | null>(null);
   const [blitzDone, setBlitzDone] = useState(false);
 
-  // Review FSRS inline state
+  // Review queue inline state (tracks reviewed IDs in this pass so grading never skips shifted items)
   const [reviewShowAnswer, setReviewShowAnswer] = useState(false);
-  const [reviewIdx, setReviewIdx] = useState(0);
+  const [reviewDeckMode, setReviewDeckMode] = useState<'due' | 'learned' | 'bookmarked'>('due');
+  const [sessionReviewedIds, setSessionReviewedIds] = useState<string[]>([]);
+  const [lastAgainId, setLastAgainId] = useState<string | null>(null);
 
-  // Profile inline form
+  // Profile inline form & mobile right-page scroll target
   const [editName, setEditName] = useState(profile.name);
   const [editEmail, setEditEmail] = useState(profile.email);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [profileSection, setProfileSection] = useState<'summary' | 'settings'>('summary');
+  const rightPageRef = useRef<HTMLElement | null>(null);
+
+  // Sync profile edit fields whenever active family profile or auth session changes
+  useEffect(() => {
+    setEditName(profile.name);
+    setEditEmail(profile.email);
+  }, [profile.profileId, profile.name, profile.email]);
+
+  // Reset book-scoped UI state cleanly whenever switching to another language book
+  useEffect(() => {
+    setSelectedThemeId(null);
+    setThemeTierFilter(0);
+    setThemeVisibleCount(32);
+    setReviewShowAnswer(false);
+    setReviewDeckMode('due');
+    setSessionReviewedIds([]);
+    setLastAgainId(null);
+    setLockedNotice(null);
+    setListPage(0);
+    setSearchQuery('');
+    setBlitzIdx(0);
+    setBlitzPassed([]);
+    setBlitzFailedId(null);
+    setBlitzDone(false);
+  }, [profile.lang]);
+
+  const navigatePanel = (panel: TocPanel) => {
+    onSelectPanel(panel);
+    if (typeof window !== 'undefined' && window.innerWidth <= 900) {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      window.requestAnimationFrame(() => {
+        rightPageRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      });
+    }
+  };
 
   const activeLangSpec = FOREST_LANGUAGES.find((l) => l.id === profile.lang) ?? FOREST_LANGUAGES[0];
   const meta = useMemo(() => getCorpusMeta(corpus), [corpus]);
@@ -238,7 +287,65 @@ export function TableOfContentsSpread({
     [needsReviewData, progress, corpus],
   );
 
-  const currentReviewId = reviewQueue.items[reviewIdx % Math.max(1, reviewQueue.items.length)] ?? null;
+  const learnedPoolIds = useMemo(() => {
+    if (!needsReviewData) return [] as string[];
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const id of [...progress.provisionalAtoms, ...progress.verifiedAtoms]) {
+      if (!seen.has(id) && corpus.atoms[id]) {
+        seen.add(id);
+        out.push(id);
+      }
+    }
+    return out;
+  }, [needsReviewData, progress.provisionalAtoms, progress.verifiedAtoms, corpus.atoms]);
+
+  const bookmarkedPoolIds = useMemo(() => {
+    if (!needsReviewData) return [] as string[];
+    return (progress.bookmarkedAtoms ?? []).filter((id) => Boolean(corpus.atoms[id]));
+  }, [needsReviewData, progress.bookmarkedAtoms, corpus.atoms]);
+
+  const activeReviewItems = useMemo(() => {
+    if (reviewDeckMode === 'learned') return learnedPoolIds;
+    if (reviewDeckMode === 'bookmarked') return bookmarkedPoolIds;
+    return reviewQueue.items;
+  }, [reviewDeckMode, reviewQueue.items, learnedPoolIds, bookmarkedPoolIds]);
+
+  const bookmarkedSet = useMemo(() => new Set(progress.bookmarkedAtoms ?? []), [progress.bookmarkedAtoms]);
+
+  const last28Days = useMemo(() => {
+    if (activePanel !== 'profile') return [] as { iso: string; active: boolean; isToday: boolean; label: string }[];
+    const activeSet = new Set(progress.activeDates ?? []);
+    const today = new Date();
+    const out: { iso: string; active: boolean; isToday: boolean; label: string }[] = [];
+    for (let offset = 27; offset >= 0; offset--) {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      out.push({
+        iso,
+        active: activeSet.has(iso),
+        isToday: offset === 0,
+        label: `${d.getDate()}/${d.getMonth() + 1}`,
+      });
+    }
+    return out;
+  }, [activePanel, progress.activeDates]);
+
+  const { currentReviewId, currentReviewPos } = useMemo(() => {
+    const items = activeReviewItems;
+    if (items.length === 0) return { currentReviewId: null as string | null, currentReviewPos: 0 };
+    const reviewedSet = new Set(sessionReviewedIds);
+    // Prefer first unreviewed card that wasn't just marked "again" (so another card spaces it out when >1 exist)
+    const nextUnreviewedIdx = items.findIndex((id) => !reviewedSet.has(id) && (items.length === 1 || id !== lastAgainId));
+    if (nextUnreviewedIdx !== -1) {
+      return { currentReviewId: items[nextUnreviewedIdx], currentReviewPos: reviewedSet.size };
+    }
+    const fallbackUnreviewed = items.findIndex((id) => !reviewedSet.has(id));
+    if (fallbackUnreviewed !== -1) {
+      return { currentReviewId: items[fallbackUnreviewed], currentReviewPos: reviewedSet.size };
+    }
+    return { currentReviewId: items[0], currentReviewPos: 0 };
+  }, [activeReviewItems, sessionReviewedIds, lastAgainId]);
   const currentReviewAtom = currentReviewId ? corpus.atoms[currentReviewId] : null;
   const currentReviewCard = currentReviewId ? progress.fsrsCardsByAtom?.[currentReviewId] : undefined;
   const currentReviewDue = currentReviewId ? progress.fsrsDueByAtom[currentReviewId] : undefined;
@@ -251,40 +358,72 @@ export function TableOfContentsSpread({
     [currentReviewId, currentReviewCard, currentReviewDue],
   );
 
+  const handleGradeReviewCard = (atomId: string, grade: ReviewGrade) => {
+    onReviewGrade(atomId, grade);
+    setReviewShowAnswer(false);
+    if (grade === 'again') {
+      setLastAgainId(atomId);
+      setSessionReviewedIds((prev) => prev.filter((id) => id !== atomId));
+    } else {
+      setLastAgainId(null);
+      setSessionReviewedIds((prev) => {
+        const next = prev.includes(atomId) ? prev : [...prev, atomId];
+        // Once every item currently in queue has been reviewed once, start a clean next pass
+        const remaining = activeReviewItems.filter((id) => !next.includes(id));
+        return remaining.length === 0 ? [] : next;
+      });
+    }
+  };
+
+  // Keyboard shortcuts inside Sổ Ôn Chữ: Space/Enter reveals answer, 1-4 grades Again/Hard/Good/Easy
+  useEffect(() => {
+    if (activePanel !== 'review' || !currentReviewId) return;
+    const grades: ReviewGrade[] = ['again', 'hard', 'good', 'easy'];
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) {
+        return;
+      }
+      if (!reviewShowAnswer && (e.key === ' ' || e.key === 'Enter')) {
+        if (e.target instanceof HTMLElement && e.target.closest('button, a, [role="button"]')) {
+          return;
+        }
+        e.preventDefault();
+        setReviewShowAnswer(true);
+        return;
+      }
+      if (reviewShowAnswer && ['1', '2', '3', '4'].includes(e.key)) {
+        e.preventDefault();
+        handleGradeReviewCard(currentReviewId, grades[Number(e.key) - 1]);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activePanel, currentReviewId, reviewShowAnswer, reviewQueue.items]);
+
   const themesList = corpus.themes ?? [];
   const activeTheme = useMemo(
     () => themesList.find((t) => t.id === selectedThemeId) ?? null,
     [themesList, selectedThemeId],
   );
+  const learned = useMemo(() => masteredAtoms(progress), [progress]);
   const themeMatches = useMemo(() => {
-    if (!selectedThemeId) return { all: [] as { atomId: string; lesson: CompiledLesson }[], starterLesson: null as CompiledLesson | null };
     const all: { atomId: string; lesson: CompiledLesson }[] = [];
-    let starterLesson: CompiledLesson | null = null;
-    const completedSet = new Set(progress.completedLessonIds);
-
+    if (!selectedThemeId) return { all, starterLesson: null as CompiledLesson | null, foundationLesson: null as CompiledLesson | null, reviewOnly: false };
+    const plan = planThemeLessons(corpus, selectedThemeId, learned, evalState.statusByLesson, profile.lockMode, themeTierFilter);
     for (const l of corpus.lessons) {
       if (themeTierFilter !== 0 && l.t !== themeTierFilter) continue;
       for (const id of l.w) {
-        const a = corpus.atoms[id];
-        if (a?.th?.includes(selectedThemeId)) {
-          all.push({ atomId: id, lesson: l });
-          if (!starterLesson && !completedSet.has(l.id)) {
-            starterLesson = l;
-          }
-          if (all.length >= 160) break;
-        }
+        if (learned.has(id) && corpus.atoms[id]?.th?.includes(selectedThemeId)) all.push({ atomId: id, lesson: l });
       }
-      if (all.length >= 160) break;
     }
-    if (!starterLesson && all.length > 0) starterLesson = all[0].lesson;
-    return { all, starterLesson };
-  }, [corpus, selectedThemeId, themeTierFilter, progress.completedLessonIds]);
+    return { all, starterLesson: plan.starterLesson, foundationLesson: plan.foundationLesson, reviewOnly: plan.reviewOnly };
+  }, [corpus, selectedThemeId, themeTierFilter, learned, evalState.statusByLesson, profile.lockMode]);
   const themeSampleWords = themeMatches.all.slice(0, themeVisibleCount);
 
   const handleLessonRowClick = (lesson: CompiledLesson) => {
     const status = evalState.statusByLesson.get(lesson.id) ?? 'locked';
-    const reason = evalState.lockReasonByLesson.get(lesson.id);
-    if (status === 'locked') {
+    const reason = evalState.lockReasonByLesson.get(lesson.id) ?? studyGate(corpus, lesson, learned, evalState.statusByLesson);
+    if (status === 'locked' || reason) {
       const msg =
         reason ||
         `Bài #${lesson.tu} chưa mở khóa. Hãy hoàn thành bài hiện tại (${nextLesson ? `Bài #${nextLesson.tu}` : 'trước đó'}) để giữ mạch nối chữ.`;
@@ -304,17 +443,51 @@ export function TableOfContentsSpread({
     setBlitzDone(false);
   };
 
+  // Keyboard shortcuts 1-6 during Blitz skip-tier probe
+  useEffect(() => {
+    if (activePanel !== 'blitz' || blitzDone || !blitzItems[blitzIdx]) return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const idx = ['1', '2', '3', '4', '5', '6'].indexOf(e.key);
+      const cur = blitzItems[blitzIdx];
+      const opt = idx >= 0 ? cur?.options[idx] : undefined;
+      if (!cur || !opt) return;
+      e.preventDefault();
+      if (!opt.correct) {
+          playBookChime('incorrect');
+        setBlitzFailedId(cur.atomId);
+        setBlitzDone(true);
+        return;
+      }
+      playBookChime('lock');
+      const nextPassed = [...blitzPassed, cur.atomId];
+      setBlitzPassed(nextPassed);
+      if (blitzIdx + 1 >= blitzItems.length) {
+        onBlitzPass(blitzRing, nextPassed);
+        setBlitzDone(true);
+      } else {
+        setBlitzIdx((i) => i + 1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activePanel, blitzDone, blitzItems, blitzIdx, blitzPassed, blitzRing, onBlitzPass]);
+
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanName = editName.trim();
     const cleanEmail = editEmail.trim();
+    if (cleanName.length < 2) {
+      onNotify('Tên hiển thị cần ít nhất 2 ký tự.');
+      return;
+    }
     if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       onNotify('Email chưa đúng định dạng.');
       return;
     }
     onUpdateProfile({
-      authMode: cleanName ? 'account' : 'trial',
-      name: cleanName || 'Khách học thử',
+      name: cleanName,
       email: cleanEmail,
     });
     onNotify('Đã lưu hồ sơ người học.');
@@ -353,25 +526,25 @@ export function TableOfContentsSpread({
     {
       id: 'chapters',
       roman: 'I',
-      label: 'Lộ trình 1→2→3→4+ chữ',
+      label: 'Mục lục tầng chữ',
       meta: `${corpus.lessons.length.toLocaleString('vi-VN')} trang`,
     },
     {
       id: 'themes',
       roman: 'II',
-      label: `${themesList.length || 10} Chủ đề thực tế`,
+      label: `${themesList.length || 10} Chủ đề đời sống`,
       meta: `${corpus.audit.closedTotal.toLocaleString('vi-VN')} từ`,
     },
     {
       id: 'atlas',
       roman: 'III',
-      label: 'Hệ chữ, âm & quy tắc',
+      label: 'Bảng chữ & âm',
       meta: meta.phoneticLabel,
     },
     {
       id: 'review',
       roman: 'IV',
-      label: 'Ôn tập thông minh FSRS-5',
+      label: 'Sổ Ôn Chữ',
       meta:
         memoryTelemetry.trackedCount > 0
           ? `Nhớ ${memoryTelemetry.avgRetrievabilityPct}%`
@@ -381,8 +554,8 @@ export function TableOfContentsSpread({
     {
       id: 'profile',
       roman: 'V',
-      label: 'Hồ sơ & Cài đặt',
-      meta: profile.authMode === 'account' ? 'Đã bảo vệ' : 'Học thử',
+      label: 'Hồ sơ',
+      meta: profile.authMode === 'account' ? 'Đã đăng nhập' : 'Đọc trên máy',
     },
   ];
 
@@ -391,54 +564,19 @@ export function TableOfContentsSpread({
       {/* LEFT PAGE: Clean, breathing, simplified overview — 1 primary CTA, 3 clear tabs, instant search */}
       <section className="bk-page bk-page-left" aria-label="Tổng quan và mục lục chính">
         <div className="bk-page-head">
-          <span className="bk-running-head bk-running-brand">
+          <span className="bk-running-head bk-running-brand" title={`Mộc Thư · ${activeLangSpec.nameVi}`}>
             <span className="bk-chop-mini" aria-hidden="true">木</span>
-            MỘC THƯ · {activeLangSpec.nameVi.toUpperCase()}
+            {activeLangSpec.nameVi.toUpperCase()}
           </span>
           <div className="bk-head-actions">
-            <div className="bk-paper-swatches" role="radiogroup" aria-label="Chọn màu giấy chống mỏi mắt">
-              {PAPER_TONES.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={profile.paperTone === t.id}
-                  data-testid={`paper-tone-${t.id}`}
-                  className={`bk-paper-dot ${profile.paperTone === t.id ? 'is-active' : ''}`}
-                  style={{ ['--dot-swatch' as string]: t.swatch } as React.CSSProperties}
-                  title={`${t.labelVi}: ${t.hintVi}`}
-                  aria-label={`Chế độ ${t.labelVi}`}
-                  onClick={() => onSelectPaperTone(t.id)}
-                />
-              ))}
-            </div>
-            <button
-              type="button"
-              className="bk-icon-btn"
-              data-testid="btn-toc-ambiance"
-              onClick={onToggleAmbiance}
-              title={profile.deskAmbiance === 'evening' ? 'Ánh nắng sớm thư phòng' : 'Ánh đèn bàn tối ấm'}
-              aria-label={profile.deskAmbiance === 'evening' ? 'Ánh nắng sớm thư phòng' : 'Ánh đèn bàn tối ấm'}
-            >
-              {profile.deskAmbiance === 'evening' ? <Sun size={14} /> : <Moon size={14} />}
-            </button>
-            <button
-              type="button"
-              className="bk-icon-btn"
-              onClick={onToggleFoley}
-              title={profile.foleyEnabled ? 'Tắt tiếng lật giấy' : 'Bật tiếng lật giấy'}
-              aria-label={profile.foleyEnabled ? 'Tắt tiếng lật giấy' : 'Bật tiếng lật giấy'}
-            >
-              {profile.foleyEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
-            </button>
             <button
               type="button"
               className="bk-link-btn"
               data-testid="btn-close-book"
-              onClick={onCloseBook}
-              title="Gấp sách lại về trang bìa"
+              onClick={() => { playPageFlipSound('close'); onReturnToShelf(); }}
+              title="Trở về thư viện để chọn sách"
             >
-              <LogOut size={14} /> Gấp bìa
+              <LogOut size={14} /> Về thư viện
             </button>
           </div>
         </div>
@@ -450,23 +588,22 @@ export function TableOfContentsSpread({
           </div>
           <div className="bk-learner-info">
             <div className="bk-learner-name" data-testid="learner-display-name">
-              {profile.name || 'Khách học thử'}
+              {profile.name || 'Độc giả'}
               <span className="bk-tag-soft">
-                {profile.authMode === 'account' ? 'Hồ sơ' : 'Học thử'}
+                {profile.authMode === 'account' ? 'Hồ sơ' : 'Đọc ngay'}
               </span>
             </div>
             <div className="bk-learner-meta" data-testid="learner-meta">
               {activeLangSpec.nameVi} · {ageSpec.labelVi} · {profile.audioRate}x
             </div>
           </div>
-          <button
-            type="button"
-            className="bk-mini-btn"
-            data-testid="btn-edit-profile-quick"
-            onClick={() => onSelectPanel('profile')}
-          >
-            Cài đặt
-          </button>
+          {activePanel !== 'profile' && (
+            <button type="button" className="bk-mini-btn" data-testid="btn-edit-profile-quick"
+              onClick={() => { setProfileSection('settings'); navigatePanel('profile'); }}>
+              Cài đặt
+            </button>
+          )}
+
         </div>
 
         {/* Slim progress bar + honest non-toxic daily goal & streak */}
@@ -529,14 +666,35 @@ export function TableOfContentsSpread({
             type="search"
             value={searchQuery}
             data-testid="search-input"
-            placeholder={`Tra nhanh trong ${corpus.audit.closedTotal.toLocaleString('vi-VN')} từ (${meta.phoneticLabel}, tiếng Việt)...`}
+            placeholder={`Tra nhanh ${corpus.audit.closedTotal.toLocaleString('vi-VN')} từ...`}
             onFocus={() => activePanel !== 'search' && searchQuery.trim() && onSelectPanel('search')}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && searchQuery) {
+                e.preventDefault();
+                setSearchQuery('');
+                if (activePanel === 'search') onSelectPanel('chapters');
+              }
+            }}
             onChange={(e) => {
               setSearchQuery(e.target.value);
               if (e.target.value.trim()) onSelectPanel('search');
               else if (activePanel === 'search') onSelectPanel('chapters');
             }}
           />
+          {searchQuery && (
+            <button
+              type="button"
+              className="bk-search-clear-btn"
+              data-testid="btn-clear-search"
+              aria-label="Xóa từ khóa tìm kiếm"
+              onClick={() => {
+                setSearchQuery('');
+                if (activePanel === 'search') onSelectPanel('chapters');
+              }}
+            >
+              <X size={14} />
+            </button>
+          )}
         </div>
 
         {/* Printed-Book Editorial Table of Contents (4 clean hairline chapters, zero stacked card clutter) */}
@@ -548,8 +706,9 @@ export function TableOfContentsSpread({
                 key={ch.id}
                 type="button"
                 data-testid={`toc-nav-${ch.id}`}
+                aria-current={active ? 'page' : undefined}
                 className={`bk-index-row ${active ? 'is-active' : ''}`}
-                onClick={() => onSelectPanel(ch.id)}
+                onClick={() => { if (ch.id === 'profile') setProfileSection('summary'); navigatePanel(ch.id); }}
               >
                 <span className="bk-index-roman">{ch.roman}.</span>
                 <strong className="bk-index-label">{ch.label}</strong>
@@ -563,6 +722,16 @@ export function TableOfContentsSpread({
             );
           })}
         </nav>
+        <div className="mt-learning-actions" aria-label="Công cụ luyện tập">
+          <span>LUYỆN TẬP & KIỂM TRA</span>
+          <button type="button" data-testid="toc-nav-exam" className={`bk-mini-btn ${activePanel === 'exam' ? 'is-accent' : ''}`} onClick={() => navigatePanel('exam')}>
+            <Award size={15}/> Đề thi thử
+          </button>
+          <button type="button" data-testid="toc-nav-blitz" className={`bk-mini-btn ${activePanel === 'blitz' ? 'is-accent' : ''}`} onClick={() => navigatePanel('blitz')}>
+            <Zap size={15}/> Kỳ xếp tầng
+          </button>
+        </div>
+
 
         <div className="bk-page-foot">
           <span>Trang i</span>
@@ -574,7 +743,7 @@ export function TableOfContentsSpread({
       <div className="bk-gutter" aria-hidden="true" />
 
       {/* RIGHT PAGE: Active View */}
-      <section className="bk-page bk-page-right" aria-label="Nội dung đang chọn">
+      <section ref={rightPageRef} className="bk-page bk-page-right" aria-label="Nội dung đang chọn">
         {activePanel === 'chapters' && (
           <div className="bk-panel" data-testid="panel-chapters">
             <div className="bk-page-head">
@@ -582,16 +751,20 @@ export function TableOfContentsSpread({
               <div className="bk-mode-switch" role="group" aria-label="Chế độ mở khóa">
                 <button
                   type="button"
+                  aria-pressed={profile.lockMode === 'ring-wave'}
                   className={profile.lockMode === 'ring-wave' ? 'is-active' : ''}
                   onClick={() => {
                     onUpdateProfile({ lockMode: 'ring-wave' as LockMode });
                     setListPage(0);
                   }}
                 >
-                  {meta.ringLabel} {meta.ringNames[0]}–{meta.ringNames[meta.ringNames.length - 1]}
+                  {meta.ringNames[0]?.startsWith(meta.ringLabel)
+                    ? `${meta.ringNames[0]}–${meta.ringNames[meta.ringNames.length - 1]}`
+                    : `${meta.ringLabel} ${meta.ringNames[0]}–${meta.ringNames[meta.ringNames.length - 1]}`}
                 </button>
                 <button
                   type="button"
+                  aria-pressed={profile.lockMode === 'full-tree'}
                   className={profile.lockMode === 'full-tree' ? 'is-active' : ''}
                   onClick={() => {
                     onUpdateProfile({ lockMode: 'full-tree' as LockMode });
@@ -612,6 +785,7 @@ export function TableOfContentsSpread({
                       key={r}
                       type="button"
                       data-testid={`ring-btn-${r}`}
+                      aria-pressed={active}
                       className={`bk-ring-pill ${active ? 'is-active' : ''}`}
                       onClick={() => {
                         onUpdateProfile({ activeRing: r });
@@ -664,10 +838,10 @@ export function TableOfContentsSpread({
                     className="bk-mini-btn is-accent"
                     onClick={() => {
                       resetBlitz(lockedNotice.lesson.r);
-                      onSelectPanel('blitz');
+                      navigatePanel('blitz');
                     }}
                   >
-                    Mở Blitz
+                    Mở Kỳ Xếp Tầng
                   </button>
                 )}
               </div>
@@ -741,8 +915,15 @@ export function TableOfContentsSpread({
               <button
                 type="button"
                 className="bk-mini-btn"
+                aria-label={`Trang trước (mục ${Math.max(1, safeListPage)} trên ${totalListPages})`}
                 disabled={safeListPage <= 0}
-                onClick={() => setListPage((p) => Math.max(0, p - 1))}
+                onClick={() => {
+                  setListPage((p) => Math.max(0, p - 1));
+                  if (typeof window !== 'undefined' && window.innerWidth <= 900) {
+                    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                    rightPageRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+                  }
+                }}
               >
                 Trang trước
               </button>
@@ -752,8 +933,15 @@ export function TableOfContentsSpread({
               <button
                 type="button"
                 className="bk-mini-btn"
+                aria-label={`Trang sau (mục ${Math.min(totalListPages, safeListPage + 2)} trên ${totalListPages})`}
                 disabled={safeListPage + 1 >= totalListPages}
-                onClick={() => setListPage((p) => Math.min(totalListPages - 1, p + 1))}
+                onClick={() => {
+                  setListPage((p) => Math.min(totalListPages - 1, p + 1));
+                  if (typeof window !== 'undefined' && window.innerWidth <= 900) {
+                    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                    rightPageRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+                  }
+                }}
               >
                 Trang sau
               </button>
@@ -811,22 +999,44 @@ export function TableOfContentsSpread({
             ) : (
               <>
                 <div className="bk-audit-summary">
-                  <strong>{activeTheme.nameVi}</strong>: {activeTheme.descVi} ({activeTheme.wordCount.toLocaleString('vi-VN')} từ · mở học tự do theo chủ đề).
+                  <strong>{activeTheme.nameVi}</strong>: {activeTheme.descVi} ({activeTheme.wordCount.toLocaleString('vi-VN')} từ · học theo mục tiêu, giữ nguyên khóa kiến thức).
                 </div>
 
+                {!themeMatches.starterLesson && themeMatches.foundationLesson && (
+                  <div className="bk-audit-summary" role="status">
+                    Chưa có bài hoàn toàn đúng chủ đề được mở khóa. Hoàn thành bài nền tảng này trước; mục tiêu {activeTheme.nameVi} vẫn được giữ.
+                    <button type="button" className="bk-primary-cta" data-testid="btn-theme-foundation"
+                      onClick={() => onOpenLesson(themeMatches.foundationLesson!, { id: activeTheme.id, tier: themeTierFilter })}>
+                      Học nền tảng (Bài #{themeMatches.foundationLesson.tu}) <ArrowRight size={15}/>
+                    </button>
+                  </div>
+                )}
                 {themeMatches.starterLesson && (
                   <button
                     type="button"
                     className="bk-primary-cta"
                     data-testid="btn-theme-start-study"
-                    onClick={() => onOpenLesson(themeMatches.starterLesson!)}
+                    onClick={() => onOpenLesson(themeMatches.starterLesson!, { id: activeTheme.id, tier: themeTierFilter })}
                   >
                     <Play size={15} />
                     <span>
-                      Bắt đầu học chủ đề {activeTheme.nameVi} (Bài #{themeMatches.starterLesson.tu} · Tầng {themeMatches.starterLesson.t})
+                      {themeMatches.reviewOnly ? 'Ôn chủ đề' : 'Tiếp tục học chủ đề'} {activeTheme.nameVi} (Bài #{themeMatches.starterLesson.tu} · Tầng {themeMatches.starterLesson.t})
                     </span>
                     <ArrowRight size={15} />
                   </button>
+                )}
+
+                {themeSampleWords.length > 0 && (
+                  <StudyAudioPlayer
+                    title={activeTheme.nameVi}
+                    tracks={themeSampleWords
+                      .map(({ atomId }) => ({ id: atomId, atom: corpus.atoms[atomId] }))
+                      .filter((t) => Boolean(t.atom))}
+                    audioBaseUrl={corpus.audioBaseUrl}
+                    bcp47={meta.bcp47}
+                    audioRate={profile.audioRate}
+                    onActiveTrackChange={setActivePodcastAtomId}
+                  />
                 )}
 
                 <div className="bk-tier-tabs" role="tablist" aria-label="Lọc tầng từ trong chủ đề">
@@ -848,13 +1058,34 @@ export function TableOfContentsSpread({
                 </div>
 
                 <div className="bk-search-results">
-                  {themeSampleWords.map(({ atomId, lesson }) => {
-                    const a = corpus.atoms[atomId];
-                    const st = evalState.statusByLesson.get(lesson.id) ?? 'locked';
-                    const isDone = st === 'verified' || st === 'provisional' || st === 'due';
-                    return (
-                      <div key={`${lesson.id}-${atomId}`} className="bk-search-row">
-                        <div className="bk-search-hz">{atomId}</div>
+                  {themeSampleWords.length === 0 ? (
+                    <div className="bk-empty-card" data-testid="theme-tier-empty">
+                      <BookOpen size={22} />
+                      <h3>Chưa có từ ở tầng này trong chủ đề {activeTheme.nameVi}</h3>
+                      <p>Chọn lại Tất cả để xem toàn bộ {activeTheme.wordCount.toLocaleString('vi-VN')} từ thuộc chủ đề này.</p>
+                      <button
+                        type="button"
+                        className="bk-mini-btn is-accent"
+                        data-testid="btn-reset-theme-tier"
+                        onClick={() => {
+                          setThemeTierFilter(0);
+                          setThemeVisibleCount(32);
+                        }}
+                      >
+                        Xem tất cả các tầng
+                      </button>
+                    </div>
+                  ) : (
+                    themeSampleWords.map(({ atomId, lesson }) => {
+                      const a = corpus.atoms[atomId];
+                      const st = evalState.statusByLesson.get(lesson.id) ?? 'locked';
+                      const isDone = st === 'verified' || st === 'provisional' || st === 'due';
+                      return (
+                        <div
+                          key={`${lesson.id}-${atomId}`}
+                          className={`bk-search-row ${activePodcastAtomId === atomId ? 'is-podcast-active' : ''}`}
+                        >
+                          <div className="bk-search-hz" lang={meta.bcp47}>{atomId}</div>
                         <div className="bk-search-info">
                           <div>
                             <strong>{a.p}</strong> {a.hv && <span>· {a.hv}</span>}
@@ -872,17 +1103,31 @@ export function TableOfContentsSpread({
                         >
                           <Volume2 size={15} />
                         </button>
+                        {onToggleBookmark && (
+                          <button
+                            type="button"
+                            className={`bk-icon-btn ${bookmarkedSet.has(atomId) ? 'is-bookmarked' : ''}`}
+                            aria-pressed={bookmarkedSet.has(atomId)}
+                            aria-label={bookmarkedSet.has(atomId) ? `Bỏ lưu ${atomId}` : `Lưu từ khó ${atomId}`}
+                            title={bookmarkedSet.has(atomId) ? 'Bỏ khỏi từ đã lưu' : 'Lưu vào từ khó'}
+                            onClick={() => onToggleBookmark(atomId)}
+                          >
+                            <Bookmark size={14} fill={bookmarkedSet.has(atomId) ? 'currentColor' : 'none'} />
+                          </button>
+                        )}
                         <button
                           type="button"
                           className={`bk-mini-btn ${isDone ? '' : 'is-accent'}`}
                           data-testid={`btn-theme-study-${lesson.id}`}
-                          onClick={() => onOpenLesson(lesson)}
+                          disabled={Boolean(studyGate(corpus, lesson, learned, evalState.statusByLesson))}
+                          onClick={() => onOpenLesson(lesson, { id: activeTheme.id, tier: themeTierFilter })}
                         >
                           {isDone ? 'Ôn bài' : 'Học ngay'}
                         </button>
                       </div>
                     );
-                  })}
+                  })
+                  )}
                   {themeMatches.all.length > themeVisibleCount && (
                     <button
                       type="button"
@@ -921,14 +1166,27 @@ export function TableOfContentsSpread({
 
             <div className="bk-search-results">
               {searchResults.length === 0 ? (
-                <div className="bk-empty">Không tìm thấy từ khớp với「{searchQuery}」.</div>
+                <div className="bk-empty-card" data-testid="search-empty-state">
+                  <Search size={22} />
+                  <h3>Không thấy từ khớp「{searchQuery}」</h3>
+                  <p>Thử gõ từ gốc, phiên âm không dấu hoặc nghĩa tiếng Việt ngắn gọn.</p>
+                  <button
+                    type="button"
+                    className="bk-mini-btn is-accent"
+                    onClick={() => {
+                      setSearchQuery('');
+                      onSelectPanel('chapters');
+                    }}
+                  >
+                    Quay lại mục lục
+                  </button>
+                </div>
               ) : (
                 searchResults.map(({ atomId, lesson }) => {
                   const a = corpus.atoms[atomId];
-                  const st = evalState.statusByLesson.get(lesson.id) ?? 'locked';
                   return (
                     <div key={`${lesson.id}-${atomId}`} className="bk-search-row">
-                      <div className="bk-search-hz">{atomId}</div>
+                      <div className="bk-search-hz" lang={meta.bcp47}>{atomId}</div>
                       <div className="bk-search-info">
                         <div>
                           <strong>{a.p}</strong> {a.hv && <span>· {a.hv}</span>}
@@ -946,12 +1204,24 @@ export function TableOfContentsSpread({
                       >
                         <Volume2 size={15} />
                       </button>
+                      {onToggleBookmark && (
+                        <button
+                          type="button"
+                          className={`bk-icon-btn ${bookmarkedSet.has(atomId) ? 'is-bookmarked' : ''}`}
+                          aria-pressed={bookmarkedSet.has(atomId)}
+                          aria-label={bookmarkedSet.has(atomId) ? `Bỏ lưu ${atomId}` : `Lưu từ khó ${atomId}`}
+                          title={bookmarkedSet.has(atomId) ? 'Bỏ khỏi từ đã lưu' : 'Lưu vào từ khó'}
+                          onClick={() => onToggleBookmark(atomId)}
+                        >
+                          <Bookmark size={14} fill={bookmarkedSet.has(atomId) ? 'currentColor' : 'none'} />
+                        </button>
+                      )}
                       <button
                         type="button"
-                        className="bk-mini-btn"
-                        onClick={() => handleLessonRowClick(lesson)}
+                        className="bk-mini-btn is-accent"
+                        onClick={() => onOpenLesson(lesson)}
                       >
-                        {st === 'locked' ? 'Xem khóa' : 'Mở bài'}
+                        Học ngay
                       </button>
                     </div>
                   );
@@ -973,18 +1243,63 @@ export function TableOfContentsSpread({
         {activePanel === 'review' && (
           <div className="bk-panel" data-testid="panel-review">
             <div className="bk-page-head">
-              <span className="bk-running-head">ÔN TẬP THÔNG MINH FSRS-5</span>
-              <span className="bk-pill-muted">{reviewQueue.items.length} thẻ</span>
+              <span className="bk-running-head">SỔ ÔN CHỮ THÔNG MINH</span>
+              <span className="bk-pill-muted">{activeReviewItems.length} thẻ</span>
+            </div>
+
+            <div className="bk-review-deck-tabs" role="tablist" aria-label="Chọn bộ thẻ ôn tập" data-testid="review-deck-tabs">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={reviewDeckMode === 'due'}
+                data-testid="review-tab-due"
+                className={`bk-tier-tab ${reviewDeckMode === 'due' ? 'is-active' : ''}`}
+                onClick={() => {
+                  setReviewDeckMode('due');
+                  setReviewShowAnswer(false);
+                  setSessionReviewedIds([]);
+                }}
+              >
+                Đến hạn ({reviewQueue.items.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={reviewDeckMode === 'learned'}
+                data-testid="review-tab-learned"
+                className={`bk-tier-tab ${reviewDeckMode === 'learned' ? 'is-active' : ''}`}
+                onClick={() => {
+                  setReviewDeckMode('learned');
+                  setReviewShowAnswer(false);
+                  setSessionReviewedIds([]);
+                }}
+              >
+                Đã học ({learnedPoolIds.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={reviewDeckMode === 'bookmarked'}
+                data-testid="review-tab-bookmarked"
+                className={`bk-tier-tab ${reviewDeckMode === 'bookmarked' ? 'is-active' : ''}`}
+                onClick={() => {
+                  setReviewDeckMode('bookmarked');
+                  setReviewShowAnswer(false);
+                  setSessionReviewedIds([]);
+                }}
+              >
+                Từ đã lưu ({bookmarkedPoolIds.length})
+              </button>
             </div>
 
             {memoryTelemetry.trackedCount > 0 && (
               <div className="bk-fsrs-telemetry" data-testid="fsrs-telemetry">
                 <div className="bk-fsrs-stat">
-                  <span>Độ nhớ R(t)</span>
+                  <span>Độ nhớ hiện tại</span>
                   <strong>{memoryTelemetry.avgRetrievabilityPct}%</strong>
                 </div>
                 <div className="bk-fsrs-stat">
-                  <span>Ổn định TB</span>
+                  <span>Nhịp bền nhớ</span>
                   <strong>{memoryTelemetry.avgStabilityDays} ngày</strong>
                 </div>
                 <div className="bk-fsrs-stat">
@@ -997,25 +1312,58 @@ export function TableOfContentsSpread({
             )}
 
             {!currentReviewId || !currentReviewAtom ? (
-              <div className="bk-empty-card">
+              <div className="bk-empty-card" data-testid="review-empty-card">
                 <Clock size={26} />
-                <h3>Chưa có thẻ ôn tập FSRS-5</h3>
-                <p>Hoàn thành trang bài đầu tiên để thuật toán FSRS-5 tự theo dõi độ ổn định trí nhớ và lên lịch tối ưu.</p>
-                {nextLesson && (
-                  <button type="button" className="bk-primary-cta" onClick={() => onOpenLesson(nextLesson)}>
-                    <Play size={15} fill="currentColor" /> Mở Bài #{nextLesson.tu} ngay
+                <h3>
+                  {reviewDeckMode === 'bookmarked'
+                    ? 'Chưa có từ đã lưu'
+                    : reviewDeckMode === 'learned'
+                      ? 'Chưa có từ nào đã học'
+                      : 'Chưa có thẻ đến hạn ôn'}
+                </h3>
+                <p>
+                  {reviewDeckMode === 'due' && learnedPoolIds.length > 0
+                    ? `Bạn đang đúng lịch hoàn hảo — có thể luyện nhanh ${learnedPoolIds.length} từ đã học ngay bây giờ.`
+                    : reviewDeckMode === 'bookmarked'
+                      ? 'Bấm biểu tượng đánh dấu ở bài học, chủ đề hoặc tra từ để lưu từ khó cần ôn riêng.'
+                      : 'Học xong bài đầu tiên để mở lịch ôn tự động.'}
+                </p>
+                {reviewDeckMode === 'due' && learnedPoolIds.length > 0 ? (
+                  <button
+                    type="button"
+                    className="bk-primary-cta"
+                    data-testid="btn-practice-learned-now"
+                    onClick={() => {
+                      setReviewDeckMode('learned');
+                      setReviewShowAnswer(false);
+                      setSessionReviewedIds([]);
+                    }}
+                  >
+                    <Play size={15} fill="currentColor" /> Luyện nhanh {learnedPoolIds.length} từ đã học
                   </button>
-                )}
+                ) : nextLesson ? (
+                  <button type="button" className="bk-primary-cta" onClick={() => onOpenLesson(nextLesson)}>
+                    <Play size={15} fill="currentColor" /> Mở Bài #{nextLesson.tu}
+                  </button>
+                ) : null}
               </div>
             ) : (
               <div className="bk-review-card">
                 <div className="bk-review-meta">
                   <span>
-                    Thẻ {(reviewIdx % reviewQueue.items.length) + 1}/{reviewQueue.items.length}
+                    Thẻ {Math.min(currentReviewPos + 1, activeReviewItems.length)}/{activeReviewItems.length}
                   </span>
                   <span data-testid="review-card-health">
-                    Nhớ {currentReviewR}% · S={((currentReviewCard?.stability ?? 2.3)).toFixed(1)}d
+                    Độ nhớ {currentReviewR}% · bền {((currentReviewCard?.stability ?? 2.3)).toFixed(1)} ngày
                   </span>
+                </div>
+                <div className="bk-mem-meter" aria-hidden="true">
+                  <div
+                    className={`bk-mem-meter-fill ${
+                      currentReviewR >= 75 ? 'is-strong' : currentReviewR >= 40 ? 'is-mid' : 'is-low'
+                    }`}
+                    style={{ width: `${Math.max(6, Math.min(100, currentReviewR))}%` }}
+                  />
                 </div>
 
                 <div className="bk-review-hanzi" lang={meta.bcp47}>{currentReviewId}</div>
@@ -1036,7 +1384,7 @@ export function TableOfContentsSpread({
                     data-testid="btn-review-reveal"
                     onClick={() => setReviewShowAnswer(true)}
                   >
-                    Lật xem nghĩa & phiên âm
+                    Lật xem nghĩa & phiên âm (Space)
                   </button>
                 ) : (
                   <div className="bk-review-answer">
@@ -1052,19 +1400,15 @@ export function TableOfContentsSpread({
                           ['good', 'Nhớ'],
                           ['easy', 'Rất dễ'],
                         ] as [ReviewGrade, string][]
-                      ).map(([g, label]) => (
+                      ).map(([g, label], gIdx) => (
                         <button
                           key={g}
                           type="button"
                           data-testid={`review-grade-${g}`}
                           className={`bk-grade-btn is-${g}`}
-                          onClick={() => {
-                            onReviewGrade(currentReviewId, g);
-                            setReviewShowAnswer(false);
-                            setReviewIdx((i) => i + 1);
-                          }}
+                          onClick={() => handleGradeReviewCard(currentReviewId, g)}
                         >
-                          <span>{label}</span>
+                          <span>{gIdx + 1}. {label}</span>
                           {currentReviewIntervals && (
                             <small className="bk-grade-ivl">{currentReviewIntervals[g]}</small>
                           )}
@@ -1100,7 +1444,7 @@ export function TableOfContentsSpread({
 
             <div className="bk-page-foot">
               <span>Trang v</span>
-              <span>Ôn tập FSRS-5</span>
+              <span>Sổ Ôn Chữ</span>
             </div>
           </div>
         )}
@@ -1113,14 +1457,25 @@ export function TableOfContentsSpread({
             audioRate={profile.audioRate}
             initialRing={effectiveRing}
             onNotify={onNotify}
+            onBack={() => navigatePanel('chapters')}
           />
         )}
 
         {activePanel === 'blitz' && (
           <div className="bk-panel" data-testid="panel-blitz">
             <div className="bk-page-head">
-              <span className="bk-running-head">KIỂM CHỨNG NHANH · CỔNG BLITZ 20 CÂU</span>
-              <span className="bk-pill-muted">Vòng {blitzRing}</span>
+              <span className="bk-running-head">KỲ XẾP TẦNG · 20 CÂU</span>
+              <div className="bk-head-actions">
+                <span className="bk-pill-muted">Vòng {blitzRing}</span>
+                <button
+                  type="button"
+                  className="bk-mini-btn"
+                  data-testid="btn-exit-blitz"
+                  onClick={() => onSelectPanel('chapters')}
+                >
+                  Quay lại
+                </button>
+              </div>
             </div>
 
             <div className="bk-ring-pills" role="group" aria-label="Chọn vòng kiểm chứng">
@@ -1163,19 +1518,22 @@ export function TableOfContentsSpread({
                   </button>
                 </div>
                 <div className="bk-blitz-grid">
-                  {blitzItems[blitzIdx].options.map((opt) => (
+                  {blitzItems[blitzIdx].options.map((opt, idx) => (
                     <button
                       key={opt.label}
                       type="button"
                       className="bk-choice-btn"
+                      data-testid={`blitz-opt-${idx}`}
                       onClick={() => {
                         const cur = blitzItems[blitzIdx];
                         if (!opt.correct) {
+          playBookChime('incorrect');
                           setBlitzFailedId(cur.atomId);
                           setBlitzDone(true);
                           return;
                         }
-                        const nextPassed = [...blitzPassed, cur.atomId];
+                        playBookChime('lock');
+      const nextPassed = [...blitzPassed, cur.atomId];
                         setBlitzPassed(nextPassed);
                         if (blitzIdx + 1 >= blitzItems.length) {
                           onBlitzPass(blitzRing, nextPassed);
@@ -1185,21 +1543,22 @@ export function TableOfContentsSpread({
                         }
                       }}
                     >
-                      {opt.label}
+                      <span className="bk-choice-key">{idx + 1}</span>
+                      <span>{opt.label}</span>
                     </button>
                   ))}
                 </div>
               </div>
             ) : (
               <div className="bk-empty-card">
-                <h3>{blitzFailedId ? `Dừng tại chữ「${blitzFailedId}」` : `Vượt Cổng Blitz Vòng ${blitzRing}!`}</h3>
+                <h3>{blitzFailedId ? `Dừng tại chữ「${blitzFailedId}」` : `Vượt Kỳ Xếp Tầng Vòng ${blitzRing}!`}</h3>
                 <p>
                   {blitzFailedId
                     ? `Chữ ${blitzFailedId} (${corpus.atoms[blitzFailedId]?.p} = ${corpus.atoms[blitzFailedId]?.v}) chưa chính xác.`
                     : `Đạt ${blitzPassed.length}/${blitzItems.length} chữ — Tầng 2 Vòng ${blitzRing} đã mở khóa!`}
                 </p>
                 <button type="button" className="bk-mini-btn is-accent" onClick={() => resetBlitz(blitzRing)}>
-                  Thử lại Cổng Blitz
+                  Làm lại Kỳ Xếp Tầng
                 </button>
               </div>
             )}
@@ -1214,45 +1573,52 @@ export function TableOfContentsSpread({
         {activePanel === 'audit' && (
           <div className="bk-panel" data-testid="panel-audit">
             <div className="bk-page-head">
-              <span className="bk-running-head">KIỂM TOÁN KHO TỪ & THUẬT TOÁN</span>
-              <span className="bk-pill-muted">Zero-Leak 0,00%</span>
+              <span className="bk-running-head">THỐNG KÊ KHO TỪ</span>
+              <div className="bk-head-actions">
+                <span className="bk-pill-muted">Đủ gốc 100%</span>
+                <button
+                  type="button"
+                  className="bk-mini-btn"
+                  data-testid="btn-exit-audit"
+                  onClick={() => navigatePanel('profile')}
+                >
+                  Quay lại
+                </button>
+              </div>
             </div>
 
             <div className="bk-audit-summary">
-              Bao đóng 100%: <strong>{corpus.audit.rawWords.toLocaleString('vi-VN')}</strong> từ gốc →{' '}
-              <strong>{corpus.audit.closedTotal.toLocaleString('vi-VN')}</strong> mục trong{' '}
+              <strong>{corpus.audit.closedTotal.toLocaleString('vi-VN')}</strong> mục từ trong{' '}
               <strong>{corpus.lessons.length.toLocaleString('vi-VN')}</strong> trang bài học ({themesList.length} chủ đề).
             </div>
 
             <div className="bk-audit-grid">
               <div className="bk-audit-cell">
-                <span>Chữ đơn gốc + Tự bao đóng</span>
-                <strong>
-                  {corpus.audit.rawSingles} + {corpus.audit.autoClosedSingles} = {corpus.audit.totalSingles}
-                </strong>
+                <span>Chữ đơn nền tảng</span>
+                <strong>{corpus.audit.totalSingles.toLocaleString('vi-VN')} chữ</strong>
               </div>
               <div className="bk-audit-cell">
-                <span>Tầng 2 / Tầng 3 / Tầng 4+</span>
+                <span>Từ ghép 2 / 3 / 4+ chữ</span>
                 <strong>
                   {corpus.audit.t2Count} · {corpus.audit.t3Count} · {corpus.audit.t4Count}
                 </strong>
               </div>
               <div className="bk-audit-cell">
-                <span>Cầu nối Warnsdorff (T1–T4)</span>
+                <span>Liên kết giữa các bài (T1–T4)</span>
                 <strong>
                   {corpus.audit.t1BridgePct}% · {corpus.audit.t2BridgePct}% · {corpus.audit.t3BridgePct}% ·{' '}
                   {corpus.audit.t4BridgePct}%
                 </strong>
               </div>
               <div className="bk-audit-cell">
-                <span>Tỷ lệ rò chữ chưa học</span>
-                <strong>0,00% trên toàn bộ kho</strong>
+                <span>Từ lạ chưa dạy trước</span>
+                <strong>0% trên toàn bộ sách</strong>
               </div>
             </div>
 
             <div className="bk-page-foot">
               <span>Trang vii</span>
-              <span>Kiểm toán kho từ</span>
+              <span>Thống kê kho từ</span>
             </div>
           </div>
         )}
@@ -1260,78 +1626,59 @@ export function TableOfContentsSpread({
         {activePanel === 'profile' && (
           <div className="bk-panel" data-testid="panel-profile">
             <div className="bk-page-head">
-              <span className="bk-running-head">TÀI KHOẢN, BẢO MẬT & TIỆN ÍCH</span>
-              <span className="bk-pill-muted">{authSession.user ? 'Đã xác thực' : 'Học thử'}</span>
+              <span className="bk-running-head">{profileSection === 'summary' ? 'HỒ SƠ NGƯỜI HỌC' : 'CÀI ĐẶT'}</span>
+              <span className="bk-pill-muted">{authSession.user ? 'Đã đăng nhập' : 'Đọc trên máy'}</span>
             </div>
 
-            <div className="bk-auth-status-card" data-testid="profile-auth-status">
-              <ShieldCheck size={18} className="bk-auth-shield" />
-              <div className="bk-auth-status-copy">
-                <strong>
-                  {authSession.user
-                    ? `${authSession.user.name} · ${authSession.user.email}`
-                    : 'Đang dùng chế độ Học thử (chưa đăng nhập tài khoản)'}
-                </strong>
-                <small>
-                  {authSession.user
-                    ? authSession.mode === 'server-httponly'
-                      ? 'Phiên bảo mật máy chủ HttpOnly · Mật khẩu băm PBKDF2-SHA256 (100.000 vòng).'
-                      : 'Kho bảo mật trên máy · Mật khẩu băm PBKDF2-SHA256 (100.000 vòng + muối ngẫu nhiên).'
-                    : 'Gấp bìa sách để đăng ký hoặc đăng nhập tài khoản bảo mật PBKDF2.'}
-                </small>
+            <nav className="mt-profile-tabs" aria-label="Hồ sơ và cài đặt">
+              <button type="button" data-testid="profile-section-summary" aria-pressed={profileSection === 'summary'} onClick={() => setProfileSection('summary')}>Hồ sơ & tiến độ</button>
+              <button type="button" data-testid="profile-section-settings" aria-pressed={profileSection === 'settings'} onClick={() => setProfileSection('settings')}>Cài đặt</button>
+            </nav>
+            {profileSection === 'summary' ? (
+              <>
+            <div className="bk-setting-group" data-testid="profile-momentum-panel">
+              <div className="bk-section-kicker">LỊCH ĐỌC 28 NGÀY & TIẾN ĐỘ 4 TẦNG CHỮ</div>
+              <div className="bk-heatmap-28" role="list" aria-label="Lịch đọc 28 ngày gần nhất">
+                {last28Days.map((day) => (
+                  <span
+                    key={day.iso}
+                    role="listitem"
+                    title={`${day.label}${day.active ? ' · Đã học' : ''}`}
+                    className={`bk-heat-cell ${day.active ? 'is-active' : ''} ${day.isToday ? 'is-today' : ''}`}
+                  />
+                ))}
               </div>
-              {authSession.user ? (
-                <button
-                  type="button"
-                  className="bk-mini-btn"
-                  data-testid="btn-logout-account"
-                  onClick={() => void onLogout()}
-                >
-                  Đăng xuất
-                </button>
-              ) : (
-                <button type="button" className="bk-mini-btn is-accent" onClick={onCloseBook}>
-                  Đăng nhập / Tạo TK
-                </button>
-              )}
-            </div>
-
-            <div className="bk-setting-group">
-              <div className="bk-section-kicker">TIỆN ÍCH HỌC TẬP & THI THỬ</div>
-              <div className="bk-privacy-actions">
-                <button
-                  type="button"
-                  data-testid="toc-nav-exam"
-                  className="bk-mini-btn is-accent"
-                  onClick={() => onSelectPanel('exam')}
-                >
-                  <Award size={13} /> Thi thử & Chứng nhận nội bộ
-                </button>
-                <button
-                  type="button"
-                  data-testid="toc-nav-blitz"
-                  className="bk-mini-btn"
-                  onClick={() => onSelectPanel('blitz')}
-                >
-                  <Zap size={13} /> Kiểm chứng nhảy cóc (Blitz)
-                </button>
-                <button
-                  type="button"
-                  data-testid="toc-nav-audit"
-                  className="bk-mini-btn"
-                  onClick={() => onSelectPanel('audit')}
-                >
-                  <BarChart3 size={13} /> Kiểm toán {corpus.audit.closedTotal.toLocaleString('vi-VN')} từ
-                </button>
+              <div className="bk-tier-bars">
+                {([1, 2, 3, 4] as const).map((tier) => {
+                  const done = evalState.tierDone[tier] ?? 0;
+                  const total = evalState.tierTotal[tier] ?? 0;
+                  const pct = total > 0 ? Math.round((done * 100) / total) : 0;
+                  return (
+                    <div key={tier} className="bk-tier-bar-row">
+                      <span className="bk-tier-bar-label">{meta.tierLabels[tier - 1]}</span>
+                      <div className="bk-tier-bar-track" aria-hidden="true">
+                        <div className="bk-tier-bar-fill" style={{ width: `${pct}%` }} />
+                      </div>
+                      <span className="bk-tier-bar-num">
+                        {done}/{total}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
+            <button type="button" className="bk-mini-btn" data-testid="toc-nav-audit" onClick={() => navigatePanel('audit')}>
+              <BarChart3 size={15}/> Thống kê kho học liệu
+            </button>
             <FamilyAndBadgesSection
+              section="identity"
               activeProfileId={profile.profileId || 'default'}
               familyProfiles={familyProfiles}
               progress={progress}
               onSwitchProfile={onSwitchFamilyProfile}
               onAddProfile={onAddFamilyProfile}
+              onRemoveProfile={onRemoveFamilyProfile}
               onImportBackup={onImportBackup}
             />
 
@@ -1357,7 +1704,7 @@ export function TableOfContentsSpread({
                     type="email"
                     value={editEmail}
                     data-testid="profile-input-email"
-                    placeholder="email@example.com"
+                    placeholder="tenban@mocthu.vn"
                     onChange={(e) => setEditEmail(e.target.value)}
                   />
                 </label>
@@ -1367,49 +1714,90 @@ export function TableOfContentsSpread({
               </button>
             </form>
 
-            <div className="bk-setting-group">
-              <div className="bk-section-kicker">HỘ CHIẾU 8 THẾ GIỚI NGÔN NGỮ (ĐỔI SÁCH NHANH)</div>
-              <div className="bk-passport-grid" data-testid="polyglot-passport">
-                {FOREST_LANGUAGES.map((lang) => {
-                  const st = progressByLang?.[lang.id] ?? { lessons: 0, xp: 0, due: 0 };
-                  const isCur = profile.lang === lang.id;
-                  return (
-                    <button
-                      key={lang.id}
-                      type="button"
-                      data-testid={`passport-lang-${lang.id}`}
-                      className={`bk-passport-card ${isCur ? 'is-current' : ''}`}
-                      onClick={() => {
-                        if (!isCur && onSwitchBookLang) onSwitchBookLang(lang.id);
-                      }}
-                    >
-                      <div className="bk-passport-top">
-                        <strong>{lang.nameVi}</strong>
-                        <span>{isCur ? 'Đang mở' : `${st.lessons} bài`}</span>
-                      </div>
-                      <small>
-                        {lang.wordCountHint.toLocaleString('vi-VN')} từ · {st.xp} XP
-                        {st.due > 0 ? ` · ${st.due} ôn` : ''}
-                      </small>
-                    </button>
-                  );
-                })}
+              </>
+            ) : (
+              <>
+            <div className="bk-auth-status-card" data-testid="profile-auth-status">
+              <ShieldCheck size={18} className="bk-auth-shield" />
+              <div className="bk-auth-status-copy">
+                <strong>
+                  {authSession.user
+                    ? `${authSession.user.name} · ${authSession.user.email}`
+                    : 'Đang đọc không cần tài khoản'}
+                </strong>
+                <small>
+                  {authSession.user
+                    ? 'Tiến độ 8 ngôn ngữ được bảo vệ bằng mật khẩu đã mã hóa.'
+                    : 'Gấp bìa để tạo hoặc đăng nhập tài khoản.'}
+                </small>
               </div>
-              <div className="bk-rate-row">
-                <span>
-                  Đang đọc: <strong>{activeLangSpec.treeNameVi}</strong>
-                </span>
+              {authSession.user ? (
                 <button
                   type="button"
                   className="bk-mini-btn"
-                  data-testid="profile-return-shelf"
-                  onClick={onReturnToShelf}
+                  data-testid="btn-logout-account"
+                  onClick={() => void onLogout()}
                 >
-                  Về Kệ Sách 3D
+                  Đăng xuất
                 </button>
-              </div>
+              ) : (
+                <button type="button" className="bk-mini-btn is-accent" onClick={onCloseBook}>
+                  Đăng nhập / Tạo TK
+                </button>
+              )}
             </div>
 
+            <div className="bk-setting-group">
+              <div className="bk-section-kicker">GIAO DIỆN & ÂM THANH</div>
+              <div className="mt-preference-row">
+                <span>Màu giấy đọc</span>
+            <div className="bk-paper-swatches" role="radiogroup" aria-label="Chọn màu giấy chống mỏi mắt">
+              {PAPER_TONES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={profile.paperTone === t.id}
+                  data-testid={`paper-tone-${t.id}`}
+                  className={`bk-paper-dot ${profile.paperTone === t.id ? 'is-active' : ''}`}
+                  style={{ ['--dot-swatch' as string]: t.swatch } as React.CSSProperties}
+                  title={`${t.labelVi}: ${t.hintVi}`}
+                  aria-label={`Chế độ ${t.labelVi}`}
+                  onClick={() => onSelectPaperTone(t.id)}
+                />
+              ))}
+            </div>
+              </div>
+              <div className="mt-preference-row">
+                <span>Ánh sáng và tiếng lật giấy</span>
+                <div className="bk-head-actions">
+
+            <button
+              type="button"
+              className="bk-icon-btn"
+              data-testid="btn-toc-ambiance"
+              aria-pressed={profile.deskAmbiance === 'morning'}
+              onClick={onToggleAmbiance}
+              title={profile.deskAmbiance === 'evening' ? 'Ánh nắng sớm thư phòng' : 'Ánh đèn bàn tối ấm'}
+              aria-label={profile.deskAmbiance === 'evening' ? 'Ánh nắng sớm thư phòng' : 'Ánh đèn bàn tối ấm'}
+            >
+              {profile.deskAmbiance === 'evening' ? <Sun size={14} /> : <Moon size={14} />}
+            </button>
+            <button
+              type="button"
+              className="bk-icon-btn"
+              data-testid="btn-toc-foley"
+              aria-pressed={profile.foleyEnabled}
+              onClick={onToggleFoley}
+              title={profile.foleyEnabled ? 'Tắt tiếng lật giấy' : 'Bật tiếng lật giấy'}
+              aria-label={profile.foleyEnabled ? 'Tắt tiếng lật giấy' : 'Bật tiếng lật giấy'}
+            >
+              {profile.foleyEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+            </button>
+
+                </div>
+              </div>
+            </div>
             <div className="bk-setting-group">
               <div className="bk-section-kicker">ĐỘ TUỔI & TỐC ĐỘ ĐỌC</div>
               <div className="bk-lang-inline">
@@ -1418,6 +1806,7 @@ export function TableOfContentsSpread({
                     key={a.id}
                     type="button"
                     data-testid={`profile-age-${a.id}`}
+                    aria-pressed={profile.ageGroup === a.id}
                     className={`bk-paper-chip ${profile.ageGroup === a.id ? 'is-active' : ''}`}
                     onClick={() => handleSelectAge(a.id)}
                   >
@@ -1430,16 +1819,20 @@ export function TableOfContentsSpread({
                   Tốc độ phát âm: <strong>{profile.audioRate.toFixed(2)}x</strong>
                 </span>
                 <div className="bk-rate-btns">
-                  {[0.58, 0.68, 0.7, 0.85, 1.0].map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      className={`bk-mini-btn ${Math.abs(profile.audioRate - r) < 0.015 ? 'is-accent' : ''}`}
-                      onClick={() => onUpdateProfile({ audioRate: r })}
-                    >
-                      {r.toFixed(2)}x
-                    </button>
-                  ))}
+                  {[0.58, 0.68, 0.7, 0.85, 1.0].map((r) => {
+                    const isRate = Math.abs(profile.audioRate - r) < 0.015;
+                    return (
+                      <button
+                        key={r}
+                        type="button"
+                        aria-pressed={isRate}
+                        className={`bk-mini-btn ${isRate ? 'is-accent' : ''}`}
+                        onClick={() => onUpdateProfile({ audioRate: r })}
+                      >
+                        {r.toFixed(2)}x
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -1489,14 +1882,21 @@ export function TableOfContentsSpread({
                   </div>
                 )}
               </div>
-              <p className="bk-privacy-note">
-                Hồ sơ và tiến độ chỉ lưu cục bộ trên trình duyệt của bạn, không gửi ra máy chủ bên ngoài.
+              <p className="bk-privacy-note" data-testid="profile-privacy-note">
+                {authSession.user
+                  ? 'Tiến độ học của bạn được đồng bộ bảo mật vào tài khoản đã đăng nhập và lưu bản sao trên trình duyệt này.'
+                  : 'Khi đọc không cần tài khoản, hồ sơ và tiến độ chỉ lưu cục bộ trên trình duyệt này.'}
               </p>
             </div>
 
+            <FamilyAndBadgesSection section="data" activeProfileId={profile.profileId || 'default'}
+              familyProfiles={familyProfiles} progress={progress} onSwitchProfile={onSwitchFamilyProfile}
+              onAddProfile={onAddFamilyProfile} onRemoveProfile={onRemoveFamilyProfile} onImportBackup={onImportBackup}/>
+              </>
+            )}
             <div className="bk-page-foot">
               <span>Trang viii</span>
-              <span>Hồ sơ & Cài đặt</span>
+              <span>{profileSection === 'summary' ? 'Hồ sơ' : 'Cài đặt'}</span>
             </div>
           </div>
         )}

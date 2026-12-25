@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
-import { Sparkles, Volume2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Grid3X3, Sliders, Tag, Volume2 } from 'lucide-react';
 import type { ResolvedCorpusMeta } from '../core/types';
-import { playHanziAudio } from '../core/audio';
+import { getLanguageBook } from '../core/languageRegistry';
+import { playHanziAudio, stopHanziAudio } from '../core/audio';
 import {
   assembleHangulSyllable,
   calculateThaiTone,
@@ -46,10 +47,19 @@ export function ScriptAtlasPanel({ meta, audioRate }: ScriptAtlasPanelProps) {
     playHanziAudio(text, '', '', audioRate, `atlas:${meta.lang}:${text}`, meta.bcp47);
   };
 
+  useEffect(() => {
+    stopHanziAudio();
+    return () => {
+      stopHanziAudio();
+    };
+  }, [meta.lang]);
+
   return (
     <div className="bk-panel bk-atlas-panel" data-testid="panel-atlas">
       <div className="bk-page-head">
-        <span className="bk-running-head">HỆ CHỮ, ÂM & QUY TẮC · {meta.bcp47.toUpperCase()}</span>
+        <span className="bk-running-head">
+          HỆ CHỮ, ÂM & QUY TẮC · {getLanguageBook(meta.lang).nameVi.toUpperCase()}
+        </span>
         <span className="bk-pill-muted">Tương tác trực tiếp</span>
       </div>
 
@@ -63,7 +73,7 @@ export function ScriptAtlasPanel({ meta, audioRate }: ScriptAtlasPanelProps) {
         {atlas.interactiveWidget === 'thai-tone' && (
           <div className="bk-calc-card" data-testid="thai-tone-calculator">
             <div className="bk-section-kicker">
-              <Sparkles size={12} /> MÁY TÍNH THANH ĐIỆU THÁI TỰ ĐỘNG
+              <Sliders size={12} /> BẢNG TÍNH THANH ĐIỆU THÁI
             </div>
             <div className="bk-calc-controls">
               <div className="bk-calc-row">
@@ -80,6 +90,7 @@ export function ScriptAtlasPanel({ meta, audioRate }: ScriptAtlasPanelProps) {
                       key={val}
                       type="button"
                       data-testid={`th-cls-${val}`}
+                      aria-pressed={thClass === val}
                       className={`bk-paper-chip ${thClass === val ? 'is-active' : ''}`}
                       onClick={() => setThClass(val)}
                     >
@@ -105,6 +116,7 @@ export function ScriptAtlasPanel({ meta, audioRate }: ScriptAtlasPanelProps) {
                       key={val}
                       type="button"
                       data-testid={`th-mark-${val}`}
+                      aria-pressed={thMark === val}
                       className={`bk-paper-chip ${thMark === val ? 'is-active' : ''}`}
                       onClick={() => setThMark(val)}
                     >
@@ -129,6 +141,7 @@ export function ScriptAtlasPanel({ meta, audioRate }: ScriptAtlasPanelProps) {
                         key={val}
                         type="button"
                         data-testid={`th-syl-${val}`}
+                        aria-pressed={thSyl === val}
                         className={`bk-paper-chip ${thSyl === val ? 'is-active' : ''}`}
                         onClick={() => setThSyl(val)}
                       >
@@ -168,7 +181,7 @@ export function ScriptAtlasPanel({ meta, audioRate }: ScriptAtlasPanelProps) {
         {atlas.interactiveWidget === 'hangul-builder' && (
           <div className="bk-calc-card" data-testid="hangul-block-builder">
             <div className="bk-section-kicker">
-              <Sparkles size={12} /> XƯỞNG GHÉP KHỐI ÂM TIẾT HANGUL (UNICODE 0xAC00)
+              <Grid3X3 size={12} /> BẢNG GHÉP KHỐI ÂM TIẾT HANGUL
             </div>
             <div className="bk-hangul-stage">
               <button
@@ -176,6 +189,7 @@ export function ScriptAtlasPanel({ meta, audioRate }: ScriptAtlasPanelProps) {
                 className="bk-hangul-preview"
                 data-testid="hangul-assembled-syllable"
                 lang="ko-KR"
+                aria-label={`Nghe âm tiết Hangul ${koResult.syllable} (${koResult.romanization})`}
                 onClick={() => speak(koResult.syllable)}
                 title="Bấm để nghe âm tiết vừa ghép"
               >
@@ -193,6 +207,7 @@ export function ScriptAtlasPanel({ meta, audioRate }: ScriptAtlasPanelProps) {
                         key={item.ch}
                         type="button"
                         data-testid={`ko-init-${item.ch}`}
+                        aria-pressed={koL === item.idx}
                         className={`bk-jamo-btn ${koL === item.idx ? 'is-active' : ''}`}
                         onClick={() => {
                           setKoL(item.idx);
@@ -214,6 +229,7 @@ export function ScriptAtlasPanel({ meta, audioRate }: ScriptAtlasPanelProps) {
                         key={item.ch}
                         type="button"
                         data-testid={`ko-vow-${item.ch}`}
+                        aria-pressed={koV === item.idx}
                         className={`bk-jamo-btn ${koV === item.idx ? 'is-active' : ''}`}
                         onClick={() => {
                           setKoV(item.idx);
@@ -235,6 +251,7 @@ export function ScriptAtlasPanel({ meta, audioRate }: ScriptAtlasPanelProps) {
                         key={item.ch}
                         type="button"
                         data-testid={`ko-fin-${item.ch}`}
+                        aria-pressed={koT === item.idx}
                         className={`bk-jamo-btn ${koT === item.idx ? 'is-active' : ''}`}
                         onClick={() => {
                           setKoT(item.idx);
@@ -256,14 +273,15 @@ export function ScriptAtlasPanel({ meta, audioRate }: ScriptAtlasPanelProps) {
         {atlas.interactiveWidget === 'german-gender' && (
           <div className="bk-calc-card" data-testid="german-gender-predictor">
             <div className="bk-section-kicker">
-              <Sparkles size={12} /> BỘ PHÂN TÍCH GIỐNG TỪ DER / DIE / DAS THEO HẬU TỐ
+              <Tag size={12} /> TRA GIỐNG DANH TỪ DER / DIE / DAS
             </div>
             <div className="bk-calc-pills">
               {['Freundschaft', 'Prüfung', 'Mädchen', 'Lehrer', 'Gesundheit', 'Instrument'].map((sample) => (
                 <button
                   key={sample}
                   type="button"
-                  className={`bk-paper-chip ${deNoun === sample ? 'is-active' : ''}`}
+                  aria-pressed={deNoun.trim() === sample}
+                  className={`bk-paper-chip ${deNoun.trim() === sample ? 'is-active' : ''}`}
                   onClick={() => {
                     setDeNoun(sample);
                     const pred = predictGermanGenderBySuffix(sample);
@@ -285,23 +303,44 @@ export function ScriptAtlasPanel({ meta, audioRate }: ScriptAtlasPanelProps) {
               onChange={(e) => setDeNoun(e.target.value)}
             />
             <div className="bk-calc-output" data-testid="german-gender-result">
-              <div className="bk-calc-out-main">
-                <span
-                  className={`bk-tone-pill ${
-                    deResult.article === 'der'
-                      ? 'is-de-m'
-                      : deResult.article === 'die'
-                        ? 'is-de-f'
-                        : 'is-de-n'
-                  }`}
-                >
-                  {deResult.article === 'unknown' ? 'Gốc riêng' : `${deResult.article} ${deNoun.replace(/^(der|die|das)\s+/i, '')}`}
-                </span>
-                <div>
-                  <strong>{deResult.confidence}</strong>
-                  <p>{deResult.ruleVi}</p>
+              {deNoun.trim().length === 0 ? (
+                <div className="bk-calc-out-main">
+                  <p>Nhập một danh từ tiếng Đức hoặc chọn từ mẫu bên trên để tra giống từ.</p>
                 </div>
-              </div>
+              ) : (() => {
+                const cleanDe = deNoun.trim().replace(/^(der|die|das)\s+/i, '').trim();
+                const speakDe = deResult.article === 'unknown' ? cleanDe : `${deResult.article} ${cleanDe}`;
+                return (
+                  <>
+                    <div className="bk-calc-out-main">
+                      <span
+                        className={`bk-tone-pill ${
+                          deResult.article === 'der'
+                            ? 'is-de-m'
+                            : deResult.article === 'die'
+                              ? 'is-de-f'
+                              : 'is-de-n'
+                        }`}
+                        lang="de-DE"
+                      >
+                        {deResult.article === 'unknown' ? 'Gốc riêng' : speakDe}
+                      </span>
+                      <div>
+                        <strong>{deResult.confidence}</strong>
+                        <p>{deResult.ruleVi}</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="bk-mini-btn"
+                      data-testid="btn-de-speak-result"
+                      onClick={() => speak(speakDe)}
+                    >
+                      <Volume2 size={13} /> Nghe phát âm
+                    </button>
+                  </>
+                );
+              })()}
             </div>
           </div>
         )}

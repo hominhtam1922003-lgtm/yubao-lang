@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen } from 'lucide-react';
+import { getLanguageBook } from './core/languageRegistry';
 import {
+  ALL_LANG_IDS,
   FOREST_LANGUAGES,
   getCorpusMeta,
   type CompiledCorpus,
@@ -31,6 +33,8 @@ import {
   loadFamilyProfiles,
   loadLearnerProfile,
   PAPER_TONES,
+  removeFamilyProfile,
+  resetFamilyProfiles,
   saveLearnerProfile,
   type AgeGroup,
   type FamilyProfileSlot,
@@ -46,8 +50,20 @@ import {
   type AuthSessionState,
 } from './core/authClient';
 import { setActiveProgressProfileId, saveProgress } from './core/worldStore';
+import { stopHanziAudio } from './core/audio';
 import { playPageFlipSound, setFoleyEnabled } from './core/pageSound';
 import { withBase } from './core/assetUrl';
+import { masteredAtoms, planThemeLessons, studyGate } from './core/lessonIntegrity';
+// Public production contains complete independent corpora; do not require a private delta overlay.
+async function fetchLanguageCorpus(lang: LangId, cache: Map<LangId, CompiledCorpus>, signal?: AbortSignal): Promise<CompiledCorpus> {
+  const cached = cache.get(lang);
+  if (cached) return cached;
+  const res = await fetch(withBase(`/data/${lang}-world-compiled.json`), { signal });
+  if (!res.ok) throw new Error(`Corpus unavailable: ${res.status}`);
+  const data: CompiledCorpus = await res.json();
+  if (!signal?.aborted) cache.set(lang, data);
+  return data;
+}
 import { LibraryBookshelfIntro, SHELF_BOOKS } from './book/LibraryBookshelfIntro';
 import { BookCover } from './book/BookCover';
 import { TableOfContentsSpread, type TocPanel } from './book/TableOfContentsSpread';
@@ -62,6 +78,7 @@ export default function App() {
   const [profile, setProfile] = useState<LearnerProfile>(() => loadLearnerProfile());
   const [familyProfiles, setFamilyProfiles] = useState<FamilyProfileSlot[]>(() => loadFamilyProfiles());
   const [corpus, setCorpus] = useState<CompiledCorpus | null>(null);
+  const [corpusLoading, setCorpusLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
   const [isOnline, setIsOnline] = useState(() =>
@@ -81,14 +98,9 @@ export default function App() {
     if (corpusCacheRef.current.has(lang)) return;
     const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
     if (conn?.saveData) return;
-    void fetch(withBase(`/data/${lang}-world-compiled.json`))
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: CompiledCorpus | null) => {
-        if (data) corpusCacheRef.current.set(lang, data);
-      })
-      .catch(() => {
-        // ignore prefetch failure
-      });
+    void fetchLanguageCorpus(lang, corpusCacheRef.current).catch(() => {
+      // ignore prefetch failure
+    });
   };
 
   useEffect(() => {
@@ -120,6 +132,7 @@ export default function App() {
 
   const [view, setView] = useState<AppView>(() => (profile.bookOpened ? 'toc' : 'shelf'));
   const [tocPanel, setTocPanel] = useState<TocPanel>('chapters');
+  const [topicGoal, setTopicGoal] = useState<{ id: string; tier: number } | null>(null);
   const [activeLessonId, setActiveLessonId] = useState<string | null>(profile.lastLessonId);
   const [isOpeningCover, setIsOpeningCover] = useState(false);
   const [turnAnim, setTurnAnim] = useState<TurnAnim>('idle');
@@ -128,33 +141,59 @@ export default function App() {
   const toastTimer = useRef<number | null>(null);
   const turnTimer = useRef<number | null>(null);
 
-  // Dynamically load the selected language's compiled book corpus with instant in-memory cache
+  // Dynamically load the selected language's compiled book corpus with instant in-memory cache.
+  // On the Shelf landing view, defer background preload until idle so initial LCP is never blocked by the 6MB JSON.
   useEffect(() => {
     const lang = profile.lang;
     const cached = corpusCacheRef.current.get(lang);
     if (cached) {
       setCorpus(cached);
+      setCorpusLoading(false);
       setError(null);
       return;
     }
 
     const controller = new AbortController();
-    setError(null);
-    fetch(withBase(`/data/${lang}-world-compiled.json`), { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Không tải được dữ liệu (mã ${res.status})`);
-        return res.json();
-      })
-      .then((data: CompiledCorpus) => {
-        corpusCacheRef.current.set(lang, data);
-        setCorpus(data);
-      })
-      .catch((err) => {
-        if (err?.name === 'AbortError') return;
-        setError(`Chưa tải được dữ liệu cuốn sách (${lang}). Kiểm tra kết nối rồi bấm Thử lại.`);
-      });
+    const startFetch = () => {
+      if (controller.signal.aborted) return;
+      setCorpusLoading(true);
+      setError(null);
+      fetchLanguageCorpus(lang, corpusCacheRef.current, controller.signal)
+        .then((data: CompiledCorpus) => {
+          setCorpus(data);
+          setCorpusLoading(false);
+        })
+        .catch((err) => {
+          if (err?.name === 'AbortError') return;
+          setCorpusLoading(false);
+          setError(`Chưa tải được cuốn sách này. Kiểm tra mạng rồi bấm Thử lại.`);
+        });
+    };
+
+    if (view === 'shelf') {
+      const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
+      if (conn?.saveData) return () => controller.abort();
+      const w = window as unknown as {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+      if (typeof w.requestIdleCallback === 'function') {
+        const idleId = w.requestIdleCallback(startFetch, { timeout: 1800 });
+        return () => {
+          w.cancelIdleCallback?.(idleId);
+          controller.abort();
+        };
+      }
+      const timer = window.setTimeout(startFetch, 1400);
+      return () => {
+        window.clearTimeout(timer);
+        controller.abort();
+      };
+    }
+
+    startFetch();
     return () => controller.abort();
-  }, [profile.lang, reloadTick]);
+  }, [profile.lang, reloadTick, view]);
 
   // Reload isolated progress whenever switching to another book language
   useEffect(() => {
@@ -228,6 +267,7 @@ export default function App() {
     return evaluateLessons(corpus, progress, profile.lockMode);
   }, [corpus, progress, profile.lockMode]);
 
+  const learned = useMemo(() => masteredAtoms(progress), [progress]);
   const orderedLessons = useMemo(() => {
     if (!corpus) return [];
     return profile.lockMode === 'full-tree'
@@ -240,20 +280,40 @@ export default function App() {
     return corpus.lessons.find((l) => l.id === activeLessonId) ?? null;
   }, [corpus, activeLessonId]);
 
-  const { prevLesson, nextLesson } = useMemo(() => {
-    if (!activeLesson || orderedLessons.length === 0) {
-      return { prevLesson: null, nextLesson: null };
+  // Reconcile view cleanly if activeLessonId is missing from the active language corpus
+  useEffect(() => {
+    if (view === 'lesson' && corpus && getCorpusMeta(corpus).lang === profile.lang && !activeLesson) {
+      setView('toc');
     }
+  }, [view, corpus, profile.lang, activeLesson]);
+
+  const { prevLesson, nextLesson } = useMemo(() => {
+    if (!activeLesson || !corpus || !evalState) return { prevLesson: null, nextLesson: null };
+    const eligible = (l: CompiledLesson) => !studyGate(corpus, l, learned, evalState.statusByLesson);
     const idx = orderedLessons.findIndex((l) => l.id === activeLesson.id);
-    return {
-      prevLesson: idx > 0 ? orderedLessons[idx - 1] : null,
-      nextLesson: idx >= 0 && idx + 1 < orderedLessons.length ? orderedLessons[idx + 1] : null,
-    };
-  }, [activeLesson, orderedLessons]);
+    if (topicGoal) {
+      const plan = planThemeLessons(corpus, topicGoal.id, learned, evalState.statusByLesson, profile.lockMode, topicGoal.tier);
+      const done = activeLesson.w.every((id) => learned.has(id));
+      const candidate = done ? plan.starterLesson ?? plan.foundationLesson : null;
+      return { prevLesson: null, nextLesson: candidate && candidate.id !== activeLesson.id ? candidate : null };
+    }
+    const prev = idx > 0 ? orderedLessons[idx - 1] : null;
+    const next = idx >= 0 && idx + 1 < orderedLessons.length ? orderedLessons[idx + 1] : null;
+    return { prevLesson: prev && eligible(prev) ? prev : null, nextLesson: next };
+  }, [activeLesson, orderedLessons, corpus, evalState, learned, topicGoal, profile.lockMode]);
+
+  useEffect(() => {
+    if (view === 'lesson' && corpus && evalState && activeLesson &&
+        studyGate(corpus, activeLesson, learned, evalState.statusByLesson)) {
+      setView('toc');
+    }
+  }, [view, corpus, evalState, activeLesson, learned]);
 
   const ageSpec = getAgeGroupSpec(profile.ageGroup);
 
   const handlePickBookFromShelf = (lang: LangId) => {
+    setTopicGoal(null);
+    stopHanziAudio();
     playPageFlipSound('pick');
     setActiveLessonId(null);
     updateProfile({ lang, activeRing: 1, lastLessonId: null });
@@ -261,6 +321,8 @@ export default function App() {
   };
 
   const handleBackToShelf = () => {
+    setTopicGoal(null);
+    stopHanziAudio();
     refreshShelfSummaries();
     updateProfile({ bookOpened: false });
     setView('shelf');
@@ -290,12 +352,21 @@ export default function App() {
   };
 
   const handleCloseBook = () => {
+    setTopicGoal(null);
+    stopHanziAudio();
     refreshShelfSummaries();
     updateProfile({ bookOpened: false });
     setView('cover');
   };
 
-  const handleOpenLesson = (lesson: CompiledLesson, dir: 'next' | 'prev' = 'next') => {
+  const handleOpenLesson = (lesson: CompiledLesson, dir: 'next' | 'prev' = 'next', goal = topicGoal) => {
+    if (!corpus || !evalState) return;
+    const issue = studyGate(corpus, lesson, learned, evalState.statusByLesson);
+    if (issue) {
+      flashToast(issue);
+      return;
+    }
+    setTopicGoal(goal);
     setActiveLessonId(lesson.id);
     updateProfile({ activeRing: lesson.r, lastLessonId: lesson.id, bookOpened: true });
     setView('lesson');
@@ -314,8 +385,8 @@ export default function App() {
     void syncProgressToAccount(res.next, authSession.mode, authSession.user?.email ?? null);
     flashToast(
       grade === 'again'
-        ? `Đã đưa「${atomId}」vào danh sách ôn lại ngay (lịch kế: ${res.intervalLabelVi}).`
-        : `FSRS-5 đã cập nhật「${atomId}」· hẹn ôn sau ${res.intervalLabelVi} (S = ${res.stability.toFixed(1)} ngày).`,
+        ? `Đã giữ「${atomId}」để ôn lại sớm (${res.intervalLabelVi}).`
+        : `Đã lưu「${atomId}」· hẹn ôn lại sau ${res.intervalLabelVi}.`,
     );
   };
 
@@ -326,7 +397,7 @@ export default function App() {
       void syncProgressToAccount(next, authSession.mode, authSession.user?.email ?? null);
       return next;
     });
-    flashToast(`Đã vượt Cổng Blitz Vòng ${ring} — mở khóa Tầng 2!`);
+    flashToast(`Đã vượt Kỳ Xếp Tầng Vòng ${ring} — mở khóa Tầng 2.`);
   };
 
   const handleAuthSuccess = (session: AuthSessionState) => {
@@ -339,14 +410,11 @@ export default function App() {
     if (session.user) {
       void syncProgressToAccount(loadProgress(profile.lang), session.mode, session.user.email);
     }
-    flashToast(
-      session.mode === 'server-httponly'
-        ? `Đã xác thực phiên bảo mật cho ${session.user?.name || 'tài khoản'} (đồng bộ 8 ngôn ngữ).`
-        : `Đã mở kho bảo mật PBKDF2 cho ${session.user?.name || 'tài khoản'} (đồng bộ 8 ngôn ngữ).`,
-    );
+    flashToast(`Đã đăng nhập hồ sơ ${session.user?.name || 'của bạn'}.`);
   };
 
   const handleSwitchFamilyProfile = (slot: FamilyProfileSlot) => {
+    stopHanziAudio();
     setActiveProgressProfileId(slot.id);
     const spec = getAgeGroupSpec(slot.ageGroup);
     updateProfile({
@@ -362,23 +430,72 @@ export default function App() {
   };
 
   const handleAddFamilyProfile = (label: string, ageGroup: AgeGroup) => {
+    const prevLen = familyProfiles.length;
     const updated = addFamilyProfile(label, ageGroup);
     setFamilyProfiles(updated);
+    if (updated.length === prevLen) {
+      flashToast('Đã đạt giới hạn 6 hồ sơ gia đình.');
+      return;
+    }
     const created = updated[updated.length - 1];
     if (created) handleSwitchFamilyProfile(created);
   };
 
+  const handleRemoveFamilyProfile = (slotId: string) => {
+    if (slotId === 'default') return;
+    stopHanziAudio();
+    const curId = profile.profileId || 'default';
+    setActiveProgressProfileId(slotId);
+    resetAllLanguagesProgress();
+    const updated = removeFamilyProfile(slotId);
+    setFamilyProfiles(updated);
+    if (curId === slotId) {
+      const defSlot = updated.find((s) => s.id === 'default') ?? updated[0];
+      if (defSlot) {
+        handleSwitchFamilyProfile(defSlot);
+      }
+    } else {
+      setActiveProgressProfileId(curId);
+      refreshShelfSummaries();
+    }
+    flashToast('Đã xóa hồ sơ gia đình khỏi máy này.');
+  };
+
   const handleImportBackup = (file: File) => {
+    if (file.size > 2 * 1024 * 1024) {
+      flashToast('File sao lưu vượt quá 2 MB — vui lòng chọn file JSON hợp lệ.');
+      return;
+    }
     const reader = new FileReader();
+    reader.onerror = () => {
+      flashToast('Không thể đọc file sao lưu từ thiết bị.');
+    };
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result || '')) as {
           progress?: ProgressSnapshot;
-          progressByLang?: Partial<Record<LangId, ProgressSnapshot>>;
+          progressByLang?: unknown;
         };
-        if (parsed.progressByLang) {
-          applySyncedMultiLangProgress(parsed.progressByLang, parsed.progress ?? null);
-        } else if (parsed.progress && Array.isArray(parsed.progress.completedLessonIds)) {
+        if (parsed.progressByLang && typeof parsed.progressByLang === 'object' && !Array.isArray(parsed.progressByLang)) {
+          const safeMap: Partial<Record<LangId, ProgressSnapshot>> = {};
+          let validLangCount = 0;
+          for (const [k, v] of Object.entries(parsed.progressByLang as Record<string, unknown>)) {
+            if (
+              (ALL_LANG_IDS as readonly string[]).includes(k) &&
+              v &&
+              typeof v === 'object' &&
+              Array.isArray((v as ProgressSnapshot).completedLessonIds)
+            ) {
+              safeMap[k as LangId] = v as ProgressSnapshot;
+              validLangCount++;
+            }
+          }
+          if (validLangCount === 0) {
+            flashToast('File JSON sao lưu không chứa dữ liệu tiến độ hợp lệ.');
+            return;
+          }
+          applySyncedMultiLangProgress(safeMap, null);
+        } else if (parsed.progress && typeof parsed.progress === 'object' && Array.isArray(parsed.progress.completedLessonIds)) {
           saveProgress(parsed.progress, profile.lang);
         } else {
           flashToast('File JSON sao lưu không đúng định dạng Mộc Thư.');
@@ -436,7 +553,14 @@ export default function App() {
   };
 
   const handleEraseAllData = () => {
+    stopHanziAudio();
+    for (const slot of familyProfiles) {
+      setActiveProgressProfileId(slot.id);
+      resetAllLanguagesProgress();
+    }
+    setActiveProgressProfileId('default');
     resetAllLanguagesProgress();
+    setFamilyProfiles(resetFamilyProfiles());
     setProgress(loadProgress('zh'));
     refreshShelfSummaries();
     eraseLocalAuthVault();
@@ -446,7 +570,7 @@ export default function App() {
     setProfile(fresh);
     setActiveLessonId(null);
     setView('shelf');
-    flashToast('Đã xóa sạch tài khoản, hồ sơ và tiến độ lưu trên máy này.');
+    flashToast('Đã xóa sạch tài khoản, hồ sơ gia đình và tiến độ lưu trên máy này.');
   };
 
   if (error) {
@@ -466,33 +590,36 @@ export default function App() {
     );
   }
 
-  if (!corpus || !evalState) {
+  const isCorpusMatched = Boolean(corpus && getCorpusMeta(corpus).lang === profile.lang);
+
+  if (view !== 'shelf' && (!corpus || !evalState || !isCorpusMatched || corpusLoading)) {
+    const loadingBook = SHELF_BOOKS.find((b) => b.id === profile.lang) ?? SHELF_BOOKS[0];
     return (
-      <div className="bk-loading">
+      <div className="bk-loading" role="status" aria-live="polite">
         <BookOpen size={26} />
-        <span>Đang chuẩn bị tủ sách 8 ngôn ngữ...</span>
+        <span>Đang mở {loadingBook.bookNameVi}...</span>
       </div>
     );
   }
 
-  const totalDoneLessons =
-    evalState.tierDone[1] + evalState.tierDone[2] + evalState.tierDone[3] + evalState.tierDone[4];
+  const totalDoneLessons = evalState
+    ? evalState.tierDone[1] + evalState.tierDone[2] + evalState.tierDone[3] + evalState.tierDone[4]
+    : 0;
 
   const activeBookMeta = SHELF_BOOKS.find((b) => b.id === profile.lang) ?? SHELF_BOOKS[0];
-  const themeCount = corpus.themes?.length ?? 10;
+  const themeCount = corpus?.themes?.length ?? 10;
 
   const rootStyle = {
     ['--bk-font-scale' as string]: String(ageSpec.fontScale),
     ['--bk-accent' as string]: activeBookMeta.accentHex,
-    ['--bk-bg-library' as string]: `url('${withBase('/images/library-faceless.jpg')}')`,
     ['--bk-bg-desk' as string]: `url('${withBase('/images/oak-desk.jpg')}')`,
   } as React.CSSProperties;
 
   const sideTabs: { id: TocPanel; label: string; short: string; color: string }[] = [
-    { id: 'chapters', label: 'Mục lục bài học', short: 'Bài học', color: activeBookMeta.accentHex },
-    { id: 'themes', label: `${themeCount} Chủ đề học`, short: 'Chủ đề', color: '#8f4f1c' },
-    { id: 'atlas', label: 'Bảng chữ, âm & quy tắc', short: 'Hệ chữ', color: '#6b472a' },
-    { id: 'review', label: 'Ôn tập FSRS-5', short: 'Ôn FSRS', color: '#334d6e' },
+    { id: 'chapters', label: 'Mục lục tầng chữ', short: 'Mục lục', color: activeBookMeta.accentHex },
+    { id: 'themes', label: `${themeCount} Chủ đề`, short: 'Chủ đề', color: '#8f4f1c' },
+    { id: 'atlas', label: 'Bảng chữ & âm', short: 'Hệ chữ', color: '#6b472a' },
+    { id: 'review', label: 'Sổ Ôn Chữ', short: 'Ôn chữ', color: '#334d6e' },
     { id: 'profile', label: 'Hồ sơ & Cài đặt', short: 'Hồ sơ', color: '#53473a' },
   ];
 
@@ -500,6 +627,7 @@ export default function App() {
     <div
       className="bk-app"
       style={rootStyle}
+      dir={getLanguageBook(profile.lang).rtl ? 'rtl' : 'ltr'}
       data-age={profile.ageGroup}
       data-ambiance={profile.deskAmbiance}
       data-paper={profile.paperTone}
@@ -510,14 +638,13 @@ export default function App() {
       </a>
       {!isOnline && (
         <div className="bk-offline-bar" role="status" aria-live="polite">
-          Bạn đang ngoại tuyến — vẫn học và lưu tiến độ trên máy bình thường; âm thanh phát qua giọng đọc trình duyệt.
+          Đang ngoại tuyến · tiến độ vẫn lưu trên máy này.
         </div>
       )}
       <div id="main-book-content" className="bk-app-main">
           {view === 'shelf' ? (
             <div key="scene-shelf" className="bk-scene-wrap bk-anim-fade">
               <LibraryBookshelfIntro
-                corpus={corpus}
                 profile={profile}
                 progressByLang={progressByLang}
                 onToggleFoley={handleToggleFoley}
@@ -530,7 +657,7 @@ export default function App() {
           ) : view === 'cover' ? (
             <div key={`scene-cover-${profile.lang}`} className="bk-scene-wrap bk-anim-fade">
               <BookCover
-                corpus={corpus}
+                corpus={corpus!}
                 profile={profile}
                 authSession={authSession}
                 completedCount={totalDoneLessons}
@@ -568,10 +695,12 @@ export default function App() {
                           key={t.id}
                           type="button"
                           data-testid={`edge-tab-${t.id}`}
+                          aria-current={isCurrent ? 'page' : undefined}
                           className={`bk-edge-tab ${isCurrent ? 'is-active' : ''}`}
                           style={{ ['--tab-color' as string]: t.color } as React.CSSProperties}
                           title={t.label}
                           onClick={() => {
+                            stopHanziAudio();
                             setTocPanel(t.id);
                             if (view !== 'toc') {
                               setView('toc');
@@ -606,8 +735,8 @@ export default function App() {
 
                     {view === 'toc' || !activeLesson ? (
                       <TableOfContentsSpread
-                        corpus={corpus}
-                        evalState={evalState}
+                        corpus={corpus!}
+                        evalState={evalState!}
                         progress={progress}
                         profile={profile}
                         familyProfiles={familyProfiles}
@@ -618,6 +747,7 @@ export default function App() {
                         onUpdateProfile={updateProfile}
                         onSwitchFamilyProfile={handleSwitchFamilyProfile}
                         onAddFamilyProfile={handleAddFamilyProfile}
+                        onRemoveFamilyProfile={handleRemoveFamilyProfile}
                         onImportBackup={handleImportBackup}
                         onPromoteAtom={(id) => {
                           setProgress((prev) => promoteAtom(prev, id, profile.lang));
@@ -627,9 +757,16 @@ export default function App() {
                         onRecordConfusion={(expectedId, wrongId) => {
                           setProgress((prev) => recordConfusionPair(prev, expectedId, wrongId, profile.lang));
                         }}
+                        onToggleBookmark={(id) => {
+                          setProgress((prev) => {
+                            const { next, saved } = toggleBookmarkAtom(prev, id, profile.lang);
+                            flashToast(saved ? `Đã lưu「${id}」vào danh sách từ khó.` : `Đã bỏ lưu「${id}」.`);
+                            return next;
+                          });
+                        }}
                         onAuthSuccess={handleAuthSuccess}
                         onLogout={handleLogout}
-                        onOpenLesson={(l) => handleOpenLesson(l, 'next')}
+                        onOpenLesson={(l, theme) => handleOpenLesson(l, 'next', theme ?? null)}
                         onBlitzPass={handleBlitzPass}
                         onReviewGrade={handleReviewGrade}
                         onResetProgress={handleResetProgress}
@@ -641,6 +778,7 @@ export default function App() {
                         onSelectPaperTone={handleSelectPaperTone}
                         progressByLang={progressByLang}
                         onSwitchBookLang={(lang) => {
+                          stopHanziAudio();
                           setActiveLessonId(null);
                           updateProfile({ lang, activeRing: 1, lastLessonId: null, bookOpened: true });
                           setTocPanel('chapters');
@@ -650,26 +788,31 @@ export default function App() {
                       />
                     ) : (
                       <LessonSpread
-                        corpus={corpus}
+                        corpus={corpus!}
                         lesson={activeLesson}
-                        lessonStatus={evalState.statusByLesson.get(activeLesson.id) ?? 'active'}
+                        lessonStatus={evalState!.statusByLesson.get(activeLesson.id) ?? 'active'}
                         progress={progress}
                         profile={profile}
                         prevLesson={prevLesson}
                         nextLesson={nextLesson}
                         nextLessonUnlocked={
                           nextLesson
-                            ? (evalState.statusByLesson.get(nextLesson.id) ?? 'locked') !== 'locked'
+                            ? !studyGate(corpus!, nextLesson, learned, evalState!.statusByLesson)
                             : false
                         }
                         onComplete={(l) => {
+                          const reason = studyGate(corpus!, l, learned, evalState!.statusByLesson);
+                          if (reason) { flashToast(reason); return false; }
                           setProgress((prev) => {
+                            const fresh = evaluateLessons(corpus!, prev, profile.lockMode);
+                            if (studyGate(corpus!, l, masteredAtoms(prev), fresh.statusByLesson)) return prev;
                             const next = completeLesson(prev, l, profile.lang);
                             refreshShelfSummaries();
                             void syncProgressToAccount(next, authSession.mode, authSession.user?.email ?? null);
                             return next;
                           });
                           flashToast(`Hoàn thành Bài #${l.tu} (${l.w.join(' · ')}) · +30 XP`);
+                          return true;
                         }}
                         onPromoteAtom={(id) => {
                           setProgress((prev) => promoteAtom(prev, id, profile.lang));
@@ -700,7 +843,7 @@ export default function App() {
                           updateProfile({ audioRate: rate });
                           flashToast(`Đã đổi tốc độ đọc sang ${rate.toFixed(2)}x.`);
                         }}
-                        onTurnToLesson={(target, dir) => handleOpenLesson(target, dir)}
+                        onTurnToLesson={(target, dir) => handleOpenLesson(target, dir, topicGoal)}
                       />
                     )}
                   </div>

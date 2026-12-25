@@ -108,14 +108,20 @@ export function buildSmartFsrsQueue(
   now = new Date(),
 ): { dueCount: number; items: string[] } {
   const nowMs = now.getTime();
+  const learnedSet = new Set<string>([
+    ...snap.verifiedAtoms,
+    ...snap.provisionalAtoms,
+    ...snap.demotedAtoms,
+  ]);
   const dueScored: { id: string; r: number }[] = [];
   const allTracked = new Set<string>([
     ...Object.keys(snap.fsrsDueByAtom || {}),
     ...Object.keys(snap.fsrsCardsByAtom || {}),
   ]);
 
+  // Strict V3 Section 27 rule: only learned atoms that are genuinely due or fading enter the FSRS due queue
   for (const id of allTracked) {
-    if (!corpus.atoms[id]) continue;
+    if (!corpus.atoms[id] || !learnedSet.has(id)) continue;
     const dueIso = snap.fsrsCardsByAtom?.[id]?.due ?? snap.fsrsDueByAtom[id];
     const r = getCardRetrievability(snap.fsrsCardsByAtom?.[id], snap.fsrsDueByAtom[id], now);
     if ((dueIso && Date.parse(dueIso) <= nowMs) || r < 0.85) {
@@ -127,17 +133,8 @@ export function buildSmartFsrsQueue(
   const dueIds = dueScored.map((x) => x.id);
   const dueSet = new Set(dueIds);
 
-  const bookmarked = (snap.bookmarkedAtoms ?? []).filter((id) => corpus.atoms[id] && !dueSet.has(id));
-  const bookSet = new Set(bookmarked);
-  const demoted = snap.demotedAtoms.filter(
-    (id) => corpus.atoms[id] && !dueSet.has(id) && !bookSet.has(id),
-  );
-  const demSet = new Set(demoted);
-  const verified = snap.verifiedAtoms.filter(
-    (id) => corpus.atoms[id] && !dueSet.has(id) && !bookSet.has(id) && !demSet.has(id),
-  );
-
-  const rawList = [...dueIds, ...demoted, ...bookmarked, ...verified.slice(0, 24)];
+  const demoted = snap.demotedAtoms.filter((id) => corpus.atoms[id] && !dueSet.has(id));
+  const rawList = [...dueIds, ...demoted];
 
   // Space out directly confused pairs so consecutive reviews don't trigger proactive interference
   const matrix = snap.confusionPairs ?? {};
@@ -157,7 +154,7 @@ export function buildSmartFsrsQueue(
   }
 
   return {
-    dueCount: dueIds.length + demoted.length + bookmarked.length,
+    dueCount: spaced.length,
     items: spaced,
   };
 }

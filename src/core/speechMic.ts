@@ -17,12 +17,85 @@ export type MicStatus =
   | 'denied'
   | 'unsupported';
 
+/** V3 Section 25 explicit 7-state speaking outcome classification */
+export type MicOutcomeCode =
+  | 'CORRECT'
+  | 'INCORRECT'
+  | 'UNCERTAIN'
+  | 'DEVICE_FAILURE'
+  | 'PERMISSION_DENIED'
+  | 'NETWORK_FAILURE'
+  | 'UNSUPPORTED_LANGUAGE';
+
 export interface MicResult {
   status: MicStatus;
+  outcomeCode?: MicOutcomeCode;
+  penaltyApplied?: false;
+  canContinueWithoutMic?: true;
   transcript: string;
   similarity: number; // 0..1
   feedbackVi: string;
   playbackUrl?: string | null;
+}
+
+export function classifySpeechRecognitionError(errorCode: string, langNameVi = 'ngôn ngữ này'): MicResult {
+  if (errorCode === 'not-allowed' || errorCode === 'service-not-allowed') {
+    return {
+      status: 'denied',
+      outcomeCode: 'PERMISSION_DENIED',
+      penaltyApplied: false,
+      canContinueWithoutMic: true,
+      transcript: '',
+      similarity: 0,
+      feedbackVi:
+        'Quyền Micro hoặc Đọc chính tả đang tắt (không trừ điểm). Bật quyền Micro cho trình duyệt trong Cài đặt thiết bị, hoặc nghe mẫu tự đọc tiếp.',
+    };
+  }
+  if (errorCode === 'audio-capture') {
+    return {
+      status: 'denied',
+      outcomeCode: 'DEVICE_FAILURE',
+      penaltyApplied: false,
+      canContinueWithoutMic: true,
+      transcript: '',
+      similarity: 0,
+      feedbackVi:
+        'Không tìm thấy thiết bị Micro hoặc Micro đang bận ứng dụng khác (không trừ điểm). Kiểm tra tai nghe/micro rồi thử lại hoặc nhập liệu thay thế.',
+    };
+  }
+  if (errorCode === 'network') {
+    return {
+      status: 'uncertain',
+      outcomeCode: 'NETWORK_FAILURE',
+      penaltyApplied: false,
+      canContinueWithoutMic: true,
+      transcript: '',
+      similarity: 0,
+      feedbackVi:
+        'Mất kết nối mạng tới dịch vụ nhận diện giọng nói (không trừ điểm). Bạn vẫn có thể nghe mẫu offline và tự đọc theo.',
+    };
+  }
+  if (errorCode === 'language-not-supported') {
+    return {
+      status: 'unsupported',
+      outcomeCode: 'UNSUPPORTED_LANGUAGE',
+      penaltyApplied: false,
+      canContinueWithoutMic: true,
+      transcript: '',
+      similarity: 0,
+      feedbackVi: `Trình duyệt hiện tại chưa cài gói nhận diện giọng nói cho ${langNameVi} (không trừ điểm). Hãy nghe mẫu tự đọc hoặc dùng chế độ gõ phím.`,
+    };
+  }
+  return {
+    status: 'uncertain',
+    outcomeCode: 'UNCERTAIN',
+    penaltyApplied: false,
+    canContinueWithoutMic: true,
+    transcript: '',
+    similarity: 0,
+    feedbackVi:
+      'Micro chưa nhận đủ âm thanh (không trừ điểm). Hãy nói gần micro hơn, chờ 0.5 giây rồi bấm Đọc thử lại.',
+  };
 }
 
 interface SpeechRecognitionAlternativeLike {
@@ -180,6 +253,9 @@ export function evaluateSpokenMatch(
     if (clean === cleanTarget) {
       return {
         status: 'matched',
+        outcomeCode: 'CORRECT',
+        penaltyApplied: false,
+        canContinueWithoutMic: true,
         transcript: raw,
         similarity: 1,
         feedbackVi: `Nghe rất rõ「${raw}」— khớp chính xác mục tiêu「${targetText}」!`,
@@ -190,6 +266,9 @@ export function evaluateSpokenMatch(
     if (homophoneCheck && homophoneCheck(raw.trim())) {
       return {
         status: 'matched',
+        outcomeCode: 'CORRECT',
+        penaltyApplied: false,
+        canContinueWithoutMic: true,
         transcript: raw,
         similarity: 0.96,
         feedbackVi: `Phát âm chuẩn âm「${targetPhonetic}」(máy ghi nhận đồng âm「${raw}」cho「${targetText}」)!`,
@@ -207,6 +286,9 @@ export function evaluateSpokenMatch(
     if (lenRatio >= 0.75 && clean.includes(cleanTarget)) {
       return {
         status: 'matched',
+        outcomeCode: 'CORRECT',
+        penaltyApplied: false,
+        canContinueWithoutMic: true,
         transcript: raw,
         similarity: Number(Math.max(0.92, exactSim).toFixed(2)),
         feedbackVi: `Nghe rõ「${raw}」— khớp trọn vẹn mục tiêu「${targetText}」!`,
@@ -233,6 +315,9 @@ export function evaluateSpokenMatch(
   if (bestExactSim >= 0.8) {
     return {
       status: 'matched',
+      outcomeCode: 'CORRECT',
+      penaltyApplied: false,
+      canContinueWithoutMic: true,
       transcript: bestTranscript,
       similarity: Number(bestExactSim.toFixed(2)),
       feedbackVi: `Nghe rất rõ「${bestTranscript}」(${Math.round(bestExactSim * 100)}%) — khớp tốt với「${targetText}」!`,
@@ -243,6 +328,9 @@ export function evaluateSpokenMatch(
     const score = Math.max(bestExactSim, bestLooseSim);
     return {
       status: 'near-match',
+      outcomeCode: 'UNCERTAIN',
+      penaltyApplied: false,
+      canContinueWithoutMic: true,
       transcript: bestTranscript,
       similarity: Number(score.toFixed(2)),
       feedbackVi: `Gần chuẩn rồi (máy nghe「${bestTranscript}」· ${Math.round(score * 100)}%) — chú ý thanh điệu / dấu âm của「${targetPhonetic}」rồi đọc chậm lại nhé (không trừ điểm).`,
@@ -250,12 +338,18 @@ export function evaluateSpokenMatch(
   }
 
   const first = transcripts.find((t) => t.trim().length > 0) ?? '';
+  const maxSim = Number(Math.max(bestExactSim, bestLooseSim).toFixed(2));
+  const cleanFirst = stripPunct(first);
+  const clearMismatch = cleanFirst.length >= 2 && cleanTarget.length >= 2 && maxSim < 0.35;
   return {
     status: 'uncertain',
+    outcomeCode: clearMismatch ? 'INCORRECT' : 'UNCERTAIN',
+    penaltyApplied: false,
+    canContinueWithoutMic: true,
     transcript: first,
-    similarity: Number(Math.max(bestExactSim, bestLooseSim).toFixed(2)),
+    similarity: maxSim,
     feedbackVi: first
-      ? `Máy nghe ra「${first}」nên chưa chắc chắn (không trừ điểm). Bạn có thể nghe mẫu rồi thử lại hoặc tự đọc tiếp.`
+      ? `Máy nghe ra「${first}」nên chưa khớp với「${targetText}」(không trừ điểm). Bạn có thể nghe mẫu rồi thử lại hoặc tự đọc tiếp.`
       : 'Micro chưa bắt rõ giọng đọc (không trừ điểm). Hãy nghe lại mẫu, đọc gần micro hơn hoặc chuyển tiếp.',
   };
 }
@@ -273,10 +367,13 @@ export function startLanguageMicSession(
   if (!Ctor) {
     onUpdate({
       status: 'unsupported',
+      outcomeCode: 'UNSUPPORTED_LANGUAGE',
+      penaltyApplied: false,
+      canContinueWithoutMic: true,
       transcript: '',
       similarity: 0,
       feedbackVi:
-        'Trình duyệt này chưa hỗ trợ nhận diện giọng nói trực tiếp. Bạn vẫn có thể bấm Nghe mẫu và tự đọc theo rồi tiếp tục học.',
+        'Trình duyệt này chưa hỗ trợ nhận diện giọng nói trực tiếp (không trừ điểm). Bạn vẫn có thể bấm Nghe mẫu và tự đọc theo rồi tiếp tục học.',
     });
     return () => {};
   }
@@ -481,23 +578,7 @@ export function startLanguageMicSession(
       finalize(evaluateSpokenMatch(targetText, targetPhonetic, latestTranscripts, homophoneCheck));
       return;
     }
-    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-      finalize({
-        status: 'denied',
-        transcript: '',
-        similarity: 0,
-        feedbackVi:
-          'Quyền Micro hoặc Siri/Dictation trên iPad/iPhone đang tắt. Vào Cài đặt → Safari → Micro (Cho phép) và bật Đọc chính tả, hoặc nghe mẫu tự đọc tiếp.',
-      });
-      return;
-    }
-    finalize({
-      status: 'uncertain',
-      transcript: '',
-      similarity: 0,
-      feedbackVi:
-        'Micro chưa nhận đủ âm thanh (không trừ điểm). Hãy nói gần micro hơn, chờ 0.5 giây rồi bấm Đọc thử lại.',
-    });
+    finalize(classifySpeechRecognitionError(ev.error, langNameVi));
   };
 
   rec.onend = () => {

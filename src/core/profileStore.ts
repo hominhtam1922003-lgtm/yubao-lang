@@ -14,9 +14,9 @@ export interface FamilyProfileSlot {
 }
 
 export const PAPER_TONES: readonly { id: PaperTone; labelVi: string; hintVi: string; swatch: string }[] = [
-  { id: 'warm', labelVi: 'Giấy Mộc', hintVi: 'Giấy cotton ấm (#F4EFE4), lọc ánh sáng xanh dịu mắt', swatch: '#f2eadb' },
-  { id: 'sage', labelVi: 'Dịu mắt', hintVi: 'Sắc xanh ngọc nhạt 护眼 (#E8EFE6), giảm mỏi cơ mắt khi học lâu', swatch: '#dde8dc' },
-  { id: 'night', labelVi: 'Đêm ấm', hintVi: 'Giấy tối trầm (#1E1B18) chữ ngà ấm, chống chói ban đêm', swatch: '#28231e' },
+  { id: 'warm', labelVi: 'Giấy Mộc', hintVi: 'Giấy cotton ấm dịu mắt', swatch: '#f2eadb' },
+  { id: 'sage', labelVi: 'Dịu mắt', hintVi: 'Sắc xanh ngọc nhạt', swatch: '#dde8dc' },
+  { id: 'night', labelVi: 'Đêm ấm', hintVi: 'Nền tối chữ ngà chống chói', swatch: '#28231e' },
 ];
 
 export interface AgeGroupSpec {
@@ -35,7 +35,7 @@ export const AGE_GROUPS: readonly AgeGroupSpec[] = [
     rangeVi: '6–11 tuổi',
     defaultRate: 0.68,
     fontScale: 1.12,
-    hintVi: 'Chữ lớn hơn, đọc chậm rõ 0.68x, 3 lựa chọn gọn nhẹ, luôn hiện phiên âm đầy đủ.',
+    hintVi: 'Chữ lớn · đọc chậm 0.68x · luôn hiện phiên âm',
   },
   {
     id: 'teen',
@@ -43,7 +43,7 @@ export const AGE_GROUPS: readonly AgeGroupSpec[] = [
     rangeVi: '12–17 tuổi',
     defaultRate: 0.69,
     fontScale: 1.03,
-    hintVi: 'Tốc độ đọc rõ 0.69x, bắt trọn thanh điệu & phân tích cấu tạo từ ghép.',
+    hintVi: 'Đọc rõ 0.69x · phân tích cấu tạo từ ghép',
   },
   {
     id: 'adult',
@@ -51,7 +51,7 @@ export const AGE_GROUPS: readonly AgeGroupSpec[] = [
     rangeVi: '18+ tuổi',
     defaultRate: 0.7,
     fontScale: 1.0,
-    hintVi: 'Tốc độ chuẩn rõ 0.70x, tròn âm đầu-đuôi, dễ bắt phát âm & thanh điệu.',
+    hintVi: 'Đọc chuẩn 0.70x · tròn âm đầu và cuối',
   },
 ];
 
@@ -84,23 +84,38 @@ export function getAgeGroupSpec(id: AgeGroup): AgeGroupSpec {
 }
 
 export function loadFamilyProfiles(): FamilyProfileSlot[] {
+  const defaultSlot: FamilyProfileSlot = {
+    id: 'default',
+    label: 'Hồ sơ chính',
+    ageGroup: 'adult',
+    createdAt: new Date().toISOString(),
+  };
   try {
     const raw = localStorage.getItem(FAMILY_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as FamilyProfileSlot[];
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      const parsed = JSON.parse(raw) as unknown;
+      if (Array.isArray(parsed)) {
+        const valid = parsed.filter(
+          (item): item is FamilyProfileSlot =>
+            Boolean(item) &&
+            typeof item === 'object' &&
+            typeof (item as FamilyProfileSlot).id === 'string' &&
+            (item as FamilyProfileSlot).id.trim().length > 0 &&
+            typeof (item as FamilyProfileSlot).label === 'string' &&
+            (item as FamilyProfileSlot).label.trim().length > 0 &&
+            ((item as FamilyProfileSlot).ageGroup === 'kid' ||
+              (item as FamilyProfileSlot).ageGroup === 'teen' ||
+              (item as FamilyProfileSlot).ageGroup === 'adult'),
+        );
+        if (valid.length > 0) {
+          return valid.some((s) => s.id === 'default') ? valid.slice(0, 6) : [defaultSlot, ...valid.slice(0, 5)];
+        }
+      }
     }
   } catch {
     // ignore
   }
-  return [
-    {
-      id: 'default',
-      label: 'Hồ sơ chính',
-      ageGroup: 'adult',
-      createdAt: new Date().toISOString(),
-    },
-  ];
+  return [defaultSlot];
 }
 
 export function saveFamilyProfiles(slots: FamilyProfileSlot[]): void {
@@ -131,6 +146,15 @@ export function removeFamilyProfile(id: string): FamilyProfileSlot[] {
   const updated = loadFamilyProfiles().filter((s) => s.id !== id);
   saveFamilyProfiles(updated);
   return updated;
+}
+
+export function resetFamilyProfiles(): FamilyProfileSlot[] {
+  try {
+    localStorage.removeItem(FAMILY_KEY);
+  } catch {
+    // ignore
+  }
+  return loadFamilyProfiles();
 }
 
 export function createDefaultProfile(): LearnerProfile {

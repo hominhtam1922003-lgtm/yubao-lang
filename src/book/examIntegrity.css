@@ -1,0 +1,48 @@
+/* Scoped assessment states; no app-wide layout resets. */
+.bk-exam-panel .bk-page-head {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: .45rem;
+}
+.bk-exam-panel .bk-running-head {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+.bk-exam-panel .bk-head-actions {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.bk-exam-panel .bk-exam-card,
+.bk-exam-panel .bk-exam-intro,
+.bk-exam-panel .bk-cert-result {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bk-exam-panel .bk-quiz-opts,
+.bk-exam-panel .bk-choice-content {
+  min-width: 0;
+}
+.bk-exam-panel .bk-quiz-opt {
+  overflow-wrap: anywhere;
+}
+.bk-exam-panel button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+  transform: none;
+}
+.bk-exam-panel .bk-open-cta:disabled {
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+}
+.bk-exam-panel .bk-mini-btn:focus-visible,
+.bk-exam-panel .bk-open-cta:focus-visible,
+.bk-exam-panel .bk-quiz-opt:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

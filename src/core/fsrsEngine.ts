@@ -63,7 +63,7 @@ export function serializeFsrsCard(card: Card): SerializedFsrsCard {
 }
 
 export function deserializeFsrsCard(raw: SerializedFsrsCard | undefined, fallbackDueIso?: string, now = new Date()): Card {
-  if (!raw) {
+  if (!raw || typeof raw !== 'object') {
     const empty = createEmptyCard(now);
     if (fallbackDueIso) {
       const dueDate = new Date(fallbackDueIso);
@@ -81,17 +81,25 @@ export function deserializeFsrsCard(raw: SerializedFsrsCard | undefined, fallbac
     }
     return empty;
   }
+  const dueDate = new Date(raw.due);
+  const validState = raw.state === 0 || raw.state === 1 || raw.state === 2 || raw.state === 3;
+  const stability = typeof raw.stability === 'number' && Number.isFinite(raw.stability) && raw.stability >= 0 && raw.stability <= 36500 ? raw.stability : NaN;
+  const difficulty = typeof raw.difficulty === 'number' && Number.isFinite(raw.difficulty) && raw.difficulty >= 0 && raw.difficulty <= 10 ? raw.difficulty : NaN;
+  if (Number.isNaN(dueDate.getTime()) || !validState || Number.isNaN(stability) || Number.isNaN(difficulty)) {
+    return createEmptyCard(now);
+  }
+  const lastRev = raw.last_review ? new Date(raw.last_review) : undefined;
   return {
-    due: new Date(raw.due),
-    stability: typeof raw.stability === 'number' ? raw.stability : 0,
-    difficulty: typeof raw.difficulty === 'number' ? raw.difficulty : 0,
-    elapsed_days: typeof raw.elapsed_days === 'number' ? raw.elapsed_days : 0,
-    scheduled_days: typeof raw.scheduled_days === 'number' ? raw.scheduled_days : 0,
-    reps: typeof raw.reps === 'number' ? raw.reps : 0,
-    lapses: typeof raw.lapses === 'number' ? raw.lapses : 0,
-    learning_steps: typeof raw.learning_steps === 'number' ? raw.learning_steps : 0,
+    due: dueDate,
+    stability,
+    difficulty,
+    elapsed_days: typeof raw.elapsed_days === 'number' && Number.isFinite(raw.elapsed_days) && raw.elapsed_days >= 0 ? raw.elapsed_days : 0,
+    scheduled_days: typeof raw.scheduled_days === 'number' && Number.isFinite(raw.scheduled_days) && raw.scheduled_days >= 0 ? raw.scheduled_days : 0,
+    reps: typeof raw.reps === 'number' && Number.isFinite(raw.reps) && raw.reps >= 0 ? Math.floor(raw.reps) : 0,
+    lapses: typeof raw.lapses === 'number' && Number.isFinite(raw.lapses) && raw.lapses >= 0 ? Math.floor(raw.lapses) : 0,
+    learning_steps: typeof raw.learning_steps === 'number' && Number.isFinite(raw.learning_steps) && raw.learning_steps >= 0 ? Math.floor(raw.learning_steps) : 0,
     state: raw.state,
-    last_review: raw.last_review ? new Date(raw.last_review) : undefined,
+    last_review: lastRev && !Number.isNaN(lastRev.getTime()) ? lastRev : undefined,
   };
 }
 

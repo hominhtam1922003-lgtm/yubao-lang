@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,7 +11,6 @@ import {
   LogIn,
   Moon,
   ShieldCheck,
-  Sparkles,
   Sun,
   UserRound,
 } from 'lucide-react';
@@ -29,6 +28,7 @@ import {
   type AuthSessionState,
 } from '../core/authClient';
 import { SHELF_BOOKS } from './LibraryBookshelfIntro';
+import { playPageFlipSound } from '../core/pageSound';
 import { AmbientDustCanvas, MagneticButton, SpotlightSurface } from './LuxuryMotionFX';
 
 interface BookCoverProps {
@@ -70,6 +70,10 @@ export function BookCover({
   const [showPassword, setShowPassword] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [formError, setFormError] = useState('');
+  const [errorField, setErrorField] = useState<'name' | 'email' | 'password' | null>(null);
+  const nameRef = useRef<HTMLInputElement | null>(null);
+  const emailRef = useRef<HTMLInputElement | null>(null);
+  const passwordRef = useRef<HTMLInputElement | null>(null);
 
   const selectedLang = FOREST_LANGUAGES.find((l) => l.id === profile.lang) ?? FOREST_LANGUAGES[0];
   const bookMeta = SHELF_BOOKS.find((b) => b.id === profile.lang) ?? SHELF_BOOKS[0];
@@ -83,7 +87,7 @@ export function BookCover({
 
   const handleOpen = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (authBusy) return;
+    if (authBusy || isOpening) return;
     setFormError('');
 
     if (authTab === 'account') {
@@ -115,8 +119,22 @@ export function BookCover({
 
         if (!res.ok) {
           setFormError(res.error);
+          const lower = res.error.toLowerCase();
+          if (lower.includes('tên')) {
+            setErrorField('name');
+            nameRef.current?.focus();
+          } else if (lower.includes('email')) {
+            setErrorField('email');
+            emailRef.current?.focus();
+          } else if (lower.includes('mật khẩu')) {
+            setErrorField('password');
+            passwordRef.current?.focus();
+          } else {
+            setErrorField(null);
+          }
           return;
         }
+        setErrorField(null);
         onAuthSuccess(res.session);
         onUpdateProfile({
           authMode: 'account' as AuthMode,
@@ -134,7 +152,7 @@ export function BookCover({
 
     onUpdateProfile({
       authMode: 'trial' as AuthMode,
-      name: nameInput.trim() || profile.name || 'Khách học thử',
+      name: nameInput.trim() || profile.name || 'Độc giả',
       bookOpened: true,
     });
     onOpenBook();
@@ -148,7 +166,7 @@ export function BookCover({
           type="button"
           className="bk-desk-back-btn"
           data-testid="btn-back-shelf"
-          onClick={onBackToShelf}
+          onClick={() => { playPageFlipSound('close'); onBackToShelf(); }}
         >
           <ArrowLeft size={15} /> Trả về kệ sách
         </button>
@@ -162,6 +180,7 @@ export function BookCover({
           type="button"
           className="bk-desk-ambiance-btn"
           data-testid="btn-desk-ambiance"
+          aria-pressed={profile.deskAmbiance === 'morning'}
           onClick={onToggleAmbiance}
           title={profile.deskAmbiance === 'evening' ? 'Chuyển sang ánh nắng sớm thư phòng' : 'Chuyển sang ánh đèn bàn tối ấm'}
         >
@@ -175,7 +194,7 @@ export function BookCover({
         <div
           className="bk-tome-wrap"
           data-testid="book-cover"
-          onClick={() => authTab === 'trial' && handleOpen()}
+          onClick={() => void handleOpen()}
           role="button"
           tabIndex={0}
           aria-label={`Mở cuốn sách ${bookMeta.bookNameVi}`}
@@ -187,11 +206,7 @@ export function BookCover({
           }}
         >
           <div className="bk-tome-spine" style={{ background: bookMeta.spineColor }} aria-hidden="true">
-            <span className="bk-tome-spine-line" />
-            <span className="bk-tome-spine-rib" />
-            <span className="bk-tome-spine-text">MỘC THƯ · {bookMeta.volumeLabel}</span>
-            <span className="bk-tome-spine-rib" />
-            <span className="bk-tome-spine-line" />
+            <img src={bookMeta.coverImg.replace('.jpg', '-spine.jpg')} alt="" className="mt-cover-spine-art" draggable={false}/>
           </div>
 
           <div className="bk-tome-stage3d">
@@ -214,30 +229,15 @@ export function BookCover({
               <img src={bookMeta.coverImg} alt="" className="bk-tome-art" draggable={false} />
               <div className="bk-tome-scrim" aria-hidden="true" />
 
-              {/* Safe inner editorial typography comfortably inside the ornamental gold-foil border */}
-              <div className="bk-tome-safe">
-                <div className="bk-tome-top-meta">
-                  <span className="bk-tome-vol" style={{ color: bookMeta.foilColor }}>
-                    {bookMeta.volumeLabel}
-                  </span>
-                  {completedCount > 0 && (
-                    <span className="bk-tome-badge">
-                      <Check size={12} /> {completedCount} bài · {xp} XP
-                    </span>
-                  )}
-                </div>
-
-                <div className="bk-tome-title-plate">
-                  <span className="bk-tome-ornament" aria-hidden="true" />
-                  <div className="bk-tome-lang-label" style={{ color: bookMeta.foilColor }}>
-                    MỘC THƯ · {bookMeta.titleVi}
+              {/* The original jacket contains its complete typography. Live progress is layered separately. */}
+              <h1 className="mt-visually-hidden">{bookMeta.bookNameVi}</h1>
+              {completedCount > 0 && (
+                <div className="bk-tome-safe">
+                  <div className="bk-tome-top-meta">
+                    <span className="bk-tome-badge"><Check size={12} /> {completedCount} bài · {xp} XP</span>
                   </div>
-                  <h1 className="bk-tome-title">{bookMeta.bookNameVi}</h1>
-                  <p className="bk-tome-sub">
-                    {`${corpus.audit.closedTotal.toLocaleString('vi-VN')} từ · ${themeCount} chủ đề · ${corpus.lessons.length.toLocaleString('vi-VN')} trang`}
-                  </p>
                 </div>
-              </div>
+              )}
             </div>
           </div>
 
@@ -265,14 +265,14 @@ export function BookCover({
 
             <div className="bk-ex-highlights">
               <span>
-                <Layers size={13} /> {corpus.audit.closedTotal.toLocaleString('vi-VN')} từ (1→2→3→4+)
+                <Layers size={13} /> {corpus.audit.closedTotal.toLocaleString('vi-VN')} từ
               </span>
               <span>
-                <Compass size={13} /> {themeCount} chủ đề thực tế
+                <Compass size={13} /> {themeCount} chủ đề
               </span>
               {verifiedAtomsCount > 0 && (
                 <span>
-                  <Check size={13} /> Đã lưu {verifiedAtomsCount} từ
+                  <Check size={13} /> Đã học {verifiedAtomsCount} từ
                 </span>
               )}
             </div>
@@ -280,7 +280,7 @@ export function BookCover({
             {bookMeta.live ? (
               <>
                 <div className="bk-exlibris-block">
-                  <div className="bk-exlibris-label">1. Chế độ đọc</div>
+                  <div className="bk-exlibris-label">1. Phiếu mượn</div>
                   <div className="bk-ex-seg" role="tablist">
                     <button
                       type="button"
@@ -291,9 +291,10 @@ export function BookCover({
                       onClick={() => {
                         setAuthTab('trial');
                         setFormError('');
+                        setErrorField(null);
                       }}
                     >
-                      <Sparkles size={15} /> Học thử ngay
+                      <BookOpen size={15} /> Đọc ngay
                     </button>
                     <button
                       type="button"
@@ -304,9 +305,10 @@ export function BookCover({
                       onClick={() => {
                         setAuthTab('account');
                         setFormError('');
+                        setErrorField(null);
                       }}
                     >
-                      <LogIn size={15} /> Đăng nhập hồ sơ
+                      <LogIn size={15} /> Tài khoản
                     </button>
                   </div>
 
@@ -316,55 +318,71 @@ export function BookCover({
                         <ShieldCheck size={16} />
                         <div>
                           <strong>{authSession.user.name}</strong> ({authSession.user.email})
-                          <small>
-                            {authSession.mode === 'server-httponly'
-                              ? 'Phiên bảo mật máy chủ HttpOnly · PBKDF2-SHA256'
-                              : 'Kho bảo mật trên máy · Mã hóa PBKDF2-SHA256'}
-                          </small>
+                          <small>Đã đăng nhập và bảo vệ tiến độ</small>
                         </div>
                       </div>
                     ) : (
                       <div className="bk-auth-form-wrap">
-                        <div className="bk-auth-subtabs">
+                        <div className="bk-auth-subtabs" role="tablist" aria-label="Chọn đăng ký hoặc đăng nhập">
                           <button
                             type="button"
+                            role="tab"
+                            aria-selected={accountAction === 'register'}
                             className={accountAction === 'register' ? 'is-active' : ''}
                             data-testid="subtab-register"
                             onClick={() => {
                               setAccountAction('register');
                               setFormError('');
+                              setErrorField(null);
                             }}
                           >
                             Tạo tài khoản mới
                           </button>
                           <button
                             type="button"
+                            role="tab"
+                            aria-selected={accountAction === 'login'}
                             className={accountAction === 'login' ? 'is-active' : ''}
                             data-testid="subtab-login"
                             onClick={() => {
                               setAccountAction('login');
                               setFormError('');
+                              setErrorField(null);
                             }}
                           >
                             Đăng nhập
                           </button>
                         </div>
 
-                        <div className="bk-ex-fields">
+                        <div
+                          className="bk-ex-fields"
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' && e.target instanceof HTMLInputElement) {
+                              e.preventDefault();
+                              void handleOpen();
+                            }
+                          }}
+                        >
                           {accountAction === 'register' && (
                             <label className="bk-field-paper">
                               <span>Tên người học *</span>
                               <input
+                                ref={nameRef}
                                 id="cover-learner-name"
                                 name="learnerName"
                                 type="text"
                                 autoComplete="name"
                                 value={nameInput}
                                 data-testid="input-name"
+                                aria-invalid={errorField === 'name'}
+                                aria-describedby={errorField === 'name' ? 'cover-form-error' : undefined}
                                 placeholder="Ví dụ: Minh Anh"
                                 onChange={(e) => {
                                   setNameInput(e.target.value);
-                                  if (formError) setFormError('');
+                                  if (formError) {
+                                    setFormError('');
+                                    setErrorField(null);
+                                  }
                                 }}
                               />
                             </label>
@@ -372,16 +390,22 @@ export function BookCover({
                           <label className="bk-field-paper">
                             <span>Email *</span>
                             <input
+                              ref={emailRef}
                               id="cover-learner-email"
                               name="email"
                               type="email"
                               autoComplete="email"
                               value={emailInput}
                               data-testid="input-email"
-                              placeholder="minhanh@example.com"
+                              aria-invalid={errorField === 'email'}
+                              aria-describedby={errorField === 'email' ? 'cover-form-error' : undefined}
+                              placeholder="tenban@mocthu.vn"
                               onChange={(e) => {
                                 setEmailInput(e.target.value);
-                                if (formError) setFormError('');
+                                if (formError) {
+                                  setFormError('');
+                                  setErrorField(null);
+                                }
                               }}
                             />
                           </label>
@@ -389,21 +413,28 @@ export function BookCover({
                             <span>Mật khẩu * (tối thiểu 8 ký tự, gồm chữ & số)</span>
                             <div className="bk-pw-wrap">
                               <input
+                                ref={passwordRef}
                                 id="cover-learner-password"
                                 name="password"
                                 type={showPassword ? 'text' : 'password'}
                                 autoComplete={accountAction === 'register' ? 'new-password' : 'current-password'}
                                 value={passwordInput}
                                 data-testid="input-password"
+                                aria-invalid={errorField === 'password'}
+                                aria-describedby={errorField === 'password' ? 'cover-form-error' : undefined}
                                 placeholder="••••••••"
                                 onChange={(e) => {
                                   setPasswordInput(e.target.value);
-                                  if (formError) setFormError('');
+                                  if (formError) {
+                                    setFormError('');
+                                    setErrorField(null);
+                                  }
                                 }}
                               />
                               <button
                                 type="button"
                                 className="bk-pw-toggle"
+                                aria-pressed={showPassword}
                                 aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                                 onClick={() => setShowPassword((v) => !v)}
                               >
@@ -413,26 +444,26 @@ export function BookCover({
                           </label>
                         </div>
                         <div className="bk-auth-sec-note">
-                          <ShieldCheck size={13} /> Mật khẩu được băm PBKDF2-SHA256 (100.000 vòng + muối ngẫu nhiên), không bao giờ lưu dạng trần.
+                          <ShieldCheck size={13} /> Mật khẩu được mã hóa an toàn, không lưu dạng trần.
                         </div>
                       </div>
                     )
                   ) : (
                     <div className="bk-ex-trial-note">
                       <UserRound size={15} />
-                      <span>Vào học ngay không cần tài khoản — tiến độ và lịch FSRS tự lưu an toàn trên máy này.</span>
+                      <span>Tiến độ lưu trực tiếp trên thiết bị này.</span>
                     </div>
                   )}
 
                   {formError && (
-                    <div className="bk-ex-error" role="alert" data-testid="cover-error">
+                    <div id="cover-form-error" className="bk-ex-error" role="alert" data-testid="cover-error">
                       {formError}
                     </div>
                   )}
                 </div>
 
                 <div className="bk-exlibris-block">
-                  <div className="bk-exlibris-label">2. Độ tuổi & tốc độ đọc</div>
+                  <div className="bk-exlibris-label">2. Nhịp đọc</div>
                   <div className="bk-ex-ages" role="radiogroup" aria-label="Chọn độ tuổi">
                     {AGE_GROUPS.map((age) => {
                       const active = profile.ageGroup === age.id;
@@ -486,7 +517,7 @@ export function BookCover({
                 <button
                   type="button"
                   className="bk-mini-btn"
-                  onClick={onBackToShelf}
+                  onClick={() => { playPageFlipSound('close'); onBackToShelf(); }}
                 >
                   <ArrowLeft size={14} /> Trả về kệ để lấy cuốn Tiếng Trung
                 </button>

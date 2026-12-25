@@ -1,3 +1,4 @@
+import { exactComponents, inspectSentence, lessonPrerequisiteIssue, masteredAtoms } from './lessonIntegrity';
 import {
   reviewCardFsrs5,
   type ReviewGrade,
@@ -77,7 +78,7 @@ export function computeHonestBadges(
     {
       id: 'durable-20',
       titleVi: 'Trí Nhớ Dài Hạn',
-      descVi: '20 thẻ đạt độ bền FSRS-5 từ 14 ngày trở lên',
+      descVi: '20 thẻ đạt độ bền ghi nhớ từ 14 ngày trở lên',
       earned: durableCount >= 20,
       progressLabel: `${Math.min(20, durableCount)}/20 thẻ`,
     },
@@ -151,11 +152,15 @@ export function storageKeyForLang(lang: LangId = 'zh', profileId = activeProfile
 
 export function cleanShortGloss(raw: string | undefined, maxLen = 48): string {
   if (!raw) return '';
-  const parts = String(raw)
+  const cleaned = String(raw).replace(/^[,;:\s]+/, '').trim();
+  const unwrapped = cleaned.replace(/^(?:\([^)]+\)\s*)+/, (m, _off, full) =>
+    m.trim() === full.trim() ? full.trim().slice(1, -1) : '',
+  );
+  const parts = unwrapped
     .split(/[;,]/)
-    .map((p) => p.replace(/^\([^)]{2,60}\)\s*/g, '').replace(/\s*\([^)]{24,}\)$/g, '').trim())
+    .map((p) => p.replace(/^[,;:\s]+/, '').replace(/^(?:\([^)]+\)\s*)+/, '').replace(/\s*\([^)]{20,}\)$/g, '').trim())
     .filter(Boolean);
-  const first = parts[0] || String(raw).trim();
+  const first = parts[0] || unwrapped.replace(/^\(|\)$/g, '').trim() || cleaned;
   return first.length > maxLen ? `${first.slice(0, maxLen - 1).trim()}…` : first;
 }
 
@@ -180,27 +185,100 @@ export function getAtomComponents(atomId: string, corpus: CompiledCorpus): strin
   return [];
 }
 
+const LEGACY_ATOM_MIGRATIONS: Partial<Record<LangId, Record<string, string>>> = {
+  en: {
+    monday: 'Monday',
+    tuesday: 'Tuesday',
+    wednesday: 'Wednesday',
+    thursday: 'Thursday',
+    friday: 'Friday',
+    saturday: 'Saturday',
+    sunday: 'Sunday',
+  },
+};
+
+export function migrateProgressAtomIds(snap: ProgressSnapshot, lang: LangId): ProgressSnapshot {
+  const map = LEGACY_ATOM_MIGRATIONS[lang];
+  if (!map) return snap;
+  const remap = (id: string) => map[id] ?? id;
+  const remapList = (arr: string[]) => [...new Set(arr.map(remap))];
+
+  const fsrsDueByAtom: Record<string, string> = {};
+  for (const [k, v] of Object.entries(snap.fsrsDueByAtom)) {
+    const nk = remap(k);
+    if (!fsrsDueByAtom[nk] || Date.parse(v) < Date.parse(fsrsDueByAtom[nk])) {
+      fsrsDueByAtom[nk] = v;
+    }
+  }
+
+  const fsrsCardsByAtom: Record<string, SerializedFsrsCard> = {};
+  for (const [k, c] of Object.entries(snap.fsrsCardsByAtom ?? {})) {
+    const nk = remap(k);
+    const prev = fsrsCardsByAtom[nk];
+    if (!prev || (c.reps ?? 0) > (prev.reps ?? 0)) {
+      fsrsCardsByAtom[nk] = c;
+    }
+  }
+
+  const confusionPairs: Record<string, Record<string, number>> = {};
+  for (const [k, row] of Object.entries(snap.confusionPairs ?? {})) {
+    const nk = remap(k);
+    const nextRow = confusionPairs[nk] ?? {};
+    for (const [ck, count] of Object.entries(row ?? {})) {
+      const nck = remap(ck);
+      if (nck !== nk) nextRow[nck] = (nextRow[nck] ?? 0) + count;
+    }
+    if (Object.keys(nextRow).length > 0) confusionPairs[nk] = nextRow;
+  }
+
+  const verifiedAtoms = remapList(snap.verifiedAtoms);
+  const verifiedSet = new Set(verifiedAtoms);
+  return {
+    ...snap,
+    verifiedAtoms,
+    provisionalAtoms: remapList(snap.provisionalAtoms).filter((id) => !verifiedSet.has(id)),
+    demotedAtoms: remapList(snap.demotedAtoms).filter((id) => !verifiedSet.has(id)),
+    bookmarkedAtoms: remapList(snap.bookmarkedAtoms ?? []),
+    fsrsDueByAtom,
+    fsrsCardsByAtom,
+    confusionPairs,
+  };
+}
+
 export function loadProgress(lang: LangId = 'zh'): ProgressSnapshot {
+  const cleanStrList = (v: unknown): string[] =>
+    Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length > 0) : [];
+  const cleanNumList = (v: unknown): number[] =>
+    Array.isArray(v) ? v.filter((x): x is number => typeof x === 'number' && Number.isFinite(x)) : [];
   try {
     const raw = localStorage.getItem(storageKeyForLang(lang));
     if (raw) {
       const p = JSON.parse(raw) as Partial<ProgressSnapshot>;
-      return {
-        verifiedAtoms: Array.isArray(p.verifiedAtoms) ? p.verifiedAtoms : [],
-        provisionalAtoms: Array.isArray(p.provisionalAtoms) ? p.provisionalAtoms : [],
-        demotedAtoms: Array.isArray(p.demotedAtoms) ? p.demotedAtoms : [],
-        bookmarkedAtoms: Array.isArray(p.bookmarkedAtoms) ? p.bookmarkedAtoms : [],
-        completedLessonIds: Array.isArray(p.completedLessonIds) ? p.completedLessonIds : [],
-        blitzRings: Array.isArray(p.blitzRings) ? p.blitzRings : [],
-        fsrsDueByAtom: p.fsrsDueByAtom && typeof p.fsrsDueByAtom === 'object' ? p.fsrsDueByAtom : {},
-        fsrsCardsByAtom: p.fsrsCardsByAtom && typeof p.fsrsCardsByAtom === 'object' ? p.fsrsCardsByAtom : {},
-        confusionPairs: p.confusionPairs && typeof p.confusionPairs === 'object' ? p.confusionPairs : {},
-        xp: typeof p.xp === 'number' ? p.xp : 0,
-        activeDates: Array.isArray(p.activeDates) ? p.activeDates : [],
+      const loaded: ProgressSnapshot = {
+        verifiedAtoms: cleanStrList(p.verifiedAtoms),
+        provisionalAtoms: cleanStrList(p.provisionalAtoms),
+        demotedAtoms: cleanStrList(p.demotedAtoms),
+        bookmarkedAtoms: cleanStrList(p.bookmarkedAtoms),
+        completedLessonIds: cleanStrList(p.completedLessonIds),
+        blitzRings: cleanNumList(p.blitzRings),
+        fsrsDueByAtom: p.fsrsDueByAtom && typeof p.fsrsDueByAtom === 'object' && !Array.isArray(p.fsrsDueByAtom) ? p.fsrsDueByAtom : {},
+        fsrsCardsByAtom: p.fsrsCardsByAtom && typeof p.fsrsCardsByAtom === 'object' && !Array.isArray(p.fsrsCardsByAtom) ? p.fsrsCardsByAtom : {},
+        confusionPairs: p.confusionPairs && typeof p.confusionPairs === 'object' && !Array.isArray(p.confusionPairs) ? p.confusionPairs : {},
+        xp: typeof p.xp === 'number' && Number.isFinite(p.xp) && p.xp >= 0 ? Math.floor(p.xp) : 0,
+        activeDates: cleanStrList(p.activeDates),
         todayDate: typeof p.todayDate === 'string' ? p.todayDate : getLocalDateKey(),
-        todayLessons: typeof p.todayLessons === 'number' ? p.todayLessons : 0,
-        todayCompletedIds: Array.isArray(p.todayCompletedIds) ? p.todayCompletedIds : [],
+        todayLessons: typeof p.todayLessons === 'number' && Number.isFinite(p.todayLessons) && p.todayLessons >= 0 ? Math.floor(p.todayLessons) : 0,
+        todayCompletedIds: cleanStrList(p.todayCompletedIds),
       };
+      const migrated = migrateProgressAtomIds(loaded, lang);
+      if (migrated !== loaded && JSON.stringify(migrated) !== JSON.stringify(loaded)) {
+        try {
+          localStorage.setItem(storageKeyForLang(lang), JSON.stringify(migrated));
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+      return migrated;
     }
   } catch {
     // ignore
@@ -317,14 +395,17 @@ export function applyRingBlitzPass(
       }
     }
   }
+  const alreadyPassed = blitzRings.has(ring);
   blitzRings.add(ring);
+  const dayMeta = recordStudyDay(snap, 0);
   const next: ProgressSnapshot = {
     ...snap,
     verifiedAtoms: [...verified],
     provisionalAtoms: [...provisional],
     demotedAtoms: [...demoted],
     blitzRings: [...blitzRings],
-    xp: snap.xp + 60,
+    xp: snap.xp + (alreadyPassed ? 0 : 60),
+    ...dayMeta,
   };
   saveProgress(next, lang);
   return next;
@@ -366,11 +447,28 @@ export function reviewAtomFsrs(
   atomId: string,
   grade: ReviewGrade,
   lang: LangId = 'zh',
-): { next: ProgressSnapshot; nextDueIso: string; intervalDays: number; intervalLabelVi: string; stability: number } {
-  const now = new Date();
+  now = new Date(),
+): { next: ProgressSnapshot; nextDueIso: string; intervalDays: number; intervalLabelVi: string; stability: number; deduplicated?: boolean } {
   const prevCards = snap.fsrsCardsByAtom ?? {};
+  const prevCard = prevCards[atomId];
+  // Guard against accidental double-click / duplicate review within 2s on the same card
+  if (prevCard?.last_review) {
+    const deltaMs = now.getTime() - Date.parse(prevCard.last_review);
+    if (Number.isFinite(deltaMs) && deltaMs >= 0 && deltaMs < 2000) {
+      const nextDueIso = prevCard.due;
+      const intervalDays = Math.max(0, Math.round((Date.parse(nextDueIso) - now.getTime()) / 86400000));
+      return {
+        next: snap,
+        nextDueIso,
+        intervalDays,
+        intervalLabelVi: `${intervalDays} ngày`,
+        stability: prevCard.stability,
+        deduplicated: true,
+      };
+    }
+  }
   const { card, intervalDays, intervalLabelVi } = reviewCardFsrs5(
-    prevCards[atomId],
+    prevCard,
     grade,
     snap.fsrsDueByAtom[atomId],
     now,
@@ -496,8 +594,7 @@ export function evaluateLessons(
   const isAtomOk = (id: string) => !demoted.has(id) && (verified.has(id) || provisional.has(id));
   const isLessonDone = (l: CompiledLesson) => {
     if (l.w.some((id) => demoted.has(id))) return false;
-    if (completed.has(l.id)) return true;
-    return l.w.length > 0 && l.w.every(isAtomOk);
+    return l.w.length > 0 && l.w.every((id) => verified.has(id) && !demoted.has(id));
   };
 
   const ordered =
@@ -525,6 +622,7 @@ export function evaluateLessons(
   const lockReasonByLesson = new Map<string, string>();
   let nextActiveLesson: CompiledLesson | null = null;
   let upcomingBudget = 5;
+  const actuallyMastered = masteredAtoms(snap);
 
   for (const l of ordered) {
     const done = doneMap.get(l.id) ?? false;
@@ -570,9 +668,10 @@ export function evaluateLessons(
       }
     }
 
+    if (!lockReason) lockReason = lessonPrerequisiteIssue(corpus, l, actuallyMastered) ?? '';
     if (lockReason) lockReasonByLesson.set(l.id, lockReason);
 
-    if (done) {
+    if (done && !lockReason) {
       const hasDue = l.w.some((id) => snap.fsrsDueByAtom[id] && Date.parse(snap.fsrsDueByAtom[id]) <= nowMs);
       const isProv = l.w.some((id) => provisional.has(id) && !verified.has(id));
       statusByLesson.set(l.id, hasDue ? 'due' : isProv ? 'provisional' : 'verified');
@@ -644,19 +743,17 @@ function deterministicShuffle<T>(arr: T[], seedStr: string): T[] {
 export function buildZeroLeakQuiz(
   corpus: CompiledCorpus,
   lesson: CompiledLesson,
-  opts?: { ageGroup?: 'kid' | 'teen' | 'adult'; confusionPairs?: Record<string, Record<string, number>> },
+  opts?: { ageGroup?: 'kid' | 'teen' | 'adult'; confusionPairs?: Record<string, Record<string, number>>; masteredAtomIds?: Iterable<string> },
 ): QuizQuestion[] {
   const maxChoices = opts?.ageGroup === 'kid' ? 3 : 4;
   const confusionMatrix = opts?.confusionPairs ?? {};
-  const priorIds: string[] = [];
-  const priorT1Chars: string[] = [];
-  for (const l of corpus.lessons) {
-    if (l.u <= lesson.u && l.t === lesson.t) priorIds.push(...l.w);
-    if (l.u <= lesson.u && l.t === 1) priorT1Chars.push(...l.w);
-    if (l.u >= lesson.u) break;
-  }
-  const pool = [...new Set([...lesson.w, ...priorIds.slice(-60).reverse()])];
-  const learnedSinglePool = [...new Set(priorT1Chars.slice(-48).reverse())];
+  // The UI only enters quiz after every current item is taught and lock-checked.
+  // Earlier distractors must come from mastery evidence, not the lesson index.
+  const learned = new Set(Array.from(opts?.masteredAtomIds ?? []).filter((id) => Boolean(corpus.atoms[id])));
+  const allowed = new Set([...learned, ...lesson.w]);
+  const recentLearned = [...learned].reverse().filter((id) => corpus.atoms[id].t === lesson.t).slice(0, 60);
+  const pool = [...new Set([...lesson.w, ...recentLearned])];
+  const learnedSinglePool = [...learned].reverse().filter((id) => corpus.atoms[id].t === 1).slice(0, 48);
   const guidedRound: QuizQuestion[] = [];
   const recallRound: QuizQuestion[] = [];
 
@@ -684,9 +781,20 @@ export function buildZeroLeakQuiz(
       const optionsList: { label: string; sub?: string; meaning?: string; value: string; correct: boolean }[] = [
         { label: id, sub: atom.p, meaning: shortV, value: id, correct: true },
       ];
-      for (const cid of rankCandidates(pool, false)) {
+      const targetPy = (atom.p || '').trim().toLowerCase();
+      const targetGloss = shortV.toLowerCase();
+      const ranked = rankCandidates(pool, false);
+      const isAmbiguous = (ca: CompiledAtom | undefined) => {
+        if (!ca) return true;
+        if (salt === 'listen' && targetPy && (ca.p || '').trim().toLowerCase() === targetPy) return true;
+        if ((salt === 'vi' || salt === 'cloze') && targetGloss && cleanShortGloss(ca.v).toLowerCase() === targetGloss) return true;
+        return false;
+      };
+      // Pass 1: strictly unambiguous distractors (no identical pronunciation on listen, no identical gloss on vi-to-hz)
+      for (const cid of ranked) {
         if (optionsList.length >= maxChoices) break;
         const ca = corpus.atoms[cid];
+        if (isAmbiguous(ca)) continue;
         optionsList.push({
           label: cid,
           sub: ca?.p || '',
@@ -695,6 +803,7 @@ export function buildZeroLeakQuiz(
           correct: false,
         });
       }
+      // Never reintroduce an ambiguous option just to fill a fixed choice count.
       return deterministicShuffle(optionsList, `${lesson.id}:${salt}:${idx}:${id}`);
     };
 
@@ -731,8 +840,8 @@ export function buildZeroLeakQuiz(
     }
 
     // Round 2 (Active Recall: Compositional Tile Builder / Context Cloze / Direct Recall)
-    const parts = getAtomComponents(id, corpus);
-    if (idx === 0 && lesson.t >= 2 && parts.length >= 2 && parts.length <= 4) {
+    const parts = exactComponents(corpus, id);
+    if (idx === 0 && lesson.t >= 2 && parts && parts.length >= 2 && parts.length <= 6 && parts.every((p) => learned.has(p))) {
       const rawTiles: { id: string; char: string; hint: string; meaning?: string }[] = parts.map((ch, ci) => ({
         id: `t-${ci}-${ch}`,
         char: ch,
@@ -763,32 +872,15 @@ export function buildZeroLeakQuiz(
       });
     } else if (
       idx === 1 &&
-      atom.ex &&
-      atom.ex[0] &&
+      atom.ex?.[0] &&
       atom.ex[0].toLowerCase().includes(id.toLowerCase()) &&
-      atom.ex[0].length > id.length + 2
+      atom.ex[0].length > id.length + 2 &&
+      inspectSentence(corpus, atom.ex[0], allowed).safe
     ) {
       const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const maskedZh = atom.ex[0].replace(new RegExp(escaped, 'i'), '〔 ＿＿ 〕');
+      const maskedZh = atom.ex[0].replace(new RegExp(escaped, 'gi'), '〔 ＿＿ 〕');
+      // Do not expose transliteration or uninterrupted audio while the target is hidden.
       const fullPinyin = atom.ex[1] || '';
-      let maskedPinyin = '';
-      if (fullPinyin && atom.p) {
-        const stripAcc = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-        const targetPyTokens = atom.p.trim().split(/\s+/).filter(Boolean);
-        const firstTargetBase = stripAcc(targetPyTokens[0] || '');
-        const tokens = fullPinyin.split(/(\s+)/);
-        let didMask = false;
-        const outToks = tokens.map((tok) => {
-          if (didMask || !tok.trim()) return tok;
-          const cleanTok = stripAcc(tok.replace(/[.,!?;:'"()（）]/g, ''));
-          if (firstTargetBase && (cleanTok === firstTargetBase || (firstTargetBase.length >= 2 && cleanTok.startsWith(firstTargetBase) && cleanTok.length <= firstTargetBase.length + 1))) {
-            didMask = true;
-            return tok.replace(/[A-Za-zÀ-ỹāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+/, '〔 ___ 〕');
-          }
-          return tok;
-        });
-        maskedPinyin = didMask ? outToks.join('') : fullPinyin;
-      }
       recallRound.push({
         atomId: id,
         atom,
@@ -797,7 +889,7 @@ export function buildZeroLeakQuiz(
         options: makeTargetOptions('cloze'),
         clozeSentence: {
           maskedZh,
-          maskedPinyin,
+          maskedPinyin: '',
           fullPinyin,
           vi: atom.ex[2] || '',
           fullZh: atom.ex[0],
@@ -848,8 +940,8 @@ export function buildBlitzProbe(corpus: CompiledCorpus, ring: WorldRing, count =
       seen.add(g.toLowerCase());
       opts.push({ label: g, correct: false });
     }
-    opts.sort((a, b) => a.label.localeCompare(b.label));
-    items.push({ atomId: id, atom, options: opts });
+    const shuffled = deterministicShuffle(opts, `blitz:${ring}:${k}:${id}`);
+    items.push({ atomId: id, atom, options: shuffled });
   }
   return items;
 }

@@ -64,15 +64,19 @@ export function calculateThaiTone(params: {
         ruleVi = 'Lớp Cao + dấu ้ (Mai Tho) → Thanh rơi (dấu ๊/๋ không dùng cho Lớp Cao).';
       }
     } else {
-      // Low class: tone marks shift ONE step higher!
+      // Low class: tone marks shift ONE step higher! (Mai Tri / Jattawa are Mid-Class only)
       if (mark === 'ek') {
         tone = 'falling';
         example = 'ไม่ (mâi · không) / ค่า (khâa · giá trị)';
         ruleVi = 'Quy tắc vàng Lớp Thấp: dấu ่ (Mai Ek) dịch lên 1 bậc thành THANH RƠI!';
-      } else {
+      } else if (mark === 'tho') {
         tone = 'high';
         example = 'น้ำ (náam · nước) / ม้า (máa · ngựa)';
         ruleVi = 'Quy tắc vàng Lớp Thấp: dấu ้ (Mai Tho) dịch lên 1 bậc thành THANH CAO!';
+      } else {
+        tone = 'high';
+        example = 'น้ำ (náam · nước) / ม้า (máa · ngựa)';
+        ruleVi = 'Lưu ý: dấu ๊ (Mai Tri) và ๋ (Jattawa) chỉ dùng cho Lớp Trung — với Lớp Thấp hãy dùng dấu ้ (Mai Tho) để tạo Thanh cao.';
       }
     }
   } else {
@@ -204,11 +208,11 @@ export function predictGermanGenderBySuffix(nounRaw: string): {
       ruleVi: 'Danh từ kết thúc bằng -chen, -lein, -ment, -um mang giống TRUNG (das).',
     };
   }
-  if (/(ismus|ling|ner|ig|ich|or)$/.test(clean)) {
+  if (/(ismus|ling|rer|ler|ner|iker|ist|ig|ich|or)$/.test(clean)) {
     return {
       article: 'der',
       confidence: '95% quy tắc hậu tố',
-      ruleVi: 'Danh từ kết thúc bằng -ismus, -ling, -or, -ig mang giống ĐỰC (der).',
+      ruleVi: 'Danh từ kết thúc bằng -ismus, -ling, -rer, -ler, -ner, -or, -ig thường mang giống ĐỰC (der).',
     };
   }
   return {

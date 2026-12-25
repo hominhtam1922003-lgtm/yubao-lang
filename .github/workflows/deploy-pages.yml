@@ -35,6 +35,8 @@ jobs:
         env:
           VITE_BASE: /
         run: npm run build
+      - name: Verify custom-domain production paths
+        run: node scripts/verify-pages-root.mjs
       - name: Upload GitHub Pages artifact (full 8-language books + 30,443 MP3s)
         uses: actions/upload-pages-artifact@v3
         with:

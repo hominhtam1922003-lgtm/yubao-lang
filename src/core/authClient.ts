@@ -99,27 +99,66 @@ export function validateAccountInputs(params: {
  * Conflict-free monotonic union merge between local guest/device snapshot and remote synced snapshot.
  * Never loses completed lessons, verified atoms, bookmarks, active study dates, or higher FSRS-5 reps.
  */
-export function mergeProgressSnapshots(local: ProgressSnapshot, remote: ProgressSnapshot): ProgressSnapshot {
-  const verified = new Set([...local.verifiedAtoms, ...remote.verifiedAtoms]);
-  const provisional = new Set([...local.provisionalAtoms, ...remote.provisionalAtoms]);
+const UNSAFE_OBJ_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function safeStringArray(arr: unknown): string[] {
+  if (!Array.isArray(arr)) return [];
+  return arr.filter((x): x is string => typeof x === 'string' && x.length > 0 && !UNSAFE_OBJ_KEYS.has(x));
+}
+
+export function mergeProgressSnapshots(local: ProgressSnapshot, remote: Partial<ProgressSnapshot> | null | undefined): ProgressSnapshot {
+  const r = remote && typeof remote === 'object' ? remote : {};
+  const verified = new Set([...safeStringArray(local.verifiedAtoms), ...safeStringArray(r.verifiedAtoms)]);
+  const provisional = new Set([...safeStringArray(local.provisionalAtoms), ...safeStringArray(r.provisionalAtoms)]);
   for (const id of verified) provisional.delete(id);
   const demoted = new Set(
-    [...local.demotedAtoms, ...remote.demotedAtoms].filter((id) => !verified.has(id)),
+    [...safeStringArray(local.demotedAtoms), ...safeStringArray(r.demotedAtoms)].filter((id) => !verified.has(id)),
   );
-  const completed = [...new Set([...local.completedLessonIds, ...remote.completedLessonIds])];
-  const bookmarked = [...new Set([...(local.bookmarkedAtoms ?? []), ...(remote.bookmarkedAtoms ?? [])])];
-  const blitzRings = [...new Set([...local.blitzRings, ...remote.blitzRings])];
-  const activeDates = [...new Set([...(local.activeDates ?? []), ...(remote.activeDates ?? [])])].sort().slice(-365);
+  const completed = [...new Set([...safeStringArray(local.completedLessonIds), ...safeStringArray(r.completedLessonIds)])];
+  const bookmarked = [...new Set([...safeStringArray(local.bookmarkedAtoms), ...safeStringArray(r.bookmarkedAtoms)])];
+  const remoteBlitz = Array.isArray(r.blitzRings)
+    ? r.blitzRings.filter((n): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 1 && n <= 7)
+    : [];
+  const blitzRings = [...new Set([...(local.blitzRings ?? []), ...remoteBlitz])];
+  const activeDates = [...new Set([...safeStringArray(local.activeDates), ...safeStringArray(r.activeDates)])].sort().slice(-365);
 
-  const fsrsDueByAtom: Record<string, string> = { ...local.fsrsDueByAtom, ...remote.fsrsDueByAtom };
-  const fsrsCardsByAtom = { ...(local.fsrsCardsByAtom ?? {}) };
-  for (const [id, rCard] of Object.entries(remote.fsrsCardsByAtom ?? {})) {
-    const lCard = fsrsCardsByAtom[id];
-    if (!lCard || rCard.reps > lCard.reps || Date.parse(rCard.last_review ?? '') > Date.parse(lCard.last_review ?? '')) {
-      fsrsCardsByAtom[id] = rCard;
-      fsrsDueByAtom[id] = rCard.due;
+  const fsrsDueByAtom: Record<string, string> = { ...(local.fsrsDueByAtom ?? {}) };
+  if (r.fsrsDueByAtom && typeof r.fsrsDueByAtom === 'object') {
+    for (const [k, v] of Object.entries(r.fsrsDueByAtom)) {
+      if (!UNSAFE_OBJ_KEYS.has(k) && typeof v === 'string' && !Number.isNaN(Date.parse(v))) {
+        fsrsDueByAtom[k] = v;
+      }
     }
   }
+  const fsrsCardsByAtom = { ...(local.fsrsCardsByAtom ?? {}) };
+  if (r.fsrsCardsByAtom && typeof r.fsrsCardsByAtom === 'object') {
+    for (const [id, rCard] of Object.entries(r.fsrsCardsByAtom)) {
+      if (UNSAFE_OBJ_KEYS.has(id) || !rCard || typeof rCard !== 'object') continue;
+      const lCard = fsrsCardsByAtom[id];
+      if (!lCard || (rCard.reps ?? 0) > (lCard.reps ?? 0) || Date.parse(rCard.last_review ?? '') > Date.parse(lCard.last_review ?? '')) {
+        fsrsCardsByAtom[id] = rCard;
+        if (typeof rCard.due === 'string') fsrsDueByAtom[id] = rCard.due;
+      }
+    }
+  }
+
+  const confusionPairs: Record<string, Record<string, number>> = { ...(local.confusionPairs ?? {}) };
+  if (r.confusionPairs && typeof r.confusionPairs === 'object') {
+    for (const [k, row] of Object.entries(r.confusionPairs)) {
+      if (UNSAFE_OBJ_KEYS.has(k) || !row || typeof row !== 'object') continue;
+      const cleanRow: Record<string, number> = { ...(confusionPairs[k] ?? {}) };
+      for (const [ck, cv] of Object.entries(row)) {
+        if (!UNSAFE_OBJ_KEYS.has(ck) && typeof cv === 'number' && Number.isFinite(cv) && cv > 0) {
+          cleanRow[ck] = Math.max(cleanRow[ck] ?? 0, cv);
+        }
+      }
+      confusionPairs[k] = cleanRow;
+    }
+  }
+
+  const remoteXp = typeof r.xp === 'number' && Number.isFinite(r.xp) && r.xp >= 0 ? r.xp : 0;
+  const remoteTodayDate = typeof r.todayDate === 'string' ? r.todayDate : '';
+  const remoteTodayLessons = typeof r.todayLessons === 'number' && Number.isFinite(r.todayLessons) && r.todayLessons >= 0 ? r.todayLessons : 0;
 
   return {
     verifiedAtoms: [...verified],
@@ -130,17 +169,17 @@ export function mergeProgressSnapshots(local: ProgressSnapshot, remote: Progress
     blitzRings,
     fsrsDueByAtom,
     fsrsCardsByAtom,
-    confusionPairs: { ...(local.confusionPairs ?? {}), ...(remote.confusionPairs ?? {}) },
-    xp: Math.max(local.xp, remote.xp),
+    confusionPairs,
+    xp: Math.max(Number.isFinite(local.xp) ? local.xp : 0, remoteXp),
     activeDates,
-    todayDate: local.todayDate >= remote.todayDate ? local.todayDate : remote.todayDate,
+    todayDate: local.todayDate >= remoteTodayDate ? local.todayDate : remoteTodayDate,
     todayLessons:
-      local.todayDate === remote.todayDate
-        ? Math.max(local.todayLessons, remote.todayLessons)
-        : local.todayDate > remote.todayDate
+      local.todayDate === remoteTodayDate
+        ? Math.max(local.todayLessons, remoteTodayLessons)
+        : local.todayDate > remoteTodayDate
           ? local.todayLessons
-          : remote.todayLessons,
-    todayCompletedIds: [...new Set([...(local.todayCompletedIds ?? []), ...(remote.todayCompletedIds ?? [])])],
+          : remoteTodayLessons,
+    todayCompletedIds: [...new Set([...safeStringArray(local.todayCompletedIds), ...safeStringArray(r.todayCompletedIds)])],
   };
 }
 
@@ -245,7 +284,7 @@ async function tryServerJson<T>(
     const data = (await res.json()) as T;
     return { ok: res.ok, status: res.status, data, available: true };
   } catch {
-    serverApiKnownUnavailable = true;
+    // Keep serverApiKnownUnavailable untouched on transient offline/network drops so sync recovers when online
     return { ok: false, status: 0, data: null, available: false };
   }
 }
@@ -266,7 +305,8 @@ export async function checkAuthSession(): Promise<AuthSessionState> {
   }
 
   try {
-    const email = localStorage.getItem(ACTIVE_SESSION_KEY);
+    const rawEmail = localStorage.getItem(ACTIVE_SESSION_KEY);
+    const email = rawEmail ? rawEmail.trim().toLowerCase() : '';
     if (!email) return { user: null, mode: 'local-pbkdf2' };
     const vault = readLocalVault();
     const u = vault[email];
@@ -474,6 +514,7 @@ export async function syncProgressToAccount(
   userEmail: string | null,
 ): Promise<boolean> {
   if (!userEmail) return false;
+  const cleanEmail = userEmail.trim().toLowerCase();
   const allLangProgress = collectAllLanguagesProgress();
   if (mode === 'server-httponly') {
     const res = await tryServerJson('/api/progress', {
@@ -483,7 +524,7 @@ export async function syncProgressToAccount(
     return res.ok;
   }
   const vault = readLocalVault();
-  const u = vault[userEmail];
+  const u = vault[cleanEmail];
   if (!u) return false;
   u.progress = allLangProgress.zh;
   u.progressByLang = allLangProgress;

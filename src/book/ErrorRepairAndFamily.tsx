@@ -1,8 +1,8 @@
 /**
  * Error Repair Room (zero premature answer reveal) + Family Multi-Profile + Honest Badges + Legal/Privacy Panel
  */
-import { useMemo, useState } from 'react';
-import { Award, CheckCircle2, FileText, ShieldCheck, Upload, UserPlus, Users, Volume2 } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { Award, CheckCircle2, FileText, ShieldCheck, Upload, UserPlus, Users, Volume2, X } from 'lucide-react';
 import { ALL_LANG_IDS, getCorpusMeta, type CompiledCorpus, type LangId } from '../core/types';
 import { getLanguageBook } from '../core/languageRegistry';
 import {
@@ -17,6 +17,7 @@ import {
 } from '../core/worldStore';
 import { getTopConfusedPairs } from '../core/adaptiveEngine';
 import { playHanziAudio } from '../core/audio';
+import { playBookChime } from '../core/pageSound';
 
 interface ErrorRepairRoomProps {
   corpus: CompiledCorpus;
@@ -35,7 +36,12 @@ export function ErrorRepairRoom({
 }: ErrorRepairRoomProps) {
   const meta = useMemo(() => getCorpusMeta(corpus), [corpus]);
   const [idx, setIdx] = useState(0);
-  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string; pickedVal?: string } | null>(null);
+  const [lockedCard, setLockedCard] = useState<{
+    id: string;
+    atom: CompiledCorpus['atoms'][string];
+    options: { label: string; value: string; correct: boolean }[];
+  } | null>(null);
 
   const repairQueue = useMemo(() => {
     const confused = getTopConfusedPairs(progress, corpus, 12).map((p) => p.expectedId);
@@ -44,20 +50,20 @@ export function ErrorRepairRoom({
     return [...new Set([...demoted, ...confused, ...bookmarked])];
   }, [progress, corpus]);
 
-  const targetId = repairQueue[idx % Math.max(1, repairQueue.length)] ?? null;
-  const targetAtom = targetId ? corpus.atoms[targetId] : null;
+  const queueTargetId = repairQueue[idx % Math.max(1, repairQueue.length)] ?? null;
+  const queueTargetAtom = queueTargetId ? corpus.atoms[queueTargetId] : null;
 
   // Build non-leaking 3-choice recall options (NEVER reveals answer before learner chooses!)
-  const options = useMemo(() => {
-    if (!targetId || !targetAtom) return [];
-    const correctV = targetAtom.v.split(/[;,]/)[0].trim();
+  const queueOptions = useMemo(() => {
+    if (!queueTargetId || !queueTargetAtom) return [];
+    const correctV = queueTargetAtom.v.split(/[;,]/)[0].trim();
     const seen = new Set<string>([correctV.toLowerCase()]);
     const list: { label: string; value: string; correct: boolean }[] = [
-      { label: correctV, value: targetId, correct: true },
+      { label: correctV, value: queueTargetId, correct: true },
     ];
     const pool = [...new Set([...progress.verifiedAtoms, ...corpus.lessons.slice(0, 12).flatMap((l) => l.w)])];
     for (const cid of pool) {
-      if (cid === targetId || list.length >= 3) continue;
+      if (cid === queueTargetId || list.length >= 3) continue;
       const a = corpus.atoms[cid];
       if (!a) continue;
       const v = a.v.split(/[;,]/)[0].trim();
@@ -65,16 +71,20 @@ export function ErrorRepairRoom({
       seen.add(v.toLowerCase());
       list.push({ label: v, value: cid, correct: false });
     }
-    const rot = (idx + targetId.charCodeAt(0)) % Math.max(1, list.length);
+    const rot = (idx + queueTargetId.charCodeAt(0)) % Math.max(1, list.length);
     return [...list.slice(rot), ...list.slice(0, rot)];
-  }, [targetId, targetAtom, idx, progress.verifiedAtoms, corpus]);
+  }, [queueTargetId, queueTargetAtom, idx, progress.verifiedAtoms, corpus]);
+
+  const targetId = lockedCard?.id ?? queueTargetId;
+  const targetAtom = lockedCard?.atom ?? queueTargetAtom;
+  const options = lockedCard?.options ?? queueOptions;
 
   if (!targetId || !targetAtom) {
     return (
       <div className="bk-empty-card" data-testid="error-repair-empty">
         <CheckCircle2 size={20} />
-        <h3>Phòng Sửa Lỗi đang sạch bóng!</h3>
-        <p>Chưa có từ nào bị nhầm lẫn hay cần sửa lỗi. Khi bạn chọn nhầm trong bài học, từ sẽ tự động vào đây để luyện phân biệt mà không lộ đáp án trước.</p>
+        <h3>Chưa có từ cần chữa</h3>
+        <p>Các từ bạn chọn nhầm khi học sẽ tự hiện tại đây.</p>
       </div>
     );
   }
@@ -82,7 +92,7 @@ export function ErrorRepairRoom({
   return (
     <div className="bk-repair-card" data-testid="error-repair-room">
       <div className="bk-section-kicker">
-        PHÒNG SỬA LỖI CHỦ ĐỘNG ({repairQueue.length} từ cần khắc phục · Không lộ đáp án)
+        TRANG CHỮA LỖI ({repairQueue.length} từ)
       </div>
       <div className="bk-repair-prompt">
         <strong lang={meta.bcp47}>{targetId}</strong>
@@ -97,31 +107,49 @@ export function ErrorRepairRoom({
         </button>
       </div>
       <div className="bk-quiz-opts">
-        {options.map((opt) => (
-          <button
-            key={opt.value}
-            type="button"
-            className="bk-quiz-opt"
-            onClick={() => {
-              if (opt.correct) {
-                setFeedback({
-                  ok: true,
-                  text: `Chính xác!「${targetId}」(${targetAtom.p}) = "${targetAtom.v}". Đã phục hồi thẻ về hàng ôn chuẩn.`,
-                });
-                onPromoteAtom(targetId);
-              } else {
-                onRecordConfusion(targetId, opt.value);
-                const wAtom = corpus.atoms[opt.value];
-                setFeedback({
-                  ok: false,
-                  text: `Chưa đúng — "${opt.label}" là nghĩa của「${opt.value}」(${wAtom?.p ?? ''}). Hãy nghe lại và thử chọn đáp án khác nhé!`,
-                });
-              }
-            }}
-          >
-            {opt.label}
-          </button>
-        ))}
+        {options.map((opt) => {
+          const isSolved = Boolean(feedback?.ok);
+          const optCls = isSolved
+            ? opt.correct
+              ? 'is-correct'
+              : 'is-dim'
+            : feedback && !feedback.ok && feedback.pickedVal === opt.value
+              ? 'is-wrong'
+              : '';
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              disabled={isSolved}
+              className={`bk-quiz-opt ${optCls}`}
+              data-testid={`repair-opt-${opt.value}`}
+              onClick={() => {
+                if (feedback?.ok) return;
+                if (opt.correct) {
+                  playBookChime('lock');
+                  setLockedCard({ id: targetId, atom: targetAtom, options });
+                  setFeedback({
+                    ok: true,
+                    pickedVal: opt.value,
+                    text: `Chính xác!「${targetId}」(${targetAtom.p}) = "${targetAtom.v}". Đã phục hồi thẻ về hàng ôn chuẩn.`,
+                  });
+                  onPromoteAtom(targetId);
+                } else {
+                  playBookChime('incorrect');
+                  onRecordConfusion(targetId, opt.value);
+                  const wAtom = corpus.atoms[opt.value];
+                  setFeedback({
+                    ok: false,
+                    pickedVal: opt.value,
+                    text: `Chưa đúng — "${opt.label}" là nghĩa của「${opt.value}」(${wAtom?.p ?? ''}). Hãy nghe lại và thử chọn đáp án khác nhé!`,
+                  });
+                }
+              }}
+            >
+              {opt.label}
+            </button>
+          );
+        })}
       </div>
       {feedback && (
         <div className={`bk-repair-fb ${feedback.ok ? 'is-ok' : 'is-err'}`} role="status" aria-live="polite">
@@ -130,7 +158,9 @@ export function ErrorRepairRoom({
             <button
               type="button"
               className="bk-mini-btn is-accent"
+              data-testid="btn-repair-next"
               onClick={() => {
+                setLockedCard(null);
                 setFeedback(null);
                 setIdx((n) => n + 1);
               }}
@@ -145,25 +175,32 @@ export function ErrorRepairRoom({
 }
 
 interface FamilyAndBadgesSectionProps {
+  section?: 'identity' | 'data' | 'all';
   activeProfileId: string;
   familyProfiles: FamilyProfileSlot[];
   progress: ProgressSnapshot;
   onSwitchProfile: (slot: FamilyProfileSlot) => void;
   onAddProfile: (label: string, ageGroup: AgeGroup) => void;
+  onRemoveProfile?: (slotId: string) => void;
   onImportBackup: (file: File) => void;
 }
 
 export function FamilyAndBadgesSection({
+  section = 'all',
   activeProfileId,
   familyProfiles,
   progress,
   onSwitchProfile,
   onAddProfile,
+  onRemoveProfile,
   onImportBackup,
 }: FamilyAndBadgesSectionProps) {
   const [newName, setNewName] = useState('');
   const [newAge, setNewAge] = useState<AgeGroup>('kid');
+  const [familyError, setFamilyError] = useState('');
+  const [pendingRemoveId, setPendingRemoveId] = useState<string | null>(null);
   const [showLegal, setShowLegal] = useState(false);
+  const famInputRef = useRef<HTMLInputElement | null>(null);
 
   const summaryByLang = useMemo(() => getSavedProgressSummaryByLang(), [progress, activeProfileId]);
   const startedBooksCount = useMemo(
@@ -174,10 +211,11 @@ export function FamilyAndBadgesSection({
 
   return (
     <>
+      {section !== 'data' && <>
       {/* HONEST EARNED BADGES */}
       <div className="bk-setting-group" data-testid="honest-badges-section">
         <div className="bk-section-kicker">
-          <Award size={12} /> HUY HIỆU NĂNG LỰC THẬT (100% TỪ TIẾN ĐỘ ĐÃ XÁC THỰC)
+          <Award size={12} /> HUY HIỆU NĂNG LỰC
         </div>
         <div className="bk-badge-grid">
           {badges.map((b) => (
@@ -192,31 +230,77 @@ export function FamilyAndBadgesSection({
       {/* MULTI-PROFILE FAMILY & PARENT OVERVIEW */}
       <div className="bk-setting-group" data-testid="family-profiles-section">
         <div className="bk-section-kicker">
-          <Users size={12} /> HỒ SƠ GIA ĐÌNH & PHỤ HUYNH (TÁCH RIÊNG TIẾN ĐỘ TỪNG NGƯỜI)
+          <Users size={12} /> HỒ SƠ GIA ĐÌNH
         </div>
         <div className="bk-lang-inline">
           {familyProfiles.map((slot) => (
-            <button
-              key={slot.id}
-              type="button"
-              data-testid={`family-slot-${slot.id}`}
-              className={`bk-paper-chip ${activeProfileId === slot.id ? 'is-active' : ''}`}
-              onClick={() => onSwitchProfile(slot)}
-            >
-              {slot.label} ({AGE_GROUPS.find((a) => a.id === slot.ageGroup)?.labelVi})
-            </button>
+            <div key={slot.id} className="bk-family-chip-wrap">
+              <button
+                type="button"
+                data-testid={`family-slot-${slot.id}`}
+                aria-pressed={activeProfileId === slot.id}
+                className={`bk-paper-chip ${activeProfileId === slot.id ? 'is-active' : ''}`}
+                onClick={() => onSwitchProfile(slot)}
+              >
+                {slot.label} ({AGE_GROUPS.find((a) => a.id === slot.ageGroup)?.labelVi})
+              </button>
+              {slot.id !== 'default' && onRemoveProfile && (
+                pendingRemoveId === slot.id ? (
+                  <span className="bk-family-confirm-group" role="group" aria-label={`Xác nhận xóa hồ sơ ${slot.label}`}>
+                    <button
+                      type="button"
+                      className="bk-mini-btn is-danger"
+                      data-testid={`btn-confirm-remove-family-${slot.id}`}
+                      onClick={() => {
+                        setPendingRemoveId(null);
+                        onRemoveProfile(slot.id);
+                      }}
+                    >
+                      Xóa?
+                    </button>
+                    <button
+                      type="button"
+                      className="bk-mini-btn"
+                      data-testid={`btn-cancel-remove-family-${slot.id}`}
+                      onClick={() => setPendingRemoveId(null)}
+                    >
+                      Hủy
+                    </button>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className="bk-family-remove-btn"
+                    data-testid={`btn-remove-family-${slot.id}`}
+                    aria-label={`Xóa hồ sơ ${slot.label}`}
+                    title={`Xóa hồ sơ ${slot.label}`}
+                    onClick={() => setPendingRemoveId(slot.id)}
+                  >
+                    <X size={13} />
+                  </button>
+                )
+              )}
+            </div>
           ))}
         </div>
 
         <div className="bk-family-add-row">
           <input
+            ref={famInputRef}
             id="family-new-name"
             name="familyNewName"
             type="text"
             className="bk-atlas-input"
+            aria-label="Tên hồ sơ gia đình mới"
+            aria-invalid={Boolean(familyError)}
+            aria-describedby={familyError ? 'family-form-error' : undefined}
+            data-testid="input-family-name"
             value={newName}
-            placeholder="Thêm hồ sơ (ví dụ: Bé Minh 8 tuổi)..."
-            onChange={(e) => setNewName(e.target.value)}
+            placeholder="Tên thành viên mới..."
+            onChange={(e) => {
+              setNewName(e.target.value);
+              if (familyError) setFamilyError('');
+            }}
           />
           <select
             id="family-new-age"
@@ -237,17 +321,39 @@ export function FamilyAndBadgesSection({
             className="bk-mini-btn is-accent"
             data-testid="btn-add-family-profile"
             onClick={() => {
-              onAddProfile(newName || 'Thành viên mới', newAge);
+              const clean = newName.trim();
+              if (familyProfiles.length >= 6) {
+                setFamilyError('Đã đạt tối đa 6 hồ sơ gia đình. Xóa bớt hồ sơ cũ trước khi thêm mới.');
+                famInputRef.current?.focus();
+                return;
+              }
+              if (clean.length < 2) {
+                setFamilyError('Nhập tên thành viên ít nhất 2 ký tự.');
+                famInputRef.current?.focus();
+                return;
+              }
+              if (familyProfiles.some((s) => s.label.trim().toLowerCase() === clean.toLowerCase())) {
+                setFamilyError('Tên hồ sơ này đã tồn tại — chọn tên khác để dễ phân biệt.');
+                famInputRef.current?.focus();
+                return;
+              }
+              setFamilyError('');
+              onAddProfile(clean, newAge);
               setNewName('');
             }}
           >
             <UserPlus size={13} /> Thêm
           </button>
         </div>
+        {familyError && (
+          <div id="family-form-error" className="bk-ex-error" role="alert" data-testid="family-error">
+            {familyError}
+          </div>
+        )}
 
         <div className="bk-parent-summary">
           {ALL_LANG_IDS.filter((id) => (summaryByLang[id]?.lessons ?? 0) > 0).length === 0 ? (
-            <small>Phụ huynh theo dõi: hồ sơ hiện tại chưa hoàn thành bài nào. Khi học xong, số bài thật của từng ngôn ngữ sẽ hiển thị tại đây.</small>
+            <small>Chưa có bài hoàn thành ở hồ sơ này.</small>
           ) : (
             <div className="bk-parent-pills">
               {ALL_LANG_IDS.map((id: LangId) => {
@@ -264,7 +370,9 @@ export function FamilyAndBadgesSection({
         </div>
       </div>
 
-      {/* BACKUP IMPORT + LEGAL / PRIVACY / CHILD SAFETY TRANSPARENCY */}
+      </>}
+      {section !== 'identity' && (
+
       <div className="bk-setting-group">
         <div className="bk-section-kicker">
           <ShieldCheck size={12} /> KHÔI PHỤC SAO LƯU & CHÍNH SÁCH RIÊNG TƯ
@@ -277,7 +385,7 @@ export function FamilyAndBadgesSection({
               name="backupImportFile"
               type="file"
               accept="application/json"
-              style={{ display: 'none' }}
+              className="bk-sr-file-input"
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) onImportBackup(f);
@@ -289,6 +397,7 @@ export function FamilyAndBadgesSection({
             type="button"
             className="bk-mini-btn"
             data-testid="btn-toggle-legal"
+            aria-expanded={showLegal}
             onClick={() => setShowLegal((v) => !v)}
           >
             <FileText size={13} /> {showLegal ? 'Ẩn điều khoản' : 'Điều khoản & Riêng tư trẻ em'}
@@ -298,17 +407,18 @@ export function FamilyAndBadgesSection({
         {showLegal && (
           <div className="bk-legal-box" data-testid="legal-privacy-box">
             <p>
-              <strong>1. Minh bạch miễn phí & không khóa ngầm:</strong> Toàn bộ 8 cuốn sách (30.452 đơn vị), thuật toán ôn FSRS-5, Atlas Hệ chữ và Thi thử nội bộ hiện mở miễn phí 100%, không quảng cáo độc hại, không ép mua hàng.
+              <strong>1. Minh bạch truy cập:</strong> Cả 8 quyển sách (30.445 mục từ), Sổ Ôn Chữ, Bảng chữ & âm và Đề thi thử đều mở sẵn, không quảng cáo, không khóa trả phí ẩn.
             </p>
             <p>
-              <strong>2. Quyền riêng tư & An toàn trẻ em:</strong> Không thu thập dữ liệu vị trí, danh bạ hay camera. Khi luyện đọc bằng Micro, âm thanh nghe lại chỉ nằm tạm trong bộ nhớ RAM trình duyệt và tự hủy khi rời bài, tuyệt đối không tải lên máy chủ ngoài.
+              <strong>2. Quyền riêng tư & An toàn trẻ em:</strong> Không thu thập vị trí, danh bạ hay camera. Âm thanh luyện đọc xử lý trực tiếp trên thiết bị và tự xóa khi rời bài, không gửi ra máy chủ ngoài.
             </p>
             <p>
-              <strong>3. Quyền kiểm soát dữ liệu:</strong> Người học và phụ huynh có toàn quyền xuất file sao lưu JSON, khôi phục hoặc xóa vĩnh viễn toàn bộ hồ sơ bất kỳ lúc nào ngay tại mục này.
+              <strong>3. Quyền kiểm soát dữ liệu:</strong> Bạn có thể xuất bản sao lưu, khôi phục hoặc xóa sạch toàn bộ hồ sơ bất kỳ lúc nào ngay tại đây.
             </p>
           </div>
         )}
       </div>
+      )}
     </>
   );
 }

@@ -1,27 +1,21 @@
 /**
- * Multi-Skill Mock Exam & Honest Internal Certificate Panel (`src/book/ExamCertPanel.tsx`)
- * Supports all 8 languages (HSK 3.0, CEFR/IELTS, PTE/AU, JLPT, TOPIK, Thai, Goethe, DELF).
- * - Timed 12-question multi-skill test (Reading, Listening, Recall, Context Cloze)
- * - Anti-length-bias distractor selection + deterministic shuffle (zero answer leakage)
- * - Generates an honest Internal Completion Record with deterministic verification hash (never claims official govt diploma)
+ * Internal, mastery-gated vocabulary assessment.
+ * It does not claim to measure writing, speaking, general contextual proficiency,
+ * or readiness for an external accredited exam.
  */
-import { useEffect, useMemo, useState } from 'react';
-import { Award, CheckCircle2, Clock, Printer, RotateCcw, Volume2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Award, Clock, Printer, RotateCcw, Volume2 } from 'lucide-react';
 import { getCorpusMeta, type CompiledCorpus, type WorldRing } from '../core/types';
 import { getLanguageBook } from '../core/languageRegistry';
-import { playHanziAudio } from '../core/audio';
-import { cleanShortGloss, getLocalDateKey, type ProgressSnapshot } from '../core/worldStore';
-
-interface ExamQuestion {
-  id: string;
-  atomId: string;
-  skill: 'reading' | 'listening' | 'recall' | 'context';
-  promptMain: string;
-  promptSub?: string;
-  audioText?: string;
-  audioRelPath?: string;
-  options: { label: string; sub?: string; value: string; correct: boolean }[];
-}
+import { stopHanziAudio } from '../core/audio';
+import { withBase } from '../core/assetUrl';
+import './examIntegrity.css';
+import type { ProgressSnapshot } from '../core/worldStore';
+import {
+  buildExamPlan, EXAM_SKILLS, QUESTION_COUNT, QUESTIONS_PER_SKILL,
+  SECONDS_PER_EXAM, SKILL_PASS_MIN, scoreExam,
+  type ExamPlan, type ExamResponse, type ExamResponses, type ExamSkill,
+} from '../core/examEngine';
 
 interface ExamCertPanelProps {
   corpus: CompiledCorpus;
@@ -30,364 +24,341 @@ interface ExamCertPanelProps {
   audioRate: number;
   initialRing: WorldRing;
   onNotify: (msg: string) => void;
+  onBack?: () => void;
 }
-
-function hashCodeHex(input: string): string {
-  let h1 = 0xdeadbeef ^ input.length;
-  let h2 = 0x41c6ce57 ^ input.length;
-  for (let i = 0; i < input.length; i++) {
-    const ch = input.charCodeAt(i);
-    h1 = Math.imul(h1 ^ ch, 2654435761);
-    h2 = Math.imul(h2 ^ ch, 1597334677);
-  }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')).toUpperCase();
-}
-
-function buildExamQuestions(corpus: CompiledCorpus, ring: WorldRing, seed: number): ExamQuestion[] {
-  const ringAtoms = corpus.lessons
-    .filter((l) => l.r <= ring)
-    .flatMap((l) => l.w)
-    .filter((id, idx, arr) => Boolean(corpus.atoms[id]) && arr.indexOf(id) === idx);
-  if (ringAtoms.length < 4) return [];
-
-  const targetCount = Math.min(12, ringAtoms.length);
-  const stride = Math.max(1, Math.floor(ringAtoms.length / targetCount));
-  const selectedIds: string[] = [];
-  for (let i = 0; i < targetCount; i++) {
-    selectedIds.push(ringAtoms[(seed * 7 + i * stride) % ringAtoms.length]);
-  }
-
-  const skills: ExamQuestion['skill'][] = ['reading', 'listening', 'recall', 'context'];
-
-  return selectedIds.map((id, idx) => {
-    const atom = corpus.atoms[id];
-    const shortV = cleanShortGloss(atom.v);
-    let skill = skills[idx % skills.length];
-    if (skill === 'context' && (!atom.ex?.[0] || !atom.ex[0].toLowerCase().includes(id.toLowerCase()))) {
-      skill = 'reading';
-    }
-
-    const byMeaning = skill === 'reading';
-    const targetLen = byMeaning ? shortV.length : id.length;
-
-    const cands = ringAtoms
-      .filter((cid) => cid !== id && Boolean(corpus.atoms[cid]))
-      .sort((a, b) => {
-        const la = byMeaning ? cleanShortGloss(corpus.atoms[a].v).length : a.length;
-        const lb = byMeaning ? cleanShortGloss(corpus.atoms[b].v).length : b.length;
-        return Math.abs(la - targetLen) - Math.abs(lb - targetLen);
-      });
-
-    const seen = new Set<string>([(byMeaning ? shortV : id).toLowerCase()]);
-    const opts: { label: string; sub?: string; value: string; correct: boolean }[] = [
-      { label: byMeaning ? shortV : id, sub: byMeaning ? undefined : atom.p, value: id, correct: true },
-    ];
-    for (const cid of cands) {
-      if (opts.length >= 4) break;
-      const ca = corpus.atoms[cid];
-      const lbl = byMeaning ? cleanShortGloss(ca.v) : cid;
-      if (!lbl || seen.has(lbl.toLowerCase())) continue;
-      seen.add(lbl.toLowerCase());
-      opts.push({ label: lbl, sub: byMeaning ? undefined : ca.p, value: cid, correct: false });
-    }
-
-    // Deterministic rotation to eliminate position bias
-    const rot = (seed + idx * 3 + id.charCodeAt(0)) % Math.max(1, opts.length);
-    const shuffled = [...opts.slice(rot), ...opts.slice(0, rot)];
-
-    if (skill === 'listening') {
-      return {
-        id: `ex-${idx}-${id}`,
-        atomId: id,
-        skill,
-        promptMain: 'Nghe phát âm và chọn đúng từ mục tiêu:',
-        promptSub: `Gợi ý nghĩa: ${shortV}`,
-        audioText: id,
-        audioRelPath: atom.a,
-        options: shuffled,
-      };
-    }
-    if (skill === 'context' && atom.ex) {
-      const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const masked = atom.ex[0].replace(new RegExp(escaped, 'i'), '〔 ＿＿ 〕');
-      return {
-        id: `ex-${idx}-${id}`,
-        atomId: id,
-        skill,
-        promptMain: masked,
-        promptSub: atom.ex[2] || shortV,
-        audioText: atom.ex[0],
-        audioRelPath: atom.ex[3],
-        options: shuffled,
-      };
-    }
-    if (skill === 'recall') {
-      return {
-        id: `ex-${idx}-${id}`,
-        atomId: id,
-        skill,
-        promptMain: shortV,
-        promptSub: atom.hv ? `${atom.hv}` : undefined,
-        options: shuffled,
-      };
-    }
-    return {
-      id: `ex-${idx}-${id}`,
-      atomId: id,
-      skill: 'reading',
-      promptMain: id,
-      promptSub: atom.p,
-      audioText: id,
-      audioRelPath: atom.a,
-      options: shuffled,
-    };
-  });
-}
-
-const SKILL_LABEL_VI: Record<ExamQuestion['skill'], string> = {
-  reading: 'Đọc hiểu',
-  listening: 'Nghe hiểu',
-  recall: 'Gợi nhớ',
-  context: 'Ngữ cảnh',
+const SKILL_LABEL_VI: Record<ExamSkill, string> = {
+  reading: 'Nhận diện nghĩa',
+  recall: 'Gợi nhớ từ',
+  listening: 'Nghe & nhận diện',
 };
+type ListeningState = 'idle' | 'loading' | 'playing' | 'ready' | 'failed';
+
+function randomSeed(): number {
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    return crypto.getRandomValues(new Uint32Array(1))[0] || 1;
+  }
+  return Date.now() >>> 0 || 1;
+}
 
 export function ExamCertPanel({
-  corpus,
-  progress,
-  learnerName,
-  audioRate,
-  initialRing,
-  onNotify,
+  corpus, progress, learnerName, audioRate, initialRing, onNotify, onBack,
 }: ExamCertPanelProps) {
   const meta = useMemo(() => getCorpusMeta(corpus), [corpus]);
   const book = useMemo(() => getLanguageBook(meta.lang), [meta.lang]);
   const [ring, setRing] = useState<WorldRing>(initialRing);
-  const [seed, setSeed] = useState(1);
-  const [started, setStarted] = useState(false);
+  const [seed, setSeed] = useState(randomSeed);
+  const [session, setSession] = useState<ExamPlan | null>(null);
   const [qIdx, setQIdx] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, { picked: string; correct: boolean; skill: ExamQuestion['skill'] }>>({});
-  const [secondsLeft, setSecondsLeft] = useState(180);
+  const [answers, setAnswers] = useState<ExamResponses>({});
+  const [secondsLeft, setSecondsLeft] = useState(SECONDS_PER_EXAM);
   const [finished, setFinished] = useState(false);
+  const [listenState, setListenState] = useState<ListeningState>('idle');
 
-  const questions = useMemo(() => buildExamQuestions(corpus, ring, seed), [corpus, ring, seed]);
+  const handledQuestions = useRef(new Set<string>());
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioTimer = useRef<number | null>(null);
+  const audioGeneration = useRef(0);
+  const preview = useMemo(() => buildExamPlan(corpus, progress, ring, seed), [corpus, progress, ring, seed]);
+  // A selected question list is frozen during an attempt, even if progress changes.
+  const questions = session?.questions ?? [];
   const curQ = questions[qIdx] ?? null;
+  const isListening = curQ?.skill === 'listening';
+
+  const clearAudio = useCallback(() => {
+    audioGeneration.current++;
+    if (audioTimer.current !== null) {
+      window.clearTimeout(audioTimer.current);
+      audioTimer.current = null;
+    }
+    const audio = audioRef.current;
+    audioRef.current = null;
+    if (audio) {
+      audio.onplaying = null;
+      audio.onended = null;
+      audio.onerror = null;
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+    }
+  }, []);
 
   useEffect(() => {
-    if (!started || finished) return;
-    const tid = window.setInterval(() => {
-      setSecondsLeft((s) => {
-        if (s <= 1) {
-          setFinished(true);
-          return 0;
-        }
-        return s - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(tid);
-  }, [started, finished]);
-
-  const startNewExam = (targetRing: WorldRing) => {
-    setRing(targetRing);
-    setSeed((s) => s + 1);
+    clearAudio();
+    stopHanziAudio();
+    handledQuestions.current.clear();
+    setRing(meta.rings.includes(initialRing) ? initialRing : meta.rings[0]);
+    setSeed(randomSeed());
+    setSession(null);
     setQIdx(0);
     setAnswers({});
-    setSecondsLeft(180);
+    setSecondsLeft(SECONDS_PER_EXAM);
     setFinished(false);
-    setStarted(true);
+    setListenState('idle');
+  }, [meta.lang, initialRing, clearAudio]); // deliberate reset on language switch only
+
+  useEffect(() => {
+    clearAudio();
+    setListenState('idle');
+    return clearAudio;
+  }, [curQ?.id, clearAudio]);
+
+  useEffect(() => {
+    if (finished || !session) clearAudio();
+    return clearAudio;
+  }, [session, finished, clearAudio]);
+
+  // Listening cannot be assessed until the actual audio finishes successfully.
+  // No timer is charged during loading, playback, or equipment/network failure.
+  const answerable = Boolean(curQ && (!isListening || listenState === 'ready'));
+  useEffect(() => {
+    if (!session || finished || !answerable) return;
+    let lastSecond = Date.now();
+    const id = window.setInterval(() => {
+      const now = Date.now();
+      const elapsed = Math.floor((now - lastSecond) / 1000);
+      if (elapsed > 0) {
+        lastSecond += elapsed * 1000;
+        setSecondsLeft(prev => Math.max(0, prev - elapsed));
+      }
+    }, 200);
+    return () => window.clearInterval(id);
+  }, [session, finished, answerable]);
+
+  useEffect(() => {
+    if (session && !finished && secondsLeft <= 0) {
+      clearAudio();
+      setFinished(true);
+    }
+  }, [session, finished, secondsLeft, clearAudio]);
+
+  const playExamAudio = useCallback(() => {
+    const path = curQ?.audioRelPath;
+    if (!curQ || curQ.skill !== 'listening' || finished || !path || handledQuestions.current.has(curQ.id)) return;
+    clearAudio();
+    stopHanziAudio();
+    setListenState('loading');
+    const generation = audioGeneration.current;
+    // The existing optional public mirror uses the canonical same-language MP3 host.
+    const audioBase = (import.meta as unknown as { env?: { VITE_AUDIO_BASE_URL?: string } }).env?.VITE_AUDIO_BASE_URL?.replace(/\/$/, '');
+    const audio = new Audio(audioBase ? audioBase + path : withBase(path));
+    audioRef.current = audio;
+    audio.preload = 'auto';
+    // MS70 clips are already recorded at 0.70x. Preserve the learner's selected
+    // accommodation without generating a different synthetic voice during assessment.
+    const rate = Math.max(0.5, Math.min(1.25, Number.isFinite(audioRate) ? audioRate : 0.7));
+    audio.playbackRate = path.includes('?v=ms70') ? Math.max(0.75, Math.min(1.45, rate / 0.7)) : rate;
+    audio.preservesPitch = true;
+    const fail = () => {
+      if (audioGeneration.current !== generation) return;
+      clearAudio();
+      setListenState('failed');
+    };
+    audio.onplaying = () => {
+      if (audioGeneration.current === generation) setListenState('playing');
+    };
+    audio.onended = () => {
+      if (audioGeneration.current !== generation) return;
+      clearAudio();
+      setListenState('ready');
+    };
+    audio.onerror = fail;
+    audioTimer.current = window.setTimeout(fail, 30_000);
+    try {
+      void audio.play().catch(fail);
+    } catch {
+      fail();
+    }
+  }, [curQ, clearAudio, finished, audioRate]);
+
+  const startExam = (plan: ExamPlan) => {
+    if (plan.reason || plan.questions.length !== QUESTION_COUNT) return;
+    clearAudio();
+    stopHanziAudio();
+    handledQuestions.current.clear();
+    setSession(plan);
+    setQIdx(0);
+    setAnswers({});
+    setSecondsLeft(SECONDS_PER_EXAM);
+    setFinished(false);
+    setListenState('idle');
   };
 
-  const handlePick = (optVal: string, correct: boolean) => {
-    if (!curQ || finished) return;
-    const nextAnswers = {
-      ...answers,
-      [curQ.id]: { picked: optVal, correct, skill: curQ.skill },
-    };
-    setAnswers(nextAnswers);
+  const returnToSetup = () => {
+    clearAudio();
+    handledQuestions.current.clear();
+    setSession(null);
+    setFinished(false);
+    setQIdx(0);
+    setAnswers({});
+    setSecondsLeft(SECONDS_PER_EXAM);
+    setListenState('idle');
+    setSeed(randomSeed());
+  };
+
+  const advance = (response: ExamResponse) => {
+    if (!curQ || finished || secondsLeft <= 0 || handledQuestions.current.has(curQ.id)) return;
+    handledQuestions.current.add(curQ.id);
+    clearAudio();
+    const next = { ...answers, [curQ.id]: response };
+    setAnswers(next);
+    setListenState('idle');
     if (qIdx + 1 < questions.length) {
-      setQIdx((i) => i + 1);
+      setQIdx(i => i + 1);
     } else {
       setFinished(true);
-      const score = Object.values(nextAnswers).filter((x) => x.correct).length;
-      onNotify(`Hoàn tất bài thi thử ${book.examSystemLabel}: ${score}/${questions.length} câu đúng.`);
+      const result = scoreExam(questions, next);
+      onNotify(result.complete
+        ? 'Hoàn tất kiểm tra từ vựng: ' + result.totalCorrect + '/' + questions.length + '.'
+        : 'Kiểm tra kết thúc. Có câu không đo được nên chưa đủ cơ sở kết luận đạt.');
     }
   };
+  const handlePick = (value: string) => {
+    if (!curQ || !answerable || !curQ.options.some(option => option.value === value)) return;
+    advance({ status: 'answered', value });
+  };
 
-  const totalCorrect = Object.values(answers).filter((a) => a.correct).length;
-  const pct = questions.length > 0 ? Math.round((totalCorrect / questions.length) * 100) : 0;
-  const passed = pct >= 75;
-  const ringTitle = meta.ringNames[ring - 1] ?? `Vòng ${ring}`;
-  const certCode = useMemo(
-    () =>
-      `MT-${meta.lang.toUpperCase()}-R${ring}-${hashCodeHex(
-        `${learnerName || 'HOCVIEN'}|${meta.lang}|${ring}|${totalCorrect}/${questions.length}|${getLocalDateKey()}`,
-      ).slice(0, 10)}`,
-    [meta.lang, ring, learnerName, totalCorrect, questions.length],
-  );
-
-  const skillBreakdown = useMemo(() => {
-    const out: Record<ExamQuestion['skill'], { ok: number; total: number }> = {
-      reading: { ok: 0, total: 0 },
-      listening: { ok: 0, total: 0 },
-      recall: { ok: 0, total: 0 },
-      context: { ok: 0, total: 0 },
+  useEffect(() => {
+    if (!session || finished || !curQ) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+      const tag = (event.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (event.key === ' ' && isListening && !(event.target instanceof HTMLElement && event.target.closest('button'))) {
+        event.preventDefault();
+        playExamAudio();
+        return;
+      }
+      const index = ['1', '2', '3', '4'].indexOf(event.key);
+      if (answerable && index >= 0 && curQ.options[index]) {
+        event.preventDefault();
+        handlePick(curQ.options[index].value);
+      }
     };
-    for (const q of questions) {
-      out[q.skill].total++;
-      if (answers[q.id]?.correct) out[q.skill].ok++;
-    }
-    return out;
-  }, [questions, answers]);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [session, finished, curQ, isListening, answerable, listenState, qIdx, answers, secondsLeft, playExamAudio]);
+
+  const result = useMemo(() => scoreExam(questions, answers), [questions, answers]);
+  const ringTitle = meta.ringNames[ring - 1] ?? 'Vòng ' + ring;
 
   return (
     <div className="bk-panel bk-exam-panel" data-testid="panel-exam">
       <div className="bk-page-head">
-        <span className="bk-running-head">THI THỬ & CHỨNG NHẬN NỘI BỘ · {book.examSystemLabel}</span>
-        {started && !finished && (
-          <span className="bk-pill-muted">
-            <Clock size={12} /> {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}
-          </span>
-        )}
+        <span className="bk-running-head">KIỂM TRA TỪ VỰNG NỘI BỘ · {book.nameVi}</span>
+        {session && !finished ? (
+          <div className="bk-head-actions">
+            <span className="bk-pill-muted" aria-label={answerable ? 'Thời gian trả lời còn lại' : 'Tạm dừng giờ khi chờ âm thanh'}>
+              <Clock size={12} /> {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}
+              {!answerable && isListening && ' · Tạm dừng'}
+            </span>
+            <button type="button" className="bk-mini-btn" data-testid="btn-exit-exam" onClick={returnToSetup}>Thoát đề</button>
+          </div>
+        ) : onBack ? (
+          <button type="button" className="bk-mini-btn" data-testid="btn-exam-back" onClick={() => { clearAudio(); onBack(); }}>Quay lại</button>
+        ) : null}
       </div>
 
-      {!started ? (
+      {!session ? (
         <div className="bk-exam-intro">
-          <h3>Đánh giá tổng hợp 4 kỹ năng ({book.nameVi})</h3>
+          <h3>Tự kiểm tra từ đã học · {book.nameVi}</h3>
           <p>
-            12 câu hỏi có bấm giờ (3 phút): Đọc hiểu, Nghe hiểu, Gợi nhớ và Ngữ cảnh. Đạt từ <strong>75%</strong> sẽ cấp{' '}
-            <strong>Chứng nhận năng lực nội bộ Tủ Sách Mộc Thư</strong> kèm mã xác minh (không thay thế bằng cấp khảo thí quốc gia).
+            12 câu trắc nghiệm, mỗi nhóm 4 câu: Nhận diện nghĩa, Gợi nhớ từ theo nghĩa, Nghe &amp; nhận diện.
+            Thời gian trả lời 3 phút, tạm dừng trong lúc chờ phát âm; mỗi nhóm cần đúng ít nhất 3/4 để đạt mốc tự kiểm tra.
           </p>
-
+          <p className="bk-privacy-note">
+            Không phải đề chuẩn thi quốc tế, không cấp văn bằng hoặc chứng nhận năng lực.
+            Nói, viết và khả năng sử dụng trong ngữ cảnh chưa được đo trong đề này.
+          </p>
           <div className="bk-setting-group">
-            <div className="bk-section-kicker">CHỌN CẤP ĐỘ THI THỬ</div>
+            <div className="bk-section-kicker">CHỌN VÒNG TỪ ĐÃ HỌC · KHÔNG PHẢI TRÌNH ĐỘ KHẢO THÍ</div>
             <div className="bk-ring-tabs">
-              {meta.rings.map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  className={`bk-paper-chip ${ring === r ? 'is-active' : ''}`}
-                  onClick={() => setRing(r)}
-                >
-                  {meta.ringNames[r - 1] ?? `Vòng ${r}`}
-                </button>
+              {meta.rings.map(r => (
+                <button key={r} type="button" aria-pressed={ring === r} className={'bk-paper-chip' + (ring === r ? ' is-active' : '')}
+                  onClick={() => setRing(r)}>{meta.ringNames[r - 1] ?? 'Vòng ' + r}</button>
               ))}
             </div>
           </div>
-
-          <div className="bk-audit-summary">
-            Hồ sơ hiện tại của cuốn {book.nameVi}: <strong>{progress.verifiedAtoms.length}</strong> từ đã xác thực ·{' '}
-            <strong>{progress.completedLessonIds.length}</strong> bài hoàn tất.
+          <div className="bk-audit-summary" role="status" data-testid="exam-eligibility">
+            <strong>{preview.eligible}</strong> từ đủ điều kiện thuộc vòng {ringTitle}. Đề chỉ đánh giá từ của vòng này; phương án nhiễu dùng từ đã học ở vòng này hoặc trước đó.
+            {preview.reason && <p>{preview.reason}</p>}
           </div>
-
-          <button
-            type="button"
-            className="bk-open-cta"
-            data-testid="btn-start-exam"
-            onClick={() => startNewExam(ring)}
-          >
-            <Award size={16} /> Bắt đầu thi thử {meta.ringNames[ring - 1] ?? `Vòng ${ring}`}
+          <button type="button" className="bk-open-cta" data-testid="btn-start-exam" disabled={Boolean(preview.reason)} onClick={() => startExam(preview)}>
+            <Award size={16} /> Bắt đầu kiểm tra
           </button>
         </div>
       ) : !finished && curQ ? (
-        <div className="bk-exam-card" data-testid="exam-question-card">
+        <div className="bk-exam-card" data-testid="exam-question-card" data-skill={curQ.skill}>
           <div className="bk-quiz-top">
-            <span>
-              Câu {qIdx + 1} / {questions.length} · <strong>{SKILL_LABEL_VI[curQ.skill]}</strong>
-            </span>
+            <span>Câu {qIdx + 1} / {questions.length} · <strong>{SKILL_LABEL_VI[curQ.skill]}</strong></span>
             <span>{ringTitle}</span>
           </div>
-          <div className="bk-progress-track">
-            <div className="bk-progress-fill" style={{ width: `${((qIdx + 1) / questions.length) * 100}%` }} />
+          <div className="bk-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={qIdx}>
+            <div className="bk-progress-fill" style={{ width: (qIdx / questions.length) * 100 + '%' }} />
           </div>
-
           <div className="bk-exam-prompt">
-            <strong lang={meta.bcp47}>{curQ.promptMain}</strong>
-            {curQ.promptSub && <span>{curQ.promptSub}</span>}
-            {curQ.audioText && (
-              <button
-                type="button"
-                className="bk-mini-btn is-accent"
-                onClick={() =>
-                  playHanziAudio(curQ.audioText!, curQ.audioRelPath, corpus.audioBaseUrl, audioRate, `exam:${curQ.id}`, meta.bcp47)
-                }
-              >
-                <Volume2 size={13} /> Nghe phát âm
-              </button>
+            <span>{curQ.skill === 'reading' ? 'Chọn nghĩa tiếng Việt đúng của từ sau:' : curQ.skill === 'recall' ? 'Chọn từ tương ứng với nghĩa sau:' : 'Nghe xong mới chọn đáp án.'}</span>
+            <strong lang={curQ.skill === 'reading' ? meta.bcp47 : 'vi'}>{curQ.promptMain}</strong>
+            {isListening && (
+              <>
+                <button type="button" className="bk-mini-btn is-accent" data-testid="btn-exam-audio"
+                  onClick={playExamAudio} disabled={listenState === 'loading' || listenState === 'playing'}>
+                  <Volume2 size={13} /> {listenState === 'loading' ? 'Đang tải âm thanh…' : listenState === 'playing' ? 'Đang phát…' : listenState === 'ready' ? 'Nghe lại' : 'Phát âm thanh'}
+                </button>
+                <span role="status" data-testid="exam-audio-status">
+                  {listenState === 'ready' ? 'Đã phát xong; bạn có thể trả lời.' : listenState === 'failed'
+                    ? 'Không phát được tệp âm thanh. Giờ đang dừng; bạn có thể thử lại hoặc bỏ qua, không bị tính sai.'
+                    : 'Giờ làm bài dừng cho tới khi âm thanh phát xong.'}
+                </span>
+                {listenState === 'failed' && (
+                  <button type="button" className="bk-mini-btn" data-testid="btn-exam-skip-audio" onClick={() => advance({ status: 'audio-unavailable' })}>
+                    Bỏ câu không đo được
+                  </button>
+                )}
+              </>
             )}
           </div>
-
           <div className="bk-quiz-opts">
-            {curQ.options.map((opt, idx) => (
-              <button
-                key={`${opt.value}-${idx}`}
-                type="button"
-                className="bk-quiz-opt"
-                data-testid={`exam-opt-${idx}`}
-                onClick={() => handlePick(opt.value, opt.correct)}
-              >
+            {curQ.options.map((option, idx) => (
+              <button key={option.value} type="button" className="bk-quiz-opt" data-testid={'exam-opt-' + idx}
+                disabled={!answerable || secondsLeft <= 0} onClick={() => handlePick(option.value)}>
                 <span className="bk-opt-key">{idx + 1}</span>
-                <span className="bk-choice-content">
-                  <span lang={curQ.skill === 'reading' ? 'vi' : meta.bcp47}>{opt.label}</span>
-                  {curQ.skill !== 'listening' && opt.sub && (
-                    <small className="bk-choice-sub">{opt.sub}</small>
-                  )}
-                </span>
+                <span className="bk-choice-content"><span lang={curQ.skill === 'reading' ? 'vi' : meta.bcp47}>{option.label}</span></span>
               </button>
             ))}
           </div>
         </div>
       ) : (
         <div className="bk-cert-result" data-testid="exam-cert-result">
-          <div className={`bk-cert-frame ${passed ? 'is-passed' : ''}`}>
-            <div className="bk-cert-kicker">
-              <Award size={15} /> {passed ? 'CHỨNG NHẬN NĂNG LỰC NỘI BỘ · TỦ SÁCH MỘC THƯ' : 'KẾT QUẢ THI THỬ ĐÁNH GIÁ'}
-            </div>
+          <div className={'bk-cert-frame' + (result.passed ? ' is-passed' : '')}>
+            <div className="bk-cert-kicker"><Award size={15} /> KẾT QUẢ TỰ KIỂM TRA TỪ VỰNG</div>
             <h3>{learnerName || 'Học viên Mộc Thư'}</h3>
-            <p className="bk-cert-sub">
-              {book.bookNameVi} ({ringTitle}) — Điểm: <strong>{totalCorrect}/{questions.length} ({pct}%)</strong>
-            </p>
+            <p className="bk-cert-sub">{book.bookNameVi} ({ringTitle}) · <strong>
+              {result.complete ? (result.passed ? 'Đạt mốc tự kiểm tra' : 'Chưa đạt mốc tự kiểm tra') : 'Chưa đủ dữ liệu để kết luận'}
+            </strong></p>
+            <p>Đúng <strong>{result.totalCorrect}/{result.answered} câu đã chấm</strong>{result.pct !== null ? ' (' + result.pct + '% trên câu đã chấm)' : ''} · {result.unavailable} không đo được · {result.unattempted} chưa trả lời.</p>
             <div className="bk-cert-skills">
-              {(Object.entries(skillBreakdown) as [ExamQuestion['skill'], { ok: number; total: number }][]).map(
-                ([sk, stat]) =>
-                  stat.total > 0 && (
-                    <span key={sk} className="bk-pill-muted">
-                      {SKILL_LABEL_VI[sk]}: {stat.ok}/{stat.total}
-                    </span>
-                  ),
-              )}
+              {EXAM_SKILLS.map(skill => {
+                const stat = result.skills[skill];
+                return <span key={skill} className="bk-pill-muted">
+                  {SKILL_LABEL_VI[skill]}: {stat.correct}/{stat.answered} đúng
+                  {' · ' + (stat.answered === QUESTIONS_PER_SKILL ? (stat.correct >= SKILL_PASS_MIN ? 'Đạt' : 'Chưa đạt') : 'Chưa đủ mẫu')}
+                </span>;
+              })}
             </div>
-            {passed ? (
-              <div className="bk-cert-verify">
-                <CheckCircle2 size={14} /> Mã xác minh nội bộ: <code>{certCode}</code> · Ngày cấp: {getLocalDateKey()}
-              </div>
-            ) : (
-              <p className="bk-privacy-note">
-                Cần đạt từ 75% trở lên để cấp chứng nhận nội bộ. Hãy ôn thêm ở Phòng Sửa Lỗi và FSRS-5 rồi thi lại nhé.
-              </p>
-            )}
             <p className="bk-cert-disclaimer">
-              Lưu ý minh bạch: Chứng nhận này ghi nhận quá trình tự học trong Tủ Sách Mộc Thư, không phải văn bằng khảo thí quốc gia.
+              Đây là kết quả tham khảo trên máy cho các từ đã học, không phải giấy chứng nhận hay điểm chuẩn khảo thí.
+              Không đánh giá nói, viết hoặc năng lực ngữ cảnh. Câu không phát được âm thanh không tính sai và không đủ cơ sở kết luận đạt.
             </p>
           </div>
-
           <div className="bk-privacy-actions">
-            {passed && (
-              <button type="button" className="bk-mini-btn is-accent" onClick={() => window.print()}>
-                <Printer size={13} /> In chứng nhận
-              </button>
-            )}
-            <button type="button" className="bk-mini-btn" onClick={() => startNewExam(ring)}>
-              <RotateCcw size={13} /> Làm đề mới
-            </button>
+            {result.complete && <button type="button" className="bk-mini-btn is-accent" onClick={() => window.print()}><Printer size={13} /> In kết quả tham khảo</button>}
+            <button type="button" className="bk-mini-btn" onClick={returnToSetup}><RotateCcw size={13} /> Làm đề khác</button>
+            {onBack && <button type="button" className="bk-mini-btn" data-testid="btn-exam-choose-ring" onClick={onBack}>Về hồ sơ</button>}
           </div>
         </div>
       )}
 
-      <div className="bk-page-foot">
-        <span>Trang thi thử</span>
-        <span>{book.examSystemLabel}</span>
-      </div>
+      <div className="bk-page-foot"><span>Trang tự kiểm tra</span><span>TỪ ĐÃ XÁC THỰC</span></div>
     </div>
   );
 }
