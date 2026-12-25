@@ -1,0 +1,184 @@
+{
+  "base": "26bbec27a0a1a87f8f28e8c46b4720ffb8cb9c0a",
+  "entries": [
+    {
+      "lang": "en",
+      "id": "school",
+      "atom": {
+        "r": 1,
+        "t": 1,
+        "p": "/skuːl/",
+        "v": "trường học; việc học ở trường",
+        "hv": "Danh từ",
+        "rad": "Đơn vị từ vựng độc lập; không ghép giả thành tố.",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "parts": [],
+        "th": [
+          "study"
+        ],
+        "studyDistractors": [
+          "classroom",
+          "lesson",
+          "desk",
+          "book"
+        ],
+        "a": "/audio/v1/en/words/a0258c06c536c1f7e092.mp3?v=offline-a0258c06c536",
+        "audioVerification": "machine-text-verified-needs-human-review"
+      },
+      "lesson": {
+        "id": "en:r1:t1:coverage-school",
+        "u": 1449,
+        "tu": 269,
+        "r": 1,
+        "t": 1,
+        "w": [
+          "school"
+        ],
+        "bt": "root",
+        "br": [],
+        "th": "study"
+      },
+      "record": {
+        "relPath": "/audio/v1/en/words/a0258c06c536c1f7e092.mp3",
+        "lang": "en",
+        "locale": "en-US",
+        "atomId": "school",
+        "purpose": "word",
+        "audioText": "school",
+        "expectedPronunciation": "/skuːl/",
+        "provider": "kokoro",
+        "voiceId": "af_heart",
+        "model": "hexgrad/Kokoro-82M v1.0",
+        "modelRevision": "f3ff3571791e39611d31c381e3a41a3af07b4987",
+        "voiceGender": "female",
+        "modelSource": "https://huggingface.co/hexgrad/Kokoro-82M/tree/f3ff3571791e39611d31c381e3a41a3af07b4987",
+        "modelLicense": "Apache-2.0",
+        "attribution": "Synthetic US English audio generated locally from Kokoro-82M (Hexgrad), voice af_heart, Apache-2.0; phonemes skˈul; pitch-preserving tempo 0.87x, static gain +4 dB and silence padding; no claimed native human review.",
+        "bytes": 15617,
+        "sha256": "a0258c06c536c1f7e0926e8f13d909d9ef64e9088978f645b07fa78a86ed8de1",
+        "durationSeconds": 0.9135,
+        "headSilenceSeconds": 0.140023,
+        "tailSilenceSeconds": 0.20542,
+        "lufsI": -19.74,
+        "truePeakDb": -6.14,
+        "synthesisDateUTC": "2026-12-25",
+        "trimmed": "Original 0.73s trimmed WAV, atempo 0.87x, +4dB, 30ms additional lead and 60ms tail.",
+        "status": "ok",
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "transcriptVerification": {
+          "status": "VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS",
+          "base": "School",
+          "small": "School",
+          "noPrompt": true,
+          "nativeAccentToneVerified": false
+        }
+      },
+      "sources": [
+        "https://dictionary.cambridge.org/dictionary/learner-english/school",
+        "https://dictionary.cambridge.org/pronunciation/english/school"
+      ]
+    },
+    {
+      "lang": "fr",
+      "id": "le menu",
+      "atom": {
+        "r": 1,
+        "t": 1,
+        "p": "/lə mə.ny/",
+        "v": "thực đơn; suất ăn theo thực đơn giá cố định",
+        "hv": "Danh từ giống đực; le menu",
+        "rad": "Đơn vị từ vựng độc lập; không ghép giả thành tố.",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "parts": [],
+        "th": [
+          "food"
+        ],
+        "studyDistractors": [
+          "le café",
+          "le pain",
+          "le thé"
+        ],
+        "a": "/audio/v1/fr/words/e14c02d30f97aaaea2e3.mp3?v=offline-e14c02d30f97",
+        "audioVerification": "machine-text-verified-needs-human-review"
+      },
+      "lesson": {
+        "id": "fr:r1:t1:coverage-menu",
+        "u": 616,
+        "tu": 150,
+        "r": 1,
+        "t": 1,
+        "w": [
+          "le menu"
+        ],
+        "bt": "root",
+        "br": [],
+        "th": "food"
+      },
+      "record": {
+        "relPath": "/audio/v1/fr/words/e14c02d30f97aaaea2e3.mp3",
+        "lang": "fr",
+        "locale": "fr-FR",
+        "atomId": "le menu",
+        "purpose": "word",
+        "audioText": "le menu",
+        "expectedPronunciation": "/lə mə.ny/",
+        "provider": "piper",
+        "voiceId": "siwis",
+        "model": "rhasspy/piper-voices fr_FR-siwis-medium",
+        "modelRevision": "6f75de497640247e030d7607ac2a5fe335b6f8e9",
+        "voiceGender": "female",
+        "modelSource": "https://huggingface.co/rhasspy/piper-voices/blob/6f75de497640247e030d7607ac2a5fe335b6f8e9/fr/fr_FR/siwis/medium/MODEL_CARD",
+        "modelLicense": "Dataset CC BY 4.0; model repository MIT; Hi-Fi TTS base dataset CC BY 4.0",
+        "attribution": "Synthetic French audio generated with Piper fr_FR-siwis-medium. SIWIS French Speech Synthesis Database (Yamagishi, Honnet, Garner, Lazaridis, 2017), https://doi.org/10.7488/ds/1705, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/; fine-tuned from speaker 92 Cori Samuel in Hi-Fi Multi-Speaker English TTS Dataset (Bakhturina, Lavrukhin, Ginsburg, Zhang, 2021), https://www.openslr.org/109/, CC BY 4.0. Synthetic output at native speed parameter 0.85x, static level and silence padding; not an original speaker recording. No native human review claimed.",
+        "bytes": 18851,
+        "sha256": "e14c02d30f97aaaea2e351060f8466a294c6584f4cd3fd42909f1fd43aa9623f",
+        "durationSeconds": 1.0999375,
+        "headSilenceSeconds": 0.21,
+        "tailSilenceSeconds": 0.3,
+        "lufsI": -18.43,
+        "truePeakDb": -7.47,
+        "synthesisDateUTC": "2026-12-25",
+        "trimmed": "Native synthesizer speed .85x, static gain/silence padding from audit; no clip stitching.",
+        "status": "ok",
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "transcriptVerification": {
+          "status": "VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS",
+          "base": "Le menu",
+          "small": "Le menu.",
+          "noPrompt": true,
+          "nativeAccentToneVerified": false
+        }
+      },
+      "sources": [
+        "https://www.dictionnaire-academie.fr/article/A9M1737",
+        "https://www.larousse.fr/dictionnaires/francais-anglais/menu/50428",
+        "https://www.france-education-international.fr/diplome/delf-tout-public/niveau-a1?langue=en"
+      ]
+    }
+  ],
+  "languages": {
+    "en": {
+      "beforeSHA": "7b2fc68a89582f99ec6c6cc8d1a3715445255ba4d4c3f1d41bad9e04c865567c",
+      "afterSHA": "d7f289c106781e61acf17f1e9c92b9e2239125b3c138240587322b93561e5b35"
+    },
+    "fr": {
+      "beforeSHA": "44f7bfc7c1c076a4c493c06b9abab7b305a628791706f5c0dd35c235a1666c76",
+      "afterSHA": "4f05cc17bffbc35b486d439337d7e0f854ac2880454c090ac1a9ee2afcd0fa16"
+    }
+  },
+  "oldManifestFiles": 32545,
+  "oldManifestSHA": "a6d5452292adf3f0a41287b1efd749d47e9517d481b69dc82e1e8c7270c192e4",
+  "priorManifestHeader": {
+    "provider": "speechify",
+    "model": "simba-3.5",
+    "updatedAt": "2026-12-25T14:52:44.752Z",
+    "totalFiles": 32545,
+    "trimmedFiles": 30447
+  },
+  "oldManifestEntriesSHA": "93aa48eb303b01d05118962e80b234e4140a5a96e270690c33621cbff3880714",
+  "newManifestSHA": "b387c7fbd779157f7a753e3c6fc560eb3f9156bd3712620eab5adf1659be816a"
+}

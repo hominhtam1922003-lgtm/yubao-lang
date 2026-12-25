@@ -62,7 +62,7 @@ test('Zero untaught component leaks across ALL 7 new languages (100% composition
   }
 });
 
-test('Zero missing phonetics, meanings, examples, fallback Kanji, or third-party leftovers across all 7 new books', () => {
+test('Zero missing phonetics/meanings, prior examples and exact two approved omissions, no fallback Kanji or third-party leftovers across all 7 new books', () => {
   for (const lang of NEW_LANGS) {
     const corpus = JSON.parse(fs.readFileSync(path.join(DATA_DIR, `${lang}-world-compiled.json`), 'utf8'));
     const seenGrid = new Set();
@@ -78,7 +78,9 @@ test('Zero missing phonetics, meanings, examples, fallback Kanji, or third-party
     for (const [id, atom] of Object.entries(corpus.atoms)) {
       assert.ok(atom.p && atom.p.trim().length > 0, `${lang}: "${id}" missing phonetic`);
       assert.ok(atom.v && atom.v.trim().length > 0, `${lang}: "${id}" missing Vietnamese meaning`);
-      assert.ok(atom.ex && atom.ex[0] && atom.ex[2], `${lang}: "${id}" missing example sentence`);
+      const exactOmission = (lang === 'en' && id === 'school' && atom.a === '/audio/v1/en/words/a0258c06c536c1f7e092.mp3?v=offline-a0258c06c536') || (lang === 'fr' && id === 'le menu' && atom.a === '/audio/v1/fr/words/e14c02d30f97aaaea2e3.mp3?v=offline-e14c02d30f97');
+      if (exactOmission) assert.equal(atom.ex, undefined);
+      else assert.ok(atom.ex && atom.ex[0] && atom.ex[2], `${lang}: "${id}" missing example sentence`);
       assert.ok(!/^chữ Hán tự /.test(atom.v), `${lang}: "${id}" has fallback Kanji meaning`);
       if (lang === 'ja') {
         assert.ok(!CJK_RE.test(atom.p), `ja: "${id}" has raw CJK in phonetic "${atom.p}"`);

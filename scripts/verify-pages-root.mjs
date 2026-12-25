@@ -21,7 +21,8 @@ for (const icon of manifest.icons ?? []) {
   assert.ok(icon.src.startsWith('/') && existsSync(artifactPath(icon.src)), `Missing root PWA icon: ${icon.src}`);
 }
 const worker = readFileSync(resolve(distRoot, 'sw.js'), 'utf8');
-assert.match(worker, /PRECACHE_URLS\s*=\s*\[\s*'\/'\s*,\s*'\/index\.html'\s*,\s*'\/favicon\.svg'\s*,\s*'\/manifest\.webmanifest'\s*\]/);
+assert.match(worker, /PRECACHE_URLS\s*=\s*\[\s*'\/'\s*,\s*'\/index\.html'\s*,\s*'\/favicon\.svg'\s*,\s*'\/manifest\.webmanifest'\s*,\s*'\/audio-credits\.html'\s*\]/);
+assert.ok(existsSync(artifactPath('/audio-credits.html')), 'Missing root audio attribution page');
 const entry = assets.find((asset) => /\/index-[^/]+\.js$/.test(asset));
 assert.ok(entry, 'Missing production entry script');
 const entrySource = readFileSync(artifactPath(entry), 'utf8');

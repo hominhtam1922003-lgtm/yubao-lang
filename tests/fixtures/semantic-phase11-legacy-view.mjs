@@ -1,9 +1,11 @@
+import {preCoverageCorpus} from './coverage-audio-first-legacy-view.mjs';
 import fs from 'node:fs';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 export const roots11=JSON.parse(fs.readFileSync('tests/fixtures/semantic-phase11-public.json','utf8'));
 const sha=b=>createHash('sha256').update(b).digest('hex'),manifest=JSON.parse(fs.readFileSync('public/data/audio-manifest.json','utf8'));
 const allowed=new Set(['en/hi','en-AU/hi','th/เครื่อง','th/เที่ยว']);
 assert.equal(roots11.changes.length,4);assert.deepEqual(new Set(roots11.changes.map(x=>x.lang+'/'+x.id)),allowed);
 export function preRoots11Corpus(corpus,observe=rel=>{const b=fs.readFileSync('public'+rel);return {sha256:sha(b),bytes:b.length};}){
+ corpus=preCoverageCorpus(corpus,observe);
  const lang=corpus.lang??'zh',p=roots11.languages[lang];if(!p)return corpus;
  assert.equal(sha(JSON.stringify(corpus)),p.afterSHA,lang+' exact phase11 release SHA');
  const old=structuredClone(corpus);

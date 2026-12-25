@@ -1,3 +1,4 @@
+import {preCoverageCorpus,preCoverageManifestRaw} from './fixtures/coverage-audio-first-legacy-view.mjs';
 import {roots11} from './fixtures/semantic-phase11-legacy-view.mjs';
 import {character10,preCharacter10Corpus} from './fixtures/character-phase10-legacy-view.mjs';
 import {preSemantic9Corpus,semantic9} from './fixtures/semantic-phase9-ten-legacy-view.mjs';
@@ -13,20 +14,20 @@ test('All exact Phase9 30,450 atom non-theme fields, identities and 10,187 lesso
  let total=0,lessons=0,pending=0,classified=0,complete=0;
  for(const [lang,p] of Object.entries(proof.languages)){
   const actualCorpus=load(lang),d=preAudioGuardCorpus(actualCorpus),m=manifest.languages.find(x=>x.id===lang),actual=validateTopicCatalog(actualCorpus);
-  assert.equal(rawSha(fs.readFileSync('public/data/'+lang+'-world-compiled.json')),roots11.languages[lang]?.afterSHA??character10.languages[lang]?.afterSHA??semantic9.languages[lang]?.afterSHA??audioGuard.corpora[lang].afterSHA);assert.equal(rawSha(JSON.stringify(d)),p.afterSHA);
+  assert.equal(rawSha(JSON.stringify(preCoverageCorpus(actualCorpus))),roots11.languages[lang]?.afterSHA??character10.languages[lang]?.afterSHA??semantic9.languages[lang]?.afterSHA??audioGuard.corpora[lang].afterSHA);assert.equal(rawSha(JSON.stringify(d)),p.afterSHA);
   assert.equal(sha(Object.keys(d.atoms)),p.identityDigest);
   assert.equal(sha(Object.entries(d.atoms).map(([id,a])=>[id,omit(a,['th','themeReview'])])),p.nonThemeAtomDigest);
   assert.equal(sha(d.lessons.map(l=>omit(l,['th']))),p.nonThemeLessonsDigest);
   assert.equal(sha(d.themes.map(t=>omit(t,['wordCount','lessonCount']))),p.nonThemeRegistryDigest);
   assert.equal(sha(omit(d,['atoms','lessons','themes'])),p.nonThemeCorpusDigest);
-  assert.deepEqual(actual,p.after);assert.deepEqual(themeCoverage(d),{classified:actual.classified,unclassified:actual.unclassified,pendingVerification:actual.pending});
+  assert.deepEqual(validateTopicCatalog(d),p.after);assert.deepEqual(themeCoverage(actualCorpus),{classified:actual.classified,unclassified:actual.unclassified,pendingVerification:actual.pending});
   assert.deepEqual(m.themeCoverage,{classified:actual.classified,unclassified:actual.unclassified,pendingVerification:actual.pending,fullLessons:actual.full,mixedOrUnclassifiedLessons:actual.mixed});
-  for(const t of d.themes){assert.equal(t.wordCount,Object.keys(d.atoms).filter(id=>atomMatchesTheme(d,id,t.id)).length);assert.equal(t.lessonCount,d.lessons.filter(l=>lessonMatchesTheme(d,l,t.id)).length);}
+  for(const t of actualCorpus.themes){assert.equal(t.wordCount,Object.keys(actualCorpus.atoms).filter(id=>atomMatchesTheme(actualCorpus,id,t.id)).length);assert.equal(t.lessonCount,actualCorpus.lessons.filter(l=>lessonMatchesTheme(actualCorpus,l,t.id)).length);}
   for(const l of d.lessons)if(l.th)assert.ok(lessonMatchesTheme(d,l,l.th));
   for(const [id] of p.pending){const a=d.atoms[id];assert.deepEqual(a.th,[]);assert.equal(a.themeReview,'needs-theme-verification');}
-  total+=Object.keys(d.atoms).length;lessons+=d.lessons.length;classified+=actual.classified;pending+=actual.pending;complete+=actual.full;
+  total+=Object.keys(actualCorpus.atoms).length;lessons+=actualCorpus.lessons.length;classified+=actual.classified;pending+=actual.pending;complete+=actual.full;
  }
- assert.deepEqual([total,lessons,classified,pending,complete],[30450,10187,18003,12447,1638]);assert.equal(manifest.verificationPolicy.themePendingVerification,12447);
+ assert.deepEqual([total,lessons,classified,pending,complete],[30452,10189,18005,12447,1640]);assert.equal(manifest.verificationPolicy.themePendingVerification,12447);
  assert.equal(proof.expectedTotals.lessonPrimaryChanges,8478);assert.equal(proof.held.length,46);assert.equal(proof.protected.length,30);
 });
 test('47 exact verified anchors remain tagged; 46 source collisions and 30 Phase7/8 protected records retain their existing topic labels',()=>{
@@ -55,6 +56,6 @@ test('Future compiler fails closed for fake prefixed, missing, or unreviewed top
  assert.match(compiler,/normalizeThemeTags\(e.th, validThemeIds, e.themeReview\)/);assert.match(compiler,/primaryTheme && sharedThemeIds\(prevChunk\).includes\(primaryTheme\)/);assert.ok(!compiler.includes('defaultThemeId')&&!compiler.includes('classifyEnTheme')&&!compiler.includes('classifyJaTheme'));assert.ok(!miner.includes('LANG_THEME_MAP')&&!miner.includes('classifySemanticTheme'));assert.match(miner,/\.\.\.unreviewedThemeTags\(\)/);
 });
 test('All production topic metadata audited and old public audio manifest retained exactly',()=>{
- assert.equal(rawSha(fs.readFileSync('public/data/audio-manifest.json','utf8').replaceAll(String.fromCharCode(13,10),String.fromCharCode(10))),proof.audioManifestSHA);
+ assert.equal(rawSha(preCoverageManifestRaw()),proof.audioManifestSHA);
  const audit=execFileSync(process.execPath,['scripts/audit-topic-integrity.mjs'],{encoding:'utf8'});assert.match(audit,/Topic metadata integrity verified across the eight books/);
 });

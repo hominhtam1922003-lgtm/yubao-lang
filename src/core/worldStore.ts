@@ -212,8 +212,8 @@ const confirmedCanonicalEnglishProfiles = new Set<string>();
 
 export function isCanonicalEnglishCorpus(corpus: CompiledCorpus): boolean {
   const legacy = LEGACY_ATOM_MIGRATIONS.en!;
-  if (corpus.lang !== 'en' || corpus.version !== 2 || corpus.audit?.closedTotal !== 4311 ||
-      !corpus.atoms || Object.keys(corpus.atoms).length !== 4311 || !Array.isArray(corpus.lessons)) return false;
+  if (corpus.lang !== 'en' || corpus.version !== 2 || corpus.audit?.closedTotal !== 4312 ||
+      !corpus.atoms || Object.keys(corpus.atoms).length !== 4312 || !Array.isArray(corpus.lessons)) return false;
   return Object.entries(legacy).every(([lower, canonical]) => !corpus.atoms[lower] && Boolean(corpus.atoms[canonical])) &&
     !corpus.lessons.some(lesson => lesson.w.some(id => Object.hasOwn(legacy, id)));
 }
@@ -653,6 +653,16 @@ function deterministicShuffle<T>(arr: T[], seedStr: string): T[] {
   return out;
 }
 
+/** Exact approved coverage roots: independent typed recall is never a general
+ * escape from existing curated compound or distractor requirements. */
+export function isCoverageSingletonTypedLesson(corpus: CompiledCorpus, lesson: CompiledLesson): boolean {
+  if (lesson.r !== 1 || lesson.t !== 1 || lesson.w.length !== 1) return false;
+  const id = lesson.w[0], atom = corpus.atoms[id];
+  if (!atom || atom.r !== 1 || atom.t !== 1 || atom.audioVerification !== 'machine-text-verified-needs-human-review') return false;
+  return (corpus.lang === 'en' && id === 'school' && lesson.id === 'en:r1:t1:coverage-school' && atom.a === '/audio/v1/en/words/a0258c06c536c1f7e092.mp3?v=offline-a0258c06c536')
+    || (corpus.lang === 'fr' && id === 'le menu' && lesson.id === 'fr:r1:t1:coverage-menu' && atom.a === '/audio/v1/fr/words/e14c02d30f97aaaea2e3.mp3?v=offline-e14c02d30f97');
+}
+
 export function buildZeroLeakQuiz(
   corpus: CompiledCorpus,
   lesson: CompiledLesson,
@@ -668,6 +678,7 @@ export function buildZeroLeakQuiz(
   if (lesson.w.some((id) => {
     const atom = corpus.atoms[id];
     if (!atom?.studyDistractors) return false;
+    if (isCoverageSingletonTypedLesson(corpus, lesson)) return false;
     const target = cleanShortGloss(atom.v).toLowerCase();
     const meanings = new Set(atom.studyDistractors.filter((k) => learned.has(k) && corpus.atoms[k]).map((k) => cleanShortGloss(corpus.atoms[k].v).toLowerCase()).filter((v) => v && v !== target));
     return meanings.size < 2;
@@ -832,7 +843,8 @@ export function buildZeroLeakQuiz(
   // A lone visible answer is not evidence of recall. Use exact unassisted typed
   // retrieval instead, with only the current taught lexical entry as the answer.
   const prepared = [...guidedRound, ...recallRound].map(q => {
-    if (q.kind === 'compose-word' || q.options.length >= 2) return q;
+    const standaloneTyped = isCoverageSingletonTypedLesson(corpus, lesson);
+    if (q.kind === 'compose-word' || (q.options.length >= 2 && !(standaloneTyped && (q.scaffold === 'recall' || q.options.length < 3)))) return q;
     const gloss = cleanShortGloss(q.atom.v);
     const escaped = q.atomId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const alphabetic = /^[\p{Script=Latin}\p{N}\s'-]+$/u.test(q.atomId);

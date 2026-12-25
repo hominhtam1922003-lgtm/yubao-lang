@@ -1,8 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import {execFileSync} from 'node:child_process';import {build} from 'esbuild';
+import {preCoverageCorpus} from './fixtures/coverage-audio-first-legacy-view.mjs';
 import {roots11 as ledger,preRoots11Corpus} from './fixtures/semantic-phase11-legacy-view.mjs';
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8')),sha=b=>createHash('sha256').update(b).digest('hex');
 
-const raw=Object.fromEntries(Object.keys(ledger.languages).map(l=>[l,fs.readFileSync('public/data/'+l+'-world-compiled.json')]));
+const raw=Object.fromEntries(Object.keys(ledger.languages).map(l=>[l,Buffer.from(JSON.stringify(preCoverageCorpus(read('public/data/'+l+'-world-compiled.json'))))]));
 const stat=rel=>{const b=fs.readFileSync('public'+rel);return {sha256:sha(b),bytes:b.length}};
 const old=Object.fromEntries(Object.entries(raw).map(([l,b])=>[l,Buffer.from(JSON.stringify(preRoots11Corpus(JSON.parse(b),stat)))])),cur=Object.fromEntries(Object.entries(raw).map(([l,b])=>[l,JSON.parse(b)])),prev=Object.fromEntries(Object.entries(old).map(([l,b])=>[l,JSON.parse(b)]));
 const out=await build({stdin:{contents:"export * from './src/core/worldStore';export * from './src/core/lessonIntegrity';export * from './src/core/examEngine';export * from './src/core/audioReviewPolicy';",resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',write:false});
@@ -17,13 +18,13 @@ test('Exact four approved records and historical byte hashes; no IDs, lessons, t
 
 });
 test('All eight actual core closure counts unchanged; no graph migration or new atom/lesson',()=>{
- const expected={zh:[4458,0,4458,13345],en:[1448,101,1347,4013],'en-AU':[524,19,505,1515],ja:[870,421,368,1063],ko:[922,20,902,2706],th:[618,5,613,1837],de:[732,13,719,2160],fr:[615,20,595,1788]};
+ const expected={zh:[4458,0,4458,13345],en:[1449,101,1348,4014],'en-AU':[524,19,505,1515],ja:[870,421,368,1063],ko:[922,20,902,2706],th:[618,5,613,1837],de:[732,13,719,2160],fr:[616,20,596,1789]};
  for(const [lang,e] of Object.entries(expected)){
   const d=read('public/data/'+lang+'-world-compiled.json'),memo=new Map(),blocked=d.lessons.filter(l=>m.lessonStructuralIssue(d,l,memo)).length,known=new Set(),done=new Set();
   let changed=true;while(changed){changed=false;for(const l of d.lessons)if(!done.has(l.id)&&!m.lessonPrerequisiteIssue(d,l,known,memo)){for(const id of l.w)known.add(id);done.add(l.id);changed=true;}}
   assert.deepEqual([d.lessons.length,blocked,done.size,known.size],e,lang);
  }
- const manifest=read('public/data/library-manifest.json');assert.equal(manifest.totalAtoms,30450);assert.equal(manifest.totalLessons,10187);assert.equal(manifest.verificationPolicy.compositionPending,687);assert.equal(manifest.languages.reduce((n,l)=>n+l.sensePendingReview,0),214);assert.equal(manifest.languages.reduce((n,l)=>n+l.audioPendingReview,0),469);
+ const manifest=read('public/data/library-manifest.json');assert.equal(manifest.totalAtoms,30452);assert.equal(manifest.totalLessons,10189);assert.equal(manifest.verificationPolicy.compositionPending,687);assert.equal(manifest.languages.reduce((n,l)=>n+l.sensePendingReview,0),214);assert.equal(manifest.languages.reduce((n,l)=>n+l.audioPendingReview,0),469);
 });
 test('Old mastered four roots await current actual sense, no review/exam/Blitz or duplicate XP, audio holds on both hi',()=>{
  for(const x of ledger.changes){memory.clear();const d=cur[x.lang],l=lesson(d,x.id),p=profile(x.lang,d,l.w);p.bookmarkedAtoms=[x.id];p.reassessedSenseKeys=[m.correctedSenseKey(x.id,x.before)];const original=JSON.stringify(p);

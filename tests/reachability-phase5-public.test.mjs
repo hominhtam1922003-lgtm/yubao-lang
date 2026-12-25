@@ -1,5 +1,6 @@
 import {phase8LessonLayout} from './fixtures/topic-phase9-legacy-view.mjs';
 import {phase8,phase7LessonLayout} from './fixtures/phase8-legacy-view.mjs';
+import {preCoverageCorpus,preCoverageManifestRaw} from './fixtures/coverage-audio-first-legacy-view.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -74,20 +75,20 @@ test('Public fallback book counts and tier claims reflect phase5 exact manifests
  const {LANGUAGE_REGISTRY,getTotalLibraryAtoms,getTotalLibraryLessons}=await mod('src/core/languageRegistry.ts');
  const m=read('public/data/library-manifest.json');assert.equal(getTotalLibraryAtoms(),m.totalAtoms);assert.equal(getTotalLibraryLessons(),m.totalLessons);
  for(const row of m.languages){const item=LANGUAGE_REGISTRY.find(x=>x.id===row.id);assert.equal(item.wordCountHint,row.atomCount);assert.equal(item.lessonCountHint,row.lessonCount);}
- assert.equal(m.totalLessons,10187);assert.equal(m.totalAtoms,30450);const ja=m.languages.find(x=>x.id==='ja');assert.equal(ja.tierCounts[1],1388);assert.equal(ja.tierCounts[2],901);const jaBook=LANGUAGE_REGISTRY.find(x=>x.id==='ja');assert.match(jaBook.tiersVi[0],/1\.388/);assert.match(jaBook.tiersVi[1],/901/);const html=fs.readFileSync('index.html','utf8'),web=fs.readFileSync('public/manifest.webmanifest','utf8');assert.ok(html.includes('30.450')&&html.includes('10.187')&&web.includes('30.450')&&web.includes('10.187'));
+ assert.equal(m.totalLessons,10189);assert.equal(m.totalAtoms,30452);const ja=m.languages.find(x=>x.id==='ja');assert.equal(ja.tierCounts[1],1388);assert.equal(ja.tierCounts[2],901);const jaBook=LANGUAGE_REGISTRY.find(x=>x.id==='ja');assert.match(jaBook.tiersVi[0],/1\.388/);assert.match(jaBook.tiersVi[1],/901/);const html=fs.readFileSync('index.html','utf8'),web=fs.readFileSync('public/manifest.webmanifest','utf8');assert.ok(html.includes('30.452')&&html.includes('10.189')&&web.includes('30.452')&&web.includes('10.189'));
 });
 
 test('Every real corpus: composition manifest/audit pending counts match the strict runtime (no false semantic certification)',async()=>{
  const {compositionSummary}=await import('../scripts/composition-summary.mjs');const m=read('public/data/library-manifest.json');let total=0,pendingLessons=0,graph=0;
  for(const row of m.languages){const d=load(row.id),all=new Set(Object.keys(d.atoms)),actual=compositionSummary(d);assert.deepEqual(row.compositionPending,actual);assert.equal(actual.pendingAtoms,Object.keys(d.atoms).filter(id=>exactComponents(d,id)===null).length);assert.ok(actual.pendingLessons<=d.lessons.filter(l=>lessonPrerequisiteIssue(d,l,all)!==null).length);const known=new Set(),done=new Set();let change=true;while(change){change=false;for(const l of d.lessons)if(!done.has(l.id)&&!lessonPrerequisiteIssue(d,l,known)){l.w.forEach(w=>known.add(w));done.add(l.id);change=true}}assert.ok(actual.graphReachableLessons>=done.size);assert.ok(actual.graphReachableAtoms>=known.size);total+=actual.pendingAtoms;pendingLessons+=actual.pendingLessons;graph+=actual.graphReachableLessons;}
- assert.equal(total,687);assert.equal(pendingLessons,330);assert.equal(graph,9857);assert.equal(m.verificationPolicy.compositionPending,total);
+ assert.equal(total,687);assert.equal(pendingLessons,330);assert.equal(graph,9859);assert.equal(m.verificationPolicy.compositionPending,total);
 });
 
 
 test('All old lesson identity coordinates/order, word audio URL/identity and reconciled manifest stay unchanged',()=>{
  const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
- for(const [lang,q] of Object.entries(source.identityDigests)){const d=load(lang),old=phase7LessonLayout(d).filter(l=>![...q.newLessonIds,...laterSource.identityDigests[lang].newLessonIds].includes(l.id));assert.equal(old.length,q.oldLessons);assert.equal(hash(old.map(l=>[l.id,l.r,l.t,l.u,l.tu])),q.oldLessonIdentityOrderSHA256);assert.equal(hash(Object.keys(d.atoms).sort((a,b)=>{const aa=[...a].map(x=>x.codePointAt(0)),bb=[...b].map(x=>x.codePointAt(0));for(let i=0;i<Math.min(aa.length,bb.length);i++){if(aa[i]!==bb[i])return aa[i]-bb[i];}return aa.length-bb.length;}).map(id=>[id,d.atoms[id].a])),q.audioIdentitySHA256);}
- const raw=fs.readFileSync('public/data/audio-manifest.json','utf8').replace(/\r\n/g,'\n');assert.equal(createHash('sha256').update(raw).digest('hex'),source.audioManifestSHA256);const a=JSON.parse(raw);assert.equal(a.totalFiles,32545);assert.equal(a.observedByteAudit.activeWordIdentities,30450);
+ for(const [lang,q] of Object.entries(source.identityDigests)){const d=preCoverageCorpus(load(lang)),old=phase7LessonLayout(d).filter(l=>![...q.newLessonIds,...laterSource.identityDigests[lang].newLessonIds].includes(l.id));assert.equal(old.length,q.oldLessons);assert.equal(hash(old.map(l=>[l.id,l.r,l.t,l.u,l.tu])),q.oldLessonIdentityOrderSHA256);assert.equal(hash(Object.keys(d.atoms).sort((a,b)=>{const aa=[...a].map(x=>x.codePointAt(0)),bb=[...b].map(x=>x.codePointAt(0));for(let i=0;i<Math.min(aa.length,bb.length);i++){if(aa[i]!==bb[i])return aa[i]-bb[i];}return aa.length-bb.length;}).map(id=>[id,d.atoms[id].a])),q.audioIdentitySHA256);}
+ const raw=preCoverageManifestRaw();assert.equal(createHash('sha256').update(raw).digest('hex'),source.audioManifestSHA256);const a=JSON.parse(raw);assert.equal(a.totalFiles,32545);assert.equal(a.observedByteAudit.activeWordIdentities,30450);
 });
 test('Seven newly reviewed IPA entries retain existing clips but no old incorrect audio can be graded or played',async()=>{
  const {isAtomAudioPending,registerCorpusAudioReview,isPendingAudioPath}=await mod('src/core/audioReviewPolicy.ts');const {getExamAtomAudioPath}=await mod('src/core/examEngine.ts');const changes=source.changedAtoms.filter(x=>x.audioPending);assert.equal(changes.length,7);for(const row of changes){const d=load(row.lang),a=d.atoms[row.id];registerCorpusAudioReview(d);assert.equal(a.audioReview,'needs-phonetic-verification');assert.ok(isAtomAudioPending(a)&&isPendingAudioPath(a.a));assert.equal(getExamAtomAudioPath(a,row.lang),null);}

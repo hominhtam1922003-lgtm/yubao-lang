@@ -77,8 +77,8 @@ test('Existing IDs, old full-group completion, bookmarks and XP remain; 4 residu
 });
 test('Phase8 manifest, registry, prior examples and graph counters exactly match bounded repairs',async()=>{
  const d=load(),m=read('public/data/library-manifest.json'),ja=m.languages.find(l=>l.id==='ja'),{LANGUAGE_REGISTRY,getTotalLibraryAtoms,getTotalLibraryLessons}=await mod('src/core/languageRegistry.ts'),j=LANGUAGE_REGISTRY.find(l=>l.id==='ja');
- assert.equal(m.totalAtoms,30450);assert.equal(m.totalLessons,10187);assert.equal(getTotalLibraryAtoms(),30450);assert.equal(getTotalLibraryLessons(),10187);assert.equal(j.lessonCountHint,870);assert.equal(ja.lessonCount,870);
+ assert.equal(m.totalAtoms,30452);assert.equal(m.totalLessons,10189);assert.equal(getTotalLibraryAtoms(),30452);assert.equal(getTotalLibraryLessons(),10189);assert.equal(j.lessonCountHint,870);assert.equal(ja.lessonCount,870);
  assert.deepEqual(ja.tierCounts,{1:1388,2:901,3:198,4:76});assert.deepEqual([ja.compositionPending.pendingAtoms,ja.compositionPending.pendingLessons,ja.compositionPending.graphReachableLessons],[245,152,718]);
- assert.equal(m.verificationPolicy.compositionPending,687);assert.equal(m.languages.reduce((s,row)=>s+row.compositionPending.pendingLessons,0),330);assert.equal(m.languages.reduce((s,row)=>s+row.compositionPending.graphReachableLessons,0),9857);assert.equal(m.languages.reduce((s,row)=>s+row.quarantinedExamples,0),13629);
+ assert.equal(m.verificationPolicy.compositionPending,687);assert.equal(m.languages.reduce((s,row)=>s+row.compositionPending.pendingLessons,0),330);assert.equal(m.languages.reduce((s,row)=>s+row.compositionPending.graphReachableLessons,0),9859);assert.equal(m.languages.reduce((s,row)=>s+row.quarantinedExamples,0),13629);
  assert.ok(j.tiersVi[0].includes('1.388')&&j.tiersVi[1].includes('901'));
 });

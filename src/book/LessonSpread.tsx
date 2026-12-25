@@ -1,3 +1,4 @@
+import { withBase } from '../core/assetUrl';
 import { isAtomAudioPending } from '../core/audioReviewPolicy';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { verifiedStudyAtoms, standardRecordedStudyAtoms, inspectSentence, safeAnnotation, exactComponents, isUsableExample } from '../core/lessonIntegrity';
@@ -28,6 +29,7 @@ import {
 import {
   buildZeroLeakQuiz,
   exactTypedRecall,
+  isCoverageSingletonTypedLesson,
   cleanShortGloss,
   extractCjk,
   getAtomComponents,
@@ -466,7 +468,7 @@ export function LessonSpread({
     const opts: { label: string; value: string; correct: boolean }[] = [
       { label: correctV, value: curWordId, correct: true },
     ];
-    const candidates = [...new Set([...lesson.w.filter((id) => lockedWords[id]), ...quizMastered])].reverse();
+    const candidates = [...new Set([...lesson.w.filter((id) => lockedWords[id]), ...quizMastered])].reverse().filter(id => !isCoverageSingletonTypedLesson(corpus, lesson) || curAtom.studyDistractors?.includes(id));
     for (const wid of candidates) {
       if (wid === curWordId || opts.length >= 3) continue;
       const a = corpus.atoms[wid];
@@ -1184,7 +1186,7 @@ export function LessonSpread({
               ) : null;
             })()}
 
-            {curAtom.audioVerification && <div className="bk-hint-banner" data-testid="audio-machine-reviewed">Âm TTS đã đối chiếu đúng nội dung bằng máy; phát âm, thanh điệu hoặc giọng bản ngữ chưa xác minh. Chỉ dùng để nghe học, chưa chấm nghe/nói.</div>}
+            {curAtom.audioVerification && <div className="bk-hint-banner" data-testid="audio-machine-reviewed">Âm TTS đã đối chiếu đúng nội dung bằng máy; phát âm, thanh điệu hoặc giọng bản ngữ chưa xác minh. Chỉ dùng để nghe học, chưa chấm nghe/nói. {curAtom.a?.includes('v=offline-') && <a href={withBase('/audio-credits.html')} target="_blank" rel="noopener noreferrer">Nguồn âm thanh và giấy phép</a>}</div>}
             {curAtom.readingReview && <div className="bk-hint-banner" data-testid="kanji-reading-review">Âm On/Kun tham khảo theo từ; không phải một cách phát âm riêng lẻ bắt buộc.</div>}
             {curAtom.senseReview === 'needs-character-sense-verification' && <div className="bk-hint-banner">Nghĩa ghi nhớ của chữ đang chờ đối chiếu theo từ; chưa dùng cho thi thử.</div>}
             {curAtom.senseReview === 'corrected-meaning-needs-reassessment' && <div className="bk-hint-banner" data-testid="meaning-reassessment-pending">Nghĩa đã được cập nhật theo từ điển. Tiến độ cũ được giữ; nghĩa mới cần được kiểm tra lại, chưa dùng cho thi thử.</div>}

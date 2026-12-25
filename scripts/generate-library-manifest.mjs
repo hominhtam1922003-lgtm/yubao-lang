@@ -30,11 +30,13 @@ for (const langId of LANG_ORDER) {
   const tierCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
   let ttsMs70 = 0;
   let ttsSpeechify = 0;
+  let ttsOffline = 0;
   for (const a of Object.values(atoms)) {
     const t = a.t;
     if (t >= 1 && t <= 4) tierCounts[t]++;
     if (typeof a.a === 'string' && a.a.length > 0) {
       if (a.a.includes('v=ms70')) ttsMs70++;
+      else if (a.a.includes('v=offline-')) ttsOffline++;
       else ttsSpeechify++;
     }
   }
@@ -62,6 +64,7 @@ for (const langId of LANG_ORDER) {
     sha256,
     compositionPending: compositionSummary(data),
     quarantinedExamples: Object.values(atoms).filter(a => a.exReview).length,
+    missingExamples: Object.values(atoms).filter(a => !Array.isArray(a.ex) || !a.ex[0] || !a.ex[1] || !a.ex[2]).length,
     audioPendingReview: Object.values(atoms).filter(a => a.audioReview).length,
     audioMachineTextVerifiedPendingNative: Object.values(atoms).filter(a => a.audioVerification).length,
     readingReferences: Object.values(atoms).filter(a => a.readingReview).length,
@@ -74,9 +77,10 @@ for (const langId of LANG_ORDER) {
       needsHumanReview: atomCount,
     },
     audioProvenance: {
-      ttsGenerated: ttsMs70 + ttsSpeechify,
+      ttsGenerated: ttsMs70 + ttsSpeechify + ttsOffline,
       ttsMicrosoftNeural: ttsMs70,
       ttsSpeechify,
+      ttsOffline,
       humanRecorded: 0,
       nativeReviewed: 0,
     },
@@ -98,7 +102,7 @@ const manifest = {
     note: "Storage/declared graph checks and component declarations are not semantic, native pronunciation, or mastery certification.",
     expertReviewed: 0,
     needsHumanReview: totalAtoms,
-    audioSource: 'TTS_GENERATED (Microsoft Neural + Speechify; 0 human-recorded)',
+    audioSource: 'TTS_GENERATED (Microsoft Neural + Speechify + offline Kokoro/Piper; 0 human-recorded)',
   },
   languages: entries,
 };

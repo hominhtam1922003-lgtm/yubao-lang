@@ -141,7 +141,9 @@ for (const lang of LANGS) {
   let audioHeaderBad = 0;
   let ttsMs70Count = 0;
   let ttsSpeechifyCount = 0;
+  let ttsOfflineCount = 0;
   let exampleAudioCount = 0;
+  let approvedOmittedExamples = 0;
   const issueSamples = [];
 
   // Map each atomId to its earliest lesson index in curriculum order
@@ -167,7 +169,9 @@ for (const lang of LANGS) {
     const hasP = typeof a.p === 'string' && a.p.trim().length > 0;
     const hasV = typeof a.v === 'string' && a.v.trim().length > 0;
     const hasEx = Array.isArray(a.ex) && a.ex.length >= 3 && String(a.ex[0]).trim() && String(a.ex[2]).trim();
-    if (!hasP || !hasV || !hasEx) {
+    const approvedNoExample = !hasEx && a.ex === undefined && a.t === 1 && a.r === 1 && a.audioVerification === 'machine-text-verified-needs-human-review' && ((lang === 'en' && id === 'school' && a.a === '/audio/v1/en/words/a0258c06c536c1f7e092.mp3?v=offline-a0258c06c536') || (lang === 'fr' && id === 'le menu' && a.a === '/audio/v1/fr/words/e14c02d30f97aaaea2e3.mp3?v=offline-e14c02d30f97'));
+    if (approvedNoExample) approvedOmittedExamples++;
+    if (!hasP || !hasV || (!hasEx && !approvedNoExample)) {
       missingFields++;
       if (issueSamples.length < 5) issueSamples.push(`missingField:${id}`);
     }
@@ -212,6 +216,7 @@ for (const lang of LANGS) {
       if (fs.existsSync(diskPath) && fs.statSync(diskPath).size >= 1024) {
         audioPresent++;
         if (audioRef.includes('v=ms70')) ttsMs70Count++;
+        else if (audioRef.includes('v=offline-')) ttsOfflineCount++;
         else ttsSpeechifyCount++;
         // Deterministic stratified binary header verification (~50 files per lang)
         if (idx % Math.max(1, Math.floor(totalRecords / 50)) === 0) {
@@ -268,6 +273,7 @@ for (const lang of LANGS) {
     compositionPending: compositionSummary(data),
     topicCoverage: validateTopicCatalog(data),
     quarantinedExamples: Object.values(atoms).filter(a => a.exReview).length,
+    approvedOmittedExamples,
     audioPendingReview: Object.values(atoms).filter(a => a.audioReview).length,
     audioMachineTextVerifiedPendingNative: Object.values(atoms).filter(a => a.audioVerification).length,
     readingReferences: Object.values(atoms).filter(a => a.readingReview).length,
@@ -302,6 +308,7 @@ for (const lang of LANGS) {
         NATIVE_REVIEWED: 0,
         TTS_GENERATED_MICROSOFT_NEURAL: ttsMs70Count,
         TTS_GENERATED_SPEECHIFY: ttsSpeechifyCount,
+        TTS_GENERATED_OFFLINE: ttsOfflineCount,
         EXAMPLE_SENTENCE_MP3: exampleAudioCount,
       },
     },
@@ -382,7 +389,7 @@ const summary = {
   grandTotalAtoms,
   grandValidAtoms,
   topicReviewSummary: {classified:perLangReports.reduce((n,r)=>n+r.topicCoverage.classified,0),pendingVerification:perLangReports.reduce((n,r)=>n+r.topicCoverage.pending,0),fullLessons:perLangReports.reduce((n,r)=>n+r.topicCoverage.full,0),note:"Theme membership and full-topic lesson structure are not semantic, pronunciation, or mastery certification."},
-  exampleReviewSummary: { quarantined: perLangReports.reduce((n,r)=>n+r.quarantinedExamples,0), note: "Structural validity is not example lexical/phonetic verification" },
+  exampleReviewSummary: { quarantined: perLangReports.reduce((n,r)=>n+r.quarantinedExamples,0), approvedOmitted: perLangReports.reduce((n,r)=>n+r.approvedOmittedExamples,0), note: "Structural validity is not example lexical/phonetic verification" },
   grandMissingDeps,
   compositionReviewSummary: { pendingAtoms: perLangReports.reduce((n,r)=>n+r.compositionPending.pendingAtoms,0), missingDeclaredAtoms: perLangReports.reduce((n,r)=>n+r.compositionPending.missingDeclaredAtoms,0), invalidDeclaredAtoms: perLangReports.reduce((n,r)=>n+r.compositionPending.invalidDeclaredAtoms,0), pendingLessons: perLangReports.reduce((n,r)=>n+r.compositionPending.pendingLessons,0), graphReachableLessons: perLangReports.reduce((n,r)=>n+r.compositionPending.graphReachableLessons,0), note: "Graph-only ceiling excludes whole-tier/ring gate; storage shape validity is not semantic or pronunciation certification." },
   grandCyclicDeps,
@@ -422,7 +429,7 @@ if (process.env.V3_AUDIT_OUTPUT) {
 console.log('=== NGÔN THƯ CÁC — V3 DETERMINISTIC QUALITY AUDIT ===');
 console.log(`Total atoms: ${grandTotalAtoms} | ShapeValid: ${grandValidAtoms} | MissingDeps: ${grandMissingDeps} | Cycles: ${grandCyclicDeps} | OutOfOrder: ${grandOutOfOrder}`);
 console.log(`Topics: ${summary.topicReviewSummary.classified} classified | ${summary.topicReviewSummary.pendingVerification} pending theme verification | ${summary.topicReviewSummary.fullLessons} full-topic lesson structures (not mastery)`);
-console.log(`Examples quarantined: ${summary.exampleReviewSummary.quarantined} (not learner-facing; structural valid does not mean language verified)`);
+console.log(`Examples quarantined: ${summary.exampleReviewSummary.quarantined}; explicitly omitted: ${summary.exampleReviewSummary.approvedOmitted} (not learner-facing; structural valid does not mean language verified)`);
 console.log(`Composition pending: ${summary.compositionReviewSummary.pendingAtoms} atoms (${summary.compositionReviewSummary.missingDeclaredAtoms} missing declarations; ${summary.compositionReviewSummary.invalidDeclaredAtoms} invalid declared), ${summary.compositionReviewSummary.pendingLessons} lessons; graph-only reachable ${summary.compositionReviewSummary.graphReachableLessons} lessons (not global-gate mastery)`);
 console.log(`Audio: ${allReferencedMp3.size} referenced | ${totalDiskMp3} on disk | ${grandAudioMissing} missing | ${orphanMp3} orphan | ${grandAudioHeaderBad} badHeader | 0 humanRecorded (100% TTS_GENERATED, NEEDS_HUMAN_REVIEW)`);
 console.log(`Audio pending corrected phonetics: ${summary.audioSummary.pendingCorrectedPhonetics} | reading references: ${perLangReports.reduce((n,r)=>n+r.readingReferences,0)} | sense review excluded from formal exams: ${perLangReports.reduce((n,r)=>n+r.sensePendingReview,0)}`);
@@ -431,7 +438,7 @@ console.log(`Retained public legacy audio paths: ${legacyOrphansVerified ? 2248 
 console.log(`EN vs EN-AU: en=${enKeys.size}, en-AU=${auKeys.length}, shared=${auSharedWithEn} (${summary.enVsAuCoreOverlap.overlapPct}%), uniqueAU=${auUnique}, deltaOverlay=${deltaOverlayParity.checked ? `${deltaOverlayParity.deltaKB}KB (mismatches=${deltaOverlayParity.mismatches})` : 'missing'}`);
 for (const r of perLangReports) {
   console.log(
-    `  [${r.lang.padEnd(5)}] total=${String(r.totalRecords).padStart(5)} shapeValid=${String(r.validRecords).padStart(5)} pendingComp=${r.compositionPending.pendingAtoms} tier=Bậc ${r.releaseTierAchieved} nearDup=${r.nearDuplicates} domainErr=${r.domainRuleViolations} missDep=${r.dependencyGraph.missingDeps} cyc=${r.dependencyGraph.cyclicDeps} orderErr=${r.dependencyGraph.outOfOrder} audio=${r.audio.present}/${r.totalRecords} (ms70=${r.audio.provenance.TTS_GENERATED_MICROSOFT_NEURAL}, sp=${r.audio.provenance.TTS_GENERATED_SPEECHIFY})`,
+    `  [${r.lang.padEnd(5)}] total=${String(r.totalRecords).padStart(5)} shapeValid=${String(r.validRecords).padStart(5)} pendingComp=${r.compositionPending.pendingAtoms} tier=Bậc ${r.releaseTierAchieved} nearDup=${r.nearDuplicates} domainErr=${r.domainRuleViolations} missDep=${r.dependencyGraph.missingDeps} cyc=${r.dependencyGraph.cyclicDeps} orderErr=${r.dependencyGraph.outOfOrder} audio=${r.audio.present}/${r.totalRecords} (ms70=${r.audio.provenance.TTS_GENERATED_MICROSOFT_NEURAL}, sp=${r.audio.provenance.TTS_GENERATED_SPEECHIFY}, offline=${r.audio.provenance.TTS_GENERATED_OFFLINE})`,
   );
   if (r.dependencyGraph.sampleOrderErrors.length) {
     console.log(`          orderErr samples: ${r.dependencyGraph.sampleOrderErrors.join(' ; ')}`);

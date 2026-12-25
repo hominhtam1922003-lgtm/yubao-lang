@@ -1,8 +1,8 @@
-/* Tủ Sách Mộc Thư — Versioned Offline-First Service Worker (v24 text-only topic target pilot; retain existing MP3 cache) */
-const CACHE_NAME = 'moc-thu-v24-topic-target-pilot-2026-12';
+/* Tủ Sách Mộc Thư — Versioned Offline-First Service Worker (v25 offline audio coverage; retain existing MP3 cache) */
+const CACHE_NAME = 'moc-thu-v25-coverage-audio-2026-12';
 const AUDIO_CACHE_NAME = 'moc-thu-audio-v1';
 const MAX_AUDIO_CACHE_ENTRIES = 360;
-const PRECACHE_URLS = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest'];
+const PRECACHE_URLS = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest', '/audio-credits.html'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -74,7 +74,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   // Stale-while-revalidate for language corpora JSON, images & hashed JS/CSS chunks
-  if (url.pathname.startsWith('/data/') || url.pathname.startsWith('/images/') || url.pathname.startsWith('/assets/')) {
+  if (url.pathname === '/audio-credits.html' || url.pathname.startsWith('/data/') || url.pathname.startsWith('/images/') || url.pathname.startsWith('/assets/')) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cached = await cache.match(req);

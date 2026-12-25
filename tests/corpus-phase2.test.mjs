@@ -35,7 +35,7 @@ test('Phase2 pronunciation review never selected for listening target/distractor
 });
 test('Approved public corpus release preserves exact totals and pending review metadata',()=>{
  const manifest=JSON.parse(fs.readFileSync('public/data/library-manifest.json','utf8'));
- assert.equal(manifest.totalAtoms,30450);
+ assert.equal(manifest.totalAtoms,30452);
  let pending=0;
  for(const meta of manifest.languages){const d=load(meta.id);assert.equal(Object.keys(d.atoms).length,meta.atomCount);const count=Object.values(d.atoms).filter(a=>a.audioReview).length;assert.equal(count,meta.audioPendingReview);pending+=count;}
  assert.equal(pending,469);

@@ -23,7 +23,7 @@ export const LANGUAGE_REALMS: Record<LangId, RealmVisualSpec> = {
   en: {
     realmNameVi: 'Cõi Tinh Hải Anh Ngữ',
     realmTagVi: 'Lam Tinh Tú · La Bàn Cổ',
-    poeticDescVi: 'Xây nền từ vựng cốt lõi đến cụm động từ thực dụng — 4.311 mục từ kèm phiên âm IPA và âm đọc chuẩn tốc độ học.',
+    poeticDescVi: 'Xây nền từ vựng cốt lõi đến cụm động từ thực dụng — 4.312 mục từ kèm phiên âm IPA và âm đọc chuẩn tốc độ học.',
     primaryHex: '#3b6ea8',
     secondaryHex: '#e8c780',
     ringHex: '#cfb06b',
@@ -77,7 +77,7 @@ export const LANGUAGE_REALMS: Record<LangId, RealmVisualSpec> = {
   fr: {
     realmNameVi: 'Cõi Tinh Tú Pháp Ngữ',
     realmTagVi: 'Tím Oải Hương · Paris',
-    poeticDescVi: 'Làm quen âm mũi, nối âm và ngữ điệu thanh lịch theo chuẩn DELF A1–B2 — 1.847 từ kèm ví dụ tự nhiên.',
+    poeticDescVi: 'Làm quen âm mũi, nối âm và ngữ điệu thanh lịch theo chuẩn DELF A1–B2 — 1.848 từ kèm ví dụ tự nhiên.',
     primaryHex: '#7d569e',
     secondaryHex: '#ebd08f',
     ringHex: '#d6b472',

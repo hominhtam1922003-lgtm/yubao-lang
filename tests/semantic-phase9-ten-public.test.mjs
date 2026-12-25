@@ -1,3 +1,4 @@
+import {preCoverageCorpus} from './fixtures/coverage-audio-first-legacy-view.mjs';
 import {preRoots11Corpus} from './fixtures/semantic-phase11-legacy-view.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import {execFileSync} from 'node:child_process';import {build} from 'esbuild';
 import {preSemantic9Corpus,semantic9 as ledger} from './fixtures/semantic-phase9-ten-legacy-view.mjs';
@@ -5,7 +6,7 @@ const read=p=>JSON.parse(fs.readFileSync(p,'utf8')),sha=b=>createHash('sha256').
 
 const langs=Object.keys(ledger.languages),raw=Object.fromEntries(langs.map(l=>[l,fs.readFileSync('public/data/'+l+'-world-compiled.json')]));
 const observe=rel=>{const b=fs.readFileSync('public'+rel);return {sha256:sha(b),bytes:b.length};};
-const corpora=Object.fromEntries(langs.map(l=>[l,JSON.parse(raw[l])]));
+const corpora=Object.fromEntries(langs.map(l=>[l,preCoverageCorpus(JSON.parse(raw[l]))]));
 const before=Object.fromEntries(langs.map(l=>[l,preSemantic9Corpus(corpora[l])]));
 const bundle=await build({stdin:{contents:"export * from './src/core/worldStore';export * from './src/core/lessonIntegrity';export * from './src/core/examEngine';export * from './src/core/audioReviewPolicy';export * from './src/core/adaptiveEngine';",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const m=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
@@ -22,7 +23,7 @@ test('Exact ten semantic records, two changed phonetics guarded, prior corpus by
   if(a.p!==old.p){assert.equal(a.audioReview,'needs-phonetic-verification');assert.equal(m.getExamAtomAudioPath(a,x.lang),null);assert.ok(m.isAtomAudioPending(a));}
  }
  assert.deepEqual(ledger.changes.filter(x=>x.before.p!==x.after.p).map(x=>x.lang+'/'+x.id),['en-AU/bye','en/surgery']);
- const lib=read('public/data/library-manifest.json');assert.equal(lib.totalAtoms,30450);assert.equal(lib.totalLessons,10187);assert.equal(lib.verificationPolicy.compositionPending,687);
+ const lib=read('public/data/library-manifest.json');assert.equal(lib.totalAtoms,30452);assert.equal(lib.totalLessons,10189);assert.equal(lib.verificationPolicy.compositionPending,687);
  assert.equal(lib.verificationPolicy.themePendingVerification,12447);assert.equal(lib.languages.reduce((n,l)=>n+l.sensePendingReview,0),214);assert.equal(lib.languages.reduce((n,l)=>n+l.audioPendingReview,0),469);
 });
 test('Historical proof rejects partial/extra change, altered clip, exact prior topic proof remains intact',()=>{

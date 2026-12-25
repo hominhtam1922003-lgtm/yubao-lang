@@ -29,7 +29,7 @@ test('Exact 16 authorized records, previous hashes, source proof, unchanged IDs,
 
 });
 test('Actual core all eight structural closure counts, prior JA and DE exact comparison, no unrelated graph changes',()=>{
- const expected={zh:[4458,0,4458,13345],en:[1448,101,1347,4013],'en-AU':[524,19,505,1515],ja:[870,421,368,1063],ko:[922,20,902,2706],th:[618,5,613,1837],de:[732,13,719,2160],fr:[615,20,595,1788]};
+ const expected={zh:[4458,0,4458,13345],en:[1449,101,1348,4014],'en-AU':[524,19,505,1515],ja:[870,421,368,1063],ko:[922,20,902,2706],th:[618,5,613,1837],de:[732,13,719,2160],fr:[616,20,596,1789]};
  for(const [lang,e] of Object.entries(expected)){const c=read('public/data/'+lang+'-world-compiled.json');assert.deepEqual(stats(c),e,lang);}
  assert.deepEqual(stats(historical.ja),[870,463,347,1000]);assert.deepEqual(stats(historical.de),[732,14,718,2156]);
 });

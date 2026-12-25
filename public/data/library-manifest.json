@@ -1,18 +1,18 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2026-12-25T18:04:41.388Z",
+  "generatedAt": "2026-12-25T18:31:21.182Z",
   "languageCount": 8,
-  "totalAtoms": 30450,
-  "totalLessons": 10187,
-  "totalBytes": 14680155,
+  "totalAtoms": 30452,
+  "totalLessons": 10189,
+  "totalBytes": 14681275,
   "verificationPolicy": {
-    "automatedChecked": 30450,
+    "automatedChecked": 30452,
     "themePendingVerification": 12447,
     "compositionPending": 687,
     "note": "Storage/declared graph checks and component declarations are not semantic, native pronunciation, or mastery certification.",
     "expertReviewed": 0,
-    "needsHumanReview": 30450,
-    "audioSource": "TTS_GENERATED (Microsoft Neural + Speechify; 0 human-recorded)"
+    "needsHumanReview": 30452,
+    "audioSource": "TTS_GENERATED (Microsoft Neural + Speechify + offline Kokoro/Piper; 0 human-recorded)"
   },
   "languages": [
     {
@@ -51,6 +51,7 @@
         "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
       },
       "quarantinedExamples": 0,
+      "missingExamples": 0,
       "audioPendingReview": 0,
       "audioMachineTextVerifiedPendingNative": 3,
       "readingReferences": 0,
@@ -66,6 +67,7 @@
         "ttsGenerated": 13345,
         "ttsMicrosoftNeural": 3056,
         "ttsSpeechify": 10289,
+        "ttsOffline": 0,
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
@@ -77,51 +79,53 @@
       "version": 2,
       "bcp47": "en-US",
       "scriptMode": "latin",
-      "atomCount": 4311,
-      "lessonCount": 1448,
+      "atomCount": 4312,
+      "lessonCount": 1449,
       "themeCount": 11,
       "themeCoverage": {
-        "classified": 1399,
+        "classified": 1400,
         "unclassified": 2912,
         "pendingVerification": 2912,
-        "fullLessons": 137,
+        "fullLessons": 138,
         "mixedOrUnclassifiedLessons": 1311
       },
       "ringCount": 4,
       "ringLabel": "CEFR",
       "tierCounts": {
-        "1": 2875,
+        "1": 2876,
         "2": 1165,
         "3": 212,
         "4": 59
       },
-      "bytes": 2067278,
-      "sha256": "7b2fc68a89582f99ec6c6cc8d1a3715445255ba4d4c3f1d41bad9e04c865567c",
+      "bytes": 2067819,
+      "sha256": "d7f289c106781e61acf17f1e9c92b9e2239125b3c138240587322b93561e5b35",
       "compositionPending": {
         "pendingAtoms": 287,
         "missingDeclaredAtoms": 287,
         "invalidDeclaredAtoms": 0,
         "pendingLessons": 101,
-        "graphReachableLessons": 1347,
-        "graphReachableAtoms": 4013,
+        "graphReachableLessons": 1348,
+        "graphReachableAtoms": 4014,
         "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
       },
       "quarantinedExamples": 4097,
+      "missingExamples": 1,
       "audioPendingReview": 12,
-      "audioMachineTextVerifiedPendingNative": 0,
+      "audioMachineTextVerifiedPendingNative": 1,
       "readingReferences": 0,
       "sensePendingReview": 5,
       "verificationLevels": {
-        "structureChecked": 4311,
-        "automatedChecked": 4311,
+        "structureChecked": 4312,
+        "automatedChecked": 4312,
         "sourceChecked": 0,
         "expertReviewed": 0,
-        "needsHumanReview": 4311
+        "needsHumanReview": 4312
       },
       "audioProvenance": {
-        "ttsGenerated": 4311,
+        "ttsGenerated": 4312,
         "ttsMicrosoftNeural": 2867,
         "ttsSpeechify": 1444,
+        "ttsOffline": 1,
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
@@ -163,6 +167,7 @@
         "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
       },
       "quarantinedExamples": 1375,
+      "missingExamples": 0,
       "audioPendingReview": 14,
       "audioMachineTextVerifiedPendingNative": 1,
       "readingReferences": 0,
@@ -178,6 +183,7 @@
         "ttsGenerated": 1569,
         "ttsMicrosoftNeural": 1120,
         "ttsSpeechify": 449,
+        "ttsOffline": 0,
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
@@ -219,6 +225,7 @@
         "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
       },
       "quarantinedExamples": 417,
+      "missingExamples": 0,
       "audioPendingReview": 413,
       "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 403,
@@ -234,6 +241,7 @@
         "ttsGenerated": 2563,
         "ttsMicrosoftNeural": 1360,
         "ttsSpeechify": 1203,
+        "ttsOffline": 0,
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
@@ -275,6 +283,7 @@
         "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
       },
       "quarantinedExamples": 2417,
+      "missingExamples": 0,
       "audioPendingReview": 2,
       "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 0,
@@ -290,6 +299,7 @@
         "ttsGenerated": 2764,
         "ttsMicrosoftNeural": 1673,
         "ttsSpeechify": 1091,
+        "ttsOffline": 0,
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
@@ -331,6 +341,7 @@
         "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
       },
       "quarantinedExamples": 1625,
+      "missingExamples": 0,
       "audioPendingReview": 6,
       "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 0,
@@ -346,6 +357,7 @@
         "ttsGenerated": 1852,
         "ttsMicrosoftNeural": 1487,
         "ttsSpeechify": 365,
+        "ttsOffline": 0,
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
@@ -387,6 +399,7 @@
         "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
       },
       "quarantinedExamples": 2006,
+      "missingExamples": 0,
       "audioPendingReview": 3,
       "audioMachineTextVerifiedPendingNative": 1,
       "readingReferences": 0,
@@ -402,6 +415,7 @@
         "ttsGenerated": 2199,
         "ttsMicrosoftNeural": 1513,
         "ttsSpeechify": 686,
+        "ttsOffline": 0,
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
@@ -413,51 +427,53 @@
       "version": 2,
       "bcp47": "fr-FR",
       "scriptMode": "latin",
-      "atomCount": 1847,
-      "lessonCount": 615,
+      "atomCount": 1848,
+      "lessonCount": 616,
       "themeCount": 10,
       "themeCoverage": {
-        "classified": 136,
+        "classified": 137,
         "unclassified": 1711,
         "pendingVerification": 1711,
-        "fullLessons": 9,
+        "fullLessons": 10,
         "mixedOrUnclassifiedLessons": 606
       },
       "ringCount": 4,
       "ringLabel": "DELF",
       "tierCounts": {
-        "1": 1698,
+        "1": 1699,
         "2": 113,
         "3": 24,
         "4": 12
       },
-      "bytes": 819490,
-      "sha256": "44f7bfc7c1c076a4c493c06b9abab7b305a628791706f5c0dd35c235a1666c76",
+      "bytes": 820069,
+      "sha256": "4f05cc17bffbc35b486d439337d7e0f854ac2880454c090ac1a9ee2afcd0fa16",
       "compositionPending": {
         "pendingAtoms": 44,
         "missingDeclaredAtoms": 44,
         "invalidDeclaredAtoms": 0,
         "pendingLessons": 20,
-        "graphReachableLessons": 595,
-        "graphReachableAtoms": 1788,
+        "graphReachableLessons": 596,
+        "graphReachableAtoms": 1789,
         "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
       },
       "quarantinedExamples": 1692,
+      "missingExamples": 1,
       "audioPendingReview": 19,
-      "audioMachineTextVerifiedPendingNative": 0,
+      "audioMachineTextVerifiedPendingNative": 1,
       "readingReferences": 0,
       "sensePendingReview": 0,
       "verificationLevels": {
-        "structureChecked": 1847,
-        "automatedChecked": 1847,
+        "structureChecked": 1848,
+        "automatedChecked": 1848,
         "sourceChecked": 0,
         "expertReviewed": 0,
-        "needsHumanReview": 1847
+        "needsHumanReview": 1848
       },
       "audioProvenance": {
-        "ttsGenerated": 1847,
+        "ttsGenerated": 1848,
         "ttsMicrosoftNeural": 1698,
         "ttsSpeechify": 149,
+        "ttsOffline": 1,
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
