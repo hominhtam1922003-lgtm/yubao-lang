@@ -40,7 +40,7 @@ test('safe sentence exact lexical proof: reject known future and unknown; preser
 });
 test('all eight actual corpora: quiz answer choices and composition tiles use only actual mastered + taught current IDs', {timeout:180000}, () => {
   let total = 0, deferredQuestions = 0;
-  const approved = [...JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/phase4-public.json'),'utf8')).approved,...JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/reachability-phase5-public.json'),'utf8')).repairs,...JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/reachability-phase6-public.json'),'utf8')).repairs];
+  const approved = [...JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/phase4-public.json'),'utf8')).approved,...JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/reachability-phase5-public.json'),'utf8')).repairs,...JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/reachability-phase6-public.json'),'utf8')).repairs,...JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/ja-lexical-phase8-public.json'),'utf8')).groups.flatMap(g=>g.records.map(q=>({...q,lang:'ja'})))];
   for (const lang of ['zh','en','en-AU','ja','ko','th','de','fr']) {
     const corpus=JSON.parse(fs.readFileSync(path.join(root,'public/data',lang+'-world-compiled.json'),'utf8'));
     const learned = new Set();
@@ -107,11 +107,11 @@ test('canonical corpus release cannot reuse the pre-migration service-worker dat
   const sw=fs.readFileSync(path.join(root,'public/sw.js'),'utf8');
   const revision=fs.readFileSync(path.join(root,'src/core/corpusRevision.ts'),'utf8');
   assert.match(app,/world-compiled\.json\?v=\$\{CORPUS_REVISION\}/);
-  assert.match(revision,/CORPUS_REVISION = 'phase7-20261225-58233bb88624'/);
+  assert.match(revision,/CORPUS_REVISION = 'phase8-20261225-059034a3a108'/);
   assert.match(app,/cache: 'no-cache'/);
   assert.match(app,/lang === 'en' && !isCanonicalEnglishCorpus\(data\)/);
   assert.match(app,/confirmCanonicalEnglishCorpus\(data\)/);
-  assert.match(sw,/CACHE_NAME = 'moc-thu-v13-blitz-review-2026-12'/);
+  assert.match(sw,/CACHE_NAME = 'moc-thu-v14-phase8-2026-12'/);
   assert.match(sw,/AUDIO_CACHE_NAME = 'moc-thu-audio-v1'/);
   assert.match(sw,/url\.searchParams\.has\('v'\)/);
 });

@@ -23,9 +23,9 @@ export interface CompiledAtom {
   studyDistractors?: string[]; // contextual distractors, still restricted to mastered IDs
   audioVerification?: 'machine-text-verified-needs-human-review'; // educational playback only; do not score listening/pronunciation
   readingReview?: 'official-context' | 'official-reading-list' | 'special-compound'; // kanji reading reference, not a standalone spoken-answer key
-  senseReview?: 'needs-character-sense-verification' | 'corrected-meaning-needs-reassessment'; // not formal assessed lexical sense until reviewed or reassessed
+  senseReview?: 'needs-character-sense-verification' | 'corrected-meaning-needs-reassessment' | 'needs-composition-sense-verification'; // not formal assessed lexical sense until reviewed or reassessed
   audioReview?: 'needs-phonetic-verification'; // Existing clip retained, but never assessed until reviewed against corrected phonetics
-  exReview?: 'template' | 'phonetics-mismatch'; // raw example retained for editorial review, never learner-facing
+  exReview?: 'template' | 'phonetics-mismatch' | 'prerequisite-pending'; // raw example retained for editorial review, never learner-facing
   ex?: [string, string, string, string]; // [targetSentence, phonetic, vi, audioPath]
 }
 

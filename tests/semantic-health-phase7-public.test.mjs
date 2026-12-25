@@ -1,3 +1,4 @@
+import {phase8,phase7LessonLayout} from './fixtures/phase8-legacy-view.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -61,7 +62,7 @@ test('Corrected text remains studyable with earlier mastered knowledge and no pr
 test('Corrected status preserves full public AU corpus and UI separate from unresolved character readings',()=>{
  for(const lang of ['zh','en','en-AU','ja','ko','th','de','fr']){
   const d=load(lang),h=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
-  assert.equal(h(d.lessons),source.identityDigests[lang].lessons);
+  assert.equal(h(phase7LessonLayout(d)),source.identityDigests[lang].lessons);
   assert.equal(h(Object.keys(d.atoms).sort().map(k=>[k,d.atoms[k].a])),source.identityDigests[lang].audio);
  }
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync('public/data/audio-manifest.json','utf8').replaceAll(String.fromCharCode(13,10),String.fromCharCode(10))).digest('hex'),source.audioManifestSHA256);
@@ -70,5 +71,5 @@ test('Corrected status preserves full public AU corpus and UI separate from unre
  assert.match(ui,/data-testid="meaning-reassessment-pending"/);
  assert.match(ui,/senseReview === 'needs-character-sense-verification'/);
  const m=read('public/data/library-manifest.json');
- assert.equal(m.totalAtoms,30450);assert.equal(m.totalLessons,10181);assert.equal(m.verificationPolicy.compositionPending,700);
+ assert.equal(m.totalAtoms,30450);assert.equal(m.totalLessons,10187);assert.equal(m.verificationPolicy.compositionPending,688);
 });

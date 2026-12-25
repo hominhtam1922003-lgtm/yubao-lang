@@ -1,3 +1,4 @@
+import {phase8,phase7LessonLayout} from './fixtures/phase8-legacy-view.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -21,8 +22,8 @@ test('Phase6 exact evidence-backed 19 previously existing atom IDs, no duplicate
   assert.equal(isUsableExample(q.id,a),true,q.id+' original short example');assert.equal(inspectSentence(d,a.ex[0],new Set([...before,q.id])).safe,true,q.id+' unsafe example');
   assert.equal(lessonPrerequisiteIssue(d,neo,new Set(q.parts)),null);for(const p of new Set(q.parts))assert.ok(lessonPrerequisiteIssue(d,neo,new Set(q.parts.filter(x=>x!==p))));
   const move=ledger.lessonChanges.find(l=>l.atomId===q.id&&l.lang===q.lang);
-  assert.equal(old.id,move.oldLessonId);assert.equal(old.u,move.before.u);assert.equal(old.tu,move.before.tu);assert.equal(old.r,move.before.r);assert.equal(old.t,move.before.t);
-  for(const w of move.before.w.filter(w=>!source.repairs.some(x=>x.lang===q.lang&&x.id===w&&x.oldLesson===q.oldLesson)))assert.ok(old.w.includes(w),q.id+' lost sibling '+w);
+  assert.equal(old.id,move.oldLessonId);assert.equal(old.u,move.before.u);const later=q.lang==='ja'?phase8.lessonChanges.find(x=>x.oldId===old.id):null;const historical=later?.oldBefore??old;assert.equal(historical.tu,move.before.tu);assert.equal(historical.r,move.before.r);assert.equal(historical.t,move.before.t);if(later)assert.deepEqual(old,later.oldAfter);
+  for(const w of move.before.w.filter(w=>!source.repairs.some(x=>x.lang===q.lang&&x.id===w&&x.oldLesson===q.oldLesson)))assert.ok(old.w.includes(w)||(later?.mode==='split'&&later.newLesson.w.includes(w)),q.id+' lost sibling '+w);
  }
  const j=load('ja');assert.equal(inspectSentence(j,'ひらがな？',new Set(['ひらがな'])).safe,true);assert.equal(inspectSentence(j,'ひらがな？',new Set()).safe,false);assert.equal(inspectSentence(j,'ひらがな と 未知',new Set(['ひらがな'])).safe,false);
 });
@@ -60,9 +61,9 @@ test('Newly released residual siblings: earlier exact roots, evidence-corrected 
  for(const [d,ids] of [[en,['go','on','go on']],[au,['out','flat out']]])for(const id of ids){assert.equal(d.atoms[id].audioReview,'needs-phonetic-verification');assert.equal(getExamAtomAudioPath(d.atoms[id],d.lang),null);}
 });
 test('Manifest, registry, tier totals and pending graph after phase6 exactly match 19 fixes, no new atom count',async()=>{
- const m=read('public/data/library-manifest.json'),{LANGUAGE_REGISTRY,getTotalLibraryAtoms,getTotalLibraryLessons}=await mod('src/core/languageRegistry.ts');assert.equal(m.totalAtoms,30450);assert.equal(m.totalLessons,10181);assert.equal(m.verificationPolicy.compositionPending,700);assert.equal(getTotalLibraryAtoms(),30450);assert.equal(getTotalLibraryLessons(),10181);
+ const m=read('public/data/library-manifest.json'),{LANGUAGE_REGISTRY,getTotalLibraryAtoms,getTotalLibraryLessons}=await mod('src/core/languageRegistry.ts');assert.equal(m.totalAtoms,30450);assert.equal(m.totalLessons,10187);assert.equal(m.verificationPolicy.compositionPending,688);assert.equal(getTotalLibraryAtoms(),30450);assert.equal(getTotalLibraryLessons(),10187);
  for(const row of m.languages){const d=load(row.id),r=LANGUAGE_REGISTRY.find(x=>x.id===row.id);assert.equal(r.wordCountHint,row.atomCount);assert.equal(r.lessonCountHint,row.lessonCount);assert.equal(row.compositionPending.pendingAtoms,Object.keys(d.atoms).filter(id=>exactComponents(d,id)===null).length)}
- const en=m.languages.find(x=>x.id==='en'),ja=m.languages.find(x=>x.id==='ja');assert.deepEqual([en.tierCounts[1],en.tierCounts[2],ja.tierCounts[1],ja.tierCounts[2]],[2875,1165,1372,917]);const enBook=LANGUAGE_REGISTRY.find(x=>x.id==='en'),jaBook=LANGUAGE_REGISTRY.find(x=>x.id==='ja');assert.match(enBook.tiersVi[0],/2\.875/);assert.match(enBook.tiersVi[1],/1\.165/);assert.match(jaBook.tiersVi[0],/1\.372/);assert.match(jaBook.tiersVi[1],/917/);const html=fs.readFileSync('index.html','utf8'),manifest=fs.readFileSync('public/manifest.webmanifest','utf8');assert.ok(html.includes('30.450')&&html.includes('10.181')&&manifest.includes('30.450')&&manifest.includes('10.181'));
+ const en=m.languages.find(x=>x.id==='en'),ja=m.languages.find(x=>x.id==='ja');assert.deepEqual([en.tierCounts[1],en.tierCounts[2],ja.tierCounts[1],ja.tierCounts[2]],[2875,1165,1388,901]);const enBook=LANGUAGE_REGISTRY.find(x=>x.id==='en'),jaBook=LANGUAGE_REGISTRY.find(x=>x.id==='ja');assert.match(enBook.tiersVi[0],/2\.875/);assert.match(enBook.tiersVi[1],/1\.165/);assert.match(jaBook.tiersVi[0],/1\.388/);assert.match(jaBook.tiersVi[1],/901/);const html=fs.readFileSync('index.html','utf8'),manifest=fs.readFileSync('public/manifest.webmanifest','utf8');assert.ok(html.includes('30.450')&&html.includes('10.187')&&manifest.includes('30.450')&&manifest.includes('10.187'));
 });
 
 test('A2 independent lexical item unlocks after genuine valid A1 mastery in a small future-repaired fixture',()=>{
@@ -82,7 +83,7 @@ test('A2 independent lexical item unlocks after genuine valid A1 mastery in a sm
 test('All phase5 lesson order/coordinates, audio URL identities and reconciled manifest preserved exactly',()=>{
  const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
  const compare=(a,b)=>{const aa=[...a].map(x=>x.codePointAt(0)),bb=[...b].map(x=>x.codePointAt(0));for(let i=0;i<Math.min(aa.length,bb.length);i++)if(aa[i]!==bb[i])return aa[i]-bb[i];return aa.length-bb.length;};
- for(const [lang,q] of Object.entries(source.identityDigests)){const d=load(lang),old=d.lessons.filter(l=>!q.newLessonIds.includes(l.id));assert.equal(old.length,q.oldLessons);assert.equal(hash(old.map(l=>[l.id,l.r,l.t,l.u,l.tu])),q.oldLessonIdentityOrderSHA256);assert.equal(hash(Object.keys(d.atoms).sort(compare).map(id=>[id,d.atoms[id].a])),q.audioIdentitySHA256);}
+ for(const [lang,q] of Object.entries(source.identityDigests)){const d=load(lang),old=phase7LessonLayout(d).filter(l=>!q.newLessonIds.includes(l.id));assert.equal(old.length,q.oldLessons);assert.equal(hash(old.map(l=>[l.id,l.r,l.t,l.u,l.tu])),q.oldLessonIdentityOrderSHA256);assert.equal(hash(Object.keys(d.atoms).sort(compare).map(id=>[id,d.atoms[id].a])),q.audioIdentitySHA256);}
  const raw=fs.readFileSync('public/data/audio-manifest.json','utf8').replace(/\r\n/g,'\n');assert.equal(createHash('sha256').update(raw).digest('hex'),source.audioManifestSHA256);assert.equal(JSON.parse(raw).totalFiles,32545);
  const au=load('en-AU'),old=au.lessons.find(l=>l.id==='r1-t2-u2');assert.deepEqual(old.br,['fair']);assert.deepEqual(old.w,['fair go']);
 });
