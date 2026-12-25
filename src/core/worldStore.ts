@@ -1,4 +1,4 @@
-import { exactComponents, inspectSentence, lessonPrerequisiteIssue, masteredAtoms, isUsableExample, reviewEligibility, buildRepairChoices } from './lessonIntegrity';
+import { exactComponents, inspectSentence, lessonPrerequisiteIssue, verifiedStudyAtoms, isUsableExample, reviewEligibility, buildRepairChoices, studyOrder, hasRecordedLessonEvidence, correctedSenseKey, hasReassessedSense } from './lessonIntegrity';
 import {
   reviewCardFsrs5,
   type ReviewGrade,
@@ -24,6 +24,7 @@ export interface ProgressSnapshot {
   demotedAtoms: string[];
   bookmarkedAtoms: string[];
   completedLessonIds: string[];
+  reassessedSenseKeys?: string[]; // actual completed lesson evidence for exact corrected meaning/reading version
   blitzRings: number[];
   fsrsDueByAtom: Record<string, string>; // Legacy & fast due index (ISO due date)
   fsrsCardsByAtom?: Record<string, SerializedFsrsCard>; // True FSRS-5 full DSR card state
@@ -278,6 +279,7 @@ export function loadProgress(lang: LangId = 'zh'): ProgressSnapshot {
         demotedAtoms: cleanStrList(p.demotedAtoms),
         bookmarkedAtoms: cleanStrList(p.bookmarkedAtoms),
         completedLessonIds: cleanStrList(p.completedLessonIds),
+        reassessedSenseKeys: cleanStrList(p.reassessedSenseKeys),
         blitzRings: cleanNumList(p.blitzRings),
         fsrsDueByAtom: p.fsrsDueByAtom && typeof p.fsrsDueByAtom === 'object' && !Array.isArray(p.fsrsDueByAtom) ? p.fsrsDueByAtom : {},
         fsrsCardsByAtom: p.fsrsCardsByAtom && typeof p.fsrsCardsByAtom === 'object' && !Array.isArray(p.fsrsCardsByAtom) ? p.fsrsCardsByAtom : {},
@@ -308,6 +310,7 @@ export function loadProgress(lang: LangId = 'zh'): ProgressSnapshot {
     demotedAtoms: [],
     bookmarkedAtoms: [],
     completedLessonIds: [],
+    reassessedSenseKeys: [],
     blitzRings: [],
     fsrsDueByAtom: {},
     fsrsCardsByAtom: {},
@@ -328,16 +331,18 @@ export function saveProgress(snap: ProgressSnapshot, lang: LangId = 'zh'): void 
   }
 }
 
-export function getSavedProgressSummaryByLang(): Record<LangId, { lessons: number; xp: number; due: number }> {
-  const nowMs = Date.now();
-  const out = {} as Record<LangId, { lessons: number; xp: number; due: number }>;
-  for (const id of ALL_LANG_IDS) {
-    const p = loadProgress(id);
-    let due = 0;
-    for (const iso of Object.values(p.fsrsDueByAtom)) {
-      if (Date.parse(iso) <= nowMs) due++;
+export type ShelfProgress = { lessons: number; xp: number; due: number; validated: boolean };
+export function getSavedProgressSummaryByLang(corpora?: ReadonlyMap<LangId,CompiledCorpus>): Record<LangId,ShelfProgress> {
+  const out = {} as Record<LangId,ShelfProgress>;
+  for(const id of ALL_LANG_IDS) {
+    const p=loadProgress(id), corpus=corpora?.get(id);
+    if(corpus) {
+      const e=evaluateLessons(corpus,p,'ring-wave');
+      out[id]={lessons:Object.values(e.tierDone).reduce((sum,n)=>sum+n,0),xp:p.xp,due:e.dueCount,validated:true};
+    } else {
+      // History is not a claim of current verified mastery across changed curricula.
+      out[id]={lessons:p.completedLessonIds.length,xp:p.xp,due:0,validated:false};
     }
-    out[id] = { lessons: p.completedLessonIds.length, xp: p.xp, due };
   }
   return out;
 }
@@ -346,12 +351,18 @@ export function completeLesson(
   snap: ProgressSnapshot,
   lesson: CompiledLesson,
   lang: LangId = 'zh',
+  corpus?: CompiledCorpus,
 ): ProgressSnapshot {
+  const canonical = corpus?.lessons.find(l => l.id === lesson.id);
+  if (!corpus || (corpus.lang ?? 'zh') !== lang || !canonical || canonical.r !== lesson.r || canonical.t !== lesson.t || canonical.w.length !== lesson.w.length || canonical.w.some((id,i)=>id!==lesson.w[i]) || lessonPrerequisiteIssue(corpus,canonical,verifiedStudyAtoms(corpus,snap))) return snap;
   const verified = new Set(snap.verifiedAtoms);
   const provisional = new Set(snap.provisionalAtoms);
   const demoted = new Set(snap.demotedAtoms);
   const completed = new Set(snap.completedLessonIds);
-  const alreadyCompleted = completed.has(lesson.id);
+  const recorded = hasRecordedLessonEvidence(corpus,snap);
+  const alreadyCompleted = completed.has(lesson.id) || lesson.w.every(id => recorded.has(id) && verified.has(id));
+  const reassessment = alreadyCompleted && lesson.w.some(id => !hasReassessedSense(id,corpus.atoms[id],snap));
+  const reassessed = new Set(snap.reassessedSenseKeys ?? []);
   const dueMap = { ...snap.fsrsDueByAtom };
   const cardsMap: Record<string, SerializedFsrsCard> = { ...(snap.fsrsCardsByAtom ?? {}) };
   const now = new Date();
@@ -361,6 +372,8 @@ export function completeLesson(
     verified.add(id);
     provisional.delete(id);
     demoted.delete(id);
+    const atom = corpus.atoms[id];
+    if (atom.senseReview === 'corrected-meaning-needs-reassessment') reassessed.add(correctedSenseKey(id,atom));
     const { card } = reviewCardFsrs5(cardsMap[id], 'good', dueMap[id], now);
     cardsMap[id] = card;
     dueMap[id] = card.due;
@@ -369,7 +382,7 @@ export function completeLesson(
   const dayMeta = recordStudyDay(snap, alreadyCompleted ? 0 : 1, now);
   const prevTodayIds = snap.todayDate === dayMeta.todayDate ? (snap.todayCompletedIds ?? []) : [];
   const alreadyReplayedToday = prevTodayIds.includes(lesson.id);
-  const xpAward = !alreadyCompleted ? 30 : alreadyReplayedToday ? 0 : 10;
+  const xpAward = reassessment ? 0 : !alreadyCompleted ? 30 : alreadyReplayedToday ? 0 : 10;
   const nextTodayIds = alreadyReplayedToday ? prevTodayIds : [...prevTodayIds, lesson.id];
 
   const next: ProgressSnapshot = {
@@ -378,6 +391,7 @@ export function completeLesson(
     demotedAtoms: [...demoted],
     bookmarkedAtoms: snap.bookmarkedAtoms ?? [],
     completedLessonIds: [...completed],
+    reassessedSenseKeys: [...reassessed],
     blitzRings: snap.blitzRings,
     fsrsDueByAtom: dueMap,
     fsrsCardsByAtom: cardsMap,
@@ -523,6 +537,7 @@ export function resetProgress(lang: LangId = 'zh'): ProgressSnapshot {
     demotedAtoms: [],
     bookmarkedAtoms: [],
     completedLessonIds: [],
+    reassessedSenseKeys: [],
     blitzRings: [],
     fsrsDueByAtom: {},
     fsrsCardsByAtom: {},
@@ -552,137 +567,50 @@ export interface EvaluatedTreeState {
   dueCount: number;
 }
 
-export function evaluateLessons(
-  corpus: CompiledCorpus,
-  snap: ProgressSnapshot,
-  mode: LockMode,
-): EvaluatedTreeState {
-  const verified = new Set(snap.verifiedAtoms);
-  const provisional = new Set(snap.provisionalAtoms);
-  const demoted = new Set(snap.demotedAtoms);
-  const completed = new Set(snap.completedLessonIds);
-  const nowMs = Date.now();
-
-  const isAtomOk = (id: string) => !demoted.has(id) && (verified.has(id) || provisional.has(id));
-  const isLessonDone = (l: CompiledLesson) => {
-    if (l.w.some((id) => demoted.has(id))) return false;
-    return l.w.length > 0 && l.w.every((id) => verified.has(id) && !demoted.has(id));
-  };
-
-  const ordered =
-    mode === 'full-tree'
-      ? [...corpus.lessons].sort((a, b) => a.t - b.t || a.r - b.r || a.tu - b.tu)
-      : corpus.lessons;
-
-  const doneMap = new Map<string, boolean>();
-  const tierDone: Record<WorldTier, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
-  const tierTotal: Record<WorldTier, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
-  const firstUndone = new Map<string, CompiledLesson>();
-
-  for (const l of ordered) {
-    tierTotal[l.t]++;
-    const d = isLessonDone(l);
-    doneMap.set(l.id, d);
-    if (d) tierDone[l.t]++;
-    else {
-      const gk = mode === 'ring-wave' ? `r${l.r}:t${l.t}` : `all:t${l.t}`;
-      if (!firstUndone.has(gk)) firstUndone.set(gk, l);
-    }
-  }
-
+export function evaluateLessons(corpus: CompiledCorpus, snap: ProgressSnapshot, mode: LockMode): EvaluatedTreeState {
+  const learned = verifiedStudyAtoms(corpus, snap);
+  const ordered = studyOrder(corpus, mode);
+  const tierDone: Record<WorldTier, number> = {1:0,2:0,3:0,4:0};
+  const tierTotal: Record<WorldTier, number> = {1:0,2:0,3:0,4:0};
   const statusByLesson = new Map<string, LessonVisualStatus>();
-  const lockReasonByLesson = new Map<string, string>();
+  const lockReasonByLesson = new Map<string,string>();
+  const structuralMemo = new Map<string,string|null>();
   let nextActiveLesson: CompiledLesson | null = null;
-  let upcomingBudget = 5;
-  const actuallyMastered = masteredAtoms(snap);
-
-  for (const l of ordered) {
-    const done = doneMap.get(l.id) ?? false;
-    let lockReason = '';
-
-    if (!done) {
-      if (mode === 'ring-wave') {
-        for (let pr = 1; pr < l.r && !lockReason; pr++) {
-          for (const pt of [1, 2, 3, 4] as const) {
-            const blk = firstUndone.get(`r${pr}:t${pt}`);
-            if (blk) {
-              lockReason = `Hoàn tất Vòng ${pr} · Tầng ${pt} (Bài #${blk.tu}) trước khi mở Vòng ${l.r}.`;
-              break;
-            }
-          }
-        }
-        if (!lockReason && l.t > 1) {
-          for (let pt = 1; pt < l.t; pt++) {
-            const blk = firstUndone.get(`r${l.r}:t${pt}`);
-            if (blk) {
-              lockReason = `Khóa cấu thành Vòng ${l.r}: học xong 100% Tầng ${pt} mới mở Tầng ${l.t}.`;
-              break;
-            }
-          }
-        }
-      } else if (l.t > 1) {
-        for (let pt = 1; pt < l.t; pt++) {
-          const blk = firstUndone.get(`all:t${pt}`);
-          if (blk) {
-            lockReason = `Khóa Toàn Kho: hoàn tất 100% Tầng ${pt} mới mở khóa Tầng ${l.t}.`;
-            break;
-          }
-        }
-      }
-      if (!lockReason && l.t >= 2) {
-        for (const w of l.w) {
-          const bad = getAtomComponents(w, corpus).find((c) => demoted.has(c));
-          if (bad) {
-            lockReason = `Từ gốc chưa qua kiểm chứng — cần ôn lại ở Tầng 1 trước.`;
-            break;
-          }
-        }
-      }
-    }
-
-    if (!lockReason) lockReason = lessonPrerequisiteIssue(corpus, l, actuallyMastered) ?? '';
-    if (lockReason) lockReasonByLesson.set(l.id, lockReason);
-
-    if (done && !lockReason) {
-      const hasDue = l.w.some((id) => snap.fsrsDueByAtom[id] && Date.parse(snap.fsrsDueByAtom[id]) <= nowMs);
-      const isProv = l.w.some((id) => provisional.has(id) && !verified.has(id));
-      statusByLesson.set(l.id, hasDue ? 'due' : isProv ? 'provisional' : 'verified');
-    } else if (lockReason) {
-      statusByLesson.set(l.id, 'locked');
+  const now = Date.now();
+  const due = (id:string) => { const date = snap.fsrsCardsByAtom?.[id]?.due ?? snap.fsrsDueByAtom[id]; return !!date && Date.parse(date) <= now; };
+  for (const lesson of ordered) {
+    tierTotal[lesson.t]++;
+    const reason = lessonPrerequisiteIssue(corpus,lesson,learned,structuralMemo);
+    if (reason) {
+      lockReasonByLesson.set(lesson.id,reason);
+      statusByLesson.set(lesson.id,'locked');
+    } else if (lesson.w.every(id=>learned.has(id))) {
+      tierDone[lesson.t]++;
+      statusByLesson.set(lesson.id,lesson.w.some(due)?'due':'verified');
     } else if (!nextActiveLesson) {
-      nextActiveLesson = l;
-      statusByLesson.set(l.id, 'active');
-    } else if (upcomingBudget > 0) {
-      upcomingBudget--;
-      statusByLesson.set(l.id, 'upcoming');
+      nextActiveLesson = lesson;
+      statusByLesson.set(lesson.id,'active');
     } else {
-      statusByLesson.set(l.id, 'locked');
+      // Ranking controls the next recommended lesson, not the gate. Unrelated
+      // previous tiers/rings must not block an independently eligible lesson.
+      statusByLesson.set(lesson.id,'available');
     }
   }
-
-  let dueCount = 0;
-  for (const iso of Object.values(snap.fsrsDueByAtom)) {
-    if (Date.parse(iso) <= nowMs) dueCount++;
-  }
-  const totalDone = tierDone[1] + tierDone[2] + tierDone[3] + tierDone[4];
-  const overallProgress01 = corpus.lessons.length ? totalDone / corpus.lessons.length : 0;
-
-  return {
-    statusByLesson,
-    lockReasonByLesson,
-    nextActiveLesson,
-    tierDone,
-    tierTotal,
-    overallProgress01,
-    dueCount,
-  };
+  const totalDone = tierDone[1]+tierDone[2]+tierDone[3]+tierDone[4];
+  return {statusByLesson,lockReasonByLesson,nextActiveLesson,tierDone,tierTotal,overallProgress01:corpus.lessons.length ? totalDone/corpus.lessons.length : 0,dueCount:[...learned].filter(due).length};
 }
 
+export function exactTypedRecall(input:string,target:string):boolean {
+  const normalize=(v:string)=>v.normalize('NFC').trim().replace(/\s+/gu,' ');
+  return !!normalize(input)&&normalize(input)===normalize(target);
+}
 export interface QuizQuestion {
   atomId: string;
   atom: CompiledAtom;
   kind: 'hz-to-vi' | 'vi-to-hz' | 'listen-to-hz' | 'context-cloze' | 'compose-word';
   scaffold: 'guided' | 'recall';
+  mandatoryTyping?: boolean;
+  typingPrompt?: string;
   options: { label: string; sub?: string; meaning?: string; value: string; correct: boolean }[];
   clozeSentence?: { maskedZh: string; maskedPinyin?: string; fullPinyin?: string; vi: string; fullZh: string; audio?: string };
   composeTiles?: { id: string; char: string; hint: string; meaning?: string }[];
@@ -888,7 +816,18 @@ export function buildZeroLeakQuiz(
     }
   });
 
-  return [...guidedRound, ...recallRound];
+  // A lone visible answer is not evidence of recall. Use exact unassisted typed
+  // retrieval instead, with only the current taught lexical entry as the answer.
+  const prepared = [...guidedRound, ...recallRound].map(q => {
+    if (q.kind === 'compose-word' || q.options.length >= 2) return q;
+    const gloss = cleanShortGloss(q.atom.v);
+    const escaped = q.atomId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const alphabetic = /^[\p{Script=Latin}\p{N}\s'-]+$/u.test(q.atomId);
+    const target = new RegExp(alphabetic ? `(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])` : escaped, 'giu');
+    const prompt = gloss.replace(target,'…').trim();
+    return {...q,kind:'vi-to-hz' as const,options:[],clozeSentence:undefined,mandatoryTyping:true,typingPrompt:prompt};
+  });
+  return prepared.some(q=>q.mandatoryTyping&&!/[\p{L}\p{N}]/u.test(q.typingPrompt??'')) ? [] : prepared;
 }
 
 export const BLITZ_REVIEW_SIZE = 20;
@@ -924,21 +863,19 @@ export function planBlitzReview(
   if (!Array.isArray(progress?.verifiedAtoms) || !Array.isArray(progress?.provisionalAtoms) || !Array.isArray(progress?.demotedAtoms) || !Array.isArray(progress?.completedLessonIds) || !Array.isArray(progress?.blitzRings)) {
     return { items: [], eligible: 0, legacyUnconfirmed: 0, reason: 'insufficient-verified' };
   }
-  const learned = masteredAtoms(progress);
-  for (const id of progress.provisionalAtoms) learned.delete(id); // contradictory legacy/import state fails closed
+  const learned = verifiedStudyAtoms(corpus, progress);
   const oldBlitzRings = new Set(progress.blitzRings);
-  const completed = new Set(progress.completedLessonIds);
-  const confirmedByLesson = new Set(corpus.lessons.filter(l => completed.has(l.id)).flatMap(l => l.w));
+  const confirmedByLesson = hasRecordedLessonEvidence(corpus,progress);
   let legacyUnconfirmed = 0;
   const rooted = [...new Set(corpus.lessons.filter(l => l.t === 1 && l.r <= ring).flatMap(l => l.w.filter(id => corpus.atoms[id]?.r === l.r && corpus.atoms[id]?.t === l.t)))];
   const pool = rooted.filter(id => {
     const a = corpus.atoms[id];
-    if (!a || a.r > ring || a.t !== 1 || a.senseReview || !learned.has(id) || !cleanShortGloss(a.v)) return false;
-    if (oldBlitzRings.has(a.r) && !confirmedByLesson.has(id)) {
+    if (!a || a.r > ring || a.t !== 1 || a.senseReview || !cleanShortGloss(a.v)) return false;
+    if (oldBlitzRings.has(a.r) && progress.verifiedAtoms.includes(id) && !confirmedByLesson.has(id)) {
       if (a.r === ring) legacyUnconfirmed++;
       return false;
     }
-    return true;
+    return learned.has(id);
   });
   const targets = pool.filter(id => corpus.atoms[id].r === ring);
   if (targets.length < limit) return {items: [], eligible: targets.length, legacyUnconfirmed, reason: 'insufficient-verified'};

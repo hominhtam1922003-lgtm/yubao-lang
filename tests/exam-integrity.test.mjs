@@ -9,7 +9,7 @@ import {
 
 const languages = ['zh', 'en', 'en-AU', 'ja', 'ko', 'th', 'de', 'fr'];
 const load = lang => JSON.parse(fs.readFileSync(new URL('../public/data/' + lang + '-world-compiled.json', import.meta.url), 'utf8'));
-const snap = (verifiedAtoms = [], demotedAtoms = []) => ({ verifiedAtoms, demotedAtoms });
+const snap = (corpus, verifiedAtoms = [], demotedAtoms = []) => ({ verifiedAtoms, demotedAtoms, completedLessonIds:corpus.lessons.filter(l=>l.w.some(id=>verifiedAtoms.includes(id))).map(l=>l.id) });
 const firstRingRoots = (corpus, count = 120) => [...new Set(corpus.lessons.filter(l => l.r === 1 && l.t === 1).flatMap(l => l.w))].slice(0, count);
 const normalized = s => String(s).normalize('NFKC').toLowerCase().replace(/[’‘]/g, "'").trim();
 const phoneticKeys = p => new Set(normalized(p).split(/\s*[·;|]\s*|\s+\/\s+/u).map(x => x.replace(/[\[\]\/]/g, '').trim()).filter(Boolean));
@@ -18,7 +18,7 @@ test('Fresh users cannot start an assessment at any ring in eight real corpora',
   for (const lang of languages) {
     const corpus = load(lang);
     for (const ring of [...new Set(corpus.lessons.map(l => l.r))]) {
-      const plan = buildExamPlan(corpus, snap(), ring, 21);
+      const plan = buildExamPlan(corpus, snap(corpus), ring, 21);
       assert.equal(plan.questions.length, 0, lang + ' ring ' + ring);
       assert.equal(plan.eligible, 0);
       assert.ok(plan.reason);
@@ -30,12 +30,12 @@ test('Insufficient, demoted and out-of-range progress cannot masquerade as acqui
   for (const lang of languages) {
     const corpus = load(lang), roots = firstRingRoots(corpus, 12);
     const late = corpus.lessons.find(l => l.r > 1)?.w[0];
-    const progress = snap([...roots, late, 'fake-id'], [roots[0]]);
+    const progress = snap(corpus,[...roots, late, 'fake-id'], [roots[0]]);
     const eligible = getMasteredExamIds(corpus, progress, 1);
     assert.equal(eligible.length, 11, lang);
     assert.ok(!eligible.includes(roots[0]) && !eligible.includes(late));
     assert.ok(buildExamPlan(corpus, progress, 1, 5).reason);
-    assert.ok(buildExamPlan(corpus, snap(firstRingRoots(corpus)), 2, 5).reason, lang + ' must not label a ring 1-only test as ring 2');
+    assert.ok(buildExamPlan(corpus, snap(corpus,firstRingRoots(corpus)), 2, 5).reason, lang + ' must not label a ring 1-only test as ring 2');
   }
 });
 
@@ -45,15 +45,15 @@ test('Verified compound eligibility requires all verified prerequisite IDs; reje
   assert.ok(atomId);
   const parts = corpus.atoms[atomId].parts ?? [...atomId];
   const ring = Math.max(corpus.atoms[atomId].r, ...parts.map(id => corpus.atoms[id].r));
-  assert.ok(!getMasteredExamIds(corpus, snap([atomId, parts[0]]), ring).includes(atomId));
-  assert.ok(!getMasteredExamIds(corpus, snap([atomId, ...parts], [parts[0]]), ring).includes(atomId));
-  assert.ok(getMasteredExamIds(corpus, snap([atomId, ...parts]), ring).includes(atomId));
+  assert.ok(!getMasteredExamIds(corpus, snap(corpus,[atomId, parts[0]]), ring).includes(atomId));
+  assert.ok(!getMasteredExamIds(corpus, snap(corpus,[atomId, ...parts], [parts[0]]), ring).includes(atomId));
+  assert.ok(getMasteredExamIds(corpus, snap(corpus,[atomId, ...parts]), ring).includes(atomId));
   const en = load('en');
   const missingId = Object.keys(en.atoms).find(id => en.atoms[id].t > 1 && !en.atoms[id].parts?.length);
   assert.ok(missingId);
-  assert.ok(!getMasteredExamIds(en, snap([missingId]), 4).includes(missingId));
+  assert.ok(!getMasteredExamIds(en, snap(en,[missingId]), 4).includes(missingId));
   const modified = {...corpus, atoms: {...corpus.atoms, [atomId]: {...corpus.atoms[atomId], parts: [atomId, 'missing-id']}}};
-  assert.ok(!getMasteredExamIds(modified, snap([atomId, ...parts]), ring).includes(atomId));
+  assert.ok(!getMasteredExamIds(modified, snap(corpus,[atomId, ...parts]), ring).includes(atomId));
 });
 
 test('Eight real language pools produce exactly 12 unique, mastered exam targets without option/replay leakage', () => {
@@ -63,7 +63,7 @@ test('Eight real language pools produce exactly 12 unique, mastered exam targets
     const mastered = firstRingRoots(corpus, 160);
     assert.ok(mastered.length >= 12, lang + ' fixture must be sufficiently learned');
     for (const seed of [2, 5, 17]) {
-      const plan = buildExamPlan(corpus, snap(mastered), 1, seed);
+      const plan = buildExamPlan(corpus, snap(corpus,mastered), 1, seed);
       assert.equal(plan.reason, null, lang + ': ' + plan.reason);
       assert.equal(plan.questions.length, QUESTION_COUNT);
       assert.equal(new Set(plan.questions.map(q => normalized(q.atomId))).size, QUESTION_COUNT);
@@ -98,7 +98,7 @@ test('Eight real language pools produce exactly 12 unique, mastered exam targets
           }
         }
       }
-      assert.deepEqual(buildExamPlan(corpus, snap(mastered), 1, seed), plan);
+      assert.deepEqual(buildExamPlan(corpus, snap(corpus,mastered), 1, seed), plan);
       verifiedPlans++;
     }
   }
@@ -110,7 +110,7 @@ test('No substitute audio or truncated plan when candidate locale audio is inval
   const roots = firstRingRoots(original, 80);
   const altered = {...original, atoms: {...original.atoms}};
   for (const id of roots) altered.atoms[id] = {...altered.atoms[id], a: '/audio/v1/de/words/1234567890abcdef1234.mp3'};
-  const plan = buildExamPlan(altered, snap(roots), 1, 10);
+  const plan = buildExamPlan(altered, snap(altered,roots), 1, 10);
   assert.ok(plan.eligible >= QUESTION_COUNT);
   assert.ok(plan.reason);
   assert.equal(plan.questions.length, 0);
@@ -123,7 +123,7 @@ test('Known answer leakage: repeated English target and Chinese character are de
   assert.equal(containsExamTarget('The sooner you start, the sooner you will get there.', 'the'), true);
   assert.equal(containsExamTarget('哥哥比我高一点儿。', '高'), true);
   assert.equal(containsExamTarget('catapult', 'cat'), false);
-  const corpus = load('zh'), plan = buildExamPlan(corpus, snap(firstRingRoots(corpus, 160)), 1, 5);
+  const corpus = load('zh'), plan = buildExamPlan(corpus, snap(corpus,firstRingRoots(corpus, 160)), 1, 5);
   assert.ok(plan.questions.every(q => q.skill !== 'context'));
   assert.ok(plan.questions.every(q => q.skill === 'listening' || q.audioRelPath === undefined));
 });
@@ -133,7 +133,7 @@ test('Known homophones and overlapping meanings cannot appear together in listen
   const roots = [...new Set(['医','一', ...firstRingRoots(corpus, 120)])];
   let assessments = 0;
   for (let seed = 1; seed <= 12; seed++) {
-    const plan = buildExamPlan(corpus, snap(roots), 1, seed);
+    const plan = buildExamPlan(corpus, snap(corpus,roots), 1, seed);
     assert.equal(plan.reason, null);
     for (const q of plan.questions.filter(q => q.skill === 'listening')) {
       const ids = q.options.map(o => o.value);
@@ -145,7 +145,7 @@ test('Known homophones and overlapping meanings cannot appear together in listen
 });
 
 test('Overall 9/12 is not enough when a skill is failed; per-skill threshold holds', () => {
-  const c = load('en'), q = buildExamPlan(c, snap(firstRingRoots(c)), 1, 2).questions;
+  const c = load('en'), q = buildExamPlan(c, snap(c,firstRingRoots(c)), 1, 2).questions;
   assert.equal(q.length, QUESTION_COUNT);
   const responses = Object.fromEntries(q.map(x => [x.id, {status:'answered', value:x.atomId}]));
   assert.ok(scoreExam(q, responses).passed);
@@ -166,7 +166,7 @@ test('Overall 9/12 is not enough when a skill is failed; per-skill threshold hol
 });
 
 test('Audio failure, missing answers and invalid choices are never wrong answers or valid passes', () => {
-  const c = load('th'), q = buildExamPlan(c, snap(firstRingRoots(c)), 1, 7).questions;
+  const c = load('th'), q = buildExamPlan(c, snap(c,firstRingRoots(c)), 1, 7).questions;
   assert.equal(q.length, QUESTION_COUNT);
   const responses = Object.fromEntries(q.map(x => [x.id, {status:'answered', value:x.atomId}]));
   const listen = q.find(x => x.skill === 'listening');

@@ -49,7 +49,7 @@ test('Fresh or completed-only profiles cannot jump; ideal earlier study opens ac
  const d=load();
  for(const g of source.groups){
   const neo=d.lessons.find(l=>l.id===(g.newId??g.old)),fake=snap([],[g.old,neo.id]);
-  assert.ok(studyGate(d,neo,new Set(),evaluateLessons(d,fake,'ring-wave').statusByLesson));
+  assert.equal(studyGate(d,neo,new Set(),evaluateLessons(d,fake,'ring-wave').statusByLesson),null);assert.notEqual(evaluateLessons(d,fake,'ring-wave').statusByLesson.get(neo.id),'verified');
   const before=d.lessons.slice(0,d.lessons.indexOf(neo)),known=new Set(),done=[];
   for(const l of before){if(!lessonPrerequisiteIssue(d,l,known)){l.w.forEach(k=>known.add(k));done.push(l.id)}}
   const p=snap(known,done),s=evaluateLessons(d,p,'ring-wave');assert.equal(studyGate(d,neo,known,s.statusByLesson),null,neo.id);assert.equal(s.nextActiveLesson?.id,neo.id);
@@ -61,8 +61,8 @@ test('Fresh or completed-only profiles cannot jump; ideal earlier study opens ac
 test('Existing IDs, old full-group completion, bookmarks and XP remain; 4 residual false relations fail closed even with former mastery',()=>{
  const d=load();
  for(const m of ledger.lessonChanges){
-  const old=d.lessons.find(l=>l.id===m.oldId),neo=d.lessons.find(l=>l.id===m.newLesson.id),prior=d.lessons.slice(0,d.lessons.indexOf(neo)),known=new Set(prior.filter(l=>l.t===1).flatMap(l=>l.w)),p=snap(new Set([...known,...m.oldBefore.w]),[m.oldId]);p.bookmarkedAtoms=[...m.oldBefore.w];const before=JSON.stringify(p);
-  const states=evaluateLessons(d,p,'ring-wave').statusByLesson;assert.equal(states.get(old.id),lessonPrerequisiteIssue(d,old,new Set(p.verifiedAtoms))?'locked':'verified');assert.equal(states.get(neo.id),'verified');assert.ok(p.completedLessonIds.includes(m.oldId)&&m.oldBefore.w.every(w=>p.verifiedAtoms.includes(w))); assert.equal(JSON.stringify(p),before);assert.equal(p.xp,4321);
+  const old=d.lessons.find(l=>l.id===m.oldId),neo=d.lessons.find(l=>l.id===m.newLesson.id),prior=d.lessons.slice(0,d.lessons.indexOf(neo)),known=new Set(prior.filter(l=>l.t===1).flatMap(l=>l.w)),p=snap(new Set([...known,...m.oldBefore.w]),[m.oldId,...prior.filter(l=>l.t===1).map(l=>l.id)]);p.bookmarkedAtoms=[...m.oldBefore.w];const before=JSON.stringify(p);
+  const states=evaluateLessons(d,p,'ring-wave').statusByLesson;if(old.id!==neo.id)assert.notEqual(states.get(old.id),'due');assert.equal(states.get(neo.id),'verified');assert.ok(p.completedLessonIds.includes(m.oldId)&&m.oldBefore.w.every(w=>p.verifiedAtoms.includes(w))); assert.equal(JSON.stringify(p),before);assert.equal(p.xp,4321);
   if(m.mode==='relocate')assert.equal(studyGate(d,neo,new Set(p.verifiedAtoms),states),null);
   // A historical completed ID alone is never evidence for the moved words.
   const fake=snap([],[old.id]);assert.notEqual(evaluateLessons(d,fake,'ring-wave').statusByLesson.get(neo.id),'verified');
@@ -71,7 +71,7 @@ test('Existing IDs, old full-group completion, bookmarks and XP remain; 4 residu
  for(const q of source.quarantine){
   const a=d.atoms[q.id],l=d.lessons.find(l=>l.w.includes(q.id));assert.ok(lessonPrerequisiteIssue(d,l,all),q.id+' invalid relation exposed');
   const p=snap([...q.parts,q.id,...l.w],[l.id]);assert.ok(studyGate(d,l,new Set(p.verifiedAtoms),evaluateLessons(d,p,'ring-wave').statusByLesson));
-  const roots=d.lessons.filter(x=>x.r===1&&x.t===1).slice(0,90).flatMap(x=>x.w),plan=buildExamPlan(d,snap([...new Set([...roots,...p.verifiedAtoms])]),1,4);
+  const roots=d.lessons.filter(x=>x.r===1&&x.t===1).slice(0,90).flatMap(x=>x.w),plan=buildExamPlan(d,snap([...new Set([...roots,...p.verifiedAtoms])],d.lessons.filter(l=>l.w.some(id=>roots.includes(id))).map(l=>l.id)),1,4);
   assert.ok(plan.questions.every(z=>z.atomId!==q.id&&z.options.every(o=>o.value!==q.id)));
  }
 });

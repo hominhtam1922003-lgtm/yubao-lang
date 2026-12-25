@@ -57,7 +57,7 @@ import {
 } from '../core/worldStore';
 import { playHanziAudio } from '../core/audio';
 import { playBookChime, playPageFlipSound } from '../core/pageSound';
-import { startReviewPass, inspectReviewPass, rateReviewPass, type ReviewPass, lessonMatchesTheme, masteredAtoms, planThemeLessons, studyGate, themeCoverage, topicReviewMasteredAtoms, verifiedThemeReviewIds, reviewEligibility } from '../core/lessonIntegrity';
+import { startReviewPass, inspectReviewPass, rateReviewPass, type ReviewPass, lessonMatchesTheme, verifiedStudyAtoms, planThemeLessons, studyGate, themeCoverage, topicReviewMasteredAtoms, verifiedThemeReviewIds, reviewEligibility } from '../core/lessonIntegrity';
 import {resolveLastOpenLesson} from '../core/resumeStore';
 import { describeCurriculumStatus } from '../core/progressionPresentation';
 import { type AuthSessionState } from '../core/authClient';
@@ -424,7 +424,7 @@ export function TableOfContentsSpread({
     () => themesList.find((t) => t.id === selectedThemeId) ?? null,
     [themesList, selectedThemeId],
   );
-  const learned = useMemo(() => masteredAtoms(progress), [progress]);
+  const learned = useMemo(() => verifiedStudyAtoms(corpus,progress), [corpus,progress]);
   const topicLearned = useMemo(() => topicReviewMasteredAtoms(corpus, progress), [corpus, progress]);
   const coverage = useMemo(() => themeCoverage(corpus), [corpus]);
   const themeWordCounts = useMemo(() => {
@@ -698,10 +698,10 @@ export function TableOfContentsSpread({
           <div className="bk-lock-banner" role="status" data-testid="curriculum-waiting" data-kind={curriculumStatus.kind}>
             <Lock size={18} />
             <div className="bk-lock-copy">
-              <strong>{curriculumStatus.kind === 'review-required' ? 'Đang chờ kiểm định nội dung' : 'Cần xác thực nền tảng'}</strong>
+              <strong>{curriculumStatus.kind === 'review-required' ? 'Đang chờ kiểm định nội dung' : 'Cần xác thực nền tảng trực tiếp'}</strong>
               <span>{curriculumStatus.kind === 'review-required'
                 ? `${curriculumStatus.structuralCount} bài cần kiểm định; những bài phụ thuộc tạm khóa. Tiến độ đã xác thực được giữ nguyên.`
-                : 'Chưa hoàn tất sách. Hãy ôn lại các từ đã học để xác thực nền tảng.'}</span>
+                : 'Chưa hoàn tất sách. Chỉ những bài phụ thuộc vào nền tảng chưa xác thực mới bị khóa.'}</span>
             </div>
             {curriculumStatus.verifiedReviewIds.length > 0 && <button type="button" className="bk-mini-btn is-accent" data-testid="btn-waiting-review" onClick={() => { setReviewDeckMode('verified'); beginReviewPass(); navigatePanel('review'); }}>Ôn từ đã xác thực</button>}
             <button type="button" className="bk-mini-btn" onClick={onReturnToShelf}>Về tủ sách</button>
@@ -799,7 +799,7 @@ export function TableOfContentsSpread({
           <div className="bk-panel" data-testid="panel-chapters">
             <div className="bk-page-head">
               <span className="bk-running-head">CHƯƠNG & BÀI HỌC</span>
-              <div className="bk-mode-switch" role="group" aria-label="Chế độ mở khóa">
+              <div className="bk-mode-switch" role="group" aria-label="Thứ tự đề xuất bài học">
                 <button
                   type="button"
                   aria-pressed={profile.lockMode === 'ring-wave'}
@@ -826,6 +826,8 @@ export function TableOfContentsSpread({
                 </button>
               </div>
             </div>
+
+            <p className="bk-quiz-note" data-testid="component-gate-policy">Vòng và tầng là thứ tự gợi ý. Mỗi bài mở khi đủ đúng đơn vị nền tảng đã xác thực; bài không liên quan không khóa đường học.</p>
 
             {profile.lockMode === 'ring-wave' && (
               <div className="bk-ring-pills" role="group" aria-label={`Chọn cấp ${meta.ringLabel}`}>
@@ -903,6 +905,7 @@ export function TableOfContentsSpread({
                   const isDone = st === 'verified' || st === 'provisional' || st === 'due';
                   const isActive = st === 'active';
                   const isUpcoming = st === 'upcoming';
+                  const isAvailable = st === 'available';
                   const isLocked = st === 'locked';
                   const lockKind = curriculumStatus.classify(lesson);
                   const exposeVocabulary = lesson.w.every(id => learned.has(id)) && lockKind === 'available';
@@ -931,7 +934,7 @@ export function TableOfContentsSpread({
                               return a.p ? `${a.p} (${gv})` : gv;
                             })
                             .filter(Boolean)
-                            .join(' · ') : lockKind === 'review-required' ? 'Đang chờ kiểm định nội dung' : lockKind === 'prerequisite' ? 'Học theo thứ tự để mở bài' : 'Mở bài để bắt đầu học'}
+                            .join(' · ') : lockKind === 'review-required' ? 'Đang chờ kiểm định nội dung' : lockKind === 'prerequisite' ? 'Cần đúng đơn vị nền tảng của bài' : 'Mở bài để bắt đầu học'}
                         </span>
                         {themeName && exposeVocabulary && <span className="bk-lesson-theme">{themeName}</span>}
                       </span>
@@ -946,7 +949,8 @@ export function TableOfContentsSpread({
                             <BookMarked size={14} /> Đang học
                           </>
                         )}
-                        {isUpcoming && 'Sắp tới'}
+                        {isAvailable && 'Có thể học'}
+                        {isUpcoming && 'Chưa đủ nền tảng'}
                         {isLocked && (
                           <>
                             <Lock size={13} /> {lockKind === 'review-required' ? 'Chờ kiểm định' : 'Khóa'}

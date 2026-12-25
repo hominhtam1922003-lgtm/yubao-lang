@@ -9,7 +9,7 @@ const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 const source=read('tests/fixtures/reachability-phase6-public.json'),ledger=source;
 const load=l=>read('public/data/'+l+'-world-compiled.json');
 async function mod(entry){const out=await build({entryPoints:[entry],bundle:true,format:'esm',platform:'node',write:false});return import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'))}
-const {exactComponents,lessonPrerequisiteIssue,studyGate,isUsableExample,inspectSentence,planThemeLessons}=await mod('src/core/lessonIntegrity.ts');
+const {exactComponents,lessonPrerequisiteIssue,atomStructuralIssue,studyGate,isUsableExample,inspectSentence,planThemeLessons}=await mod('src/core/lessonIntegrity.ts');
 const {buildZeroLeakQuiz,evaluateLessons}=await mod('src/core/worldStore.ts');
 const {getExamAtomAudioPath}=await mod('src/core/examEngine.ts');
 const snap=(known,done=[],xp=1234)=>({verifiedAtoms:[...known],provisionalAtoms:[],demotedAtoms:[],completedLessonIds:done,bookmarkedAtoms:[],blitzRings:[],fsrsDueByAtom:{},xp,activeDates:[],todayDate:'',todayLessons:0});
@@ -34,7 +34,7 @@ test('Cross-rank A2 lexical moves preserve returning mastery and old ID/bookmark
   const d=load(q.lang),l=d.lessons.find(x=>x.id===q.lessonId),old=d.lessons.find(x=>x.id===q.oldLesson);
   assert.ok(d.lessons.filter(x=>x.r<q.ring).every(x=>!x.br?.includes(q.id)),q.id+' earlier bridge points forward');
   assert.ok(Object.values(d.atoms).filter(a=>a.parts?.includes(q.id)).every(a=>a.r>=q.ring&&a.t>q.tier),q.id+' earlier literal dependence');
-  const fresh=snap([],[q.oldLesson,l.id]);assert.equal(evaluateLessons(d,fresh,'ring-wave').statusByLesson.get(l.id),'locked');
+  const fresh=snap([],[q.oldLesson,l.id]);assert.equal(evaluateLessons(d,fresh,'ring-wave').statusByLesson.get(l.id),'available');
   const returned=snap([q.id],[q.oldLesson],1234);returned.bookmarkedAtoms=[q.id];const before=JSON.stringify(returned);
   assert.equal(evaluateLessons(d,returned,'ring-wave').statusByLesson.get(l.id),'verified');assert.equal(JSON.stringify(returned),before);
   assert.equal(lessonPrerequisiteIssue(d,l,new Set()),null,'independent new rank has no structural blocker');
@@ -56,7 +56,7 @@ test('Genuine earlier mastered valid lessons open same-rank repaired targets; te
 test('Newly released residual siblings: earlier exact roots, evidence-corrected meaning/context and safe pronunciation gating',()=>{
  const en=load('en'),ja=load('ja'),au=load('en-AU');
  for(const [d,ids] of [[en,['go on','ice cream']],[ja,['大人','外国','辞書','鉛筆','黒板','時計','電話','牛乳']]]){
-  for(const id of ids){const l=d.lessons.find(x=>x.w.includes(id)),prior=new Set(d.lessons.slice(0,d.lessons.indexOf(l)).flatMap(x=>x.w)),parts=exactComponents(d,id);assert.ok(parts?.length>=2&&parts.every(p=>prior.has(p)),id+' missing actual earlier roots');assert.equal(lessonPrerequisiteIssue(d,l,prior),null,id+' blocked sibling group');}
+  for(const id of ids){const l=d.lessons.find(x=>x.w.includes(id)),prior=new Set(d.lessons.slice(0,d.lessons.indexOf(l)).flatMap(x=>x.w)),parts=exactComponents(d,id);assert.ok(parts?.length>=2&&parts.every(p=>prior.has(p)),id+' missing actual earlier roots');if(l.w.some(w=>atomStructuralIssue(d,w)))assert.ok(lessonPrerequisiteIssue(d,l,prior));else assert.equal(lessonPrerequisiteIssue(d,l,prior),null,id+' blocked sibling group');}
  }
  assert.match(ja.atoms['辞'].v,/từ ngữ/);assert.match(ja.atoms['牛'].v,/bò/);assert.match(ja.atoms['乳'].v,/sữa/);assert.match(ja.atoms['牛乳'].mn,/bò/);assert.match(ja.atoms['鉛筆'].mn,/enpitsu/);
  for(const [d,ids] of [[en,['go','on','go on']],[au,['out','flat out']]])for(const id of ids){assert.equal(d.atoms[id].audioReview,'needs-phonetic-verification');assert.equal(getExamAtomAudioPath(d.atoms[id],d.lang),null);}
@@ -74,7 +74,7 @@ test('A2 independent lexical item unlocks after genuine valid A1 mastery in a sm
   {id:'valid-a2',r:2,t:1,u:2,tu:1,w:['wonderful'],br:[]}
  ]};
  const after=snap(['nationality'],['valid-a1'],1234),before=JSON.stringify(after);
- assert.equal(evaluateLessons(fixture,snap([]),'ring-wave').statusByLesson.get('valid-a2'),'locked');
+ assert.equal(evaluateLessons(fixture,snap([]),'ring-wave').statusByLesson.get('valid-a2'),'available');
  assert.equal(evaluateLessons(fixture,after,'ring-wave').statusByLesson.get('valid-a2'),'active');
  assert.equal(studyGate(fixture,fixture.lessons[1],new Set(['nationality']),evaluateLessons(fixture,after,'ring-wave').statusByLesson),null);
  assert.equal(JSON.stringify(after),before);assert.ok(!after.verifiedAtoms.includes('wonderful'));

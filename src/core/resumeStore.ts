@@ -1,7 +1,7 @@
 import type {CompiledCorpus, CompiledLesson, LangId, LockMode} from './types';
 import {completeLesson,evaluateLessons,getActiveProgressProfileId,loadProgress,storageKeyForLang,type EvaluatedTreeState,type ProgressSnapshot} from './worldStore';
 import {getCorpusMeta} from './types';
-import {masteredAtoms,studyGate} from './lessonIntegrity';
+import {verifiedStudyAtoms,studyGate} from './lessonIntegrity';
 
 const prefix='moc-thu-last-open-v1:';
 const key=(profileId:string,lang:LangId)=>prefix+encodeURIComponent(profileId||'default')+':'+lang;
@@ -19,9 +19,9 @@ export function clearLastOpenLesson(profileId:string,lang:LangId):void{
 export function resolveLastOpenLesson(corpus:CompiledCorpus,progress:ProgressSnapshot,evaluated:EvaluatedTreeState,id:string|null){
  const last=id?corpus.lessons.find(l=>l.id===id)??null:null;
  if(!last)return {lesson:null,blocked:null};
- const status=evaluated.statusByLesson.get(last.id),issue=studyGate(corpus,last,masteredAtoms(progress),evaluated.statusByLesson);
+ const status=evaluated.statusByLesson.get(last.id),issue=studyGate(corpus,last,verifiedStudyAtoms(corpus,progress),evaluated.statusByLesson);
  // A completed/reviewed lesson does not replace the next newly unlocked lesson.
- if(!issue && status==='active')return {lesson:last,blocked:null};
+ if(!issue && (status==='active'||status==='available'))return {lesson:last,blocked:null};
  if(issue && (status==='locked'||status==='upcoming'))return {lesson:null,blocked:last};
  return {lesson:null,blocked:null};
 }
@@ -36,9 +36,10 @@ export function completePersistedLesson(corpus:CompiledCorpus,lesson:CompiledLes
  const before=loadProgress(lang),state=evaluateLessons(corpus,before,mode);
  const canonical=corpus.lessons.find(l=>l.id===lesson.id);
  if(!canonical)return {ok:false as const,reason:'Bài không thuộc sách hiện tại.'};
- const issue=studyGate(corpus,canonical,masteredAtoms(before),state.statusByLesson);
+ const issue=studyGate(corpus,canonical,verifiedStudyAtoms(corpus,before),state.statusByLesson);
  if(issue)return {ok:false as const,reason:issue};
- const next=completeLesson(before,canonical,lang);
+ const next=completeLesson(before,canonical,lang,corpus);
+ if(next===before)return {ok:false as const,reason:'Bài chưa đủ điều kiện xác thực.'};
  try{
   // Compare the exact persisted byte string, not JS object key order after normalization.
   if(localStorage.getItem(storageKeyForLang(lang,profileId))!==JSON.stringify(next))throw Error('storage mismatch');

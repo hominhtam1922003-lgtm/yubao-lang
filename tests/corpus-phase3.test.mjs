@@ -37,7 +37,7 @@ test('Phase3 text learning still generates two questions per word; pending readi
  assert.ok(affected>100);
 });
 test('Phase3 mock exam excludes pending ambiguous sense and all pending audio',()=>{
- const d=load('ja'),mastered={verifiedAtoms:Object.keys(d.atoms),demotedAtoms:[]};
+ const d=load('ja'),mastered={verifiedAtoms:Object.keys(d.atoms),demotedAtoms:[],completedLessonIds:d.lessons.map(l=>l.id)};
  for(let ring=1;ring<=4;ring++){
   const plan=buildExamPlan(d,mastered,ring,123+ring);
   assert.equal(plan.questions.length,12,String(ring));

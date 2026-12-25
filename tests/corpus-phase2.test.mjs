@@ -22,7 +22,7 @@ test('Phase2 explicit prerequisite chain uses lower-tier earlier component',()=>
 });
 test('Phase2 pronunciation review never selected for listening target/distractor',()=>{
  for(const l of ['en','en-AU','fr','de']){
-  const d=load(l),verifiedAtoms=Object.keys(d.atoms),progress={verifiedAtoms,demotedAtoms:[]};
+  const d=load(l),verifiedAtoms=Object.keys(d.atoms),progress={verifiedAtoms,demotedAtoms:[],completedLessonIds:d.lessons.map(l=>l.id)};
   for(let seed=1;seed<5;seed++){
    const plan=buildExamPlan(d,progress,1,seed);
    assert.equal(plan.questions.length,12,l);

@@ -13,6 +13,7 @@ import {
 import {
   evaluateLessons,
   getSavedProgressSummaryByLang,
+  type ShelfProgress,
   loadProgress,
   restoreDemotedFromRepair,
   recordConfusionPair,
@@ -53,7 +54,7 @@ import { registerCorpusAudioReview } from './core/audioReviewPolicy';
 import { CORPUS_REVISION, decodeReleaseCorpus } from './core/corpusRevision';
 import { playPageFlipSound, setFoleyEnabled } from './core/pageSound';
 import { withBase } from './core/assetUrl';
-import { masteredAtoms, planThemeLessons, studyGate } from './core/lessonIntegrity';
+import { verifiedStudyAtoms, planThemeLessons, studyGate } from './core/lessonIntegrity';
 import {readLastOpenLesson,rememberLastOpenLesson,clearLastOpenLesson,resolveLastOpenLesson,completePersistedLesson} from './core/resumeStore';
 // Public production contains complete independent corpora; do not require a private delta overlay.
 async function fetchLanguageCorpus(lang: LangId, cache: Map<LangId, CompiledCorpus>, signal?: AbortSignal): Promise<CompiledCorpus> {
@@ -92,7 +93,7 @@ export default function App() {
     typeof navigator === 'undefined' ? true : navigator.onLine,
   );
   const [progress, setProgress] = useState<ProgressSnapshot>(() => loadProgress(profile.lang));
-  const [progressByLang, setProgressByLang] = useState<Record<LangId, { lessons: number; xp: number; due: number }>>(
+  const [progressByLang, setProgressByLang] = useState<Record<LangId, ShelfProgress>>(
     () => getSavedProgressSummaryByLang(),
   );
   const [authSession, setAuthSession] = useState<AuthSessionState>({
@@ -105,7 +106,7 @@ export default function App() {
     if (corpusCacheRef.current.has(lang)) return;
     const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
     if (conn?.saveData) return;
-    void fetchLanguageCorpus(lang, corpusCacheRef.current).catch(() => {
+    void fetchLanguageCorpus(lang, corpusCacheRef.current).then(()=>setProgressByLang(getSavedProgressSummaryByLang(corpusCacheRef.current))).catch(() => {
       // ignore prefetch failure
     });
   };
@@ -136,7 +137,7 @@ export default function App() {
           if(st.mode==='local-pbkdf2')restoreLocalVaultProgress(st.syncedProgressByLang,st.syncedProgress);
           else applySyncedMultiLangProgress(st.syncedProgressByLang, st.syncedProgress);
           setProgress(loadProgress(liveProfileRef.current.lang));
-          setProgressByLang(getSavedProgressSummaryByLang());
+          setProgressByLang(getSavedProgressSummaryByLang(corpusCacheRef.current));
         }
       }
     });
@@ -165,9 +166,10 @@ export default function App() {
       registerCorpusAudioReview(data);
       if (lang === 'en' && confirmCanonicalEnglishCorpus(data)) {
         setProgress(loadProgress('en'));
-        setProgressByLang(getSavedProgressSummaryByLang());
+        setProgressByLang(getSavedProgressSummaryByLang(corpusCacheRef.current));
       }
       setCorpus(data);
+      setProgressByLang(getSavedProgressSummaryByLang(corpusCacheRef.current));
     };
     const cached = corpusCacheRef.current.get(lang);
     if (cached) {
@@ -224,7 +226,7 @@ export default function App() {
   useEffect(() => {
     const loaded = loadProgress(profile.lang);
     setProgress(loaded);
-    setProgressByLang(getSavedProgressSummaryByLang());
+    setProgressByLang(getSavedProgressSummaryByLang(corpusCacheRef.current));
   }, [profile.lang]);
 
   // Clamp activeRing cleanly whenever switching to a book with fewer rings (e.g. ZH 7 rings -> KO 4 rings)
@@ -284,7 +286,7 @@ export default function App() {
   };
 
   const refreshShelfSummaries = () => {
-    setProgressByLang(getSavedProgressSummaryByLang());
+    setProgressByLang(getSavedProgressSummaryByLang(corpusCacheRef.current));
   };
 
   const evalState = useMemo(() => {
@@ -292,7 +294,7 @@ export default function App() {
     return evaluateLessons(corpus, progress, profile.lockMode);
   }, [corpus, progress, profile.lockMode]);
 
-  const learned = useMemo(() => masteredAtoms(progress), [progress]);
+  const learned = useMemo(() => corpus ? verifiedStudyAtoms(corpus,progress) : new Set<string>(), [corpus,progress]);
   const orderedLessons = useMemo(() => {
     if (!corpus) return [];
     return profile.lockMode === 'full-tree'
@@ -330,9 +332,10 @@ export default function App() {
       const candidate = done && !plan.reviewOnly ? plan.starterLesson ?? plan.foundationLesson : null;
       return { prevLesson: null, nextLesson: candidate && candidate.id !== activeLesson.id ? candidate : null };
     }
-    const prev = idx > 0 ? orderedLessons[idx - 1] : null;
-    const next = idx >= 0 && idx + 1 < orderedLessons.length ? orderedLessons[idx + 1] : null;
-    return { prevLesson: prev && eligible(prev) ? prev : null, nextLesson: next };
+    const prev = idx > 0 ? orderedLessons.slice(0,idx).reverse().find(l=>l.w.every(id=>learned.has(id))&&eligible(l))??null : null;
+    const currentDone = activeLesson.w.every(id=>learned.has(id));
+    const next = currentDone ? orderedLessons.find(l=>l.id!==activeLesson.id&&l.w.some(id=>!learned.has(id))&&eligible(l))??null : null;
+    return { prevLesson: prev, nextLesson: next };
   }, [activeLesson, orderedLessons, corpus, evalState, learned, topicGoal, profile.lockMode]);
 
   useEffect(() => {
@@ -400,7 +403,7 @@ export default function App() {
   const handleOpenLesson = (lesson: CompiledLesson, dir: 'next' | 'prev' = 'next', goal = topicGoal) => {
     if (!corpus || !evalState || getCorpusMeta(corpus).lang!==profile.lang || getActiveProgressProfileId()!==profile.profileId || liveProfileRef.current.lang!==profile.lang) return;
     const freshProgress=loadProgress(profile.lang);
-    const issue = studyGate(corpus,lesson,masteredAtoms(freshProgress),evaluateLessons(corpus,freshProgress,profile.lockMode).statusByLesson);
+    const issue = studyGate(corpus,lesson,verifiedStudyAtoms(corpus,freshProgress),evaluateLessons(corpus,freshProgress,profile.lockMode).statusByLesson);
     if (issue) {
       flashToast(issue);
       return;
@@ -709,7 +712,7 @@ export default function App() {
                 profile={profile}
                 authSession={authSession}
                 completedCount={totalDoneLessons}
-                verifiedAtomsCount={progress.verifiedAtoms.length}
+                verifiedAtomsCount={learned.size}
                 xp={progress.xp}
                 isOpening={isOpeningCover}
                 onUpdateProfile={updateProfile}
@@ -845,7 +848,7 @@ export default function App() {
                       <LessonSpread
                         corpus={corpus!}
                         lesson={activeLesson}
-                        lessonStatus={evalState!.statusByLesson.get(activeLesson.id) ?? 'active'}
+                        lessonStatus={evalState!.statusByLesson.get(activeLesson.id) ?? 'locked'}
                         progress={progress}
                         profile={profile}
                         prevLesson={prevLesson}

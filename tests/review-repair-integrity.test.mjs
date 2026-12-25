@@ -13,7 +13,7 @@ test('All 8 fresh books: locked late compounds and first/late root bookmarks can
   for(const lang of langs){
     store.clear();const c=corpus(lang),s=m.loadProgress(lang),e=m.evaluateLessons(c,s,'ring-wave');
     const late=c.lessons.find(l=>l.r===4&&l.t===1), compound=c.lessons.find(l=>l.r>=2&&l.t>=2&&l.w.some(id=>m.exactComponents(c,id)?.length>=2));
-    assert.ok(gate(c,s,late));assert.ok(gate(c,s,compound));
+    assert.ok(!gate(c,s,late)||m.lessonStructuralIssue(c,late));assert.ok(gate(c,s,compound));
     let b=s;for(const id of [...e.nextActiveLesson.w,...late.w,...compound.w]) b=m.toggleBookmarkAtom(b,id,lang).next;
     const saved=JSON.stringify([...store]);
     for(const id of b.bookmarkedAtoms){
@@ -24,14 +24,14 @@ test('All 8 fresh books: locked late compounds and first/late root bookmarks can
     }
     assert.deepEqual(m.buildSmartFsrsQueue(b,c).items,[]);assert.equal(JSON.stringify([...store]),saved);
     assert.equal(b.xp,0);assert.equal(b.verifiedAtoms.length,0);assert.deepEqual(b.completedLessonIds,[]);
-    assert.equal(m.evaluateLessons(c,b,'ring-wave').nextActiveLesson.id,e.nextActiveLesson.id);assert.ok(gate(c,b,late));
+    assert.equal(m.evaluateLessons(c,b,'ring-wave').nextActiveLesson.id,e.nextActiveLesson.id);assert.equal(gate(c,b,late),gate(c,s,late));
   }
 });
 
 test('All 8 genuine completed lessons: real due self-rating schedules once, no mastery edits; premature repeat gives no XP; eligible repair restores prior verified only',()=>{
   for(const lang of langs){
     store.clear();const c=corpus(lang);let s=m.loadProgress(lang);
-    for(let i=0;i<5;i++){const l=m.evaluateLessons(c,s,'ring-wave').nextActiveLesson;assert.ok(l);assert.equal(gate(c,s,l),null);s=m.completeLesson(s,l,lang)}
+    for(let i=0;i<5;i++){const l=m.evaluateLessons(c,s,'ring-wave').nextActiveLesson;assert.ok(l);assert.equal(gate(c,s,l),null);s=m.completeLesson(s,l,lang,c)}
     const eligible=m.reviewEligibility(c,s);assert.ok(eligible.known.size>=5,lang);
     const id=[...eligible.known].find(id=>m.buildRepairChoices(c,s,id,eligible).length===3);assert.ok(id,lang);
     const options=m.buildRepairChoices(c,s,id,eligible);assert.equal(new Set(options.map(o=>o.label.toLowerCase())).size,3);assert.ok(options.every(o=>eligible.known.has(o.value)));assert.equal(options.filter(o=>o.correct).length,1);
@@ -78,7 +78,7 @@ test('Finite passes rate each card once including Again, stable order when due i
 });
 
 test('All eight real learned/due decks finish without repeated cards or fake XP after eligible due list shrinks',()=>{
-  for(const lang of langs){store.clear();const c=corpus(lang);let s=m.loadProgress(lang);for(let i=0;i<3;i++){const l=m.evaluateLessons(c,s,'ring-wave').nextActiveLesson;s=m.completeLesson(s,l,lang);}const now=new Date(Date.now()+15*86400000),initial=m.buildSmartFsrsQueue(s,c,now).items;assert.ok(initial.length>=3,lang);
+  for(const lang of langs){store.clear();const c=corpus(lang);let s=m.loadProgress(lang);for(let i=0;i<3;i++){const l=m.evaluateLessons(c,s,'ring-wave').nextActiveLesson;s=m.completeLesson(s,l,lang,c);}const now=new Date(Date.now()+15*86400000),initial=m.buildSmartFsrsQueue(s,c,now).items;assert.ok(initial.length>=3,lang);
     const xp=s.xp,beforeVerified=[...s.verifiedAtoms];let pass=m.startReviewPass(initial),seen=[];
     for(let i=0;i<initial.length;i++){const current=m.inspectReviewPass(pass,m.buildSmartFsrsQueue(s,c,now).items).currentId;assert.ok(current&&!seen.includes(current),lang);seen.push(current);const again=i===0;pass=m.rateReviewPass(pass,m.buildSmartFsrsQueue(s,c,now).items,current,again);s=m.reviewAtomFsrs(s,current,again?'again':'good',lang,now,c).next;}
     assert.equal(m.inspectReviewPass(pass,m.buildSmartFsrsQueue(s,c,now).items).currentId,null);assert.deepEqual(seen,initial);assert.deepEqual(s.verifiedAtoms,beforeVerified);assert.equal(s.xp,xp+2+8*(initial.length-1));

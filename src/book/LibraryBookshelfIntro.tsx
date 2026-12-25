@@ -51,7 +51,7 @@ const descriptions: Record<LangId, string> = {
 
 interface LibraryBookshelfIntroProps {
   profile: LearnerProfile;
-  progressByLang: Record<LangId, { lessons: number; xp: number; due: number }>;
+  progressByLang: Record<LangId, { lessons: number; xp: number; due: number; validated: boolean }>;
   onToggleFoley: () => void;
   onTogglePortal3d: () => void;
   onToggleAmbiance: () => void;
@@ -89,7 +89,7 @@ export function LibraryBookshelfIntro({
   const activeMeta = LANGUAGE_REGISTRY.find((l) => l.id === activeBook.id) ?? LANGUAGE_REGISTRY[0];
   const activeStats = progressByLang[activeBook.id];
   const totalWords = LANGUAGE_REGISTRY.reduce((s, l) => s + l.wordCountHint, 0);
-  const totalLessons = Object.values(progressByLang).reduce((s, v) => s + v.lessons, 0);
+  const totalLessons = Object.values(progressByLang).reduce((s, v) => s + (v.validated?v.lessons:0), 0);
   const totalDue = Object.values(progressByLang).reduce((s, v) => s + v.due, 0);
   const activeIndex = SHELF_BOOKS.indexOf(activeBook);
 
@@ -235,7 +235,7 @@ export function LibraryBookshelfIntro({
             {SHELF_BOOKS.map((book, index) => {
               const stats = progressByLang[book.id];
               const featured = activeBook.id === book.id;
-              const details = stats?.due ? `${stats.due} thẻ ôn` : stats?.lessons ? `${stats.lessons} bài đã học` : book.editionTag;
+              const details = stats?.due ? `${stats.due} thẻ ôn` : stats?.lessons ? `${stats.lessons} bài ${stats.validated?"đã xác thực":"đã ghi nhận"}` : book.editionTag;
               return <button key={book.id} className={`mt-shelf-card ${featured ? 'is-featured' : ''}`} type="button"
                 data-testid={`shelf-book-${book.id}`} disabled={Boolean(pickingLang)} onClick={() => preview(book.id)} onPointerDown={(e) => beginTouch(e, book.id)} onPointerUp={(e) => endTouch(e, book.id, () => preview(book.id))} onPointerCancel={() => {touchIntent.current = null;}}
                 onDoubleClick={() => openBook(book.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); preview(book.id); } }}

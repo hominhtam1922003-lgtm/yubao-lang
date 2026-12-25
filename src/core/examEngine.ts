@@ -3,7 +3,7 @@
  * productive speaking/writing, or unverified contextual competence.
  */
 import type { CompiledAtom, CompiledCorpus, WorldRing } from './types';
-import type { ProgressSnapshot } from './worldStore';
+import { verifiedStudyAtoms, type StudyEvidence } from './lessonIntegrity.ts';
 
 export const EXAM_SKILLS = ['reading', 'recall', 'listening'] as const;
 export type ExamSkill = typeof EXAM_SKILLS[number];
@@ -29,7 +29,7 @@ export type ExamResponse =
   | { status: 'answered'; value: string }
   | { status: 'audio-unavailable' };
 export type ExamResponses = Record<string, ExamResponse>;
-type Mastery = Pick<ProgressSnapshot, 'verifiedAtoms' | 'demotedAtoms'>;
+type Mastery = StudyEvidence;
 type Candidate = {
   id: string;
   idKey: string;
@@ -42,39 +42,10 @@ type Candidate = {
 
 const normalizeKey = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
 const intersect = (a: Set<string>, b: Set<string>): boolean => [...a].some((key) => b.has(key));
-const isCompound = (atom: CompiledAtom) => atom.t >= 2;
-
-function prerequisiteIds(corpus: CompiledCorpus, id: string): string[] {
-  const atom = corpus.atoms[id];
-  if (atom.parts?.length) return atom.parts;
-  if (corpus.lang === 'zh' || corpus.lang === 'ja' || !corpus.lang) {
-    return id.match(/[\u4E00-\u9FFF]/g) ?? [];
-  }
-  return [];
-}
-
-/** Completed lesson IDs or dictionary order alone do not prove mastery. */
+/** Mock exam only uses independently established, transitively valid mastery. */
 export function getMasteredExamIds(corpus: CompiledCorpus, progress: Mastery, ring: WorldRing): string[] {
-  const verified = new Set(progress.verifiedAtoms);
-  const demoted = new Set(progress.demotedAtoms);
-  const inLessons = new Set(corpus.lessons.filter((lesson) => lesson.r <= ring).flatMap((lesson) => lesson.w));
-  const memo = new Map<string, boolean>();
-  const visiting = new Set<string>();
-  const verifiedWithPrerequisites = (id: string): boolean => {
-    if (memo.has(id)) return memo.get(id)!;
-    if (!verified.has(id) || demoted.has(id) || !Object.hasOwn(corpus.atoms, id) || !inLessons.has(id) || visiting.has(id)) return false;
-    const atom = corpus.atoms[id];
-    if (!atom || atom.r > ring) return false;
-    visiting.add(id);
-    const parts = prerequisiteIds(corpus, id);
-    // A compound without at least two declared/identifiable components cannot be
-    // treated as a verified compositional assessment item.
-    const ok = !isCompound(atom) || (parts.length >= 2 && parts.every((p) => verifiedWithPrerequisites(p)));
-    visiting.delete(id);
-    memo.set(id, ok);
-    return ok;
-  };
-  return [...inLessons].filter(verifiedWithPrerequisites);
+  const known = verifiedStudyAtoms(corpus, progress);
+  return [...new Set(corpus.lessons.filter(l=>l.r<=ring).flatMap(l=>l.w))].filter(id=>known.has(id) && corpus.atoms[id].r<=ring);
 }
 
 function meaningLabel(raw: string): string {

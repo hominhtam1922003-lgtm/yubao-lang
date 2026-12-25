@@ -1,53 +1,137 @@
 import type { CompiledAtom, CompiledCorpus, CompiledLesson, LessonVisualStatus, LockMode } from './types';
 import type { ProgressSnapshot } from './worldStore';
+import { HISTORICAL_LESSON_MEMBERSHIPS } from './historicalLessonMemberships.ts';
 
-/** Only mastery evidence, never completed IDs, provisional, bookmark or corpus order. */
+/** Historical raw IDs are useful for preserving records, never for unlocking. */
 export function masteredAtoms(progress: Pick<ProgressSnapshot, 'verifiedAtoms' | 'demotedAtoms'>): Set<string> {
   const demoted = new Set(progress.demotedAtoms);
   return new Set(progress.verifiedAtoms.filter((id) => !demoted.has(id)));
+}
+export type StudyEvidence = Pick<ProgressSnapshot, 'verifiedAtoms' | 'demotedAtoms'> & Partial<Pick<ProgressSnapshot, 'provisionalAtoms' | 'completedLessonIds' | 'reassessedSenseKeys'>>;
+export const pendingLexicalSense = (atom: CompiledAtom | undefined): boolean => !!atom && (atom.senseReview === 'needs-character-sense-verification' || atom.senseReview === 'needs-composition-sense-verification');
+/** Exact lexical version, not a generic correctness assertion. Only a completed real
+ * standard lesson records it. A later change to gloss or pronunciation invalidates it. */
+export function correctedSenseKey(id: string, atom: CompiledAtom): string {
+  return JSON.stringify([id, atom.v, atom.p]);
+}
+export function hasReassessedSense(id: string, atom: CompiledAtom, progress: StudyEvidence): boolean {
+  return atom.senseReview !== 'corrected-meaning-needs-reassessment' || (progress.reassessedSenseKeys ?? []).includes(correctedSenseKey(id, atom));
 }
 
 export function exactComponents(corpus: CompiledCorpus, id: string): string[] | null {
   const atom = corpus.atoms[id];
   if (!atom) return null;
   if (atom.t === 1) return [];
-  // Keep the declared sequence (including repeated roots). Never silently drop invalid references.
-  const declared = atom.parts?.length ? atom.parts : (corpus.lang ?? 'zh') === 'zh' && /^\p{Script=Han}+$/u.test(id) ? Array.from(id) : [];
-  if (declared.length < 2 || declared.includes(id) || declared.some((part) => !corpus.atoms[part] || corpus.atoms[part].t >= atom.t)) return null;
+  // Explicit metadata wins; an empty or malformed declared array is not silently
+  // reconstructed. Only undeclared all-Han Chinese headwords use literal characters.
+  const declared = atom.parts !== undefined ? atom.parts : (corpus.lang ?? 'zh') === 'zh' && /^\p{Script=Han}+$/u.test(id) ? Array.from(id) : [];
+  if (!Array.isArray(declared) || declared.length < 2 || declared.includes(id) || declared.some(part => typeof part !== 'string' || !Object.hasOwn(corpus.atoms, part) || corpus.atoms[part].t >= atom.t || corpus.atoms[part].r > atom.r)) return null;
   return declared;
 }
 
-/** Return a human-facing reason, or null when content is eligible for study. */
-export function lessonPrerequisiteIssue(
-  corpus: CompiledCorpus, lesson: CompiledLesson, learned: ReadonlySet<string>,
-): string | null {
-  if (!lesson.w.length || lesson.w.some((id) => !corpus.atoms[id])) return 'Bài chưa đủ dữ liệu hợp lệ.';
+/** Structural dependency validation is independent of progress. A pending sense or
+ * invalid component at any depth blocks only lessons actually depending on it. */
+export function atomStructuralIssue(corpus: CompiledCorpus, id: string, memo = new Map<string, string | null>()): string | null {
+  if (memo.has(id)) return memo.get(id)!;
+  if (!Object.hasOwn(corpus.atoms, id)) return 'Thiếu đơn vị từ vựng trong dữ liệu.';
+  const atom = corpus.atoms[id];
+  if (pendingLexicalSense(atom)) {
+    const reason = atom.senseReview === 'needs-character-sense-verification' ? 'Nghĩa của đơn vị đang chờ kiểm định.' : 'Nghĩa hoặc cấu thành của đơn vị đang chờ kiểm định.';
+    memo.set(id, reason);return reason;
+  }
+  const parts = exactComponents(corpus, id);
+  if (parts === null) { const reason = 'Cấu thành chưa đầy đủ hoặc không đúng thứ tự bậc.';memo.set(id, reason);return reason; }
+  memo.set(id, 'Quan hệ cấu thành không hợp lệ.');
+  for (const part of parts) if (atomStructuralIssue(corpus, part, memo)) { const reason = 'Một đơn vị nền tảng bắt buộc đang chờ kiểm định.';memo.set(id, reason);return reason; }
+  memo.set(id, null);return null;
+}
+export function lessonStructuralIssue(corpus: CompiledCorpus, lesson: CompiledLesson, memo = new Map<string, string | null>()): string | null {
+  if (!lesson.w.length || new Set(lesson.w).size !== lesson.w.length || lesson.w.some(id => !Object.hasOwn(corpus.atoms, id))) return 'Bài chưa đủ dữ liệu hợp lệ.';
   for (const id of lesson.w) {
-    if (corpus.atoms[id].t !== lesson.t) return 'Bậc của từ trong bài chưa được xác minh.';
-    const parts = exactComponents(corpus, id);
-    if (parts === null) return 'Bài đang chờ xác minh cấu thành; chưa thể giao bài.';
-    if (parts.some((p) => !learned.has(p))) return 'Cần học và xác thực đủ các đơn vị gốc trước khi mở bài ghép.';
+    const a = corpus.atoms[id];
+    if (a.t !== lesson.t || a.r !== lesson.r) return 'Bậc hoặc vòng của từ trong bài chưa được xác minh.';
+    const issue = atomStructuralIssue(corpus, id, memo);
+    if (issue) return issue;
   }
   return null;
 }
 
-export function studyOrder(corpus: CompiledCorpus, mode: LockMode): CompiledLesson[] {
-  return mode === 'full-tree'
-    ? [...corpus.lessons].sort((a, b) => a.t - b.t || a.r - b.r || a.tu - b.tu)
-    : corpus.lessons;
+/** Independent completion + same verified ID, with explicit historical membership
+ * compatibility for audited lesson splits. Completion alone never grants mastery. */
+export function hasRecordedLessonEvidence(corpus: CompiledCorpus, progress: StudyEvidence): Set<string> {
+  const completed = new Set(progress.completedLessonIds ?? []);
+  const membership = new Set<string>();
+  const current = new Set<string>();
+  for (const lesson of corpus.lessons) for (const id of lesson.w) {
+    const a = corpus.atoms[id];
+    if (!a || a.r !== lesson.r || a.t !== lesson.t) continue;
+    current.add(id);
+    if (completed.has(lesson.id)) membership.add(id);
+  }
+  const historical = HISTORICAL_LESSON_MEMBERSHIPS[corpus.lang ?? 'zh'] ?? {};
+  for (const [id, oldIds] of Object.entries(historical)) if (current.has(id) && oldIds.some(old => completed.has(old))) membership.add(id);
+  return membership;
+}
+export function verifiedStudyAtoms(corpus: CompiledCorpus, progress: StudyEvidence): Set<string> {
+  const recorded = hasRecordedLessonEvidence(corpus, progress);
+  const verified = new Set(progress.verifiedAtoms ?? []);
+  const provisional = new Set(progress.provisionalAtoms ?? []);
+  const demoted = new Set(progress.demotedAtoms ?? []);
+  const senses = new Set(progress.reassessedSenseKeys ?? []);
+  const memo = new Map<string, boolean>();
+  const qualifies = (id: string): boolean => {
+    if (memo.has(id)) return memo.get(id)!;
+    memo.set(id, false);
+    if (!Object.hasOwn(corpus.atoms, id) || !recorded.has(id) || !verified.has(id) || provisional.has(id) || demoted.has(id)) return false;
+    const atom = corpus.atoms[id];
+    if (pendingLexicalSense(atom)) return false;
+    if (atom.senseReview === 'corrected-meaning-needs-reassessment' && !senses.has(correctedSenseKey(id, atom))) return false;
+    const parts = exactComponents(corpus, id);
+    const ok = parts !== null && parts.every(qualifies);
+    memo.set(id, ok);return ok;
+  };
+  return new Set([...verified].filter(qualifies));
 }
 
-export function studyGate(
-  corpus: CompiledCorpus, lesson: CompiledLesson, learned: ReadonlySet<string>,
-  statuses: ReadonlyMap<string, LessonVisualStatus>,
-): string | null {
-  if (!corpus.lessons.some((l) => l.id === lesson.id)) return 'Bài không thuộc sách đang mở.';
-  const status = statuses.get(lesson.id);
-  if (!status || status === 'locked' || status === 'upcoming') return 'Bài chưa được mở khóa. Hãy hoàn tất nền tảng trước.';
-  const structureIssue = lessonPrerequisiteIssue(corpus, lesson, learned);
+/** Returns all direct, relevant prerequisite IDs not yet established. */
+export function missingLessonComponents(corpus: CompiledCorpus, lesson: CompiledLesson, learned: ReadonlySet<string>): string[] {
+  return [...new Set(lesson.w.flatMap(id => exactComponents(corpus,id) ?? []).filter(id => !learned.has(id)))];
+}
+export function lessonPrerequisiteIssue(corpus: CompiledCorpus, lesson: CompiledLesson, learned: ReadonlySet<string>, structuralMemo = new Map<string,string|null>()): string | null {
+  const issue = lessonStructuralIssue(corpus, lesson, structuralMemo);
+  if (issue) return issue;
+  const missing = missingLessonComponents(corpus, lesson, learned);
+  return missing.length ? `Cần xác thực ${missing.length} đơn vị nền tảng trực tiếp của bài này trước khi học.` : null;
+}
+export function studyOrder(corpus: CompiledCorpus, mode: LockMode): CompiledLesson[] {
+  return mode === 'full-tree' ? [...corpus.lessons].sort((a, b) => a.t - b.t || a.r - b.r || a.tu - b.tu) : corpus.lessons;
+}
+export function studyGate(corpus: CompiledCorpus, lesson: CompiledLesson, learned: ReadonlySet<string>, statuses: ReadonlyMap<string, LessonVisualStatus>): string | null {
+  const actual = corpus.lessons.find(l => l.id === lesson.id);
+  if (!actual || actual.r !== lesson.r || actual.t !== lesson.t || actual.w.length !== lesson.w.length || actual.w.some((id,i) => id !== lesson.w[i])) return 'Bài không thuộc sách đang mở hoặc dữ liệu khác phiên bản.';
+  const structureIssue = lessonPrerequisiteIssue(corpus, actual, learned);
   if (structureIssue) return structureIssue;
-  // A corrupted/imported "completed" flag must not permit this lesson to bypass its actual roots.
+  const status = statuses.get(actual.id);
+  if (!status || !['active','available','verified','due'].includes(status)) return 'Bài chưa đủ điều kiện học theo tiến độ hiện tại.';
   return null;
+}
+
+/** Actual missing component lessons, including their unavoidable lesson siblings.
+ * Never route the learner to an unrelated global-order lesson. */
+export function prerequisiteFoundation(corpus: CompiledCorpus, targets: readonly CompiledLesson[], learned: ReadonlySet<string>, statuses: ReadonlyMap<string, LessonVisualStatus>, mode: LockMode): CompiledLesson | null {
+  const byAtom = new Map<string, CompiledLesson>();
+  for (const l of corpus.lessons) for (const id of l.w) byAtom.set(id, l);
+  const needed = new Set<string>();
+  const seen = new Set<string>();
+  const visit = (id: string) => {
+    if (learned.has(id) || seen.has(id)) return;seen.add(id);
+    const lesson = byAtom.get(id);
+    if (!lesson || lessonStructuralIssue(corpus, lesson)) return;
+    needed.add(lesson.id);
+    for (const part of missingLessonComponents(corpus, lesson, learned)) visit(part);
+  };
+  for (const target of targets) for (const id of missingLessonComponents(corpus,target,learned)) visit(id);
+  return studyOrder(corpus, mode).find(l => needed.has(l.id) && l.w.some(id=>!learned.has(id)) && !studyGate(corpus,l,learned,statuses)) ?? null;
 }
 
 /** Empty or pending theme metadata does not remove a word from ordinary lessons. */
@@ -72,14 +156,9 @@ export function themeCoverage(corpus: CompiledCorpus) {
   return { classified, unclassified: Object.keys(corpus.atoms).length - classified, pendingVerification };
 }
 
-/** Historical Blitz grants alone are not proof for a new topic review session. */
-export function topicReviewMasteredAtoms(corpus: CompiledCorpus, progress: Pick<ProgressSnapshot, 'verifiedAtoms' | 'demotedAtoms' | 'provisionalAtoms' | 'blitzRings' | 'completedLessonIds'>): Set<string> {
-  const learned = masteredAtoms(progress);
-  const provisional = new Set(progress.provisionalAtoms);
-  const oldBlitz = new Set(progress.blitzRings);
-  const completed = new Set(progress.completedLessonIds);
-  const confirmed = new Set(corpus.lessons.filter(l => completed.has(l.id)).flatMap(l => l.w));
-  return new Set([...learned].filter(id => corpus.atoms[id] && !provisional.has(id) && (!oldBlitz.has(corpus.atoms[id].r) || confirmed.has(id))));
+/** Topic review shares the exact independently documented prerequisite closure. */
+export function topicReviewMasteredAtoms(corpus: CompiledCorpus, progress: StudyEvidence): Set<string> {
+  return verifiedStudyAtoms(corpus, progress);
 }
 /** Word-only review must not open a mixed lesson, teach unknown siblings, or count as mastery. */
 export function verifiedThemeReviewIds(corpus: CompiledCorpus, themeId: string, learned: ReadonlySet<string>, tierFilter = 0): string[] {
@@ -135,7 +214,8 @@ export function planThemeLessons(
   const taggedIds = Object.keys(corpus.atoms).filter(id => (!tierFilter || corpus.atoms[id].t === tierFilter) && atomMatchesTheme(corpus, id, themeId));
   const fullyThemedIds = new Set(matchingLessons.flatMap(l => l.w));
   const eligible = (l: CompiledLesson) => !studyGate(corpus, l, learned, statuses);
-  const structurallyValid = (l: CompiledLesson) => l.w.every(id => corpus.atoms[id]?.t === l.t && exactComponents(corpus, id) !== null);
+  const memo = new Map<string,string|null>();
+  const structurallyValid = (l: CompiledLesson) => !lessonStructuralIssue(corpus,l,memo);
   const reviewIds = new Set(verifiedThemeReviewIds(corpus, themeId, reviewLearned, tierFilter));
   const completed = matchingLessons.filter(l => l.w.every(id => reviewIds.has(id)) && eligible(l));
   const structuralPendingLessons = matchingLessons.filter(l => !structurallyValid(l)).length;
@@ -146,7 +226,7 @@ export function planThemeLessons(
   // No homogeneous lesson is not a learner lock. Do not invent a themed foundation or route to arbitrary content.
   // Once every complete themed lesson is verified, offer explicit review instead of unrelated continued study.
   const foundation = !match && unfinishedValid.length > 0
-    ? ordered.find(l => l.w.some(id => !learned.has(id)) && eligible(l)) ?? null : null;
+    ? prerequisiteFoundation(corpus, unfinishedValid, learned, statuses, mode) : null;
   return {
     starterLesson: match ?? null, foundationLesson: foundation,
     matchingLessons, matchCount: taggedIds.length,
@@ -228,30 +308,17 @@ export function safeAnnotation(corpus: CompiledCorpus, value: string, allowed: R
  * Keep historical progress intact, but require the independently recorded lesson
  * completion and verified ID before awarding anything from a review path.
  */
-export function reviewEligibility(corpus: CompiledCorpus, progress: Pick<ProgressSnapshot, 'verifiedAtoms' | 'demotedAtoms' | 'provisionalAtoms' | 'completedLessonIds'>) {
-  const completed = new Set(progress.completedLessonIds);
-  const taught = new Set(corpus.lessons.filter(l => completed.has(l.id)).flatMap(l => l.w.filter(id => corpus.atoms[id]?.t === l.t)));
+export function reviewEligibility(corpus: CompiledCorpus, progress: StudyEvidence) {
+  const known = verifiedStudyAtoms(corpus, progress);
+  const taught = hasRecordedLessonEvidence(corpus, progress);
   const verified = new Set(progress.verifiedAtoms);
-  const provisional = new Set(progress.provisionalAtoms);
-  const demoted = new Set(progress.demotedAtoms);
-  const known = new Set<string>();
+  const provisional = new Set(progress.provisionalAtoms ?? []);
   const recoverable = new Set<string>();
-  const candidate = (id: string) => Boolean(corpus.atoms[id] && taught.has(id) && verified.has(id) && !provisional.has(id) && !corpus.atoms[id].senseReview);
-  const memo = new Map<string, boolean>();
-  const isKnown = (id: string): boolean => {
-    if (memo.has(id)) return memo.get(id)!;
-    memo.set(id, false);
-    if (!candidate(id) || demoted.has(id)) return false;
-    const parts = exactComponents(corpus, id);
-    const valid = parts !== null && parts.every(isKnown);
-    memo.set(id, valid);
-    return valid;
-  };
-  for (const id of verified) if (isKnown(id)) known.add(id);
-  for (const id of demoted) {
-    if (!candidate(id)) continue;
-    const parts = exactComponents(corpus, id);
-    if (parts !== null && parts.every(isKnown)) recoverable.add(id);
+  for (const id of progress.demotedAtoms ?? []) {
+    const atom = corpus.atoms[id];
+    if (!atom || pendingLexicalSense(atom) || !taught.has(id) || !verified.has(id) || provisional.has(id) || !hasReassessedSense(id, atom, progress)) continue;
+    const parts = exactComponents(corpus,id);
+    if(parts !== null && parts.every(p=>known.has(p))) recoverable.add(id);
   }
   return { known, recoverable };
 }

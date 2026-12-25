@@ -39,10 +39,10 @@ test('Corrected meaning cannot be assessed based on legacy mastery, but does not
   const parts=exactComponents(d,q.id)??[];assert.deepEqual(parts,exactComponents(before,q.id)??[]);
   assert.equal(lessonPrerequisiteIssue(d,l,new Set(parts)),lessonPrerequisiteIssue(before,l,new Set(parts)));
   const old=snap([...new Set([...parts,...l.w])],[l.id]);old.bookmarkedAtoms=[q.id];const snapshot=JSON.stringify(old);
-  assert.equal(evaluateLessons(d,old,'ring-wave').statusByLesson.get(l.id),evaluateLessons(before,old,'ring-wave').statusByLesson.get(l.id));
+  assert.notEqual(evaluateLessons(d,old,'ring-wave').statusByLesson.get(l.id),'verified');
   assert.equal(JSON.stringify(old),snapshot);
   const roots=d.lessons.filter(x=>x.r<=a.r&&x.t===1).flatMap(x=>x.w).slice(-100);
-  const progress=snap([...new Set([...parts,...roots,q.id])]);assert.ok(getMasteredExamIds(d,progress,a.r).includes(q.id),q.id+' historical exam ID remains');
+  const progress=snap([...new Set([...parts,...roots,q.id])]);assert.ok(!getMasteredExamIds(d,progress,a.r).includes(q.id),q.id+' corrected legacy meaning is not verified');
   for(const seed of [2,7,23]){
    const plan=buildExamPlan(d,progress,a.r,seed);
    assert.ok(plan.questions.every(z=>z.atomId!==q.id&&z.options.every(o=>o.value!==q.id)),q.id+' legacy sense scored or option');

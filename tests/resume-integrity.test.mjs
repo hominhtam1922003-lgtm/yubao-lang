@@ -39,13 +39,14 @@ test('all eight real curricula: sequential 1-21 persist, unfinished Bài22 stabl
  }
 });
 
-test('foundation demotion Bài12 after reaching22 stays locked with truthful explanation target, no implicit XP/unlock',()=>{
+test('Unrelated foundation demotion preserves Bài22 access; actual descendants remain blocked and resume stays truthful',()=>{
  clean();const d=load('zh');let p=m.loadProgress('zh');for(let i=0;i<21;i++)p=finish(d,next(d,p)).progress;
- const last=next(d,p);m.rememberLastOpenLesson('default','zh',last.id);
- p=m.demoteAtom(p,d.lessons[11].w[0],'zh');const before=JSON.stringify(p);
+ const last=next(d,p),id=d.lessons[11].w[0];m.rememberLastOpenLesson('default','zh',last.id);
+ p=m.demoteAtom(p,id,'zh');const before=JSON.stringify(p);
  assert.equal(next(d,p).tu,12);
- const r=m.resolveLastOpenLesson(d,p,state(d,p),last.id);assert.equal(r.lesson,null);assert.equal(r.blocked.id,last.id);
- assert.equal(m.completePersistedLesson(d,last,'ring-wave','default','zh').ok,false);
+ const r=m.resolveLastOpenLesson(d,p,state(d,p),last.id);assert.equal(r.lesson.id,last.id);
+ const dep=d.lessons.find(l=>l.w.some(w=>(m.exactComponents(d,w)??[]).includes(id)));
+ assert.ok(dep);assert.ok(m.studyGate(d,dep,m.verifiedStudyAtoms(d,p),state(d,p).statusByLesson));
  assert.equal(JSON.stringify(m.loadProgress('zh')),before);assert.equal(p.completedLessonIds.length,21);
  p=finish(d,next(d,p)).progress;assert.equal(next(d,p).tu,22);
  assert.equal(m.resolveLastOpenLesson(d,p,state(d,p),last.id).lesson.id,last.id);

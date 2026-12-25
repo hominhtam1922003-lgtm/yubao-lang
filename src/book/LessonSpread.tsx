@@ -1,6 +1,6 @@
 import { isAtomAudioPending } from '../core/audioReviewPolicy';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { masteredAtoms, inspectSentence, safeAnnotation, exactComponents, isUsableExample } from '../core/lessonIntegrity';
+import { verifiedStudyAtoms, inspectSentence, safeAnnotation, exactComponents, isUsableExample } from '../core/lessonIntegrity';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -27,6 +27,7 @@ import {
 } from '../core/types';
 import {
   buildZeroLeakQuiz,
+  exactTypedRecall,
   cleanShortGloss,
   extractCjk,
   getAtomComponents,
@@ -242,7 +243,7 @@ export function LessonSpread({
   );
 
   // Practice phase on the right page
-  const mastered = useMemo(() => masteredAtoms(progress), [progress]);
+  const mastered = useMemo(() => verifiedStudyAtoms(corpus,progress), [corpus,progress]);
   const baseQuestions = useMemo(
     () => buildZeroLeakQuiz(corpus, lesson, { ageGroup: profile.ageGroup, confusionPairs: progress.confusionPairs, masteredAtomIds: mastered }),
     [corpus, lesson, profile.ageGroup, progress.confusionPairs, mastered],
@@ -265,6 +266,7 @@ export function LessonSpread({
   const [peekDuringQuiz, setPeekDuringQuiz] = useState(false);
   const [showOptionPinyin, setShowOptionPinyin] = useState(true);
   const [quizInputMode, setQuizInputMode] = useState<'choice' | 'typing'>('choice');
+  const typingCompositionRef=useRef(false);
   const [typingAnswer, setTypingAnswer] = useState('');
   const [typingHintShown, setTypingHintShown] = useState(false);
   const [showKbdSheet, setShowKbdSheet] = useState(false);
@@ -448,7 +450,7 @@ export function LessonSpread({
   useEffect(() => {
     if (phase !== 'quiz') return;
     const q = quizQueue[qIdx];
-    if (!q || (q.scaffold !== 'guided' && q.kind !== 'listen-to-hz')) return;
+    if (!q || q.mandatoryTyping || (q.scaffold !== 'guided' && q.kind !== 'listen-to-hz')) return;
     const tid = window.setTimeout(() => {
       speak(q.atomId, q.atom.a, profile.audioRate, `quiz-auto:${q.atomId}:${qIdx}`);
     }, 280);
@@ -579,9 +581,9 @@ export function LessonSpread({
     }
   };
 
-  const handleSelectQuizOption = (optValue: string, isCorrect: boolean) => {
+  const handleSelectQuizOption = (optValue: string, isCorrect: boolean, fromTyping = false) => {
     const q = quizQueue[qIdx];
-    if (!q || picked !== null) return;
+    if (!q || picked !== null || (q.mandatoryTyping && !fromTyping)) return;
 
     if (isCorrect) {
       retryNeededRef.current.delete(quizKey(q));
@@ -597,10 +599,10 @@ export function LessonSpread({
 
     playBookChime('incorrect');
     setShakeTick((n) => n + 1);
-    onRecordConfusion?.(q.atomId, optValue);
+    if(!q.mandatoryTyping) onRecordConfusion?.(q.atomId, optValue);
 
     // Progressive hint pedagogy: 1st mistake teaches with contrastive feedback + mnemonic & lets learner retry
-    if (wrongAttempts.length === 0 && !wrongAttempts.includes(optValue)) {
+    if (!q.mandatoryTyping && wrongAttempts.length === 0 && !wrongAttempts.includes(optValue)) {
       setWrongAttempts([optValue]);
       return;
     }
@@ -669,19 +671,19 @@ export function LessonSpread({
   const handleSubmitTypingRecall = (e?: React.FormEvent) => {
     e?.preventDefault();
     const q = quizQueue[qIdx];
-    if (!q || picked !== null) return;
+    if (!q || picked !== null || typingCompositionRef.current) return;
     const raw = typingAnswer.trim();
     if (!raw) return;
     const normIn = normalizeRecallInput(raw);
     const normWord = normalizeRecallInput(q.atomId);
     const normPy = q.atom.readingReview || q.atom.audioReview ? '' : normalizeRecallInput(q.atom.p || '');
-    const isOk =
+    const isOk = q.mandatoryTyping ? exactTypedRecall(raw,q.atomId) :
       Boolean(normIn) &&
       (normIn === normWord || (normPy.length > 0 && normIn === normPy) || raw.toLowerCase() === q.atomId.toLowerCase());
     if (isOk) {
-      handleSelectQuizOption(q.atomId, true);
+      handleSelectQuizOption(q.atomId, true,true);
     } else {
-      handleSelectQuizOption(raw, false);
+      handleSelectQuizOption(raw, false,true);
     }
   };
 
@@ -866,6 +868,7 @@ export function LessonSpread({
 
   const normalAudioKey = `study:${curWordId}:norm`;
   const slowAudioKey = `study:${curWordId}:slow`;
+  const mandatoryRecall=phase==='quiz' && !!quizQueue[qIdx]?.mandatoryTyping && picked===null;
 
   return (
     <div className="bk-spread is-lesson" data-testid="lesson-spread" data-lesson-id={lesson.id}>
@@ -913,6 +916,10 @@ export function LessonSpread({
           {isPreviouslyDone && <span className="bk-pill-done">Đã học</span>}
         </div>
 
+        {mandatoryRecall ? <div className="bk-quiz-veil" data-testid="mandatory-recall-veil">
+          <strong>Gõ lại từ đã học</strong><p>Để xác thực trí nhớ, không hiện từ mẫu hay gợi ý trong câu này. Dùng bàn phím ngôn ngữ trên thiết bị; nếu chưa có, bạn có thể học bài khác rồi quay lại khi có đủ lựa chọn ôn tập.</p>
+          <button type="button" className="bk-mini-btn" onClick={()=>setMobilePane('practice')}>Sang trang luyện tập</button>
+        </div> : <>
         {/* Bridge line connecting previous lesson (auto-fixes self-bridges to point at prevLesson + shows pinyin & Vietnamese) */}
         {(() => {
           const isSelfBridge =
@@ -1721,6 +1728,7 @@ export function LessonSpread({
           )}
           <span>Trang {pageLeftNum}</span>
         </div>
+        </>}
       </section>
 
       {/* CENTER BOOK SPINE / GUTTER */}
@@ -1980,7 +1988,7 @@ export function LessonSpread({
           const q = quizQueue[qIdx];
           const answered = picked !== null;
           const isCorrect = picked === q.atomId;
-          const hasRetryHint = !answered && wrongAttempts.length > 0;
+          const hasRetryHint = !q.mandatoryTyping && !answered && wrongAttempts.length > 0;
 
           const hintText = q.atom.mn
             ? `${q.atom.mn} (đọc là ${q.atom.p})`
@@ -2014,7 +2022,7 @@ export function LessonSpread({
                   Câu {qIdx + 1} / {quizQueue.length} · {modeBadge}
                 </span>
                 <div className="bk-quiz-meta-actions">
-                  {profile.ageGroup !== 'kid' && (q.kind === 'vi-to-hz' || q.kind === 'listen-to-hz' || q.kind === 'context-cloze') && (
+                  {!q.mandatoryTyping && profile.ageGroup !== 'kid' && (q.kind === 'vi-to-hz' || q.kind === 'listen-to-hz' || q.kind === 'context-cloze') && (
                     <button
                       type="button"
                       className={`bk-mini-btn ${quizInputMode === 'typing' ? 'is-accent' : ''}`}
@@ -2056,7 +2064,7 @@ export function LessonSpread({
               >
                   <div className="bk-quiz-prompt-box">
                     <div className="bk-quiz-instruction">
-                      {q.kind === 'hz-to-vi'
+                      {q.mandatoryTyping ? 'Gõ chính xác từ đã học, giữ nguyên dấu và chữ theo ngôn ngữ:' : q.kind === 'hz-to-vi'
                         ? `Nghe & nhìn từ ${activeLangSpec.nameVi} — chọn nghĩa tiếng Việt đúng:`
                         : q.kind === 'listen-to-hz'
                           ? quizInputMode === 'typing' && profile.ageGroup !== 'kid'
@@ -2153,7 +2161,7 @@ export function LessonSpread({
                           className={q.kind === 'hz-to-vi' ? `bk-hanzi-glyph ${!isCjkLike ? 'is-latin-quiz' : ''}` : 'bk-quiz-vi-prompt'}
                           lang={q.kind === 'hz-to-vi' ? meta.bcp47 : 'vi'}
                         >
-                          {q.kind === 'hz-to-vi' ? q.atomId : q.atom.v.split(/[;,]/)[0].trim()}
+                          {q.kind === 'hz-to-vi' ? q.atomId : q.typingPrompt ?? q.atom.v.split(/[;,]/)[0].trim()}
                         </div>
                         <div className="bk-quiz-audio-row">
                           {q.kind === 'hz-to-vi' && showPinyinInQuiz && (
@@ -2205,9 +2213,9 @@ export function LessonSpread({
                         );
                       })}
                     </div>
-                  ) : quizInputMode === 'typing' &&
+                  ) : q.mandatoryTyping || (quizInputMode === 'typing' &&
                     profile.ageGroup !== 'kid' &&
-                    (q.kind === 'vi-to-hz' || q.kind === 'listen-to-hz' || q.kind === 'context-cloze') ? (
+                    (q.kind === 'vi-to-hz' || q.kind === 'listen-to-hz' || q.kind === 'context-cloze')) ? (
                     <div className="bk-typing-recall" data-testid="quiz-typing-recall">
                       <form className="bk-typing-form" onSubmit={handleSubmitTypingRecall}>
                         <input
@@ -2216,13 +2224,17 @@ export function LessonSpread({
                           type="text"
                           className={`bk-typing-input ${answered ? (isCorrect ? 'is-ok' : 'is-err') : ''}`}
                           data-testid="input-typing-recall"
-                          aria-label={q.atom.readingReview || q.atom.audioReview ? "Gõ chữ hoặc từ đúng" : `Gõ từ hoặc ${meta.phoneticLabel} đúng`}
+                          aria-label={q.mandatoryTyping || q.atom.readingReview || q.atom.audioReview ? "Gõ chữ hoặc từ đúng" : `Gõ từ hoặc ${meta.phoneticLabel} đúng`}
                           autoComplete="off"
                           autoCapitalize="off"
                           spellCheck={false}
                           disabled={answered}
+                          lang={meta.bcp47}
+                          onCompositionStart={()=>{typingCompositionRef.current=true;}}
+                          onCompositionEnd={()=>{typingCompositionRef.current=false;}}
+                          onKeyDown={e=>{if(e.nativeEvent.isComposing||e.keyCode===229)e.stopPropagation();}}
                           value={typingAnswer}
-                          placeholder={q.atom.readingReview || q.atom.audioReview ? "Gõ chữ hoặc từ đúng..." : `Gõ ${activeLangSpec.nameVi} hoặc ${meta.phoneticLabel}...`}
+                          placeholder={q.mandatoryTyping || q.atom.readingReview || q.atom.audioReview ? "Gõ chữ hoặc từ đúng..." : `Gõ ${activeLangSpec.nameVi} hoặc ${meta.phoneticLabel}...`}
                           onChange={(e) => setTypingAnswer(e.target.value)}
                         />
                         <button
@@ -2235,7 +2247,7 @@ export function LessonSpread({
                         </button>
                       </form>
                       <div className="bk-typing-actions">
-                        {!answered && (
+                        {!q.mandatoryTyping && !answered && (
                           <button
                             type="button"
                             className="bk-mini-btn"
@@ -2245,7 +2257,7 @@ export function LessonSpread({
                             <Lightbulb size={13} /> Gợi ý chữ đầu
                           </button>
                         )}
-                        {typingHintShown && !answered && (
+                        {!q.mandatoryTyping && typingHintShown && !answered && (
                           <span className="bk-typing-hint-pill" data-testid="typing-hint-text">
                             Mở đầu: <strong>{(isAtomAudioPending(q.atom) ? q.atomId : (q.atom.p || q.atomId)).slice(0, 2)}…</strong> ({q.atomId.length} ký tự)
                           </span>
@@ -2352,7 +2364,7 @@ export function LessonSpread({
             <p>
               Đúng ngay lần đầu{' '}
               <strong>{Math.round((correctCount * 100) / Math.max(1, baseQuestions.length))}%</strong> · Đã lưu{' '}
-              {lesson.w.length} từ vào Sổ Ôn Chữ ({earnedXp === 10 ? '+10 XP ôn tập' : '+30 XP'}).
+              {lesson.w.length} từ vào Sổ Ôn Chữ ({earnedXp === 0 ? '0 XP – xác thực lại' : earnedXp === 10 ? '+10 XP ôn tập' : '+30 XP'}).
             </p>
             <div className="bk-unlock-pills">
               {lesson.w.map((id) => {

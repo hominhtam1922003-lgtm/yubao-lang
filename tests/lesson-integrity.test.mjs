@@ -11,24 +11,24 @@ async function load(rel) {
 }
 const integrity = await load('src/core/lessonIntegrity.ts');
 const {buildZeroLeakQuiz, cleanShortGloss, migrateProgressAtomIds, loadProgress, storageKeyForLang, setActiveProgressProfileId, confirmCanonicalEnglishCorpus, isCanonicalEnglishCorpus, getSavedProgressSummaryByLang} = await load('src/core/worldStore.ts');
-const atom = (t, v, opts={}) => ({t,v,p:v,...opts});
+const atom = (t, v, opts={}) => ({t,r:1,v,p:v,...opts});
 const a = {id:'a', t:1,r:1,u:1,tu:1,w:['one'],br:[]};
 const b = {id:'b', t:1,r:1,u:2,tu:2,w:['two'],br:['one']};
 const c = {id:'c', t:2,r:1,u:3,tu:1,w:['one two'],br:['one','two']};
 const corpus = {lang:'en', atoms:{one:atom(1,'mot'),two:atom(1,'hai',{th:['travel']}),'one two':atom(2,'mot hai',{parts:['one','two'],th:['travel']}),'future':atom(1,'future')},lessons:[a,b,c]};
 test('strict study gate: incoming upcoming and provisional/forged mastery cannot bypass prerequisite', () => {
-  const statuses = new Map([['a','active'],['b','upcoming'],['c','verified']]);
+  const statuses = new Map([['a','active'],['b','available'],['c','verified']]);
   const learned = integrity.masteredAtoms({verifiedAtoms:['one','two'],demotedAtoms:['two']});
   assert.deepEqual([...learned], ['one']);
-  assert.ok(integrity.studyGate(corpus, b, learned, statuses));
+  assert.equal(integrity.studyGate(corpus, b, learned, statuses),null);
   assert.ok(integrity.studyGate(corpus, c, learned, statuses));
   assert.equal(integrity.studyGate(corpus, c, new Set(['one','two']), statuses), null);
   assert.equal(integrity.exactComponents(corpus,'one two').length,2);
 });
 test('theme planner never bypasses prerequisites and labels foundation separately', () => {
-  let statuses = new Map([['a','active'],['b','upcoming'],['c','locked']]);
+  let statuses = new Map([['a','active'],['b','available'],['c','locked']]);
   let p = integrity.planThemeLessons(corpus,'travel',new Set(),statuses,'ring-wave');
-  assert.equal(p.starterLesson,null); assert.equal(p.foundationLesson.id,'a');
+  assert.equal(p.starterLesson.id,'b'); assert.equal(p.foundationLesson,null);
   statuses = new Map([['a','verified'],['b','active'],['c','locked']]);
   p = integrity.planThemeLessons(corpus,'travel',new Set(['one']),statuses,'ring-wave');
   assert.equal(p.starterLesson.id,'b'); assert.equal(p.matchCount,2);
@@ -111,7 +111,7 @@ test('canonical corpus release cannot reuse the pre-migration service-worker dat
   assert.match(app,/cache: 'no-cache'/);
   assert.match(app,/lang === 'en' && !isCanonicalEnglishCorpus\(data\)/);
   assert.match(app,/confirmCanonicalEnglishCorpus\(data\)/);
-  assert.match(sw,/CACHE_NAME = 'moc-thu-v19-semantic-phase9-2026-12'/);
+  assert.match(sw,/CACHE_NAME = 'moc-thu-v20-specific-prereq-2026-12'/);
   assert.match(sw,/AUDIO_CACHE_NAME = 'moc-thu-audio-v1'/);
   assert.match(sw,/url\.searchParams\.has\('v'\)/);
 });

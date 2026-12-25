@@ -166,6 +166,7 @@ export function mergeProgressSnapshots(local: ProgressSnapshot, remote: Partial<
     demotedAtoms: [...demoted],
     bookmarkedAtoms: bookmarked,
     completedLessonIds: completed,
+    reassessedSenseKeys: [...new Set([...safeStringArray(local.reassessedSenseKeys), ...safeStringArray(r.reassessedSenseKeys)])],
     blitzRings,
     fsrsDueByAtom,
     fsrsCardsByAtom,

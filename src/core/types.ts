@@ -130,7 +130,7 @@ export function getCorpusMeta(corpus: CompiledCorpus): ResolvedCorpusMeta {
   };
 }
 
-export type LessonVisualStatus = 'locked' | 'upcoming' | 'active' | 'provisional' | 'verified' | 'due';
+export type LessonVisualStatus = 'locked' | 'upcoming' | 'active' | 'available' | 'provisional' | 'verified' | 'due';
 
 import { LANGUAGE_REGISTRY } from './languageRegistry';
 
