@@ -7,7 +7,7 @@
  *   never lose completed lessons or FSRS-5 memory stability.
  */
 import { ALL_LANG_IDS, type LangId } from './types';
-import { loadProgress, saveProgress, type ProgressSnapshot } from './worldStore';
+import { getActiveProgressProfileId, storageKeyForLang, loadProgress, saveProgress, type ProgressSnapshot } from './worldStore';
 
 export type AuthSecurityMode = 'server-httponly' | 'local-pbkdf2';
 
@@ -205,6 +205,26 @@ export function applySyncedMultiLangProgress(
   }
 }
 
+/** The static account vault is a backup in this browser, not a remote peer.
+ * Existing profile storage is authoritative, including an intentional reset,
+ * demotion or bookmark removal. Hydrate only genuinely missing language keys.
+ * Children's namespaces must never be merged into the account backup.
+ */
+export function restoreLocalVaultProgress(remoteByLang?: Partial<Record<LangId, ProgressSnapshot>> | null,legacyZh?: ProgressSnapshot|null):void{
+ if(getActiveProgressProfileId()!=='default')return;
+ const map={...(remoteByLang??{})};if(!map.zh&&legacyZh)map.zh=legacyZh;
+ for(const lang of ALL_LANG_IDS){
+  if(!map[lang])continue;
+  try{
+   if(localStorage.getItem(storageKeyForLang(lang,'default'))!==null)continue;
+   const restored=mergeProgressSnapshots(loadProgress(lang),map[lang]);
+   // A backed-up demotion may coexist with historical verified evidence.
+   restored.demotedAtoms=safeStringArray(map[lang]?.demotedAtoms);
+   saveProgress(restored,lang);
+  }catch{/* unavailable storage; never overwrite uncertain existing progress */}
+ }
+}
+
 function readLocalVault(): Record<string, LocalVaultUser> {
   try {
     const raw = localStorage.getItem(VAULT_KEY);
@@ -327,6 +347,7 @@ export async function registerAccount(params: {
   email: string;
   password: string;
 }): Promise<{ ok: true; session: AuthSessionState } | { ok: false; error: string }> {
+  if(getActiveProgressProfileId()!=='default')return {ok:false,error:'Hãy chuyển về hồ sơ chính để tạo tài khoản.'};
   const err = validateAccountInputs({ ...params, requireName: true });
   if (err) return { ok: false, error: err };
 
@@ -343,6 +364,7 @@ export async function registerAccount(params: {
       return { ok: false, error: srv.data?.error || 'Không thể đăng ký lúc này.' };
     }
     // Automatically upgrade guest multi-language progress into the newly registered account
+    if(getActiveProgressProfileId()!=='default')return {ok:true,session:{user:srv.data.user,mode:'server-httponly'}};
     const allProg = collectAllLanguagesProgress();
     await tryServerJson('/api/progress', {
       method: 'PUT',
@@ -358,6 +380,7 @@ export async function registerAccount(params: {
   const salt = new Uint8Array(16);
   crypto.getRandomValues(salt);
   const hashHex = await derivePasswordHashHex(params.password, salt);
+  if(getActiveProgressProfileId()!=='default')return {ok:false,error:'Hồ sơ đã thay đổi. Hãy trở lại hồ sơ chính để tạo tài khoản.'};
   const allProg = collectAllLanguagesProgress();
   const user: LocalVaultUser = {
     id: crypto.randomUUID(),
@@ -513,7 +536,7 @@ export async function syncProgressToAccount(
   mode: AuthSecurityMode,
   userEmail: string | null,
 ): Promise<boolean> {
-  if (!userEmail) return false;
+  if (!userEmail || getActiveProgressProfileId()!=='default') return false;
   const cleanEmail = userEmail.trim().toLowerCase();
   const allLangProgress = collectAllLanguagesProgress();
   if (mode === 'server-httponly') {

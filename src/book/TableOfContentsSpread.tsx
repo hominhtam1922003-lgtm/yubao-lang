@@ -58,6 +58,7 @@ import {
 import { playHanziAudio } from '../core/audio';
 import { playBookChime, playPageFlipSound } from '../core/pageSound';
 import { startReviewPass, inspectReviewPass, rateReviewPass, type ReviewPass, lessonMatchesTheme, masteredAtoms, planThemeLessons, studyGate, themeCoverage, topicReviewMasteredAtoms, verifiedThemeReviewIds, reviewEligibility } from '../core/lessonIntegrity';
+import {resolveLastOpenLesson} from '../core/resumeStore';
 import { describeCurriculumStatus } from '../core/progressionPresentation';
 import { type AuthSessionState } from '../core/authClient';
 import {
@@ -231,7 +232,8 @@ export function TableOfContentsSpread({
   const meta = useMemo(() => getCorpusMeta(corpus), [corpus]);
   const ageSpec = getAgeGroupSpec(profile.ageGroup);
   const curriculumStatus = useMemo(() => describeCurriculumStatus(corpus, progress, evalState, profile.lockMode), [corpus, progress, evalState, profile.lockMode]);
-  const nextLesson = curriculumStatus.nextSafe;
+  const savedResume=resolveLastOpenLesson(corpus,progress,evalState,profile.lastLessonId);
+  const nextLesson = savedResume.lesson ?? curriculumStatus.nextSafe;
   const effectiveRing = Math.min(profile.activeRing, meta.rings[meta.rings.length - 1] ?? 1) as WorldRing;
 
   const totalDone =
@@ -666,6 +668,9 @@ export function TableOfContentsSpread({
         </div>
 
         {/* #1 HERO ACTION — impossible to miss */}
+        {savedResume.blocked && (
+          <div className="bk-lock-banner" role="status" data-testid="resume-foundation-required"><Lock size={18}/><div className="bk-lock-copy"><strong>Bài #{savedResume.blocked.tu} đã mở trước đó đang cần nền tảng.</strong><span>Tiến độ đã lưu được giữ nguyên. {nextLesson ? 'Hãy xác thực Bài #'+nextLesson.tu+' trước khi tiếp tục.' : 'Hãy xác thực lại nền tảng cần thiết trước khi tiếp tục.'}</span></div></div>
+        )}
         {nextLesson ? (
           <MagneticButton
             type="button"
@@ -676,7 +681,7 @@ export function TableOfContentsSpread({
             <Play size={18} fill="currentColor" />
             <span className="bk-cta-text">
               <strong>
-                {totalDone > 0 ? `Học tiếp · Bài #${nextLesson.tu}` : 'Bắt đầu học trang đầu tiên'}
+                {savedResume.lesson ? 'Tiếp tục Bài #'+nextLesson.tu+' đang học' : totalDone > 0 ? `Học tiếp · Bài #${nextLesson.tu}` : 'Bắt đầu học trang đầu tiên'}
               </strong>
               <small>
                 {meta.ringNames[nextLesson.r - 1] ?? `Vòng ${nextLesson.r}`} · {meta.tierLabels[nextLesson.t - 1]} ·{' '}

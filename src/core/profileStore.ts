@@ -1,4 +1,5 @@
 import { ALL_LANG_IDS, type LangId, type LockMode, type WorldRing } from './types';
+import {readLastOpenLesson,rememberLastOpenLesson} from './resumeStore';
 import { setActiveProgressProfileId } from './worldStore';
 
 export type AuthMode = 'guest' | 'trial' | 'account';
@@ -67,6 +68,7 @@ export interface LearnerProfile {
   audioRate: number;
   audioRateVersion?: number;
   lastLessonId: string | null;
+  resumeOnReload?: boolean;
   bookOpened: boolean;
   foleyEnabled: boolean;
   portal3dEnabled: boolean;
@@ -171,6 +173,7 @@ export function createDefaultProfile(): LearnerProfile {
     audioRate: 0.7,
     audioRateVersion: AUDIO_RATE_SCHEMA_VERSION,
     lastLessonId: null,
+    resumeOnReload: false,
     bookOpened: false,
     foleyEnabled: true,
     portal3dEnabled: true,
@@ -205,6 +208,9 @@ export function loadLearnerProfile(): LearnerProfile {
         ? p.audioRate
         : getAgeGroupSpec(ageGroup).defaultRate;
 
+    const legacyLessonId=typeof p.lastLessonId==='string' ? p.lastLessonId : null;
+    const savedLessonId=readLastOpenLesson(profileId,lang) ?? legacyLessonId;
+    if(savedLessonId)rememberLastOpenLesson(profileId,lang,savedLessonId);
     const hydrated: LearnerProfile = {
       profileId,
       authMode,
@@ -216,7 +222,8 @@ export function loadLearnerProfile(): LearnerProfile {
       activeRing,
       audioRate,
       audioRateVersion: AUDIO_RATE_SCHEMA_VERSION,
-      lastLessonId: typeof p.lastLessonId === 'string' ? p.lastLessonId : null,
+      lastLessonId: savedLessonId,
+      resumeOnReload: Boolean(p.bookOpened && savedLessonId && p.resumeOnReload!==false),
       bookOpened: Boolean(p.bookOpened),
       foleyEnabled: typeof p.foleyEnabled === 'boolean' ? p.foleyEnabled : true,
       portal3dEnabled: typeof p.portal3dEnabled === 'boolean' ? p.portal3dEnabled : true,

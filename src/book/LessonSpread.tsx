@@ -67,7 +67,7 @@ interface LessonSpreadProps {
   prevLesson: CompiledLesson | null;
   nextLesson: CompiledLesson | null;
   nextLessonUnlocked: boolean;
-  onComplete: (lesson: CompiledLesson) => boolean;
+  onComplete: (lesson: CompiledLesson) => number | false;
   onRecordConfusion?: (expectedId: string, wrongPickedId: string) => void;
   onToggleBookmark: (atomId: string) => void;
   onBackToToc: () => void;
@@ -557,11 +557,10 @@ export function LessonSpread({
   const finishLessonOnce = () => {
     if (completionFiredRef.current) return;
     if (retryNeededRef.current.size > 0) return;
-    if (!onComplete(lesson)) return;
+    const awardedXp=onComplete(lesson);
+    if(awardedXp===false)return;
     completionFiredRef.current = true;
-    const wasDone =
-      lessonStatus === 'verified' || lessonStatus === 'provisional' || lessonStatus === 'due';
-    setEarnedXp(wasDone ? 10 : 30);
+    setEarnedXp(awardedXp);
     setJustCompleted(true);
     setPhase('done');
     playBookChime('complete');

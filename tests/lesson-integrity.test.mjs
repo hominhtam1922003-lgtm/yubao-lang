@@ -111,7 +111,7 @@ test('canonical corpus release cannot reuse the pre-migration service-worker dat
   assert.match(app,/cache: 'no-cache'/);
   assert.match(app,/lang === 'en' && !isCanonicalEnglishCorpus\(data\)/);
   assert.match(app,/confirmCanonicalEnglishCorpus\(data\)/);
-  assert.match(sw,/CACHE_NAME = 'moc-thu-v17-finite-review-2026-12'/);
+  assert.match(sw,/CACHE_NAME = 'moc-thu-v18-resume-integrity-2026-12'/);
   assert.match(sw,/AUDIO_CACHE_NAME = 'moc-thu-audio-v1'/);
   assert.match(sw,/url\.searchParams\.has\('v'\)/);
 });

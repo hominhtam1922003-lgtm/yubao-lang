@@ -11,7 +11,6 @@ import {
   type WorldRing,
 } from './core/types';
 import {
-  completeLesson,
   evaluateLessons,
   getSavedProgressSummaryByLang,
   loadProgress,
@@ -41,19 +40,21 @@ import {
 } from './core/profileStore';
 import {
   applySyncedMultiLangProgress,
+  restoreLocalVaultProgress,
   checkAuthSession,
   eraseLocalAuthVault,
   logoutAccount,
   syncProgressToAccount,
   type AuthSessionState,
 } from './core/authClient';
-import { setActiveProgressProfileId, getActiveProgressProfileId, saveProgress, isCanonicalEnglishCorpus, confirmCanonicalEnglishCorpus } from './core/worldStore';
+import { setActiveProgressProfileId, getActiveProgressProfileId, storageKeyForLang, saveProgress, isCanonicalEnglishCorpus, confirmCanonicalEnglishCorpus } from './core/worldStore';
 import { stopHanziAudio } from './core/audio';
 import { registerCorpusAudioReview } from './core/audioReviewPolicy';
 import { CORPUS_REVISION, decodeReleaseCorpus } from './core/corpusRevision';
 import { playPageFlipSound, setFoleyEnabled } from './core/pageSound';
 import { withBase } from './core/assetUrl';
 import { masteredAtoms, planThemeLessons, studyGate } from './core/lessonIntegrity';
+import {readLastOpenLesson,rememberLastOpenLesson,clearLastOpenLesson,resolveLastOpenLesson,completePersistedLesson} from './core/resumeStore';
 // Public production contains complete independent corpora; do not require a private delta overlay.
 async function fetchLanguageCorpus(lang: LangId, cache: Map<LangId, CompiledCorpus>, signal?: AbortSignal): Promise<CompiledCorpus> {
   const cached = cache.get(lang);
@@ -80,6 +81,8 @@ type TurnAnim = 'idle' | 'turn-next' | 'turn-prev' | 'open-in';
 
 export default function App() {
   const [profile, setProfile] = useState<LearnerProfile>(() => loadLearnerProfile());
+  const liveProfileRef=useRef(profile);
+  liveProfileRef.current=profile;
   const [familyProfiles, setFamilyProfiles] = useState<FamilyProfileSlot[]>(() => loadFamilyProfiles());
   const [corpus, setCorpus] = useState<CompiledCorpus | null>(null);
   const [corpusLoading, setCorpusLoading] = useState(false);
@@ -112,9 +115,12 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    let cancelled=false;
+    const capturedProfileId=getActiveProgressProfileId();
     void checkAuthSession().then((st) => {
+      if(cancelled)return;
       setAuthSession(st);
-      if (st.user) {
+      if (st.user && capturedProfileId==='default' && getActiveProgressProfileId()===capturedProfileId) {
         setProfile((prev) => {
           const next: LearnerProfile = {
             ...prev,
@@ -126,17 +132,21 @@ export default function App() {
           return next;
         });
         if (st.syncedProgressByLang || st.syncedProgress) {
-          applySyncedMultiLangProgress(st.syncedProgressByLang, st.syncedProgress);
-          setProgress(loadProgress(profile.lang));
+          if(capturedProfileId!=='default'||getActiveProgressProfileId()!==capturedProfileId)return;
+          if(st.mode==='local-pbkdf2')restoreLocalVaultProgress(st.syncedProgressByLang,st.syncedProgress);
+          else applySyncedMultiLangProgress(st.syncedProgressByLang, st.syncedProgress);
+          setProgress(loadProgress(liveProfileRef.current.lang));
           setProgressByLang(getSavedProgressSummaryByLang());
         }
       }
     });
+    return ()=>{cancelled=true;};
   }, []);
 
-  const [view, setView] = useState<AppView>(() => (profile.bookOpened ? 'toc' : 'shelf'));
+  const [view, setView] = useState<AppView>(() => (profile.bookOpened ? profile.resumeOnReload&&profile.lastLessonId?'lesson':'toc' : 'shelf'));
   const [tocPanel, setTocPanel] = useState<TocPanel>('chapters');
   const [topicGoal, setTopicGoal] = useState<{ id: string; tier: number } | null>(null);
+  const resumePendingRef=useRef(Boolean(profile.bookOpened&&profile.resumeOnReload&&profile.lastLessonId));
   const [activeLessonId, setActiveLessonId] = useState<string | null>(profile.lastLessonId);
   const [isOpeningCover, setIsOpeningCover] = useState(false);
   const [turnAnim, setTurnAnim] = useState<TurnAnim>('idle');
@@ -295,6 +305,14 @@ export default function App() {
     return corpus.lessons.find((l) => l.id === activeLessonId) ?? null;
   }, [corpus, activeLessonId]);
 
+  // Reload resumes only the same still-eligible unfinished lesson.
+  useEffect(()=>{
+    if(!resumePendingRef.current||!corpus||!evalState||getCorpusMeta(corpus).lang!==profile.lang)return;
+    resumePendingRef.current=false;
+    const candidate=resolveLastOpenLesson(corpus,progress,evalState,profile.lastLessonId);
+    if(!candidate.lesson){setView('toc');updateProfile({resumeOnReload:false});}
+  },[corpus,evalState,profile.lang,profile.lastLessonId,progress]);
+
   // Reconcile view cleanly if activeLessonId is missing from the active language corpus
   useEffect(() => {
     if (view === 'lesson' && corpus && getCorpusMeta(corpus).lang === profile.lang && !activeLesson) {
@@ -318,11 +336,12 @@ export default function App() {
   }, [activeLesson, orderedLessons, corpus, evalState, learned, topicGoal, profile.lockMode]);
 
   useEffect(() => {
-    if (view === 'lesson' && corpus && evalState && activeLesson &&
+    if (view === 'lesson' && corpus && getCorpusMeta(corpus).lang===profile.lang && evalState && activeLesson &&
         studyGate(corpus, activeLesson, learned, evalState.statusByLesson)) {
       setView('toc');
+      updateProfile({resumeOnReload:false});
     }
-  }, [view, corpus, evalState, activeLesson, learned]);
+  }, [view, corpus, evalState, activeLesson, learned, profile.lang]);
 
   const ageSpec = getAgeGroupSpec(profile.ageGroup);
 
@@ -331,7 +350,7 @@ export default function App() {
     stopHanziAudio();
     playPageFlipSound('pick');
     setActiveLessonId(null);
-    updateProfile({ lang, activeRing: 1, lastLessonId: null });
+    updateProfile({ lang, activeRing: 1, lastLessonId: readLastOpenLesson(profile.profileId,lang), resumeOnReload:false });
     setView('cover');
   };
 
@@ -339,7 +358,7 @@ export default function App() {
     setTopicGoal(null);
     stopHanziAudio();
     refreshShelfSummaries();
-    updateProfile({ bookOpened: false });
+    updateProfile({ bookOpened: false,resumeOnReload:false });
     setView('shelf');
   };
 
@@ -350,18 +369,22 @@ export default function App() {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     playPageFlipSound('turn');
+    const freshProgress=loadProgress(profile.lang);
+    const candidate=corpus&&getCorpusMeta(corpus).lang===profile.lang ? resolveLastOpenLesson(corpus,freshProgress,evaluateLessons(corpus,freshProgress,profile.lockMode),profile.lastLessonId).lesson:null;
+    const enter=()=>{
+      if(candidate)handleOpenLesson(candidate,'next',null);
+      else {setView('toc');setTocPanel('chapters');updateProfile({bookOpened:true,resumeOnReload:false});}
+    };
 
     if (prefersReduced) {
-      setView('toc');
-      setTocPanel('chapters');
+      enter();
       return;
     }
 
     setIsOpeningCover(true);
     window.setTimeout(() => {
       setIsOpeningCover(false);
-      setView('toc');
-      setTocPanel('chapters');
+      enter();
       triggerTurn('open-in');
     }, 240);
   };
@@ -370,25 +393,28 @@ export default function App() {
     setTopicGoal(null);
     stopHanziAudio();
     refreshShelfSummaries();
-    updateProfile({ bookOpened: false });
+    updateProfile({ bookOpened: false,resumeOnReload:false });
     setView('cover');
   };
 
   const handleOpenLesson = (lesson: CompiledLesson, dir: 'next' | 'prev' = 'next', goal = topicGoal) => {
-    if (!corpus || !evalState) return;
-    const issue = studyGate(corpus, lesson, learned, evalState.statusByLesson);
+    if (!corpus || !evalState || getCorpusMeta(corpus).lang!==profile.lang || getActiveProgressProfileId()!==profile.profileId || liveProfileRef.current.lang!==profile.lang) return;
+    const freshProgress=loadProgress(profile.lang);
+    const issue = studyGate(corpus,lesson,masteredAtoms(freshProgress),evaluateLessons(corpus,freshProgress,profile.lockMode).statusByLesson);
     if (issue) {
       flashToast(issue);
       return;
     }
     setTopicGoal(goal);
     setActiveLessonId(lesson.id);
-    updateProfile({ activeRing: lesson.r, lastLessonId: lesson.id, bookOpened: true });
+    rememberLastOpenLesson(profile.profileId,profile.lang,lesson.id);
+    updateProfile({ activeRing: lesson.r, lastLessonId: lesson.id, bookOpened: true,resumeOnReload:true });
     setView('lesson');
     triggerTurn(dir === 'next' ? 'turn-next' : 'turn-prev');
   };
 
   const handleBackToToc = () => {
+    updateProfile({resumeOnReload:false});
     setView('toc');
     triggerTurn('turn-prev');
   };
@@ -412,8 +438,11 @@ export default function App() {
   const handleAuthSuccess = (session: AuthSessionState) => {
     setAuthSession(session);
     if (session.syncedProgressByLang || session.syncedProgress) {
-      applySyncedMultiLangProgress(session.syncedProgressByLang, session.syncedProgress);
-      setProgress(loadProgress(profile.lang));
+      if(getActiveProgressProfileId()==='default'){
+        if(session.mode==='local-pbkdf2')restoreLocalVaultProgress(session.syncedProgressByLang,session.syncedProgress);
+        else applySyncedMultiLangProgress(session.syncedProgressByLang, session.syncedProgress);
+        setProgress(loadProgress(liveProfileRef.current.lang));
+      }
       refreshShelfSummaries();
     }
     if (session.user) {
@@ -431,8 +460,10 @@ export default function App() {
       name: slot.label,
       ageGroup: slot.ageGroup,
       audioRate: spec.defaultRate,
-      lastLessonId: null,
+      lastLessonId: readLastOpenLesson(slot.id,profile.lang),
+      resumeOnReload:false,
     });
+    setActiveLessonId(null);setView('toc');setTopicGoal(null);
     setProgress(loadProgress(profile.lang));
     refreshShelfSummaries();
     flashToast(`Đã chuyển sang hồ sơ「${slot.label}」(${spec.labelVi}).`);
@@ -456,6 +487,7 @@ export default function App() {
     const curId = profile.profileId || 'default';
     setActiveProgressProfileId(slotId);
     resetAllLanguagesProgress();
+    for(const lang of ALL_LANG_IDS)clearLastOpenLesson(slotId,lang);
     const updated = removeFamilyProfile(slotId);
     setFamilyProfiles(updated);
     if (curId === slotId) {
@@ -553,10 +585,15 @@ export default function App() {
   };
 
   const handleResetProgress = () => {
-    setProgress(resetProgress(profile.lang));
+    const reset=resetProgress(profile.lang);
+    try{if(localStorage.getItem(storageKeyForLang(profile.lang,profile.profileId))!==JSON.stringify(reset))throw Error('storage');}
+    catch{flashToast('Không lưu được thao tác đặt lại. Tiến độ cũ chưa bị xóa.');return;}
+    setProgress(reset);
+    void syncProgressToAccount(reset,authSession.mode,authSession.user?.email??null);
     refreshShelfSummaries();
     setActiveLessonId(null);
-    updateProfile({ lastLessonId: null });
+    clearLastOpenLesson(profile.profileId,profile.lang);
+    updateProfile({ lastLessonId: null,resumeOnReload:false });
     const langName = FOREST_LANGUAGES.find((l) => l.id === profile.lang)?.nameVi ?? 'sách này';
     flashToast(`Đã đặt lại toàn bộ tiến độ học của cuốn ${langName}.`);
   };
@@ -566,9 +603,11 @@ export default function App() {
     for (const slot of familyProfiles) {
       setActiveProgressProfileId(slot.id);
       resetAllLanguagesProgress();
+      for(const lang of ALL_LANG_IDS)clearLastOpenLesson(slot.id,lang);
     }
     setActiveProgressProfileId('default');
     resetAllLanguagesProgress();
+    for(const lang of ALL_LANG_IDS)clearLastOpenLesson('default',lang);
     setFamilyProfiles(resetFamilyProfiles());
     setProgress(loadProgress('zh'));
     refreshShelfSummaries();
@@ -712,6 +751,7 @@ export default function App() {
                             stopHanziAudio();
                             setTocPanel(t.id);
                             if (view !== 'toc') {
+                              updateProfile({resumeOnReload:false});
                               setView('toc');
                               triggerTurn('turn-prev');
                             } else {
@@ -795,7 +835,7 @@ export default function App() {
                         onSwitchBookLang={(lang) => {
                           stopHanziAudio();
                           setActiveLessonId(null);
-                          updateProfile({ lang, activeRing: 1, lastLessonId: null, bookOpened: true });
+                          updateProfile({ lang, activeRing: 1, lastLessonId: readLastOpenLesson(profile.profileId,lang), bookOpened: true,resumeOnReload:false });
                           setTocPanel('chapters');
                           flashToast(`Đã mở sách ${FOREST_LANGUAGES.find((l) => l.id === lang)?.nameVi ?? lang}.`);
                         }}
@@ -816,18 +856,14 @@ export default function App() {
                             : false
                         }
                         onComplete={(l) => {
-                          const reason = studyGate(corpus!, l, learned, evalState!.statusByLesson);
-                          if (reason) { flashToast(reason); return false; }
-                          setProgress((prev) => {
-                            const fresh = evaluateLessons(corpus!, prev, profile.lockMode);
-                            if (studyGate(corpus!, l, masteredAtoms(prev), fresh.statusByLesson)) return prev;
-                            const next = completeLesson(prev, l, profile.lang);
-                            refreshShelfSummaries();
-                            void syncProgressToAccount(next, authSession.mode, authSession.user?.email ?? null);
-                            return next;
-                          });
-                          flashToast(`Hoàn thành Bài #${l.tu} (${l.w.join(' · ')}) · +30 XP`);
-                          return true;
+                          if(getActiveProgressProfileId()!==profile.profileId || getCorpusMeta(corpus!).lang!==profile.lang || l.id!==activeLessonId)return false;
+                          const result=completePersistedLesson(corpus!,l,profile.lockMode,profile.profileId,profile.lang);
+                          if(!result.ok){flashToast(result.reason);return false;}
+                          setProgress(result.progress);
+                          refreshShelfSummaries();
+                          void syncProgressToAccount(result.progress,authSession.mode,authSession.user?.email??null);
+                          flashToast('Hoàn thành Bài #'+l.tu+' · +'+result.xp+' XP');
+                          return result.xp;
                         }}
                         onRecordConfusion={(expectedId, wrongId) => {
                           setProgress((prev) => recordConfusionPair(prev, expectedId, wrongId, profile.lang));
