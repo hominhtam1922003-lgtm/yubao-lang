@@ -1,10 +1,10 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2026-12-25T15:37:13.149Z",
+  "generatedAt": "2026-12-25T15:45:38.910Z",
   "languageCount": 8,
   "totalAtoms": 30450,
   "totalLessons": 10181,
-  "totalBytes": 14395968,
+  "totalBytes": 14397871,
   "verificationPolicy": {
     "automatedChecked": 30450,
     "compositionPending": 700,
@@ -80,8 +80,8 @@
         "3": 212,
         "4": 59
       },
-      "bytes": 1996242,
-      "sha256": "26770a109caf5402ce1dd33f9f86cb915b88f14957a827dec6c588e3053c833a",
+      "bytes": 1996504,
+      "sha256": "71cdd2efe66e6a29ac056d04f28e5606dcff1b8990f441f5c0ac758b906982d6",
       "compositionPending": {
         "pendingAtoms": 287,
         "missingDeclaredAtoms": 287,
@@ -92,10 +92,10 @@
         "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
       },
       "quarantinedExamples": 4097,
-      "audioPendingReview": 9,
+      "audioPendingReview": 10,
       "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 0,
-      "sensePendingReview": 0,
+      "sensePendingReview": 2,
       "verificationLevels": {
         "structureChecked": 4311,
         "automatedChecked": 4311,
@@ -129,8 +129,8 @@
         "3": 52,
         "4": 14
       },
-      "bytes": 722131,
-      "sha256": "db4d4319d7cb0cd0a6d0416f1fd8014e8bf18bea90c207591ecc85489cce199f",
+      "bytes": 722479,
+      "sha256": "9b2942813cf9d37ead8e25e68187b558e5c9e6bd5d75393af9bcfbe021929f5b",
       "compositionPending": {
         "pendingAtoms": 39,
         "missingDeclaredAtoms": 39,
@@ -141,10 +141,10 @@
         "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
       },
       "quarantinedExamples": 1375,
-      "audioPendingReview": 10,
+      "audioPendingReview": 12,
       "audioMachineTextVerifiedPendingNative": 1,
       "readingReferences": 0,
-      "sensePendingReview": 0,
+      "sensePendingReview": 2,
       "verificationLevels": {
         "structureChecked": 1569,
         "automatedChecked": 1569,
@@ -227,8 +227,8 @@
         "3": 240,
         "4": 83
       },
-      "bytes": 1284388,
-      "sha256": "6db4b32da8332eeee7e22d688620716d6d8db3691e4ace2fbdf64d85fd56910c",
+      "bytes": 1285031,
+      "sha256": "72c347d00f98fec48bb99c38fa47acccbe76f370e38a839cf4e0d83bbed01b32",
       "compositionPending": {
         "pendingAtoms": 30,
         "missingDeclaredAtoms": 30,
@@ -239,10 +239,10 @@
         "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
       },
       "quarantinedExamples": 2417,
-      "audioPendingReview": 0,
+      "audioPendingReview": 2,
       "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 0,
-      "sensePendingReview": 1,
+      "sensePendingReview": 3,
       "verificationLevels": {
         "structureChecked": 2764,
         "automatedChecked": 2764,
@@ -325,8 +325,8 @@
         "3": 42,
         "4": 12
       },
-      "bytes": 1067628,
-      "sha256": "c121e18ea3fe351470a9362a342fabea5b0f3c7f1b35f57fc498c3e278456457",
+      "bytes": 1068278,
+      "sha256": "5d4095da0143ec76dc1870db9aa4c158b8da73740514b2e575218c5c09fc9cf5",
       "compositionPending": {
         "pendingAtoms": 36,
         "missingDeclaredAtoms": 36,
@@ -337,10 +337,10 @@
         "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
       },
       "quarantinedExamples": 2005,
-      "audioPendingReview": 1,
+      "audioPendingReview": 3,
       "audioMachineTextVerifiedPendingNative": 1,
       "readingReferences": 0,
-      "sensePendingReview": 0,
+      "sensePendingReview": 3,
       "verificationLevels": {
         "structureChecked": 2199,
         "automatedChecked": 2199,

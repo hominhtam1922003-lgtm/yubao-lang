@@ -1206,7 +1206,8 @@ export function LessonSpread({
 
             {curAtom.audioVerification && <div className="bk-hint-banner" data-testid="audio-machine-reviewed">Âm TTS đã đối chiếu đúng nội dung bằng máy; phát âm, thanh điệu hoặc giọng bản ngữ chưa xác minh. Chỉ dùng để nghe học, chưa chấm nghe/nói.</div>}
             {curAtom.readingReview && <div className="bk-hint-banner" data-testid="kanji-reading-review">Âm On/Kun tham khảo theo từ; không phải một cách phát âm riêng lẻ bắt buộc.</div>}
-            {curAtom.senseReview && <div className="bk-hint-banner">Nghĩa ghi nhớ của chữ đang chờ đối chiếu theo từ; chưa dùng cho thi thử.</div>}
+            {curAtom.senseReview === 'needs-character-sense-verification' && <div className="bk-hint-banner">Nghĩa ghi nhớ của chữ đang chờ đối chiếu theo từ; chưa dùng cho thi thử.</div>}
+            {curAtom.senseReview === 'corrected-meaning-needs-reassessment' && <div className="bk-hint-banner" data-testid="meaning-reassessment-pending">Nghĩa đã được cập nhật theo từ điển. Tiến độ cũ được giữ; nghĩa mới cần được kiểm tra lại, chưa dùng cho thi thử.</div>}
             {isAtomAudioPending(curAtom) && <div className="bk-hint-banner" data-testid="audio-review-pending">Âm thanh đang chờ đối chiếu phiên âm. Chưa dùng để đánh giá nghe.</div>}
             {curAtom.ex && curAtom.ex[0] && !safeExample && <div className="bk-hint-banner">Câu ví dụ chờ đủ kiến thức tiên quyết hoặc xác minh ngôn ngữ.</div>}
             {safeExample && curAtom.ex && curAtom.ex[0] && (
