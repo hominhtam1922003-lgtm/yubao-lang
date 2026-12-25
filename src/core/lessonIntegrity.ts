@@ -109,6 +109,11 @@ export function inspectSentence(corpus: CompiledCorpus, sentence: string, allowe
   }
   const lang = corpus.lang ?? 'zh';
   const normalized = sentence.normalize('NFC');
+  // A complete current/learned lexical headword can be written as a standalone
+  // confirmation or short reply. ICU may split a known kana word internally.
+  // Match the whole canonical atom only, never remove internal unknown text.
+  const standalone = fold(normalized.trim().replace(/^[\p{P}\s]+|[\p{P}\s]+$/gu, ''));
+  if (standalone && index.get(standalone)?.some(id => allowed.has(id))) return { safe: true, unknown: [], unlearned: [] };
   const tokens = Array.from(segmenter(lang).segment(normalized)).filter((x) => x.isWordLike && /[\p{L}\p{N}]/u.test(x.segment)).map((x) => x.segment);
   const unknown: string[] = [];
   const unlearned: string[] = [];

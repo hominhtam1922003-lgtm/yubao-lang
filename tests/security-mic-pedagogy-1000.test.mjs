@@ -170,7 +170,7 @@ test('30-Round Invariants: 100% MP3 coverage, 100% example records (quarantine t
   assert.equal(totalAtoms, 30450);
   assert.equal(totalMp3, 30450, 'All 30,450 atoms must have a real MP3 file on disk');
   assert.equal(totalEx, 30450, 'All 30,450 atoms must preserve structured example records (not a claim of linguistic validity)');
-  assert.equal(quarantined, 13598, 'Quarantined example records are retained but not learner-facing');
+  assert.equal(quarantined, 13592, 'Quarantined example records are retained but not learner-facing');
   assert.equal(selfBridges, 0, 'Zero self-bridging lessons allowed');
   assert.equal(longGlosses, 0, 'Zero overly verbose >140-char glosses allowed');
 });
