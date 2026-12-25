@@ -1,5 +1,6 @@
+import {preAUManifestRaw} from './fixtures/au-compound-audio-legacy-view.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import {execFileSync} from 'node:child_process';import {build} from 'esbuild';import {coverage,preCoverageCorpus,preCoverageManifestRaw} from './fixtures/coverage-audio-first-legacy-view.mjs';
-const read=f=>JSON.parse(fs.readFileSync(f,'utf8')),sha=b=>createHash('sha256').update(b).digest('hex'),manifest=read('public/data/audio-manifest.json'),proof=coverage,library=read('public/data/library-manifest.json');
+const read=f=>JSON.parse(fs.readFileSync(f,'utf8')),sha=b=>createHash('sha256').update(b).digest('hex'),manifest=JSON.parse(preAUManifestRaw()),proof=coverage,library=read('public/data/library-manifest.json');
 const raw=Object.fromEntries(['en','fr'].map(l=>[l,fs.readFileSync('public/data/'+l+'-world-compiled.json')]));
 const observe=rel=>{const b=fs.readFileSync('public'+rel);return {sha256:sha(b),bytes:b.length}};
 const oldRaw=Object.fromEntries(Object.entries(raw).map(([l,b])=>[l,Buffer.from(JSON.stringify(preCoverageCorpus(JSON.parse(b))))])),old=Object.fromEntries(Object.entries(oldRaw).map(([l,b])=>[l,JSON.parse(b)])),current=Object.fromEntries(Object.entries(raw).map(([l,b])=>[l,JSON.parse(b)]));

@@ -1,0 +1,328 @@
+{
+  "base": "2ad1637fa6176f49353824d9f8ce699f7d6247a4",
+  "source": "41b3f921ab3199f4e842733ea807e8c8cb8a6d9c",
+  "beforeSHA": "81e09a7179edae631f38b06d235efcc865c0bfaed3d004ea39759ec4e115fbfa",
+  "afterSHA": "715d4b22c1ad0432074877fe685f8a83ca99c44189b1e9608f43e97e79bb6956",
+  "oldManifestSHA": "b387c7fbd779157f7a753e3c6fc560eb3f9156bd3712620eab5adf1659be816a",
+  "oldManifestEntriesSHA": "4c5e473a2ca46dbb9c4c30e1fd639ac6504e275787a863eae48c2ed8832612aa",
+  "priorHeader": {
+    "schemaVersion": 2,
+    "provider": "mixed",
+    "model": "per-file",
+    "updatedAt": "2026-12-25T18:05:44.968Z",
+    "totalFiles": 32547,
+    "trimmedFiles": 30449,
+    "observedByteAudit": {
+      "schemaVersion": 1,
+      "activeWordIdentities": 30450,
+      "oldMeasuredWordIdentities": 30445,
+      "newEntriesPreservedByteForByte": 5,
+      "historicalUnreferencedPreserved": 2095,
+      "historicalPublicMP3Count": 32698,
+      "counts": {
+        "wrongSHA": 28088,
+        "missingSHA": 2357,
+        "wrongOrMissingBytes": 14727,
+        "addedMissingRecord": 9
+      },
+      "legacyProducerMetadataNeedsVerification": 14774,
+      "nativeCertification": false,
+      "method": "SHA-256 and byte length verified against existing active word-audio files; no audio synthesis, pronunciation, provider, voice or model certification."
+    }
+  },
+  "newManifestSHA": "853723e38cd48d456602a75a283b3ab6780e51095a7609c229ce8ee091224bec",
+  "entries": [
+    {
+      "id": "flat out",
+      "before": {
+        "t": 2,
+        "r": 1,
+        "p": "/flæt æɔt/",
+        "v": "bận tối mắt tối mũi; hết tốc lực",
+        "hv": "Cụm khẩu ngữ (không hiểu từng từ theo nghĩa đen)",
+        "rad": "flat + out (thành ngữ theo ngữ cảnh)",
+        "a": "/audio/v1/en-AU/words/ec96dbb2794626bb1da8.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "work",
+          "idioms"
+        ],
+        "mn": "Cụm khẩu ngữ mang nghĩa bận tối mắt hoặc hết tốc lực. Hai từ đã học flat + out; không dịch máy móc từng chữ.",
+        "parts": [
+          "flat",
+          "out"
+        ],
+        "ex": [
+          "Flat out!",
+          "/flæt æɔt/",
+          "Bận tối mắt! (khẩu ngữ)",
+          ""
+        ],
+        "studyDistractors": [
+          "flat",
+          "out",
+          "work",
+          "time"
+        ],
+        "audioReview": "needs-phonetic-verification"
+      },
+      "after": {
+        "t": 2,
+        "r": 1,
+        "p": "/flæt æɔt/",
+        "v": "bận tối mắt tối mũi; hết tốc lực",
+        "hv": "Cụm khẩu ngữ (không hiểu từng từ theo nghĩa đen)",
+        "rad": "flat + out (thành ngữ theo ngữ cảnh)",
+        "a": "/audio/v1/en-AU/words/36df508f7f61d88255a5.mp3?v=sp-36df508f7f61",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "work",
+          "idioms"
+        ],
+        "mn": "Cụm khẩu ngữ mang nghĩa bận tối mắt hoặc hết tốc lực. Hai từ đã học flat + out; không dịch máy móc từng chữ.",
+        "parts": [
+          "flat",
+          "out"
+        ],
+        "ex": [
+          "Flat out!",
+          "/flæt æɔt/",
+          "Bận tối mắt! (khẩu ngữ)",
+          ""
+        ],
+        "studyDistractors": [
+          "flat",
+          "out",
+          "work",
+          "time"
+        ],
+        "audioVerification": "machine-text-verified-needs-human-review"
+      },
+      "oldRecord": {
+        "relPath": "/audio/v1/en-AU/words/ec96dbb2794626bb1da8.mp3",
+        "lang": "en-AU",
+        "atomId": "flat out",
+        "purpose": "word",
+        "voiceId": "kim",
+        "model": "simba-3.5",
+        "bytes": 4653,
+        "trimmed": "trimmed-padded",
+        "status": "ok",
+        "sha256": "410aceedd0f46bc42014adf6b6dd6b59ea3e0614147b761ab387a96734e30ae0"
+      },
+      "record": {
+        "relPath": "/audio/v1/en-AU/words/36df508f7f61d88255a5.mp3",
+        "lang": "en-AU",
+        "locale": "en-AU",
+        "atomId": "flat out",
+        "purpose": "word",
+        "audioText": "flat out",
+        "expectedPronunciation": "/flæt æɔt/",
+        "provider": "speechify",
+        "voiceId": "kim",
+        "model": "simba-3.5",
+        "voiceGender": "female",
+        "voiceCatalog": "shared",
+        "aiGenerated": true,
+        "providerTerms": "https://speechify.com/terms-ai-voice-api/",
+        "attribution": "Speechify AI-generated voice; use in this application subject to Build API terms, not sublicensed under any repository license.",
+        "bytes": 17708,
+        "sha256": "36df508f7f61d88255a585d45c4e137678264044a05fae9d4104ba53d0142c16",
+        "durationSeconds": 1.015,
+        "headSilenceSeconds": 0.1,
+        "tailSilenceSeconds": 0.18,
+        "lufsI": -19.61,
+        "truePeakDb": -4.55,
+        "synthesisDateUTC": "2026-12-25",
+        "trimmed": false,
+        "audioProcessing": "Static gain and silence padding only; no speech trimmed or pitch/time change.",
+        "billableChars": 8,
+        "status": "ok",
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "transcriptVerification": {
+          "status": "VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS",
+          "noPrompt": true,
+          "nativeAccentToneVerified": false,
+          "models": "Whisper base and small; same architecture, different weights",
+          "rawAndNormalized": [
+            {
+              "model": "whisper-base",
+              "stage": "raw",
+              "transcript": "Flat out.",
+              "sha256": "0e74b795e59abb0125e2dbce5f0db071793f4c5b39a2aae441c0fd9297363ddc"
+            },
+            {
+              "model": "whisper-base",
+              "stage": "normalized",
+              "transcript": "Flat out.",
+              "sha256": "36df508f7f61d88255a585d45c4e137678264044a05fae9d4104ba53d0142c16"
+            },
+            {
+              "model": "whisper-small",
+              "stage": "raw",
+              "transcript": "Flat out.",
+              "sha256": "0e74b795e59abb0125e2dbce5f0db071793f4c5b39a2aae441c0fd9297363ddc"
+            },
+            {
+              "model": "whisper-small",
+              "stage": "normalized",
+              "transcript": "Flat out.",
+              "sha256": "36df508f7f61d88255a585d45c4e137678264044a05fae9d4104ba53d0142c16"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "my shout",
+      "before": {
+        "t": 2,
+        "r": 1,
+        "p": "/mɑe ʃæɔt/",
+        "v": "đến lượt tôi mời / để tôi trả tiền",
+        "hv": "Cụm danh từ / khẩu ngữ Úc",
+        "rad": "my + shout (lượt mời)",
+        "a": "/audio/v1/en-AU/words/8cf9b5db8f1e8966e357.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "cafe",
+          "traps",
+          "shopping"
+        ],
+        "mn": "Nét văn hóa sòng phẳng và ấm áp ở Úc: đi uống theo nhóm mỗi người \"shout\" (mời) xoay vòng một lượt.",
+        "parts": [
+          "my",
+          "shout"
+        ],
+        "ex": [
+          "My shout!",
+          "/mɑe ʃæɔt/",
+          "Để tôi mời!",
+          ""
+        ],
+        "studyDistractors": [
+          "my",
+          "shout",
+          "cuppa",
+          "money"
+        ],
+        "audioReview": "needs-phonetic-verification"
+      },
+      "after": {
+        "t": 2,
+        "r": 1,
+        "p": "/mɑe ʃæɔt/",
+        "v": "đến lượt tôi mời / để tôi trả tiền",
+        "hv": "Cụm danh từ / khẩu ngữ Úc",
+        "rad": "my + shout (lượt mời)",
+        "a": "/audio/v1/en-AU/words/9fa3a1b8c43dbecd8fc3.mp3?v=sp-9fa3a1b8c43d",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "cafe",
+          "traps",
+          "shopping"
+        ],
+        "mn": "Nét văn hóa sòng phẳng và ấm áp ở Úc: đi uống theo nhóm mỗi người \"shout\" (mời) xoay vòng một lượt.",
+        "parts": [
+          "my",
+          "shout"
+        ],
+        "ex": [
+          "My shout!",
+          "/mɑe ʃæɔt/",
+          "Để tôi mời!",
+          ""
+        ],
+        "studyDistractors": [
+          "my",
+          "shout",
+          "cuppa",
+          "money"
+        ],
+        "audioVerification": "machine-text-verified-needs-human-review"
+      },
+      "oldRecord": {
+        "relPath": "/audio/v1/en-AU/words/8cf9b5db8f1e8966e357.mp3",
+        "lang": "en-AU",
+        "atomId": "my shout",
+        "purpose": "word",
+        "voiceId": "kim",
+        "model": "simba-3.5",
+        "bytes": 4653,
+        "trimmed": "trimmed-padded",
+        "status": "ok",
+        "sha256": "5dd62a4db85e894ac4dd322c39814111d401d54d8e829cee1eb995d4244353da"
+      },
+      "record": {
+        "relPath": "/audio/v1/en-AU/words/9fa3a1b8c43dbecd8fc3.mp3",
+        "lang": "en-AU",
+        "locale": "en-AU",
+        "atomId": "my shout",
+        "purpose": "word",
+        "audioText": "my shout",
+        "expectedPronunciation": "/mɑe ʃæɔt/",
+        "provider": "speechify",
+        "voiceId": "kim",
+        "model": "simba-3.5",
+        "voiceGender": "female",
+        "voiceCatalog": "shared",
+        "aiGenerated": true,
+        "providerTerms": "https://speechify.com/terms-ai-voice-api/",
+        "attribution": "Speechify AI-generated voice; use in this application subject to Build API terms, not sublicensed under any repository license.",
+        "bytes": 16172,
+        "sha256": "9fa3a1b8c43dbecd8fc3ce24112e1a486b4054242f91916bc0be7aaff8ebb0f2",
+        "durationSeconds": 0.935,
+        "headSilenceSeconds": 0.105,
+        "tailSilenceSeconds": 0.19,
+        "lufsI": -19.99,
+        "truePeakDb": -7.57,
+        "synthesisDateUTC": "2026-12-25",
+        "trimmed": false,
+        "audioProcessing": "Static gain and silence padding only; no speech trimmed or pitch/time change.",
+        "billableChars": 8,
+        "status": "ok",
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "transcriptVerification": {
+          "status": "VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS",
+          "noPrompt": true,
+          "nativeAccentToneVerified": false,
+          "models": "Whisper base and small; same architecture, different weights",
+          "rawAndNormalized": [
+            {
+              "model": "whisper-base",
+              "stage": "raw",
+              "transcript": "my shout.",
+              "sha256": "62f8a8f4920c61102795c655caa09a44387f417b726da318f083cbd72f75f6e8"
+            },
+            {
+              "model": "whisper-base",
+              "stage": "normalized",
+              "transcript": "My shout.",
+              "sha256": "9fa3a1b8c43dbecd8fc3ce24112e1a486b4054242f91916bc0be7aaff8ebb0f2"
+            },
+            {
+              "model": "whisper-small",
+              "stage": "raw",
+              "transcript": "My shout.",
+              "sha256": "62f8a8f4920c61102795c655caa09a44387f417b726da318f083cbd72f75f6e8"
+            },
+            {
+              "model": "whisper-small",
+              "stage": "normalized",
+              "transcript": "my shout",
+              "sha256": "9fa3a1b8c43dbecd8fc3ce24112e1a486b4054242f91916bc0be7aaff8ebb0f2"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

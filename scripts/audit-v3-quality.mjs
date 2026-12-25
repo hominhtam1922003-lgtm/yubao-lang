@@ -1,3 +1,4 @@
+import {retainedAUAudio} from '../tests/fixtures/au-compound-audio-legacy-view.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -319,6 +320,7 @@ for (const lang of LANGS) {
 // Orphan MP3 scan on disk
 let totalDiskMp3 = 0;
 let orphanMp3 = 0;
+const retainedAU=retainedAUAudio();let retainedAUMp3=0;
 const orphanPaths = [];
 const walkAudio = (dir) => {
   if (!fs.existsSync(dir)) return;
@@ -328,7 +330,7 @@ const walkAudio = (dir) => {
     else if (e.name.endsWith('.mp3')) {
       totalDiskMp3++;
       const rel = path.relative(path.join(ROOT, 'public'), fp).replace(/\\/g, '/');
-      if (!allReferencedMp3.has(rel)) { orphanMp3++; orphanPaths.push(rel); }
+      if (!allReferencedMp3.has(rel)) { if(retainedAU.has(rel))retainedAUMp3++;else {orphanMp3++;orphanPaths.push(rel);} }
     }
   }
 };
@@ -337,7 +339,7 @@ walkAudio(AUDIO_DIR);
 // Any unexpected missing/added legacy path still fails; we never silently ignore extra files.
 const legacyOrphanDigest = crypto.createHash('sha256').update(orphanPaths.sort().join('\n')).digest('hex');
 const expectedLegacyOrphanDigest = '53bd84e71f93d7f3e67984120ac81d83a28b2b63f5deb0de228a10ebe9cec1a4';
-const legacyOrphansVerified = orphanMp3 === 2248 && legacyOrphanDigest === expectedLegacyOrphanDigest;
+const legacyOrphansVerified = retainedAUMp3===2 && orphanMp3 === 2248 && legacyOrphanDigest === expectedLegacyOrphanDigest;
 
 // Section 15: English vs Australian English shared-core analysis + delta overlay fidelity check
 const enKeys = new Set(Object.keys(atomMaps.en || {}).map((k) => k.toLowerCase()));
@@ -400,6 +402,7 @@ const summary = {
     missing: grandAudioMissing,
     orphan: orphanMp3,
     retainedLegacyOrphans: legacyOrphansVerified ? 2248 : 0,
+    retainedReplacedAudio: retainedAUMp3,
     legacyOrphanDigest,
     legacyOrphansVerified,
     headerBad: grandAudioHeaderBad,
@@ -431,7 +434,7 @@ console.log(`Total atoms: ${grandTotalAtoms} | ShapeValid: ${grandValidAtoms} | 
 console.log(`Topics: ${summary.topicReviewSummary.classified} classified | ${summary.topicReviewSummary.pendingVerification} pending theme verification | ${summary.topicReviewSummary.fullLessons} full-topic lesson structures (not mastery)`);
 console.log(`Examples quarantined: ${summary.exampleReviewSummary.quarantined}; explicitly omitted: ${summary.exampleReviewSummary.approvedOmitted} (not learner-facing; structural valid does not mean language verified)`);
 console.log(`Composition pending: ${summary.compositionReviewSummary.pendingAtoms} atoms (${summary.compositionReviewSummary.missingDeclaredAtoms} missing declarations; ${summary.compositionReviewSummary.invalidDeclaredAtoms} invalid declared), ${summary.compositionReviewSummary.pendingLessons} lessons; graph-only reachable ${summary.compositionReviewSummary.graphReachableLessons} lessons (not global-gate mastery)`);
-console.log(`Audio: ${allReferencedMp3.size} referenced | ${totalDiskMp3} on disk | ${grandAudioMissing} missing | ${orphanMp3} orphan | ${grandAudioHeaderBad} badHeader | 0 humanRecorded (100% TTS_GENERATED, NEEDS_HUMAN_REVIEW)`);
+console.log(`Audio: ${allReferencedMp3.size} referenced | ${totalDiskMp3} on disk | ${grandAudioMissing} missing | ${orphanMp3} legacy orphan | ${retainedAUMp3} approved replaced audio | ${grandAudioHeaderBad} badHeader | 0 humanRecorded (100% TTS_GENERATED, NEEDS_HUMAN_REVIEW)`);
 console.log(`Audio pending corrected phonetics: ${summary.audioSummary.pendingCorrectedPhonetics} | reading references: ${perLangReports.reduce((n,r)=>n+r.readingReferences,0)} | sense review excluded from formal exams: ${perLangReports.reduce((n,r)=>n+r.sensePendingReview,0)}`);
 console.log(`Machine-text verified learning-only audio: ${perLangReports.reduce((n,r)=>n+r.audioMachineTextVerifiedPendingNative,0)} (native tone not verified; no scored audio)`);
 console.log(`Retained public legacy audio paths: ${legacyOrphansVerified ? 2248 : "UNEXPECTED INVENTORY"} | SHA-256 ${legacyOrphanDigest}`);

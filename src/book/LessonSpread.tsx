@@ -1186,7 +1186,7 @@ export function LessonSpread({
               ) : null;
             })()}
 
-            {curAtom.audioVerification && <div className="bk-hint-banner" data-testid="audio-machine-reviewed">Âm TTS đã đối chiếu đúng nội dung bằng máy; phát âm, thanh điệu hoặc giọng bản ngữ chưa xác minh. Chỉ dùng để nghe học, chưa chấm nghe/nói. {curAtom.a?.includes('v=offline-') && <a href={withBase('/audio-credits.html')} target="_blank" rel="noopener noreferrer">Nguồn âm thanh và giấy phép</a>}</div>}
+            {curAtom.audioVerification && <div className="bk-hint-banner" data-testid="audio-machine-reviewed">Giọng AI (TTS), không phải bản thu người thật, đã đối chiếu đúng nội dung bằng máy; phát âm, thanh điệu hoặc giọng bản ngữ chưa xác minh. Chỉ dùng để nghe học, chưa chấm nghe/nói. {(curAtom.a?.includes('v=offline-') || curAtom.a?.includes('v=sp-')) && <a href={withBase('/audio-credits.html')} target="_blank" rel="noopener noreferrer">Nguồn âm thanh và giấy phép</a>}</div>}
             {curAtom.readingReview && <div className="bk-hint-banner" data-testid="kanji-reading-review">Âm On/Kun tham khảo theo từ; không phải một cách phát âm riêng lẻ bắt buộc.</div>}
             {curAtom.senseReview === 'needs-character-sense-verification' && <div className="bk-hint-banner">Nghĩa ghi nhớ của chữ đang chờ đối chiếu theo từ; chưa dùng cho thi thử.</div>}
             {curAtom.senseReview === 'corrected-meaning-needs-reassessment' && <div className="bk-hint-banner" data-testid="meaning-reassessment-pending">Nghĩa đã được cập nhật theo từ điển. Tiến độ cũ được giữ; nghĩa mới cần được kiểm tra lại, chưa dùng cho thi thử.</div>}

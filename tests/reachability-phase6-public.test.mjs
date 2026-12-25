@@ -1,3 +1,4 @@
+import {preAUCorpus} from './fixtures/au-compound-audio-legacy-view.mjs';
 import {phase8LessonLayout} from './fixtures/topic-phase9-legacy-view.mjs';
 import {phase8,phase7LessonLayout} from './fixtures/phase8-legacy-view.mjs';
 import {preCoverageCorpus,preCoverageManifestRaw} from './fixtures/coverage-audio-first-legacy-view.mjs';
@@ -61,7 +62,7 @@ test('Newly released residual siblings: earlier exact roots, evidence-corrected 
   for(const id of ids){const l=d.lessons.find(x=>x.w.includes(id)),prior=new Set(d.lessons.slice(0,d.lessons.indexOf(l)).flatMap(x=>x.w)),parts=exactComponents(d,id);assert.ok(parts?.length>=2&&parts.every(p=>prior.has(p)),id+' missing actual earlier roots');if(l.w.some(w=>atomStructuralIssue(d,w)))assert.ok(lessonPrerequisiteIssue(d,l,prior));else assert.equal(lessonPrerequisiteIssue(d,l,prior),null,id+' blocked sibling group');}
  }
  assert.match(ja.atoms['辞'].v,/từ ngữ/);assert.match(ja.atoms['牛'].v,/bò/);assert.match(ja.atoms['乳'].v,/sữa/);assert.match(ja.atoms['牛乳'].mn,/bò/);assert.match(ja.atoms['鉛筆'].mn,/enpitsu/);
- for(const [d,ids] of [[en,['go','on','go on']],[au,['out','flat out']]])for(const id of ids){assert.equal(d.atoms[id].audioReview,'needs-phonetic-verification');assert.equal(getExamAtomAudioPath(d.atoms[id],d.lang),null);}
+ for(const [d,ids] of [[en,['go','on','go on']],[preAUCorpus(au),['out','flat out']]])for(const id of ids){assert.equal(d.atoms[id].audioReview,'needs-phonetic-verification');assert.equal(getExamAtomAudioPath(d.atoms[id],d.lang),null);}assert.equal(au.atoms['flat out'].audioVerification,'machine-text-verified-needs-human-review');assert.equal(getExamAtomAudioPath(au.atoms['flat out'],au.lang),null);
 });
 test('Manifest, registry, tier totals and pending graph after phase6 exactly match 19 fixes, no new atom count',async()=>{
  const m=read('public/data/library-manifest.json'),{LANGUAGE_REGISTRY,getTotalLibraryAtoms,getTotalLibraryLessons}=await mod('src/core/languageRegistry.ts');assert.equal(m.totalAtoms,30452);assert.equal(m.totalLessons,10189);assert.equal(m.verificationPolicy.compositionPending,687);assert.equal(getTotalLibraryAtoms(),30452);assert.equal(getTotalLibraryLessons(),10189);

@@ -1,3 +1,4 @@
+import {preAUCorpus} from './fixtures/au-compound-audio-legacy-view.mjs';
 import {phase8LessonLayout} from './fixtures/topic-phase9-legacy-view.mjs';
 import {phase8,phase7LessonLayout} from './fixtures/phase8-legacy-view.mjs';
 import {preCoverageCorpus,preCoverageManifestRaw} from './fixtures/coverage-audio-first-legacy-view.mjs';
@@ -91,5 +92,5 @@ test('All old lesson identity coordinates/order, word audio URL/identity and rec
  const raw=preCoverageManifestRaw();assert.equal(createHash('sha256').update(raw).digest('hex'),source.audioManifestSHA256);const a=JSON.parse(raw);assert.equal(a.totalFiles,32545);assert.equal(a.observedByteAudit.activeWordIdentities,30450);
 });
 test('Seven newly reviewed IPA entries retain existing clips but no old incorrect audio can be graded or played',async()=>{
- const {isAtomAudioPending,registerCorpusAudioReview,isPendingAudioPath}=await mod('src/core/audioReviewPolicy.ts');const {getExamAtomAudioPath}=await mod('src/core/examEngine.ts');const changes=source.changedAtoms.filter(x=>x.audioPending);assert.equal(changes.length,7);for(const row of changes){const d=load(row.lang),a=d.atoms[row.id];registerCorpusAudioReview(d);assert.equal(a.audioReview,'needs-phonetic-verification');assert.ok(isAtomAudioPending(a)&&isPendingAudioPath(a.a));assert.equal(getExamAtomAudioPath(a,row.lang),null);}
+ const {isAtomAudioPending,registerCorpusAudioReview,isPendingAudioPath}=await mod('src/core/audioReviewPolicy.ts');const {getExamAtomAudioPath}=await mod('src/core/examEngine.ts');const changes=source.changedAtoms.filter(x=>x.audioPending);assert.equal(changes.length,7);for(const row of changes){const current=load(row.lang),d=preAUCorpus(current),a=d.atoms[row.id];registerCorpusAudioReview(d);assert.equal(a.audioReview,'needs-phonetic-verification');assert.ok(isAtomAudioPending(a)&&isPendingAudioPath(a.a));assert.equal(getExamAtomAudioPath(a,row.lang),null);assert.equal(getExamAtomAudioPath(current.atoms[row.id],row.lang),null);}
 });
