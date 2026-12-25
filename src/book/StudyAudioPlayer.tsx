@@ -160,7 +160,7 @@ export function StudyAudioPlayer({
         </span>
       </div>
 
-      {activeTrack?.atom.audioVerification && <div className="bk-hint-banner">Âm TTS đã đối chiếu nội dung bằng máy; thanh điệu bản ngữ chưa xác minh.</div>}
+      {activeTrack?.atom.audioVerification && <div className="bk-hint-banner">Âm TTS đã đối chiếu nội dung bằng máy; phát âm, thanh điệu hoặc giọng bản ngữ chưa xác minh.</div>}
       <div className="bk-podcast-controls">
         <button
           type="button"

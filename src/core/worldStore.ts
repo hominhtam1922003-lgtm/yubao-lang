@@ -653,7 +653,7 @@ export function evaluateLessons(
           for (const pt of [1, 2, 3, 4] as const) {
             const blk = firstUndone.get(`r${pr}:t${pt}`);
             if (blk) {
-              lockReason = `Hoàn tất Vòng ${pr} · Tầng ${pt} (${blk.w.slice(0, 3).join(' · ')}) trước khi mở Vòng ${l.r}.`;
+              lockReason = `Hoàn tất Vòng ${pr} · Tầng ${pt} (Bài #${blk.tu}) trước khi mở Vòng ${l.r}.`;
               break;
             }
           }
@@ -680,7 +680,7 @@ export function evaluateLessons(
         for (const w of l.w) {
           const bad = getAtomComponents(w, corpus).find((c) => demoted.has(c));
           if (bad) {
-            lockReason = `Gốc「${bad}」chưa qua kiểm chứng — cần ôn lại ở Tầng 1 trước.`;
+            lockReason = `Từ gốc chưa qua kiểm chứng — cần ôn lại ở Tầng 1 trước.`;
             break;
           }
         }

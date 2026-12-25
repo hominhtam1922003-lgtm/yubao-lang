@@ -49,7 +49,7 @@ import {
   syncProgressToAccount,
   type AuthSessionState,
 } from './core/authClient';
-import { setActiveProgressProfileId, saveProgress, isCanonicalEnglishCorpus, confirmCanonicalEnglishCorpus } from './core/worldStore';
+import { setActiveProgressProfileId, getActiveProgressProfileId, saveProgress, isCanonicalEnglishCorpus, confirmCanonicalEnglishCorpus } from './core/worldStore';
 import { stopHanziAudio } from './core/audio';
 import { registerCorpusAudioReview } from './core/audioReviewPolicy';
 import { CORPUS_REVISION, decodeReleaseCorpus } from './core/corpusRevision';
@@ -151,7 +151,9 @@ export default function App() {
   // On the Shelf landing view, defer background preload until idle so initial LCP is never blocked by the 6MB JSON.
   useEffect(() => {
     const lang = profile.lang;
+    const loadProfileId = getActiveProgressProfileId();
     const installCorpus = (data: CompiledCorpus) => {
+      if (getActiveProgressProfileId() !== loadProfileId) return;
       registerCorpusAudioReview(data);
       if (lang === 'en' && confirmCanonicalEnglishCorpus(data)) {
         setProgress(loadProgress('en'));

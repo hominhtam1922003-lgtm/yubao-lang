@@ -10,7 +10,7 @@ async function load(rel) {
   return import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
 }
 const integrity = await load('src/core/lessonIntegrity.ts');
-const {buildZeroLeakQuiz, migrateProgressAtomIds, loadProgress, storageKeyForLang, setActiveProgressProfileId, confirmCanonicalEnglishCorpus, isCanonicalEnglishCorpus, getSavedProgressSummaryByLang} = await load('src/core/worldStore.ts');
+const {buildZeroLeakQuiz, cleanShortGloss, migrateProgressAtomIds, loadProgress, storageKeyForLang, setActiveProgressProfileId, confirmCanonicalEnglishCorpus, isCanonicalEnglishCorpus, getSavedProgressSummaryByLang} = await load('src/core/worldStore.ts');
 const atom = (t, v, opts={}) => ({t,v,p:v,...opts});
 const a = {id:'a', t:1,r:1,u:1,tu:1,w:['one'],br:[]};
 const b = {id:'b', t:1,r:1,u:2,tu:2,w:['two'],br:['one']};
@@ -39,7 +39,8 @@ test('safe sentence exact lexical proof: reject known future and unknown; preser
   assert.equal(integrity.inspectSentence(corpus,'one mystery',new Set(['one'])).safe,false);
 });
 test('all eight actual corpora: quiz answer choices and composition tiles use only actual mastered + taught current IDs', {timeout:180000}, () => {
-  let total = 0;
+  let total = 0, deferredQuestions = 0;
+  const approved = JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/phase4-public.json'),'utf8')).approved;
   for (const lang of ['zh','en','en-AU','ja','ko','th','de','fr']) {
     const corpus=JSON.parse(fs.readFileSync(path.join(root,'public/data',lang+'-world-compiled.json'),'utf8'));
     const learned = new Set();
@@ -48,7 +49,14 @@ test('all eight actual corpora: quiz answer choices and composition tiles use on
       const allowed = new Set([...learned,...lesson.w]);
       for(const ageGroup of ['kid','adult']){
         const quiz=buildZeroLeakQuiz(corpus,lesson,{ageGroup,masteredAtomIds:learned});
-        assert.equal(quiz.length,lesson.w.length*2);
+        const shouldDefer = lesson.w.some(id => {
+          const a=corpus.atoms[id];if(!a.studyDistractors)return false;
+          const target=cleanShortGloss(a.v).toLowerCase();
+          const meanings=new Set(a.studyDistractors.filter(k=>learned.has(k)&&corpus.atoms[k]).map(k=>cleanShortGloss(corpus.atoms[k].v).toLowerCase()).filter(v=>v&&v!==target));
+          return meanings.size<2 && approved.some(q=>q.lang===lang&&q.id===id);
+        });
+        if(shouldDefer){assert.equal(quiz.length,0,lang+' curated insufficient mastery '+lesson.id);deferredQuestions+=lesson.w.length*2;}
+        else assert.equal(quiz.length,lesson.w.length*2);
         for(const q of quiz){
           total++;
           assert.ok(lesson.w.includes(q.atomId));
@@ -63,8 +71,9 @@ test('all eight actual corpora: quiz answer choices and composition tiles use on
       if(lesson.u % 3===0) lesson.w.forEach(w=>learned.add(w));
     }
   }
-  // Canonical public corpus is 30,446 atoms; two age groups and two questions per atom.
-  assert.equal(total,121784);
+  // 30,450 atoms; two age groups and two honest questions per atom, or explicit approved deferral.
+  assert.equal(total+deferredQuestions,121800);
+  assert.ok(deferredQuestions>0&&deferredQuestions<=approved.length*4);
 });
 
 test('public corpus deduplication and existing weekday progress migration ship together', () => {
@@ -98,11 +107,11 @@ test('canonical corpus release cannot reuse the pre-migration service-worker dat
   const sw=fs.readFileSync(path.join(root,'public/sw.js'),'utf8');
   const revision=fs.readFileSync(path.join(root,'src/core/corpusRevision.ts'),'utf8');
   assert.match(app,/world-compiled\.json\?v=\$\{CORPUS_REVISION\}/);
-  assert.match(revision,/CORPUS_REVISION = 'zh-when-20261225'/);
+  assert.match(revision,/CORPUS_REVISION = 'phase4-20261225-01a068b6cf66'/);
   assert.match(app,/cache: 'no-cache'/);
   assert.match(app,/lang === 'en' && !isCanonicalEnglishCorpus\(data\)/);
   assert.match(app,/confirmCanonicalEnglishCorpus\(data\)/);
-  assert.match(sw,/CACHE_NAME = 'moc-thu-v8-zh-when-2026-12'/);
+  assert.match(sw,/CACHE_NAME = 'moc-thu-v9-phase4-2026-12'/);
   assert.match(sw,/AUDIO_CACHE_NAME = 'moc-thu-audio-v1'/);
   assert.match(sw,/url\.searchParams\.has\('v'\)/);
 });

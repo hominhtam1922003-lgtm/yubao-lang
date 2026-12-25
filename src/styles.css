@@ -2153,6 +2153,16 @@ a:focus-visible {
   font-size: 12.5px;
 }
 
+/* Curriculum review is a content state, not learner failure. */
+.bk-lock-banner[data-kind='review-required'] {
+  flex-wrap: wrap;
+  border-color: var(--bk-accent);
+  color: var(--bk-ink);
+}
+.bk-lock-banner[data-kind='review-required'] .bk-lock-copy { flex: 1 1 160px; min-width: 0; }
+.bk-lock-banner[data-kind='prerequisite'] { flex-wrap: wrap; }
+.bk-lock-banner .bk-mini-btn { flex-shrink: 0; }
+
 .bk-lock-copy {
   flex: 1;
   display: flex;

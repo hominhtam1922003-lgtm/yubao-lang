@@ -14,7 +14,7 @@ export const LANGUAGE_REALMS: Record<LangId, RealmVisualSpec> = {
   zh: {
     realmNameVi: 'Cõi Hán Tự Cửu Châu',
     realmTagVi: 'Ngọc Bích · Kim Sa',
-    poeticDescVi: 'Đi từ nét gốc 1 chữ đến giao tiếp tinh thông — 13.343 mục từ có âm đọc, Hán-Việt rõ ràng và 16 chủ đề đời sống.',
+    poeticDescVi: 'Đi từ nét gốc 1 chữ đến giao tiếp tinh thông — 13.345 mục từ có âm đọc, Hán-Việt rõ ràng và 16 chủ đề đời sống.',
     primaryHex: '#2f8f6f',
     secondaryHex: '#e6c57a',
     ringHex: '#d4b064',
@@ -32,7 +32,7 @@ export const LANGUAGE_REALMS: Record<LangId, RealmVisualSpec> = {
   'en-AU': {
     realmNameVi: 'Cõi Nam Cực Quang Úc',
     realmTagVi: 'Hổ Phách · Nam Thập Tự',
-    poeticDescVi: 'Làm chủ tiếng Anh Úc thực chiến cho du học, định cư và công việc — 1.568 từ, khẩu ngữ và văn hóa bản địa.',
+    poeticDescVi: 'Làm chủ tiếng Anh Úc thực chiến cho du học, định cư và công việc — 1.569 từ, khẩu ngữ và văn hóa bản địa.',
     primaryHex: '#b86835',
     secondaryHex: '#ecd08d',
     ringHex: '#d9ae62',
@@ -41,7 +41,7 @@ export const LANGUAGE_REALMS: Record<LangId, RealmVisualSpec> = {
   ja: {
     realmNameVi: 'Cõi Nguyệt Hoa Nhật Ngữ',
     realmTagVi: 'Tử Đằng · Nguyệt Quang',
-    poeticDescVi: 'Từ bảng Hiragana, Katakana đến Kanji theo ngữ cảnh — 2.563 từ trọn bộ JLPT N5 đến N2 kèm câu mẫu sống động.',
+    poeticDescVi: 'Từ bảng Hiragana, Katakana đến Kanji theo ngữ cảnh — 2.563 từ trọn bộ JLPT N5 đến N2 theo lộ trình có kiểm định.',
     primaryHex: '#8458a8',
     secondaryHex: '#edd0b8',
     ringHex: '#d8b77e',
@@ -68,7 +68,7 @@ export const LANGUAGE_REALMS: Record<LangId, RealmVisualSpec> = {
   de: {
     realmNameVi: 'Cõi Thiên Văn Đức Ngữ',
     realmTagVi: 'Lam Phổ · Đồng Hồ Cổ',
-    poeticDescVi: 'Chinh phục giống danh từ der/die/das và cấu trúc câu chuẩn Goethe A1–B2 — 2.198 từ thực dụng.',
+    poeticDescVi: 'Chinh phục giống danh từ der/die/das và cấu trúc câu chuẩn Goethe A1–B2 — 2.199 từ thực dụng.',
     primaryHex: '#3f689c',
     secondaryHex: '#e4c47d',
     ringHex: '#cba964',
@@ -77,7 +77,7 @@ export const LANGUAGE_REALMS: Record<LangId, RealmVisualSpec> = {
   fr: {
     realmNameVi: 'Cõi Tinh Tú Pháp Ngữ',
     realmTagVi: 'Tím Oải Hương · Paris',
-    poeticDescVi: 'Đọc chuẩn âm mũi, nối âm và ngữ điệu thanh lịch theo chuẩn DELF A1–B2 — 1.847 từ kèm ví dụ tự nhiên.',
+    poeticDescVi: 'Làm quen âm mũi, nối âm và ngữ điệu thanh lịch theo chuẩn DELF A1–B2 — 1.847 từ kèm ví dụ tự nhiên.',
     primaryHex: '#7d569e',
     secondaryHex: '#ebd08f',
     ringHex: '#d6b472',

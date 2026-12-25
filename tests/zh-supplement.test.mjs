@@ -18,7 +18,7 @@ test('ZH new atom has exact machine-verified clip, version token and provenance 
  assert.equal(getExamAtomAudioPath(a,'zh'),null); // not scored until native review
 });
 test('ZH supplement preserves position, requires both earlier mastered units including topic mode',()=>{
- assert.equal(pos,180);assert.equal(lesson.u,4456);assert.equal(lesson.r,1);assert.equal(lesson.t,4);assert.deepEqual(exactComponents(corpus,id),['什么','时候']);
+ assert.equal(pos,182);assert.equal(lesson.u,4456);assert.equal(lesson.r,1);assert.equal(lesson.t,4);assert.deepEqual(exactComponents(corpus,id),['什么','时候']);
  assert.equal(corpus.lessons[pos-1].id,'zh:r1:t4:u180');
  assert.ok(lessonPrerequisiteIssue(corpus,lesson,new Set(['什么'])));
  assert.ok(lessonPrerequisiteIssue(corpus,lesson,new Set(['时候'])));
