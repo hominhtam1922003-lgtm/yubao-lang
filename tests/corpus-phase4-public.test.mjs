@@ -6,7 +6,7 @@ test('Phase4 exactly fourteen amended IPA entries retain old meaning and audio U
 });
 test('Four approved machine-text clips match content hashes, explicit learning-only and no held Thai entry',()=>{
  assert.equal(fixture.approved.length,4);assert.equal(fixture.clips.length,4);assert.equal(fixture.held.length,1);assert.equal(fixture.held[0].lang,'th');for(const q of fixture.held){const d=load(q.lang);assert.equal(d.atoms[q.id],undefined);assert.ok(!d.lessons.some(l=>l.id===q.lessonId));}
- assert.equal(manifest.totalFiles,32536);
+ assert.equal(manifest.totalFiles,32545); assert.equal(manifest.observedByteAudit.counts.addedMissingRecord,9);
  for(const clip of fixture.clips){const d=load(clip.lang),a=d.atoms[clip.atomId],r=manifest.files[clip.sha256.slice(0,20)],bytes=fs.readFileSync('public'+clip.relPath);assert.equal(bytes.length,clip.bytes);assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),clip.sha256);assert.equal(r.sha256,clip.sha256);assert.equal(r.relPath,clip.relPath);assert.equal(r.atomId,clip.atomId);assert.equal(r.reviewStatus,'NEEDS_HUMAN_REVIEW');assert.equal(r.transcriptVerification.nativeAccentToneVerified,false);assert.equal(a.audioVerification,'machine-text-verified-needs-human-review');assert.equal(a.a,clip.relPath+'?v=sp-'+clip.sha256.slice(0,12));assert.equal(m.isAtomAudioPending(a),false);assert.equal(m.getExamAtomAudioPath(a,clip.lang),null);}
 });
 test('Exact prerequisites, curated distractors, safe examples and actual gate enforce four new lessons',()=>{
