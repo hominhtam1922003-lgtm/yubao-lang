@@ -1,7 +1,7 @@
 import type { CompiledCorpus, CompiledLesson, LangId } from './types';
 /** Explicit source-backed, text-only pilot; not the general tag catalog.
  * Source audit exact Phase9 anchors, rechecked on ec0ee9a8. No new vocabulary.
- * AU hi, Thai travel and all unreviewed anchors remain out of this ledger.
+ * AU/EN hi, Thai compounds and unreviewed anchors remain out of this ledger.
  */
 export interface TopicPilotAnchor {
   readonly key:string; readonly lang:LangId; readonly themeId:string; readonly atomId:string;
@@ -106,6 +106,28 @@ export const TOPIC_PILOT_ANCHORS: readonly TopicPilotAnchor[] = Object.freeze([
     "source": "https://dictionary.cambridge.org/dictionary/english/bus",
     "cue": "xe buýt"
   }
+,
+  // 20 source-reviewed expansion anchors; no corpus/tag/audio changes.
+  {"key":"zh|travel|前","lang":"zh","themeId":"travel","atomId":"前","lessonId":"zh:r1:t1:u36","ring":1,"tier":1,"prefix":[],"parts":[],"lessonWords":["前","后","面"],"meaning":"trước, phía trước","phonetic":"qián","source":"https://dict.concised.moe.edu.tw/dictView.jsp?ID=25160","cue":"trước, phía trước (chữ đơn chỉ vị trí hoặc thời gian)"},
+  {"key":"zh|travel|后","lang":"zh","themeId":"travel","atomId":"后","lessonId":"zh:r1:t1:u36","ring":1,"tier":1,"prefix":["前"],"parts":[],"lessonWords":["前","后","面"],"meaning":"sau","phonetic":"hòu","source":"https://dict.concised.moe.edu.tw/dictView.jsp?ID=19555","cue":"sau (chữ đơn chỉ vị trí hoặc thời gian)"},
+  {"key":"zh|travel|右","lang":"zh","themeId":"travel","atomId":"右","lessonId":"zh:r1:t1:u71","ring":1,"tier":1,"prefix":[],"parts":[],"lessonWords":["右","左","肉"],"meaning":"bên phải, phía phải","phonetic":"yòu","source":"https://dict.concised.moe.edu.tw/dictView.jsp?ID=41525","cue":"bên phải, phía phải (chữ đơn)"},
+  {"key":"zh|travel|左","lang":"zh","themeId":"travel","atomId":"左","lessonId":"zh:r1:t1:u71","ring":1,"tier":1,"prefix":["右"],"parts":[],"lessonWords":["右","左","肉"],"meaning":"bên trái, phía trái","phonetic":"zuǒ","source":"https://dict.concised.moe.edu.tw/dictView.jsp?ID=37432","cue":"bên trái, phía trái (chữ đơn)"},
+  {"key":"zh|travel|东","lang":"zh","themeId":"travel","atomId":"东","lessonId":"zh:r1:t1:u56","ring":1,"tier":1,"prefix":[],"parts":[],"lessonWords":["东","走","路"],"meaning":"phía đông","phonetic":"dōng","source":"https://dict.concised.moe.edu.tw/dictView.jsp?ID=9744","cue":"phía đông (chữ đơn)"},
+  {"key":"zh|travel|前面","lang":"zh","themeId":"travel","atomId":"前面","lessonId":"zh:r1:t2:u123","ring":1,"tier":2,"prefix":[],"parts":[],"lessonWords":["前面","后面","前天"],"meaning":"phía trước, đằng trước","phonetic":"qián miàn","source":"https://dict.concised.moe.edu.tw/dictView.jsp?ID=25165","cue":"phía trước, đằng trước (từ hai chữ)"},
+  {"key":"ja|greeting|ありがとう","lang":"ja","themeId":"greeting","atomId":"ありがとう","lessonId":"r1-t1-u63","ring":1,"tier":1,"prefix":[],"parts":[],"lessonWords":["ありがとう","おはよう","安い"],"meaning":"cám ơn, lời nói để tỏ sự biết ơn tới người khác","phonetic":"ありがとー","source":"https://www.irodori.jpf.go.jp/assets/data/wordlist_X.pdf#page=3","cue":"cảm ơn (lời nói thông thường, không trang trọng)"},
+  {"key":"ja|greeting|おはよう","lang":"ja","themeId":"greeting","atomId":"おはよう","lessonId":"r1-t1-u63","ring":1,"tier":1,"prefix":["ありがとう"],"parts":[],"lessonWords":["ありがとう","おはよう","安い"],"meaning":"chào buổi sáng","phonetic":"おはよー","source":"https://www.irodori.jpf.go.jp/assets/data/wordlist_X.pdf#page=3","cue":"chào buổi sáng (thân mật)"},
+  {"key":"ja|greeting|いいえ","lang":"ja","themeId":"greeting","atomId":"いいえ","lessonId":"ja:r1:t1:repair-no","ring":1,"tier":1,"prefix":[],"parts":[],"lessonWords":["いいえ"],"meaning":"không (lời đáp phủ định lịch sự)","phonetic":"iie","source":"https://dictionary.cambridge.org/dictionary/japanese-english/%E3%81%84%E3%81%84%E3%81%88","cue":"không (lời đáp phủ định lịch sự)"},
+  {"key":"ja|travel|バス","lang":"ja","themeId":"travel","atomId":"バス","lessonId":"r2-t1-u162","ring":2,"tier":1,"prefix":[],"parts":[],"lessonWords":["バス","車","船"],"meaning":"xe buýt","phonetic":"ばす · basu","source":"https://www.irodori.jpf.go.jp/assets/data/wordlist_Z.pdf#page=19","cue":"xe buýt (viết katakana)"},
+  {"key":"ko|travel|길","lang":"ko","themeId":"travel","atomId":"길","lessonId":"r1-t1-u14","ring":1,"tier":1,"prefix":[],"parts":[],"lessonWords":["길","손","눈"],"meaning":"con đường, lối đi","phonetic":"gil","source":"https://krdict.korean.go.kr/eng/dicSearch/SearchView?ParaWordNo=59251","cue":"con đường, lối đi"},
+  {"key":"ko|travel|역","lang":"ko","themeId":"travel","atomId":"역","lessonId":"r1-t1-u16","ring":1,"tier":1,"prefix":[],"parts":[],"lessonWords":["역","기","지"],"meaning":"nhà ga, trạm tàu (gốc Dịch)","phonetic":"yeok","source":"https://krdict.korean.go.kr/eng/dicSearch/SearchView?ParaWordNo=70724&nation=eng&nationCode=6","cue":"nhà ga, trạm tàu (nghĩa danh từ chỉ nhà ga)"},
+  {"key":"th|travel|มา","lang":"th","themeId":"travel","atomId":"มา","lessonId":"r1-t1-u2","ring":1,"tier":1,"prefix":[],"parts":[],"lessonWords":["มา","กิน","น้ำ"],"meaning":"đến, tới","phonetic":"maa","source":"https://dictionary.cambridge.org/dictionary/english-thai/come","cue":"đến, tới (di chuyển về phía người nói)"},
+  {"key":"th|greeting|ไม่","lang":"th","themeId":"greeting","atomId":"ไม่","lessonId":"r1-t1-u8","ring":1,"tier":1,"prefix":[],"parts":[],"lessonWords":["ไม่","เผ็ด","หวาน"],"meaning":"không (từ phủ định)","phonetic":"mâi","source":"https://dictionary.cambridge.org/dictionary/english-thai/not","cue":"không (từ phủ định, không phải số hay đại từ)"},
+  {"key":"fr|travel|le train","lang":"fr","themeId":"travel","atomId":"le train","lessonId":"r1-t1-u6","ring":1,"tier":1,"prefix":[],"parts":[],"lessonWords":["le train","le chemin","le fer"],"meaning":"tàu hỏa","phonetic":"/lə tʁɛ̃/","source":"https://www.larousse.fr/dictionnaires/francais/train/78943","cue":"tàu hỏa (kèm mạo từ xác định giống đực)"},
+  {"key":"fr|travel|le billet","lang":"fr","themeId":"travel","atomId":"le billet","lessonId":"r1-t1-u15","ring":1,"tier":1,"prefix":[],"parts":[],"lessonWords":["le billet","l’argent","parler"],"meaning":"tấm vé (tàu, máy bay, bảo tàng); tờ tiền giấy","phonetic":"/lə bijɛ/","source":"https://www.larousse.fr/dictionnaires/francais/billet/9308","cue":"tấm vé đi tàu/xe hoặc tờ tiền giấy (kèm mạo từ xác định giống đực)"},
+  {"key":"de|travel|die Straße","lang":"de","themeId":"travel","atomId":"die Straße","lessonId":"r2-t1-u168","ring":2,"tier":1,"prefix":[],"parts":[],"lessonWords":["die Straße","die Tat","die Waffe"],"meaning":"phố, đường phố","phonetic":"/ˈʃtʁaːsə/","source":"https://www.duden.de/rechtschreibung/Strasze","cue":"phố, đường phố (kèm mạo từ xác định giống cái)"},
+  {"key":"de|travel|das Hotel","lang":"de","themeId":"travel","atomId":"das Hotel","lessonId":"r2-t1-u216","ring":2,"tier":1,"prefix":[],"parts":[],"lessonWords":["das Hotel","das Laden","das Lügen"],"meaning":"khách sạn","phonetic":"/hoˈtɛl/","source":"https://www.duden.de/rechtschreibung/Hotel","cue":"khách sạn (kèm mạo từ xác định giống trung)"},
+  {"key":"en|greeting|welcome","lang":"en","themeId":"greeting","atomId":"welcome","lessonId":"r1-t1-u10","ring":1,"tier":1,"prefix":[],"parts":[],"lessonWords":["welcome","introduce","country"],"meaning":"chào mừng","phonetic":"/ˈwelkəm/","source":"https://dictionary.cambridge.org/us/dictionary/english/welcome","cue":"chào mừng (lời chào người vừa đến)"},
+  {"key":"en-AU|greeting|mate","lang":"en-AU","themeId":"greeting","atomId":"mate","lessonId":"r1-t1-u1","ring":1,"tier":1,"prefix":[],"parts":[],"lessonWords":["mate","g’day","brekkie"],"meaning":"bạn ơi, anh bạn (xưng hô thân mật quốc dân)","phonetic":"/mæɪt/","source":"https://www.australia.com/en-my/facts-and-planning/about-australia/the-aussie-way-of-life.html","cue":"bạn ơi, anh bạn (cách gọi thân mật ở Úc)"}
 ] as const);
 export const TOPIC_RECALL_VERSION='topic-text-recall-v1' as const;
 export const TOPIC_RECALL_PAUSE_MS=3000;
@@ -116,12 +138,17 @@ export interface TopicRecallProof {
   completedAt:string;
 }
 export interface ResolvedTopicAnchor { anchor:TopicPilotAnchor; lesson:CompiledLesson; fingerprint:string }
+/** The pinned legacy Mandarin corpus omits locale metadata. Do not infer zh from an arbitrary missing/invalid locale. */
+export function topicCorpusLanguage(corpus:CompiledCorpus):LangId|null {
+  if(corpus.lang!==undefined)return TOPIC_PILOT_ANCHORS.some(a=>a.lang===corpus.lang)?corpus.lang:null;
+  return corpus.bcp47===undefined&&corpus.scriptMode===undefined&&corpus.lessons?.[0]?.id.startsWith('zh:')&&corpus.themes?.some(t=>t.id==='greet')?'zh':null;
+}
 const anchorByKey=new Map(TOPIC_PILOT_ANCHORS.map(a=>[a.key,a]));
 const same=(a:readonly string[],b:readonly string[])=>a.length===b.length&&a.every((x,i)=>x===b[i]);
 /** Fail closed if lexical version, tag, relevant canonical position or audited source changes. */
 export function resolveTopicAnchor(corpus:CompiledCorpus,key:string):ResolvedTopicAnchor|null {
   const anchor=anchorByKey.get(key);
-  if(!anchor||anchor.lang!==corpus.lang||!corpus.themes?.some(t=>t.id===anchor.themeId)||!Object.hasOwn(corpus.atoms,anchor.atomId))return null;
+  if(!anchor||anchor.lang!==topicCorpusLanguage(corpus)||!corpus.themes?.some(t=>t.id===anchor.themeId)||!Object.hasOwn(corpus.atoms,anchor.atomId))return null;
   const a=corpus.atoms[anchor.atomId],matches=corpus.lessons.filter(l=>l.w.includes(anchor.atomId));
   if(matches.length!==1||a.v!==anchor.meaning||a.p!==anchor.phonetic||a.r!==anchor.ring||a.t!==anchor.tier||a.themeReview||a.senseReview||!a.th?.includes(anchor.themeId)||!same(a.parts??[],anchor.parts))return null;
   const lesson=matches[0],idx=lesson.w.indexOf(anchor.atomId);

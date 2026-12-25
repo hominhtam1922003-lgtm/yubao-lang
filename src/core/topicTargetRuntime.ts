@@ -2,7 +2,7 @@ import type { CompiledCorpus, LangId } from './types';
 import type { ProgressSnapshot } from './worldStore';
 import { exactTypedRecall, getActiveProgressProfileId, loadProgress, saveProgress, storageKeyForLang } from './worldStore';
 import { atomStructuralIssue, exactComponents, verifiedStudyAtoms } from './lessonIntegrity';
-import { normalizeTopicRecallProofs, resolveTopicAnchor, TOPIC_PILOT_ANCHORS, TOPIC_RECALL_VERSION, TOPIC_RECALL_PAUSE_MS, type ResolvedTopicAnchor, type TopicRecallProof } from './topicPilot';
+import { normalizeTopicRecallProofs, resolveTopicAnchor, topicCorpusLanguage, TOPIC_PILOT_ANCHORS, TOPIC_RECALL_VERSION, TOPIC_RECALL_PAUSE_MS, type ResolvedTopicAnchor, type TopicRecallProof } from './topicPilot';
 
 /** Public planner output is metadata only, not a rendered list of unlearned words. */
 export interface TopicTargetPlan {
@@ -26,7 +26,7 @@ export function topicTargetGate(corpus:CompiledCorpus,key:string,progress:Progre
   return {resolved:r,reason:null};
 }
 export function planTopicTargets(corpus:CompiledCorpus,themeId:string,tier:number,progress:ProgressSnapshot):TopicTargetPlan {
-  const known=verifiedStudyAtoms(corpus,progress),list=TOPIC_PILOT_ANCHORS.filter(a=>a.lang===corpus.lang&&a.themeId===themeId&&(!tier||a.tier===tier));
+  const known=verifiedStudyAtoms(corpus,progress),list=TOPIC_PILOT_ANCHORS.filter(a=>a.lang===topicCorpusLanguage(corpus)&&a.themeId===themeId&&(!tier||a.tier===tier));
   const ready:ResolvedTopicAnchor[]=[];let knownCount=0;let reason:string|null=null;
   for(const a of list){const g=topicTargetGate(corpus,a.key,progress);if(g.resolved&&known.has(a.atomId)){knownCount++;continue;}if(!g.reason&&g.resolved)ready.push(g.resolved);else reason??=g.reason;}
   ready.sort((a,b)=>corpus.lessons.indexOf(a.lesson)-corpus.lessons.indexOf(b.lesson));
@@ -62,7 +62,7 @@ function snapshot(s:TopicSession):TopicSessionView {
  return {phase:s.phase,cue:s.resolved.anchor.cue,target:s.phase==='study'||s.phase==='done'?s.resolved.anchor.atomId:undefined,message:s.message,readyAt:s.readyAt};
 }
 function exactContext(corpus:CompiledCorpus,profileId:string,lang:LangId){
-  return getActiveProgressProfileId()===profileId&&corpus.lang===lang;
+  return getActiveProgressProfileId()===profileId&&topicCorpusLanguage(corpus)===lang;
 }
 function readFresh(lang:LangId):ProgressSnapshot|null{
   try {const raw=localStorage.getItem(storageKeyForLang(lang));if(raw!==null){const parsed=JSON.parse(raw);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||!Array.isArray(parsed.verifiedAtoms)||!Array.isArray(parsed.completedLessonIds))return null;}return loadProgress(lang);}catch{return null;}

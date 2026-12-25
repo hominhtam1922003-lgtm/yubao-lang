@@ -1,0 +1,137 @@
+{
+  "base": "989860c81f0d72496a2e183b7382fde6f458b0b2",
+  "pilotBase": "37963ce4e5036910d04c34e6a7195dabe0350ed6",
+  "priorCount": 6,
+  "rows": [
+    {
+      "key": "en-AU|greeting|thank",
+      "sha256": "8acad5335633de2954c13aadef6a2a04457d70ebfaa08121eeb0f778389a2a55",
+      "fresh": true
+    },
+    {
+      "key": "de|greeting|danke",
+      "sha256": "9106fa362f5f7721b9d87b69ecb68eca9fecfd14cf8c86e1471b6eb1591a1cac",
+      "fresh": true
+    },
+    {
+      "key": "de|greeting|hallo",
+      "sha256": "75fed3d4d60f8eb08a2fabfb7f93d23fe1db4ac7f15efdd88bc268ee953c0b22",
+      "fresh": true
+    },
+    {
+      "key": "en|travel|hotel",
+      "sha256": "2a55c7cc761c6c7952156331c141c79f2bdf9292fab378e85588fa635b6c16b2",
+      "fresh": true
+    },
+    {
+      "key": "en|travel|trip",
+      "sha256": "60365ea9a28daed24fb3ba01c654fefab1be134e9d098fef55dd72d923ac12e5",
+      "fresh": true
+    },
+    {
+      "key": "en|travel|bus",
+      "sha256": "05902392c1b7a460d6a326e7bb41b16379a77dfc4794c49c838fbf7bdac8b60e",
+      "fresh": true
+    },
+    {
+      "key": "zh|travel|前",
+      "sha256": "74a06583de271f151ea642113c48e0bd96f3d1e6dfcd9d54b953a0e31fe70238",
+      "fresh": true
+    },
+    {
+      "key": "zh|travel|后",
+      "sha256": "1f88e1f5e450f6feb84bdbd724cef5dd36a2b3d287284391d51289c3e1c7224d",
+      "fresh": false
+    },
+    {
+      "key": "zh|travel|右",
+      "sha256": "6fec5359fe0f529021a9adf7af2c1dac6874c91e89af37d98657112e5e4df507",
+      "fresh": true
+    },
+    {
+      "key": "zh|travel|左",
+      "sha256": "a182be095e099b57df0935b64613a656af302a8fc94ba3200685d4bfd0bf1242",
+      "fresh": false
+    },
+    {
+      "key": "zh|travel|东",
+      "sha256": "e3b426f1b15d80e7b39b4506b928199fd046f1536fd5d1b6b2729bdf497c9cac",
+      "fresh": true
+    },
+    {
+      "key": "zh|travel|前面",
+      "sha256": "83499437b203d650dee3cc8c5cd8507709e7992f43a6410ff100fc2893a2e3fe",
+      "fresh": false
+    },
+    {
+      "key": "ja|greeting|ありがとう",
+      "sha256": "762f4d22557919f38a3e0ce49df13c59ea03d05426dadfcac77619e7364891e0",
+      "fresh": true
+    },
+    {
+      "key": "ja|greeting|おはよう",
+      "sha256": "ad0d209fa1131c41dd06fe678755ca3e516d473ba47a3e922badfb1808251d89",
+      "fresh": false
+    },
+    {
+      "key": "ja|greeting|いいえ",
+      "sha256": "f27b79f58198e8c18ce8ec54d0e1c078531416b4a7dd4b499e169f3d88ebad0e",
+      "fresh": true
+    },
+    {
+      "key": "ja|travel|バス",
+      "sha256": "e58e0962ba125969587e8edef2442c45b91f1c67431e977a63be4f9d0b3f1314",
+      "fresh": true
+    },
+    {
+      "key": "ko|travel|길",
+      "sha256": "b53532fdd42f8e7efb76271cdeae55ada96b71ab44ee0ff7fb9123596d72bee2",
+      "fresh": true
+    },
+    {
+      "key": "ko|travel|역",
+      "sha256": "4797f8ea00bb69874b221633527de831e9bfbb70b43051fe63cadb727f7955a8",
+      "fresh": true
+    },
+    {
+      "key": "th|travel|มา",
+      "sha256": "f6b2498e2ab0285e284e141c6f2c8321546da97c690f7292bba247fb630f796e",
+      "fresh": true
+    },
+    {
+      "key": "th|greeting|ไม่",
+      "sha256": "c4b2a8b9e2b0d7e2bd093ba30945050c651005a321965297431642be1ff3c7cd",
+      "fresh": true
+    },
+    {
+      "key": "fr|travel|le train",
+      "sha256": "cf821a0e92d93ff8aa5b64e1d441dc3646490541107ec285a8bea1561a0833a6",
+      "fresh": true
+    },
+    {
+      "key": "fr|travel|le billet",
+      "sha256": "5ba28e1791f289b70ec6ca894b5da4ba35d97303054ba24e3198f45db4401c60",
+      "fresh": true
+    },
+    {
+      "key": "de|travel|die Straße",
+      "sha256": "0ce7366ca63cb81ae2350b01d80ab540e5393b7b893e4df9ae5ba4ea8d6a306f",
+      "fresh": true
+    },
+    {
+      "key": "de|travel|das Hotel",
+      "sha256": "610c171fd885d805b02689fa0e4271fae9d1579e496004583043d3407ddf9f64",
+      "fresh": true
+    },
+    {
+      "key": "en|greeting|welcome",
+      "sha256": "affc9bfc110bc700df285e9722bc0a80ab37d3cbce45072f1ccd92abd38adeff",
+      "fresh": true
+    },
+    {
+      "key": "en-AU|greeting|mate",
+      "sha256": "977834b6d7ecf0258d43fe8b0bf59cfac0a9f4acf35acfb566af2d09f8046b61",
+      "fresh": true
+    }
+  ]
+}
