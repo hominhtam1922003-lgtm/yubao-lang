@@ -9,7 +9,7 @@ const mod=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputF
 for(const lang of langs)mod.registerCorpusAudioReview(load(lang));
 
 test('release SHA pins all eight public corpora and rejects stale same-count JSON',async()=>{
-  assert.equal(mod.CORPUS_REVISION,'phase12-20261226-6101a7cdbbc8');
+  assert.equal(mod.CORPUS_REVISION,'phase13-20261226-69f8d3963451');
   for(const lang of langs){const bytes=fs.readFileSync('public/data/'+lang+'-world-compiled.json');const d=await mod.decodeReleaseCorpus(lang,new Response(bytes));assert.equal(d.audit.closedTotal,Object.keys(d.atoms).length);}
   const stale=load('ja');delete stale.atoms['試'].audioReview;
   await assert.rejects(mod.decodeReleaseCorpus('ja',new Response(JSON.stringify(stale))),/Corpus release mismatch/);
@@ -25,7 +25,7 @@ test('all 467 pending word clips blocked by exact media and locale text; same te
     assert.ok(mod.isPendingAudioPath('https://yubao.online'+a.a),lang+id);
     assert.ok(mod.isPendingAudioPlayback(id,undefined,locale),lang+id);
   }}
-  assert.equal(pending,467);
+  assert.equal(pending,469);
   const en=load('en'),au=load('en-AU');assert.equal(mod.isPendingAudioPlayback('bye',undefined,'en-US'),false);assert.equal(mod.isPendingAudioPlayback('bye',en.atoms.bye.a,'en-US'),false);assert.equal(mod.isPendingAudioPlayback('bye',au.atoms.bye.a,'en-AU'),true);
   const ja=load('ja'),zh=load('zh');const shared=Object.keys(ja.atoms).find(id=>ja.atoms[id].readingReview&&zh.atoms[id]);assert.ok(shared);
   assert.equal(mod.isPendingAudioPlayback(shared,undefined,'zh-CN'),false);

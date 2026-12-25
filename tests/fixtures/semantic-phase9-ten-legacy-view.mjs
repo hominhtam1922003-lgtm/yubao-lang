@@ -1,3 +1,4 @@
+import {preRoots11Corpus} from './semantic-phase11-legacy-view.mjs';
 import fs from 'node:fs';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 export const semantic9=JSON.parse(fs.readFileSync('tests/fixtures/semantic-phase9-ten-public.json','utf8'));
 const manifest=JSON.parse(fs.readFileSync('public/data/audio-manifest.json','utf8'));
@@ -6,6 +7,7 @@ const permitted=new Set(['v','hv','p','senseReview','audioReview']);
 const allowed=new Set([['ko','수술'],['th','กรรมการ'],['th','กรรม'],['th','การ'],['th','ตำรวจ'],['th','พยาบาล'],['th','สมาชิก'],['en','bye'],['en-AU','bye'],['en','surgery']].map(([l,id])=>l+'\0'+id));
 assert.equal(semantic9.changes.length,10);assert.deepEqual(new Set(semantic9.changes.map(x=>x.lang+'\0'+x.id)),allowed);
 export function preSemantic9Corpus(corpus,observe=rel=>{const b=fs.readFileSync('public'+rel);return {sha256:sha(b),bytes:b.length};}){
+ corpus=preRoots11Corpus(corpus,observe);
  const lang=corpus.lang??'zh',p=semantic9.languages[lang];if(!p)return corpus;
  assert.equal(sha(JSON.stringify(corpus)),p.afterSHA,lang+' exact semantic release SHA');
  const old=structuredClone(corpus);

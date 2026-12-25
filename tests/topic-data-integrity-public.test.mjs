@@ -1,3 +1,4 @@
+import {roots11} from './fixtures/semantic-phase11-legacy-view.mjs';
 import {character10,preCharacter10Corpus} from './fixtures/character-phase10-legacy-view.mjs';
 import {preSemantic9Corpus,semantic9} from './fixtures/semantic-phase9-ten-legacy-view.mjs';
 import {preAudioGuardCorpus,audioGuard} from './fixtures/audio-review-guard-16-legacy-view.mjs';
@@ -12,7 +13,7 @@ test('All exact Phase9 30,450 atom non-theme fields, identities and 10,187 lesso
  let total=0,lessons=0,pending=0,classified=0,complete=0;
  for(const [lang,p] of Object.entries(proof.languages)){
   const actualCorpus=load(lang),d=preAudioGuardCorpus(actualCorpus),m=manifest.languages.find(x=>x.id===lang),actual=validateTopicCatalog(actualCorpus);
-  assert.equal(rawSha(fs.readFileSync('public/data/'+lang+'-world-compiled.json')),character10.languages[lang]?.afterSHA??semantic9.languages[lang]?.afterSHA??audioGuard.corpora[lang].afterSHA);assert.equal(rawSha(JSON.stringify(d)),p.afterSHA);
+  assert.equal(rawSha(fs.readFileSync('public/data/'+lang+'-world-compiled.json')),roots11.languages[lang]?.afterSHA??character10.languages[lang]?.afterSHA??semantic9.languages[lang]?.afterSHA??audioGuard.corpora[lang].afterSHA);assert.equal(rawSha(JSON.stringify(d)),p.afterSHA);
   assert.equal(sha(Object.keys(d.atoms)),p.identityDigest);
   assert.equal(sha(Object.entries(d.atoms).map(([id,a])=>[id,omit(a,['th','themeReview'])])),p.nonThemeAtomDigest);
   assert.equal(sha(d.lessons.map(l=>omit(l,['th']))),p.nonThemeLessonsDigest);

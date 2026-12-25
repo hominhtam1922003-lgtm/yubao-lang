@@ -1,3 +1,4 @@
+import {preRoots11Corpus} from './fixtures/semantic-phase11-legacy-view.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import {execFileSync} from 'node:child_process';import {build} from 'esbuild';
 import {preSemantic9Corpus,semantic9 as ledger} from './fixtures/semantic-phase9-ten-legacy-view.mjs';
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8')),sha=b=>createHash('sha256').update(b).digest('hex');
@@ -12,7 +13,7 @@ const pending=new Set(ledger.changes.map(x=>x.lang+'\0'+x.id));
 const snap=(ids,lessons)=>({verifiedAtoms:[...ids],provisionalAtoms:[],demotedAtoms:[],completedLessonIds:lessons.map(l=>l.id),blitzRings:[],bookmarkedAtoms:[...ids].slice(0,1),fsrsDueByAtom:{},xp:543,activeDates:[],todayDate:'',todayLessons:0});
 test('Exact ten semantic records, two changed phonetics guarded, prior corpus bytes reconstruct and no other fields/lesson/graph/topic/clip changed',()=>{
  assert.equal(ledger.changes.length,10);assert.equal(pending.size,10);
- for(const l of langs){assert.equal(sha(JSON.stringify(corpora[l])),ledger.languages[l].afterSHA);assert.equal(sha(JSON.stringify(before[l])),ledger.languages[l].beforeSHA);assert.deepEqual(corpora[l].lessons,before[l].lessons);assert.deepEqual(corpora[l].themes,before[l].themes);}
+ for(const l of langs){assert.equal(sha(JSON.stringify(preRoots11Corpus(corpora[l]))),ledger.languages[l].afterSHA);assert.equal(sha(JSON.stringify(before[l])),ledger.languages[l].beforeSHA);assert.deepEqual(corpora[l].lessons,before[l].lessons);assert.deepEqual(corpora[l].themes,before[l].themes);}
  for(const x of ledger.changes){
   const a=corpora[x.lang].atoms[x.id],l=corpora[x.lang].lessons.find(z=>z.w.includes(x.id));assert.deepEqual(a,x.after);assert.equal(l.id,x.lessonId);
   const old=before[x.lang].atoms[x.id];assert.deepEqual(old,x.before);
@@ -22,7 +23,7 @@ test('Exact ten semantic records, two changed phonetics guarded, prior corpus by
  }
  assert.deepEqual(ledger.changes.filter(x=>x.before.p!==x.after.p).map(x=>x.lang+'/'+x.id),['en-AU/bye','en/surgery']);
  const lib=read('public/data/library-manifest.json');assert.equal(lib.totalAtoms,30450);assert.equal(lib.totalLessons,10187);assert.equal(lib.verificationPolicy.compositionPending,687);
- assert.equal(lib.verificationPolicy.themePendingVerification,12447);assert.equal(lib.languages.reduce((n,l)=>n+l.sensePendingReview,0),210);assert.equal(lib.languages.reduce((n,l)=>n+l.audioPendingReview,0),467);
+ assert.equal(lib.verificationPolicy.themePendingVerification,12447);assert.equal(lib.languages.reduce((n,l)=>n+l.sensePendingReview,0),214);assert.equal(lib.languages.reduce((n,l)=>n+l.audioPendingReview,0),469);
 });
 test('Historical proof rejects partial/extra change, altered clip, exact prior topic proof remains intact',()=>{
  const x=ledger.changes[0],mutate=fn=>{const d=structuredClone(corpora[x.lang]);fn(d);return d;};

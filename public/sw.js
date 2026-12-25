@@ -1,5 +1,5 @@
-/* Tủ Sách Mộc Thư — Versioned Offline-First Service Worker (v22 character meaning and composition; retain existing MP3 cache) */
-const CACHE_NAME = 'moc-thu-v22-character-phase10-2026-12';
+/* Tủ Sách Mộc Thư — Versioned Offline-First Service Worker (v23 greeting pronunciation and Thai constituent senses; retain existing MP3 cache) */
+const CACHE_NAME = 'moc-thu-v23-semantic-phase11-2026-12';
 const AUDIO_CACHE_NAME = 'moc-thu-audio-v1';
 const MAX_AUDIO_CACHE_ENTRIES = 360;
 const PRECACHE_URLS = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest'];

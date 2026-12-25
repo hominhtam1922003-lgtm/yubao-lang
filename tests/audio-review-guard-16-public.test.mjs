@@ -1,3 +1,4 @@
+import {preRoots11Corpus} from './fixtures/semantic-phase11-legacy-view.mjs';
 import {preCharacter10Corpus} from './fixtures/character-phase10-legacy-view.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,7 +11,7 @@ import {exactGuardPlan,evidenceMembers,guardValue} from './fixtures/audio-review
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 const evidence=read('tests/fixtures/audio-review-guard-16-public.json');
 const members=evidenceMembers(evidence);
-const released=()=>Object.fromEntries(['th','ja'].map(l=>[l,preCharacter10Corpus(read('public/data/'+l+'-world-compiled.json'))]));
+const released=()=>Object.fromEntries(['th','ja'].map(l=>[l,preRoots11Corpus(preCharacter10Corpus(read('public/data/'+l+'-world-compiled.json')))]));
 const load=()=>{const before=released();for(const x of members){assert.equal(before[x.lang].atoms[x.atomId].audioReview,guardValue,'released guard absent');delete before[x.lang].atoms[x.atomId].audioReview;}return before;};
 const manifest=read('public/data/audio-manifest.json');
 const observe=rel=>{const b=fs.readFileSync('public'+rel);return {sha256:createHash('sha256').update(b).digest('hex'),bytes:b.length};};
