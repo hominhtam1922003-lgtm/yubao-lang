@@ -57,7 +57,7 @@ import {
 } from '../core/worldStore';
 import { playHanziAudio } from '../core/audio';
 import { playBookChime, playPageFlipSound } from '../core/pageSound';
-import { advanceTopicReview, lessonMatchesTheme, masteredAtoms, planThemeLessons, studyGate, themeCoverage, topicReviewMasteredAtoms, verifiedThemeReviewIds } from '../core/lessonIntegrity';
+import { startReviewPass, inspectReviewPass, rateReviewPass, type ReviewPass, lessonMatchesTheme, masteredAtoms, planThemeLessons, studyGate, themeCoverage, topicReviewMasteredAtoms, verifiedThemeReviewIds, reviewEligibility } from '../core/lessonIntegrity';
 import { describeCurriculumStatus } from '../core/progressionPresentation';
 import { type AuthSessionState } from '../core/authClient';
 import {
@@ -89,7 +89,7 @@ interface TableOfContentsSpreadProps {
   onAddFamilyProfile: (label: string, ageGroup: AgeGroup) => void;
   onRemoveFamilyProfile?: (slotId: string) => void;
   onImportBackup: (file: File) => void;
-  onPromoteAtom: (atomId: string) => void;
+  onRepairAnswer: (atomId: string, pickedId: string) => void;
   onRecordConfusion: (expectedId: string, wrongId: string) => void;
   onToggleBookmark?: (atomId: string) => void;
   onAuthSuccess: (session: AuthSessionState) => void;
@@ -124,7 +124,7 @@ export function TableOfContentsSpread({
   onAddFamilyProfile,
   onRemoveFamilyProfile,
   onImportBackup,
-  onPromoteAtom,
+  onRepairAnswer,
   onRecordConfusion,
   onToggleBookmark,
   onLogout,
@@ -172,11 +172,20 @@ export function TableOfContentsSpread({
   }, [blitzPlan]);
 
   // Review queue inline state (tracks reviewed IDs in this pass so grading never skips shifted items)
-  const [reviewShowAnswer, setReviewShowAnswer] = useState(false);
+  const [revealedReviewId, setRevealedReviewId] = useState<string | null>(null);
   const [reviewDeckMode, setReviewDeckMode] = useState<'due' | 'learned' | 'bookmarked' | 'verified' | 'topic-verified'>('due');
   const [topicReview, setTopicReview] = useState<{ themeId: string; ids: string[] } | null>(null);
-  const [sessionReviewedIds, setSessionReviewedIds] = useState<string[]>([]);
-  const [lastAgainId, setLastAgainId] = useState<string | null>(null);
+  const [reviewPass, setReviewPass] = useState<ReviewPass | null>(null);
+  const reviewPassRef = useRef<ReviewPass | null>(null);
+  const reviewPassContextRef = useRef<string | null>(null);
+  const reviewContext = `${profile.profileId}:${profile.lang}:${reviewDeckMode}`;
+  const beginReviewPass = (ids?: readonly string[], mode = reviewDeckMode) => {
+    const next = ids ? startReviewPass(ids) : null;
+    reviewPassRef.current = next;
+    reviewPassContextRef.current = ids ? `${profile.profileId}:${profile.lang}:${mode}` : null;
+    setReviewPass(next);
+    setRevealedReviewId(null);
+  };
 
   // Profile inline form & mobile right-page scroll target
   const [editName, setEditName] = useState(profile.name);
@@ -196,11 +205,9 @@ export function TableOfContentsSpread({
     setSelectedThemeId(null);
     setThemeTierFilter(0);
     setThemeVisibleCount(32);
-    setReviewShowAnswer(false);
+    beginReviewPass();
     setReviewDeckMode('due');
     setTopicReview(null);
-    setSessionReviewedIds([]);
-    setLastAgainId(null);
     setLockedNotice(null);
     setListPage(0);
     setSearchQuery('');
@@ -301,23 +308,10 @@ export function TableOfContentsSpread({
     [needsReviewData, progress, corpus],
   );
 
-  const learnedPoolIds = useMemo(() => {
-    if (!needsReviewData) return [] as string[];
-    const seen = new Set<string>();
-    const out: string[] = [];
-    for (const id of [...progress.provisionalAtoms, ...progress.verifiedAtoms]) {
-      if (!seen.has(id) && corpus.atoms[id]) {
-        seen.add(id);
-        out.push(id);
-      }
-    }
-    return out;
-  }, [needsReviewData, progress.provisionalAtoms, progress.verifiedAtoms, corpus.atoms]);
-
-  const bookmarkedPoolIds = useMemo(() => {
-    if (!needsReviewData) return [] as string[];
-    return (progress.bookmarkedAtoms ?? []).filter((id) => Boolean(corpus.atoms[id]));
-  }, [needsReviewData, progress.bookmarkedAtoms, corpus.atoms]);
+  const eligibleReview = useMemo(() => needsReviewData ? reviewEligibility(corpus, progress) : null, [needsReviewData, corpus, progress]);
+  const learnedPoolIds = useMemo(() => eligibleReview ? [...eligibleReview.known] : [], [eligibleReview]);
+  const bookmarkedPoolIds = useMemo(() => needsReviewData ? (progress.bookmarkedAtoms ?? []).filter(id => eligibleReview?.known.has(id)) : [], [needsReviewData, progress.bookmarkedAtoms, eligibleReview]);
+  const previewBookmarkIds = useMemo(() => needsReviewData ? (progress.bookmarkedAtoms ?? []).filter(id => Boolean(corpus.atoms[id]) && !eligibleReview?.known.has(id)) : [], [needsReviewData, progress.bookmarkedAtoms, eligibleReview, corpus]);
 
   const activeReviewItems = useMemo(() => {
     if (reviewDeckMode === 'topic-verified') {
@@ -325,11 +319,11 @@ export function TableOfContentsSpread({
       const safe = new Set(verifiedThemeReviewIds(corpus, topicReview.themeId, topicReviewMasteredAtoms(corpus, progress)));
       return topicReview.ids.filter(id => safe.has(id));
     }
-    if (reviewDeckMode === 'verified') return curriculumStatus.verifiedReviewIds;
+    if (reviewDeckMode === 'verified') return curriculumStatus.verifiedReviewIds.filter(id => eligibleReview?.known.has(id));
     if (reviewDeckMode === 'learned') return learnedPoolIds;
     if (reviewDeckMode === 'bookmarked') return bookmarkedPoolIds;
     return reviewQueue.items;
-  }, [reviewDeckMode, reviewQueue.items, learnedPoolIds, bookmarkedPoolIds, curriculumStatus.verifiedReviewIds, topicReview, corpus, progress]);
+  }, [reviewDeckMode, reviewQueue.items, learnedPoolIds, bookmarkedPoolIds, curriculumStatus.verifiedReviewIds, topicReview, corpus, progress, eligibleReview]);
 
   const bookmarkedSet = useMemo(() => new Set(progress.bookmarkedAtoms ?? []), [progress.bookmarkedAtoms]);
 
@@ -351,57 +345,50 @@ export function TableOfContentsSpread({
     return out;
   }, [activePanel, progress.activeDates]);
 
-  const { currentReviewId, currentReviewPos } = useMemo(() => {
-    const items = activeReviewItems;
-    if (items.length === 0) return { currentReviewId: null as string | null, currentReviewPos: 0 };
-    const reviewedSet = new Set(sessionReviewedIds);
-    // Prefer first unreviewed card that wasn't just marked "again" (so another card spaces it out when >1 exist)
-    const nextUnreviewedIdx = items.findIndex((id) => !reviewedSet.has(id) && (items.length === 1 || id !== lastAgainId));
-    if (nextUnreviewedIdx !== -1) {
-      return { currentReviewId: items[nextUnreviewedIdx], currentReviewPos: reviewedSet.size };
-    }
-    const fallbackUnreviewed = items.findIndex((id) => !reviewedSet.has(id));
-    if (fallbackUnreviewed !== -1) {
-      return { currentReviewId: items[fallbackUnreviewed], currentReviewPos: reviewedSet.size };
-    }
-    if (reviewDeckMode === 'topic-verified') return { currentReviewId: null, currentReviewPos: items.length };
-    return { currentReviewId: items[0], currentReviewPos: 0 };
-  }, [activeReviewItems, sessionReviewedIds, lastAgainId, reviewDeckMode]);
+  // Snapshot the ordered IDs once per pass. A due card may disappear after scheduling,
+  // but a newly eligible card or changed array order must not restart the pass.
+  useEffect(() => {
+    if (activePanel === 'review' && (!reviewPassRef.current || reviewPassContextRef.current !== reviewContext) && activeReviewItems.length > 0) beginReviewPass(activeReviewItems);
+  }, [activePanel, activeReviewItems, reviewContext]);
+  const pass = reviewPass && reviewPassContextRef.current === reviewContext ? reviewPass : startReviewPass(activeReviewItems);
+  const passState = inspectReviewPass(pass, activeReviewItems);
+  const currentReviewId = passState.currentId;
+  const reviewShowAnswer = Boolean(currentReviewId && revealedReviewId === currentReviewId);
+  const missedEligible = pass.missed.filter(id => reviewDeckMode === 'topic-verified' ? activeReviewItems.includes(id) : eligibleReview?.known.has(id));
+  const retryMissed = () => {
+    if (!missedEligible.length) return;
+    // Again schedules its due card normally. Explicit retry is now read-only/not-due
+    // practice against the same known IDs, rather than an automatic XP loop.
+    const mode = reviewDeckMode === 'due' ? 'learned' : reviewDeckMode;
+    if (mode !== reviewDeckMode) setReviewDeckMode(mode);
+    beginReviewPass(missedEligible, mode);
+  };
   const currentReviewAtom = currentReviewId ? corpus.atoms[currentReviewId] : null;
   const currentReviewCard = currentReviewId ? progress.fsrsCardsByAtom?.[currentReviewId] : undefined;
   const currentReviewDue = currentReviewId ? progress.fsrsDueByAtom[currentReviewId] : undefined;
+  const reviewDueNow = Boolean(currentReviewId && Date.parse(currentReviewCard?.due ?? currentReviewDue ?? '') <= Date.now());
   const currentReviewR = useMemo(
     () => (currentReviewId ? Math.round(getCardRetrievability(currentReviewCard, currentReviewDue) * 100) : 100),
     [currentReviewId, currentReviewCard, currentReviewDue],
   );
   const currentReviewIntervals = useMemo(
-    () => (currentReviewId ? previewFsrs5Intervals(currentReviewCard, currentReviewDue) : null),
-    [currentReviewId, currentReviewCard, currentReviewDue],
+    () => (currentReviewId && reviewDueNow && reviewDeckMode !== 'topic-verified' ? previewFsrs5Intervals(currentReviewCard, currentReviewDue) : null),
+    [currentReviewId, currentReviewCard, currentReviewDue, reviewDueNow, reviewDeckMode],
   );
 
   const handleGradeReviewCard = (atomId: string, grade: ReviewGrade) => {
-    if (reviewDeckMode === 'topic-verified') {
-      if (atomId !== currentReviewId || !reviewShowAnswer || !activeReviewItems.includes(atomId)) return;
-      const next = advanceTopicReview(activeReviewItems, sessionReviewedIds, atomId, grade === 'again');
-      setSessionReviewedIds(next.reviewed);
-      setLastAgainId(next.lastAgainId);
-      setReviewShowAnswer(false);
-      return;
-    }
+    if (atomId !== currentReviewId || !reviewShowAnswer || !activeReviewItems.includes(atomId)) return;
+    if (reviewDeckMode !== 'topic-verified' && !eligibleReview?.known.has(atomId)) return;
+    const previous = reviewPassContextRef.current === reviewContext ? reviewPassRef.current ?? pass : pass;
+    const next = rateReviewPass(previous, activeReviewItems, atomId, grade === 'again');
+    if (next === previous) return;
+    // Synchronous ref prevents repeated keyboard/click events before React renders.
+    reviewPassRef.current = next;
+    reviewPassContextRef.current = reviewContext;
+    setReviewPass(next);
+    setRevealedReviewId(null);
+    if (reviewDeckMode === 'topic-verified') return;
     onReviewGrade(atomId, grade);
-    setReviewShowAnswer(false);
-    if (grade === 'again') {
-      setLastAgainId(atomId);
-      setSessionReviewedIds((prev) => prev.filter((id) => id !== atomId));
-    } else {
-      setLastAgainId(null);
-      setSessionReviewedIds((prev) => {
-        const next = prev.includes(atomId) ? prev : [...prev, atomId];
-        // Once every item currently in queue has been reviewed once, start a clean next pass
-        const remaining = activeReviewItems.filter((id) => !next.includes(id));
-        return remaining.length === 0 ? [] : next;
-      });
-    }
   };
 
   // Keyboard shortcuts inside Sổ Ôn Chữ: Space/Enter reveals answer, 1-4 grades Again/Hard/Good/Easy
@@ -409,6 +396,7 @@ export function TableOfContentsSpread({
     if (activePanel !== 'review' || !currentReviewId) return;
     const grades: ReviewGrade[] = ['again', 'hard', 'good', 'easy'];
     const onKey = (e: KeyboardEvent) => {
+      if (e.repeat) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) {
         return;
       }
@@ -417,7 +405,7 @@ export function TableOfContentsSpread({
           return;
         }
         e.preventDefault();
-        setReviewShowAnswer(true);
+        setRevealedReviewId(currentReviewId);
         return;
       }
       if (reviewShowAnswer && ['1', '2', '3', '4'].includes(e.key)) {
@@ -427,7 +415,7 @@ export function TableOfContentsSpread({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activePanel, currentReviewId, reviewShowAnswer, reviewQueue.items, reviewDeckMode, activeReviewItems, sessionReviewedIds, onReviewGrade]);
+  }, [activePanel, currentReviewId, reviewShowAnswer, reviewQueue.items, reviewDeckMode, activeReviewItems, reviewPass, onReviewGrade, eligibleReview]);
 
   const themesList = corpus.themes ?? [];
   const activeTheme = useMemo(
@@ -463,9 +451,7 @@ export function TableOfContentsSpread({
     if (!selectedThemeId || !ids.length) return;
     setTopicReview({ themeId: selectedThemeId, ids });
     setReviewDeckMode('topic-verified');
-    setReviewShowAnswer(false);
-    setSessionReviewedIds([]);
-    setLastAgainId(null);
+    beginReviewPass();
     navigatePanel('review');
   };
 
@@ -712,7 +698,7 @@ export function TableOfContentsSpread({
                 ? `${curriculumStatus.structuralCount} bài cần kiểm định; những bài phụ thuộc tạm khóa. Tiến độ đã xác thực được giữ nguyên.`
                 : 'Chưa hoàn tất sách. Hãy ôn lại các từ đã học để xác thực nền tảng.'}</span>
             </div>
-            {curriculumStatus.verifiedReviewIds.length > 0 && <button type="button" className="bk-mini-btn is-accent" data-testid="btn-waiting-review" onClick={() => { setReviewDeckMode('verified'); setReviewShowAnswer(false); setSessionReviewedIds([]); navigatePanel('review'); }}>Ôn từ đã xác thực</button>}
+            {curriculumStatus.verifiedReviewIds.length > 0 && <button type="button" className="bk-mini-btn is-accent" data-testid="btn-waiting-review" onClick={() => { setReviewDeckMode('verified'); beginReviewPass(); navigatePanel('review'); }}>Ôn từ đã xác thực</button>}
             <button type="button" className="bk-mini-btn" onClick={onReturnToShelf}>Về tủ sách</button>
           </div>
         )}
@@ -896,7 +882,7 @@ export function TableOfContentsSpread({
                   <button type="button" className="bk-mini-btn is-accent" data-testid="btn-lock-foundation" onClick={() => onOpenLesson(nextLesson)}>Học bài nền tảng</button>
                 )}
                 {lockedNotice.kind === 'review-required' && curriculumStatus.verifiedReviewIds.length > 0 && (
-                  <button type="button" className="bk-mini-btn is-accent" data-testid="btn-lock-review" onClick={() => { setReviewDeckMode('verified'); setReviewShowAnswer(false); setSessionReviewedIds([]); navigatePanel('review'); }}>Ôn từ đã xác thực</button>
+                  <button type="button" className="bk-mini-btn is-accent" data-testid="btn-lock-review" onClick={() => { setReviewDeckMode('verified'); beginReviewPass(); navigatePanel('review'); }}>Ôn từ đã xác thực</button>
                 )}
               </div>
             )}
@@ -1336,8 +1322,7 @@ export function TableOfContentsSpread({
                 className={`bk-tier-tab ${reviewDeckMode === 'due' ? 'is-active' : ''}`}
                 onClick={() => {
                   setReviewDeckMode('due');
-                  setReviewShowAnswer(false);
-                  setSessionReviewedIds([]);
+                  beginReviewPass();
                 }}
               >
                 Đến hạn ({reviewQueue.items.length})
@@ -1350,11 +1335,10 @@ export function TableOfContentsSpread({
                 className={`bk-tier-tab ${reviewDeckMode === 'learned' || reviewDeckMode === 'verified' || reviewDeckMode === 'topic-verified' ? 'is-active' : ''}`}
                 onClick={() => {
                   setReviewDeckMode('learned');
-                  setReviewShowAnswer(false);
-                  setSessionReviewedIds([]);
+                  beginReviewPass();
                 }}
               >
-                {reviewDeckMode === 'topic-verified' ? `Ôn chủ đề (${activeReviewItems.length})` : reviewDeckMode === 'verified' ? `Đã xác thực (${curriculumStatus.verifiedReviewIds.length})` : `Đã học (${learnedPoolIds.length})`}
+                {reviewDeckMode === 'topic-verified' ? `Ôn chủ đề (${activeReviewItems.length})` : reviewDeckMode === 'verified' ? `Đã xác thực (${activeReviewItems.length})` : `Đã học (${learnedPoolIds.length})`}
               </button>
               <button
                 type="button"
@@ -1364,13 +1348,30 @@ export function TableOfContentsSpread({
                 className={`bk-tier-tab ${reviewDeckMode === 'bookmarked' ? 'is-active' : ''}`}
                 onClick={() => {
                   setReviewDeckMode('bookmarked');
-                  setReviewShowAnswer(false);
-                  setSessionReviewedIds([]);
+                  beginReviewPass();
                 }}
               >
-                Từ đã lưu ({bookmarkedPoolIds.length})
+                Từ đã lưu ({bookmarkedPoolIds.length + previewBookmarkIds.length})
               </button>
             </div>
+
+            {reviewDeckMode === 'bookmarked' && previewBookmarkIds.length > 0 && (
+              <section className="bk-empty-card" data-testid="review-bookmark-preview">
+                <h3>Từ đã lưu chưa đủ điều kiện ôn ({previewBookmarkIds.length})</h3>
+                <p>Chỉ xem nghĩa, không phải bài kiểm tra. Học và xác thực trong lộ trình trước khi được ôn FSRS, chữa lỗi hay nhận XP.</p>
+                <div className="bk-search-results">
+                  {previewBookmarkIds.map(id => {
+                    const atom = corpus.atoms[id];
+                    const lesson = corpus.lessons.find(l => l.w.includes(id));
+                    return <div key={id} className="bk-search-row" data-testid="review-preview-row">
+                      <div className="bk-search-info"><strong lang={meta.bcp47}>{id}</strong><div>{atom.p} · {atom.v}</div></div>
+                      {lesson && <button type="button" className="bk-mini-btn" disabled={Boolean(studyGate(corpus, lesson, learned, evalState.statusByLesson))} onClick={() => onOpenLesson(lesson)}>Học theo lộ trình</button>}
+                      {onToggleBookmark && <button type="button" className="bk-icon-btn" aria-label={`Bỏ lưu ${id}`} onClick={() => onToggleBookmark(id)}><Bookmark size={14} fill="currentColor" /></button>}
+                    </div>;
+                  })}
+                </div>
+              </section>
+            )}
 
             {reviewDeckMode !== 'topic-verified' && memoryTelemetry.trackedCount > 0 && (
               <div className="bk-fsrs-telemetry" data-testid="fsrs-telemetry">
@@ -1391,12 +1392,24 @@ export function TableOfContentsSpread({
               </div>
             )}
 
-            {!currentReviewId || !currentReviewAtom ? (
+            {!currentReviewId && passState.complete && pass.ids.length > 0 ? (
+              <section className="bk-empty-card" data-testid="review-pass-complete">
+                <CheckCircle2 size={26} />
+                <h3>Đã hoàn thành lượt ôn</h3>
+                <p>Đã tự đánh giá {pass.rated.length}/{passState.total} thẻ{passState.skipped ? ` · ${passState.skipped} thẻ không còn đủ điều kiện` : ''}{pass.missed.length ? ` · ${pass.missed.length} từ đã quên` : ''}. Không tự lặp lại thẻ vừa ôn.</p>
+                <div className="bk-grade-row">
+                  {missedEligible.length > 0 && <button type="button" className="bk-mini-btn is-accent" data-testid="btn-review-missed" onClick={retryMissed}>Ôn lại {missedEligible.length} từ đã quên</button>}
+                  {activeReviewItems.length > 0 && <button type="button" className="bk-mini-btn" data-testid={reviewDeckMode === 'topic-verified' ? 'btn-repeat-topic-review' : 'btn-repeat-review-pass'} onClick={() => beginReviewPass(activeReviewItems)}>Bắt đầu lượt mới</button>}
+                  {reviewDeckMode === 'due' && learnedPoolIds.length > 0 && <button type="button" className="bk-mini-btn" data-testid="btn-practice-learned-now" onClick={() => { setReviewDeckMode('learned'); beginReviewPass(); }}>Luyện nhanh từ đã học</button>}
+                  {reviewDeckMode === 'topic-verified' && <button type="button" className="bk-mini-btn" data-testid="btn-return-theme-review" onClick={() => navigatePanel('themes')}>Trở lại chủ đề</button>}
+                </div>
+              </section>
+            ) : !currentReviewId || !currentReviewAtom ? (
               <div className="bk-empty-card" data-testid="review-empty-card">
                 <Clock size={26} />
                 <h3>
                   {reviewDeckMode === 'topic-verified' ? (activeReviewItems.length ? 'Đã xem hết thẻ trong lựa chọn này' : 'Không còn từ đủ điều kiện ôn trong lựa chọn này') : reviewDeckMode === 'bookmarked'
-                    ? 'Chưa có từ đã lưu'
+                    ? 'Chưa có từ đã lưu đủ điều kiện ôn'
                     : (reviewDeckMode === 'learned' || reviewDeckMode === 'verified')
                       ? 'Chưa có từ nào đã học'
                       : 'Chưa có thẻ đến hạn ôn'}
@@ -1410,7 +1423,7 @@ export function TableOfContentsSpread({
                 </p>
                 {reviewDeckMode === 'topic-verified' ? (
                   <div className="bk-grade-row">
-                    {activeReviewItems.length > 0 && <button type="button" className="bk-mini-btn" data-testid="btn-repeat-topic-review" onClick={() => { setSessionReviewedIds([]); setLastAgainId(null); setReviewShowAnswer(false); }}>Ôn lại lựa chọn này</button>}
+                    {activeReviewItems.length > 0 && <button type="button" className="bk-mini-btn" data-testid="btn-repeat-topic-review" onClick={() => beginReviewPass(activeReviewItems)}>Ôn lại lựa chọn này</button>}
                     <button type="button" className="bk-mini-btn is-accent" data-testid="btn-return-theme-review" onClick={() => navigatePanel('themes')}>Trở lại chủ đề</button>
                   </div>
                 ) : reviewDeckMode === 'due' && learnedPoolIds.length > 0 ? (
@@ -1420,8 +1433,7 @@ export function TableOfContentsSpread({
                     data-testid="btn-practice-learned-now"
                     onClick={() => {
                       setReviewDeckMode('learned');
-                      setReviewShowAnswer(false);
-                      setSessionReviewedIds([]);
+                      beginReviewPass();
                     }}
                   >
                     <Play size={15} fill="currentColor" /> Luyện nhanh {learnedPoolIds.length} từ đã học
@@ -1435,9 +1447,10 @@ export function TableOfContentsSpread({
             ) : (
               <div className="bk-review-card">
                 {reviewDeckMode === 'topic-verified' && <div className="bk-audit-summary" role="status" data-testid="topic-review-no-progress">Ôn nhanh từ đã xác thực · không cấp XP, không đổi tiến độ hay lịch ôn.</div>}
+                {reviewDeckMode !== 'topic-verified' && <div className="bk-audit-summary" data-testid="review-schedule-policy">{reviewDueNow ? 'Ôn đến hạn: tự đánh giá chỉ đặt lịch ôn, không cấp xác thực mới.' : 'Luyện xem lại: không thay đổi lịch ôn, xác thực hay XP.'}</div>}
                 <div className="bk-review-meta">
                   <span>
-                    Thẻ {Math.min(currentReviewPos + 1, activeReviewItems.length)}/{activeReviewItems.length}
+                    Thẻ {Math.min(passState.position + 1, passState.total)}/{passState.total}
                   </span>
                   {reviewDeckMode !== 'topic-verified' && <span data-testid="review-card-health">
                     Độ nhớ {currentReviewR}% · bền {((currentReviewCard?.stability ?? 2.3)).toFixed(1)} ngày
@@ -1454,7 +1467,7 @@ export function TableOfContentsSpread({
                 </div>
                 )}
 
-                <div className="bk-review-hanzi" lang={meta.bcp47}>{currentReviewId}</div>
+                <div className="bk-review-hanzi" lang={meta.bcp47} data-testid="review-current-id">{currentReviewId}</div>
                 <button
                   type="button"
                   className="bk-mini-btn"
@@ -1471,7 +1484,7 @@ export function TableOfContentsSpread({
                     type="button"
                     className="bk-primary-cta"
                     data-testid="btn-review-reveal"
-                    onClick={() => setReviewShowAnswer(true)}
+                    onClick={() => setRevealedReviewId(currentReviewId)}
                   >
                     Lật xem nghĩa & phiên âm (Space)
                   </button>
@@ -1498,7 +1511,7 @@ export function TableOfContentsSpread({
                           onClick={() => handleGradeReviewCard(currentReviewId, g)}
                         >
                           <span>{gIdx + 1}. {label}</span>
-                          {reviewDeckMode !== 'topic-verified' && currentReviewIntervals && (
+                          {reviewDeckMode !== 'topic-verified' && reviewDueNow && currentReviewIntervals && (
                             <small className="bk-grade-ivl">{currentReviewIntervals[g]}</small>
                           )}
                         </button>
@@ -1507,11 +1520,11 @@ export function TableOfContentsSpread({
                   </div>
                 )}
 
-                {topConfusions.length > 0 && (
+                {topConfusions.some(cp => eligibleReview?.known.has(cp.expectedId) && eligibleReview?.known.has(cp.confusedWithId)) && (
                   <div className="bk-confusion-box" data-testid="confusion-alerts">
                     <div className="bk-section-kicker">CẶP TỪ BẠN HAY NHẦM (MA TRẬN PHÂN BIỆT)</div>
                     <div className="bk-confusion-list">
-                      {topConfusions.map((cp) => (
+                      {topConfusions.filter(cp => eligibleReview?.known.has(cp.expectedId) && eligibleReview?.known.has(cp.confusedWithId)).map((cp) => (
                         <span key={`${cp.expectedId}-${cp.confusedWithId}`} className="bk-confusion-pill">
                           <strong lang={meta.bcp47}>{cp.expectedId}</strong> ↔{' '}
                           <strong lang={meta.bcp47}>{cp.confusedWithId}</strong> ({cp.count}×)
@@ -1521,14 +1534,18 @@ export function TableOfContentsSpread({
                   </div>
                 )}
 
+
+              </div>
+            )}
+
+            {reviewDeckMode !== 'topic-verified' && (
                 <ErrorRepairRoom
                   corpus={corpus}
                   progress={progress}
                   audioRate={profile.audioRate}
-                  onPromoteAtom={onPromoteAtom}
+                  onRepairAnswer={onRepairAnswer}
                   onRecordConfusion={onRecordConfusion}
                 />
-              </div>
             )}
 
             <div className="bk-page-foot">

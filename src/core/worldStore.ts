@@ -1,4 +1,4 @@
-import { exactComponents, inspectSentence, lessonPrerequisiteIssue, masteredAtoms, isUsableExample } from './lessonIntegrity';
+import { exactComponents, inspectSentence, lessonPrerequisiteIssue, masteredAtoms, isUsableExample, reviewEligibility, buildRepairChoices } from './lessonIntegrity';
 import {
   reviewCardFsrs5,
   type ReviewGrade,
@@ -416,19 +416,17 @@ export function demoteAtom(snap: ProgressSnapshot, atomId: string, lang: LangId 
   return next;
 }
 
-export function promoteAtom(snap: ProgressSnapshot, atomId: string, lang: LangId = 'zh'): ProgressSnapshot {
-  const verified = new Set(snap.verifiedAtoms);
-  const provisional = new Set(snap.provisionalAtoms);
-  const demoted = new Set(snap.demotedAtoms);
-  provisional.delete(atomId);
-  demoted.delete(atomId);
-  verified.add(atomId);
-  const next: ProgressSnapshot = {
-    ...snap,
-    verifiedAtoms: [...verified],
-    provisionalAtoms: [...provisional],
-    demotedAtoms: [...demoted],
-  };
+/** Deprecated: a direct promotion has no assessment evidence. */
+export function promoteAtom(snap: ProgressSnapshot, _atomId: string, _lang: LangId = 'zh'): ProgressSnapshot {
+  return snap;
+}
+
+/** Restore only documented prior mastery after a real, eligible repair answer. */
+export function restoreDemotedFromRepair(snap: ProgressSnapshot, corpus: CompiledCorpus, atomId: string, pickedId: string, lang: LangId = 'zh'): ProgressSnapshot {
+  const eligible = reviewEligibility(corpus, snap);
+  if ((corpus.lang ?? 'zh') !== lang || !eligible.recoverable.has(atomId) || pickedId !== atomId || !buildRepairChoices(corpus, snap, atomId, eligible).some(o => o.correct && o.value === pickedId)) return snap;
+  // Existing verified ID is retained: this is restoration, never new mastery or XP.
+  const next = { ...snap, demotedAtoms: snap.demotedAtoms.filter(id => id !== atomId) };
   saveProgress(next, lang);
   return next;
 }
@@ -439,25 +437,24 @@ export function reviewAtomFsrs(
   grade: ReviewGrade,
   lang: LangId = 'zh',
   now = new Date(),
-): { next: ProgressSnapshot; nextDueIso: string; intervalDays: number; intervalLabelVi: string; stability: number; deduplicated?: boolean } {
+  corpus?: CompiledCorpus,
+): { next: ProgressSnapshot; nextDueIso: string; intervalDays: number; intervalLabelVi: string; stability: number; deduplicated?: boolean; previewOnly?: boolean } {
   const prevCards = snap.fsrsCardsByAtom ?? {};
   const prevCard = prevCards[atomId];
-  // Guard against accidental double-click / duplicate review within 2s on the same card
+  const due = prevCard?.due ?? snap.fsrsDueByAtom[atomId];
+  const unchanged = (deduplicated = false) => {
+    const time = Date.parse(due ?? '');
+    const intervalDays = Number.isFinite(time) ? Math.max(0, Math.round((time - now.getTime()) / 86400000)) : 0;
+    return { next: snap, nextDueIso: Number.isFinite(time) ? due! : now.toISOString(), intervalDays, intervalLabelVi: `${intervalDays} ngày`, stability: Number.isFinite(prevCard?.stability) ? prevCard!.stability : 0, deduplicated, previewOnly: !deduplicated };
+  };
+  if (!corpus || (corpus.lang ?? 'zh') !== lang || !reviewEligibility(corpus, snap).known.has(atomId)) return unchanged();
   if (prevCard?.last_review) {
     const deltaMs = now.getTime() - Date.parse(prevCard.last_review);
-    if (Number.isFinite(deltaMs) && deltaMs >= 0 && deltaMs < 2000) {
-      const nextDueIso = prevCard.due;
-      const intervalDays = Math.max(0, Math.round((Date.parse(nextDueIso) - now.getTime()) / 86400000));
-      return {
-        next: snap,
-        nextDueIso,
-        intervalDays,
-        intervalLabelVi: `${intervalDays} ngày`,
-        stability: prevCard.stability,
-        deduplicated: true,
-      };
-    }
+    if (Number.isFinite(deltaMs) && deltaMs >= 0 && deltaMs < 2000) return unchanged(true);
   }
+  // Practice outside a real due event is useful, but does not reset the clock,
+  // compound memory statistics or earn another XP reward.
+  if (!Number.isFinite(Date.parse(due ?? '')) || Date.parse(due!) > now.getTime()) return unchanged();
   const { card, intervalDays, intervalLabelVi } = reviewCardFsrs5(
     prevCard,
     grade,
@@ -466,25 +463,9 @@ export function reviewAtomFsrs(
   );
   const nextDueIso = card.due;
 
-  const verified = new Set(snap.verifiedAtoms);
-  const provisional = new Set(snap.provisionalAtoms);
-  const demoted = new Set(snap.demotedAtoms);
-
-  if (grade === 'again') {
-    demoted.add(atomId);
-    provisional.delete(atomId);
-  } else {
-    verified.add(atomId);
-    provisional.delete(atomId);
-    demoted.delete(atomId);
-  }
-
   const dayMeta = recordStudyDay(snap, 0, now);
   const next: ProgressSnapshot = {
     ...snap,
-    verifiedAtoms: [...verified],
-    provisionalAtoms: [...provisional],
-    demotedAtoms: [...demoted],
     fsrsDueByAtom: {
       ...snap.fsrsDueByAtom,
       [atomId]: nextDueIso,

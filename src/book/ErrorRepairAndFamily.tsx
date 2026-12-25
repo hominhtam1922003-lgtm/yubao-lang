@@ -1,3 +1,4 @@
+import { reviewEligibility, buildRepairChoices } from '../core/lessonIntegrity';
 import { isAtomAudioPending } from '../core/audioReviewPolicy';
 /**
  * Error Repair Room (zero premature answer reveal) + Family Multi-Profile + Honest Badges + Legal/Privacy Panel
@@ -24,7 +25,7 @@ interface ErrorRepairRoomProps {
   corpus: CompiledCorpus;
   progress: ProgressSnapshot;
   audioRate: number;
-  onPromoteAtom: (atomId: string) => void;
+  onRepairAnswer: (atomId: string, pickedId: string) => void;
   onRecordConfusion: (expectedId: string, wrongId: string) => void;
 }
 
@@ -32,7 +33,7 @@ export function ErrorRepairRoom({
   corpus,
   progress,
   audioRate,
-  onPromoteAtom,
+  onRepairAnswer,
   onRecordConfusion,
 }: ErrorRepairRoomProps) {
   const meta = useMemo(() => getCorpusMeta(corpus), [corpus]);
@@ -44,37 +45,15 @@ export function ErrorRepairRoom({
     options: { label: string; value: string; correct: boolean }[];
   } | null>(null);
 
+  const eligible = useMemo(() => reviewEligibility(corpus, progress), [corpus, progress]);
   const repairQueue = useMemo(() => {
-    const confused = getTopConfusedPairs(progress, corpus, 12).map((p) => p.expectedId);
-    const demoted = progress.demotedAtoms.filter((id) => Boolean(corpus.atoms[id]));
-    const bookmarked = (progress.bookmarkedAtoms ?? []).filter((id) => Boolean(corpus.atoms[id]));
-    return [...new Set([...demoted, ...confused, ...bookmarked])];
-  }, [progress, corpus]);
-
+    const confused = getTopConfusedPairs(progress, corpus, 12).map(p => p.expectedId);
+    const requested = [...new Set([...progress.demotedAtoms, ...confused, ...(progress.bookmarkedAtoms ?? [])])];
+    return requested.filter(id => (eligible.known.has(id) || eligible.recoverable.has(id)) && buildRepairChoices(corpus, progress, id, eligible).length === 3);
+  }, [progress, corpus, eligible]);
   const queueTargetId = repairQueue[idx % Math.max(1, repairQueue.length)] ?? null;
   const queueTargetAtom = queueTargetId ? corpus.atoms[queueTargetId] : null;
-
-  // Build non-leaking 3-choice recall options (NEVER reveals answer before learner chooses!)
-  const queueOptions = useMemo(() => {
-    if (!queueTargetId || !queueTargetAtom) return [];
-    const correctV = queueTargetAtom.v.split(/[;,]/)[0].trim();
-    const seen = new Set<string>([correctV.toLowerCase()]);
-    const list: { label: string; value: string; correct: boolean }[] = [
-      { label: correctV, value: queueTargetId, correct: true },
-    ];
-    const pool = [...new Set([...progress.verifiedAtoms, ...corpus.lessons.slice(0, 12).flatMap((l) => l.w)])];
-    for (const cid of pool) {
-      if (cid === queueTargetId || list.length >= 3) continue;
-      const a = corpus.atoms[cid];
-      if (!a) continue;
-      const v = a.v.split(/[;,]/)[0].trim();
-      if (!v || seen.has(v.toLowerCase())) continue;
-      seen.add(v.toLowerCase());
-      list.push({ label: v, value: cid, correct: false });
-    }
-    const rot = (idx + queueTargetId.charCodeAt(0)) % Math.max(1, list.length);
-    return [...list.slice(rot), ...list.slice(0, rot)];
-  }, [queueTargetId, queueTargetAtom, idx, progress.verifiedAtoms, corpus]);
+  const queueOptions = useMemo(() => queueTargetId ? buildRepairChoices(corpus, progress, queueTargetId, eligible) : [], [queueTargetId, corpus, progress, eligible]);
 
   const targetId = lockedCard?.id ?? queueTargetId;
   const targetAtom = lockedCard?.atom ?? queueTargetAtom;
@@ -85,7 +64,7 @@ export function ErrorRepairRoom({
       <div className="bk-empty-card" data-testid="error-repair-empty">
         <CheckCircle2 size={20} />
         <h3>Chưa có từ cần chữa</h3>
-        <p>Các từ bạn chọn nhầm khi học sẽ tự hiện tại đây.</p>
+        <p>Chỉ chữa lỗi từ đã học và có đủ lựa chọn đã xác thực. Nếu chưa đủ, hãy học hoặc ôn lại bài tương ứng.</p>
       </div>
     );
   }
@@ -133,9 +112,9 @@ export function ErrorRepairRoom({
                   setFeedback({
                     ok: true,
                     pickedVal: opt.value,
-                    text: `Chính xác!「${targetId}」(${targetAtom.p}) = "${targetAtom.v}". Đã phục hồi thẻ về hàng ôn chuẩn.`,
+                    text: `Chính xác!「${targetId}」(${targetAtom.p}) = "${targetAtom.v}". Đã luyện lại nghĩa. Không cấp thêm XP hay xác thực mới.`,
                   });
-                  onPromoteAtom(targetId);
+                  onRepairAnswer(targetId, opt.value);
                 } else {
                   playBookChime('incorrect');
                   onRecordConfusion(targetId, opt.value);

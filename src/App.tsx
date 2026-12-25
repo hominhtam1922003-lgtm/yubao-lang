@@ -12,11 +12,10 @@ import {
 } from './core/types';
 import {
   completeLesson,
-  demoteAtom,
   evaluateLessons,
   getSavedProgressSummaryByLang,
   loadProgress,
-  promoteAtom,
+  restoreDemotedFromRepair,
   recordConfusionPair,
   resetAllLanguagesProgress,
   resetProgress,
@@ -395,15 +394,18 @@ export default function App() {
   };
 
   const handleReviewGrade = (atomId: string, grade: ReviewGrade) => {
-    const res = reviewAtomFsrs(progress, atomId, grade, profile.lang);
-    setProgress(res.next);
-    refreshShelfSummaries();
-    void syncProgressToAccount(res.next, authSession.mode, authSession.user?.email ?? null);
-    flashToast(
-      grade === 'again'
-        ? `Đã giữ「${atomId}」để ôn lại sớm (${res.intervalLabelVi}).`
-        : `Đã lưu「${atomId}」· hẹn ôn lại sau ${res.intervalLabelVi}.`,
-    );
+    if (!corpus) return;
+    setProgress(prev => {
+      const res = reviewAtomFsrs(prev, atomId, grade, profile.lang, new Date(), corpus);
+      if (res.next === prev) {
+        flashToast('Luyện xem lại: không thay đổi xác thực, lịch ôn hoặc XP.');
+        return prev;
+      }
+      refreshShelfSummaries();
+      void syncProgressToAccount(res.next, authSession.mode, authSession.user?.email ?? null);
+      flashToast(`Đã lưu lịch ôn「${atomId}」· ${res.intervalLabelVi}.`);
+      return res.next;
+    });
   };
 
 
@@ -756,10 +758,17 @@ export default function App() {
                         onAddFamilyProfile={handleAddFamilyProfile}
                         onRemoveFamilyProfile={handleRemoveFamilyProfile}
                         onImportBackup={handleImportBackup}
-                        onPromoteAtom={(id) => {
-                          setProgress((prev) => promoteAtom(prev, id, profile.lang));
-                          refreshShelfSummaries();
-                          flashToast(`Đã phục hồi「${id}」từ Phòng Sửa Lỗi.`);
+                        onRepairAnswer={(id, pickedId) => {
+                          if (!corpus) return;
+                          setProgress(prev => {
+                            const next = restoreDemotedFromRepair(prev, corpus, id, pickedId, profile.lang);
+                            if (next !== prev) {
+                              refreshShelfSummaries();
+                              void syncProgressToAccount(next, authSession.mode, authSession.user?.email ?? null);
+                              flashToast(`Đã phục hồi xác thực trước đây「${id}」.`);
+                            }
+                            return next;
+                          });
                         }}
                         onRecordConfusion={(expectedId, wrongId) => {
                           setProgress((prev) => recordConfusionPair(prev, expectedId, wrongId, profile.lang));
@@ -819,14 +828,6 @@ export default function App() {
                           });
                           flashToast(`Hoàn thành Bài #${l.tu} (${l.w.join(' · ')}) · +30 XP`);
                           return true;
-                        }}
-                        onPromoteAtom={(id) => {
-                          setProgress((prev) => promoteAtom(prev, id, profile.lang));
-                          flashToast(`Đã xác thực vĩnh viễn「${id}」.`);
-                        }}
-                        onDemoteAtom={(id) => {
-                          setProgress((prev) => demoteAtom(prev, id, profile.lang));
-                          flashToast(`Đã đưa「${id}」về hàng đợi ôn Tầng 1.`);
                         }}
                         onRecordConfusion={(expectedId, wrongId) => {
                           setProgress((prev) => recordConfusionPair(prev, expectedId, wrongId, profile.lang));

@@ -68,8 +68,6 @@ interface LessonSpreadProps {
   nextLesson: CompiledLesson | null;
   nextLessonUnlocked: boolean;
   onComplete: (lesson: CompiledLesson) => boolean;
-  onPromoteAtom: (atomId: string) => void;
-  onDemoteAtom: (atomId: string) => void;
   onRecordConfusion?: (expectedId: string, wrongPickedId: string) => void;
   onToggleBookmark: (atomId: string) => void;
   onBackToToc: () => void;
@@ -177,8 +175,6 @@ export function LessonSpread({
   nextLesson,
   nextLessonUnlocked,
   onComplete,
-  onPromoteAtom,
-  onDemoteAtom,
   onRecordConfusion,
   onToggleBookmark,
   onBackToToc,
@@ -246,33 +242,18 @@ export function LessonSpread({
   );
 
   // Practice phase on the right page
-  const microChecks = useMemo(() => {
-    if (lesson.t < 2) return [];
-    const prov = new Set(progress.provisionalAtoms);
-    const ver = new Set(progress.verifiedAtoms);
-    const ids = new Set<string>();
-    for (const w of lesson.w) {
-      for (const ch of getAtomComponents(w, corpus)) {
-        if (prov.has(ch) && !ver.has(ch) && corpus.atoms[ch]) ids.add(ch);
-      }
-    }
-    return [...ids];
-  }, [corpus, lesson, progress.provisionalAtoms, progress.verifiedAtoms]);
-
   const mastered = useMemo(() => masteredAtoms(progress), [progress]);
   const baseQuestions = useMemo(
     () => buildZeroLeakQuiz(corpus, lesson, { ageGroup: profile.ageGroup, confusionPairs: progress.confusionPairs, masteredAtomIds: mastered }),
     [corpus, lesson, profile.ageGroup, progress.confusionPairs, mastered],
   );
   const isInitDone = lesson.w.every((id) => mastered.has(id));
-  const [phase, setPhase] = useState<'learn' | 'ready' | 'micro' | 'quiz' | 'done'>(() =>
+  const [phase, setPhase] = useState<'learn' | 'ready' | 'quiz' | 'done'>(() =>
     isInitDone ? 'ready' : 'learn',
   );
   const [lockedWords, setLockedWords] = useState<Record<string, boolean>>({});
   const [lockWrong, setLockWrong] = useState<string | null>(null);
   const [quizQueue, setQuizQueue] = useState<(QuizQuestion & { isRetry?: boolean })[]>(baseQuestions);
-  const [microIdx, setMicroIdx] = useState(0);
-  const [microFailed, setMicroFailed] = useState<{ id: string; phonetic: string; correctV: string } | null>(null);
   const [qIdx, setQIdx] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [wrongAttempts, setWrongAttempts] = useState<string[]>([]);
@@ -338,8 +319,6 @@ export function LessonSpread({
     setQuizQueue(baseQuestions);
     retryNeededRef.current.clear();
     setRequeueCount(0);
-    setMicroIdx(0);
-    setMicroFailed(null);
     setQIdx(0);
     setPicked(null);
     setWrongAttempts([]);
@@ -725,13 +704,7 @@ export function LessonSpread({
     setTypingHintShown(false);
     setQIdx(0);
     completionFiredRef.current = false;
-    if (microChecks.length > 0) {
-      setMicroIdx(0);
-      setMicroFailed(null);
-      setPhase('micro');
-    } else {
-      setPhase('quiz');
-    }
+    setPhase('quiz');
   };
 
   const handleToggleMic = () => {
@@ -2003,85 +1976,6 @@ export function LessonSpread({
             </div>
           </div>
         )}
-
-        {phase === 'micro' && microChecks[microIdx] && (() => {
-          const id = microChecks[microIdx];
-          const atom = corpus.atoms[id];
-          const correctV = atom.v.split(/[;,]/)[0].trim();
-          const opts = [{ label: correctV, ok: true }];
-          for (const wid of mastered) {
-            if (opts.length >= 4) break;
-            if (corpus.atoms[wid]?.t !== 1) continue;
-            {
-              if (wid === id) continue;
-              const a = corpus.atoms[wid];
-              if (!a) continue;
-              const g = a.v.split(/[;,]/)[0].trim();
-              if (g && !opts.some((o) => o.label === g)) {
-                opts.push({ label: g, ok: false });
-              }
-            }
-          }
-          const rot = (microIdx + id.charCodeAt(0)) % Math.max(1, opts.length);
-          const shuffledMicroOpts = [...opts.slice(rot), ...opts.slice(0, rot)];
-
-          return (
-            <div className="bk-quiz-body" data-testid="phase-micro">
-              <div className="bk-section-kicker">
-                XÁC THỰC CHỮ XẾP TẦNG ({microIdx + 1}/{microChecks.length})
-              </div>
-              <p className="bk-quiz-note">
-                Chọn đúng nghĩa để xác thực chữ gốc. Chọn sai sẽ đưa chữ về Sổ Ôn Chữ.
-              </p>
-              <div className="bk-quiz-prompt-box">
-                <div className="bk-hanzi-glyph" lang={meta.bcp47}>
-                  {id}
-                </div>
-                <div className="bk-word-pinyin">{atom.p}</div>
-              </div>
-              {microFailed ? (
-                <div className="bk-feedback-bar is-err" role="status" data-testid="micro-fail-feedback">
-                  <div className="bk-feedback-msg">
-                    <AlertTriangle size={16} /> Chưa đúng — <strong lang={meta.bcp47}>{microFailed.id}</strong> ({microFailed.phonetic}) nghĩa là &ldquo;{microFailed.correctV}&rdquo;. Đã chuyển về Sổ Ôn Chữ để ôn lại.
-                  </div>
-                  <button
-                    type="button"
-                    className="bk-mini-btn is-accent"
-                    data-testid="btn-micro-back"
-                    onClick={onBackToToc}
-                  >
-                    Về Mục lục ôn lại
-                  </button>
-                </div>
-              ) : (
-                <div className="bk-options-grid">
-                  {shuffledMicroOpts.map((o) => (
-                    <button
-                      key={o.label}
-                      type="button"
-                      className="bk-choice-btn"
-                      onClick={() => {
-                        if (o.ok) {
-                          onPromoteAtom(id);
-                          if (microIdx + 1 < microChecks.length) {
-                            setMicroIdx((i) => i + 1);
-                          } else {
-                            setPhase('quiz');
-                          }
-                        } else {
-                          onDemoteAtom(id);
-                          setMicroFailed({ id, phonetic: atom.p, correctV });
-                        }
-                      }}
-                    >
-                      {o.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-        })()}
 
         {phase === 'quiz' && quizQueue[qIdx] && (() => {
           const q = quizQueue[qIdx];

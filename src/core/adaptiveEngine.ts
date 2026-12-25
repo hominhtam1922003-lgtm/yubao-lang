@@ -1,3 +1,4 @@
+import { reviewEligibility } from './lessonIntegrity';
 /**
  * Adaptive Learning, Confusion Matrix & Prerequisite Decay Engine (`src/core/adaptiveEngine.ts`)
  * Implements research-backed spaced discrimination & interleaving guardrails:
@@ -99,7 +100,7 @@ export function findDecayingRootPrerequisites(
 
 /**
  * Interference-Aware Smart FSRS Review Queue:
- * - Orders due/fading items by lowest Retrievability R(t) first
+ * - Orders genuinely due, independently studied items by lowest Retrievability R(t) first
  * - Separates directly confused minimal pairs by >= 2 slots to avoid artificial FSRS difficulty spikes
  */
 export function buildSmartFsrsQueue(
@@ -108,33 +109,26 @@ export function buildSmartFsrsQueue(
   now = new Date(),
 ): { dueCount: number; items: string[] } {
   const nowMs = now.getTime();
-  const learnedSet = new Set<string>([
-    ...snap.verifiedAtoms,
-    ...snap.provisionalAtoms,
-    ...snap.demotedAtoms,
-  ]);
+  const learnedSet = reviewEligibility(corpus, snap).known;
   const dueScored: { id: string; r: number }[] = [];
   const allTracked = new Set<string>([
     ...Object.keys(snap.fsrsDueByAtom || {}),
     ...Object.keys(snap.fsrsCardsByAtom || {}),
   ]);
 
-  // Strict V3 Section 27 rule: only learned atoms that are genuinely due or fading enter the FSRS due queue
+  // Only independently studied, verified, genuinely due atoms enter the FSRS queue.
   for (const id of allTracked) {
     if (!corpus.atoms[id] || !learnedSet.has(id)) continue;
     const dueIso = snap.fsrsCardsByAtom?.[id]?.due ?? snap.fsrsDueByAtom[id];
     const r = getCardRetrievability(snap.fsrsCardsByAtom?.[id], snap.fsrsDueByAtom[id], now);
-    if ((dueIso && Date.parse(dueIso) <= nowMs) || r < 0.85) {
+    if (dueIso && Date.parse(dueIso) <= nowMs) {
       dueScored.push({ id, r });
     }
   }
 
   dueScored.sort((a, b) => a.r - b.r);
   const dueIds = dueScored.map((x) => x.id);
-  const dueSet = new Set(dueIds);
-
-  const demoted = snap.demotedAtoms.filter((id) => corpus.atoms[id] && !dueSet.has(id));
-  const rawList = [...dueIds, ...demoted];
+  const rawList = dueIds;
 
   // Space out directly confused pairs so consecutive reviews don't trigger proactive interference
   const matrix = snap.confusionPairs ?? {};

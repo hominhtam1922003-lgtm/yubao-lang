@@ -91,15 +91,27 @@ export function verifiedThemeReviewIds(corpus: CompiledCorpus, themeId: string, 
   });
 }
 
-/** Topic flashcards are a reading/review session only, never a progress or XP action. */
-export function advanceTopicReview(ids: readonly string[], reviewed: readonly string[], current: string, again: boolean): { reviewed: string[]; lastAgainId: string | null } {
-  const allowed = new Set(ids);
-  const safe = [...new Set(reviewed.filter(id => allowed.has(id)))];
-  if (!allowed.has(current)) return { reviewed: safe, lastAgainId: null };
-  return again
-    ? { reviewed: safe.filter(id => id !== current), lastAgainId: current }
-    : { reviewed: [...new Set([...safe, current])], lastAgainId: null };
+/** Finite pass shared by all flashcard decks. Never automatically loop the final card. */
+export interface ReviewPass {
+  ids: string[];
+  rated: string[];
+  missed: string[];
 }
+export function startReviewPass(ids: readonly string[]): ReviewPass {
+  return { ids: [...new Set(ids)], rated: [], missed: [] };
+}
+export function inspectReviewPass(pass: ReviewPass, eligible: readonly string[]) {
+  const allowed = new Set(eligible);
+  const rated = new Set(pass.rated);
+  const pending = pass.ids.filter(id => allowed.has(id) && !rated.has(id));
+  const skipped = pass.ids.filter(id => !allowed.has(id) && !rated.has(id)).length;
+  return { currentId: pending[0] ?? null, position: pending.length ? pass.ids.indexOf(pending[0]) : pass.ids.length, total: pass.ids.length, skipped, complete: pending.length === 0 };
+}
+export function rateReviewPass(pass: ReviewPass, eligible: readonly string[], current: string, again: boolean): ReviewPass {
+  if (inspectReviewPass(pass, eligible).currentId !== current) return pass;
+  return { ...pass, rated: [...pass.rated, current], missed: again ? [...pass.missed, current] : pass.missed };
+}
+
 export interface ThemePlan {
   starterLesson: CompiledLesson | null;
   foundationLesson: CompiledLesson | null;
@@ -210,4 +222,68 @@ export function safeAnnotation(corpus: CompiledCorpus, value: string, allowed: R
     : lang === 'ko' ? /\p{Script=Hangul}+/gu
     : lang === 'th' ? /\p{Script=Thai}+/gu : null;
   return !re || [...value.matchAll(re)].every((m) => inspectSentence(corpus, m[0], allowed).safe);
+}
+
+/** A bookmark, old Blitz/provisional grant or self-rating is not evidence of study.
+ * Keep historical progress intact, but require the independently recorded lesson
+ * completion and verified ID before awarding anything from a review path.
+ */
+export function reviewEligibility(corpus: CompiledCorpus, progress: Pick<ProgressSnapshot, 'verifiedAtoms' | 'demotedAtoms' | 'provisionalAtoms' | 'completedLessonIds'>) {
+  const completed = new Set(progress.completedLessonIds);
+  const taught = new Set(corpus.lessons.filter(l => completed.has(l.id)).flatMap(l => l.w.filter(id => corpus.atoms[id]?.t === l.t)));
+  const verified = new Set(progress.verifiedAtoms);
+  const provisional = new Set(progress.provisionalAtoms);
+  const demoted = new Set(progress.demotedAtoms);
+  const known = new Set<string>();
+  const recoverable = new Set<string>();
+  const candidate = (id: string) => Boolean(corpus.atoms[id] && taught.has(id) && verified.has(id) && !provisional.has(id) && !corpus.atoms[id].senseReview);
+  const memo = new Map<string, boolean>();
+  const isKnown = (id: string): boolean => {
+    if (memo.has(id)) return memo.get(id)!;
+    memo.set(id, false);
+    if (!candidate(id) || demoted.has(id)) return false;
+    const parts = exactComponents(corpus, id);
+    const valid = parts !== null && parts.every(isKnown);
+    memo.set(id, valid);
+    return valid;
+  };
+  for (const id of verified) if (isKnown(id)) known.add(id);
+  for (const id of demoted) {
+    if (!candidate(id)) continue;
+    const parts = exactComponents(corpus, id);
+    if (parts !== null && parts.every(isKnown)) recoverable.add(id);
+  }
+  return { known, recoverable };
+}
+
+export interface RepairChoice { label: string; value: string; correct: boolean }
+/** Use distinct, actually studied meanings only; no arbitrary unseen fillers. */
+export function buildRepairChoices(corpus: CompiledCorpus, progress: ProgressSnapshot, targetId: string, eligibility = reviewEligibility(corpus, progress)): RepairChoice[] {
+  const target = corpus.atoms[targetId];
+  if (!target || (!eligibility.known.has(targetId) && !eligibility.recoverable.has(targetId))) return [];
+  const gloss = (value: string) => value.split(/[;,]/)[0].trim();
+  const correct = gloss(target.v);
+  if (!correct) return [];
+  const seen = new Set([correct.normalize('NFC').toLocaleLowerCase()]);
+  const topics = new Set(target.themeReview ? [] : target.th ?? []);
+  const pool = [...eligibility.known].filter(id => id !== targetId && corpus.atoms[id].r <= target.r && corpus.atoms[id].t <= target.t)
+    .sort((a, b) => {
+      const match = (id: string) => corpus.atoms[id].themeReview ? 0 : (corpus.atoms[id].th ?? []).filter(t => topics.has(t)).length;
+      return match(b) - match(a) || corpus.atoms[b].t - corpus.atoms[a].t || corpus.atoms[b].r - corpus.atoms[a].r || a.localeCompare(b);
+    });
+  const options: RepairChoice[] = [{ label: correct, value: targetId, correct: true }];
+  for (const id of pool) {
+    const label = gloss(corpus.atoms[id].v);
+    const key = label.normalize('NFC').toLocaleLowerCase();
+    if (!key || seen.has(key)) continue;
+    // Avoid obvious overlapping alternatives within a polysemous gloss.
+    const senses = (value: string) => value.split(/[;,]/).map(x => x.trim().normalize('NFC').toLocaleLowerCase());
+    if (senses(target.v).includes(key) || senses(corpus.atoms[id].v).includes(correct.normalize('NFC').toLocaleLowerCase())) continue;
+    seen.add(key);
+    options.push({ label, value: id, correct: false });
+    if (options.length === 3) break;
+  }
+  if (options.length !== 3) return [];
+  const rot = Array.from(targetId).reduce((sum, ch) => sum + (ch.codePointAt(0) ?? 0), 0) % options.length;
+  return [...options.slice(rot), ...options.slice(0, rot)];
 }

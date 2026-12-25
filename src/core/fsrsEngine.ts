@@ -75,7 +75,9 @@ export function deserializeFsrsCard(raw: SerializedFsrsCard | undefined, fallbac
           difficulty: 4.5,
           reps: 1,
           state: 2 as State,
-          last_review: new Date(dueDate.getTime() - 86400000),
+          // Legacy due-only data has no recorded review timestamp. The inferred
+          // timestamp must never be after now (FSRS rejects negative elapsed days).
+          last_review: new Date(Math.min(now.getTime(), dueDate.getTime() - 86400000)),
         };
       }
     }
@@ -99,7 +101,9 @@ export function deserializeFsrsCard(raw: SerializedFsrsCard | undefined, fallbac
     lapses: typeof raw.lapses === 'number' && Number.isFinite(raw.lapses) && raw.lapses >= 0 ? Math.floor(raw.lapses) : 0,
     learning_steps: typeof raw.learning_steps === 'number' && Number.isFinite(raw.learning_steps) && raw.learning_steps >= 0 ? Math.floor(raw.learning_steps) : 0,
     state: raw.state,
-    last_review: lastRev && !Number.isNaN(lastRev.getTime()) ? lastRev : undefined,
+    last_review: lastRev && !Number.isNaN(lastRev.getTime())
+      ? new Date(Math.min(now.getTime(), lastRev.getTime()))
+      : raw.state === 0 ? undefined : new Date(Math.min(now.getTime(), dueDate.getTime() - 86400000)),
   };
 }
 
@@ -123,7 +127,14 @@ export function reviewCardFsrs5(
   now = new Date(),
 ): { card: SerializedFsrsCard; intervalDays: number; intervalLabelVi: string } {
   const baseCard = deserializeFsrsCard(existing, fallbackDueIso, now);
-  const nextCard = scheduler.next(baseCard, now, GRADE_TO_RATING[grade]).card;
+  let nextCard: Card;
+  try {
+    nextCard = scheduler.next(baseCard, now, GRADE_TO_RATING[grade]).card;
+  } catch {
+    // A malformed legacy card is not evidence of durable memory. Start a safe
+    // schedule for this legitimately due review instead of crashing the book.
+    nextCard = scheduler.next(createEmptyCard(now), now, GRADE_TO_RATING[grade]).card;
+  }
   const serialized = serializeFsrsCard(nextCard);
   const intervalDays = Math.max(0, Math.round((nextCard.due.getTime() - now.getTime()) / 86400000));
   return {
@@ -139,7 +150,9 @@ export function previewFsrs5Intervals(
   now = new Date(),
 ): Record<ReviewGrade, string> {
   const baseCard = deserializeFsrsCard(existing, fallbackDueIso, now);
-  const preview = scheduler.repeat(baseCard, now);
+  let preview;
+  try { preview = scheduler.repeat(baseCard, now); }
+  catch { preview = scheduler.repeat(createEmptyCard(now), now); }
   return {
     again: formatIntervalVi(preview[Rating.Again].card.due, now),
     hard: formatIntervalVi(preview[Rating.Hard].card.due, now),

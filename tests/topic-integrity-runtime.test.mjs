@@ -36,16 +36,16 @@ test('Topic flashcard review is ephemeral, excludes siblings, finishes once, and
  const progress={verifiedAtoms:['hi'],demotedAtoms:[],provisionalAtoms:[],xp:900,completedLessonIds:['b'],fsrsDueByAtom:{hi:'2027-01-01'},blitzRings:[]};
  const before=JSON.stringify(progress),ids=m.verifiedThemeReviewIds(corpus,'greeting',m.masteredAtoms(progress));
  assert.deepEqual(ids,['hi']);
- assert.deepEqual(m.advanceTopicReview(ids,[],'unclassified',false),{reviewed:[],lastAgainId:null});
- assert.deepEqual(m.advanceTopicReview(ids,['hi'],'hi',true),{reviewed:[],lastAgainId:'hi'});
- assert.deepEqual(m.advanceTopicReview(ids,[],'hi',false),{reviewed:['hi'],lastAgainId:null});
- assert.deepEqual(m.advanceTopicReview(ids,['hi'],'hi',false),{reviewed:['hi'],lastAgainId:null});
+ const initial=m.startReviewPass(ids);
+ assert.equal(m.rateReviewPass(initial,ids,'unclassified',false),initial);
+ const forgot=m.rateReviewPass(initial,ids,'hi',true);assert.deepEqual(forgot.rated,['hi']);assert.deepEqual(forgot.missed,['hi']);assert.equal(m.inspectReviewPass(forgot,ids).currentId,null);
+ const recalled=m.rateReviewPass(initial,ids,'hi',false);assert.deepEqual(recalled.rated,['hi']);assert.deepEqual(recalled.missed,[]);assert.equal(m.rateReviewPass(recalled,ids,'hi',false),recalled);
  assert.equal(JSON.stringify(progress),before);
  const toc=fs.readFileSync('src/book/TableOfContentsSpread.tsx','utf8');
  const handler=toc.slice(toc.indexOf('const handleGradeReviewCard'),toc.indexOf('// Keyboard shortcuts inside'));
- assert.match(handler,/if \(reviewDeckMode === 'topic-verified'\)/);assert.match(handler,/!reviewShowAnswer \|\| !activeReviewItems.includes\(atomId\)/);assert.match(handler,/advanceTopicReview[\s\S]*return;[\s\S]*onReviewGrade\(atomId, grade\)/);
+ assert.match(handler,/if \(reviewDeckMode === 'topic-verified'\) return/);assert.match(handler,/!reviewShowAnswer \|\| !activeReviewItems.includes\(atomId\)/);assert.match(handler,/rateReviewPass[\s\S]*return;[\s\S]*onReviewGrade\(atomId, grade\)/);
  assert.match(toc,/data-testid="topic-review-no-progress"/);assert.match(toc,/data-testid="btn-repeat-topic-review"/);
- assert.match(toc,/reviewDeckMode === 'topic-verified'\) return \{ currentReviewId: null/);
+ assert.match(toc,/review-pass-complete/);
 });
 
 test('Historic Blitz-only and provisional IDs cannot masquerade as reviewed topic words; independent old lesson evidence retained',()=>{
