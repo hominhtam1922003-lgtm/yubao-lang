@@ -1,0 +1,412 @@
+{
+  "base": "99a394f3dca7dc28d4cda5cb4c8bed0b6411595e",
+  "source": "ddd60f1026faca3648fe639f1ea159977347557a",
+  "languages": {
+    "en-AU": {
+      "beforeSHA": "430a9d8db979544b0b6fa31f12b8c6a58cd7b1d4c81117a8966017cae956bc89",
+      "afterSHA": "467f142b8a56af3470759955042eed9cb6d12be48c4f3adbd5c1a5679eb909e1"
+    },
+    "th": {
+      "beforeSHA": "88d00144e8e78e4109a7aa58a61feaeb428d4146081358d79a2a0781b413f4f0",
+      "afterSHA": "b6883fb82ffe4860032e2ef4609cc1dbe23bb303d70f03499d3cd2437b4feb3d"
+    }
+  },
+  "entries": [
+    {
+      "lang": "en-AU",
+      "id": "do",
+      "atom": {
+        "r": 1,
+        "t": 1,
+        "p": "/dʉː/",
+        "v": "làm; thực hiện (việc hoặc hành động)",
+        "hv": "Động từ",
+        "rad": "Đơn vị từ vựng độc lập; không ghép giả thành tố.",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "parts": [],
+        "th": [],
+        "themeReview": "needs-theme-verification",
+        "studyDistractors": [
+          "help",
+          "come",
+          "know"
+        ],
+        "a": "/audio/v1/en-AU/words/42bfd5dd67d279f74926.mp3?v=human-42bfd5dd67d2",
+        "audioVerification": "human-recorded-text-verified-needs-native-review"
+      },
+      "lesson": {
+        "id": "en-AU:r1:t1:coverage-do",
+        "u": 526,
+        "tu": 103,
+        "r": 1,
+        "t": 1,
+        "w": [
+          "do"
+        ],
+        "bt": "root",
+        "br": []
+      },
+      "insertAfter": "en-AU:r1:t1:coverage-port",
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/do1_1",
+        "https://commons.wikimedia.org/wiki/File:En-au-do.ogg",
+        "https://www.mq.edu.au/faculty-of-medicine-health-and-human-sciences/departments-and-schools/school-of-linguistics-and-human-communication/our-research/phonetics-and-phonology/speech/australian-english-pronunciation-and-transcription/chapter-2-vowels"
+      ],
+      "record": {
+        "lang": "en-AU",
+        "locale": "en-AU",
+        "atomId": "do",
+        "audioText": "do",
+        "expectedPronunciation": "/dʉː/",
+        "relPath": "/audio/v1/en-AU/words/42bfd5dd67d279f74926.mp3",
+        "sha256": "42bfd5dd67d279f749264b179f496147992ac606f58ed65477f2d6cba64c6145",
+        "bytes": 15507,
+        "provider": "commons-human",
+        "humanRecorded": true,
+        "aiGenerated": false,
+        "nativeReviewed": false,
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:En-au-do.ogg",
+        "sourceDownloadURL": "https://upload.wikimedia.org/wikipedia/commons/1/18/En-au-do.ogg",
+        "sourceSHA256": "9f1c45a3f4742c72cb80315b5de0943375954f90158661ba59362c46743659a2",
+        "sourceSHA1": "4afc2943bcca9888e7d8bca7f8d654a0719b1d4c",
+        "sourceBytes": 23850,
+        "sourceLicense": "CC BY-SA 4.0",
+        "sourceLicenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "speakerAttribution": "Commander Keane",
+        "sourceDocumentedLocale": "Australian accent",
+        "sourceDocumentedGender": "male",
+        "attribution": "Commander Keane via Wikimedia Commons; CC BY-SA 4.0; unchanged speech tempo/pitch, silence crop/level/padding, re-encoded as MP3; adaptation same license.",
+        "modifications": {
+          "startSamples": 19404,
+          "endSamples": 43659,
+          "sampleRate": 44100,
+          "headZeros": 6615,
+          "tailZeros": 8820,
+          "tempo": 1,
+          "preEncodingSpeechCopiedDirectly": true
+        },
+        "lufsI": -21.62,
+        "truePeakDb": -4.04,
+        "clippedRatio": 0,
+        "transcriptVerification": {
+          "status": "VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS",
+          "noPrompt": true,
+          "rawAndNormalized": [
+            {
+              "stage": "original",
+              "model": "base",
+              "transcript": "Do."
+            },
+            {
+              "stage": "original",
+              "model": "small",
+              "transcript": "Do"
+            },
+            {
+              "stage": "final",
+              "model": "base",
+              "transcript": "Do."
+            },
+            {
+              "stage": "final",
+              "model": "small",
+              "transcript": "Do"
+            }
+          ],
+          "nativeAccentToneVerified": false
+        },
+        "purpose": "word",
+        "status": "ok",
+        "durationSeconds": 0.9,
+        "headSilenceSeconds": 0.23,
+        "tailSilenceSeconds": 0.30000000000000004,
+        "trimmed": "human-original-tempo-level-outer-silence-padded",
+        "userAuditionApprovedSoundQuality": true,
+        "sourceRecordingTitle": "En-au-do.ogg",
+        "sourceLocaleEvidence": "Source page male Australian accent",
+        "modificationDescription": "Original speaking tempo 1.0; sample-exact outer-silence crop, static gain, silence pad, MP3 re-encode. No pitch or tempo shift. Rejected prior transformed outputs not used."
+      },
+      "rejectedSHAExcluded": [
+        "6c00f6b9f709f2faddab88358cb2b94cdfe924522bcef4913d046668a63a1c77",
+        "a9bea431fec84c8fd1b8749e80fd40b135600c9a91260c22b73bb623f307686b"
+      ],
+      "playback": {
+        "addLead": 0,
+        "addTail": 0,
+        "normal": 1,
+        "slow": 0.829
+      }
+    },
+    {
+      "lang": "en-AU",
+      "id": "have",
+      "atom": {
+        "r": 1,
+        "t": 1,
+        "p": "/hæv/",
+        "v": "có; sở hữu",
+        "hv": "Động từ",
+        "rad": "Đơn vị từ vựng độc lập; không ghép giả thành tố.",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "parts": [],
+        "th": [],
+        "themeReview": "needs-theme-verification",
+        "studyDistractors": [
+          "give",
+          "bring",
+          "need"
+        ],
+        "a": "/audio/v1/en-AU/words/b03bee5988cd516feb71.mp3?v=human-b03bee5988cd",
+        "audioVerification": "human-recorded-text-verified-needs-native-review"
+      },
+      "lesson": {
+        "id": "en-AU:r1:t1:coverage-have",
+        "u": 527,
+        "tu": 104,
+        "r": 1,
+        "t": 1,
+        "w": [
+          "have"
+        ],
+        "bt": "root",
+        "br": []
+      },
+      "insertAfter": "en-AU:r1:t1:coverage-do",
+      "sources": [
+        "https://www.oxfordlearnersdictionaries.com/definition/english/have_1",
+        "https://commons.wikimedia.org/wiki/File:EN-AU_ck1_have.ogg",
+        "https://www.mq.edu.au/faculty-of-medicine-health-and-human-sciences/departments-and-schools/school-of-linguistics-and-human-communication/our-research/phonetics-and-phonology/speech/australian-english-pronunciation-and-transcription/chapter-2-vowels"
+      ],
+      "record": {
+        "lang": "en-AU",
+        "locale": "en-AU",
+        "atomId": "have",
+        "audioText": "have",
+        "expectedPronunciation": "/hæv/",
+        "relPath": "/audio/v1/en-AU/words/b03bee5988cd516feb71.mp3",
+        "sha256": "b03bee5988cd516feb713dc601451eb6c6bb65a48b8f062f536bfa8e07afd49b",
+        "bytes": 15089,
+        "provider": "commons-human",
+        "humanRecorded": true,
+        "aiGenerated": false,
+        "nativeReviewed": false,
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:EN-AU_ck1_have.ogg",
+        "sourceDownloadURL": "https://upload.wikimedia.org/wikipedia/commons/0/01/EN-AU_ck1_have.ogg",
+        "sourceSHA256": "62b6d66f542076dfa6a44e89211ad9bbc32531f75b9f27f83f801f480897cb34",
+        "sourceSHA1": "6b4516a0311fc9281ceb6c2946f88a5ad742e21b",
+        "sourceBytes": 15212,
+        "sourceLicense": "CC BY-SA 4.0",
+        "sourceLicenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "speakerAttribution": "Commander Keane",
+        "sourceDocumentedLocale": "Australian accent",
+        "sourceDocumentedGender": "male",
+        "attribution": "Commander Keane via Wikimedia Commons; CC BY-SA 4.0; unchanged speech tempo/pitch, silence crop/level/padding, re-encoded as MP3; adaptation same license.",
+        "modifications": {
+          "startSamples": 18963,
+          "endSamples": 41895,
+          "sampleRate": 44100,
+          "headZeros": 6615,
+          "tailZeros": 8820,
+          "tempo": 1,
+          "preEncodingSpeechCopiedDirectly": true
+        },
+        "lufsI": -21.77,
+        "truePeakDb": -4.05,
+        "clippedRatio": 0,
+        "transcriptVerification": {
+          "status": "VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS",
+          "noPrompt": true,
+          "rawAndNormalized": [
+            {
+              "stage": "original",
+              "model": "base",
+              "transcript": "Have"
+            },
+            {
+              "stage": "original",
+              "model": "small",
+              "transcript": "Have."
+            },
+            {
+              "stage": "final",
+              "model": "base",
+              "transcript": "have"
+            },
+            {
+              "stage": "final",
+              "model": "small",
+              "transcript": "Have."
+            }
+          ],
+          "nativeAccentToneVerified": false
+        },
+        "purpose": "word",
+        "status": "ok",
+        "durationSeconds": 0.87,
+        "headSilenceSeconds": 0.22,
+        "tailSilenceSeconds": 0.27,
+        "trimmed": "human-original-tempo-level-outer-silence-padded",
+        "userAuditionApprovedSoundQuality": true,
+        "sourceRecordingTitle": "EN-AU ck1 have.ogg",
+        "sourceLocaleEvidence": "Source page male Australian accent",
+        "modificationDescription": "Original speaking tempo 1.0; sample-exact outer-silence crop, static gain, silence pad, MP3 re-encode. No pitch or tempo shift. Rejected prior transformed outputs not used."
+      },
+      "rejectedSHAExcluded": [
+        "16d8ce46f26c846494dc7899b5eb3dd12dd5c58892d8ae71c5a284a70245d363",
+        "8f65e55f5b88e9af5c7accf3b6fc60f2c7491c512ac5a4032fbd6d581a85cf76"
+      ],
+      "playback": {
+        "addLead": 0,
+        "addTail": 0.01,
+        "normal": 1,
+        "slow": 0.829
+      }
+    },
+    {
+      "lang": "th",
+      "id": "สอง",
+      "atom": {
+        "r": 1,
+        "t": 1,
+        "p": "/sɔːŋ˩˩˦/",
+        "v": "số hai",
+        "hv": "Số từ",
+        "rad": "Đơn vị từ vựng độc lập; không ghép giả thành tố.",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "parts": [],
+        "th": [],
+        "themeReview": "needs-theme-verification",
+        "studyDistractors": [
+          "หนึ่ง",
+          "สาม",
+          "สี่"
+        ],
+        "a": "/audio/v1/th/words/b396b51497cf1d07a4f4.mp3?v=human-b396b51497cf",
+        "audioVerification": "human-recorded-text-verified-needs-native-review"
+      },
+      "lesson": {
+        "id": "th:r1:t1:coverage-two",
+        "u": 619,
+        "tu": 104,
+        "r": 1,
+        "t": 1,
+        "w": [
+          "สอง"
+        ],
+        "bt": "root",
+        "br": []
+      },
+      "insertAfter": "r1-t1-u103",
+      "sources": [
+        "https://assets.cambridge.org/97805216/50854/excerpt/9780521650854_excerpt.pdf#page=9",
+        "https://huggingface.co/datasets/CMKL/Porjai-Thai-voice-dataset-central/tree/b4fbcbb638b6942399afad9871297032e6c6eb89"
+      ],
+      "record": {
+        "lang": "th",
+        "locale": "th-TH",
+        "atomId": "สอง",
+        "audioText": "สอง",
+        "expectedPronunciation": "/sɔːŋ˩˩˦/",
+        "relPath": "/audio/v1/th/words/b396b51497cf1d07a4f4.mp3",
+        "sha256": "b396b51497cf1d07a4f41c865f30104f86fbef401d0db29c41bb8a2b017a5094",
+        "bytes": 19269,
+        "provider": "porjai-human",
+        "humanRecorded": true,
+        "aiGenerated": false,
+        "nativeReviewed": false,
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "sourcePage": "https://huggingface.co/datasets/CMKL/Porjai-Thai-voice-dataset-central/tree/b4fbcbb638b6942399afad9871297032e6c6eb89",
+        "sourceDatasetRevision": "b4fbcbb638b6942399afad9871297032e6c6eb89",
+        "sourceDatasetRow": 19364,
+        "sourceUtterance": "thai-central_025004",
+        "sourceDownloadURL": "https://datasets-server.huggingface.co/cached-assets/CMKL/Porjai-Thai-voice-dataset-central/--/b4fbcbb638b6942399afad9871297032e6c6eb89/--/default/train/19364/audio/audio.mp3",
+        "sourceSHA256": "a02ba0435e266f64e1d1245345266a428f18f4efd2077de233888d3e4035851c",
+        "sourceBytes": 9189,
+        "sourceUpstreamHashNotExposed": true,
+        "sourceLicense": "CC BY-SA 4.0",
+        "sourceLicenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "speakerAttribution": "CMKL University; authors Artit Suwanbandit, Burin Naowarat, Orathai Sangpetch, Ekapol Chuangsuwanich (Interspeech 2023)",
+        "sourceDocumentedLocale": "Central Thai corpus",
+        "sourceDocumentedGender": "undocumented",
+        "attribution": "CMKL University, Porjai-Thai-voice-dataset-central, Central Thai recording thai-central_025004 (https://huggingface.co/datasets/CMKL/Porjai-Thai-voice-dataset-central/tree/b4fbcbb638b6942399afad9871297032e6c6eb89), row 19364, license CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/. Dataset citation Artit Suwanbandit, Burin Naowarat, Orathai Sangpetch and Ekapol Chuangsuwanich, INTERSPEECH 2023. Adapted by sample-exact silence trim/pad, static gain, MP3 encode at original speaking tempo; derivative clip CC BY-SA 4.0. Individual speaker and gender unreported.",
+        "modifications": {
+          "cropStartSample": 34839,
+          "cropEndSample": 69237,
+          "sampleRate": 44100,
+          "tempo": 1,
+          "noPitchShift": true,
+          "headZeros": 6615,
+          "tailZeros": 8820,
+          "gainDB": 4.469999999999999
+        },
+        "lufsI": -19.95,
+        "truePeakDb": -5.71,
+        "clippedRatio": 0,
+        "transcriptVerification": {
+          "status": "VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS",
+          "noPrompt": true,
+          "rawAndNormalized": [
+            {
+              "model": "base",
+              "transcript": "สอง",
+              "stage": "original"
+            },
+            {
+              "model": "base",
+              "transcript": "สอง",
+              "stage": "final"
+            },
+            {
+              "model": "small",
+              "transcript": "สอง",
+              "stage": "original"
+            },
+            {
+              "model": "small",
+              "transcript": "สอง",
+              "stage": "final"
+            }
+          ],
+          "nativeAccentToneVerified": false,
+          "phoneticEvidence": "Thai exact two สอง sǎawng /sɔːŋ˩˩˦/; official transcript; approximate F0 strong dip and rise 222→163→314Hz final, raw 222→163→326Hz. One contiguous active block, no repeated peak, exact ASR 4/4. Final /ŋ/ not independently native-certified, ASR exact and no truncated tail; human audition required."
+        },
+        "purpose": "word",
+        "status": "ok",
+        "durationSeconds": 1.13,
+        "headSilenceSeconds": 0.22,
+        "tailSilenceSeconds": 0.2799999999999999,
+        "trimmed": "human-original-tempo-level-outer-silence-padded",
+        "userAuditionApprovedSoundQuality": true,
+        "sourceRecordingTitle": "Porjai thai-central_025004",
+        "sourceLocaleEvidence": "Central Thai corpus, individual speaker/gender not documented",
+        "modificationDescription": "Original speaking tempo 1.0; sample-exact outer-silence crop, static gain, silence pad, MP3 re-encode. No pitch or tempo shift."
+      },
+      "rejectedSHAExcluded": [
+        "d1edbb2a08cfa966c734fdfc301cb3a0c05326a6ce4e8eaca2dfcc06b8f74904",
+        "2f6c2baecc4ed48b6a2ff16b62c5de252a24400bcc2e3e13c6b4a7b724afc475"
+      ],
+      "playback": {
+        "addLead": 0,
+        "addTail": 0,
+        "normal": 1,
+        "slow": 0.829
+      }
+    }
+  ],
+  "oldManifestSHA": "93380cd0331657c7593662eddb03c21da03c9d4fd94e710d43eb1741bed9cba8",
+  "newManifestSHA": "9237fd69e98cce11b9e2b207405d3b468cc9c221b05eda56d67a5711482f4716",
+  "oldManifestEntriesSHA": "91e38ef426961711837fa0aad0e2842e0472d6273a63de842e590fe896f323b2",
+  "priorHeader": {
+    "totalFiles": 32555,
+    "trimmedFiles": 30455,
+    "updatedAt": "2026-12-25T19:45:00.000Z"
+  }
+}

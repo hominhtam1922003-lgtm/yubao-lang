@@ -1,3 +1,4 @@
+import {isVerifiedNext3Record} from '../tests/fixtures/human-next3-legacy-view.mjs';
 import {isVerifiedNew4Record} from '../tests/fixtures/human-new4-legacy-view.mjs';
 import {retainedHumanAudio,isVerifiedHumanRecord,humanStatus} from '../tests/fixtures/ja-human2-legacy-view.mjs';
 import {retainedAUAudio} from '../tests/fixtures/au-compound-audio-legacy-view.mjs';
@@ -174,7 +175,7 @@ for (const lang of LANGS) {
     const hasP = typeof a.p === 'string' && a.p.trim().length > 0;
     const hasV = typeof a.v === 'string' && a.v.trim().length > 0;
     const hasEx = Array.isArray(a.ex) && a.ex.length >= 3 && String(a.ex[0]).trim() && String(a.ex[2]).trim();
-    const approvedNoExample = !hasEx && a.ex === undefined && a.t === 1 && a.r === 1 && a.audioVerification === 'machine-text-verified-needs-human-review' && ((lang === 'en' && id === 'school' && a.a === '/audio/v1/en/words/a0258c06c536c1f7e092.mp3?v=offline-a0258c06c536') || (lang === 'fr' && id === 'le menu' && a.a === '/audio/v1/fr/words/e14c02d30f97aaaea2e3.mp3?v=offline-e14c02d30f97')) || (!hasEx && a.ex === undefined && a.r === 1 && a.t === 1 && a.audioVerification === humanStatus && isVerifiedNew4Record(lang,id,a,audioManifest));
+    const approvedNoExample = !hasEx && a.ex === undefined && a.t === 1 && a.r === 1 && a.audioVerification === 'machine-text-verified-needs-human-review' && ((lang === 'en' && id === 'school' && a.a === '/audio/v1/en/words/a0258c06c536c1f7e092.mp3?v=offline-a0258c06c536') || (lang === 'fr' && id === 'le menu' && a.a === '/audio/v1/fr/words/e14c02d30f97aaaea2e3.mp3?v=offline-e14c02d30f97')) || (!hasEx && a.ex === undefined && a.r === 1 && a.t === 1 && a.audioVerification === humanStatus && (isVerifiedNext3Record(lang,id,a,audioManifest)||isVerifiedNew4Record(lang,id,a,audioManifest)));
     if (approvedNoExample) approvedOmittedExamples++;
     if (!hasP || !hasV || (!hasEx && !approvedNoExample)) {
       missingFields++;

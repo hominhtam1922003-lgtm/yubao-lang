@@ -77,13 +77,13 @@ test('Public fallback book counts and tier claims reflect phase5 exact manifests
  const {LANGUAGE_REGISTRY,getTotalLibraryAtoms,getTotalLibraryLessons}=await mod('src/core/languageRegistry.ts');
  const m=read('public/data/library-manifest.json');assert.equal(getTotalLibraryAtoms(),m.totalAtoms);assert.equal(getTotalLibraryLessons(),m.totalLessons);
  for(const row of m.languages){const item=LANGUAGE_REGISTRY.find(x=>x.id===row.id);assert.equal(item.wordCountHint,row.atomCount);assert.equal(item.lessonCountHint,row.lessonCount);}
- assert.equal(m.totalLessons,10193);assert.equal(m.totalAtoms,30456);const ja=m.languages.find(x=>x.id==='ja');assert.equal(ja.tierCounts[1],1388);assert.equal(ja.tierCounts[2],901);const jaBook=LANGUAGE_REGISTRY.find(x=>x.id==='ja');assert.match(jaBook.tiersVi[0],/1\.388/);assert.match(jaBook.tiersVi[1],/901/);const html=fs.readFileSync('index.html','utf8'),web=fs.readFileSync('public/manifest.webmanifest','utf8');assert.ok(html.includes('30.456')&&html.includes('10.193')&&web.includes('30.456')&&web.includes('10.193'));
+ assert.equal(m.totalLessons,10196);assert.equal(m.totalAtoms,30459);const ja=m.languages.find(x=>x.id==='ja');assert.equal(ja.tierCounts[1],1388);assert.equal(ja.tierCounts[2],901);const jaBook=LANGUAGE_REGISTRY.find(x=>x.id==='ja');assert.match(jaBook.tiersVi[0],/1\.388/);assert.match(jaBook.tiersVi[1],/901/);const html=fs.readFileSync('index.html','utf8'),web=fs.readFileSync('public/manifest.webmanifest','utf8');assert.ok(html.includes('30.459')&&html.includes('10.196')&&web.includes('30.459')&&web.includes('10.196'));
 });
 
 test('Every real corpus: composition manifest/audit pending counts match the strict runtime (no false semantic certification)',async()=>{
  const {compositionSummary}=await import('../scripts/composition-summary.mjs');const m=read('public/data/library-manifest.json');let total=0,pendingLessons=0,graph=0;
  for(const row of m.languages){const d=load(row.id),all=new Set(Object.keys(d.atoms)),actual=compositionSummary(d);assert.deepEqual(row.compositionPending,actual);assert.equal(actual.pendingAtoms,Object.keys(d.atoms).filter(id=>exactComponents(d,id)===null).length);assert.ok(actual.pendingLessons<=d.lessons.filter(l=>lessonPrerequisiteIssue(d,l,all)!==null).length);const known=new Set(),done=new Set();let change=true;while(change){change=false;for(const l of d.lessons)if(!done.has(l.id)&&!lessonPrerequisiteIssue(d,l,known)){l.w.forEach(w=>known.add(w));done.add(l.id);change=true}}assert.ok(actual.graphReachableLessons>=done.size);assert.ok(actual.graphReachableAtoms>=known.size);total+=actual.pendingAtoms;pendingLessons+=actual.pendingLessons;graph+=actual.graphReachableLessons;}
- assert.equal(total,687);assert.equal(pendingLessons,330);assert.equal(graph,9863);assert.equal(m.verificationPolicy.compositionPending,total);
+ assert.equal(total,687);assert.equal(pendingLessons,330);assert.equal(graph,9866);assert.equal(m.verificationPolicy.compositionPending,total);
 });
 
 

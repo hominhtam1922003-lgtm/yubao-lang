@@ -62,8 +62,8 @@ test('Zero untaught component leaks across ALL 7 new languages (100% composition
   }
 });
 
-test('Zero missing phonetics/meanings, prior examples and exact six approved omissions, no fallback Kanji or third-party leftovers across all 7 new books', () => {
-  const new4=JSON.parse(fs.readFileSync(path.resolve(process.cwd(),'tests/fixtures/human-new4-public.json'),'utf8')).entries;
+test('Zero missing phonetics/meanings, prior examples and exact nine approved omissions, no fallback Kanji or third-party leftovers across all 7 new books', () => {
+  const new4=[...JSON.parse(fs.readFileSync(path.resolve(process.cwd(),'tests/fixtures/human-new4-public.json'),'utf8')).entries,...JSON.parse(fs.readFileSync('tests/fixtures/human-next3-public.json','utf8')).entries];
   for (const lang of NEW_LANGS) {
     const corpus = JSON.parse(fs.readFileSync(path.join(DATA_DIR, `${lang}-world-compiled.json`), 'utf8'));
     const seenGrid = new Set();

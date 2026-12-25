@@ -32,7 +32,7 @@ export const LANGUAGE_REALMS: Record<LangId, RealmVisualSpec> = {
   'en-AU': {
     realmNameVi: 'Cõi Nam Cực Quang Úc',
     realmTagVi: 'Hổ Phách · Nam Thập Tự',
-    poeticDescVi: 'Làm chủ tiếng Anh Úc thực chiến cho du học, định cư và công việc — 1.570 từ, khẩu ngữ và văn hóa bản địa.',
+    poeticDescVi: 'Làm chủ tiếng Anh Úc thực chiến cho du học, định cư và công việc — 1.572 từ, khẩu ngữ và văn hóa bản địa.',
     primaryHex: '#b86835',
     secondaryHex: '#ecd08d',
     ringHex: '#d9ae62',
@@ -59,7 +59,7 @@ export const LANGUAGE_REALMS: Record<LangId, RealmVisualSpec> = {
   th: {
     realmNameVi: 'Cõi Kim Quang Thái Ngữ',
     realmTagVi: 'Hoàng Kim · Chùa Vàng',
-    poeticDescVi: 'Nắm vững 3 nhóm phụ âm, 5 thanh điệu và giao tiếp hằng ngày — 1.852 từ kèm phiên âm rõ từng âm tiết.',
+    poeticDescVi: 'Nắm vững 3 nhóm phụ âm, 5 thanh điệu và giao tiếp hằng ngày — 1.853 từ kèm phiên âm rõ từng âm tiết.',
     primaryHex: '#b88628',
     secondaryHex: '#f0d896',
     ringHex: '#dfb75e',

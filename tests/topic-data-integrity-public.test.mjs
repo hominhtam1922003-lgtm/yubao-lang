@@ -28,7 +28,7 @@ test('All exact Phase9 30,450 atom non-theme fields, identities and 10,187 lesso
   for(const [id] of p.pending){const a=d.atoms[id];assert.deepEqual(a.th,[]);assert.equal(a.themeReview,'needs-theme-verification');}
   total+=Object.keys(actualCorpus.atoms).length;lessons+=actualCorpus.lessons.length;classified+=actual.classified;pending+=actual.pending;complete+=actual.full;
  }
- assert.deepEqual([total,lessons,classified,pending,complete],[30456,10193,18009,12447,1644]);assert.equal(manifest.verificationPolicy.themePendingVerification,12447);
+ assert.deepEqual([total,lessons,classified,pending,complete],[30459,10196,18009,12450,1644]);assert.equal(manifest.verificationPolicy.themePendingVerification,12450);
  assert.equal(proof.expectedTotals.lessonPrimaryChanges,8478);assert.equal(proof.held.length,46);assert.equal(proof.protected.length,30);
 });
 test('47 exact verified anchors remain tagged; 46 source collisions and 30 Phase7/8 protected records retain their existing topic labels',()=>{
