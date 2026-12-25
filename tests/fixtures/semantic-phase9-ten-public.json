@@ -1,0 +1,703 @@
+{
+  "publicBaseline": "78400dd253b822f5c21fe4d80319b9280e789a9f",
+  "policy": "10 existing meanings; only v,hv,p,senseReview,audioReview; preserve all other fields, source identities, themes, audio.",
+  "languages": {
+    "ko": {
+      "beforeSHA": "1d5496e75f5f6d595b06cd993c9ddc115cd62256776d778a1af68e72c920e2aa",
+      "afterSHA": "d91937e8d1068de0e0691c7a198bb324d69fd57c9a04102e0314002faded76ee"
+    },
+    "th": {
+      "beforeSHA": "717b8e0f4481d346ce5f825a212cb670f4fb2f905e5ef1f83fbb516fd3f24bba",
+      "afterSHA": "bba5a0e9aa267747de177a68128b6f7b10665f671747a9fa27458c8e12bd38e4"
+    },
+    "en": {
+      "beforeSHA": "584adb0229c2895d2e30d4133165ccae07fb369171a1f067a3aee690ee88cb83",
+      "afterSHA": "2e4e8c0f59859d1a17720550c200cf42eac1475a00d889461327933735ede192"
+    },
+    "en-AU": {
+      "beforeSHA": "28d75d20454c241c10517cfdf5c49eeb0ec3fac963123348b29a7cb0ba3f4c61",
+      "afterSHA": "33340f54280a03e392b6be4f451abbb33e96f88fc98169ea104fbef669640517"
+    }
+  },
+  "changes": [
+    {
+      "lang": "ko",
+      "id": "수술",
+      "lessonId": "r1-t1-u106",
+      "u": 106,
+      "sources": [
+        "https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=65022",
+        "https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=92513"
+      ],
+      "reason": "Separate medical sense 수술² and botanical homograph 수술¹, do not merge. Existing RR/IPA matches official [수술]; no new clip claim. T1 existing, structural Sino-Korean relation 手+術 separate audit.",
+      "proposedTopics": [
+        "health"
+      ],
+      "before": {
+        "t": 1,
+        "r": 1,
+        "p": "susul · [sʰusʰuɭ]",
+        "v": "khoa phẫu thuật",
+        "hv": "Danh từ",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/ko/words/5119dd188a1718fddfff.mp3?v=ms70",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "ex": [
+          "오늘 \"수술\" 표현을 연습해요.",
+          "susul · [sʰusʰuɭ]",
+          "Hôm nay luyện cách dùng \"수술\" (khoa phẫu thuật).",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification"
+      },
+      "after": {
+        "t": 1,
+        "r": 1,
+        "p": "susul · [sʰusʰuɭ]",
+        "v": "phẫu thuật, ca mổ (手術); cải tổ, sửa chữa tận gốc (nghĩa bóng)",
+        "hv": "Danh từ · 手術",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/ko/words/5119dd188a1718fddfff.mp3?v=ms70",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "ex": [
+          "오늘 \"수술\" 표현을 연습해요.",
+          "susul · [sʰusʰuɭ]",
+          "Hôm nay luyện cách dùng \"수술\" (khoa phẫu thuật).",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification",
+        "senseReview": "corrected-meaning-needs-reassessment"
+      },
+      "clipIdentity": {
+        "rel": "/audio/v1/ko/words/5119dd188a1718fddfff.mp3",
+        "sha256": "56844324eea332e2fb429ad7f594ad2720c2aa4bfe2300c512b3d94bc44981e1",
+        "bytes": 9453
+      }
+    },
+    {
+      "lang": "th",
+      "id": "กรรมการ",
+      "lessonId": "r4-t2-u85",
+      "u": 593,
+      "sources": [
+        "https://bud-edu.nrru.ac.th/?page_id=555",
+        "https://www.dol.go.th/en/question-answer/Q2606-000216",
+        "https://dictionary.cambridge.org/dictionary/english-thai/referee",
+        "https://www.repository.rmutt.ac.th/dspace/bitstream/123456789/4159/1/RMUTT-175286.pdf#page=155"
+      ],
+      "reason": "True historical กรรม+การ, preserve exact parts in semantic-only batch; existing learned root senses insufficient, describe contextual meanings and pending per-sense reassessment. Native กำ-มะ-กาน confirms current IPA. No graph/unlock change.",
+      "proposedTopics": [
+        "people",
+        "life"
+      ],
+      "before": {
+        "t": 2,
+        "r": 4,
+        "p": "gam-má-gaan · /kam˧.ma˦˥.kaːn˧/",
+        "v": "chân, tay, chi",
+        "hv": "Phụ âm Trung (ก) · Danh từ",
+        "rad": "Từ ghép Thái: กรรม + การ",
+        "a": "/audio/v1/th/words/82ce80640de23c27d14f.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "parts": [
+          "กรรม",
+          "การ"
+        ],
+        "ex": [
+          "วันนี้ฝึกคำว่า กรรมการ ครับ",
+          "gam-má-gaan · /kam˧.ma˦˥.kaːn˧/",
+          "Hôm nay luyện từ \"กรรมการ\" (chân).",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification"
+      },
+      "after": {
+        "t": 2,
+        "r": 4,
+        "p": "gam-má-gaan · /kam˧.ma˦˥.kaːn˧/",
+        "v": "thành viên ban/ủy ban, ủy viên; trọng tài hoặc giám khảo (theo ngữ cảnh thi đấu)",
+        "hv": "Phụ âm Trung (ก) · Danh từ; từ ghép Pali/Sanskrit",
+        "rad": "Từ ghép Thái: กรรม + การ",
+        "a": "/audio/v1/th/words/82ce80640de23c27d14f.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "parts": [
+          "กรรม",
+          "การ"
+        ],
+        "ex": [
+          "วันนี้ฝึกคำว่า กรรมการ ครับ",
+          "gam-má-gaan · /kam˧.ma˦˥.kaːn˧/",
+          "Hôm nay luyện từ \"กรรมการ\" (chân).",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification",
+        "senseReview": "corrected-meaning-needs-reassessment"
+      },
+      "clipIdentity": {
+        "rel": "/audio/v1/th/words/82ce80640de23c27d14f.mp3",
+        "sha256": "fe3d4694200fb800649591a4800782d9983435a177872362aa1919aa73cea036",
+        "bytes": 5805
+      }
+    },
+    {
+      "lang": "th",
+      "id": "กรรม",
+      "lessonId": "r4-t1-u460",
+      "u": 554,
+      "sources": [
+        "https://dict.longdo.com/search/*กรรม*",
+        "https://bud-edu.nrru.ac.th/?page_id=555"
+      ],
+      "reason": "Keep valid old death sense only contextual; common action/karma supports actual กรรมการ etymology. Dictionary mirror corroborated NRRU. Same spoken token, not same mastery.",
+      "proposedTopics": [
+        "culture",
+        "study"
+      ],
+      "before": {
+        "t": 1,
+        "r": 4,
+        "p": "gam · /kam˧/",
+        "v": "sự chết",
+        "hv": "Phụ âm Trung (ก) · Danh từ",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/th/words/8c62d665a2a9c4356e12.mp3?v=ms70",
+        "mc": "free",
+        "prod": 1,
+        "up": [
+          "กรรมการ"
+        ],
+        "th": [],
+        "ex": [
+          "วันนี้ฝึกคำว่า กรรม ครับ",
+          "gam · /kam˧/",
+          "Hôm nay luyện từ \"กรรม\" (sự chết).",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification"
+      },
+      "after": {
+        "t": 1,
+        "r": 4,
+        "p": "gam · /kam˧/",
+        "v": "hành động, việc làm; nghiệp (Phật giáo); tân ngữ (ngữ pháp); cái chết (trong cách nói ถึงแก่กรรม)",
+        "hv": "Phụ âm Trung (ก) · Danh từ; phân biệt ngữ cảnh",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/th/words/8c62d665a2a9c4356e12.mp3?v=ms70",
+        "mc": "free",
+        "prod": 1,
+        "up": [
+          "กรรมการ"
+        ],
+        "th": [],
+        "ex": [
+          "วันนี้ฝึกคำว่า กรรม ครับ",
+          "gam · /kam˧/",
+          "Hôm nay luyện từ \"กรรม\" (sự chết).",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification",
+        "senseReview": "corrected-meaning-needs-reassessment"
+      },
+      "clipIdentity": {
+        "rel": "/audio/v1/th/words/8c62d665a2a9c4356e12.mp3",
+        "sha256": "9586e08fc933882668aec2c35db2f2ce80d0a59f1e13f8e89f29d2ddd33f46f2",
+        "bytes": 6189
+      }
+    },
+    {
+      "lang": "th",
+      "id": "การ",
+      "lessonId": "r2-t1-u200",
+      "u": 226,
+      "sources": [
+        "https://dict.longdo.com/search/*กรรมการ",
+        "https://bud-edu.nrru.ac.th/?page_id=555",
+        "https://dltv.ac.th/utils/files/download/155573#page=54",
+        "https://dict.longdo.com/search/*สมาส*"
+      ],
+      "reason": "Keep existing doing/work, distinguish different compositional use rather than treat suffix as known. No new part declarations or automatic mastery.",
+      "proposedTopics": [
+        "study",
+        "life"
+      ],
+      "before": {
+        "t": 1,
+        "r": 2,
+        "p": "gaan · /kaːn˧/",
+        "v": "làm việc",
+        "hv": "Phụ âm Trung (ก) · Danh từ",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/th/words/39c4b9af5bba1312d7d7.mp3?v=ms70",
+        "mc": "free",
+        "prod": 10,
+        "up": [
+          "การเงิน",
+          "การบ้าน",
+          "การเมือง",
+          "ต้องการ",
+          "แผนการ",
+          "อาการ",
+          "วิธีการ",
+          "การเลือกตั้ง"
+        ],
+        "th": [],
+        "ex": [
+          "วันนี้ฝึกคำว่า การ ครับ",
+          "gaan · /kaːn˧/",
+          "Hôm nay luyện từ \"การ\" (làm việc).",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification"
+      },
+      "after": {
+        "t": 1,
+        "r": 2,
+        "p": "gaan · /kaːn˧/",
+        "v": "việc, công việc, hành động; การ... thành tố danh hóa động từ; -การ trong một số từ gốc Pali/Sanskrit chỉ người thực hiện",
+        "hv": "Phụ âm Trung (ก) · Danh từ/ thành tố cấu tạo từ; phân biệt ngữ cảnh",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/th/words/39c4b9af5bba1312d7d7.mp3?v=ms70",
+        "mc": "free",
+        "prod": 10,
+        "up": [
+          "การเงิน",
+          "การบ้าน",
+          "การเมือง",
+          "ต้องการ",
+          "แผนการ",
+          "อาการ",
+          "วิธีการ",
+          "การเลือกตั้ง"
+        ],
+        "th": [],
+        "ex": [
+          "วันนี้ฝึกคำว่า การ ครับ",
+          "gaan · /kaːn˧/",
+          "Hôm nay luyện từ \"การ\" (làm việc).",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification",
+        "senseReview": "corrected-meaning-needs-reassessment"
+      },
+      "clipIdentity": {
+        "rel": "/audio/v1/th/words/39c4b9af5bba1312d7d7.mp3",
+        "sha256": "fc4b77a2581d7ecf0ed305cb8a4d6e49e57097bbbd81f65ad6224b6acf843b6d",
+        "bytes": 6765
+      }
+    },
+    {
+      "lang": "th",
+      "id": "ตำรวจ",
+      "lessonId": "r1-t1-u88",
+      "u": 88,
+      "sources": [
+        "https://dictionary.cambridge.org/dictionary/english-thai/police",
+        "https://dictionary.cambridge.org/dictionary/english-thai/policeman",
+        "https://dltv.ac.th/utils/files/download/169754#page=113"
+      ],
+      "reason": "Thai pronunciation ตำ-หรวด and role noun. Preserve task description in parentheses, not a verb.",
+      "proposedTopics": [
+        "people",
+        "travel"
+      ],
+      "before": {
+        "t": 1,
+        "r": 1,
+        "p": "dtam-rùuat · /tam˧.rua̯t̚˨˩/",
+        "v": "giữ trật tự",
+        "hv": "Phụ âm Trung (ต) · Danh từ",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/th/words/9342b32767ce98ea3868.mp3?v=ms70",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "ex": [
+          "วันนี้ฝึกคำว่า ตำรวจ ครับ",
+          "dtam-rùuat · /tam˧.rua̯t̚˨˩/",
+          "Hôm nay luyện từ \"ตำรวจ\" (giữ trật tự).",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification"
+      },
+      "after": {
+        "t": 1,
+        "r": 1,
+        "p": "dtam-rùuat · /tam˧.rua̯t̚˨˩/",
+        "v": "cảnh sát, công an; nhân viên cảnh sát (người giữ trật tự)",
+        "hv": "Phụ âm Trung (ต) · Danh từ",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/th/words/9342b32767ce98ea3868.mp3?v=ms70",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "ex": [
+          "วันนี้ฝึกคำว่า ตำรวจ ครับ",
+          "dtam-rùuat · /tam˧.rua̯t̚˨˩/",
+          "Hôm nay luyện từ \"ตำรวจ\" (giữ trật tự).",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification",
+        "senseReview": "corrected-meaning-needs-reassessment"
+      },
+      "clipIdentity": {
+        "rel": "/audio/v1/th/words/9342b32767ce98ea3868.mp3",
+        "sha256": "d0de278570ba16850b446c20285b9a2f2cec56d472181cba6214ddb3d7cd3513",
+        "bytes": 7341
+      }
+    },
+    {
+      "lang": "th",
+      "id": "พยาบาล",
+      "lessonId": "r2-t1-u173",
+      "u": 199,
+      "sources": [
+        "https://dictionary.cambridge.org/dictionary/english-thai/nurse",
+        "https://dltv.ac.th/utils/files/download/110835#page=34",
+        "https://dict.longdo.com/search/พยาบาล",
+        "https://readwritethai.sru.ac.th/wp-content/uploads/ebook/primary-1/Bansuansomboon/chapter-4.pdf#page=38"
+      ],
+      "reason": "Preserve valid care verb and add missing nurse noun. Existing พะ-ยา-บาน phonetic consistent.",
+      "proposedTopics": [
+        "health",
+        "people"
+      ],
+      "before": {
+        "t": 1,
+        "r": 2,
+        "p": "/pʰa˦˥.jaː˧.baːn˧/",
+        "v": "săn sóc y tế, chăm nom, chăm sóc",
+        "hv": "Phụ âm Thấp (พ) · Động từ",
+        "rad": "Wiktionary CC-BY-SA · Động từ",
+        "a": "/audio/v1/th/words/16c720f1e15a669d292d.mp3?v=ms70",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "health"
+        ],
+        "ex": [
+          "วันนี้ฝึกคำว่า พยาบาล ครับ",
+          "/pʰa˦˥.jaː˧.baːn˧/",
+          "Hôm nay luyện từ \"พยาบาล\" (săn sóc y tế).",
+          ""
+        ],
+        "exReview": "template"
+      },
+      "after": {
+        "t": 1,
+        "r": 2,
+        "p": "/pʰa˦˥.jaː˧.baːn˧/",
+        "v": "điều dưỡng, y tá (danh từ); chăm sóc, chăm nom người bệnh (động từ)",
+        "hv": "Phụ âm Thấp (พ) · Danh từ / động từ",
+        "rad": "Wiktionary CC-BY-SA · Động từ",
+        "a": "/audio/v1/th/words/16c720f1e15a669d292d.mp3?v=ms70",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "health"
+        ],
+        "ex": [
+          "วันนี้ฝึกคำว่า พยาบาล ครับ",
+          "/pʰa˦˥.jaː˧.baːn˧/",
+          "Hôm nay luyện từ \"พยาบาล\" (săn sóc y tế).",
+          ""
+        ],
+        "exReview": "template",
+        "senseReview": "corrected-meaning-needs-reassessment"
+      },
+      "clipIdentity": {
+        "rel": "/audio/v1/th/words/16c720f1e15a669d292d.mp3",
+        "sha256": "d7baa57bb4bd589900afad2229e6ca47cbef2a85ac4d652448325ca9519c6c51",
+        "bytes": 8493
+      }
+    },
+    {
+      "lang": "th",
+      "id": "สมาชิก",
+      "lessonId": "r4-t1-u383",
+      "u": 477,
+      "sources": [
+        "https://dictionary.cambridge.org/dictionary/english-thai/member",
+        "https://ratchakitcha.soc.go.th/documents/125380.pdf#page=5",
+        "https://dltv.ac.th/utils/files/download/179564#page=28"
+      ],
+      "reason": "Thai noun member not body part. Native reading สะ-มา-ชิก matches p.",
+      "proposedTopics": [
+        "people",
+        "life"
+      ],
+      "before": {
+        "t": 1,
+        "r": 4,
+        "p": "sà-maa-chík · /sa˨˩.maː˧.t͡ɕʰik̚˦˥/",
+        "v": "chân, tay, chi",
+        "hv": "Phụ âm Cao (ส) · Danh từ",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/th/words/f62082781cf7020e69bb.mp3?v=ms70",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "ex": [
+          "วันนี้ฝึกคำว่า สมาชิก ครับ",
+          "sà-maa-chík · /sa˨˩.maː˧.t͡ɕʰik̚˦˥/",
+          "Hôm nay luyện từ \"สมาชิก\" (chân).",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification"
+      },
+      "after": {
+        "t": 1,
+        "r": 4,
+        "p": "sà-maa-chík · /sa˨˩.maː˧.t͡ɕʰik̚˦˥/",
+        "v": "thành viên, hội viên",
+        "hv": "Phụ âm Cao (ส) · Danh từ",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/th/words/f62082781cf7020e69bb.mp3?v=ms70",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "ex": [
+          "วันนี้ฝึกคำว่า สมาชิก ครับ",
+          "sà-maa-chík · /sa˨˩.maː˧.t͡ɕʰik̚˦˥/",
+          "Hôm nay luyện từ \"สมาชิก\" (chân).",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification",
+        "senseReview": "corrected-meaning-needs-reassessment"
+      },
+      "clipIdentity": {
+        "rel": "/audio/v1/th/words/f62082781cf7020e69bb.mp3",
+        "sha256": "1b1d2a2615720856d53fcc94e52f3f765b5872aec6dbc5583e6503de14bf954e",
+        "bytes": 8685
+      }
+    },
+    {
+      "lang": "en",
+      "id": "bye",
+      "lessonId": "r1-t1-u222",
+      "u": 222,
+      "sources": [
+        "https://dictionary.cambridge.org/dictionary/english/bye",
+        "https://www.collinsdictionary.com/dictionary/english/bye"
+      ],
+      "reason": "Cambridge Academic US /bɑɪ/ supports current broad p; Collins explicitly confirms previous secondary adjective. Keep old p/audio and valid rare meaning.",
+      "proposedTopics": [
+        "greeting"
+      ],
+      "before": {
+        "t": 1,
+        "r": 1,
+        "p": "/ˈbɑɪ/",
+        "v": "thứ yếu, phụ",
+        "hv": "Tính từ",
+        "rad": "Wiktionary CC-BY-SA · Tính từ",
+        "a": "/audio/v1/en/words/2e70f701db0455e51f4d.mp3?v=ms70",
+        "mc": "free",
+        "prod": 3,
+        "up": [
+          "bye-law",
+          "good bye",
+          "good-bye"
+        ],
+        "th": [],
+        "ex": [
+          "bye road",
+          "/ˈbɑɪ/",
+          "những con đường phụ",
+          ""
+        ],
+        "exReview": "phonetics-mismatch",
+        "themeReview": "needs-theme-verification"
+      },
+      "after": {
+        "t": 1,
+        "r": 1,
+        "p": "/ˈbɑɪ/",
+        "v": "tạm biệt nhé (thán từ, thân mật); suất miễn vòng đấu (danh từ thể thao); thứ yếu, phụ (nghĩa ít dùng)",
+        "hv": "Thán từ / danh từ / tính từ (hiếm)",
+        "rad": "Wiktionary CC-BY-SA · Tính từ",
+        "a": "/audio/v1/en/words/2e70f701db0455e51f4d.mp3?v=ms70",
+        "mc": "free",
+        "prod": 3,
+        "up": [
+          "bye-law",
+          "good bye",
+          "good-bye"
+        ],
+        "th": [],
+        "ex": [
+          "bye road",
+          "/ˈbɑɪ/",
+          "những con đường phụ",
+          ""
+        ],
+        "exReview": "phonetics-mismatch",
+        "themeReview": "needs-theme-verification",
+        "senseReview": "corrected-meaning-needs-reassessment"
+      },
+      "clipIdentity": {
+        "rel": "/audio/v1/en/words/2e70f701db0455e51f4d.mp3",
+        "sha256": "ed8970b0a3012ff52510d399e97caf5c02f9eb4899e1f0f388757f79b09904c3",
+        "bytes": 7917
+      }
+    },
+    {
+      "lang": "en-AU",
+      "id": "bye",
+      "lessonId": "r2-t1-u177",
+      "u": 216,
+      "sources": [
+        "https://dictionary.cambridge.org/dictionary/english/bye",
+        "https://www.collinsdictionary.com/dictionary/english/bye",
+        "https://www.mq.edu.au/faculty-of-medicine-health-and-human-sciences/departments-and-schools/school-of-linguistics-and-human-communication/our-research/phonetics-and-phonology/speech/australian-english-pronunciation-and-transcription/chapter-2-vowels"
+      ],
+      "reason": "HCE PRICE; p changes so current existing clip pending until QA. Preserve old secondary sense, no rank change.",
+      "proposedTopics": [
+        "greeting"
+      ],
+      "before": {
+        "t": 1,
+        "r": 2,
+        "p": "/ˈbɑɪ/",
+        "v": "thứ yếu, phụ",
+        "hv": "Tính từ",
+        "rad": "Wiktionary CC-BY-SA · Tính từ",
+        "a": "/audio/v1/en-AU/words/34c59484f68315b87efc.mp3?v=ms70",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "ex": [
+          "bye road",
+          "/ˈbɑɪ/",
+          "những con đường phụ",
+          ""
+        ],
+        "exReview": "phonetics-mismatch",
+        "themeReview": "needs-theme-verification"
+      },
+      "after": {
+        "t": 1,
+        "r": 2,
+        "p": "/bɑe/",
+        "v": "tạm biệt nhé (thân mật); suất miễn vòng đấu; phần/thứ yếu, phụ (nghĩa ít dùng)",
+        "hv": "Thán từ / danh từ / tính từ (hiếm)",
+        "rad": "Wiktionary CC-BY-SA · Tính từ",
+        "a": "/audio/v1/en-AU/words/34c59484f68315b87efc.mp3?v=ms70",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "ex": [
+          "bye road",
+          "/ˈbɑɪ/",
+          "những con đường phụ",
+          ""
+        ],
+        "exReview": "phonetics-mismatch",
+        "themeReview": "needs-theme-verification",
+        "senseReview": "corrected-meaning-needs-reassessment",
+        "audioReview": "needs-phonetic-verification"
+      },
+      "clipIdentity": {
+        "rel": "/audio/v1/en-AU/words/34c59484f68315b87efc.mp3",
+        "sha256": "fd6a06d34e8ee5a5570f303d948e9ca8399b962bebff6cf328a6ffa9105dc89a",
+        "bytes": 7341
+      }
+    },
+    {
+      "lang": "en",
+      "id": "surgery",
+      "lessonId": "r3-t1-u668",
+      "u": 1034,
+      "sources": [
+        "https://dictionary.cambridge.org/us/dictionary/english/surgery",
+        "https://www.merriam-webster.com/dictionary/surgery",
+        "https://dictionary.cambridge.org/dictionary/english/keyhole-surgery",
+        "https://www.merriam-webster.com/dictionary/surgery"
+      ],
+      "reason": "Preserve medical branch, add procedure/operation; UK clinic sense separately labeled if later included. US rhotic pronunciation confirmed in Merriam-Webster and Cambridge keyhole surgery, old p nonrhotic. Audio pending.",
+      "proposedTopics": [
+        "health"
+      ],
+      "before": {
+        "t": 1,
+        "r": 3,
+        "p": "/ˈsɜːdʒ.ri/",
+        "v": "khoa phẫu thuật",
+        "hv": "Danh từ",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/en/words/f66162a3de58ba23a38e.mp3?v=ms70",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "ex": [
+          "plastic surgery",
+          "/ˈsɜːdʒ.ri/",
+          "phẫu thuật tạo hình",
+          ""
+        ],
+        "exReview": "phonetics-mismatch",
+        "themeReview": "needs-theme-verification"
+      },
+      "after": {
+        "t": 1,
+        "r": 3,
+        "p": "/ˈsɝːdʒɚi/",
+        "v": "phẫu thuật, ca mổ; ngoại khoa (ngành phẫu thuật)",
+        "hv": "Danh từ",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/en/words/f66162a3de58ba23a38e.mp3?v=ms70",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "ex": [
+          "plastic surgery",
+          "/ˈsɜːdʒ.ri/",
+          "phẫu thuật tạo hình",
+          ""
+        ],
+        "exReview": "phonetics-mismatch",
+        "themeReview": "needs-theme-verification",
+        "senseReview": "corrected-meaning-needs-reassessment",
+        "audioReview": "needs-phonetic-verification"
+      },
+      "clipIdentity": {
+        "rel": "/audio/v1/en/words/f66162a3de58ba23a38e.mp3",
+        "sha256": "d4419436830e5a9e1ca14fde03e4e0dee9808e706b3045c4102adf74bc0c2ac3",
+        "bytes": 10029
+      }
+    }
+  ]
+}

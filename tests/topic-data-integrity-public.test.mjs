@@ -1,3 +1,4 @@
+import {preSemantic9Corpus,semantic9} from './fixtures/semantic-phase9-ten-legacy-view.mjs';
 import {preAudioGuardCorpus,audioGuard} from './fixtures/audio-review-guard-16-legacy-view.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import crypto from 'node:crypto';import {execFileSync} from 'node:child_process';import {build} from 'esbuild';
 import {normalizeThemeTags,unreviewedThemeTags,sharedThemeIds,validateTopicCatalog,summarizeTopicCatalog} from '../scripts/theme-integrity.mjs';
@@ -10,7 +11,7 @@ test('All exact Phase9 30,450 atom non-theme fields, identities and 10,187 lesso
  let total=0,lessons=0,pending=0,classified=0,complete=0;
  for(const [lang,p] of Object.entries(proof.languages)){
   const actualCorpus=load(lang),d=preAudioGuardCorpus(actualCorpus),m=manifest.languages.find(x=>x.id===lang),actual=validateTopicCatalog(actualCorpus);
-  assert.equal(rawSha(fs.readFileSync('public/data/'+lang+'-world-compiled.json')),audioGuard.corpora[lang].afterSHA);assert.equal(rawSha(JSON.stringify(d)),p.afterSHA);
+  assert.equal(rawSha(fs.readFileSync('public/data/'+lang+'-world-compiled.json')),semantic9.languages[lang]?.afterSHA??audioGuard.corpora[lang].afterSHA);assert.equal(rawSha(JSON.stringify(d)),p.afterSHA);
   assert.equal(sha(Object.keys(d.atoms)),p.identityDigest);
   assert.equal(sha(Object.entries(d.atoms).map(([id,a])=>[id,omit(a,['th','themeReview'])])),p.nonThemeAtomDigest);
   assert.equal(sha(d.lessons.map(l=>omit(l,['th']))),p.nonThemeLessonsDigest);
@@ -28,7 +29,8 @@ test('All exact Phase9 30,450 atom non-theme fields, identities and 10,187 lesso
 });
 test('47 exact verified anchors remain tagged; 46 source collisions and 30 Phase7/8 protected records retain their existing topic labels',()=>{
  assert.equal(proof.anchors.length,47);
- for(const q of proof.anchors){const a=load(q.lang).atoms[q.id];assert.equal(a.v,q.expectedGloss);assert.deepEqual(a.th,q.after);assert.ok(!a.themeReview&&q.source.startsWith('https://'));}
+ const historic=Object.fromEntries(Object.keys(semantic9.languages).map(l=>[l,preSemantic9Corpus(load(l))]));
+ for(const q of proof.anchors){const a=load(q.lang).atoms[q.id];assert.equal(historic[q.lang]?.atoms[q.id].v??a.v,q.expectedGloss);assert.deepEqual(a.th,q.after);assert.ok(!a.themeReview&&q.source.startsWith('https://'));}
  for(const q of [...proof.held,...proof.protected]){const a=load(q.lang).atoms[q.id];assert.deepEqual(a.th,q.existingTags??q.tags);assert.ok(!a.themeReview);}
  const a=load('en').atoms.medicine;assert.deepEqual(a.th,[]);assert.equal(a.themeReview,'needs-theme-verification');assert.equal(a.senseReview,'corrected-meaning-needs-reassessment');assert.match(a.v,/thuốc chữa bệnh.*y học/);
 });

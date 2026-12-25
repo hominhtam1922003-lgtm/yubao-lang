@@ -1,10 +1,10 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2026-12-25T16:30:49.601Z",
+  "generatedAt": "2026-12-25T17:13:44.859Z",
   "languageCount": 8,
   "totalAtoms": 30450,
   "totalLessons": 10187,
-  "totalBytes": 14676357,
+  "totalBytes": 14677972,
   "verificationPolicy": {
     "automatedChecked": 30450,
     "themePendingVerification": 12447,
@@ -95,8 +95,8 @@
         "3": 212,
         "4": 59
       },
-      "bytes": 2066769,
-      "sha256": "584adb0229c2895d2e30d4133165ccae07fb369171a1f067a3aee690ee88cb83",
+      "bytes": 2067110,
+      "sha256": "2e4e8c0f59859d1a17720550c200cf42eac1475a00d889461327933735ede192",
       "compositionPending": {
         "pendingAtoms": 287,
         "missingDeclaredAtoms": 287,
@@ -107,10 +107,10 @@
         "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
       },
       "quarantinedExamples": 4097,
-      "audioPendingReview": 10,
+      "audioPendingReview": 11,
       "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 0,
-      "sensePendingReview": 2,
+      "sensePendingReview": 4,
       "verificationLevels": {
         "structureChecked": 4311,
         "automatedChecked": 4311,
@@ -151,8 +151,8 @@
         "3": 52,
         "4": 14
       },
-      "bytes": 758754,
-      "sha256": "28d75d20454c241c10517cfdf5c49eeb0ec3fac963123348b29a7cb0ba3f4c61",
+      "bytes": 758969,
+      "sha256": "33340f54280a03e392b6be4f451abbb33e96f88fc98169ea104fbef669640517",
       "compositionPending": {
         "pendingAtoms": 39,
         "missingDeclaredAtoms": 39,
@@ -163,10 +163,10 @@
         "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
       },
       "quarantinedExamples": 1375,
-      "audioPendingReview": 12,
+      "audioPendingReview": 13,
       "audioMachineTextVerifiedPendingNative": 1,
       "readingReferences": 0,
-      "sensePendingReview": 2,
+      "sensePendingReview": 3,
       "verificationLevels": {
         "structureChecked": 1569,
         "automatedChecked": 1569,
@@ -263,8 +263,8 @@
         "3": 240,
         "4": 83
       },
-      "bytes": 1352023,
-      "sha256": "1d5496e75f5f6d595b06cd993c9ddc115cd62256776d778a1af68e72c920e2aa",
+      "bytes": 1352152,
+      "sha256": "d91937e8d1068de0e0691c7a198bb324d69fd57c9a04102e0314002faded76ee",
       "compositionPending": {
         "pendingAtoms": 30,
         "missingDeclaredAtoms": 30,
@@ -278,7 +278,7 @@
       "audioPendingReview": 2,
       "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 0,
-      "sensePendingReview": 3,
+      "sensePendingReview": 4,
       "verificationLevels": {
         "structureChecked": 2764,
         "automatedChecked": 2764,
@@ -319,8 +319,8 @@
         "3": 47,
         "4": 12
       },
-      "bytes": 1103900,
-      "sha256": "717b8e0f4481d346ce5f825a212cb670f4fb2f905e5ef1f83fbb516fd3f24bba",
+      "bytes": 1104830,
+      "sha256": "bba5a0e9aa267747de177a68128b6f7b10665f671747a9fa27458c8e12bd38e4",
       "compositionPending": {
         "pendingAtoms": 7,
         "missingDeclaredAtoms": 7,
@@ -334,7 +334,7 @@
       "audioPendingReview": 6,
       "audioMachineTextVerifiedPendingNative": 0,
       "readingReferences": 0,
-      "sensePendingReview": 0,
+      "sensePendingReview": 6,
       "verificationLevels": {
         "structureChecked": 1852,
         "automatedChecked": 1852,

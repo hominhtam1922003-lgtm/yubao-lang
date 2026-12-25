@@ -9,14 +9,14 @@ const mod=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputF
 for(const lang of langs)mod.registerCorpusAudioReview(load(lang));
 
 test('release SHA pins all eight public corpora and rejects stale same-count JSON',async()=>{
-  assert.equal(mod.CORPUS_REVISION,'phase10-20261225-479cef8f0bc5');
+  assert.equal(mod.CORPUS_REVISION,'phase11-20261226-06e6bac7b3fc');
   for(const lang of langs){const bytes=fs.readFileSync('public/data/'+lang+'-world-compiled.json');const d=await mod.decodeReleaseCorpus(lang,new Response(bytes));assert.equal(d.audit.closedTotal,Object.keys(d.atoms).length);}
   const stale=load('ja');delete stale.atoms['試'].audioReview;
   await assert.rejects(mod.decodeReleaseCorpus('ja',new Response(JSON.stringify(stale))),/Corpus release mismatch/);
   await assert.rejects(mod.decodeReleaseCorpus('ja',new Response('',{status:503})),/Corpus unavailable/);
 });
 
-test('all 465 pending word clips blocked by exact media and locale text; same text in another valid locale stays available',()=>{
+test('all 467 pending word clips blocked by exact media and locale text; same text in another valid locale stays available',()=>{
   let pending=0;
   for(const lang of langs){const d=load(lang),locale=mod.getCorpusMeta(d).bcp47;for(const [id,a] of Object.entries(d.atoms)){
     if(!mod.isAtomAudioPending(a))continue;
@@ -25,7 +25,8 @@ test('all 465 pending word clips blocked by exact media and locale text; same te
     assert.ok(mod.isPendingAudioPath('https://yubao.online'+a.a),lang+id);
     assert.ok(mod.isPendingAudioPlayback(id,undefined,locale),lang+id);
   }}
-  assert.equal(pending,465);
+  assert.equal(pending,467);
+  const en=load('en'),au=load('en-AU');assert.equal(mod.isPendingAudioPlayback('bye',undefined,'en-US'),false);assert.equal(mod.isPendingAudioPlayback('bye',en.atoms.bye.a,'en-US'),false);assert.equal(mod.isPendingAudioPlayback('bye',au.atoms.bye.a,'en-AU'),true);
   const ja=load('ja'),zh=load('zh');const shared=Object.keys(ja.atoms).find(id=>ja.atoms[id].readingReview&&zh.atoms[id]);assert.ok(shared);
   assert.equal(mod.isPendingAudioPlayback(shared,undefined,'zh-CN'),false);
   assert.equal(mod.isPendingAudioPlayback(shared,zh.atoms[shared].a,'zh-CN'),false);

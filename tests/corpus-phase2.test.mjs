@@ -38,7 +38,7 @@ test('Approved public corpus release preserves exact totals and pending review m
  assert.equal(manifest.totalAtoms,30450);
  let pending=0;
  for(const meta of manifest.languages){const d=load(meta.id);assert.equal(Object.keys(d.atoms).length,meta.atomCount);const count=Object.values(d.atoms).filter(a=>a.audioReview).length;assert.equal(count,meta.audioPendingReview);pending+=count;}
- assert.equal(pending,465);
+ assert.equal(pending,467);
 });
 test('Phase2 review candidate is substituted with meaning task in lesson quiz',()=>{
  const c=load('fr'),base=c.lessons.find(l=>l.w.includes('est')),id=base.w.find(k=>!c.atoms[k].audioReview);
