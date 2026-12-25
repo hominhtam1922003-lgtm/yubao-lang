@@ -143,11 +143,12 @@ test('Library manifest is synchronized with all 8 compiled JSON corpora', () => 
   assert.ok(m.totalLessons >= 10000, `Expected >=10k lessons, got ${m.totalLessons}`);
 });
 
-test('30-Round Invariants: 100% MP3 coverage, 100% examples, 0 self-bridges, 0 verbose >140c glosses across all 8 books', () => {
+test('30-Round Invariants: 100% MP3 coverage, 100% example records (quarantine tracked), 0 self-bridges, 0 verbose >140c glosses across all 8 books', () => {
   const langs = ['zh', 'en', 'en-AU', 'ja', 'ko', 'th', 'de', 'fr'];
   let totalAtoms = 0;
   let totalMp3 = 0;
   let totalEx = 0;
+  let quarantined = 0;
   let selfBridges = 0;
   let longGlosses = 0;
   for (const l of langs) {
@@ -162,12 +163,14 @@ test('30-Round Invariants: 100% MP3 coverage, 100% examples, 0 self-bridges, 0 v
       const rel = String(a.a || '').split('?')[0];
       if (rel && fs.existsSync(path.resolve(process.cwd(), 'public', rel.replace(/^\//, '')))) totalMp3++;
       if (a.ex && a.ex[0] && a.ex[1] && a.ex[2]) totalEx++;
+      if (a.exReview) quarantined++;
       if ((a.v || '').length > 140) longGlosses++;
     }
   }
-  assert.equal(totalAtoms, 30452);
-  assert.equal(totalMp3, 30452, 'All 30,452 atoms must have a real MP3 file on disk');
-  assert.equal(totalEx, 30452, 'All 30,452 atoms must have complete example sentences (target, phonetic, vi)');
+  assert.equal(totalAtoms, 30445);
+  assert.equal(totalMp3, 30445, 'All 30,445 atoms must have a real MP3 file on disk');
+  assert.equal(totalEx, 30445, 'All 30,445 atoms must preserve structured example records (not a claim of linguistic validity)');
+  assert.equal(quarantined, 13601, 'Quarantined example records are retained but not learner-facing');
   assert.equal(selfBridges, 0, 'Zero self-bridging lessons allowed');
   assert.equal(longGlosses, 0, 'Zero overly verbose >140-char glosses allowed');
 });

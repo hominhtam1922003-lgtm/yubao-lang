@@ -1,4 +1,4 @@
-import type { CompiledCorpus, CompiledLesson, LessonVisualStatus, LockMode } from './types';
+import type { CompiledAtom, CompiledCorpus, CompiledLesson, LessonVisualStatus, LockMode } from './types';
 import type { ProgressSnapshot } from './worldStore';
 
 /** Only mastery evidence, never completed IDs, provisional, bookmark or corpus order. */
@@ -79,6 +79,11 @@ export function planThemeLessons(
  * No replacement sentences are fabricated. For scripts with complex morphology,
  * exact token matching can withhold valid examples pending curated lexical annotations.
  */
+/** Quarantined examples are never displayed, spoken or tested. For old cached corpora, also reject known bad shape. */
+export function isUsableExample(id: string, atom: CompiledAtom | undefined): boolean {
+  if (!atom?.ex?.[0] || !atom.ex[1] || !atom.ex[2] || atom.exReview) return false;
+  return !(atom.ex[0] !== id && atom.ex[1] === atom.p);
+}
 const fold = (value: string) => value.normalize('NFC').toLocaleLowerCase();
 const indexCache = new WeakMap<CompiledCorpus, Map<string, string[]>>();
 const segmenters = new Map<string, Intl.Segmenter>();

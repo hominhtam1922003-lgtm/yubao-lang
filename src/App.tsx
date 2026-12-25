@@ -49,7 +49,7 @@ import {
   syncProgressToAccount,
   type AuthSessionState,
 } from './core/authClient';
-import { setActiveProgressProfileId, saveProgress } from './core/worldStore';
+import { setActiveProgressProfileId, saveProgress, isCanonicalEnglishCorpus, confirmCanonicalEnglishCorpus } from './core/worldStore';
 import { stopHanziAudio } from './core/audio';
 import { playPageFlipSound, setFoleyEnabled } from './core/pageSound';
 import { withBase } from './core/assetUrl';
@@ -58,9 +58,13 @@ import { masteredAtoms, planThemeLessons, studyGate } from './core/lessonIntegri
 async function fetchLanguageCorpus(lang: LangId, cache: Map<LangId, CompiledCorpus>, signal?: AbortSignal): Promise<CompiledCorpus> {
   const cached = cache.get(lang);
   if (cached) return cached;
-  const res = await fetch(withBase(`/data/${lang}-world-compiled.json`), { signal });
+  const res = await fetch(withBase(`/data/${lang}-world-compiled.json?v=phase1-20261225`), { signal, cache: 'no-cache' });
   if (!res.ok) throw new Error(`Corpus unavailable: ${res.status}`);
   const data: CompiledCorpus = await res.json();
+  // The migration is paired with the canonical corpus; reject an old CDN/offline EN payload.
+  if (lang === 'en' && !isCanonicalEnglishCorpus(data)) {
+    throw new Error('Phiên bản dữ liệu Anh ngữ chưa cập nhật. Vui lòng kết nối mạng và tải lại.');
+  }
   if (!signal?.aborted) cache.set(lang, data);
   return data;
 }
@@ -145,9 +149,16 @@ export default function App() {
   // On the Shelf landing view, defer background preload until idle so initial LCP is never blocked by the 6MB JSON.
   useEffect(() => {
     const lang = profile.lang;
+    const installCorpus = (data: CompiledCorpus) => {
+      if (lang === 'en' && confirmCanonicalEnglishCorpus(data)) {
+        setProgress(loadProgress('en'));
+        setProgressByLang(getSavedProgressSummaryByLang());
+      }
+      setCorpus(data);
+    };
     const cached = corpusCacheRef.current.get(lang);
     if (cached) {
-      setCorpus(cached);
+      installCorpus(cached);
       setCorpusLoading(false);
       setError(null);
       return;
@@ -160,7 +171,8 @@ export default function App() {
       setError(null);
       fetchLanguageCorpus(lang, corpusCacheRef.current, controller.signal)
         .then((data: CompiledCorpus) => {
-          setCorpus(data);
+          if (controller.signal.aborted) return;
+          installCorpus(data);
           setCorpusLoading(false);
         })
         .catch((err) => {
@@ -193,7 +205,7 @@ export default function App() {
 
     startFetch();
     return () => controller.abort();
-  }, [profile.lang, reloadTick, view]);
+  }, [profile.lang, profile.profileId, reloadTick, view]);
 
   // Reload isolated progress whenever switching to another book language
   useEffect(() => {

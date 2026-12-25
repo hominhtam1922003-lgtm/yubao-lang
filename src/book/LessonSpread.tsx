@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { masteredAtoms, inspectSentence, safeAnnotation, exactComponents } from '../core/lessonIntegrity';
+import { masteredAtoms, inspectSentence, safeAnnotation, exactComponents, isUsableExample } from '../core/lessonIntegrity';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -453,7 +453,7 @@ export function LessonSpread({
     }
     return set;
   }, [mastered, phase, curWordId, lesson.w, lockedWords]);
-  const safeExample = Boolean(curAtom?.ex?.[0] && inspectSentence(corpus, curAtom.ex[0], exposureSet).safe);
+  const safeExample = Boolean(isUsableExample(curWordId, curAtom) && curAtom?.ex?.[0] && inspectSentence(corpus, curAtom.ex[0], exposureSet).safe);
   const learnedCompounds = curAtom?.up?.filter((id) => exposureSet.has(id) &&
     (exactComponents(corpus, id) ?? []).every((p) => exposureSet.has(p)) && exactComponents(corpus, id) !== null) ?? [];
   const canSelectStudyWord = (idx: number) => phase !== 'learn' || lockedWords[lesson.w[idx]] ||

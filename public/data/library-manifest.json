@@ -1,10 +1,16 @@
 {
-  "schemaVersion": 2,
-  "generatedAt": "2026-12-24T18:31:38.101Z",
+  "schemaVersion": 3,
+  "generatedAt": "2026-12-25T14:01:28.619Z",
   "languageCount": 8,
-  "totalAtoms": 30452,
+  "totalAtoms": 30445,
   "totalLessons": 10150,
-  "totalBytes": 14050957,
+  "totalBytes": 14338729,
+  "verificationPolicy": {
+    "automatedChecked": 30445,
+    "expertReviewed": 0,
+    "needsHumanReview": 30445,
+    "audioSource": "TTS_GENERATED (Microsoft Neural + Speechify; 0 human-recorded)"
+  },
   "languages": [
     {
       "id": "zh",
@@ -23,9 +29,24 @@
         "3": 803,
         "4": 582
       },
-      "bytes": 6235544,
-      "sha256": "6cd9d95e7c13abefe7811512788c2d471cf919c211bf39d4c39e17971223a367",
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
+      "bytes": 6188629,
+      "sha256": "a50d50010b911716d016072d222f907aa064c960339a4a750e2827505088da13",
+      "quarantinedExamples": 0,
+      "verificationLevels": {
+        "structureChecked": 13342,
+        "automatedChecked": 13342,
+        "sourceChecked": 0,
+        "expertReviewed": 0,
+        "needsHumanReview": 13342
+      },
+      "audioProvenance": {
+        "ttsGenerated": 13342,
+        "ttsMicrosoftNeural": 3056,
+        "ttsSpeechify": 10286,
+        "humanRecorded": 0,
+        "nativeReviewed": 0
+      },
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (automated 0.00% closure check; TTS audio; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "en",
@@ -33,20 +54,35 @@
       "version": 2,
       "bcp47": "en-US",
       "scriptMode": "latin",
-      "atomCount": 4318,
+      "atomCount": 4311,
       "lessonCount": 1439,
       "themeCount": 10,
       "ringCount": 4,
       "ringLabel": "CEFR",
       "tierCounts": {
-        "1": 2874,
+        "1": 2867,
         "2": 1173,
         "3": 212,
         "4": 59
       },
-      "bytes": 1887120,
-      "sha256": "cd756e93c5f7c83928bccbb3808cc0e0cd8ddd64c53821d3d0287923282c4f37",
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
+      "bytes": 1993897,
+      "sha256": "2ab076220333f8ca9c8e4d1bffb31fdd8a063bf62b707b4445cf00ba1a215062",
+      "quarantinedExamples": 4104,
+      "verificationLevels": {
+        "structureChecked": 4311,
+        "automatedChecked": 4311,
+        "sourceChecked": 0,
+        "expertReviewed": 0,
+        "needsHumanReview": 4311
+      },
+      "audioProvenance": {
+        "ttsGenerated": 4311,
+        "ttsMicrosoftNeural": 2867,
+        "ttsSpeechify": 1444,
+        "humanRecorded": 0,
+        "nativeReviewed": 0
+      },
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (automated 0.00% closure check; TTS audio; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "en-AU",
@@ -56,7 +92,7 @@
       "scriptMode": "latin",
       "atomCount": 1568,
       "lessonCount": 521,
-      "themeCount": 10,
+      "themeCount": 13,
       "ringCount": 4,
       "ringLabel": "Úc",
       "tierCounts": {
@@ -65,9 +101,24 @@
         "3": 52,
         "4": 14
       },
-      "bytes": 684885,
-      "sha256": "3b6400773a31e971de0d54db4c2feb155f7f214e85a57e4519b1548112c73cab",
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
+      "bytes": 720531,
+      "sha256": "5d0cef82e1a21d7dc012d8fbd03e510f5bd73461ad328186441f149d6cc3daa6",
+      "quarantinedExamples": 1375,
+      "verificationLevels": {
+        "structureChecked": 1568,
+        "automatedChecked": 1568,
+        "sourceChecked": 0,
+        "expertReviewed": 0,
+        "needsHumanReview": 1568
+      },
+      "audioProvenance": {
+        "ttsGenerated": 1568,
+        "ttsMicrosoftNeural": 1120,
+        "ttsSpeechify": 448,
+        "humanRecorded": 0,
+        "nativeReviewed": 0
+      },
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (automated 0.00% closure check; TTS audio; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "ja",
@@ -86,9 +137,24 @@
         "3": 198,
         "4": 76
       },
-      "bytes": 1242363,
-      "sha256": "e29a12c0466ccd0d33ae173669bba93148722f6a9815a5e4ea06a80237b080e6",
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
+      "bytes": 1251976,
+      "sha256": "c906bcbd77d1a09eedf3803daeebca6f50e045adf7444b18acf82fe8f7a3790d",
+      "quarantinedExamples": 382,
+      "verificationLevels": {
+        "structureChecked": 2563,
+        "automatedChecked": 2563,
+        "sourceChecked": 0,
+        "expertReviewed": 0,
+        "needsHumanReview": 2563
+      },
+      "audioProvenance": {
+        "ttsGenerated": 2563,
+        "ttsMicrosoftNeural": 1360,
+        "ttsSpeechify": 1203,
+        "humanRecorded": 0,
+        "nativeReviewed": 0
+      },
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (automated 0.00% closure check; TTS audio; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "ko",
@@ -107,9 +173,24 @@
         "3": 240,
         "4": 83
       },
-      "bytes": 1231873,
-      "sha256": "9911d0d95682d0bdd0ad9ff562dde5fc77201f12bf824dbea5034f2866b8eb26",
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
+      "bytes": 1283485,
+      "sha256": "421bd8b566c685a45172804a0df5418d31ff867ff1bea11075aef4f75e580a16",
+      "quarantinedExamples": 2419,
+      "verificationLevels": {
+        "structureChecked": 2764,
+        "automatedChecked": 2764,
+        "sourceChecked": 0,
+        "expertReviewed": 0,
+        "needsHumanReview": 2764
+      },
+      "audioProvenance": {
+        "ttsGenerated": 2764,
+        "ttsMicrosoftNeural": 1673,
+        "ttsSpeechify": 1091,
+        "humanRecorded": 0,
+        "nativeReviewed": 0
+      },
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (automated 0.00% closure check; TTS audio; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "th",
@@ -128,9 +209,24 @@
         "3": 47,
         "4": 12
       },
-      "bytes": 1023092,
-      "sha256": "3a3113f569511c4f1630b235119600fb3e8cb3a5149396ec0155aeab03c28a33",
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
+      "bytes": 1058406,
+      "sha256": "d1dd0a3133bd771428729f9d03b8a42a48cba11879fb024b674dfc3c84a34092",
+      "quarantinedExamples": 1624,
+      "verificationLevels": {
+        "structureChecked": 1852,
+        "automatedChecked": 1852,
+        "sourceChecked": 0,
+        "expertReviewed": 0,
+        "needsHumanReview": 1852
+      },
+      "audioProvenance": {
+        "ttsGenerated": 1852,
+        "ttsMicrosoftNeural": 1487,
+        "ttsSpeechify": 365,
+        "humanRecorded": 0,
+        "nativeReviewed": 0
+      },
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (automated 0.00% closure check; TTS audio; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "de",
@@ -149,9 +245,24 @@
         "3": 42,
         "4": 12
       },
-      "bytes": 1022946,
-      "sha256": "22a038cfe0ec4236d2aae276245dc5d3c9cf472193d6124b7f6dac3b69fcb201",
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
+      "bytes": 1066882,
+      "sha256": "6191165cf92b05ad2936947923b6310e7c59358b1c8d17170fa45a5057b97c63",
+      "quarantinedExamples": 2005,
+      "verificationLevels": {
+        "structureChecked": 2198,
+        "automatedChecked": 2198,
+        "sourceChecked": 0,
+        "expertReviewed": 0,
+        "needsHumanReview": 2198
+      },
+      "audioProvenance": {
+        "ttsGenerated": 2198,
+        "ttsMicrosoftNeural": 1513,
+        "ttsSpeechify": 685,
+        "humanRecorded": 0,
+        "nativeReviewed": 0
+      },
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (automated 0.00% closure check; TTS audio; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "fr",
@@ -170,9 +281,24 @@
         "3": 24,
         "4": 12
       },
-      "bytes": 723134,
-      "sha256": "b4dcd195cead6e264847edcce72be5e223a2b9ebabbcea6849a6b8011f5c97f9",
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)"
+      "bytes": 774923,
+      "sha256": "0ff4b30a64530aa02a567bbed38c415eeaa8e79bbbfcaf1d350b45bd4afd10d4",
+      "quarantinedExamples": 1692,
+      "verificationLevels": {
+        "structureChecked": 1847,
+        "automatedChecked": 1847,
+        "sourceChecked": 0,
+        "expertReviewed": 0,
+        "needsHumanReview": 1847
+      },
+      "audioProvenance": {
+        "ttsGenerated": 1847,
+        "ttsMicrosoftNeural": 1698,
+        "ttsSpeechify": 149,
+        "humanRecorded": 0,
+        "nativeReviewed": 0
+      },
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (automated 0.00% closure check; TTS audio; NEEDS_HUMAN_REVIEW for native sign-off)"
     }
   ]
 }

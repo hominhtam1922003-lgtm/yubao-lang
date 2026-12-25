@@ -29,6 +29,8 @@ jobs:
         run: npm ci
       - name: Run Master CI Quality & Security Gate
         run: npm run audit:all
+      - name: Validate corpus phase and retained public legacy audio
+        run: npm run audit:v3
       - name: Run All Automated Tests
         run: npm test
       - name: Build Production Bundle for yubao.online
@@ -37,7 +39,7 @@ jobs:
         run: npm run build
       - name: Verify custom-domain production paths
         run: node scripts/verify-pages-root.mjs
-      - name: Upload GitHub Pages artifact (full 8-language books + 30,443 MP3s)
+      - name: Upload GitHub Pages artifact (full books and retained public MP3 inventory)
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist

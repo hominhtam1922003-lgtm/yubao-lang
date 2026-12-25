@@ -1,5 +1,5 @@
-/* Tủ Sách Mộc Thư — Versioned Offline-First Service Worker (v3 with bounded MP3 cache) */
-const CACHE_NAME = 'moc-thu-v3-2026-12';
+/* Tủ Sách Mộc Thư — Versioned Offline-First Service Worker (v6 corpus phase1; retain existing MP3 cache) */
+const CACHE_NAME = 'moc-thu-v6-phase1-2026-12';
 const AUDIO_CACHE_NAME = 'moc-thu-audio-v1';
 const MAX_AUDIO_CACHE_ENTRIES = 360;
 const PRECACHE_URLS = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest'];
@@ -59,6 +59,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Versioned lesson corpora prefer network so recovery from stale/failed CDN payloads is immediate.
+  // If genuinely offline, the versioned cached response remains usable; app validates its schema.
+  if (url.pathname.startsWith('/data/') && url.searchParams.has('v')) {
+    event.respondWith(caches.open(CACHE_NAME).then(async (cache) => {
+      try {
+        const res = await fetch(req);
+        if (res.ok) await cache.put(req, res.clone());
+        return res;
+      } catch {
+        return (await cache.match(req)) || new Response('', { status: 503, statusText: 'Offline' });
+      }
+    }));
+    return;
+  }
   // Stale-while-revalidate for language corpora JSON, images & hashed JS/CSS chunks
   if (url.pathname.startsWith('/data/') || url.pathname.startsWith('/images/') || url.pathname.startsWith('/assets/')) {
     event.respondWith(

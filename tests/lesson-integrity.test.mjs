@@ -10,7 +10,7 @@ async function load(rel) {
   return import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
 }
 const integrity = await load('src/core/lessonIntegrity.ts');
-const {buildZeroLeakQuiz, migrateProgressAtomIds} = await load('src/core/worldStore.ts');
+const {buildZeroLeakQuiz, migrateProgressAtomIds, loadProgress, storageKeyForLang, setActiveProgressProfileId, confirmCanonicalEnglishCorpus, isCanonicalEnglishCorpus, getSavedProgressSummaryByLang} = await load('src/core/worldStore.ts');
 const atom = (t, v, opts={}) => ({t,v,p:v,...opts});
 const a = {id:'a', t:1,r:1,u:1,tu:1,w:['one'],br:[]};
 const b = {id:'b', t:1,r:1,u:2,tu:2,w:['two'],br:['one']};
@@ -63,15 +63,82 @@ test('all eight actual corpora: quiz answer choices and composition tiles use on
       if(lesson.u % 3===0) lesson.w.forEach(w=>learned.add(w));
     }
   }
-  // Existing public corpus is 30,452 atoms; two age groups and two questions per atom.
-  assert.equal(total,121808);
+  // Canonical public corpus is 30,445 atoms; two age groups and two questions per atom.
+  assert.equal(total,121780);
 });
 
-test('public production preserves existing lowercase weekday progress until corpus deduplication ships', () => {
+test('public corpus deduplication and existing weekday progress migration ship together', () => {
   const en = JSON.parse(fs.readFileSync(path.join(root, 'public/data/en-world-compiled.json'), 'utf8'));
   for (const id of ['monday','tuesday','wednesday','thursday','friday','saturday','sunday']) {
-    assert.ok(en.atoms[id] && en.atoms[id[0].toUpperCase()+id.slice(1)]);
+    assert.ok(!en.atoms[id] && en.atoms[id[0].toUpperCase()+id.slice(1)]);
+    assert.ok(!en.lessons.some(l => l.w.includes(id)));
   }
-  const snapshot = {verifiedAtoms:['monday','Monday'], fsrsDueByAtom:{monday:'2026-12-25T00:00:00Z',Monday:'2026-12-26T00:00:00Z'}};
-  assert.strictEqual(migrateProgressAtomIds(snapshot, 'en'), snapshot);
+  const snapshot = {
+    verifiedAtoms:['monday','Monday','help'], provisionalAtoms:['sunday'], demotedAtoms:['friday'], bookmarkedAtoms:['tuesday'],
+    completedLessonIds:['r3-t1-u637'], blitzRings:[], xp:60,
+    fsrsDueByAtom:{monday:'2026-12-25T00:00:00Z',Monday:'2026-12-26T00:00:00Z'},
+    fsrsCardsByAtom:{monday:{reps:5,due:'2026-12-25T00:00:00Z'},Monday:{reps:2,due:'2026-12-26T00:00:00Z'}},
+    confusionPairs:{monday:{sunday:2},Monday:{Sunday:3}}, todayCompletedIds:['r3-t1-u637']
+  };
+  const migrated=migrateProgressAtomIds(snapshot,'en');
+  assert.deepEqual(migrated.verifiedAtoms,['Monday','help']);
+  assert.deepEqual(migrated.provisionalAtoms,['Sunday']);
+  assert.deepEqual(migrated.demotedAtoms,['Friday']);
+  assert.deepEqual(migrated.bookmarkedAtoms,['Tuesday']);
+  assert.equal(migrated.fsrsDueByAtom.Monday,'2026-12-25T00:00:00Z');
+  assert.equal(migrated.fsrsCardsByAtom.Monday.reps,5);
+  assert.equal(migrated.confusionPairs.Monday.Sunday,5);
+  assert.equal(migrated.xp,60);
+  assert.deepEqual(migrated.completedLessonIds,snapshot.completedLessonIds);
+  assert.deepEqual(migrateProgressAtomIds(migrated,'en'),migrated);
+  assert.strictEqual(migrateProgressAtomIds(snapshot,'fr'),snapshot);
+});
+test('canonical corpus release cannot reuse the pre-migration service-worker data cache', () => {
+  const app=fs.readFileSync(path.join(root,'src/App.tsx'),'utf8');
+  const sw=fs.readFileSync(path.join(root,'public/sw.js'),'utf8');
+  assert.match(app,/world-compiled\.json\?v=phase1-20261225/);
+  assert.match(app,/cache: 'no-cache'/);
+  assert.match(app,/lang === 'en' && !isCanonicalEnglishCorpus\(data\)/);
+  assert.match(app,/confirmCanonicalEnglishCorpus\(data\)/);
+  assert.match(sw,/CACHE_NAME = 'moc-thu-v6-phase1-2026-12'/);
+  assert.match(sw,/AUDIO_CACHE_NAME = 'moc-thu-audio-v1'/);
+  assert.match(sw,/url\.searchParams\.has\('v'\)/);
+});
+test('returning learner migration writes only after verified canonical EN loads, exactly once, scoped to active profile', () => {
+  const en=JSON.parse(fs.readFileSync(path.join(root,'public/data/en-world-compiled.json'),'utf8'));
+  const stale={...en,audit:{...en.audit,closedTotal:4318},atoms:{...en.atoms,monday:en.atoms.Monday}};
+  const before={verifiedAtoms:['monday','Monday','help'],provisionalAtoms:['sunday'],demotedAtoms:['friday'],bookmarkedAtoms:['tuesday'],
+    completedLessonIds:['r3-t1-u637'],blitzRings:[],fsrsDueByAtom:{monday:'2026-12-25T00:00:00Z',Monday:'2026-12-26T00:00:00Z'},
+    fsrsCardsByAtom:{monday:{reps:5,due:'2026-12-25T00:00:00Z'},Monday:{reps:2,due:'2026-12-26T00:00:00Z'}},
+    confusionPairs:{monday:{sunday:2},Monday:{Sunday:3}},xp:60,activeDates:['2026-12-25'],todayDate:'2026-12-25',todayLessons:1,todayCompletedIds:['r3-t1-u637']};
+  const priorGlobal=globalThis.localStorage;
+  const active='returning-fixture',other='unrelated-fixture';
+  const key=storageKeyForLang('en',active),otherKey=storageKeyForLang('en',other);
+  const raw=JSON.stringify(before),store=new Map([[key,raw],[otherKey,raw]]);let writes=0;
+  globalThis.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>{writes++;store.set(k,v)},removeItem:k=>store.delete(k)};
+  try {
+    setActiveProgressProfileId(active);
+    assert.deepEqual(loadProgress('en').verifiedAtoms,before.verifiedAtoms);
+    getSavedProgressSummaryByLang();
+    assert.equal(writes,0);
+    assert.equal(isCanonicalEnglishCorpus(stale),false);
+    assert.equal(confirmCanonicalEnglishCorpus(stale),false);
+    assert.deepEqual(loadProgress('en').verifiedAtoms,before.verifiedAtoms);
+    assert.equal(store.get(key),raw);assert.equal(writes,0);
+    assert.equal(isCanonicalEnglishCorpus(en),true);
+    assert.equal(confirmCanonicalEnglishCorpus(en),true);
+    const migrated=loadProgress('en');
+    assert.deepEqual(migrated.verifiedAtoms,['Monday','help']);
+    assert.deepEqual(migrated.bookmarkedAtoms,['Tuesday']);
+    assert.equal(migrated.fsrsDueByAtom.Monday,'2026-12-25T00:00:00Z');
+    assert.equal(migrated.fsrsCardsByAtom.Monday.reps,5);
+    assert.equal(migrated.confusionPairs.Monday.Sunday,5);
+    assert.equal(migrated.xp,60);
+    assert.equal(writes,1);
+    assert.deepEqual(loadProgress('en'),migrated);assert.equal(writes,1);
+    assert.equal(store.get(otherKey),raw);
+    setActiveProgressProfileId(other);
+    assert.deepEqual(loadProgress('en').verifiedAtoms,before.verifiedAtoms);
+    assert.equal(store.get(otherKey),raw);assert.equal(writes,1);
+  } finally {setActiveProgressProfileId('default');globalThis.localStorage=priorGlobal;}
 });

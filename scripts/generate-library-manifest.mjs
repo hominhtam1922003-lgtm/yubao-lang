@@ -25,9 +25,15 @@ for (const langId of LANG_ORDER) {
   const themes = Array.isArray(data.themes) ? data.themes : [];
 
   const tierCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  let ttsMs70 = 0;
+  let ttsSpeechify = 0;
   for (const a of Object.values(atoms)) {
     const t = a.t;
     if (t >= 1 && t <= 4) tierCounts[t]++;
+    if (typeof a.a === 'string' && a.a.length > 0) {
+      if (a.a.includes('v=ms70')) ttsMs70++;
+      else ttsSpeechify++;
+    }
   }
 
   const atomCount = Object.keys(atoms).length;
@@ -50,17 +56,38 @@ for (const langId of LANG_ORDER) {
     tierCounts,
     bytes: rawBuf.length,
     sha256,
-    licenseNote: 'Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (verified 0.00% leak)',
+    quarantinedExamples: Object.values(atoms).filter(a => a.exReview).length,
+    verificationLevels: {
+      structureChecked: atomCount,
+      automatedChecked: atomCount,
+      sourceChecked: 0,
+      expertReviewed: 0,
+      needsHumanReview: atomCount,
+    },
+    audioProvenance: {
+      ttsGenerated: ttsMs70 + ttsSpeechify,
+      ttsMicrosoftNeural: ttsMs70,
+      ttsSpeechify,
+      humanRecorded: 0,
+      nativeReviewed: 0,
+    },
+    licenseNote: 'Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (automated 0.00% closure check; TTS audio; NEEDS_HUMAN_REVIEW for native sign-off)',
   });
 }
 
 const manifest = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   generatedAt: new Date().toISOString(),
   languageCount: entries.length,
   totalAtoms,
   totalLessons,
   totalBytes,
+  verificationPolicy: {
+    automatedChecked: totalAtoms,
+    expertReviewed: 0,
+    needsHumanReview: totalAtoms,
+    audioSource: 'TTS_GENERATED (Microsoft Neural + Speechify; 0 human-recorded)',
+  },
   languages: entries,
 };
 

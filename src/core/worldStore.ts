@@ -1,4 +1,4 @@
-import { exactComponents, inspectSentence, lessonPrerequisiteIssue, masteredAtoms } from './lessonIntegrity';
+import { exactComponents, inspectSentence, lessonPrerequisiteIssue, masteredAtoms, isUsableExample } from './lessonIntegrity';
 import {
   reviewCardFsrs5,
   type ReviewGrade,
@@ -185,8 +185,35 @@ export function getAtomComponents(atomId: string, corpus: CompiledCorpus): strin
   return [];
 }
 
-// The public deployment still has independently addressable lowercase EN weekday IDs. Activate their migration only together with the corpus deduplication release.
-const LEGACY_ATOM_MIGRATIONS: Partial<Record<LangId, Record<string, string>>> = {};
+const LEGACY_ATOM_MIGRATIONS: Partial<Record<LangId, Record<string, string>>> = {
+  en: {
+    monday: 'Monday',
+    tuesday: 'Tuesday',
+    wednesday: 'Wednesday',
+    thursday: 'Thursday',
+    friday: 'Friday',
+    saturday: 'Saturday',
+    sunday: 'Sunday',
+  },
+};
+
+// Approval is in-memory and scoped to the current learner namespace. Merely loading the app,
+// reading shelf summaries, or failing to fetch a corpus must not rewrite existing progress.
+const confirmedCanonicalEnglishProfiles = new Set<string>();
+
+export function isCanonicalEnglishCorpus(corpus: CompiledCorpus): boolean {
+  const legacy = LEGACY_ATOM_MIGRATIONS.en!;
+  if (corpus.lang !== 'en' || corpus.version !== 2 || corpus.audit?.closedTotal !== 4311 ||
+      !corpus.atoms || Object.keys(corpus.atoms).length !== 4311 || !Array.isArray(corpus.lessons)) return false;
+  return Object.entries(legacy).every(([lower, canonical]) => !corpus.atoms[lower] && Boolean(corpus.atoms[canonical])) &&
+    !corpus.lessons.some(lesson => lesson.w.some(id => Object.hasOwn(legacy, id)));
+}
+
+export function confirmCanonicalEnglishCorpus(corpus: CompiledCorpus): boolean {
+  if (!isCanonicalEnglishCorpus(corpus)) return false;
+  confirmedCanonicalEnglishProfiles.add(activeProfileNamespace);
+  return true;
+}
 
 export function migrateProgressAtomIds(snap: ProgressSnapshot, lang: LangId): ProgressSnapshot {
   const map = LEGACY_ATOM_MIGRATIONS[lang];
@@ -261,6 +288,7 @@ export function loadProgress(lang: LangId = 'zh'): ProgressSnapshot {
         todayLessons: typeof p.todayLessons === 'number' && Number.isFinite(p.todayLessons) && p.todayLessons >= 0 ? Math.floor(p.todayLessons) : 0,
         todayCompletedIds: cleanStrList(p.todayCompletedIds),
       };
+      if (lang !== 'en' || !confirmedCanonicalEnglishProfiles.has(activeProfileNamespace)) return loaded;
       const migrated = migrateProgressAtomIds(loaded, lang);
       if (migrated !== loaded && JSON.stringify(migrated) !== JSON.stringify(loaded)) {
         try {
@@ -863,7 +891,7 @@ export function buildZeroLeakQuiz(
       });
     } else if (
       idx === 1 &&
-      atom.ex?.[0] &&
+      isUsableExample(id, atom) && atom.ex?.[0] &&
       atom.ex[0].toLowerCase().includes(id.toLowerCase()) &&
       atom.ex[0].length > id.length + 2 &&
       inspectSentence(corpus, atom.ex[0], allowed).safe
