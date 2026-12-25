@@ -18,7 +18,7 @@ test('Phase7 exact source ledger preserves existing nine IDs, valid senses, rank
  const ids=new Set(source.records.map(q=>q.lang+':'+q.id));assert.equal(ids.size,9);
  for(const q of source.records){
   const d=load(q.lang),a=d.atoms[q.id],row=ledger.changes.find(c=>c.lang===q.lang&&c.id===q.id);
-  assert.ok(row&&a);assert.deepEqual(a,row.after);assert.equal(a.v,q.v);
+  assert.ok(row&&a);if(q.lang==='en'&&q.id==='medicine')assert.deepEqual(a,{...row.after,th:[],themeReview:'needs-theme-verification'});else assert.deepEqual(a,row.after);assert.equal(a.v,q.v);
   assert.equal(a.senseReview,'corrected-meaning-needs-reassessment');
   for(const field of ['r','t','a','parts','mc','up','prod','ex','exReview'])assert.deepEqual(a[field],row.before[field],q.id+' changed '+field);
   assert.equal(d.lessons.filter(l=>l.w.includes(q.id)).length,1);assert.equal(d.lessons.find(l=>l.w.includes(q.id)).id,row.lessonId);

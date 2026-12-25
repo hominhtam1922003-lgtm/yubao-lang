@@ -47,7 +47,7 @@ test('phase 1: audited tags and counts consistent, mixed revised lessons not fal
  assert.deepEqual(c.atoms.today.th,['time']);
  for(const t of c.themes){
    assert.equal(t.wordCount,Object.values(c.atoms).filter(a=>a.th?.includes(t.id)).length);
-   assert.equal(t.lessonCount,c.lessons.filter(l=>l.th===t.id).length);
+   assert.equal(t.lessonCount,c.lessons.filter(l=>l.w.every(id=>c.atoms[id].th.includes(t.id)&&!c.atoms[id].themeReview)).length);
  }
  for(const k of ['hospital','train','today','doctor','bus','cash','food','home','work']) {
    for(const l of c.lessons.filter(l=>l.w.includes(k))) if(l.th)assert.ok(l.w.every(id=>c.atoms[id].th.includes(l.th)));

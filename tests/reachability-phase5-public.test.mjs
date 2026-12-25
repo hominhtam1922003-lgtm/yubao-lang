@@ -1,3 +1,4 @@
+import {phase8LessonLayout} from './fixtures/topic-phase9-legacy-view.mjs';
 import {phase8,phase7LessonLayout} from './fixtures/phase8-legacy-view.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,7 +25,7 @@ test('Phase5 keeps seven old atom IDs, unique membership, historical lesson IDs 
   assert.equal(lessonPrerequisiteIssue(d,neo,new Set(q.parts)),null);
   for(const p of new Set(q.parts))assert.ok(lessonPrerequisiteIssue(d,neo,new Set(q.parts.filter(x=>x!==p))),q.id+' missing '+p);
   const oldEntry=ledger.lessonChanges.find(l=>l.atomId===q.id&&l.lang===q.lang);
-  assert.equal(old.id,oldEntry.oldLessonId);assert.equal(old.u,oldEntry.before.u);const later=q.lang==='ja'?phase8.lessonChanges.find(x=>x.oldId===old.id):null;const historical=later?.oldBefore??old;assert.equal(historical.tu,oldEntry.before.tu);assert.equal(historical.r,oldEntry.before.r);assert.equal(historical.t,oldEntry.before.t);if(later)assert.deepEqual(old,later.oldAfter);
+  assert.equal(old.id,oldEntry.oldLessonId);assert.equal(old.u,oldEntry.before.u);const later=q.lang==='ja'?phase8.lessonChanges.find(x=>x.oldId===old.id):null;const historical=later?.oldBefore??old;assert.equal(historical.tu,oldEntry.before.tu);assert.equal(historical.r,oldEntry.before.r);assert.equal(historical.t,oldEntry.before.t);if(later)assert.deepEqual(phase8LessonLayout(d).find(l=>l.id===old.id),later.oldAfter);
   for(const w of oldEntry.before.w.filter(w=>![...source.repairs,...laterSource.repairs].some(x=>x.lang===q.lang&&x.id===w&&x.oldLesson===q.oldLesson)))assert.ok(old.w.includes(w)||(later?.mode==='split'&&later.newLesson.w.includes(w)),q.id+' lost sibling '+w);
  }
  for(const q of source.quarantined){const d=load(q.lang),a=d.atoms[q.id],l=d.lessons.find(x=>x.w.includes(q.id));assert.equal(exactComponents(d,q.id),null);assert.ok(lessonPrerequisiteIssue(d,l,new Set(Object.keys(d.atoms))),q.id+' false sibling exposed');assert.deepEqual(a.parts,[])}

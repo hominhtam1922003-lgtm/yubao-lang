@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { compositionSummary } from './composition-summary.mjs';
+import { validateTopicCatalog } from './theme-integrity.mjs';
 
 const DATA_DIR = path.resolve(process.cwd(), 'public/data');
 const OUT_FILE = path.join(DATA_DIR, 'library-manifest.json');
@@ -24,6 +25,7 @@ for (const langId of LANG_ORDER) {
   const atoms = data.atoms || {};
   const lessons = Array.isArray(data.lessons) ? data.lessons : [];
   const themes = Array.isArray(data.themes) ? data.themes : [];
+  const topic=validateTopicCatalog(data);
 
   const tierCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
   let ttsMs70 = 0;
@@ -52,6 +54,7 @@ for (const langId of LANG_ORDER) {
     atomCount,
     lessonCount,
     themeCount: themes.length,
+    themeCoverage: {classified:topic.classified,unclassified:topic.unclassified,pendingVerification:topic.pending,fullLessons:topic.full,mixedOrUnclassifiedLessons:topic.mixed},
     ringCount: lessons.reduce((m, l) => Math.max(m, l.r || 1), 1),
     ringLabel: data.ringLabel ?? 'HSK',
     tierCounts,
@@ -90,6 +93,7 @@ const manifest = {
   totalBytes,
   verificationPolicy: {
     automatedChecked: totalAtoms,
+    themePendingVerification: entries.reduce((n,e)=>n+e.themeCoverage.pendingVerification,0),
     compositionPending: entries.reduce((n,e)=>n+e.compositionPending.pendingAtoms,0),
     note: "Storage/declared graph checks and component declarations are not semantic, native pronunciation, or mastery certification.",
     expertReviewed: 0,

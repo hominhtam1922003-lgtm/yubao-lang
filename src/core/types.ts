@@ -17,7 +17,8 @@ export interface CompiledAtom {
   mc: 'free' | 'bound' | 'paired' | 'redup';
   prod: number;
   up: string[]; // preview compound words unlocked by this root
-  th?: string[]; // thematic topic IDs
+  th?: string[]; // reviewed thematic topic IDs; [] means unclassified
+  themeReview?: 'needs-theme-verification'; // unclassified or uncertain; never a learner-facing topic
   mn?: string;   // visual/component/cultural memory note in Vietnamese
   parts?: string[]; // explicit Tier 1 constituent roots for non-CJK & compositional languages
   studyDistractors?: string[]; // contextual distractors, still restricted to mastered IDs

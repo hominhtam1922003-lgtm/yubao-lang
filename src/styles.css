@@ -9074,3 +9074,32 @@ opacity: 0.13;
   border-color: rgba(244, 208, 132, 0.45);
   background: rgba(244, 208, 132, 0.14);
 }
+
+/* A topic match has a word, explanation and three actions; retain readable text
+   when the screen is narrow instead of squeezing the explanation to one letter. */
+@media (max-width: 900px) {
+  .bk-search-row.bk-topic-row {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: 8px;
+    row-gap: 8px;
+  }
+  .bk-topic-row .bk-search-hz,
+  .bk-topic-row .bk-search-info {
+    grid-column: 1 / -1;
+    min-width: 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .bk-topic-row .bk-search-v {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .bk-topic-row .bk-mini-btn {
+    grid-column: 3;
+    justify-self: end;
+    max-width: 100%;
+  }
+}

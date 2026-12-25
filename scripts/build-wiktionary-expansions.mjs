@@ -7,8 +7,9 @@
  *   - Tier 2: Authentic 2-component compounds / phrasal verbs / Komposita / Jukugo built 100% from Tier 1 roots
  *   - Tier 3: Authentic 3-component phrases / collocations / compounds built 100% from Tier 1 roots
  *   - Tier 4: Authentic 4+ component idioms / expressions built 100% from Tier 1 roots
- *   - Semantic Auto-Classifier: assigns every entry to its exact real theme so lessons are NEVER jumbled!
+ *   - Theme metadata: unclassified unless an explicit source-backed topic was reviewed.
  */
+import {unreviewedThemeTags} from './theme-integrity.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -50,53 +51,7 @@ const POS_VI = {
   particle: 'Trợ từ',
 };
 
-// Map language -> theme IDs (matching existing lang-packs themes!)
-const LANG_THEME_MAP = {
-  en: {
-    greet: 'en-greet', num: 'en-time', family: 'en-family', food: 'en-food', home: 'en-daily',
-    travel: 'en-travel', nature: 'en-nature', body: 'en-body', work: 'en-work', culture: 'en-idiom',
-  },
-  'en-AU': {
-    greet: 'au-greet', num: 'au-daily', family: 'au-social', food: 'au-food', home: 'au-daily',
-    travel: 'au-travel', nature: 'au-nature', body: 'au-health', work: 'au-work', culture: 'au-slang',
-  },
-  ja: {
-    greet: 'ja-greet', num: 'ja-time', family: 'ja-family', food: 'ja-food', home: 'ja-daily',
-    travel: 'ja-travel', nature: 'ja-nature', body: 'ja-body', work: 'ja-work', culture: 'ja-culture',
-  },
-  ko: {
-    greet: 'ko-greet', num: 'ko-time', family: 'ko-family', food: 'ko-food', home: 'ko-daily',
-    travel: 'ko-travel', nature: 'ko-nature', body: 'ko-body', work: 'ko-work', culture: 'ko-culture',
-  },
-  th: {
-    greet: 'th-greet', num: 'th-time', family: 'th-family', food: 'th-food', home: 'th-daily',
-    travel: 'th-travel', nature: 'th-nature', body: 'th-body', work: 'th-work', culture: 'th-culture',
-  },
-  de: {
-    greet: 'de-greet', num: 'de-time', family: 'de-family', food: 'de-food', home: 'de-daily',
-    travel: 'de-travel', nature: 'de-nature', body: 'de-body', work: 'de-work', culture: 'de-culture',
-  },
-  fr: {
-    greet: 'fr-greet', num: 'fr-time', family: 'fr-family', food: 'fr-food', home: 'fr-daily',
-    travel: 'fr-travel', nature: 'fr-nature', body: 'fr-body', work: 'fr-work', culture: 'fr-culture',
-  },
-};
-
-function classifySemanticTheme(lang, viGloss, pos) {
-  const g = String(viGloss || '').toLowerCase();
-  const m = LANG_THEME_MAP[lang];
-  if (pos === 'intj' || pos === 'pron' || /\b(chào|cảm ơn|xin lỗi|tạm biệt|tôi|bạn|anh ấy|cô ấy|chúng tôi|vâng|không|làm ơn|chúc)\b/.test(g)) return m.greet;
-  if (pos === 'num' || /\b(số |một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|trăm|nghìn|ngày|tháng|tuần|giờ|phút|giây|hôm nay|ngày mai|hôm qua|sáng|trưa|chiều|tối|đêm|mùa|xuân|hạ|thu|đông|lịch|đồng hồ|sớm|muộn)\b/.test(g)) return m.num;
-  if (/\b(bố|cha|mẹ|má|anh|chị|em|ông|bà|con|vợ|chồng|gia đình|bạn bè|người|trẻ em|đàn ông|phụ nữ|cô gái|chàng trai|khách|hàng xóm)\b/.test(g)) return m.family;
-  if (/\b(ăn|uống|cơm|phở|bánh|thịt|cá|rau|trái cây|quả|táo|cam|chuối|sữa|trà|cà phê|nước|bia|rượu|đường|muối|canh|súp|nhà hàng|bếp|nấu|ngon|ngọt|cay|mặn|chua|đắng|đói|khát|trứng|gạo|mì)\b/.test(g)) return m.food;
-  if (/\b(xe|tàu|máy bay|sân bay|ga|đường|phố|cầu|khách sạn|bản đồ|vé|du lịch|thành phố|quốc gia|biển|đảo|công viên|chợ|cửa hàng|ngân hàng|bưu điện|đi lại|khởi hành|đến nơi|rẽ trái|rẽ phải)\b/.test(g)) return m.travel;
-  if (/\b(trời|mưa|nắng|gió|mây|tuyết|bão|sông|núi|rừng|cây|hoa|lá|cỏ|đất|đá|lửa|sao|trăng|mặt trời|chó|mèo|chim|ngựa|bò|gà|hổ|voi|thiên nhiên|môi trường|nóng|lạnh|ấm|mát)\b/.test(g)) return m.nature;
-  if (/\b(đầu|mắt|mũi|miệng|tai|tay|chân|tim|máu|tóc|răng|lưng|bụng|da|xương|bệnh|đau|sốt|ho|thuốc|bác sĩ|bệnh viện|khỏe|mệt|ngủ|nghỉ|thể thao|chạy|bơi)\b/.test(g)) return m.body;
-  if (/\b(học|trường|lớp|giáo viên|học sinh|sinh viên|sách|vở|bút|thi|điểm|viết|đọc|công việc|làm việc|văn phòng|công ty|giám đốc|nhân viên|lương|tiền|máy tính|mạng|điện thoại|họp|dự án|kinh doanh|mua|bán|giá)\b/.test(g)) return m.work;
-  if (/\b(nhà|phòng|cửa|bàn|ghế|giường|tủ|đèn|quần|áo|giày|mũ|túi|kính|chìa khóa|xà phòng|giặt|dọn|mở|đóng|mua sắm|màu|đỏ|xanh|vàng|trắng|đen)\b/.test(g)) return m.home;
-  return m.culture;
-}
-
+// Imported lexical entries do not receive guessed topic labels. Exact editorial evidence is separate.
 function loadFreqRank(filePath) {
   const map = new Map();
   if (!fs.existsSync(filePath)) return map;
@@ -773,7 +728,6 @@ for (const [lang, arr] of PACKS) {
       hv = item.gender === 'm' ? 'Giống đực (le)' : 'Giống cái (la)';
     }
     const p = item.ipa || item.rawWord;
-    const themeId = classifySemanticTheme(lang, item.v, item.pos);
     return {
       id: item.rawWord,
       t: item.t,
@@ -782,7 +736,7 @@ for (const [lang, arr] of PACKS) {
       v: item.v,
       hv,
       rad: item.rad || `Wiktionary CC-BY-SA · ${posVi}`,
-      th: [themeId],
+      ...unreviewedThemeTags(),
       ...(item.parts ? { parts: item.parts } : {}),
       ex: item.ex || makeNaturalExample(lang, item.rawWord, p, item.v),
     };

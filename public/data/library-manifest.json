@@ -1,12 +1,13 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2026-12-25T16:05:18.055Z",
+  "generatedAt": "2026-12-25T16:24:59.757Z",
   "languageCount": 8,
   "totalAtoms": 30450,
   "totalLessons": 10187,
-  "totalBytes": 14402535,
+  "totalBytes": 14675653,
   "verificationPolicy": {
     "automatedChecked": 30450,
+    "themePendingVerification": 12447,
     "compositionPending": 688,
     "note": "Storage/declared graph checks and component declarations are not semantic, native pronunciation, or mastery certification.",
     "expertReviewed": 0,
@@ -23,6 +24,13 @@
       "atomCount": 13345,
       "lessonCount": 4458,
       "themeCount": 16,
+      "themeCoverage": {
+        "classified": 13345,
+        "unclassified": 0,
+        "pendingVerification": 0,
+        "fullLessons": 1078,
+        "mixedOrUnclassifiedLessons": 3380
+      },
       "ringCount": 7,
       "ringLabel": "HSK",
       "tierCounts": {
@@ -31,8 +39,8 @@
         "3": 805,
         "4": 583
       },
-      "bytes": 6190970,
-      "sha256": "e391ee82a2f71d1eea31420822d35d2a847cd49c7e4f7ec92d0b657f93e57dbe",
+      "bytes": 6144775,
+      "sha256": "65ba41fcba74a47dcefb8fcf7a9d31199c6971a4a4ecc2102941389e8a80635e",
       "compositionPending": {
         "pendingAtoms": 0,
         "missingDeclaredAtoms": 0,
@@ -72,6 +80,13 @@
       "atomCount": 4311,
       "lessonCount": 1448,
       "themeCount": 11,
+      "themeCoverage": {
+        "classified": 1399,
+        "unclassified": 2912,
+        "pendingVerification": 2912,
+        "fullLessons": 137,
+        "mixedOrUnclassifiedLessons": 1311
+      },
       "ringCount": 4,
       "ringLabel": "CEFR",
       "tierCounts": {
@@ -80,8 +95,8 @@
         "3": 212,
         "4": 59
       },
-      "bytes": 1996504,
-      "sha256": "71cdd2efe66e6a29ac056d04f28e5606dcff1b8990f441f5c0ac758b906982d6",
+      "bytes": 2066769,
+      "sha256": "584adb0229c2895d2e30d4133165ccae07fb369171a1f067a3aee690ee88cb83",
       "compositionPending": {
         "pendingAtoms": 287,
         "missingDeclaredAtoms": 287,
@@ -121,6 +136,13 @@
       "atomCount": 1569,
       "lessonCount": 524,
       "themeCount": 14,
+      "themeCoverage": {
+        "classified": 149,
+        "unclassified": 1420,
+        "pendingVerification": 1420,
+        "fullLessons": 11,
+        "mixedOrUnclassifiedLessons": 513
+      },
       "ringCount": 4,
       "ringLabel": "Úc",
       "tierCounts": {
@@ -129,8 +151,8 @@
         "3": 52,
         "4": 14
       },
-      "bytes": 722479,
-      "sha256": "9b2942813cf9d37ead8e25e68187b558e5c9e6bd5d75393af9bcfbe021929f5b",
+      "bytes": 758754,
+      "sha256": "28d75d20454c241c10517cfdf5c49eeb0ec3fac963123348b29a7cb0ba3f4c61",
       "compositionPending": {
         "pendingAtoms": 39,
         "missingDeclaredAtoms": 39,
@@ -170,6 +192,13 @@
       "atomCount": 2563,
       "lessonCount": 870,
       "themeCount": 11,
+      "themeCoverage": {
+        "classified": 2196,
+        "unclassified": 367,
+        "pendingVerification": 367,
+        "fullLessons": 347,
+        "mixedOrUnclassifiedLessons": 523
+      },
       "ringCount": 4,
       "ringLabel": "JLPT",
       "tierCounts": {
@@ -178,8 +207,8 @@
         "3": 198,
         "4": 76
       },
-      "bytes": 1304789,
-      "sha256": "64f10a30c454b14a250c3e402d3867ff88a8a0504dc8747c874a7dc2bdf16936",
+      "bytes": 1310919,
+      "sha256": "219066d8c8c8ab82b221b4de0980f84fa054220fe3699f4b08d4590c90690fa5",
       "compositionPending": {
         "pendingAtoms": 245,
         "missingDeclaredAtoms": 245,
@@ -219,6 +248,13 @@
       "atomCount": 2764,
       "lessonCount": 922,
       "themeCount": 11,
+      "themeCoverage": {
+        "classified": 355,
+        "unclassified": 2409,
+        "pendingVerification": 2409,
+        "fullLessons": 20,
+        "mixedOrUnclassifiedLessons": 902
+      },
       "ringCount": 4,
       "ringLabel": "TOPIK",
       "tierCounts": {
@@ -227,8 +263,8 @@
         "3": 240,
         "4": 83
       },
-      "bytes": 1285031,
-      "sha256": "72c347d00f98fec48bb99c38fa47acccbe76f370e38a839cf4e0d83bbed01b32",
+      "bytes": 1352023,
+      "sha256": "1d5496e75f5f6d595b06cd993c9ddc115cd62256776d778a1af68e72c920e2aa",
       "compositionPending": {
         "pendingAtoms": 30,
         "missingDeclaredAtoms": 30,
@@ -268,6 +304,13 @@
       "atomCount": 1852,
       "lessonCount": 618,
       "themeCount": 11,
+      "themeCoverage": {
+        "classified": 237,
+        "unclassified": 1615,
+        "pendingVerification": 1615,
+        "fullLessons": 25,
+        "mixedOrUnclassifiedLessons": 593
+      },
       "ringCount": 4,
       "ringLabel": "Cấp",
       "tierCounts": {
@@ -276,8 +319,8 @@
         "3": 47,
         "4": 12
       },
-      "bytes": 1058470,
-      "sha256": "17344df4c912a5f9f81c987cd42238dd2b735ff7f709f47b2e7918c2c88e3946",
+      "bytes": 1103636,
+      "sha256": "91eb11e2f45e4bfef92bdda99b0f89b5d084b45fe7b0f84e76015641e364b8f7",
       "compositionPending": {
         "pendingAtoms": 7,
         "missingDeclaredAtoms": 7,
@@ -317,6 +360,13 @@
       "atomCount": 2199,
       "lessonCount": 732,
       "themeCount": 10,
+      "themeCoverage": {
+        "classified": 186,
+        "unclassified": 2013,
+        "pendingVerification": 2013,
+        "fullLessons": 11,
+        "mixedOrUnclassifiedLessons": 721
+      },
       "ringCount": 4,
       "ringLabel": "Goethe",
       "tierCounts": {
@@ -325,8 +375,8 @@
         "3": 42,
         "4": 12
       },
-      "bytes": 1068278,
-      "sha256": "5d4095da0143ec76dc1870db9aa4c158b8da73740514b2e575218c5c09fc9cf5",
+      "bytes": 1119287,
+      "sha256": "109aa2fc64f6323d35b8d379b19f268ddb7f2ede39218612f10ceea5099268cb",
       "compositionPending": {
         "pendingAtoms": 36,
         "missingDeclaredAtoms": 36,
@@ -366,6 +416,13 @@
       "atomCount": 1847,
       "lessonCount": 615,
       "themeCount": 10,
+      "themeCoverage": {
+        "classified": 136,
+        "unclassified": 1711,
+        "pendingVerification": 1711,
+        "fullLessons": 9,
+        "mixedOrUnclassifiedLessons": 606
+      },
       "ringCount": 4,
       "ringLabel": "DELF",
       "tierCounts": {
@@ -374,8 +431,8 @@
         "3": 24,
         "4": 12
       },
-      "bytes": 776014,
-      "sha256": "0a2f1130f2e0a5bed141ebde8d4843f96156c172a8d00b0a6458d56b17035f65",
+      "bytes": 819490,
+      "sha256": "44f7bfc7c1c076a4c493c06b9abab7b305a628791706f5c0dd35c235a1666c76",
       "compositionPending": {
         "pendingAtoms": 44,
         "missingDeclaredAtoms": 44,

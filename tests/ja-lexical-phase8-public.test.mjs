@@ -1,3 +1,4 @@
+import {phase8LessonLayout} from './fixtures/topic-phase9-legacy-view.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -36,7 +37,7 @@ test('Three wholly moved old IDs/u/w retained, six residual lesson IDs/u/tu/orde
  const unaffected=d.lessons.map(l=>l.id).filter(id=>!newIds.has(id)&&!relocated.has(id));assert.deepEqual(unaffected,oldOrder.filter(id=>!relocated.has(id)));
  assert.ok(oldOrder.every(id=>d.lessons.some(l=>l.id===id)));
  for(const m of moves){
-  const old=d.lessons.find(l=>l.id===m.oldId),neo=d.lessons.find(l=>l.id===m.newLesson.id);assert.deepEqual(old,m.oldAfter);assert.deepEqual(neo,m.newLesson);
+  const old=d.lessons.find(l=>l.id===m.oldId),neo=d.lessons.find(l=>l.id===m.newLesson.id);const prior=phase8LessonLayout(d);assert.deepEqual(prior.find(l=>l.id===old.id),m.oldAfter);assert.deepEqual(prior.find(l=>l.id===neo.id),m.newLesson);
   assert.equal(old.u,m.oldBefore.u);assert.equal(old.r,m.oldBefore.r);
   assert.equal(neo.r,1);assert.equal(neo.t,1);assert.ok(d.lessons.indexOf(neo)<d.lessons.findIndex(l=>l.r===1&&l.t===2));
   if(m.mode==='relocate'){assert.equal(old.id,neo.id);assert.deepEqual(old.w,m.oldBefore.w);assert.notEqual(old.t,m.oldBefore.t);assert.deepEqual(old.br,[]);}

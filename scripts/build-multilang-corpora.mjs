@@ -6,6 +6,7 @@
  *   - Algorithm 2: Kernel-Bridge Lesson Sequencing (3-word connected pages, bridge tags, theme tags, prod/up graph)
  *   - Strict Quality Gate: 0 Yubao leftovers, 0 missing phonetics/meanings/examples, 0 component leaks.
  */
+import {normalizeThemeTags,sharedThemeIds,unreviewedThemeTags} from './theme-integrity.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { EN_EXTRA_ENTRIES, EN_THEMES } from './lang-packs/en-extra.mjs';
@@ -80,7 +81,6 @@ function compileLanguageBook({
 }) {
   const t0 = Date.now();
   const atomsMap = new Map();
-  const defaultThemeId = themesMeta[0].id;
   const validThemeIds = new Set(themesMeta.map((t) => t.id));
 
   // 1. Insert curated/source entries (deduplicated, sanitized)
@@ -89,9 +89,7 @@ function compileLanguageBook({
     if (!id) continue;
     const t = Math.min(4, Math.max(1, Number(e.t) || 1));
     const r = Math.min(4, Math.max(1, Number(e.r) || 1));
-    const thList = (Array.isArray(e.th) && e.th.length ? e.th : [defaultThemeId]).filter((x) =>
-      validThemeIds.has(x),
-    );
+    const themeMeta = normalizeThemeTags(e.th, validThemeIds, e.themeReview);
     const exRaw = Array.isArray(e.ex) && e.ex[0] ? e.ex : null;
     const ex = exRaw
       ? [scrubThirdParty(exRaw[0]), scrubThirdParty(exRaw[1] || ''), scrubThirdParty(exRaw[2] || ''), '']
@@ -118,7 +116,7 @@ function compileLanguageBook({
       mc: 'free',
       prod: 0,
       up: [],
-      th: thList.length ? thList : [defaultThemeId],
+      ...themeMeta,
       mn: e.mn ? scrubThirdParty(e.mn) : undefined,
       parts: Array.isArray(e.parts) && e.parts.length ? [...new Set(e.parts)] : undefined,
       ex,
@@ -292,7 +290,7 @@ function compileLanguageBook({
         globalUnit++;
         tierUnitCounter[tier]++;
         const ids = ch.map((x) => x.id);
-        const primaryTheme = ch[0].th[0] || defaultThemeId;
+        const primaryTheme = sharedThemeIds(ch)[0];
 
         let bt = 'root';
         let br = [];
@@ -305,7 +303,7 @@ function compileLanguageBook({
             bt = 'shared';
             br = shared.slice(0, 3);
             bridgeHits[tier][0]++;
-          } else if (prevChunk[0].th[0] === primaryTheme) {
+          } else if (primaryTheme && sharedThemeIds(prevChunk).includes(primaryTheme)) {
             bt = 'coocc';
             br = prevChunk.map((x) => x.id).slice(0, 2);
             bridgeHits[tier][0]++;
@@ -333,7 +331,7 @@ function compileLanguageBook({
           w: ids,
           bt,
           br,
-          th: primaryTheme,
+          ...(primaryTheme ? {th:primaryTheme} : {}),
         });
         prevChunk = ch;
       }
@@ -366,6 +364,7 @@ function compileLanguageBook({
       prod: a.prod,
       up: a.up,
       th: a.th,
+      ...(a.themeReview ? {themeReview:a.themeReview} : {}),
     };
     if (a.mn) outAtom.mn = a.mn;
     if (a.parts && a.parts.length) outAtom.parts = a.parts;
@@ -374,7 +373,7 @@ function compileLanguageBook({
   }
 
   for (const l of lessons) {
-    if (l.th) themeLessonCount.set(l.th, (themeLessonCount.get(l.th) || 0) + 1);
+    for (const themeId of sharedThemeIds(l.w.map(id=>atomsObj[id]))) themeLessonCount.set(themeId,(themeLessonCount.get(themeId)||0)+1);
   }
 
   const themes = themesMeta.map((tm) => ({
@@ -433,19 +432,7 @@ function compileLanguageBook({
 // =========================================================================
 // BUILD ENGLISH (`en`) from yubao-lang/content/en/stage-1..4 + EN_EXTRA_ENTRIES
 // =========================================================================
-function classifyEnTheme(w) {
-  const txt = `${w.text} ${w.meaningVi} ${w.example?.target || ''}`.toLowerCase();
-  if (/hello|greet|thank|sorry|welcome|please|goodbye|introduce|excuse/.test(txt)) return 'greeting';
-  if (/airport|hotel|train|bus|flight|ticket|travel|road|street|map|trip|passport|station/.test(txt)) return 'travel';
-  if (/food|eat|drink|coffee|tea|water|bread|cook|restaurant|breakfast|dinner|fruit|cake|meal|kitchen/.test(txt)) return 'food';
-  if (/computer|internet|data|digital|software|code|system|network|science|technology|phone|screen/.test(txt)) return 'tech';
-  if (/work|office|job|company|business|manager|career|project|meeting|salary|client|team|market/.test(txt)) return 'work';
-  if (/school|study|learn|book|read|write|exam|teacher|student|university|knowledge|language|research/.test(txt)) return 'study';
-  if (/sun|rain|tree|flower|river|mountain|ocean|weather|nature|environment|climate|forest|animal/.test(txt)) return 'nature';
-  if (/family|mother|father|friend|child|people|love|happy|feel|emotion|person|neighbor|host/.test(txt)) return 'people';
-  return 'study';
-}
-
+// Imported headwords need explicit source-matched semantic evidence; do not infer from a substring.
 function loadEnEntries() {
   const entries = [...EN_EXTRA_ENTRIES, ...EN_EXPANSION_ENTRIES];
   const seen = new Set(entries.map((e) => e.id.toLowerCase()));
@@ -479,7 +466,6 @@ function loadEnEntries() {
       else if (words.length === 3) tier = 3;
       else if (words.length === 2 || isDerived) tier = 2;
 
-      const theme = words.length >= 3 ? 'collocation' : words.length === 2 ? 'phrasal' : classifyEnTheme(w);
       const posLabel = posMap[String(w.pos || '').toLowerCase()] || String(w.pos || 'Từ vựng');
       const exTarget = scrubThirdParty(w.example?.target || `I use "${id}" in daily English.`);
       const exVi = scrubThirdParty(w.example?.vi || w.meaningVi);
@@ -492,7 +478,7 @@ function loadEnEntries() {
         v: scrubThirdParty(w.meaningVi),
         hv: posLabel,
         rad: words.length >= 2 ? `Cụm ${words.length} từ` : isDerived ? 'Từ phái sinh / Ghép' : 'Từ gốc đơn',
-        th: [theme],
+        ...unreviewedThemeTags(),
         ex: [exTarget, String(w.phonetic || ''), exVi],
       });
     }
@@ -503,19 +489,6 @@ function loadEnEntries() {
 // =========================================================================
 // BUILD JAPANESE (`ja`) from yubao-lang/content/ja/stage-1..4 + JA_EXTRA_ENTRIES + Kanji Closure
 // =========================================================================
-function classifyJaTheme(w) {
-  const txt = `${w.text} ${w.meaningVi} ${w.example?.vi || ''}`.toLowerCase();
-  if (/chào|cảm ơn|xin lỗi|ngủ ngon|tạm biệt|kính/.test(txt)) return 'greeting';
-  if (/ăn|uống|cơm|trà|nước|bánh|quán|nhà hàng|cà phê|ngon|thịt|cá|mì/.test(txt)) return 'food';
-  if (/tàu|ga|xe|máy bay|sân bay|khách sạn|du lịch|đường|đi|đến/.test(txt)) return 'travel';
-  if (/học|trường|sách|thi|thầy|cô|lớp|thư viện|chữ|tiếng|ngôn ngữ/.test(txt)) return 'study';
-  if (/công ty|việc|họp|văn phòng|kinh tế|nghề|tiền|giá|mua|bán/.test(txt)) return 'work';
-  if (/ngày|tháng|năm|giờ|tuần|sáng|tối|đêm|mùa|mưa|nắng|thời tiết/.test(txt)) return 'time';
-  if (/gia đình|mẹ|cha|bạn|người|anh|chị|em|con|tên/.test(txt)) return 'people';
-  if (/nhà|phòng|cửa|thuốc|bệnh|khỏe|mặc|áo/.test(txt)) return 'life';
-  return 'culture';
-}
-
 function loadJaEntries() {
   const entries = [...JA_EXTRA_ENTRIES];
   const seen = new Set(entries.map((e) => e.id));
@@ -560,7 +533,7 @@ function loadJaEntries() {
         hv: hv || (ks.length === 0 ? 'Thuần Nhật / Kana' : ''),
         rad: firstRad,
         parts: ks.length >= 2 ? [...new Set(ks)] : undefined,
-        th: [classifyJaTheme(w)],
+        ...unreviewedThemeTags(),
         ex: [exTarget, exRead, exVi],
       });
     }

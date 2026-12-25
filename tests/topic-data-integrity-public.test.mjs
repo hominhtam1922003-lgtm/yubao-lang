@@ -1,0 +1,55 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import crypto from 'node:crypto';import {execFileSync} from 'node:child_process';import {build} from 'esbuild';
+import {normalizeThemeTags,unreviewedThemeTags,sharedThemeIds,validateTopicCatalog,summarizeTopicCatalog} from '../scripts/theme-integrity.mjs';
+const read=f=>JSON.parse(fs.readFileSync(f,'utf8')),proof=read('tests/fixtures/topic-phase9-public.json'),manifest=read('public/data/library-manifest.json');
+const load=l=>read('public/data/'+l+'-world-compiled.json'),sha=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex'),rawSha=b=>crypto.createHash('sha256').update(b).digest('hex'),omit=(o,keys)=>Object.fromEntries(Object.entries(o).filter(([k])=>!keys.includes(k)));
+async function mod(entry){const out=await build({entryPoints:[entry],bundle:true,format:'esm',platform:'node',write:false});return import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'))}
+const {atomMatchesTheme,lessonMatchesTheme,themeCoverage,verifiedThemeReviewIds,topicReviewMasteredAtoms,planThemeLessons,studyGate}=await mod('src/core/lessonIntegrity.ts');
+const {evaluateLessons}=await mod('src/core/worldStore.ts');
+test('All exact Phase9 30,450 atom non-theme fields, identities and 10,187 lesson IDs/order/coordinates/bridges, registry metadata unchanged',()=>{
+ let total=0,lessons=0,pending=0,classified=0,complete=0;
+ for(const [lang,p] of Object.entries(proof.languages)){
+  const d=load(lang),m=manifest.languages.find(x=>x.id===lang),actual=validateTopicCatalog(d);
+  assert.equal(rawSha(fs.readFileSync('public/data/'+lang+'-world-compiled.json')),p.afterSHA);
+  assert.equal(sha(Object.keys(d.atoms)),p.identityDigest);
+  assert.equal(sha(Object.entries(d.atoms).map(([id,a])=>[id,omit(a,['th','themeReview'])])),p.nonThemeAtomDigest);
+  assert.equal(sha(d.lessons.map(l=>omit(l,['th']))),p.nonThemeLessonsDigest);
+  assert.equal(sha(d.themes.map(t=>omit(t,['wordCount','lessonCount']))),p.nonThemeRegistryDigest);
+  assert.equal(sha(omit(d,['atoms','lessons','themes'])),p.nonThemeCorpusDigest);
+  assert.deepEqual(actual,p.after);assert.deepEqual(themeCoverage(d),{classified:actual.classified,unclassified:actual.unclassified,pendingVerification:actual.pending});
+  assert.deepEqual(m.themeCoverage,{classified:actual.classified,unclassified:actual.unclassified,pendingVerification:actual.pending,fullLessons:actual.full,mixedOrUnclassifiedLessons:actual.mixed});
+  for(const t of d.themes){assert.equal(t.wordCount,Object.keys(d.atoms).filter(id=>atomMatchesTheme(d,id,t.id)).length);assert.equal(t.lessonCount,d.lessons.filter(l=>lessonMatchesTheme(d,l,t.id)).length);}
+  for(const l of d.lessons)if(l.th)assert.ok(lessonMatchesTheme(d,l,l.th));
+  for(const [id] of p.pending){const a=d.atoms[id];assert.deepEqual(a.th,[]);assert.equal(a.themeReview,'needs-theme-verification');}
+  total+=Object.keys(d.atoms).length;lessons+=d.lessons.length;classified+=actual.classified;pending+=actual.pending;complete+=actual.full;
+ }
+ assert.deepEqual([total,lessons,classified,pending,complete],[30450,10187,18003,12447,1638]);assert.equal(manifest.verificationPolicy.themePendingVerification,12447);
+ assert.equal(proof.expectedTotals.lessonPrimaryChanges,8478);assert.equal(proof.held.length,46);assert.equal(proof.protected.length,30);
+});
+test('47 exact verified anchors remain tagged; 46 source collisions and 30 Phase7/8 protected records retain their existing topic labels',()=>{
+ assert.equal(proof.anchors.length,47);
+ for(const q of proof.anchors){const a=load(q.lang).atoms[q.id];assert.equal(a.v,q.expectedGloss);assert.deepEqual(a.th,q.after);assert.ok(!a.themeReview&&q.source.startsWith('https://'));}
+ for(const q of [...proof.held,...proof.protected]){const a=load(q.lang).atoms[q.id];assert.deepEqual(a.th,q.existingTags??q.tags);assert.ok(!a.themeReview);}
+ const a=load('en').atoms.medicine;assert.deepEqual(a.th,[]);assert.equal(a.themeReview,'needs-theme-verification');assert.equal(a.senseReview,'corrected-meaning-needs-reassessment');assert.match(a.v,/thuốc chữa bệnh.*y học/);
+});
+test('Actual topic matches count only all-member lessons, mixed known-word review has no sibling/legacy leaks and normal route remains valid',()=>{
+ const d=load('en-AU'),ids=Object.keys(d.atoms).filter(id=>atomMatchesTheme(d,id,'health')),mixed=d.lessons.find(l=>l.w.some(id=>ids.includes(id))&&!lessonMatchesTheme(d,l,'health'));
+ assert.ok(mixed);const target=mixed.w.find(id=>ids.includes(id)),i=d.lessons.indexOf(mixed),prior=d.lessons.slice(0,i),known=new Set(prior.flatMap(l=>l.w));known.add(target);
+ const progress={verifiedAtoms:[...known],provisionalAtoms:[],demotedAtoms:[],completedLessonIds:prior.map(l=>l.id),blitzRings:[],bookmarkedAtoms:[target],fsrsDueByAtom:{},xp:1234,activeDates:[],todayDate:'',todayLessons:0};
+ const before=JSON.stringify(progress),state=evaluateLessons(d,progress,'ring-wave').statusByLesson,safe=topicReviewMasteredAtoms(d,progress),p=planThemeLessons(d,'health',known,state,'ring-wave',0,safe),deck=verifiedThemeReviewIds(d,'health',safe);
+ assert.equal(p.matchingLessons.length,d.themes.find(t=>t.id==='health').lessonCount);assert.ok(!p.matchingLessons.includes(mixed));assert.ok(deck.every(id=>known.has(id)&&atomMatchesTheme(d,id,'health')));
+ for(const sibling of mixed.w.filter(id=>id!==target&&!known.has(id)))assert.ok(!deck.includes(sibling));assert.equal(JSON.stringify(progress),before);
+ const empty=planThemeLessons(d,'not-real',known,state,'ring-wave');assert.equal(empty.matchCount,0);assert.equal(empty.starterLesson,null);assert.equal(empty.foundationLesson,null);assert.equal(empty.reviewOnly,false);
+});
+test('Future compiler fails closed for fake prefixed, missing, or unreviewed topics and no unknown-as-greeting/coocc fallback',()=>{
+ const valid=new Set(['greeting','travel','food']);
+ assert.deepEqual(normalizeThemeTags(['en-greet'],valid),{th:[],themeReview:'needs-theme-verification'});assert.deepEqual(normalizeThemeTags([],valid),unreviewedThemeTags());assert.deepEqual(normalizeThemeTags(undefined,valid),unreviewedThemeTags());
+ assert.deepEqual(normalizeThemeTags(['travel','travel','invented'],valid),{th:['travel']});assert.deepEqual(normalizeThemeTags(['food'],valid,'needs-theme-verification'),unreviewedThemeTags());
+ assert.deepEqual(sharedThemeIds([{th:['travel']},{th:['greeting']}]),[]);assert.deepEqual(sharedThemeIds([{th:['travel','food']},{th:['travel']}]),['travel']);
+ assert.deepEqual(sharedThemeIds([{th:[]},{th:[]}]),[]);assert.deepEqual(sharedThemeIds([{th:['travel'],themeReview:'needs-theme-verification'},{th:['travel']}]),[]);
+ const compiler=fs.readFileSync('scripts/build-multilang-corpora.mjs','utf8'),miner=fs.readFileSync('scripts/build-wiktionary-expansions.mjs','utf8');
+ assert.match(compiler,/normalizeThemeTags\(e.th, validThemeIds, e.themeReview\)/);assert.match(compiler,/primaryTheme && sharedThemeIds\(prevChunk\).includes\(primaryTheme\)/);assert.ok(!compiler.includes('defaultThemeId')&&!compiler.includes('classifyEnTheme')&&!compiler.includes('classifyJaTheme'));assert.ok(!miner.includes('LANG_THEME_MAP')&&!miner.includes('classifySemanticTheme'));assert.match(miner,/\.\.\.unreviewedThemeTags\(\)/);
+});
+test('All production topic metadata audited and old public audio manifest retained exactly',()=>{
+ assert.equal(rawSha(fs.readFileSync('public/data/audio-manifest.json','utf8').replaceAll(String.fromCharCode(13,10),String.fromCharCode(10))),proof.audioManifestSHA);
+ const audit=execFileSync(process.execPath,['scripts/audit-topic-integrity.mjs'],{encoding:'utf8'});assert.match(audit,/Topic metadata integrity verified across the eight books/);
+});

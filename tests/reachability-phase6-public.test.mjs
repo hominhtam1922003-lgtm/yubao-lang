@@ -1,3 +1,4 @@
+import {phase8LessonLayout} from './fixtures/topic-phase9-legacy-view.mjs';
 import {phase8,phase7LessonLayout} from './fixtures/phase8-legacy-view.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,7 +23,7 @@ test('Phase6 exact evidence-backed 19 previously existing atom IDs, no duplicate
   assert.equal(isUsableExample(q.id,a),true,q.id+' original short example');assert.equal(inspectSentence(d,a.ex[0],new Set([...before,q.id])).safe,true,q.id+' unsafe example');
   assert.equal(lessonPrerequisiteIssue(d,neo,new Set(q.parts)),null);for(const p of new Set(q.parts))assert.ok(lessonPrerequisiteIssue(d,neo,new Set(q.parts.filter(x=>x!==p))));
   const move=ledger.lessonChanges.find(l=>l.atomId===q.id&&l.lang===q.lang);
-  assert.equal(old.id,move.oldLessonId);assert.equal(old.u,move.before.u);const later=q.lang==='ja'?phase8.lessonChanges.find(x=>x.oldId===old.id):null;const historical=later?.oldBefore??old;assert.equal(historical.tu,move.before.tu);assert.equal(historical.r,move.before.r);assert.equal(historical.t,move.before.t);if(later)assert.deepEqual(old,later.oldAfter);
+  assert.equal(old.id,move.oldLessonId);assert.equal(old.u,move.before.u);const later=q.lang==='ja'?phase8.lessonChanges.find(x=>x.oldId===old.id):null;const historical=later?.oldBefore??old;assert.equal(historical.tu,move.before.tu);assert.equal(historical.r,move.before.r);assert.equal(historical.t,move.before.t);if(later)assert.deepEqual(phase8LessonLayout(d).find(l=>l.id===old.id),later.oldAfter);
   for(const w of move.before.w.filter(w=>!source.repairs.some(x=>x.lang===q.lang&&x.id===w&&x.oldLesson===q.oldLesson)))assert.ok(old.w.includes(w)||(later?.mode==='split'&&later.newLesson.w.includes(w)),q.id+' lost sibling '+w);
  }
  const j=load('ja');assert.equal(inspectSentence(j,'ひらがな？',new Set(['ひらがな'])).safe,true);assert.equal(inspectSentence(j,'ひらがな？',new Set()).safe,false);assert.equal(inspectSentence(j,'ひらがな と 未知',new Set(['ひらがな'])).safe,false);

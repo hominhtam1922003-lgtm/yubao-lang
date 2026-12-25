@@ -50,29 +50,98 @@ export function studyGate(
   return null;
 }
 
+/** Empty or pending theme metadata does not remove a word from ordinary lessons. */
+export function atomMatchesTheme(corpus: CompiledCorpus, atomId: string, themeId: string): boolean {
+  if (!themeId || (corpus.themes?.length && !corpus.themes.some(theme => theme.id === themeId))) return false;
+  const atom = corpus.atoms[atomId];
+  return Boolean(atom && !atom.themeReview && atom.th?.includes(themeId));
+}
+
+/** A theme may guide a lesson only when every word belongs to that theme. */
+export function lessonMatchesTheme(corpus: CompiledCorpus, lesson: CompiledLesson, themeId: string): boolean {
+  return lesson.w.length > 0 && lesson.w.every(id => atomMatchesTheme(corpus, id, themeId));
+}
+
+export function themeCoverage(corpus: CompiledCorpus) {
+  const valid = new Set((corpus.themes ?? []).map(t => t.id));
+  let classified = 0, pendingVerification = 0;
+  for (const atom of Object.values(corpus.atoms)) {
+    if (atom.themeReview) pendingVerification++;
+    else if (atom.th?.some(t => valid.has(t))) classified++;
+  }
+  return { classified, unclassified: Object.keys(corpus.atoms).length - classified, pendingVerification };
+}
+
+/** Historical Blitz grants alone are not proof for a new topic review session. */
+export function topicReviewMasteredAtoms(corpus: CompiledCorpus, progress: Pick<ProgressSnapshot, 'verifiedAtoms' | 'demotedAtoms' | 'provisionalAtoms' | 'blitzRings' | 'completedLessonIds'>): Set<string> {
+  const learned = masteredAtoms(progress);
+  const provisional = new Set(progress.provisionalAtoms);
+  const oldBlitz = new Set(progress.blitzRings);
+  const completed = new Set(progress.completedLessonIds);
+  const confirmed = new Set(corpus.lessons.filter(l => completed.has(l.id)).flatMap(l => l.w));
+  return new Set([...learned].filter(id => corpus.atoms[id] && !provisional.has(id) && (!oldBlitz.has(corpus.atoms[id].r) || confirmed.has(id))));
+}
+/** Word-only review must not open a mixed lesson, teach unknown siblings, or count as mastery. */
+export function verifiedThemeReviewIds(corpus: CompiledCorpus, themeId: string, learned: ReadonlySet<string>, tierFilter = 0): string[] {
+  return Object.keys(corpus.atoms).filter(id => {
+    const a = corpus.atoms[id];
+    if (!learned.has(id) || !atomMatchesTheme(corpus, id, themeId) || (tierFilter && a.t !== tierFilter)) return false;
+    const parts = exactComponents(corpus, id);
+    return parts !== null && parts.every(p => learned.has(p));
+  });
+}
+
+/** Topic flashcards are a reading/review session only, never a progress or XP action. */
+export function advanceTopicReview(ids: readonly string[], reviewed: readonly string[], current: string, again: boolean): { reviewed: string[]; lastAgainId: string | null } {
+  const allowed = new Set(ids);
+  const safe = [...new Set(reviewed.filter(id => allowed.has(id)))];
+  if (!allowed.has(current)) return { reviewed: safe, lastAgainId: null };
+  return again
+    ? { reviewed: safe.filter(id => id !== current), lastAgainId: current }
+    : { reviewed: [...new Set([...safe, current])], lastAgainId: null };
+}
 export interface ThemePlan {
   starterLesson: CompiledLesson | null;
   foundationLesson: CompiledLesson | null;
   matchingLessons: CompiledLesson[];
   matchCount: number;
+  reviewedWordCount: number;
+  mixedTaggedCount: number;
+  completedMatchingLessons: number;
+  pendingMatchingLessons: number;
+  structuralPendingLessons: number;
   reviewOnly: boolean;
 }
 
 /** Topic is a goal, not an exemption from the common lesson gate. */
 export function planThemeLessons(
   corpus: CompiledCorpus, themeId: string, learned: ReadonlySet<string>,
-  statuses: ReadonlyMap<string, LessonVisualStatus>, mode: LockMode, tierFilter = 0,
+  statuses: ReadonlyMap<string, LessonVisualStatus>, mode: LockMode, tierFilter = 0, reviewLearned: ReadonlySet<string> = learned,
 ): ThemePlan {
   const ordered = studyOrder(corpus, mode);
-  const matchingLessons = ordered.filter((l) => (!tierFilter || l.t === tierFilter) &&
-    l.w.length > 0 && l.w.every((id) => corpus.atoms[id]?.th?.includes(themeId)));
-  const matchCount = ordered.reduce((n, l) => n + ((!tierFilter || l.t === tierFilter) ?
-    l.w.filter((id) => corpus.atoms[id]?.th?.includes(themeId)).length : 0), 0);
-  const match = matchingLessons.find((l) => l.w.some((id) => !learned.has(id)) && !studyGate(corpus, l, learned, statuses));
-  const review = matchingLessons.find((l) => l.w.every((id) => learned.has(id)) && !studyGate(corpus, l, learned, statuses));
-  const foundation = ordered.find((l) => l.w.some((id) => !learned.has(id)) && !studyGate(corpus, l, learned, statuses));
-  return { starterLesson: match ?? (!foundation ? review ?? null : null), foundationLesson: foundation ?? null,
-    matchingLessons, matchCount, reviewOnly: Boolean(!match && !foundation && review) };
+  const matchingLessons = ordered.filter(l => (!tierFilter || l.t === tierFilter) && lessonMatchesTheme(corpus, l, themeId));
+  const taggedIds = Object.keys(corpus.atoms).filter(id => (!tierFilter || corpus.atoms[id].t === tierFilter) && atomMatchesTheme(corpus, id, themeId));
+  const fullyThemedIds = new Set(matchingLessons.flatMap(l => l.w));
+  const eligible = (l: CompiledLesson) => !studyGate(corpus, l, learned, statuses);
+  const structurallyValid = (l: CompiledLesson) => l.w.every(id => corpus.atoms[id]?.t === l.t && exactComponents(corpus, id) !== null);
+  const reviewIds = new Set(verifiedThemeReviewIds(corpus, themeId, reviewLearned, tierFilter));
+  const completed = matchingLessons.filter(l => l.w.every(id => reviewIds.has(id)) && eligible(l));
+  const structuralPendingLessons = matchingLessons.filter(l => !structurallyValid(l)).length;
+  const pendingMatchingLessons = matchingLessons.length - completed.length;
+  const unfinishedValid = matchingLessons.filter(l => structurallyValid(l) && l.w.some(id => !learned.has(id)));
+  const match = unfinishedValid.find(eligible);
+  const reviewOnly = matchingLessons.length > 0 && pendingMatchingLessons === 0;
+  // No homogeneous lesson is not a learner lock. Do not invent a themed foundation or route to arbitrary content.
+  // Once every complete themed lesson is verified, offer explicit review instead of unrelated continued study.
+  const foundation = !match && unfinishedValid.length > 0
+    ? ordered.find(l => l.w.some(id => !learned.has(id)) && eligible(l)) ?? null : null;
+  return {
+    starterLesson: match ?? null, foundationLesson: foundation,
+    matchingLessons, matchCount: taggedIds.length,
+    reviewedWordCount: reviewIds.size,
+    mixedTaggedCount: taggedIds.filter(id => !fullyThemedIds.has(id)).length,
+    completedMatchingLessons: completed.length, pendingMatchingLessons, structuralPendingLessons, reviewOnly,
+  };
 }
 
 /** Verification is conservative: unrecognized lexical tokens are not a pass.

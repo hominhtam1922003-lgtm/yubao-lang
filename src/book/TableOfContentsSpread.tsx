@@ -57,7 +57,7 @@ import {
 } from '../core/worldStore';
 import { playHanziAudio } from '../core/audio';
 import { playBookChime, playPageFlipSound } from '../core/pageSound';
-import { masteredAtoms, planThemeLessons, studyGate } from '../core/lessonIntegrity';
+import { advanceTopicReview, lessonMatchesTheme, masteredAtoms, planThemeLessons, studyGate, themeCoverage, topicReviewMasteredAtoms, verifiedThemeReviewIds } from '../core/lessonIntegrity';
 import { describeCurriculumStatus } from '../core/progressionPresentation';
 import { type AuthSessionState } from '../core/authClient';
 import {
@@ -173,7 +173,8 @@ export function TableOfContentsSpread({
 
   // Review queue inline state (tracks reviewed IDs in this pass so grading never skips shifted items)
   const [reviewShowAnswer, setReviewShowAnswer] = useState(false);
-  const [reviewDeckMode, setReviewDeckMode] = useState<'due' | 'learned' | 'bookmarked' | 'verified'>('due');
+  const [reviewDeckMode, setReviewDeckMode] = useState<'due' | 'learned' | 'bookmarked' | 'verified' | 'topic-verified'>('due');
+  const [topicReview, setTopicReview] = useState<{ themeId: string; ids: string[] } | null>(null);
   const [sessionReviewedIds, setSessionReviewedIds] = useState<string[]>([]);
   const [lastAgainId, setLastAgainId] = useState<string | null>(null);
 
@@ -197,6 +198,7 @@ export function TableOfContentsSpread({
     setThemeVisibleCount(32);
     setReviewShowAnswer(false);
     setReviewDeckMode('due');
+    setTopicReview(null);
     setSessionReviewedIds([]);
     setLastAgainId(null);
     setLockedNotice(null);
@@ -206,7 +208,7 @@ export function TableOfContentsSpread({
     setBlitzPassed([]);
     setBlitzFailedId(null);
     setBlitzDone(false);
-  }, [profile.lang]);
+  }, [profile.lang, profile.profileId]);
 
   const navigatePanel = (panel: TocPanel) => {
     onSelectPanel(panel);
@@ -318,11 +320,16 @@ export function TableOfContentsSpread({
   }, [needsReviewData, progress.bookmarkedAtoms, corpus.atoms]);
 
   const activeReviewItems = useMemo(() => {
+    if (reviewDeckMode === 'topic-verified') {
+      if (!topicReview) return [];
+      const safe = new Set(verifiedThemeReviewIds(corpus, topicReview.themeId, topicReviewMasteredAtoms(corpus, progress)));
+      return topicReview.ids.filter(id => safe.has(id));
+    }
     if (reviewDeckMode === 'verified') return curriculumStatus.verifiedReviewIds;
     if (reviewDeckMode === 'learned') return learnedPoolIds;
     if (reviewDeckMode === 'bookmarked') return bookmarkedPoolIds;
     return reviewQueue.items;
-  }, [reviewDeckMode, reviewQueue.items, learnedPoolIds, bookmarkedPoolIds, curriculumStatus.verifiedReviewIds]);
+  }, [reviewDeckMode, reviewQueue.items, learnedPoolIds, bookmarkedPoolIds, curriculumStatus.verifiedReviewIds, topicReview, corpus, progress]);
 
   const bookmarkedSet = useMemo(() => new Set(progress.bookmarkedAtoms ?? []), [progress.bookmarkedAtoms]);
 
@@ -357,8 +364,9 @@ export function TableOfContentsSpread({
     if (fallbackUnreviewed !== -1) {
       return { currentReviewId: items[fallbackUnreviewed], currentReviewPos: reviewedSet.size };
     }
+    if (reviewDeckMode === 'topic-verified') return { currentReviewId: null, currentReviewPos: items.length };
     return { currentReviewId: items[0], currentReviewPos: 0 };
-  }, [activeReviewItems, sessionReviewedIds, lastAgainId]);
+  }, [activeReviewItems, sessionReviewedIds, lastAgainId, reviewDeckMode]);
   const currentReviewAtom = currentReviewId ? corpus.atoms[currentReviewId] : null;
   const currentReviewCard = currentReviewId ? progress.fsrsCardsByAtom?.[currentReviewId] : undefined;
   const currentReviewDue = currentReviewId ? progress.fsrsDueByAtom[currentReviewId] : undefined;
@@ -372,6 +380,14 @@ export function TableOfContentsSpread({
   );
 
   const handleGradeReviewCard = (atomId: string, grade: ReviewGrade) => {
+    if (reviewDeckMode === 'topic-verified') {
+      if (atomId !== currentReviewId || !reviewShowAnswer || !activeReviewItems.includes(atomId)) return;
+      const next = advanceTopicReview(activeReviewItems, sessionReviewedIds, atomId, grade === 'again');
+      setSessionReviewedIds(next.reviewed);
+      setLastAgainId(next.lastAgainId);
+      setReviewShowAnswer(false);
+      return;
+    }
     onReviewGrade(atomId, grade);
     setReviewShowAnswer(false);
     if (grade === 'again') {
@@ -411,7 +427,7 @@ export function TableOfContentsSpread({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activePanel, currentReviewId, reviewShowAnswer, reviewQueue.items]);
+  }, [activePanel, currentReviewId, reviewShowAnswer, reviewQueue.items, reviewDeckMode, activeReviewItems, sessionReviewedIds, onReviewGrade]);
 
   const themesList = corpus.themes ?? [];
   const activeTheme = useMemo(
@@ -419,19 +435,39 @@ export function TableOfContentsSpread({
     [themesList, selectedThemeId],
   );
   const learned = useMemo(() => masteredAtoms(progress), [progress]);
+  const topicLearned = useMemo(() => topicReviewMasteredAtoms(corpus, progress), [corpus, progress]);
+  const coverage = useMemo(() => themeCoverage(corpus), [corpus]);
+  const themeWordCounts = useMemo(() => {
+    const valid = new Set((corpus.themes ?? []).map(t => t.id));
+    const counts = new Map<string, number>();
+    for (const a of Object.values(corpus.atoms)) {
+      if (a.themeReview) continue;
+      for (const t of new Set(a.th ?? [])) if (valid.has(t)) counts.set(t, (counts.get(t) ?? 0) + 1);
+    }
+    return counts;
+  }, [corpus]);
   const themeMatches = useMemo(() => {
     const all: { atomId: string; lesson: CompiledLesson }[] = [];
-    if (!selectedThemeId) return { all, starterLesson: null as CompiledLesson | null, foundationLesson: null as CompiledLesson | null, reviewOnly: false };
-    const plan = planThemeLessons(corpus, selectedThemeId, learned, evalState.statusByLesson, profile.lockMode, themeTierFilter);
+    const themeId = selectedThemeId ?? '';
+    const plan = planThemeLessons(corpus, themeId, learned, evalState.statusByLesson, profile.lockMode, themeTierFilter, topicLearned);
+    const safe = new Set(verifiedThemeReviewIds(corpus, themeId, topicLearned, themeTierFilter));
+    const seen = new Set<string>();
     for (const l of corpus.lessons) {
       if (themeTierFilter !== 0 && l.t !== themeTierFilter) continue;
-      for (const id of l.w) {
-        if (learned.has(id) && corpus.atoms[id]?.th?.includes(selectedThemeId)) all.push({ atomId: id, lesson: l });
-      }
+      for (const id of l.w) if (safe.has(id) && !seen.has(id)) { all.push({ atomId: id, lesson: l }); seen.add(id); }
     }
-    return { all, starterLesson: plan.starterLesson, foundationLesson: plan.foundationLesson, reviewOnly: plan.reviewOnly };
-  }, [corpus, selectedThemeId, themeTierFilter, learned, evalState.statusByLesson, profile.lockMode]);
+    return { ...plan, all };
+  }, [corpus, selectedThemeId, themeTierFilter, learned, topicLearned, evalState.statusByLesson, profile.lockMode]);
   const themeSampleWords = themeMatches.all.slice(0, themeVisibleCount);
+  const startTopicReview = (ids: string[]) => {
+    if (!selectedThemeId || !ids.length) return;
+    setTopicReview({ themeId: selectedThemeId, ids });
+    setReviewDeckMode('topic-verified');
+    setReviewShowAnswer(false);
+    setSessionReviewedIds([]);
+    setLastAgainId(null);
+    navigatePanel('review');
+  };
 
   const handleLessonRowClick = (lesson: CompiledLesson) => {
     const kind = curriculumStatus.classify(lesson);
@@ -544,8 +580,8 @@ export function TableOfContentsSpread({
     {
       id: 'themes',
       roman: 'II',
-      label: `${themesList.length || 10} Chủ đề đời sống`,
-      meta: `${corpus.audit.closedTotal.toLocaleString('vi-VN')} từ`,
+      label: `${themesList.length} Chủ đề đời sống`,
+      meta: `${coverage.classified.toLocaleString('vi-VN')} mục`,
     },
     {
       id: 'atlas',
@@ -879,7 +915,7 @@ export function TableOfContentsSpread({
                   const isLocked = st === 'locked';
                   const lockKind = curriculumStatus.classify(lesson);
                   const exposeVocabulary = lesson.w.every(id => learned.has(id)) && lockKind === 'available';
-                  const themeName = themesList.find((th) => th.id === lesson.th)?.nameVi;
+                  const themeName = lesson.th && lessonMatchesTheme(corpus, lesson, lesson.th) ? themesList.find(th => th.id === lesson.th)?.nameVi : undefined;
                   return (
                     <button
                       key={lesson.id}
@@ -991,11 +1027,16 @@ export function TableOfContentsSpread({
                   Tất cả chủ đề
                 </button>
               ) : (
-                <span className="bk-pill-muted">{corpus.audit.closedTotal.toLocaleString('vi-VN')} từ</span>
+                <span className="bk-pill-muted">{coverage.classified.toLocaleString('vi-VN')} mục đã phân loại</span>
               )}
             </div>
 
             {!activeTheme ? (
+              <>
+                <div className="bk-audit-summary" role="status" data-testid="theme-library-coverage">
+                  {coverage.classified.toLocaleString('vi-VN')} mục đã phân loại · {coverage.unclassified.toLocaleString('vi-VN')} mục chưa phân loại; vẫn học theo lộ trình chung.
+                  {coverage.pendingVerification > 0 && <span> {coverage.pendingVerification.toLocaleString('vi-VN')} mục đang chờ kiểm định chủ đề.</span>}
+                </div>
               <div className="bk-theme-grid" data-testid="theme-grid">
                 {themesList.map((th) => (
                   <button
@@ -1011,17 +1052,27 @@ export function TableOfContentsSpread({
                   >
                     <div className="bk-theme-top">
                       <strong>{th.nameVi}</strong>
-                      <span className="bk-pill-muted">{th.wordCount.toLocaleString('vi-VN')} từ</span>
+                      <span className="bk-pill-muted">{(themeWordCounts.get(th.id) ?? 0).toLocaleString('vi-VN')} mục</span>
                     </div>
                     <p>{th.descVi}</p>
                   </button>
                 ))}
               </div>
+              </>
             ) : (
               <>
-                <div className="bk-audit-summary">
-                  <strong>{activeTheme.nameVi}</strong>: {activeTheme.descVi} ({activeTheme.wordCount.toLocaleString('vi-VN')} từ · học theo mục tiêu, giữ nguyên khóa kiến thức).
+                <div className="bk-audit-summary" data-testid="theme-coverage">
+                  <strong>{activeTheme.nameVi}</strong>: {activeTheme.descVi}
+                  <p>{themeMatches.matchCount.toLocaleString('vi-VN')} mục đã phân loại · {themeMatches.reviewedWordCount.toLocaleString('vi-VN')} đã xác thực để ôn · {themeMatches.matchingLessons.length.toLocaleString('vi-VN')} bài trọn chủ đề.</p>
+                  {themeMatches.mixedTaggedCount > 0 && <p>{themeMatches.mixedTaggedCount.toLocaleString('vi-VN')} mục thuộc chủ đề nằm trong bài hỗn hợp; học theo lộ trình chung, không bỏ qua các từ nền tảng.</p>}
                 </div>
+                {themeMatches.matchingLessons.length === 0 && (
+                  <div className="bk-audit-summary" role="status" data-testid="theme-no-full-lesson">
+                    {themeMatches.matchCount ? 'Chưa có bài trọn chủ đề ở lựa chọn này. Các mục đã phân loại vẫn được học trong bài hỗn hợp theo lộ trình chung.' : 'Chưa có mục được phân loại vào chủ đề ở lựa chọn này. Mục chưa phân loại vẫn nằm trong lộ trình chung.'}
+                  </div>
+                )}
+                {themeMatches.reviewOnly && <div className="bk-audit-summary" role="status" data-testid="theme-full-lessons-verified">Đã xác thực toàn bộ {themeMatches.completedMatchingLessons} bài trọn chủ đề ở lựa chọn này; các mục trong bài hỗn hợp vẫn học theo lộ trình chung.</div>}
+                {themeMatches.all.length > 0 && <button type="button" className="bk-mini-btn is-accent" data-testid="btn-theme-review-verified" onClick={() => startTopicReview(themeMatches.all.map(x => x.atomId))}>Ôn {themeMatches.all.length} từ đã xác thực</button>}
 
                 {!themeMatches.starterLesson && themeMatches.foundationLesson && (
                   <div className="bk-audit-summary" role="status">
@@ -1032,12 +1083,12 @@ export function TableOfContentsSpread({
                     </button>
                   </div>
                 )}
-                {!themeMatches.starterLesson && !themeMatches.foundationLesson && curriculumStatus.kind !== 'complete' && (
+                {!themeMatches.starterLesson && !themeMatches.foundationLesson && themeMatches.pendingMatchingLessons > 0 && (
                   <div className="bk-audit-summary" role="status" data-testid="theme-waiting" data-kind={curriculumStatus.kind}>
-                    {curriculumStatus.kind === 'review-required' ? 'Chủ đề đang chờ kiểm định các bài nền tảng. Các từ đã xác thực vẫn có thể ôn tập.' : 'Chủ đề chưa có bài đủ điều kiện. Hãy học hoặc ôn nền tảng theo thứ tự.'}
+                    {themeMatches.structuralPendingLessons > 0 ? `${themeMatches.structuralPendingLessons} bài trọn chủ đề chờ kiểm định cấu thành. Các từ đã xác thực vẫn có thể ôn tập.` : 'Các bài trọn chủ đề chưa đủ điều kiện. Hãy học hoặc ôn nền tảng theo thứ tự.'}
                   </div>
                 )}
-                {themeMatches.starterLesson && (
+                {!themeMatches.reviewOnly && themeMatches.starterLesson && (
                   <button
                     type="button"
                     className="bk-primary-cta"
@@ -1046,7 +1097,7 @@ export function TableOfContentsSpread({
                   >
                     <Play size={15} />
                     <span>
-                      {themeMatches.reviewOnly ? 'Ôn chủ đề' : 'Tiếp tục học chủ đề'} {activeTheme.nameVi} (Bài #{themeMatches.starterLesson.tu} · Tầng {themeMatches.starterLesson.t})
+                      Tiếp tục học chủ đề {activeTheme.nameVi} (Bài #{themeMatches.starterLesson.tu} · Tầng {themeMatches.starterLesson.t})
                     </span>
                     <ArrowRight size={15} />
                   </button>
@@ -1087,8 +1138,8 @@ export function TableOfContentsSpread({
                   {themeSampleWords.length === 0 ? (
                     <div className="bk-empty-card" data-testid="theme-tier-empty">
                       <BookOpen size={22} />
-                      <h3>Chưa có từ ở tầng này trong chủ đề {activeTheme.nameVi}</h3>
-                      <p>Chọn lại Tất cả để xem toàn bộ {activeTheme.wordCount.toLocaleString('vi-VN')} từ thuộc chủ đề này.</p>
+                      <h3>Chưa có từ đã xác thực để ôn trong lựa chọn này</h3>
+                      <p>{themeMatches.matchCount > 0 ? `${themeMatches.matchCount} mục đã phân loại ở lựa chọn này; học theo lộ trình để xác thực trước khi ôn.` : 'Mục chưa phân loại vẫn được học theo lộ trình chung, không đưa vào một chủ đề chưa xác minh.'}</p>
                       <button
                         type="button"
                         className="bk-mini-btn is-accent"
@@ -1106,10 +1157,11 @@ export function TableOfContentsSpread({
                       const a = corpus.atoms[atomId];
                       const st = evalState.statusByLesson.get(lesson.id) ?? 'locked';
                       const isDone = st === 'verified' || st === 'provisional' || st === 'due';
+                      const canStudyThemed = lessonMatchesTheme(corpus, lesson, activeTheme.id) && !studyGate(corpus, lesson, learned, evalState.statusByLesson) && lesson.w.some(id=>!learned.has(id));
                       return (
                         <div
                           key={`${lesson.id}-${atomId}`}
-                          className={`bk-search-row ${activePodcastAtomId === atomId ? 'is-podcast-active' : ''}`}
+                          className={`bk-search-row bk-topic-row ${activePodcastAtomId === atomId ? 'is-podcast-active' : ''}`}
                         >
                           <div className="bk-search-hz" lang={meta.bcp47}>{atomId}</div>
                         <div className="bk-search-info">
@@ -1143,15 +1195,13 @@ export function TableOfContentsSpread({
                             <Bookmark size={14} fill={bookmarkedSet.has(atomId) ? 'currentColor' : 'none'} />
                           </button>
                         )}
-                        <button
-                          type="button"
-                          className={`bk-mini-btn ${isDone ? '' : 'is-accent'}`}
-                          data-testid={`btn-theme-study-${lesson.id}`}
-                          disabled={Boolean(studyGate(corpus, lesson, learned, evalState.statusByLesson))}
-                          onClick={() => onOpenLesson(lesson, { id: activeTheme.id, tier: themeTierFilter })}
-                        >
-                          {isDone ? 'Ôn bài' : 'Học ngay'}
-                        </button>
+                        {canStudyThemed ? (
+                          <button type="button" className="bk-mini-btn is-accent" data-testid={`btn-theme-study-${lesson.id}`} onClick={() => onOpenLesson(lesson, { id: activeTheme.id, tier: themeTierFilter })}>
+                            Học bài trọn chủ đề
+                          </button>
+                        ) : (
+                          <button type="button" className="bk-mini-btn is-accent" data-testid={`btn-theme-review-${atomId}`} onClick={() => startTopicReview([atomId])}>Ôn từ này</button>
+                        )}
                       </div>
                     );
                   })
@@ -1295,16 +1345,16 @@ export function TableOfContentsSpread({
               <button
                 type="button"
                 role="tab"
-                aria-selected={reviewDeckMode === 'learned' || reviewDeckMode === 'verified'}
+                aria-selected={reviewDeckMode === 'learned' || reviewDeckMode === 'verified' || reviewDeckMode === 'topic-verified'}
                 data-testid="review-tab-learned"
-                className={`bk-tier-tab ${reviewDeckMode === 'learned' || reviewDeckMode === 'verified' ? 'is-active' : ''}`}
+                className={`bk-tier-tab ${reviewDeckMode === 'learned' || reviewDeckMode === 'verified' || reviewDeckMode === 'topic-verified' ? 'is-active' : ''}`}
                 onClick={() => {
                   setReviewDeckMode('learned');
                   setReviewShowAnswer(false);
                   setSessionReviewedIds([]);
                 }}
               >
-                {reviewDeckMode === 'verified' ? `Đã xác thực (${curriculumStatus.verifiedReviewIds.length})` : `Đã học (${learnedPoolIds.length})`}
+                {reviewDeckMode === 'topic-verified' ? `Ôn chủ đề (${activeReviewItems.length})` : reviewDeckMode === 'verified' ? `Đã xác thực (${curriculumStatus.verifiedReviewIds.length})` : `Đã học (${learnedPoolIds.length})`}
               </button>
               <button
                 type="button"
@@ -1322,7 +1372,7 @@ export function TableOfContentsSpread({
               </button>
             </div>
 
-            {memoryTelemetry.trackedCount > 0 && (
+            {reviewDeckMode !== 'topic-verified' && memoryTelemetry.trackedCount > 0 && (
               <div className="bk-fsrs-telemetry" data-testid="fsrs-telemetry">
                 <div className="bk-fsrs-stat">
                   <span>Độ nhớ hiện tại</span>
@@ -1345,20 +1395,25 @@ export function TableOfContentsSpread({
               <div className="bk-empty-card" data-testid="review-empty-card">
                 <Clock size={26} />
                 <h3>
-                  {reviewDeckMode === 'bookmarked'
+                  {reviewDeckMode === 'topic-verified' ? (activeReviewItems.length ? 'Đã xem hết thẻ trong lựa chọn này' : 'Không còn từ đủ điều kiện ôn trong lựa chọn này') : reviewDeckMode === 'bookmarked'
                     ? 'Chưa có từ đã lưu'
                     : (reviewDeckMode === 'learned' || reviewDeckMode === 'verified')
                       ? 'Chưa có từ nào đã học'
                       : 'Chưa có thẻ đến hạn ôn'}
                 </h3>
                 <p>
-                  {reviewDeckMode === 'due' && learnedPoolIds.length > 0
+                  {reviewDeckMode === 'topic-verified' ? 'Đây là phiên ôn nhanh, không cấp XP, không thay đổi mức xác thực, lịch FSRS hoặc mở khóa bài mới.' : reviewDeckMode === 'due' && learnedPoolIds.length > 0
                     ? `Bạn đang đúng lịch hoàn hảo — có thể luyện nhanh ${learnedPoolIds.length} từ đã học ngay bây giờ.`
                     : reviewDeckMode === 'bookmarked'
                       ? 'Bấm biểu tượng đánh dấu ở bài học, chủ đề hoặc tra từ để lưu từ khó cần ôn riêng.'
                       : 'Học xong bài đầu tiên để mở lịch ôn tự động.'}
                 </p>
-                {reviewDeckMode === 'due' && learnedPoolIds.length > 0 ? (
+                {reviewDeckMode === 'topic-verified' ? (
+                  <div className="bk-grade-row">
+                    {activeReviewItems.length > 0 && <button type="button" className="bk-mini-btn" data-testid="btn-repeat-topic-review" onClick={() => { setSessionReviewedIds([]); setLastAgainId(null); setReviewShowAnswer(false); }}>Ôn lại lựa chọn này</button>}
+                    <button type="button" className="bk-mini-btn is-accent" data-testid="btn-return-theme-review" onClick={() => navigatePanel('themes')}>Trở lại chủ đề</button>
+                  </div>
+                ) : reviewDeckMode === 'due' && learnedPoolIds.length > 0 ? (
                   <button
                     type="button"
                     className="bk-primary-cta"
@@ -1379,14 +1434,16 @@ export function TableOfContentsSpread({
               </div>
             ) : (
               <div className="bk-review-card">
+                {reviewDeckMode === 'topic-verified' && <div className="bk-audit-summary" role="status" data-testid="topic-review-no-progress">Ôn nhanh từ đã xác thực · không cấp XP, không đổi tiến độ hay lịch ôn.</div>}
                 <div className="bk-review-meta">
                   <span>
                     Thẻ {Math.min(currentReviewPos + 1, activeReviewItems.length)}/{activeReviewItems.length}
                   </span>
-                  <span data-testid="review-card-health">
+                  {reviewDeckMode !== 'topic-verified' && <span data-testid="review-card-health">
                     Độ nhớ {currentReviewR}% · bền {((currentReviewCard?.stability ?? 2.3)).toFixed(1)} ngày
-                  </span>
+                  </span>}
                 </div>
+                {reviewDeckMode !== 'topic-verified' && (
                 <div className="bk-mem-meter" aria-hidden="true">
                   <div
                     className={`bk-mem-meter-fill ${
@@ -1395,6 +1452,7 @@ export function TableOfContentsSpread({
                     style={{ width: `${Math.max(6, Math.min(100, currentReviewR))}%` }}
                   />
                 </div>
+                )}
 
                 <div className="bk-review-hanzi" lang={meta.bcp47}>{currentReviewId}</div>
                 <button
@@ -1440,7 +1498,7 @@ export function TableOfContentsSpread({
                           onClick={() => handleGradeReviewCard(currentReviewId, g)}
                         >
                           <span>{gIdx + 1}. {label}</span>
-                          {currentReviewIntervals && (
+                          {reviewDeckMode !== 'topic-verified' && currentReviewIntervals && (
                             <small className="bk-grade-ivl">{currentReviewIntervals[g]}</small>
                           )}
                         </button>

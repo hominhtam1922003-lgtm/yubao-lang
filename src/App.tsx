@@ -310,7 +310,7 @@ export default function App() {
     if (topicGoal) {
       const plan = planThemeLessons(corpus, topicGoal.id, learned, evalState.statusByLesson, profile.lockMode, topicGoal.tier);
       const done = activeLesson.w.every((id) => learned.has(id));
-      const candidate = done ? plan.starterLesson ?? plan.foundationLesson : null;
+      const candidate = done && !plan.reviewOnly ? plan.starterLesson ?? plan.foundationLesson : null;
       return { prevLesson: null, nextLesson: candidate && candidate.id !== activeLesson.id ? candidate : null };
     }
     const prev = idx > 0 ? orderedLessons[idx - 1] : null;

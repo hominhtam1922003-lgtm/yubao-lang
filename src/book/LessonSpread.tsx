@@ -161,7 +161,7 @@ function detectThaiToneBadge(hvStr: string): { cls: string; label: string; path:
 
 const BRIDGE_TEXT: Record<CompiledLesson['bt'], string> = {
   root: 'Khởi điểm gốc rễ Tầng 1',
-  coocc: 'Nối cầu đồng xuất hiện trực tiếp từ trang liền trước',
+  coocc: 'Ôn nối với từ đã học ở trang liền trước',
   rad: 'Nối cầu cùng bộ thủ với trang liền trước',
   shared: 'Nối cầu chung chữ gốc từ trang liền trước',
   anchor: 'Neo vững vào chữ đơn đã học ở tầng dưới',
