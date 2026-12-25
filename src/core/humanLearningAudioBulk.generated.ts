@@ -2555,5 +2555,554 @@ export const BULK_HUMAN_LEARNING = [
     "addLead": 0,
     "addTail": 0,
     "lang": "zh"
+  },
+  {
+    "id": "代替",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/ef6e382b52a8e4e3f135.mp3?v=human-ef6e382b52a8",
+    "retired": "/audio/v1/zh/words/ce7e7e7d7013a5e8af83.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "传真",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/e09c373643d37a275434.mp3?v=human-e09c373643d3",
+    "retired": "/audio/v1/zh/words/c3785c2718b33d328047.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "入口",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/f6d9dc549166e2925234.mp3?v=human-f6d9dc549166",
+    "retired": "/audio/v1/zh/words/b40cfbbdfc30bdb697af.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "全部",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/d65c9220773c13449890.mp3?v=human-d65c9220773c",
+    "retired": "/audio/v1/zh/words/199ed9d98a79593c87d8.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "内容",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/c394f59912e0c2be6906.mp3?v=human-c394f59912e0",
+    "retired": "/audio/v1/zh/words/e2e64cfe31b5a574ac89.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "内部",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/602252985a3b3ebeab43.mp3?v=human-602252985a3b",
+    "retired": "/audio/v1/zh/words/8bd9e6ac81836cbd5539.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "列车",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/494adf85329a56d0c98e.mp3?v=human-494adf85329a",
+    "retired": "/audio/v1/zh/words/fcc80c98fce550af646f.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "到底",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/2d67cb13a5e1bd51018a.mp3?v=human-2d67cb13a5e1",
+    "retired": "/audio/v1/zh/words/647256ff3025baf01096.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "制造",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/32e9f26f2f856c1b697d.mp3?v=human-32e9f26f2f85",
+    "retired": "/audio/v1/zh/words/7e4be36e92adfec18102.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "印象",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/26939909a613cd93815f.mp3?v=human-26939909a613",
+    "retired": "/audio/v1/zh/words/46437fdaee955f3ad7eb.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "只要",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/85bda1858d2f403d8458.mp3?v=human-85bda1858d2f",
+    "retired": "/audio/v1/zh/words/cac9afdd2ddf98fb58d7.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "同情",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/cc8dea3c2a92eb2faedd.mp3?v=human-cc8dea3c2a92",
+    "retired": "/audio/v1/zh/words/97505026d830c16360c9.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "喜爱",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/fd28ffbb23c5b3fc9e75.mp3?v=human-fd28ffbb23c5",
+    "retired": "/audio/v1/zh/words/ddd0e7e178ed0106682c.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "回忆",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/5ed7970dedf8c6e46494.mp3?v=human-5ed7970dedf8",
+    "retired": "/audio/v1/zh/words/9cd3b954cf3424a97750.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "失望",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/18d901ccc7de3bbf2771.mp3?v=human-18d901ccc7de",
+    "retired": "/audio/v1/zh/words/6cf24c800ac2caed1341.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "失败",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/7fcc8f6c4d79da27f82a.mp3?v=human-7fcc8f6c4d79",
+    "retired": "/audio/v1/zh/words/8935243e630122173c4f.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "好像",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/9796dfaadb0161508739.mp3?v=human-9796dfaadb01",
+    "retired": "/audio/v1/zh/words/d98b642b1ea7e2fe5ec8.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "安全",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/c2432994fe849cae837a.mp3?v=human-c2432994fe84",
+    "retired": "/audio/v1/zh/words/f71af8b33f14c49e222d.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "安排",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/a72017c8f33f05ab32cd.mp3?v=human-a72017c8f33f",
+    "retired": "/audio/v1/zh/words/87ba9d82cbf63b16646b.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "完全",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/7d4fdf5722d27e1e7a88.mp3?v=human-7d4fdf5722d2",
+    "retired": "/audio/v1/zh/words/6ab09e1db9d2a3f931b1.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "实在",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/0c212cffc7f19726ff86.mp3?v=human-0c212cffc7f1",
+    "retired": "/audio/v1/zh/words/1222b992226ab77c2e3d.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "心情",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/61bf842b56640d2a0656.mp3?v=human-61bf842b5664",
+    "retired": "/audio/v1/zh/words/8107b9c7c3a23f75dccc.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "性别",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/e9434175c047a49b22e0.mp3?v=human-e9434175c047",
+    "retired": "/audio/v1/zh/words/2de0a2ad3e6a2b6a5d2c.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "感觉",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/f8a3145810a8b7dc27c6.mp3?v=human-f8a3145810a8",
+    "retired": "/audio/v1/zh/words/4bfa6425cff280ae3b2b.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "感谢",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/fafaf9414c9dc869e50f.mp3?v=human-fafaf9414c9d",
+    "retired": "/audio/v1/zh/words/aa2fc650893e73b43bd0.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "打针",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/280ae399f15ad483201c.mp3?v=human-280ae399f15a",
+    "retired": "/audio/v1/zh/words/33506a430f12adc87af2.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "抱歉",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/eb4677e84dbfa3f719aa.mp3?v=human-eb4677e84dbf",
+    "retired": "/audio/v1/zh/words/23f44173c766df589582.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "接受",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/7fe170dfc8d6c291df79.mp3?v=human-7fe170dfc8d6",
+    "retired": "/audio/v1/zh/words/de2f4043ea8ba3f5d5ac.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "收入",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/6e99ac6a74357c3f02ff.mp3?v=human-6e99ac6a7435",
+    "retired": "/audio/v1/zh/words/5ac6ded31b2d386213fe.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "收回",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/6f6a1779fa7932ffec6a.mp3?v=human-6f6a1779fa79",
+    "retired": "/audio/v1/zh/words/4823e4047cd6d27555bb.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "数量",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/981052a34076c920f528.mp3?v=human-981052a34076",
+    "retired": "/audio/v1/zh/words/d7a30462ed5f10474142.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "方向",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/e5ba333bf6a3945fafde.mp3?v=human-e5ba333bf6a3",
+    "retired": "/audio/v1/zh/words/750e32552198c4c5c28d.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "方法",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/417fb809f70c5fc2d511.mp3?v=human-417fb809f70c",
+    "retired": "/audio/v1/zh/words/0d0515c4702e59daf947.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "无聊",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/d70ef90bfb5653620cd4.mp3?v=human-d70ef90bfb56",
+    "retired": "/audio/v1/zh/words/d8ae836d19021dcca562.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "无限",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/eeca2a94c47a85b1c498.mp3?v=human-eeca2a94c47a",
+    "retired": "/audio/v1/zh/words/c0b67da0beafac36e2c4.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "既然",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/88a27684159a2ffd64a7.mp3?v=human-88a27684159a",
+    "retired": "/audio/v1/zh/words/4ce43d83a44be7c01b3d.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "有趣",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/3a135f123ab6a10cb1d4.mp3?v=human-3a135f123ab6",
+    "retired": "/audio/v1/zh/words/4def0bad4b0e92ee3a8f.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "有限",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/003e140bb4a6f723ebfe.mp3?v=human-003e140bb4a6",
+    "retired": "/audio/v1/zh/words/3e6d66f733d3f0fa0021.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "检测",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/de94c80199e94c332264.mp3?v=human-de94c80199e9",
+    "retired": "/audio/v1/zh/words/8a26c8f42f1357dae92a.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "正确",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/1f5309f00a5e119d2e5c.mp3?v=human-1f5309f00a5e",
+    "retired": "/audio/v1/zh/words/045da32bca6889082b77.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "法官",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/b1e6c8efa4b8c97832a5.mp3?v=human-b1e6c8efa4b8",
+    "retired": "/audio/v1/zh/words/4995a543b157fd4d66ec.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "法律",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/96cadad2c75645f285f8.mp3?v=human-96cadad2c756",
+    "retired": "/audio/v1/zh/words/fe255f780115f3a78fe9.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "测试",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/29ba359afaf6e5e590e5.mp3?v=human-29ba359afaf6",
+    "retired": "/audio/v1/zh/words/bdc80b25aefb7c0f1ef7.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "点名",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/4d75091df7a7328202ea.mp3?v=human-4d75091df7a7",
+    "retired": "/audio/v1/zh/words/218f2751756399da04cb.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "现代",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/91c0b8344c9bbc5eaf97.mp3?v=human-91c0b8344c9b",
+    "retired": "/audio/v1/zh/words/78459914c1530f5946e0.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "甚至",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/739303e9234b080e0dc3.mp3?v=human-739303e9234b",
+    "retired": "/audio/v1/zh/words/b2d687dd551055b8b845.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "眼泪",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/0fe73865fd0b56d2da9d.mp3?v=human-0fe73865fd0b",
+    "retired": "/audio/v1/zh/words/6c7dc18fa3deadd36137.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "竟然",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/66b8fa1a887dcf2a5095.mp3?v=human-66b8fa1a887d",
+    "retired": "/audio/v1/zh/words/172967158e1f500694eb.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "缺少",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/53242bd65d2f74e596a2.mp3?v=human-53242bd65d2f",
+    "retired": "/audio/v1/zh/words/06dbd0cba84aaf4b90e6.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "缺点",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/a07f02a9cdf63577cbe4.mp3?v=human-a07f02a9cdf6",
+    "retired": "/audio/v1/zh/words/369af1fcf7c7b488ff01.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "老家",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/b5df8e4056fc8e976a85.mp3?v=human-b5df8e4056fc",
+    "retired": "/audio/v1/zh/words/4e01a54d6415429a229c.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "自然",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/fdf31e19c1a59fc8ecbc.mp3?v=human-fdf31e19c1a5",
+    "retired": "/audio/v1/zh/words/4d2e500320174d000938.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "表扬",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/188ce02a55129fecd797.mp3?v=human-188ce02a5512",
+    "retired": "/audio/v1/zh/words/cfe11006f4e2a9ec1463.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "表达",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/3cd54fb4733653cf071c.mp3?v=human-3cd54fb47336",
+    "retired": "/audio/v1/zh/words/8a13b7ee91a47333018c.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "计划",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/757ef9d4c69b5cac0d06.mp3?v=human-757ef9d4c69b",
+    "retired": "/audio/v1/zh/words/ec5190a8fb346445d784.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "讨厌",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/d42eb94f0aa7fd9604cf.mp3?v=human-d42eb94f0aa7",
+    "retired": "/audio/v1/zh/words/dee4cdd39265801ddc8a.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "讨论",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/aa1d6219f1de13f5f5a9.mp3?v=human-aa1d6219f1de",
+    "retired": "/audio/v1/zh/words/b0a1caca4d9ffbd54181.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "重新",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/d8cc696e8b672c5a3462.mp3?v=human-d8cc696e8b67",
+    "retired": "/audio/v1/zh/words/a732a59090b98e10723b.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "重视",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/dda80efb566618979a35.mp3?v=human-dda80efb5666",
+    "retired": "/audio/v1/zh/words/952240436d211420550d.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "限制",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/56cac61e7d89bf51f4b7.mp3?v=human-56cac61e7d89",
+    "retired": "/audio/v1/zh/words/1a5cd44f5dd9c3746c0f.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "难道",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/5d8dc6fd1294236716e4.mp3?v=human-5d8dc6fd1294",
+    "retired": "/audio/v1/zh/words/3e8bec9ab97b9346567c.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
   }
 ] as const;
