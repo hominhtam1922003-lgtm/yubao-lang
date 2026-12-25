@@ -1,4 +1,6 @@
 import { getCorpusMeta, type CompiledAtom, type CompiledCorpus } from './types';
+import {getHumanLearningClip,isHumanLearningAudioPath,isRetiredHumanAudioPath,humanText} from './humanLearningAudio.ts';
+export {getHumanLearningClip,isHumanLearningAudioPath,isHumanLearningFallbackForbidden} from './humanLearningAudio.ts';
 
 export const isAtomAudioPending = (atom?: CompiledAtom): boolean => Boolean(atom?.audioReview || atom?.readingReview);
 const byLocale = new Map<string, { texts: Set<string>; paths: Set<string> }>();
@@ -18,6 +20,8 @@ export function registerCorpusAudioReview(corpus: CompiledCorpus): void {
   const locale = normalizeLocale(getCorpusMeta(corpus).bcp47);
   const texts = new Set<string>(), paths = new Set<string>();
   for (const [id, atom] of Object.entries(corpus.atoms)) {
+    const h=getHumanLearningClip(atom.a);
+    if(h&&h.id===id&&h.locale===locale&&atom.audioVerification==='human-recorded-text-verified-needs-native-review'&&atom.retiredAudioPaths?.includes(h.retired)) paths.add(h.retired);
     if (!isAtomAudioPending(atom)) continue;
     texts.add(normalizeText(id));
     const path = mediaPath(atom.a);
@@ -29,10 +33,12 @@ export function registerCorpusAudioReview(corpus: CompiledCorpus): void {
 
 export function isPendingAudioPath(path?: string): boolean {
   const key = mediaPath(path);
-  return Boolean(key && [...byLocale.values()].some(policy => policy.paths.has(key)));
+  return Boolean(key && (isRetiredHumanAudioPath(path)||[...byLocale.values()].some(policy => policy.paths.has(key))));
 }
 
 /** Never fall back to TTS for an uncertain standalone reading or reviewed MP3. */
 export function isPendingAudioPlayback(text: string, path: string | undefined, locale: string): boolean {
+  const expected=humanText(text,locale);const human=getHumanLearningClip(path);
+  if(expected||isHumanLearningAudioPath(path)){if(!expected||human!==expected)return true;}
   return isPendingAudioPath(path) || Boolean(byLocale.get(normalizeLocale(locale))?.texts.has(normalizeText(text)));
 }

@@ -3,6 +3,7 @@
  * productive speaking/writing, or unverified contextual competence.
  */
 import type { CompiledAtom, CompiledCorpus, WorldRing } from './types';
+import {isRetiredHumanAudioPath,isHumanLearningAudioPath} from './humanLearningAudio.ts';
 import { verifiedStandardStudyAtoms, type StudyEvidence } from './lessonIntegrity.ts';
 
 export const EXAM_SKILLS = ['reading', 'recall', 'listening'] as const;
@@ -75,7 +76,7 @@ export function containsExamTarget(text: string, target: string): boolean {
 
 /** Exam audio is local and locale-specific. Never silently substitute a different TTS voice. */
 export function getExamAudioPath(path: string | undefined, lang: string): string | null {
-  if (!path) return null;
+  if (!path || isRetiredHumanAudioPath(path) || isHumanLearningAudioPath(path)) return null;
   const match = /^\/audio\/v1\/([a-z-]+)\/words\/[a-f0-9]{20}\.mp3(?:\?v=[a-z0-9-]+)?$/i.exec(path);
   return match && match[1].toLowerCase() === lang.toLowerCase() ? path : null;
 }

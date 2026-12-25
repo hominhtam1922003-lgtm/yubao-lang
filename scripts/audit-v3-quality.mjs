@@ -1,3 +1,4 @@
+import {retainedHumanAudio,isVerifiedHumanRecord,humanStatus} from '../tests/fixtures/ja-human2-legacy-view.mjs';
 import {retainedAUAudio} from '../tests/fixtures/au-compound-audio-legacy-view.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -19,6 +20,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 const ROOT = process.cwd();
 const DATA_DIR = path.join(ROOT, 'public/data');
+const audioManifest=JSON.parse(fs.readFileSync(path.join(DATA_DIR,'audio-manifest.json'),'utf8'));
 const AUDIO_DIR = path.join(ROOT, 'public/audio');
 const LANGS = ['zh', 'en', 'en-AU', 'ja', 'ko', 'th', 'de', 'fr'];
 const CJK_RE = /[\u4e00-\u9fff]/g;
@@ -143,6 +145,7 @@ for (const lang of LANGS) {
   let ttsMs70Count = 0;
   let ttsSpeechifyCount = 0;
   let ttsOfflineCount = 0;
+  let humanCount=0;
   let exampleAudioCount = 0;
   let approvedOmittedExamples = 0;
   const issueSamples = [];
@@ -216,7 +219,8 @@ for (const lang of LANGS) {
       const diskPath = path.join(ROOT, 'public', cleanRel);
       if (fs.existsSync(diskPath) && fs.statSync(diskPath).size >= 1024) {
         audioPresent++;
-        if (audioRef.includes('v=ms70')) ttsMs70Count++;
+        if(isVerifiedHumanRecord(lang,id,a,audioManifest))humanCount++;
+        else if (audioRef.includes('v=ms70')) ttsMs70Count++;
         else if (audioRef.includes('v=offline-')) ttsOfflineCount++;
         else ttsSpeechifyCount++;
         // Deterministic stratified binary header verification (~50 files per lang)
@@ -276,7 +280,8 @@ for (const lang of LANGS) {
     quarantinedExamples: Object.values(atoms).filter(a => a.exReview).length,
     approvedOmittedExamples,
     audioPendingReview: Object.values(atoms).filter(a => a.audioReview).length,
-    audioMachineTextVerifiedPendingNative: Object.values(atoms).filter(a => a.audioVerification).length,
+    audioMachineTextVerifiedPendingNative: Object.values(atoms).filter(a => a.audioVerification==='machine-text-verified-needs-human-review').length,
+    audioHumanTextVerifiedPendingNative: Object.values(atoms).filter(a => a.audioVerification===humanStatus).length,
     readingReferences: Object.values(atoms).filter(a => a.readingReview).length,
     sensePendingReview: Object.values(atoms).filter(a => a.senseReview).length,
     nearDuplicates,
@@ -305,7 +310,7 @@ for (const lang of LANGS) {
       sampleHeaderChecked: audioSampleChecked,
       headerBad: audioHeaderBad,
       provenance: {
-        HUMAN_RECORDED: 0,
+        HUMAN_RECORDED: humanCount,
         NATIVE_REVIEWED: 0,
         TTS_GENERATED_MICROSOFT_NEURAL: ttsMs70Count,
         TTS_GENERATED_SPEECHIFY: ttsSpeechifyCount,
@@ -320,7 +325,7 @@ for (const lang of LANGS) {
 // Orphan MP3 scan on disk
 let totalDiskMp3 = 0;
 let orphanMp3 = 0;
-const retainedAU=retainedAUAudio();let retainedAUMp3=0;
+const retainedAU=new Set([...retainedAUAudio(),...retainedHumanAudio()]);let retainedAUMp3=0;
 const orphanPaths = [];
 const walkAudio = (dir) => {
   if (!fs.existsSync(dir)) return;
@@ -339,7 +344,7 @@ walkAudio(AUDIO_DIR);
 // Any unexpected missing/added legacy path still fails; we never silently ignore extra files.
 const legacyOrphanDigest = crypto.createHash('sha256').update(orphanPaths.sort().join('\n')).digest('hex');
 const expectedLegacyOrphanDigest = '53bd84e71f93d7f3e67984120ac81d83a28b2b63f5deb0de228a10ebe9cec1a4';
-const legacyOrphansVerified = retainedAUMp3===2 && orphanMp3 === 2248 && legacyOrphanDigest === expectedLegacyOrphanDigest;
+const legacyOrphansVerified = retainedAUMp3===4 && orphanMp3 === 2248 && legacyOrphanDigest === expectedLegacyOrphanDigest;
 
 // Section 15: English vs Australian English shared-core analysis + delta overlay fidelity check
 const enKeys = new Set(Object.keys(atomMaps.en || {}).map((k) => k.toLowerCase()));
@@ -406,10 +411,12 @@ const summary = {
     legacyOrphanDigest,
     legacyOrphansVerified,
     headerBad: grandAudioHeaderBad,
-    humanRecorded: 0,
+    humanRecorded: perLangReports.reduce((n,r)=>n+r.audio.provenance.HUMAN_RECORDED,0),
     nativeReviewed: 0,
     pendingCorrectedPhonetics: perLangReports.reduce((n,r)=>n+r.audioPendingReview,0),
-    ttsGenerated: allReferencedMp3.size - grandAudioMissing,
+    ttsGenerated: allReferencedMp3.size - grandAudioMissing - perLangReports.reduce((n,r)=>n+r.audio.provenance.HUMAN_RECORDED,0),
+    machineTextLearningOnly: perLangReports.reduce((n,r)=>n+r.audioMachineTextVerifiedPendingNative,0),
+    humanTextLearningOnly: perLangReports.reduce((n,r)=>n+r.audioHumanTextVerifiedPendingNative,0),
   },
   enVsAuCoreOverlap: {
     enTotal: enKeys.size,
@@ -434,9 +441,9 @@ console.log(`Total atoms: ${grandTotalAtoms} | ShapeValid: ${grandValidAtoms} | 
 console.log(`Topics: ${summary.topicReviewSummary.classified} classified | ${summary.topicReviewSummary.pendingVerification} pending theme verification | ${summary.topicReviewSummary.fullLessons} full-topic lesson structures (not mastery)`);
 console.log(`Examples quarantined: ${summary.exampleReviewSummary.quarantined}; explicitly omitted: ${summary.exampleReviewSummary.approvedOmitted} (not learner-facing; structural valid does not mean language verified)`);
 console.log(`Composition pending: ${summary.compositionReviewSummary.pendingAtoms} atoms (${summary.compositionReviewSummary.missingDeclaredAtoms} missing declarations; ${summary.compositionReviewSummary.invalidDeclaredAtoms} invalid declared), ${summary.compositionReviewSummary.pendingLessons} lessons; graph-only reachable ${summary.compositionReviewSummary.graphReachableLessons} lessons (not global-gate mastery)`);
-console.log(`Audio: ${allReferencedMp3.size} referenced | ${totalDiskMp3} on disk | ${grandAudioMissing} missing | ${orphanMp3} legacy orphan | ${retainedAUMp3} approved replaced audio | ${grandAudioHeaderBad} badHeader | 0 humanRecorded (100% TTS_GENERATED, NEEDS_HUMAN_REVIEW)`);
+console.log(`Audio: ${allReferencedMp3.size} referenced | ${totalDiskMp3} on disk | ${grandAudioMissing} missing | ${orphanMp3} legacy orphan | ${retainedAUMp3} approved replaced audio | ${grandAudioHeaderBad} badHeader | ${summary.audioSummary.humanRecorded} attributed humanRecorded, ${summary.audioSummary.ttsGenerated} TTS, 0 nativeReviewed`);
 console.log(`Audio pending corrected phonetics: ${summary.audioSummary.pendingCorrectedPhonetics} | reading references: ${perLangReports.reduce((n,r)=>n+r.readingReferences,0)} | sense review excluded from formal exams: ${perLangReports.reduce((n,r)=>n+r.sensePendingReview,0)}`);
-console.log(`Machine-text verified learning-only audio: ${perLangReports.reduce((n,r)=>n+r.audioMachineTextVerifiedPendingNative,0)} (native tone not verified; no scored audio)`);
+console.log(`Learning-only audio: ${summary.audioSummary.machineTextLearningOnly} machine, ${summary.audioSummary.humanTextLearningOnly} human (native pronunciation not verified; no scored audio)`);
 console.log(`Retained public legacy audio paths: ${legacyOrphansVerified ? 2248 : "UNEXPECTED INVENTORY"} | SHA-256 ${legacyOrphanDigest}`);
 console.log(`EN vs EN-AU: en=${enKeys.size}, en-AU=${auKeys.length}, shared=${auSharedWithEn} (${summary.enVsAuCoreOverlap.overlapPct}%), uniqueAU=${auUnique}, deltaOverlay=${deltaOverlayParity.checked ? `${deltaOverlayParity.deltaKB}KB (mismatches=${deltaOverlayParity.mismatches})` : 'missing'}`);
 for (const r of perLangReports) {

@@ -22,7 +22,8 @@ export interface CompiledAtom {
   mn?: string;   // visual/component/cultural memory note in Vietnamese
   parts?: string[]; // explicit Tier 1 constituent roots for non-CJK & compositional languages
   studyDistractors?: string[]; // contextual distractors, still restricted to mastered IDs
-  audioVerification?: 'machine-text-verified-needs-human-review'; // educational playback only; do not score listening/pronunciation
+  audioVerification?: 'machine-text-verified-needs-human-review' | 'human-recorded-text-verified-needs-native-review'; // educational playback only; do not score listening/pronunciation
+  retiredAudioPaths?: string[]; // exact unsafe historic media paths; preserved bytes must never be played
   readingReview?: 'official-context' | 'official-reading-list' | 'special-compound'; // kanji reading reference, not a standalone spoken-answer key
   senseReview?: 'needs-character-sense-verification' | 'corrected-meaning-needs-reassessment' | 'needs-composition-sense-verification'; // not formal assessed lexical sense until reviewed or reassessed
   audioReview?: 'needs-phonetic-verification'; // Existing clip retained, but never assessed until reviewed against corrected phonetics

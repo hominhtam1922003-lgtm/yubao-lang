@@ -9,7 +9,7 @@
 // - Supports both instant one-shot play (`playHanziAudio`) and sequential shadowing (`playHanziAudioAsync`).
 
 import { withBase } from './assetUrl';
-import { isPendingAudioPath, isPendingAudioPlayback } from './audioReviewPolicy';
+import { isPendingAudioPath, isPendingAudioPlayback, getHumanLearningClip, isHumanLearningFallbackForbidden } from './audioReviewPolicy';
 
 export type AudioPlayState = 'idle' | 'playing';
 type StateListener = (state: AudioPlayState, activeKey: string | null) => void;
@@ -163,10 +163,11 @@ async function getPaddedAudioUrl(rawUrl: string): Promise<string> {
       const arrBuf = await res.arrayBuffer();
       const audioBuf = await ctx.decodeAudioData(arrBuf.slice(0));
       const isMs70 = rawUrl.includes('v=ms70');
+      const human = getHumanLearningClip(rawUrl);
       const wavBlob = encodePaddedWavBlob(
         audioBuf,
-        isMs70 ? MS70_LEAD_IN_SEC : LEAD_IN_SEC,
-        isMs70 ? MS70_TAIL_PAD_SEC : TAIL_PAD_SEC,
+        human?.addLead ?? (isMs70 ? MS70_LEAD_IN_SEC : LEAD_IN_SEC),
+        human?.addTail ?? (isMs70 ? MS70_TAIL_PAD_SEC : TAIL_PAD_SEC),
       );
       const blobUrl = URL.createObjectURL(wavBlob);
 
@@ -341,6 +342,7 @@ export function playHanziAudioAsync(
 
     const speakFallback = () => {
       if (myToken !== activePlayToken) return;
+      if (isHumanLearningFallbackForbidden(text,audioRelPath,langBcp47)) {finish(false);return;}
       if (typeof window === 'undefined' || !('speechSynthesis' in window) || !cleanSpeakText) {
         finish(false);
         return;
@@ -381,7 +383,7 @@ export function playHanziAudioAsync(
     // Tier 1 Microsoft Neural TTS clips (?v=ms70) are natively synthesized at 0.70x studio pace;
     // scale relative to 0.70x so default 0.70x plays at pure unaltered 1.00x studio quality!
     const isNativeMs70 = rawUrl.includes('v=ms70');
-    const playbackRateForElement = isNativeMs70
+    const playbackRateForElement = (isNativeMs70 || Boolean(getHumanLearningClip(rawUrl)))
       ? Math.max(0.75, Math.min(1.45, Number((clampedRate / 0.7).toFixed(3))))
       : clampedRate;
 

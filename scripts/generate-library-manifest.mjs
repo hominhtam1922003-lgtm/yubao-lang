@@ -1,3 +1,4 @@
+import {isVerifiedHumanRecord,humanStatus} from '../tests/fixtures/ja-human2-legacy-view.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,6 +7,7 @@ import { validateTopicCatalog } from './theme-integrity.mjs';
 
 const DATA_DIR = path.resolve(process.cwd(), 'public/data');
 const OUT_FILE = path.join(DATA_DIR, 'library-manifest.json');
+const audioManifest=JSON.parse(fs.readFileSync(path.join(DATA_DIR,'audio-manifest.json'),'utf8'));
 
 const LANG_ORDER = ['zh', 'en', 'en-AU', 'ja', 'ko', 'th', 'de', 'fr'];
 
@@ -31,11 +33,13 @@ for (const langId of LANG_ORDER) {
   let ttsMs70 = 0;
   let ttsSpeechify = 0;
   let ttsOffline = 0;
-  for (const a of Object.values(atoms)) {
+  let humanRecorded=0;
+  for (const [id,a] of Object.entries(atoms)) {
     const t = a.t;
     if (t >= 1 && t <= 4) tierCounts[t]++;
     if (typeof a.a === 'string' && a.a.length > 0) {
-      if (a.a.includes('v=ms70')) ttsMs70++;
+      if(isVerifiedHumanRecord(langId,id,a,audioManifest))humanRecorded++;
+      else if (a.a.includes('v=ms70')) ttsMs70++;
       else if (a.a.includes('v=offline-')) ttsOffline++;
       else ttsSpeechify++;
     }
@@ -66,7 +70,8 @@ for (const langId of LANG_ORDER) {
     quarantinedExamples: Object.values(atoms).filter(a => a.exReview).length,
     missingExamples: Object.values(atoms).filter(a => !Array.isArray(a.ex) || !a.ex[0] || !a.ex[1] || !a.ex[2]).length,
     audioPendingReview: Object.values(atoms).filter(a => a.audioReview).length,
-    audioMachineTextVerifiedPendingNative: Object.values(atoms).filter(a => a.audioVerification).length,
+    audioMachineTextVerifiedPendingNative: Object.values(atoms).filter(a => a.audioVerification==='machine-text-verified-needs-human-review').length,
+    audioHumanTextVerifiedPendingNative: Object.values(atoms).filter(a => a.audioVerification===humanStatus).length,
     readingReferences: Object.values(atoms).filter(a => a.readingReview).length,
     sensePendingReview: Object.values(atoms).filter(a => a.senseReview).length,
     verificationLevels: {
@@ -81,10 +86,10 @@ for (const langId of LANG_ORDER) {
       ttsMicrosoftNeural: ttsMs70,
       ttsSpeechify,
       ttsOffline,
-      humanRecorded: 0,
+      humanRecorded,
       nativeReviewed: 0,
     },
-    licenseNote: 'Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)',
+    licenseNote: 'Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS/attributed human audio review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)',
   });
 }
 
@@ -102,7 +107,7 @@ const manifest = {
     note: "Storage/declared graph checks and component declarations are not semantic, native pronunciation, or mastery certification.",
     expertReviewed: 0,
     needsHumanReview: totalAtoms,
-    audioSource: 'TTS_GENERATED (Microsoft Neural + Speechify + offline Kokoro/Piper; 0 human-recorded)',
+    audioSource: 'TTS_GENERATED (Microsoft Neural + Speechify + offline Kokoro/Piper) plus '+entries.reduce((n,e)=>n+e.audioProvenance.humanRecorded,0)+' attributed human recordings; 0 native-reviewed',
   },
   languages: entries,
 };

@@ -1,9 +1,10 @@
+import {preHumanManifestRaw} from './ja-human2-legacy-view.mjs';
 import fs from 'node:fs';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 export const au=JSON.parse(fs.readFileSync('tests/fixtures/au-compound-audio-public.json','utf8'));const hash=b=>createHash('sha256').update(b).digest('hex'),observe=rel=>{const b=fs.readFileSync('public'+rel);return {sha256:hash(b),bytes:b.length}};
 const expected=[['flat out','410aceedd0f46bc42014adf6b6dd6b59ea3e0614147b761ab387a96734e30ae0','36df508f7f61d88255a585d45c4e137678264044a05fae9d4104ba53d0142c16'],['my shout','5dd62a4db85e894ac4dd322c39814111d401d54d8e829cee1eb995d4244353da','9fa3a1b8c43dbecd8fc3ce24112e1a486b4054242f91916bc0be7aaff8ebb0f2']];
 assert.deepEqual(au.entries.map(e=>[e.id,e.oldRecord.sha256,e.record.sha256]),expected);
 export function preAUManifestRaw(raw=fs.readFileSync('public/data/audio-manifest.json','utf8').replace(/\r\n/g,'\n')){
- if(hash(raw)===au.oldManifestSHA)return raw;assert.equal(hash(raw),au.newManifestSHA,'Unexpected AU manifest change');const m=JSON.parse(raw);
+ if(hash(raw)===au.oldManifestSHA)return raw;raw=preHumanManifestRaw(raw);assert.equal(hash(raw),au.newManifestSHA,'Unexpected AU manifest change');const m=JSON.parse(raw);
  for(const e of au.entries){const old=e.oldRecord.relPath.split('/').at(-1).slice(0,-4),k=e.record.sha256.slice(0,20);assert.deepEqual(m.files[old],e.oldRecord);assert.deepEqual(m.files[k],e.record);assert.deepEqual(observe(e.oldRecord.relPath),{sha256:e.oldRecord.sha256,bytes:e.oldRecord.bytes});assert.deepEqual(observe(e.record.relPath),{sha256:e.record.sha256,bytes:e.record.bytes});delete m.files[k];}
  for(const [k,v] of Object.entries(au.priorHeader))m[k]=v;assert.equal(hash(JSON.stringify(m.files)),au.oldManifestEntriesSHA);const before=JSON.stringify(m)+'\n';assert.equal(hash(before),au.oldManifestSHA);return before;
 }

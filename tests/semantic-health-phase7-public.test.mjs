@@ -1,3 +1,4 @@
+import {preHumanCorpus} from './fixtures/ja-human2-legacy-view.mjs';
 import {phase8,phase7LessonLayout} from './fixtures/phase8-legacy-view.mjs';
 import {preCoverageCorpus,preCoverageManifestRaw} from './fixtures/coverage-audio-first-legacy-view.mjs';
 import test from 'node:test';
@@ -62,7 +63,7 @@ test('Corrected text remains studyable with earlier mastered knowledge and no pr
 });
 test('Corrected status preserves full public AU corpus and UI separate from unresolved character readings',()=>{
  for(const lang of ['zh','en','en-AU','ja','ko','th','de','fr']){
-  const d=preCoverageCorpus(load(lang)),h=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+  const d=preCoverageCorpus(preHumanCorpus(load(lang))),h=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
   assert.equal(h(phase7LessonLayout(d)),source.identityDigests[lang].lessons);
   assert.equal(h(Object.keys(d.atoms).sort().map(k=>[k,d.atoms[k].a])),source.identityDigests[lang].audio);
  }

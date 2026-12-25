@@ -1,10 +1,10 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2026-12-25T19:07:34.452Z",
+  "generatedAt": "2026-12-25T19:38:04.343Z",
   "languageCount": 8,
   "totalAtoms": 30452,
   "totalLessons": 10189,
-  "totalBytes": 14681525,
+  "totalBytes": 14681757,
   "verificationPolicy": {
     "automatedChecked": 30452,
     "themePendingVerification": 12447,
@@ -12,7 +12,7 @@
     "note": "Storage/declared graph checks and component declarations are not semantic, native pronunciation, or mastery certification.",
     "expertReviewed": 0,
     "needsHumanReview": 30452,
-    "audioSource": "TTS_GENERATED (Microsoft Neural + Speechify + offline Kokoro/Piper; 0 human-recorded)"
+    "audioSource": "TTS_GENERATED (Microsoft Neural + Speechify + offline Kokoro/Piper) plus 2 attributed human recordings; 0 native-reviewed"
   },
   "languages": [
     {
@@ -54,6 +54,7 @@
       "missingExamples": 0,
       "audioPendingReview": 0,
       "audioMachineTextVerifiedPendingNative": 3,
+      "audioHumanTextVerifiedPendingNative": 0,
       "readingReferences": 0,
       "sensePendingReview": 0,
       "verificationLevels": {
@@ -71,7 +72,7 @@
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS/attributed human audio review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "en",
@@ -112,6 +113,7 @@
       "missingExamples": 1,
       "audioPendingReview": 12,
       "audioMachineTextVerifiedPendingNative": 1,
+      "audioHumanTextVerifiedPendingNative": 0,
       "readingReferences": 0,
       "sensePendingReview": 5,
       "verificationLevels": {
@@ -129,7 +131,7 @@
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS/attributed human audio review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "en-AU",
@@ -170,6 +172,7 @@
       "missingExamples": 0,
       "audioPendingReview": 12,
       "audioMachineTextVerifiedPendingNative": 3,
+      "audioHumanTextVerifiedPendingNative": 0,
       "readingReferences": 0,
       "sensePendingReview": 4,
       "verificationLevels": {
@@ -187,7 +190,7 @@
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS/attributed human audio review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "ja",
@@ -213,8 +216,8 @@
         "3": 198,
         "4": 76
       },
-      "bytes": 1313066,
-      "sha256": "25be24f0b205b2d44f079836f8a18a470f3f27b6b93566e56d3eda625c40634c",
+      "bytes": 1313298,
+      "sha256": "0dc37240b601abbbf8574ff989232719d1958252c8e04f58677569174832dc66",
       "compositionPending": {
         "pendingAtoms": 245,
         "missingDeclaredAtoms": 245,
@@ -226,8 +229,9 @@
       },
       "quarantinedExamples": 417,
       "missingExamples": 0,
-      "audioPendingReview": 417,
+      "audioPendingReview": 415,
       "audioMachineTextVerifiedPendingNative": 0,
+      "audioHumanTextVerifiedPendingNative": 2,
       "readingReferences": 403,
       "sensePendingReview": 190,
       "verificationLevels": {
@@ -238,14 +242,14 @@
         "needsHumanReview": 2563
       },
       "audioProvenance": {
-        "ttsGenerated": 2563,
+        "ttsGenerated": 2561,
         "ttsMicrosoftNeural": 1360,
-        "ttsSpeechify": 1203,
+        "ttsSpeechify": 1201,
         "ttsOffline": 0,
-        "humanRecorded": 0,
+        "humanRecorded": 2,
         "nativeReviewed": 0
       },
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS/attributed human audio review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "ko",
@@ -286,6 +290,7 @@
       "missingExamples": 0,
       "audioPendingReview": 2,
       "audioMachineTextVerifiedPendingNative": 0,
+      "audioHumanTextVerifiedPendingNative": 0,
       "readingReferences": 0,
       "sensePendingReview": 4,
       "verificationLevels": {
@@ -303,7 +308,7 @@
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS/attributed human audio review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "th",
@@ -344,6 +349,7 @@
       "missingExamples": 0,
       "audioPendingReview": 6,
       "audioMachineTextVerifiedPendingNative": 0,
+      "audioHumanTextVerifiedPendingNative": 0,
       "readingReferences": 0,
       "sensePendingReview": 8,
       "verificationLevels": {
@@ -361,7 +367,7 @@
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS/attributed human audio review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "de",
@@ -402,6 +408,7 @@
       "missingExamples": 0,
       "audioPendingReview": 3,
       "audioMachineTextVerifiedPendingNative": 1,
+      "audioHumanTextVerifiedPendingNative": 0,
       "readingReferences": 0,
       "sensePendingReview": 3,
       "verificationLevels": {
@@ -419,7 +426,7 @@
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS/attributed human audio review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
     },
     {
       "id": "fr",
@@ -460,6 +467,7 @@
       "missingExamples": 1,
       "audioPendingReview": 19,
       "audioMachineTextVerifiedPendingNative": 1,
+      "audioHumanTextVerifiedPendingNative": 0,
       "readingReferences": 0,
       "sensePendingReview": 0,
       "verificationLevels": {
@@ -477,7 +485,7 @@
         "humanRecorded": 0,
         "nativeReviewed": 0
       },
-      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
+      "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS/attributed human audio review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
     }
   ]
 }

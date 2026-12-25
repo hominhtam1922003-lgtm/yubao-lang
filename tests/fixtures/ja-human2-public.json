@@ -1,0 +1,320 @@
+{
+  "base": "067f0fed8060b49bc3b9817b03c2ee3427287bed",
+  "source": "1b623574ccca5602b23bec2ff7a44d49e874b5e1",
+  "beforeSHA": "25be24f0b205b2d44f079836f8a18a470f3f27b6b93566e56d3eda625c40634c",
+  "afterSHA": "0dc37240b601abbbf8574ff989232719d1958252c8e04f58677569174832dc66",
+  "oldManifestSHA": "853723e38cd48d456602a75a283b3ab6780e51095a7609c229ce8ee091224bec",
+  "newManifestSHA": "a356a4faad2c78674e9bf89fbd16d3c812e8ea7bc7a460a4ac7d3dc4f139382a",
+  "oldManifestEntriesSHA": "a541c04c240fea6d039f4ae40c71d2e65c572969ba89151e6969fa5f183e2e7f",
+  "priorHeader": {
+    "schemaVersion": 2,
+    "provider": "mixed",
+    "model": "per-file",
+    "updatedAt": "2026-12-25T18:31:00.000Z",
+    "totalFiles": 32549,
+    "trimmedFiles": 30449,
+    "observedByteAudit": {
+      "schemaVersion": 1,
+      "activeWordIdentities": 30450,
+      "oldMeasuredWordIdentities": 30445,
+      "newEntriesPreservedByteForByte": 5,
+      "historicalUnreferencedPreserved": 2095,
+      "historicalPublicMP3Count": 32698,
+      "counts": {
+        "wrongSHA": 28088,
+        "missingSHA": 2357,
+        "wrongOrMissingBytes": 14727,
+        "addedMissingRecord": 9
+      },
+      "legacyProducerMetadataNeedsVerification": 14774,
+      "nativeCertification": false,
+      "method": "SHA-256 and byte length verified against existing active word-audio files; no audio synthesis, pronunciation, provider, voice or model certification."
+    }
+  },
+  "entries": [
+    {
+      "id": "スプーン",
+      "before": {
+        "t": 1,
+        "r": 1,
+        "p": "すぷーん · supuun",
+        "v": "cái thìa / muỗng",
+        "hv": "Danh từ; đơn vị từ vựng độc lập",
+        "rad": "Từ vựng độc lập (không tách từng ký tự Kana)",
+        "a": "/audio/v1/ja/words/f7af336a4025142fb285.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "food"
+        ],
+        "ex": [
+          "スプーンを一つください。",
+          "すぷーんをひとつください。",
+          "Cho tôi xin một cái thìa nhé.",
+          ""
+        ],
+        "studyDistractors": [
+          "はし",
+          "お皿",
+          "杯"
+        ],
+        "exReview": "prerequisite-pending",
+        "audioReview": "needs-phonetic-verification"
+      },
+      "after": {
+        "t": 1,
+        "r": 1,
+        "p": "すぷーん · supuun",
+        "v": "cái thìa / muỗng",
+        "hv": "Danh từ; đơn vị từ vựng độc lập",
+        "rad": "Từ vựng độc lập (không tách từng ký tự Kana)",
+        "a": "/audio/v1/ja/words/e6d0344310b0c6248962.mp3?v=human-e6d0344310b0",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "food"
+        ],
+        "ex": [
+          "スプーンを一つください。",
+          "すぷーんをひとつください。",
+          "Cho tôi xin một cái thìa nhé.",
+          ""
+        ],
+        "studyDistractors": [
+          "はし",
+          "お皿",
+          "杯"
+        ],
+        "exReview": "prerequisite-pending",
+        "audioVerification": "human-recorded-text-verified-needs-native-review",
+        "retiredAudioPaths": [
+          "/audio/v1/ja/words/f7af336a4025142fb285.mp3"
+        ]
+      },
+      "oldRecord": {
+        "relPath": "/audio/v1/ja/words/f7af336a4025142fb285.mp3",
+        "lang": "ja",
+        "atomId": "スプーン",
+        "purpose": "word",
+        "voiceId": "akari",
+        "model": "simba-3.5",
+        "bytes": 14253,
+        "sha256": "3d0fde7f44806548bc5936e2e2c86abd873dfcbbc620c7ef69c3f0ab8ac8968b",
+        "billableChars": 4,
+        "status": "ok",
+        "trimmed": "trimmed-padded"
+      },
+      "record": {
+        "relPath": "/audio/v1/ja/words/e6d0344310b0c6248962.mp3",
+        "lang": "ja",
+        "locale": "ja-JP",
+        "atomId": "スプーン",
+        "purpose": "word",
+        "audioText": "スプーン",
+        "expectedPronunciation": "すぷーん · supuun",
+        "provider": "lingua-libre-human",
+        "humanRecorded": true,
+        "aiGenerated": false,
+        "sourceRecordingTitle": "LL-Q5287_(jpn)-Fukujinzuke-スプーン.wav",
+        "speakerAttribution": "Fukujinzuke",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:LL-Q5287_%28jpn%29-Fukujinzuke-%E3%82%B9%E3%83%97%E3%83%BC%E3%83%B3.wav",
+        "sourceDownloadURL": "https://upload.wikimedia.org/wikipedia/commons/d/d5/LL-Q5287_%28jpn%29-Fukujinzuke-%E3%82%B9%E3%83%97%E3%83%BC%E3%83%B3.wav",
+        "sourceSHA256": "409a8c44f1484683e517ae6bfdfc4246eee1dfb8cb7d01445aede900454274cf",
+        "sourceBytes": 92204,
+        "sourceLicense": "CC BY 4.0",
+        "sourceLicenseURL": "https://creativecommons.org/licenses/by/4.0/",
+        "sourceLocaleEvidence": "Japanese recording title/transcription/Language field; native region and speaker gender not documented",
+        "attribution": "スプーン — Fukujinzuke, own voice recording for Lingua Libre via Wikimedia Commons, https://commons.wikimedia.org/wiki/File:LL-Q5287_%28jpn%29-Fukujinzuke-%E3%82%B9%E3%83%97%E3%83%BC%E3%83%B3.wav; CC BY 4.0 https://creativecommons.org/licenses/by/4.0/; modified by tempo 0.87x, level, silence padding, MP3. No endorsement implied.",
+        "modifications": "FFmpeg atempo 0.87x pitch-preserving; conservative outer silent margins only, static gain, 150ms/200ms guard, standard MP3 44.1kHz mono 128kbps, no cut within voiced content",
+        "sha256": "e6d0344310b0c6248962ab61a143c20489535d3203f07646c753879f32e39594",
+        "bytes": 20523,
+        "durationSeconds": 1.22,
+        "headSilenceSeconds": 0.15,
+        "tailSilenceSeconds": 0.2,
+        "lufsI": -19.49,
+        "truePeakDb": -7.58,
+        "nativeReviewed": false,
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "transcriptVerification": {
+          "status": "VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS",
+          "models": "Whisper base and small; same architecture, different weights",
+          "noPrompt": true,
+          "nativeAccentToneVerified": false,
+          "rawAndNormalized": [
+            {
+              "model": "base",
+              "stage": "raw",
+              "transcript": "スプーン"
+            },
+            {
+              "model": "small",
+              "stage": "raw",
+              "transcript": "スプーン"
+            },
+            {
+              "model": "base",
+              "stage": "normalized",
+              "transcript": "スプーン"
+            },
+            {
+              "model": "small",
+              "stage": "normalized",
+              "transcript": "スプーン"
+            }
+          ]
+        },
+        "userAuditionApprovedSoundQuality": true,
+        "status": "ok",
+        "sourceRecordingDate": "2026-10-19",
+        "trimmed": "outer-silence-only-padded-level-tempo",
+        "processingTempo": 0.87,
+        "sourceGenderNativeRegionVerified": false
+      }
+    },
+    {
+      "id": "ケーキ",
+      "before": {
+        "t": 1,
+        "r": 1,
+        "p": "けーき · keeki",
+        "v": "bánh ngọt / bánh kem",
+        "hv": "Danh từ; đơn vị từ vựng độc lập",
+        "rad": "Từ vựng độc lập (không tách từng ký tự Kana)",
+        "a": "/audio/v1/ja/words/5cac1aaeec6826d65312.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "food"
+        ],
+        "ex": [
+          "誕生日のケーキを買います。",
+          "たんじょうびのけーきをかいます。",
+          "Tôi mua bánh kem sinh nhật.",
+          ""
+        ],
+        "studyDistractors": [
+          "ドーナツ",
+          "プディング",
+          "シャーベット",
+          "ショートブレッド"
+        ],
+        "exReview": "prerequisite-pending",
+        "audioReview": "needs-phonetic-verification"
+      },
+      "after": {
+        "t": 1,
+        "r": 1,
+        "p": "けーき · keeki",
+        "v": "bánh ngọt / bánh kem",
+        "hv": "Danh từ; đơn vị từ vựng độc lập",
+        "rad": "Từ vựng độc lập (không tách từng ký tự Kana)",
+        "a": "/audio/v1/ja/words/4f799a955ee3d385592c.mp3?v=human-4f799a955ee3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "food"
+        ],
+        "ex": [
+          "誕生日のケーキを買います。",
+          "たんじょうびのけーきをかいます。",
+          "Tôi mua bánh kem sinh nhật.",
+          ""
+        ],
+        "studyDistractors": [
+          "ドーナツ",
+          "プディング",
+          "シャーベット",
+          "ショートブレッド"
+        ],
+        "exReview": "prerequisite-pending",
+        "audioVerification": "human-recorded-text-verified-needs-native-review",
+        "retiredAudioPaths": [
+          "/audio/v1/ja/words/5cac1aaeec6826d65312.mp3"
+        ]
+      },
+      "oldRecord": {
+        "relPath": "/audio/v1/ja/words/5cac1aaeec6826d65312.mp3",
+        "lang": "ja",
+        "atomId": "ケーキ",
+        "purpose": "word",
+        "voiceId": "akari",
+        "model": "simba-3.5",
+        "bytes": 14253,
+        "sha256": "a65183d5833acc0c055260b75a3bb2bcc6f28428ad4760cf76daf0cd538f7d1f",
+        "billableChars": 3,
+        "trimmed": "trimmed-padded",
+        "status": "ok"
+      },
+      "record": {
+        "relPath": "/audio/v1/ja/words/4f799a955ee3d385592c.mp3",
+        "lang": "ja",
+        "locale": "ja-JP",
+        "atomId": "ケーキ",
+        "purpose": "word",
+        "audioText": "ケーキ",
+        "expectedPronunciation": "けーき · keeki",
+        "provider": "lingua-libre-human",
+        "humanRecorded": true,
+        "aiGenerated": false,
+        "sourceRecordingTitle": "LL-Q5287_(jpn)-Fukujinzuke-ケーキ.wav",
+        "speakerAttribution": "Fukujinzuke",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:LL-Q5287_%28jpn%29-Fukujinzuke-%E3%82%B1%E3%83%BC%E3%82%AD.wav",
+        "sourceDownloadURL": "https://upload.wikimedia.org/wikipedia/commons/6/61/LL-Q5287_%28jpn%29-Fukujinzuke-%E3%82%B1%E3%83%BC%E3%82%AD.wav",
+        "sourceSHA256": "5515a7beb54892b9a68f80770277d218ea9343d2b7ef2e8532c734fe67c9e1e1",
+        "sourceBytes": 97324,
+        "sourceLicense": "CC BY 4.0",
+        "sourceLicenseURL": "https://creativecommons.org/licenses/by/4.0/",
+        "sourceLocaleEvidence": "Japanese recording title/transcription/Language field; native region and speaker gender not documented",
+        "attribution": "ケーキ — Fukujinzuke, own voice recording for Lingua Libre via Wikimedia Commons, https://commons.wikimedia.org/wiki/File:LL-Q5287_%28jpn%29-Fukujinzuke-%E3%82%B1%E3%83%BC%E3%82%AD.wav; CC BY 4.0 https://creativecommons.org/licenses/by/4.0/; modified by tempo 0.87x, level, silence padding, MP3. No endorsement implied.",
+        "modifications": "FFmpeg atempo 0.87x pitch-preserving; conservative outer silent margins only, static gain, 150ms/200ms guard, standard MP3 44.1kHz mono 128kbps, no cut within voiced content",
+        "sha256": "4f799a955ee3d385592c126c948088b278bcbe720de29e7836c4cccbf8026b02",
+        "bytes": 18015,
+        "durationSeconds": 1.07,
+        "headSilenceSeconds": 0.15,
+        "tailSilenceSeconds": 0.2,
+        "lufsI": -19.48,
+        "truePeakDb": -6,
+        "nativeReviewed": false,
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "transcriptVerification": {
+          "status": "VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS",
+          "models": "Whisper base and small; same architecture, different weights",
+          "noPrompt": true,
+          "nativeAccentToneVerified": false,
+          "rawAndNormalized": [
+            {
+              "model": "base",
+              "stage": "raw",
+              "transcript": "ケーキ"
+            },
+            {
+              "model": "small",
+              "stage": "raw",
+              "transcript": "ケーキ"
+            },
+            {
+              "model": "base",
+              "stage": "normalized",
+              "transcript": "ケーキ"
+            },
+            {
+              "model": "small",
+              "stage": "normalized",
+              "transcript": "ケーキ"
+            }
+          ]
+        },
+        "userAuditionApprovedSoundQuality": true,
+        "status": "ok",
+        "sourceRecordingDate": "2026-10-19",
+        "trimmed": "outer-silence-only-padded-level-tempo",
+        "processingTempo": 0.87,
+        "sourceGenderNativeRegionVerified": false
+      }
+    }
+  ]
+}

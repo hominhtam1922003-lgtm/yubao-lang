@@ -1,3 +1,4 @@
+import {preHumanCorpus} from './fixtures/ja-human2-legacy-view.mjs';
 import {preAUCorpus} from './fixtures/au-compound-audio-legacy-view.mjs';
 import {phase8LessonLayout} from './fixtures/topic-phase9-legacy-view.mjs';
 import {phase8,phase7LessonLayout} from './fixtures/phase8-legacy-view.mjs';
@@ -87,7 +88,7 @@ test('A2 independent lexical item unlocks after genuine valid A1 mastery in a sm
 test('All phase5 lesson order/coordinates, audio URL identities and reconciled manifest preserved exactly',()=>{
  const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
  const compare=(a,b)=>{const aa=[...a].map(x=>x.codePointAt(0)),bb=[...b].map(x=>x.codePointAt(0));for(let i=0;i<Math.min(aa.length,bb.length);i++)if(aa[i]!==bb[i])return aa[i]-bb[i];return aa.length-bb.length;};
- for(const [lang,q] of Object.entries(source.identityDigests)){const d=preCoverageCorpus(load(lang)),old=phase7LessonLayout(d).filter(l=>!q.newLessonIds.includes(l.id));assert.equal(old.length,q.oldLessons);assert.equal(hash(old.map(l=>[l.id,l.r,l.t,l.u,l.tu])),q.oldLessonIdentityOrderSHA256);assert.equal(hash(Object.keys(d.atoms).sort(compare).map(id=>[id,d.atoms[id].a])),q.audioIdentitySHA256);}
+ for(const [lang,q] of Object.entries(source.identityDigests)){const d=preCoverageCorpus(preHumanCorpus(load(lang))),old=phase7LessonLayout(d).filter(l=>!q.newLessonIds.includes(l.id));assert.equal(old.length,q.oldLessons);assert.equal(hash(old.map(l=>[l.id,l.r,l.t,l.u,l.tu])),q.oldLessonIdentityOrderSHA256);assert.equal(hash(Object.keys(d.atoms).sort(compare).map(id=>[id,d.atoms[id].a])),q.audioIdentitySHA256);}
  const raw=preCoverageManifestRaw();assert.equal(createHash('sha256').update(raw).digest('hex'),source.audioManifestSHA256);assert.equal(JSON.parse(raw).totalFiles,32545);
  const au=load('en-AU'),old=au.lessons.find(l=>l.id==='r1-t2-u2');assert.deepEqual(old.br,['fair']);assert.deepEqual(old.w,['fair go']);
 });

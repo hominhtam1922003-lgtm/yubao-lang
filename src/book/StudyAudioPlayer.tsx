@@ -1,4 +1,5 @@
 import { isAtomAudioPending } from '../core/audioReviewPolicy';
+import { withBase } from '../core/assetUrl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Headphones, Pause, Play, Repeat, SkipBack, SkipForward, Square } from 'lucide-react';
 import type { CompiledAtom } from '../core/types';
@@ -160,7 +161,8 @@ export function StudyAudioPlayer({
         </span>
       </div>
 
-      {activeTrack?.atom.audioVerification && <div className="bk-hint-banner">Âm TTS đã đối chiếu nội dung bằng máy; phát âm, thanh điệu hoặc giọng bản ngữ chưa xác minh.</div>}
+      {activeTrack?.atom.audioVerification === 'machine-text-verified-needs-human-review' && <div className="bk-hint-banner">Âm TTS đã đối chiếu nội dung bằng máy; phát âm, thanh điệu hoặc giọng bản ngữ chưa xác minh.</div>}
+      {activeTrack?.atom.audioVerification === 'human-recorded-text-verified-needs-native-review' && <div className="bk-hint-banner" data-testid="podcast-human-reviewed">Bản thu người thật, đối chiếu nội dung bằng máy; chưa xác minh phát âm bản ngữ. <a href={withBase('/audio-credits.html')} target="_blank" rel="noopener noreferrer">Nguồn và giấy phép</a></div>}
       <div className="bk-podcast-controls">
         <button
           type="button"
