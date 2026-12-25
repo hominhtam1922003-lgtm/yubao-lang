@@ -107,11 +107,11 @@ test('canonical corpus release cannot reuse the pre-migration service-worker dat
   const sw=fs.readFileSync(path.join(root,'public/sw.js'),'utf8');
   const revision=fs.readFileSync(path.join(root,'src/core/corpusRevision.ts'),'utf8');
   assert.match(app,/world-compiled\.json\?v=\$\{CORPUS_REVISION\}/);
-  assert.match(revision,/CORPUS_REVISION = 'phase25-20261226-71831a088cca'/);
+  assert.match(revision,/CORPUS_REVISION = 'phase26-20261226-117f506a195f'/);
   assert.match(app,/cache: 'no-cache'/);
   assert.match(app,/lang === 'en' && !isCanonicalEnglishCorpus\(data\)/);
   assert.match(app,/confirmCanonicalEnglishCorpus\(data\)/);
-  assert.match(sw,/CACHE_NAME = 'moc-thu-v37-human-mandarin-scale3-2026-12'/);
+  assert.match(sw,/CACHE_NAME = 'moc-thu-v38-human-mandarin-scale4-2026-12'/);
   assert.match(sw,/AUDIO_CACHE_NAME = 'moc-thu-audio-v1'/);
   assert.match(sw,/url\.searchParams\.has\('v'\)/);
 });
