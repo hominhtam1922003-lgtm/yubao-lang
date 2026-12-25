@@ -1,3 +1,4 @@
+import {bulkHumanCount} from '../scripts/mandarin-human-history.mjs';
 import {preCoverageManifestRaw} from './fixtures/coverage-audio-first-legacy-view.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import crypto from 'node:crypto';import {build} from 'esbuild';
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));const fixture=read('tests/fixtures/phase4-public.json');const load=l=>read(`public/data/${l}-world-compiled.json`);const manifest=read('public/data/audio-manifest.json');
@@ -7,7 +8,7 @@ test('Phase4 exactly fourteen amended IPA entries retain old meaning and audio U
 });
 test('Four approved machine-text clips match content hashes, explicit learning-only and no held Thai entry',()=>{
  assert.equal(fixture.approved.length,4);assert.equal(fixture.clips.length,4);assert.equal(fixture.held.length,1);assert.equal(fixture.held[0].lang,'th');for(const q of fixture.held){const d=load(q.lang);assert.equal(d.atoms[q.id],undefined);assert.ok(!d.lessons.some(l=>l.id===q.lessonId));}
- assert.equal(JSON.parse(preCoverageManifestRaw()).totalFiles,32545);assert.equal(manifest.totalFiles,32572); assert.equal(manifest.observedByteAudit.counts.addedMissingRecord,9);
+ assert.equal(JSON.parse(preCoverageManifestRaw()).totalFiles,32545);assert.equal(manifest.totalFiles,32558+bulkHumanCount()); assert.equal(manifest.observedByteAudit.counts.addedMissingRecord,9);
  for(const clip of fixture.clips){const d=load(clip.lang),a=d.atoms[clip.atomId],r=manifest.files[clip.sha256.slice(0,20)],bytes=fs.readFileSync('public'+clip.relPath);assert.equal(bytes.length,clip.bytes);assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),clip.sha256);assert.equal(r.sha256,clip.sha256);assert.equal(r.relPath,clip.relPath);assert.equal(r.atomId,clip.atomId);assert.equal(r.reviewStatus,'NEEDS_HUMAN_REVIEW');assert.equal(r.transcriptVerification.nativeAccentToneVerified,false);assert.equal(a.audioVerification,'machine-text-verified-needs-human-review');assert.equal(a.a,clip.relPath+'?v=sp-'+clip.sha256.slice(0,12));assert.equal(m.isAtomAudioPending(a),false);assert.equal(m.getExamAtomAudioPath(a,clip.lang),null);}
 });
 test('Exact prerequisites, curated distractors, safe examples and actual gate enforce four new lessons',()=>{
