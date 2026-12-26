@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import {bulkProofs, readBulkHumanSnapshot, bulkHumanRuntimeAllowlist} from '../scripts/mandarin-human-history.mjs';
+import {verifyCompoundSourceTextStability} from '../scripts/mandarin-bulk-queue.mjs';
+
+test('Mandarin wave 5 preserves lesson order and supplies two independent level-tone observations', () => {
+  const proof = bulkProofs()[7];
+  assert.equal(proof.base, '50e60f55aa069bcf26a74a60ccd30f7123a00afc');
+  assert.deepEqual(proof.entries.map(e => e.id), ['轻松']);
+  const [e] = proof.entries;
+  const current = {zh: fs.readFileSync('public/data/zh-world-compiled.json')};
+  const before = JSON.parse(readBulkHumanSnapshot(current, 7).raw.zh);
+  const after = JSON.parse(readBulkHumanSnapshot(current, 8).raw.zh);
+  assert.deepEqual(after.lessons, before.lessons);
+  assert.deepEqual(after.atoms[e.id], {...before.atoms[e.id], a: e.after.a, audioVerification: 'human-recorded-text-verified-needs-native-review', retiredAudioPaths: [e.before.a]});
+  assert.deepEqual([...e.id, e.id].map(id => after.lessons.find(l => l.w.includes(id)).u), [193, 749, 1046]);
+  assert.equal(after.atoms[e.id].p, 'qīng sōng');
+  assert.equal(e.record.nativeReviewed, false);
+  assert.equal(e.record.reviewStatus, 'NEEDS_HUMAN_REVIEW');
+  assert.equal(createHash('sha256').update(fs.readFileSync('public' + e.record.relPath)).digest('hex'), e.record.sha256);
+  assert.equal(bulkHumanRuntimeAllowlist().find(x => x.id === e.id).path, e.after.a);
+  const tone = e.mandarinToneEvidence;
+  assert.deepEqual(tone.independentSyllableObservations.map(o => o.index), [0, 1]);
+  assert.equal(verifyCompoundSourceTextStability(e.mandarinSourceRow, tone).coverage, 1);
+  const altered = structuredClone(tone);
+  altered.independentSyllableObservations[1].final.f0Hz.fill(160, 12);
+  assert.throws(() => verifyCompoundSourceTextStability(e.mandarinSourceRow, altered));
+});

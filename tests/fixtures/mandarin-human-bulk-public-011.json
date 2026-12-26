@@ -1,0 +1,2784 @@
+{
+  "base": "50e60f55aa069bcf26a74a60ccd30f7123a00afc",
+  "languages": {
+    "zh": {
+      "beforeSHA": "1dc972822ac5c4e2d80fba820cf6767fc8f957ae16c602a87b78f571d0eea3e5",
+      "afterSHA": "5849e83ff8cc6873b19633d1a1e2cab5de282de36d87ac12fca02b9845d7d5c1"
+    }
+  },
+  "entries": [
+    {
+      "lang": "zh",
+      "id": "梅花",
+      "action": "replace",
+      "reason": "human-preference",
+      "before": {
+        "t": 2,
+        "r": 6,
+        "p": "méi huā",
+        "v": "hoa mai; chất tép ♣ (một chất trong trò chơi bài); hoa mai mùa đông (tiếng địa phương)",
+        "hv": "Mai Hoa",
+        "rad": "木",
+        "a": "/audio/v1/zh/words/ef3c3c5b4b73e7a3b7e6.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "family",
+          "time"
+        ],
+        "ex": [
+          "请大声朗读并记住梅花。",
+          "qǐng dà shēng lǎng dú bìng jì zhù méi huā.",
+          "Hãy đọc to và ghi nhớ「梅花」(hoa mai)."
+        ]
+      },
+      "oldRecord": {
+        "relPath": "/audio/v1/zh/words/ef3c3c5b4b73e7a3b7e6.mp3",
+        "lang": "zh",
+        "atomId": "梅花",
+        "purpose": "word",
+        "voiceId": "nanxu",
+        "model": "simba-3.5",
+        "bytes": 5229,
+        "sha256": "9ac960bb432ba28faab182b7a82b80553c0fa7cdaf9b564437022646aa323a3c",
+        "billableChars": 2,
+        "trimmed": "trimmed-padded",
+        "status": "ok"
+      },
+      "record": {
+        "relPath": "/audio/v1/zh/words/01d76d75a59745e49f33.mp3",
+        "lang": "zh",
+        "locale": "zh-CN",
+        "atomId": "梅花",
+        "purpose": "word",
+        "audioText": "梅花",
+        "expectedPronunciation": "méi huā",
+        "provider": "aishell3-human",
+        "humanRecorded": true,
+        "aiGenerated": false,
+        "sourceRecordingTitle": "audio/aishell3/SSB0057/SSB00570318.mp3",
+        "speakerAttribution": "Beijing Shell Shell Technology Co., Ltd. / AISHELL-3",
+        "sourcePage": "https://github.com/fbngrm/mandarin-sentence-audio/blob/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB0057/SSB00570318.mp3",
+        "sourceDownloadURL": "https://raw.githubusercontent.com/fbngrm/mandarin-sentence-audio/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB0057/SSB00570318.mp3",
+        "sourceRepoCommit": "431c2d31d96db79999366f3d2ae82603c7b80005",
+        "sourceGitBlobSHA1": "6c99adc031e50029bc27878ec52ff36fbff3d272",
+        "sourceSHA256": "1dc9ae90fa7a342b9503031a622cc982dc12bcffdcafd5d2a7d5170e4b6ed797",
+        "sourceBytes": 10529,
+        "sourceLicense": "Apache-2.0",
+        "sourceLicenseURL": "https://www.apache.org/licenses/LICENSE-2.0",
+        "sourceLicenseNote": "Apache-2.0",
+        "sourceLocaleEvidence": "AISHELL-3 original whole utterance, exact transcript and numeric-tone pinyin in pinned speaker shard.",
+        "attribution": "AISHELL-3, Shi et al. (2021); mono MP3 conversion by fbngrm; https://github.com/fbngrm/mandarin-sentence-audio/blob/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB0057/SSB00570318.mp3; https://www.apache.org/licenses/LICENSE-2.0; changes: original tempo, gain, outer silence crop as needed and 150/200ms padding; source terms retained. No endorsement implied.",
+        "modifications": {
+          "tempo": 1,
+          "noPitchShift": true,
+          "gainDb": -0.7300000000000004,
+          "cropStartSample": 0,
+          "cropEndSample": 73030,
+          "padHeadMs": 150,
+          "padTailMs": 200,
+          "encoding": "MP3; original-tempo sample-copy before static gain"
+        },
+        "sha256": "01d76d75a59745e49f33451a44ae049b72deababcfbc9f56798834661be71a6a",
+        "bytes": 33062,
+        "durationSeconds": 2.0060090702947844,
+        "headSilenceSeconds": 0.57,
+        "tailSilenceSeconds": 0.2960090702947844,
+        "lufsI": -19.94,
+        "truePeakDb": -5.62,
+        "clippedRatio": 0,
+        "status": "ok",
+        "trimmed": "human-original-tempo-level-outer-silence-padded",
+        "nativeReviewed": false,
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "transcriptVerification": {
+          "status": "VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS",
+          "noPrompt": true,
+          "nativeAccentToneVerified": false,
+          "characterIdentityCertified": false,
+          "rawAndNormalized": [
+            {
+              "stage": "original",
+              "model": "base",
+              "transcript": "梅花"
+            },
+            {
+              "stage": "final",
+              "model": "base",
+              "transcript": "梅花"
+            },
+            {
+              "stage": "original",
+              "model": "small",
+              "transcript": "梅花"
+            },
+            {
+              "stage": "final",
+              "model": "small",
+              "transcript": "梅花"
+            }
+          ],
+          "mandarinEvidenceStatus": "compound-source-text-pitch-stability-v1",
+          "syllableToneCertified": false
+        }
+      },
+      "evidence": {
+        "sourceSHA256": "1dc9ae90fa7a342b9503031a622cc982dc12bcffdcafd5d2a7d5170e4b6ed797",
+        "finalSHA256": "01d76d75a59745e49f33451a44ae049b72deababcfbc9f56798834661be71a6a",
+        "exactOrthography": true,
+        "readingSenseChecked": true,
+        "licenseChecked": true,
+        "localeChecked": true,
+        "noRepeatRaw": true,
+        "noRepeatFinal": true,
+        "noTrailingSpeech": true,
+        "noCut": true,
+        "localeEvidenceRef": "https://github.com/fbngrm/mandarin-sentence-audio/blob/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB0057/SSB00570318.mp3",
+        "lexicalEvidenceRef": "Original AISHELL-3 numeric pinyin and CC-CEDICT exact reading",
+        "qaReportSHA256": "c491e88c6fbb6ea496fe11e0d8a9537cd7c132f5447830bb752110a68b024c05",
+        "disposition": "strict-two-model-human-source"
+      },
+      "mandarinSourceRow": {
+        "atomId": "梅花",
+        "text": "梅花",
+        "pinyin": "méi huā",
+        "meaningVI": "hoa mai; chất tép ♣ (một chất trong trò chơi bài); hoa mai mùa đông (tiếng địa phương)",
+        "numberedPinyin": "mei2 hua1",
+        "dictionaryExact": true,
+        "dictionaryUniqueReading": true,
+        "dictionaryPinyinAlternatives": [
+          "mei2 hua1"
+        ],
+        "oldAudioUrl": "/audio/v1/zh/words/ef3c3c5b4b73e7a3b7e6.mp3",
+        "oldSha256": "9ac960bb432ba28faab182b7a82b80553c0fa7cdaf9b564437022646aa323a3c",
+        "oldBytes": 5229,
+        "tier": 2,
+        "ring": 6,
+        "cmn": true,
+        "sourceFile": {
+          "path": "audio/aishell3/SSB0057/SSB00570318.mp3",
+          "pinnedRawUrl": "https://raw.githubusercontent.com/fbngrm/mandarin-sentence-audio/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB0057/SSB00570318.mp3",
+          "sourcePage": "https://github.com/fbngrm/mandarin-sentence-audio/blob/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB0057/SSB00570318.mp3",
+          "gitBlobSHA1": "6c99adc031e50029bc27878ec52ff36fbff3d272",
+          "shardSHA": "d53500ce1cd5606785639ee1259c17e979e56be8",
+          "speaker": "SSB0057",
+          "originalId": "SSB00570318"
+        },
+        "sourceRepoCommit": "431c2d31d96db79999366f3d2ae82603c7b80005",
+        "sourceGitBlobSHA": "6c99adc031e50029bc27878ec52ff36fbff3d272",
+        "sourcePath": "audio/aishell3/SSB0057/SSB00570318.mp3",
+        "sourceUrl": "https://raw.githubusercontent.com/fbngrm/mandarin-sentence-audio/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB0057/SSB00570318.mp3",
+        "sourceBytes": 10529,
+        "sourceLicense": "Apache-2.0",
+        "sourceAuthor": "Beijing Shell Shell Technology Co., Ltd. / AISHELL-3",
+        "speaker": "SSB0057",
+        "originalId": "SSB00570318",
+        "shardSHA": "d53500ce1cd5606785639ee1259c17e979e56be8",
+        "transcript": "梅花",
+        "originalPinyin": "mei2 hua1"
+      },
+      "mandarinToneEvidence": {
+        "method": "compound-source-text-pitch-stability-v1",
+        "evidenceRef": "QA SHA256 c491e88c6fbb6ea496fe11e0d8a9537cd7c132f5447830bb752110a68b024c05",
+        "extractorVersion": "moc normalized-autocorrelation 10ms",
+        "independentOfTextASR": true,
+        "rawSourceSHA256": "1dc9ae90fa7a342b9503031a622cc982dc12bcffdcafd5d2a7d5170e4b6ed797",
+        "finalSHA256": "01d76d75a59745e49f33451a44ae049b72deababcfbc9f56798834661be71a6a",
+        "exactSourceGitBlobVerified": true,
+        "dualRawFinalASRPassed": true,
+        "noArtifactRawFinal": true,
+        "lexicalReading": "mei2 hua1",
+        "syllableToneCertified": false,
+        "obviousContradiction": false,
+        "normalization": {
+          "cropStartSample": 0,
+          "cropEndSample": 73030,
+          "sampleRate": 44100,
+          "headZeros": 6615,
+          "tailZeros": 8820,
+          "tempo": 1,
+          "noPitchShift": true,
+          "gainDb": -0.7300000000000004,
+          "sampleCopyExactBeforeGain": true,
+          "floatDirectEncodeNoIntermediatePCMClipping": true
+        },
+        "rawF0": [
+          {
+            "time": 0.43,
+            "hz": 219.2,
+            "normalizedCorr": 0.6312
+          },
+          {
+            "time": 0.44,
+            "hz": 210.5,
+            "normalizedCorr": 0.8484
+          },
+          {
+            "time": 0.45,
+            "hz": 207.8,
+            "normalizedCorr": 0.916
+          },
+          {
+            "time": 0.46,
+            "hz": 205.1,
+            "normalizedCorr": 0.9558
+          },
+          {
+            "time": 0.47,
+            "hz": 202.5,
+            "normalizedCorr": 0.9782
+          },
+          {
+            "time": 0.48,
+            "hz": 202.5,
+            "normalizedCorr": 0.9672
+          },
+          {
+            "time": 0.49,
+            "hz": 202.5,
+            "normalizedCorr": 0.938
+          },
+          {
+            "time": 0.5,
+            "hz": 200,
+            "normalizedCorr": 0.9133
+          },
+          {
+            "time": 0.51,
+            "hz": 197.5,
+            "normalizedCorr": 0.923
+          },
+          {
+            "time": 0.52,
+            "hz": 195.1,
+            "normalizedCorr": 0.9731
+          },
+          {
+            "time": 0.53,
+            "hz": 197.5,
+            "normalizedCorr": 0.9742
+          },
+          {
+            "time": 0.54,
+            "hz": 200,
+            "normalizedCorr": 0.972
+          },
+          {
+            "time": 0.55,
+            "hz": 200,
+            "normalizedCorr": 0.9762
+          },
+          {
+            "time": 0.56,
+            "hz": 202.5,
+            "normalizedCorr": 0.9723
+          },
+          {
+            "time": 0.57,
+            "hz": 202.5,
+            "normalizedCorr": 0.9484
+          },
+          {
+            "time": 0.58,
+            "hz": 207.8,
+            "normalizedCorr": 0.9404
+          },
+          {
+            "time": 0.59,
+            "hz": 210.5,
+            "normalizedCorr": 0.9673
+          },
+          {
+            "time": 0.6,
+            "hz": 213.3,
+            "normalizedCorr": 0.9735
+          },
+          {
+            "time": 0.61,
+            "hz": 216.2,
+            "normalizedCorr": 0.9715
+          },
+          {
+            "time": 0.62,
+            "hz": 219.2,
+            "normalizedCorr": 0.9511
+          },
+          {
+            "time": 0.63,
+            "hz": 222.2,
+            "normalizedCorr": 0.9235
+          },
+          {
+            "time": 0.64,
+            "hz": 228.6,
+            "normalizedCorr": 0.9146
+          },
+          {
+            "time": 0.65,
+            "hz": 235.3,
+            "normalizedCorr": 0.9055
+          },
+          {
+            "time": 0.66,
+            "hz": 246.2,
+            "normalizedCorr": 0.9204
+          },
+          {
+            "time": 0.67,
+            "hz": 246.2,
+            "normalizedCorr": 0.8832
+          },
+          {
+            "time": 0.68,
+            "hz": 254,
+            "normalizedCorr": 0.8944
+          },
+          {
+            "time": 0.69,
+            "hz": 258.1,
+            "normalizedCorr": 0.8908
+          },
+          {
+            "time": 0.7,
+            "hz": 254,
+            "normalizedCorr": 0.8645
+          },
+          {
+            "time": 0.71,
+            "hz": 246.2,
+            "normalizedCorr": 0.8417
+          },
+          {
+            "time": 0.72,
+            "hz": 238.8,
+            "normalizedCorr": 0.6941
+          },
+          {
+            "time": 0.84,
+            "hz": 262.3,
+            "normalizedCorr": 0.7855
+          },
+          {
+            "time": 0.85,
+            "hz": 258.1,
+            "normalizedCorr": 0.9365
+          },
+          {
+            "time": 0.86,
+            "hz": 258.1,
+            "normalizedCorr": 0.9686
+          },
+          {
+            "time": 0.87,
+            "hz": 258.1,
+            "normalizedCorr": 0.9858
+          },
+          {
+            "time": 0.88,
+            "hz": 262.3,
+            "normalizedCorr": 0.984
+          },
+          {
+            "time": 0.89,
+            "hz": 262.3,
+            "normalizedCorr": 0.9741
+          },
+          {
+            "time": 0.9,
+            "hz": 258.1,
+            "normalizedCorr": 0.9712
+          },
+          {
+            "time": 0.91,
+            "hz": 258.1,
+            "normalizedCorr": 0.9802
+          },
+          {
+            "time": 0.92,
+            "hz": 258.1,
+            "normalizedCorr": 0.9759
+          },
+          {
+            "time": 0.93,
+            "hz": 258.1,
+            "normalizedCorr": 0.9557
+          },
+          {
+            "time": 0.94,
+            "hz": 254,
+            "normalizedCorr": 0.9709
+          },
+          {
+            "time": 0.95,
+            "hz": 254,
+            "normalizedCorr": 0.9749
+          },
+          {
+            "time": 0.96,
+            "hz": 250,
+            "normalizedCorr": 0.9719
+          },
+          {
+            "time": 0.97,
+            "hz": 250,
+            "normalizedCorr": 0.989
+          },
+          {
+            "time": 0.98,
+            "hz": 250,
+            "normalizedCorr": 0.9902
+          },
+          {
+            "time": 0.99,
+            "hz": 250,
+            "normalizedCorr": 0.989
+          },
+          {
+            "time": 1,
+            "hz": 250,
+            "normalizedCorr": 0.9858
+          },
+          {
+            "time": 1.01,
+            "hz": 250,
+            "normalizedCorr": 0.9804
+          },
+          {
+            "time": 1.02,
+            "hz": 250,
+            "normalizedCorr": 0.9711
+          },
+          {
+            "time": 1.03,
+            "hz": 246.2,
+            "normalizedCorr": 0.98
+          },
+          {
+            "time": 1.04,
+            "hz": 246.2,
+            "normalizedCorr": 0.9856
+          },
+          {
+            "time": 1.05,
+            "hz": 246.2,
+            "normalizedCorr": 0.9917
+          },
+          {
+            "time": 1.06,
+            "hz": 246.2,
+            "normalizedCorr": 0.9944
+          },
+          {
+            "time": 1.07,
+            "hz": 246.2,
+            "normalizedCorr": 0.9953
+          },
+          {
+            "time": 1.08,
+            "hz": 246.2,
+            "normalizedCorr": 0.9961
+          },
+          {
+            "time": 1.09,
+            "hz": 246.2,
+            "normalizedCorr": 0.9955
+          },
+          {
+            "time": 1.1,
+            "hz": 246.2,
+            "normalizedCorr": 0.9936
+          },
+          {
+            "time": 1.11,
+            "hz": 246.2,
+            "normalizedCorr": 0.9893
+          },
+          {
+            "time": 1.12,
+            "hz": 246.2,
+            "normalizedCorr": 0.9608
+          },
+          {
+            "time": 1.13,
+            "hz": 246.2,
+            "normalizedCorr": 0.9175
+          },
+          {
+            "time": 1.14,
+            "hz": 246.2,
+            "normalizedCorr": 0.8393
+          },
+          {
+            "time": 1.15,
+            "hz": 246.2,
+            "normalizedCorr": 0.6361
+          },
+          {
+            "time": 1.16,
+            "hz": 136.8,
+            "normalizedCorr": 0.6497
+          },
+          {
+            "time": 1.17,
+            "hz": 136.8,
+            "normalizedCorr": 0.6438
+          }
+        ],
+        "finalF0": [
+          {
+            "time": 0.58,
+            "hz": 219.2,
+            "normalizedCorr": 0.6311
+          },
+          {
+            "time": 0.59,
+            "hz": 210.5,
+            "normalizedCorr": 0.8484
+          },
+          {
+            "time": 0.6,
+            "hz": 207.8,
+            "normalizedCorr": 0.916
+          },
+          {
+            "time": 0.61,
+            "hz": 205.1,
+            "normalizedCorr": 0.9558
+          },
+          {
+            "time": 0.62,
+            "hz": 202.5,
+            "normalizedCorr": 0.9782
+          },
+          {
+            "time": 0.63,
+            "hz": 202.5,
+            "normalizedCorr": 0.9673
+          },
+          {
+            "time": 0.64,
+            "hz": 202.5,
+            "normalizedCorr": 0.938
+          },
+          {
+            "time": 0.65,
+            "hz": 200,
+            "normalizedCorr": 0.9132
+          },
+          {
+            "time": 0.66,
+            "hz": 197.5,
+            "normalizedCorr": 0.923
+          },
+          {
+            "time": 0.67,
+            "hz": 195.1,
+            "normalizedCorr": 0.973
+          },
+          {
+            "time": 0.68,
+            "hz": 197.5,
+            "normalizedCorr": 0.9741
+          },
+          {
+            "time": 0.69,
+            "hz": 200,
+            "normalizedCorr": 0.9719
+          },
+          {
+            "time": 0.7,
+            "hz": 200,
+            "normalizedCorr": 0.9761
+          },
+          {
+            "time": 0.71,
+            "hz": 202.5,
+            "normalizedCorr": 0.9722
+          },
+          {
+            "time": 0.72,
+            "hz": 202.5,
+            "normalizedCorr": 0.9481
+          },
+          {
+            "time": 0.73,
+            "hz": 207.8,
+            "normalizedCorr": 0.9401
+          },
+          {
+            "time": 0.74,
+            "hz": 210.5,
+            "normalizedCorr": 0.9673
+          },
+          {
+            "time": 0.75,
+            "hz": 213.3,
+            "normalizedCorr": 0.9735
+          },
+          {
+            "time": 0.76,
+            "hz": 216.2,
+            "normalizedCorr": 0.9715
+          },
+          {
+            "time": 0.77,
+            "hz": 219.2,
+            "normalizedCorr": 0.9509
+          },
+          {
+            "time": 0.78,
+            "hz": 222.2,
+            "normalizedCorr": 0.9235
+          },
+          {
+            "time": 0.79,
+            "hz": 228.6,
+            "normalizedCorr": 0.9146
+          },
+          {
+            "time": 0.8,
+            "hz": 235.3,
+            "normalizedCorr": 0.9057
+          },
+          {
+            "time": 0.81,
+            "hz": 246.2,
+            "normalizedCorr": 0.9204
+          },
+          {
+            "time": 0.82,
+            "hz": 246.2,
+            "normalizedCorr": 0.8832
+          },
+          {
+            "time": 0.83,
+            "hz": 254,
+            "normalizedCorr": 0.8943
+          },
+          {
+            "time": 0.84,
+            "hz": 258.1,
+            "normalizedCorr": 0.8905
+          },
+          {
+            "time": 0.85,
+            "hz": 254,
+            "normalizedCorr": 0.8645
+          },
+          {
+            "time": 0.86,
+            "hz": 246.2,
+            "normalizedCorr": 0.8414
+          },
+          {
+            "time": 0.87,
+            "hz": 238.8,
+            "normalizedCorr": 0.6939
+          },
+          {
+            "time": 0.99,
+            "hz": 262.3,
+            "normalizedCorr": 0.7859
+          },
+          {
+            "time": 1,
+            "hz": 258.1,
+            "normalizedCorr": 0.9365
+          },
+          {
+            "time": 1.01,
+            "hz": 258.1,
+            "normalizedCorr": 0.9686
+          },
+          {
+            "time": 1.02,
+            "hz": 258.1,
+            "normalizedCorr": 0.9859
+          },
+          {
+            "time": 1.03,
+            "hz": 262.3,
+            "normalizedCorr": 0.984
+          },
+          {
+            "time": 1.04,
+            "hz": 262.3,
+            "normalizedCorr": 0.9741
+          },
+          {
+            "time": 1.05,
+            "hz": 258.1,
+            "normalizedCorr": 0.9712
+          },
+          {
+            "time": 1.06,
+            "hz": 258.1,
+            "normalizedCorr": 0.9801
+          },
+          {
+            "time": 1.07,
+            "hz": 258.1,
+            "normalizedCorr": 0.9758
+          },
+          {
+            "time": 1.08,
+            "hz": 258.1,
+            "normalizedCorr": 0.9556
+          },
+          {
+            "time": 1.09,
+            "hz": 254,
+            "normalizedCorr": 0.9709
+          },
+          {
+            "time": 1.1,
+            "hz": 254,
+            "normalizedCorr": 0.9749
+          },
+          {
+            "time": 1.11,
+            "hz": 250,
+            "normalizedCorr": 0.9719
+          },
+          {
+            "time": 1.12,
+            "hz": 250,
+            "normalizedCorr": 0.989
+          },
+          {
+            "time": 1.13,
+            "hz": 250,
+            "normalizedCorr": 0.9902
+          },
+          {
+            "time": 1.14,
+            "hz": 250,
+            "normalizedCorr": 0.9891
+          },
+          {
+            "time": 1.15,
+            "hz": 250,
+            "normalizedCorr": 0.9858
+          },
+          {
+            "time": 1.16,
+            "hz": 250,
+            "normalizedCorr": 0.9804
+          },
+          {
+            "time": 1.17,
+            "hz": 250,
+            "normalizedCorr": 0.9712
+          },
+          {
+            "time": 1.18,
+            "hz": 246.2,
+            "normalizedCorr": 0.98
+          },
+          {
+            "time": 1.19,
+            "hz": 246.2,
+            "normalizedCorr": 0.9857
+          },
+          {
+            "time": 1.2,
+            "hz": 246.2,
+            "normalizedCorr": 0.9917
+          },
+          {
+            "time": 1.21,
+            "hz": 246.2,
+            "normalizedCorr": 0.9944
+          },
+          {
+            "time": 1.22,
+            "hz": 246.2,
+            "normalizedCorr": 0.9953
+          },
+          {
+            "time": 1.23,
+            "hz": 246.2,
+            "normalizedCorr": 0.9961
+          },
+          {
+            "time": 1.24,
+            "hz": 246.2,
+            "normalizedCorr": 0.9955
+          },
+          {
+            "time": 1.25,
+            "hz": 246.2,
+            "normalizedCorr": 0.9936
+          },
+          {
+            "time": 1.26,
+            "hz": 246.2,
+            "normalizedCorr": 0.9894
+          },
+          {
+            "time": 1.27,
+            "hz": 246.2,
+            "normalizedCorr": 0.9607
+          },
+          {
+            "time": 1.28,
+            "hz": 246.2,
+            "normalizedCorr": 0.9175
+          },
+          {
+            "time": 1.29,
+            "hz": 246.2,
+            "normalizedCorr": 0.8394
+          },
+          {
+            "time": 1.3,
+            "hz": 246.2,
+            "normalizedCorr": 0.6363
+          },
+          {
+            "time": 1.31,
+            "hz": 136.8,
+            "normalizedCorr": 0.6507
+          },
+          {
+            "time": 1.32,
+            "hz": 136.8,
+            "normalizedCorr": 0.6445
+          }
+        ],
+        "independentSyllableObservations": [
+          {
+            "index": 0,
+            "independentlyLocated": true,
+            "raw": {
+              "start": 0.44,
+              "syllableWindowSeconds": 0.28,
+              "f0Hz": [
+                210.5,
+                207.8,
+                205.1,
+                202.5,
+                202.5,
+                202.5,
+                200,
+                197.5,
+                195.1,
+                197.5,
+                200,
+                200,
+                202.5,
+                202.5,
+                207.8,
+                210.5,
+                213.3,
+                216.2,
+                219.2,
+                222.2,
+                228.6,
+                235.3,
+                246.2,
+                246.2,
+                254,
+                258.1,
+                254,
+                246.2
+              ],
+              "noExtraSyllables": true,
+              "uncertain": false
+            },
+            "final": {
+              "start": 0.59,
+              "syllableWindowSeconds": 0.28,
+              "f0Hz": [
+                210.5,
+                207.8,
+                205.1,
+                202.5,
+                202.5,
+                202.5,
+                200,
+                197.5,
+                195.1,
+                197.5,
+                200,
+                200,
+                202.5,
+                202.5,
+                207.8,
+                210.5,
+                213.3,
+                216.2,
+                219.2,
+                222.2,
+                228.6,
+                235.3,
+                246.2,
+                246.2,
+                254,
+                258.1,
+                254,
+                246.2
+              ],
+              "noExtraSyllables": true,
+              "uncertain": false
+            }
+          },
+          {
+            "index": 1,
+            "independentlyLocated": true,
+            "raw": {
+              "start": 0.84,
+              "syllableWindowSeconds": 0.31,
+              "f0Hz": [
+                262.3,
+                258.1,
+                258.1,
+                258.1,
+                262.3,
+                262.3,
+                258.1,
+                258.1,
+                258.1,
+                258.1,
+                254,
+                254,
+                250,
+                250,
+                250,
+                250,
+                250,
+                250,
+                250,
+                246.2,
+                246.2,
+                246.2,
+                246.2,
+                246.2,
+                246.2,
+                246.2,
+                246.2,
+                246.2,
+                246.2,
+                246.2,
+                246.2
+              ],
+              "noExtraSyllables": true,
+              "uncertain": false
+            },
+            "final": {
+              "start": 0.99,
+              "syllableWindowSeconds": 0.31,
+              "f0Hz": [
+                262.3,
+                258.1,
+                258.1,
+                258.1,
+                262.3,
+                262.3,
+                258.1,
+                258.1,
+                258.1,
+                258.1,
+                254,
+                254,
+                250,
+                250,
+                250,
+                250,
+                250,
+                250,
+                250,
+                246.2,
+                246.2,
+                246.2,
+                246.2,
+                246.2,
+                246.2,
+                246.2,
+                246.2,
+                246.2,
+                246.2,
+                246.2,
+                246.2
+              ],
+              "noExtraSyllables": true,
+              "uncertain": false
+            }
+          }
+        ]
+      },
+      "mandarinOrthographyPair": {
+        "traditional": "梅花",
+        "simplified": "梅花",
+        "reading": "mei2 hua1",
+        "sourceRef": "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz",
+        "exactDictionaryLine": "梅花 梅花 [mei2 hua1]",
+        "dictionarySHA256": "e48e7cde9b2f2b267d16c3fd6aa3082879cfd56314776ef4cfc865515252e4d5"
+      },
+      "after": {
+        "t": 2,
+        "r": 6,
+        "p": "méi huā",
+        "v": "hoa mai; chất tép ♣ (một chất trong trò chơi bài); hoa mai mùa đông (tiếng địa phương)",
+        "hv": "Mai Hoa",
+        "rad": "木",
+        "a": "/audio/v1/zh/words/01d76d75a59745e49f33.mp3?v=human-01d76d75a597",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "family",
+          "time"
+        ],
+        "ex": [
+          "请大声朗读并记住梅花。",
+          "qǐng dà shēng lǎng dú bìng jì zhù méi huā.",
+          "Hãy đọc to và ghi nhớ「梅花」(hoa mai)."
+        ],
+        "audioVerification": "human-recorded-text-verified-needs-native-review",
+        "retiredAudioPaths": [
+          "/audio/v1/zh/words/ef3c3c5b4b73e7a3b7e6.mp3"
+        ]
+      }
+    },
+    {
+      "lang": "zh",
+      "id": "珍惜",
+      "action": "replace",
+      "reason": "human-preference",
+      "before": {
+        "t": 2,
+        "r": 5,
+        "p": "zhēn xī",
+        "v": "trân trọng; coi trọng; yêu quý",
+        "hv": "Trân Tích",
+        "rad": "王",
+        "a": "/audio/v1/zh/words/bd7bd1a96d4434ab7d0f.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "emotion"
+        ],
+        "ex": [
+          "老师在课堂上详细讲解了珍惜。",
+          "lǎo shī zài kè táng shàng xiáng xì jiǎng jiě le zhēn xī.",
+          "Thầy cô đã giảng giải chi tiết về「珍惜」(trân trọng) trên lớp."
+        ]
+      },
+      "oldRecord": {
+        "relPath": "/audio/v1/zh/words/bd7bd1a96d4434ab7d0f.mp3",
+        "lang": "zh",
+        "atomId": "珍惜",
+        "purpose": "word",
+        "voiceId": "nanxu",
+        "model": "simba-3.5",
+        "bytes": 5421,
+        "sha256": "4da1f0e6ee5a934705e8319fccc5d4185aaac9a18d101703a5d83af80f74e5cc",
+        "billableChars": 2,
+        "trimmed": "trimmed-padded",
+        "status": "ok"
+      },
+      "record": {
+        "relPath": "/audio/v1/zh/words/debc86ec8c31a463f826.mp3",
+        "lang": "zh",
+        "locale": "zh-CN",
+        "atomId": "珍惜",
+        "purpose": "word",
+        "audioText": "珍惜",
+        "expectedPronunciation": "zhēn xī",
+        "provider": "aishell3-human",
+        "humanRecorded": true,
+        "aiGenerated": false,
+        "sourceRecordingTitle": "audio/aishell3/SSB0700/SSB07000295.mp3",
+        "speakerAttribution": "Beijing Shell Shell Technology Co., Ltd. / AISHELL-3",
+        "sourcePage": "https://github.com/fbngrm/mandarin-sentence-audio/blob/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB0700/SSB07000295.mp3",
+        "sourceDownloadURL": "https://raw.githubusercontent.com/fbngrm/mandarin-sentence-audio/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB0700/SSB07000295.mp3",
+        "sourceRepoCommit": "431c2d31d96db79999366f3d2ae82603c7b80005",
+        "sourceGitBlobSHA1": "4631335dd1570a3b02c3b24767a491a048857bee",
+        "sourceSHA256": "3e16339678b46bc9b4c491cdad109a943faf19c13a922173e7b0fac28fbd369f",
+        "sourceBytes": 9521,
+        "sourceLicense": "Apache-2.0",
+        "sourceLicenseURL": "https://www.apache.org/licenses/LICENSE-2.0",
+        "sourceLicenseNote": "Apache-2.0",
+        "sourceLocaleEvidence": "AISHELL-3 original whole utterance, exact transcript and numeric-tone pinyin in pinned speaker shard.",
+        "attribution": "AISHELL-3, Shi et al. (2021); mono MP3 conversion by fbngrm; https://github.com/fbngrm/mandarin-sentence-audio/blob/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB0700/SSB07000295.mp3; https://www.apache.org/licenses/LICENSE-2.0; changes: original tempo, gain, outer silence crop as needed and 150/200ms padding; source terms retained. No endorsement implied.",
+        "modifications": {
+          "tempo": 1,
+          "noPitchShift": true,
+          "gainDb": 6.850000000000001,
+          "cropStartSample": 14553,
+          "cropEndSample": 52479,
+          "padHeadMs": 150,
+          "padTailMs": 200,
+          "encoding": "MP3; original-tempo sample-copy before static gain"
+        },
+        "sha256": "debc86ec8c31a463f826572d1d965df7411eb1c4d634ed68a4442a6d8cf451e9",
+        "bytes": 20524,
+        "durationSeconds": 1.21,
+        "headSilenceSeconds": 0.22,
+        "tailSilenceSeconds": 0.26,
+        "lufsI": -19.61,
+        "truePeakDb": -6.06,
+        "clippedRatio": 0,
+        "status": "ok",
+        "trimmed": "human-original-tempo-level-outer-silence-padded",
+        "nativeReviewed": false,
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "transcriptVerification": {
+          "status": "VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS",
+          "noPrompt": true,
+          "nativeAccentToneVerified": false,
+          "characterIdentityCertified": false,
+          "rawAndNormalized": [
+            {
+              "stage": "original",
+              "model": "base",
+              "transcript": "珍惜"
+            },
+            {
+              "stage": "final",
+              "model": "base",
+              "transcript": "珍惜"
+            },
+            {
+              "stage": "original",
+              "model": "small",
+              "transcript": "珍惜"
+            },
+            {
+              "stage": "final",
+              "model": "small",
+              "transcript": "珍惜"
+            }
+          ],
+          "mandarinEvidenceStatus": "compound-source-text-pitch-stability-v1",
+          "syllableToneCertified": false
+        }
+      },
+      "evidence": {
+        "sourceSHA256": "3e16339678b46bc9b4c491cdad109a943faf19c13a922173e7b0fac28fbd369f",
+        "finalSHA256": "debc86ec8c31a463f826572d1d965df7411eb1c4d634ed68a4442a6d8cf451e9",
+        "exactOrthography": true,
+        "readingSenseChecked": true,
+        "licenseChecked": true,
+        "localeChecked": true,
+        "noRepeatRaw": true,
+        "noRepeatFinal": true,
+        "noTrailingSpeech": true,
+        "noCut": true,
+        "localeEvidenceRef": "https://github.com/fbngrm/mandarin-sentence-audio/blob/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB0700/SSB07000295.mp3",
+        "lexicalEvidenceRef": "Original AISHELL-3 numeric pinyin and CC-CEDICT exact reading",
+        "qaReportSHA256": "c491e88c6fbb6ea496fe11e0d8a9537cd7c132f5447830bb752110a68b024c05",
+        "disposition": "strict-two-model-human-source"
+      },
+      "mandarinSourceRow": {
+        "atomId": "珍惜",
+        "text": "珍惜",
+        "pinyin": "zhēn xī",
+        "meaningVI": "trân trọng; coi trọng; yêu quý",
+        "numberedPinyin": "zhen1 xi1",
+        "dictionaryExact": true,
+        "dictionaryUniqueReading": true,
+        "dictionaryPinyinAlternatives": [
+          "zhen1 xi1"
+        ],
+        "oldAudioUrl": "/audio/v1/zh/words/bd7bd1a96d4434ab7d0f.mp3",
+        "oldSha256": "4da1f0e6ee5a934705e8319fccc5d4185aaac9a18d101703a5d83af80f74e5cc",
+        "oldBytes": 5421,
+        "tier": 2,
+        "ring": 5,
+        "cmn": true,
+        "sourceFile": {
+          "path": "audio/aishell3/SSB0700/SSB07000295.mp3",
+          "pinnedRawUrl": "https://raw.githubusercontent.com/fbngrm/mandarin-sentence-audio/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB0700/SSB07000295.mp3",
+          "sourcePage": "https://github.com/fbngrm/mandarin-sentence-audio/blob/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB0700/SSB07000295.mp3",
+          "gitBlobSHA1": "4631335dd1570a3b02c3b24767a491a048857bee",
+          "shardSHA": "ad9c2a96ae89b1577e425a9d003d4a293b050294",
+          "speaker": "SSB0700",
+          "originalId": "SSB07000295"
+        },
+        "sourceRepoCommit": "431c2d31d96db79999366f3d2ae82603c7b80005",
+        "sourceGitBlobSHA": "4631335dd1570a3b02c3b24767a491a048857bee",
+        "sourcePath": "audio/aishell3/SSB0700/SSB07000295.mp3",
+        "sourceUrl": "https://raw.githubusercontent.com/fbngrm/mandarin-sentence-audio/431c2d31d96db79999366f3d2ae82603c7b80005/audio/aishell3/SSB0700/SSB07000295.mp3",
+        "sourceBytes": 9521,
+        "sourceLicense": "Apache-2.0",
+        "sourceAuthor": "Beijing Shell Shell Technology Co., Ltd. / AISHELL-3",
+        "speaker": "SSB0700",
+        "originalId": "SSB07000295",
+        "shardSHA": "ad9c2a96ae89b1577e425a9d003d4a293b050294",
+        "transcript": "珍惜",
+        "originalPinyin": "zhen1 xi1"
+      },
+      "mandarinToneEvidence": {
+        "method": "compound-source-text-pitch-stability-v1",
+        "evidenceRef": "QA SHA256 c491e88c6fbb6ea496fe11e0d8a9537cd7c132f5447830bb752110a68b024c05",
+        "extractorVersion": "moc normalized-autocorrelation 10ms",
+        "independentOfTextASR": true,
+        "rawSourceSHA256": "3e16339678b46bc9b4c491cdad109a943faf19c13a922173e7b0fac28fbd369f",
+        "finalSHA256": "debc86ec8c31a463f826572d1d965df7411eb1c4d634ed68a4442a6d8cf451e9",
+        "exactSourceGitBlobVerified": true,
+        "dualRawFinalASRPassed": true,
+        "noArtifactRawFinal": true,
+        "lexicalReading": "zhen1 xi1",
+        "syllableToneCertified": false,
+        "obviousContradiction": false,
+        "normalization": {
+          "cropStartSample": 14553,
+          "cropEndSample": 52479,
+          "sampleRate": 44100,
+          "headZeros": 6615,
+          "tailZeros": 8820,
+          "tempo": 1,
+          "noPitchShift": true,
+          "gainDb": 6.850000000000001,
+          "sampleCopyExactBeforeGain": true,
+          "floatDirectEncodeNoIntermediatePCMClipping": true
+        },
+        "rawF0": [
+          {
+            "time": 0.42,
+            "hz": 290.9,
+            "normalizedCorr": 0.6753
+          },
+          {
+            "time": 0.43,
+            "hz": 275.9,
+            "normalizedCorr": 0.886
+          },
+          {
+            "time": 0.44,
+            "hz": 275.9,
+            "normalizedCorr": 0.9621
+          },
+          {
+            "time": 0.45,
+            "hz": 275.9,
+            "normalizedCorr": 0.9659
+          },
+          {
+            "time": 0.46,
+            "hz": 275.9,
+            "normalizedCorr": 0.9665
+          },
+          {
+            "time": 0.47,
+            "hz": 275.9,
+            "normalizedCorr": 0.968
+          },
+          {
+            "time": 0.48,
+            "hz": 275.9,
+            "normalizedCorr": 0.9633
+          },
+          {
+            "time": 0.49,
+            "hz": 275.9,
+            "normalizedCorr": 0.9846
+          },
+          {
+            "time": 0.5,
+            "hz": 275.9,
+            "normalizedCorr": 0.9906
+          },
+          {
+            "time": 0.51,
+            "hz": 275.9,
+            "normalizedCorr": 0.993
+          },
+          {
+            "time": 0.52,
+            "hz": 275.9,
+            "normalizedCorr": 0.9955
+          },
+          {
+            "time": 0.53,
+            "hz": 275.9,
+            "normalizedCorr": 0.9968
+          },
+          {
+            "time": 0.54,
+            "hz": 275.9,
+            "normalizedCorr": 0.998
+          },
+          {
+            "time": 0.55,
+            "hz": 275.9,
+            "normalizedCorr": 0.9986
+          },
+          {
+            "time": 0.56,
+            "hz": 275.9,
+            "normalizedCorr": 0.9991
+          },
+          {
+            "time": 0.57,
+            "hz": 275.9,
+            "normalizedCorr": 0.9972
+          },
+          {
+            "time": 0.58,
+            "hz": 271.2,
+            "normalizedCorr": 0.9915
+          },
+          {
+            "time": 0.59,
+            "hz": 271.2,
+            "normalizedCorr": 0.9849
+          },
+          {
+            "time": 0.6,
+            "hz": 262.3,
+            "normalizedCorr": 0.9811
+          },
+          {
+            "time": 0.61,
+            "hz": 254,
+            "normalizedCorr": 0.9868
+          },
+          {
+            "time": 0.62,
+            "hz": 254,
+            "normalizedCorr": 0.9789
+          },
+          {
+            "time": 0.63,
+            "hz": 254,
+            "normalizedCorr": 0.964
+          },
+          {
+            "time": 0.64,
+            "hz": 254,
+            "normalizedCorr": 0.8989
+          },
+          {
+            "time": 0.65,
+            "hz": 275.9,
+            "normalizedCorr": 0.6525
+          },
+          {
+            "time": 0.66,
+            "hz": 280.7,
+            "normalizedCorr": 0.6746
+          },
+          {
+            "time": 0.67,
+            "hz": 266.7,
+            "normalizedCorr": 0.6597
+          },
+          {
+            "time": 0.68,
+            "hz": 262.3,
+            "normalizedCorr": 0.6938
+          },
+          {
+            "time": 0.77,
+            "hz": 280.7,
+            "normalizedCorr": 0.9006
+          },
+          {
+            "time": 0.78,
+            "hz": 271.2,
+            "normalizedCorr": 0.9732
+          },
+          {
+            "time": 0.79,
+            "hz": 271.2,
+            "normalizedCorr": 0.9797
+          },
+          {
+            "time": 0.8,
+            "hz": 266.7,
+            "normalizedCorr": 0.9893
+          },
+          {
+            "time": 0.81,
+            "hz": 266.7,
+            "normalizedCorr": 0.9932
+          },
+          {
+            "time": 0.82,
+            "hz": 266.7,
+            "normalizedCorr": 0.9939
+          },
+          {
+            "time": 0.83,
+            "hz": 266.7,
+            "normalizedCorr": 0.9949
+          },
+          {
+            "time": 0.84,
+            "hz": 266.7,
+            "normalizedCorr": 0.9956
+          },
+          {
+            "time": 0.85,
+            "hz": 266.7,
+            "normalizedCorr": 0.9958
+          },
+          {
+            "time": 0.86,
+            "hz": 266.7,
+            "normalizedCorr": 0.9961
+          },
+          {
+            "time": 0.87,
+            "hz": 266.7,
+            "normalizedCorr": 0.9971
+          },
+          {
+            "time": 0.88,
+            "hz": 266.7,
+            "normalizedCorr": 0.9976
+          },
+          {
+            "time": 0.89,
+            "hz": 266.7,
+            "normalizedCorr": 0.9974
+          },
+          {
+            "time": 0.9,
+            "hz": 266.7,
+            "normalizedCorr": 0.9976
+          },
+          {
+            "time": 0.91,
+            "hz": 266.7,
+            "normalizedCorr": 0.9977
+          },
+          {
+            "time": 0.92,
+            "hz": 262.3,
+            "normalizedCorr": 0.9973
+          },
+          {
+            "time": 0.93,
+            "hz": 262.3,
+            "normalizedCorr": 0.9981
+          },
+          {
+            "time": 0.94,
+            "hz": 262.3,
+            "normalizedCorr": 0.9989
+          },
+          {
+            "time": 0.95,
+            "hz": 262.3,
+            "normalizedCorr": 0.9989
+          },
+          {
+            "time": 0.96,
+            "hz": 262.3,
+            "normalizedCorr": 0.9988
+          },
+          {
+            "time": 0.97,
+            "hz": 262.3,
+            "normalizedCorr": 0.9986
+          },
+          {
+            "time": 0.98,
+            "hz": 262.3,
+            "normalizedCorr": 0.998
+          },
+          {
+            "time": 0.99,
+            "hz": 262.3,
+            "normalizedCorr": 0.9965
+          },
+          {
+            "time": 1,
+            "hz": 266.7,
+            "normalizedCorr": 0.9928
+          },
+          {
+            "time": 1.01,
+            "hz": 262.3,
+            "normalizedCorr": 0.9863
+          },
+          {
+            "time": 1.02,
+            "hz": 262.3,
+            "normalizedCorr": 0.9798
+          },
+          {
+            "time": 1.03,
+            "hz": 258.1,
+            "normalizedCorr": 0.9536
+          },
+          {
+            "time": 1.04,
+            "hz": 262.3,
+            "normalizedCorr": 0.9218
+          },
+          {
+            "time": 1.05,
+            "hz": 266.7,
+            "normalizedCorr": 0.9544
+          },
+          {
+            "time": 1.06,
+            "hz": 262.3,
+            "normalizedCorr": 0.9837
+          },
+          {
+            "time": 1.07,
+            "hz": 262.3,
+            "normalizedCorr": 0.9889
+          },
+          {
+            "time": 1.08,
+            "hz": 262.3,
+            "normalizedCorr": 0.9889
+          }
+        ],
+        "finalF0": [
+          {
+            "time": 0.24,
+            "hz": 290.9,
+            "normalizedCorr": 0.6756
+          },
+          {
+            "time": 0.25,
+            "hz": 275.9,
+            "normalizedCorr": 0.8865
+          },
+          {
+            "time": 0.26,
+            "hz": 275.9,
+            "normalizedCorr": 0.9622
+          },
+          {
+            "time": 0.27,
+            "hz": 275.9,
+            "normalizedCorr": 0.966
+          },
+          {
+            "time": 0.28,
+            "hz": 275.9,
+            "normalizedCorr": 0.9666
+          },
+          {
+            "time": 0.29,
+            "hz": 275.9,
+            "normalizedCorr": 0.9681
+          },
+          {
+            "time": 0.3,
+            "hz": 275.9,
+            "normalizedCorr": 0.9634
+          },
+          {
+            "time": 0.31,
+            "hz": 275.9,
+            "normalizedCorr": 0.9845
+          },
+          {
+            "time": 0.32,
+            "hz": 275.9,
+            "normalizedCorr": 0.9906
+          },
+          {
+            "time": 0.33,
+            "hz": 275.9,
+            "normalizedCorr": 0.9929
+          },
+          {
+            "time": 0.34,
+            "hz": 275.9,
+            "normalizedCorr": 0.9955
+          },
+          {
+            "time": 0.35,
+            "hz": 275.9,
+            "normalizedCorr": 0.9969
+          },
+          {
+            "time": 0.36,
+            "hz": 275.9,
+            "normalizedCorr": 0.998
+          },
+          {
+            "time": 0.37,
+            "hz": 275.9,
+            "normalizedCorr": 0.9986
+          },
+          {
+            "time": 0.38,
+            "hz": 275.9,
+            "normalizedCorr": 0.9991
+          },
+          {
+            "time": 0.39,
+            "hz": 275.9,
+            "normalizedCorr": 0.9972
+          },
+          {
+            "time": 0.4,
+            "hz": 271.2,
+            "normalizedCorr": 0.9915
+          },
+          {
+            "time": 0.41,
+            "hz": 271.2,
+            "normalizedCorr": 0.9849
+          },
+          {
+            "time": 0.42,
+            "hz": 262.3,
+            "normalizedCorr": 0.9811
+          },
+          {
+            "time": 0.43,
+            "hz": 254,
+            "normalizedCorr": 0.9868
+          },
+          {
+            "time": 0.44,
+            "hz": 254,
+            "normalizedCorr": 0.9789
+          },
+          {
+            "time": 0.45,
+            "hz": 254,
+            "normalizedCorr": 0.9639
+          },
+          {
+            "time": 0.46,
+            "hz": 254,
+            "normalizedCorr": 0.8986
+          },
+          {
+            "time": 0.47,
+            "hz": 275.9,
+            "normalizedCorr": 0.6502
+          },
+          {
+            "time": 0.48,
+            "hz": 280.7,
+            "normalizedCorr": 0.6711
+          },
+          {
+            "time": 0.49,
+            "hz": 266.7,
+            "normalizedCorr": 0.6629
+          },
+          {
+            "time": 0.5,
+            "hz": 262.3,
+            "normalizedCorr": 0.6934
+          },
+          {
+            "time": 0.59,
+            "hz": 280.7,
+            "normalizedCorr": 0.9007
+          },
+          {
+            "time": 0.6,
+            "hz": 271.2,
+            "normalizedCorr": 0.9732
+          },
+          {
+            "time": 0.61,
+            "hz": 271.2,
+            "normalizedCorr": 0.9797
+          },
+          {
+            "time": 0.62,
+            "hz": 266.7,
+            "normalizedCorr": 0.9893
+          },
+          {
+            "time": 0.63,
+            "hz": 266.7,
+            "normalizedCorr": 0.9932
+          },
+          {
+            "time": 0.64,
+            "hz": 266.7,
+            "normalizedCorr": 0.9939
+          },
+          {
+            "time": 0.65,
+            "hz": 266.7,
+            "normalizedCorr": 0.9949
+          },
+          {
+            "time": 0.66,
+            "hz": 266.7,
+            "normalizedCorr": 0.9956
+          },
+          {
+            "time": 0.67,
+            "hz": 266.7,
+            "normalizedCorr": 0.9958
+          },
+          {
+            "time": 0.68,
+            "hz": 266.7,
+            "normalizedCorr": 0.9961
+          },
+          {
+            "time": 0.69,
+            "hz": 266.7,
+            "normalizedCorr": 0.9971
+          },
+          {
+            "time": 0.7,
+            "hz": 266.7,
+            "normalizedCorr": 0.9976
+          },
+          {
+            "time": 0.71,
+            "hz": 266.7,
+            "normalizedCorr": 0.9974
+          },
+          {
+            "time": 0.72,
+            "hz": 266.7,
+            "normalizedCorr": 0.9976
+          },
+          {
+            "time": 0.73,
+            "hz": 266.7,
+            "normalizedCorr": 0.9977
+          },
+          {
+            "time": 0.74,
+            "hz": 262.3,
+            "normalizedCorr": 0.9973
+          },
+          {
+            "time": 0.75,
+            "hz": 262.3,
+            "normalizedCorr": 0.9981
+          },
+          {
+            "time": 0.76,
+            "hz": 262.3,
+            "normalizedCorr": 0.9989
+          },
+          {
+            "time": 0.77,
+            "hz": 262.3,
+            "normalizedCorr": 0.9989
+          },
+          {
+            "time": 0.78,
+            "hz": 262.3,
+            "normalizedCorr": 0.9988
+          },
+          {
+            "time": 0.79,
+            "hz": 262.3,
+            "normalizedCorr": 0.9986
+          },
+          {
+            "time": 0.8,
+            "hz": 262.3,
+            "normalizedCorr": 0.998
+          },
+          {
+            "time": 0.81,
+            "hz": 262.3,
+            "normalizedCorr": 0.9965
+          },
+          {
+            "time": 0.82,
+            "hz": 266.7,
+            "normalizedCorr": 0.9928
+          },
+          {
+            "time": 0.83,
+            "hz": 262.3,
+            "normalizedCorr": 0.9863
+          },
+          {
+            "time": 0.84,
+            "hz": 262.3,
+            "normalizedCorr": 0.9798
+          },
+          {
+            "time": 0.85,
+            "hz": 258.1,
+            "normalizedCorr": 0.9536
+          },
+          {
+            "time": 0.86,
+            "hz": 262.3,
+            "normalizedCorr": 0.9219
+          },
+          {
+            "time": 0.87,
+            "hz": 266.7,
+            "normalizedCorr": 0.9544
+          },
+          {
+            "time": 0.88,
+            "hz": 262.3,
+            "normalizedCorr": 0.9837
+          },
+          {
+            "time": 0.89,
+            "hz": 262.3,
+            "normalizedCorr": 0.9889
+          },
+          {
+            "time": 0.9,
+            "hz": 262.3,
+            "normalizedCorr": 0.9889
+          },
+          {
+            "time": 0.91,
+            "hz": 262.3,
+            "normalizedCorr": 0.992
+          },
+          {
+            "time": 0.92,
+            "hz": 262.3,
+            "normalizedCorr": 0.9906
+          },
+          {
+            "time": 0.93,
+            "hz": 262.3,
+            "normalizedCorr": 0.9802
+          }
+        ],
+        "independentSyllableObservations": [
+          {
+            "index": 0,
+            "independentlyLocated": true,
+            "raw": {
+              "start": 0.43,
+              "syllableWindowSeconds": 0.22,
+              "f0Hz": [
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                271.2,
+                271.2,
+                262.3,
+                254,
+                254,
+                254,
+                254
+              ],
+              "noExtraSyllables": true,
+              "uncertain": false
+            },
+            "final": {
+              "start": 0.25,
+              "syllableWindowSeconds": 0.22,
+              "f0Hz": [
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                275.9,
+                271.2,
+                271.2,
+                262.3,
+                254,
+                254,
+                254,
+                254
+              ],
+              "noExtraSyllables": true,
+              "uncertain": false
+            }
+          },
+          {
+            "index": 1,
+            "independentlyLocated": true,
+            "raw": {
+              "start": 0.77,
+              "syllableWindowSeconds": 0.32,
+              "f0Hz": [
+                280.7,
+                271.2,
+                271.2,
+                266.7,
+                266.7,
+                266.7,
+                266.7,
+                266.7,
+                266.7,
+                266.7,
+                266.7,
+                266.7,
+                266.7,
+                266.7,
+                266.7,
+                262.3,
+                262.3,
+                262.3,
+                262.3,
+                262.3,
+                262.3,
+                262.3,
+                262.3,
+                266.7,
+                262.3,
+                262.3,
+                258.1,
+                262.3,
+                266.7,
+                262.3,
+                262.3,
+                262.3
+              ],
+              "noExtraSyllables": true,
+              "uncertain": false
+            },
+            "final": {
+              "start": 0.59,
+              "syllableWindowSeconds": 0.35,
+              "f0Hz": [
+                280.7,
+                271.2,
+                271.2,
+                266.7,
+                266.7,
+                266.7,
+                266.7,
+                266.7,
+                266.7,
+                266.7,
+                266.7,
+                266.7,
+                266.7,
+                266.7,
+                266.7,
+                262.3,
+                262.3,
+                262.3,
+                262.3,
+                262.3,
+                262.3,
+                262.3,
+                262.3,
+                266.7,
+                262.3,
+                262.3,
+                258.1,
+                262.3,
+                266.7,
+                262.3,
+                262.3,
+                262.3,
+                262.3,
+                262.3,
+                262.3
+              ],
+              "noExtraSyllables": true,
+              "uncertain": false
+            }
+          }
+        ]
+      },
+      "mandarinOrthographyPair": {
+        "traditional": "珍惜",
+        "simplified": "珍惜",
+        "reading": "zhen1 xi1",
+        "sourceRef": "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz",
+        "exactDictionaryLine": "珍惜 珍惜 [zhen1 xi1]",
+        "dictionarySHA256": "e48e7cde9b2f2b267d16c3fd6aa3082879cfd56314776ef4cfc865515252e4d5"
+      },
+      "after": {
+        "t": 2,
+        "r": 5,
+        "p": "zhēn xī",
+        "v": "trân trọng; coi trọng; yêu quý",
+        "hv": "Trân Tích",
+        "rad": "王",
+        "a": "/audio/v1/zh/words/debc86ec8c31a463f826.mp3?v=human-debc86ec8c31",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [
+          "emotion"
+        ],
+        "ex": [
+          "老师在课堂上详细讲解了珍惜。",
+          "lǎo shī zài kè táng shàng xiáng xì jiǎng jiě le zhēn xī.",
+          "Thầy cô đã giảng giải chi tiết về「珍惜」(trân trọng) trên lớp."
+        ],
+        "audioVerification": "human-recorded-text-verified-needs-native-review",
+        "retiredAudioPaths": [
+          "/audio/v1/zh/words/bd7bd1a96d4434ab7d0f.mp3"
+        ]
+      }
+    },
+    {
+      "lang": "zh",
+      "id": "接",
+      "action": "replace",
+      "reason": "human-preference",
+      "before": {
+        "t": 1,
+        "r": 2,
+        "p": "jiē",
+        "v": "nhận, đón, nghe (điện thoại)",
+        "hv": "Tiếp",
+        "rad": "扌",
+        "a": "/audio/v1/zh/words/e25e6f6bf2f0d84467ac.mp3?v=ms70",
+        "mc": "free",
+        "prod": 33,
+        "up": [
+          "接到",
+          "链接",
+          "接下来",
+          "接受",
+          "直接",
+          "接着"
+        ],
+        "th": [
+          "society"
+        ],
+        "mn": "Gắn với bộ tài gẩy (hành động bằng tay), ghi nhớ cụm 「接」 (jiē) = nhận, đón, nghe (điện thoại).",
+        "ex": [
+          "爸爸开车去机场接爷爷了。",
+          "bà ba kāi chē qù jī chǎng jiē yé ye le.",
+          "Bố lái xe ra sân bay đón ông nội rồi."
+        ]
+      },
+      "oldRecord": {
+        "relPath": "/audio/v1/zh/words/e25e6f6bf2f0d84467ac.mp3",
+        "lang": "zh",
+        "atomId": "接",
+        "purpose": "word",
+        "voiceId": "nanxu",
+        "model": "simba-3.5",
+        "bytes": 6573,
+        "sha256": "2e7d88051b4c101c3f77658c624bc15bc5bf036d46d14ca33b579c494e84f5bf",
+        "billableChars": 1,
+        "trimmed": "trimmed-padded",
+        "status": "ok",
+        "provenanceStatus": "legacy-metadata-unverified",
+        "observedProviderTag": "microsoft"
+      },
+      "record": {
+        "relPath": "/audio/v1/zh/words/716912f4263c66fca2c3.mp3",
+        "lang": "zh",
+        "locale": "zh-CN",
+        "atomId": "接",
+        "purpose": "word",
+        "audioText": "接",
+        "expectedPronunciation": "jiē",
+        "provider": "wei-gao-human",
+        "humanRecorded": true,
+        "aiGenerated": false,
+        "sourceRecordingTitle": "File:Zh-jiē.ogg",
+        "speakerAttribution": "Wei Gao, Vion Nicolas",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Zh-ji%C4%93.ogg",
+        "sourceDownloadURL": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Zh-ji%C4%93.ogg",
+        "sourcePublishedSHA1": "106bdc89aff070df2333d43686a0ec4aad950dfe",
+        "sourceSHA256": "c7df3f126b0df07d2face9f6c1cf98e1e3cf1555097842c0296216348d8946fc",
+        "sourceBytes": 12341,
+        "sourceLicense": "CC BY 2.0 fr",
+        "sourceLicenseURL": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+        "sourceLicenseNote": "CC BY 2.0 fr",
+        "sourceLocaleEvidence": "Exact published Mandarin source filename and unique CC-CEDICT lexical reading; no independently certified native accent.",
+        "attribution": "Pronunciation of \"jiē\" (接) in Chinese. Male voice. Speaker from Pekin, China. Wei Gao, Vion Nicolas; https://commons.wikimedia.org/wiki/File:Zh-ji%C4%93.ogg; https://creativecommons.org/licenses/by/2.0/fr/deed.en; changes: original tempo, gain, outer silence crop as needed and 150/200ms padding; source terms retained. No endorsement implied.",
+        "modifications": {
+          "tempo": 1,
+          "noPitchShift": true,
+          "gainDb": -7.17,
+          "cropStartSample": 1764,
+          "cropEndSample": 33957,
+          "padHeadMs": 150,
+          "padTailMs": 200,
+          "encoding": "MP3; original-tempo sample-copy before static gain"
+        },
+        "sha256": "716912f4263c66fca2c3a690921a714c4a9d8fff1861fced035911fb05554681",
+        "bytes": 18434,
+        "durationSeconds": 1.08,
+        "headSilenceSeconds": 0.25,
+        "tailSilenceSeconds": 0.3500000000000001,
+        "lufsI": -21.07,
+        "truePeakDb": -8.5,
+        "clippedRatio": 0,
+        "status": "ok",
+        "trimmed": "human-original-tempo-level-outer-silence-padded",
+        "nativeReviewed": false,
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "transcriptVerification": {
+          "status": "VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS",
+          "noPrompt": true,
+          "nativeAccentToneVerified": false,
+          "characterIdentityCertified": false,
+          "rawAndNormalized": [
+            {
+              "stage": "original",
+              "model": "base",
+              "transcript": "接"
+            },
+            {
+              "stage": "final",
+              "model": "base",
+              "transcript": "接"
+            },
+            {
+              "stage": "original",
+              "model": "small",
+              "transcript": "接"
+            },
+            {
+              "stage": "final",
+              "model": "small",
+              "transcript": "接"
+            }
+          ],
+          "mandarinEvidenceStatus": "isolated-f0-corroboration-v1",
+          "syllableToneCertified": false
+        }
+      },
+      "evidence": {
+        "sourceSHA256": "c7df3f126b0df07d2face9f6c1cf98e1e3cf1555097842c0296216348d8946fc",
+        "finalSHA256": "716912f4263c66fca2c3a690921a714c4a9d8fff1861fced035911fb05554681",
+        "exactOrthography": true,
+        "readingSenseChecked": true,
+        "licenseChecked": true,
+        "localeChecked": true,
+        "noRepeatRaw": true,
+        "noRepeatFinal": true,
+        "noTrailingSpeech": true,
+        "noCut": true,
+        "localeEvidenceRef": "https://commons.wikimedia.org/wiki/File:Zh-ji%C4%93.ogg",
+        "lexicalEvidenceRef": "CC-CEDICT exact unique lexical reading in frozen metadata queue",
+        "qaReportSHA256": "3798af664a11d05685302041a3eef7eec0b83dde52db92aa4781a0604e90f709",
+        "disposition": "strict-two-model-human-source"
+      },
+      "mandarinSourceRow": {
+        "atomId": "接",
+        "text": "接",
+        "pinyin": "jiē",
+        "numberedPinyin": "jie1",
+        "dictionaryPinyinAlternatives": [
+          "jie1"
+        ],
+        "dictionaryExact": true,
+        "dictionaryUniqueReading": true,
+        "meaningVI": "nhận, đón, nghe (điện thoại)",
+        "tier": 1,
+        "ring": 2,
+        "lesson": {
+          "lessonId": "zh:r2:t1:u198",
+          "u": 198,
+          "r": 2,
+          "t": 1
+        },
+        "oldAudioUrl": "/audio/v1/zh/words/e25e6f6bf2f0d84467ac.mp3?v=ms70",
+        "oldSha256": "2e7d88051b4c101c3f77658c624bc15bc5bf036d46d14ca33b579c494e84f5bf",
+        "oldBytes": 6573,
+        "flags": {},
+        "sourceBytes": 12341,
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Zh-ji%C4%93.ogg",
+        "sourceAuthor": "Yue Tan, Nicolas Vion, Hugo Pierre Lopez",
+        "sourceLicense": "CC BY-SA 4.0 (Audio-CMN compiled dataset citation; original Shtooka Yue Tan CC BY-SA3 as applicable)",
+        "rank": [
+          1,
+          0,
+          0,
+          198,
+          "接"
+        ],
+        "sourcePublishedSHA1": "106bdc89aff070df2333d43686a0ec4aad950dfe",
+        "sourceDistinctFromHeld": true,
+        "priorHeldSourceSHA": "81f278e7afe13f500c51fd50aa37319c51039b87b9dab168c5478b5cfd04bdbd",
+        "priorHeldFinalSHA": "42ac89c05b7c513eedb3b80b89d2d0405b37883261d41bc36208a971f5d86388"
+      },
+      "mandarinToneEvidence": {
+        "method": "isolated-f0-corroboration-v1",
+        "evidenceRef": "QA SHA256 3798af664a11d05685302041a3eef7eec0b83dde52db92aa4781a0604e90f709",
+        "extractorVersion": "moc normalized-autocorrelation 10ms",
+        "independentOfTextASR": true,
+        "rawSourceSHA256": "c7df3f126b0df07d2face9f6c1cf98e1e3cf1555097842c0296216348d8946fc",
+        "finalSHA256": "716912f4263c66fca2c3a690921a714c4a9d8fff1861fced035911fb05554681",
+        "dualRawFinalASRPassed": true,
+        "noArtifactRawFinal": true,
+        "lexicalReading": "jie1",
+        "syllableToneCertified": false,
+        "obviousContradiction": false,
+        "normalization": {
+          "cropStartSample": 1764,
+          "cropEndSample": 33957,
+          "sampleRate": 44100,
+          "headZeros": 6615,
+          "tailZeros": 8820,
+          "tempo": 1,
+          "noPitchShift": true,
+          "gainDb": -7.17,
+          "sampleCopyExactBeforeGain": true,
+          "floatDirectEncodeNoIntermediatePCMClipping": true
+        },
+        "rawF0": [
+          {
+            "time": 0.21,
+            "hz": 155.3,
+            "normalizedCorr": 0.6404
+          },
+          {
+            "time": 0.22,
+            "hz": 153.8,
+            "normalizedCorr": 0.7676
+          },
+          {
+            "time": 0.23,
+            "hz": 146.8,
+            "normalizedCorr": 0.9386
+          },
+          {
+            "time": 0.24,
+            "hz": 145.5,
+            "normalizedCorr": 0.9692
+          },
+          {
+            "time": 0.25,
+            "hz": 145.5,
+            "normalizedCorr": 0.9881
+          },
+          {
+            "time": 0.26,
+            "hz": 145.5,
+            "normalizedCorr": 0.9914
+          },
+          {
+            "time": 0.27,
+            "hz": 145.5,
+            "normalizedCorr": 0.9905
+          },
+          {
+            "time": 0.28,
+            "hz": 146.8,
+            "normalizedCorr": 0.9861
+          },
+          {
+            "time": 0.29,
+            "hz": 146.8,
+            "normalizedCorr": 0.9865
+          },
+          {
+            "time": 0.3,
+            "hz": 148.1,
+            "normalizedCorr": 0.9856
+          },
+          {
+            "time": 0.31,
+            "hz": 148.1,
+            "normalizedCorr": 0.9892
+          },
+          {
+            "time": 0.32,
+            "hz": 148.1,
+            "normalizedCorr": 0.9898
+          },
+          {
+            "time": 0.33,
+            "hz": 148.1,
+            "normalizedCorr": 0.9887
+          },
+          {
+            "time": 0.34,
+            "hz": 148.1,
+            "normalizedCorr": 0.9853
+          },
+          {
+            "time": 0.35,
+            "hz": 149.5,
+            "normalizedCorr": 0.9816
+          },
+          {
+            "time": 0.36,
+            "hz": 149.5,
+            "normalizedCorr": 0.9878
+          },
+          {
+            "time": 0.37,
+            "hz": 149.5,
+            "normalizedCorr": 0.992
+          },
+          {
+            "time": 0.38,
+            "hz": 149.5,
+            "normalizedCorr": 0.9903
+          },
+          {
+            "time": 0.39,
+            "hz": 149.5,
+            "normalizedCorr": 0.9898
+          },
+          {
+            "time": 0.4,
+            "hz": 149.5,
+            "normalizedCorr": 0.9868
+          },
+          {
+            "time": 0.41,
+            "hz": 149.5,
+            "normalizedCorr": 0.9814
+          },
+          {
+            "time": 0.42,
+            "hz": 149.5,
+            "normalizedCorr": 0.957
+          },
+          {
+            "time": 0.43,
+            "hz": 148.1,
+            "normalizedCorr": 0.933
+          },
+          {
+            "time": 0.44,
+            "hz": 146.8,
+            "normalizedCorr": 0.9047
+          },
+          {
+            "time": 0.45,
+            "hz": 145.5,
+            "normalizedCorr": 0.9145
+          },
+          {
+            "time": 0.46,
+            "hz": 144.1,
+            "normalizedCorr": 0.9559
+          },
+          {
+            "time": 0.47,
+            "hz": 144.1,
+            "normalizedCorr": 0.9776
+          },
+          {
+            "time": 0.48,
+            "hz": 142.9,
+            "normalizedCorr": 0.9745
+          },
+          {
+            "time": 0.49,
+            "hz": 142.9,
+            "normalizedCorr": 0.986
+          },
+          {
+            "time": 0.5,
+            "hz": 142.9,
+            "normalizedCorr": 0.9874
+          },
+          {
+            "time": 0.51,
+            "hz": 142.9,
+            "normalizedCorr": 0.9824
+          },
+          {
+            "time": 0.52,
+            "hz": 142.9,
+            "normalizedCorr": 0.9636
+          },
+          {
+            "time": 0.53,
+            "hz": 141.6,
+            "normalizedCorr": 0.953
+          },
+          {
+            "time": 0.54,
+            "hz": 141.6,
+            "normalizedCorr": 0.9515
+          },
+          {
+            "time": 0.55,
+            "hz": 140.4,
+            "normalizedCorr": 0.9556
+          },
+          {
+            "time": 0.56,
+            "hz": 139.1,
+            "normalizedCorr": 0.9596
+          },
+          {
+            "time": 0.57,
+            "hz": 139.1,
+            "normalizedCorr": 0.9525
+          },
+          {
+            "time": 0.58,
+            "hz": 137.9,
+            "normalizedCorr": 0.9424
+          },
+          {
+            "time": 0.59,
+            "hz": 137.9,
+            "normalizedCorr": 0.8782
+          },
+          {
+            "time": 0.6,
+            "hz": 137.9,
+            "normalizedCorr": 0.6738
+          }
+        ],
+        "finalF0": [
+          {
+            "time": 0.32,
+            "hz": 155.3,
+            "normalizedCorr": 0.639
+          },
+          {
+            "time": 0.33,
+            "hz": 152.4,
+            "normalizedCorr": 0.7675
+          },
+          {
+            "time": 0.34,
+            "hz": 146.8,
+            "normalizedCorr": 0.9383
+          },
+          {
+            "time": 0.35,
+            "hz": 145.5,
+            "normalizedCorr": 0.969
+          },
+          {
+            "time": 0.36,
+            "hz": 145.5,
+            "normalizedCorr": 0.988
+          },
+          {
+            "time": 0.37,
+            "hz": 145.5,
+            "normalizedCorr": 0.9912
+          },
+          {
+            "time": 0.38,
+            "hz": 145.5,
+            "normalizedCorr": 0.9904
+          },
+          {
+            "time": 0.39,
+            "hz": 146.8,
+            "normalizedCorr": 0.9859
+          },
+          {
+            "time": 0.4,
+            "hz": 146.8,
+            "normalizedCorr": 0.9866
+          },
+          {
+            "time": 0.41,
+            "hz": 148.1,
+            "normalizedCorr": 0.9857
+          },
+          {
+            "time": 0.42,
+            "hz": 148.1,
+            "normalizedCorr": 0.9892
+          },
+          {
+            "time": 0.43,
+            "hz": 148.1,
+            "normalizedCorr": 0.9898
+          },
+          {
+            "time": 0.44,
+            "hz": 148.1,
+            "normalizedCorr": 0.9887
+          },
+          {
+            "time": 0.45,
+            "hz": 148.1,
+            "normalizedCorr": 0.9852
+          },
+          {
+            "time": 0.46,
+            "hz": 149.5,
+            "normalizedCorr": 0.9816
+          },
+          {
+            "time": 0.47,
+            "hz": 149.5,
+            "normalizedCorr": 0.9878
+          },
+          {
+            "time": 0.48,
+            "hz": 149.5,
+            "normalizedCorr": 0.9919
+          },
+          {
+            "time": 0.49,
+            "hz": 149.5,
+            "normalizedCorr": 0.9903
+          },
+          {
+            "time": 0.5,
+            "hz": 149.5,
+            "normalizedCorr": 0.9897
+          },
+          {
+            "time": 0.51,
+            "hz": 149.5,
+            "normalizedCorr": 0.9864
+          },
+          {
+            "time": 0.52,
+            "hz": 149.5,
+            "normalizedCorr": 0.981
+          },
+          {
+            "time": 0.53,
+            "hz": 149.5,
+            "normalizedCorr": 0.9564
+          },
+          {
+            "time": 0.54,
+            "hz": 148.1,
+            "normalizedCorr": 0.9328
+          },
+          {
+            "time": 0.55,
+            "hz": 146.8,
+            "normalizedCorr": 0.9043
+          },
+          {
+            "time": 0.56,
+            "hz": 145.5,
+            "normalizedCorr": 0.9145
+          },
+          {
+            "time": 0.57,
+            "hz": 144.1,
+            "normalizedCorr": 0.9556
+          },
+          {
+            "time": 0.58,
+            "hz": 144.1,
+            "normalizedCorr": 0.9776
+          },
+          {
+            "time": 0.59,
+            "hz": 142.9,
+            "normalizedCorr": 0.9746
+          },
+          {
+            "time": 0.6,
+            "hz": 142.9,
+            "normalizedCorr": 0.9857
+          },
+          {
+            "time": 0.61,
+            "hz": 142.9,
+            "normalizedCorr": 0.9873
+          },
+          {
+            "time": 0.62,
+            "hz": 142.9,
+            "normalizedCorr": 0.9822
+          },
+          {
+            "time": 0.63,
+            "hz": 142.9,
+            "normalizedCorr": 0.9634
+          },
+          {
+            "time": 0.64,
+            "hz": 141.6,
+            "normalizedCorr": 0.9531
+          },
+          {
+            "time": 0.65,
+            "hz": 141.6,
+            "normalizedCorr": 0.9515
+          },
+          {
+            "time": 0.66,
+            "hz": 140.4,
+            "normalizedCorr": 0.9554
+          },
+          {
+            "time": 0.67,
+            "hz": 139.1,
+            "normalizedCorr": 0.9591
+          },
+          {
+            "time": 0.68,
+            "hz": 139.1,
+            "normalizedCorr": 0.9522
+          },
+          {
+            "time": 0.69,
+            "hz": 137.9,
+            "normalizedCorr": 0.9423
+          },
+          {
+            "time": 0.7,
+            "hz": 137.9,
+            "normalizedCorr": 0.8779
+          },
+          {
+            "time": 0.71,
+            "hz": 137.9,
+            "normalizedCorr": 0.6736
+          }
+        ],
+        "exactPublishedSourceSHA1Verified": true,
+        "raw": {
+          "start": 0.22,
+          "syllableWindowSeconds": 0.38,
+          "f0Hz": [
+            153.8,
+            146.8,
+            145.5,
+            145.5,
+            145.5,
+            145.5,
+            146.8,
+            146.8,
+            148.1,
+            148.1,
+            148.1,
+            148.1,
+            148.1,
+            149.5,
+            149.5,
+            149.5,
+            149.5,
+            149.5,
+            149.5,
+            149.5,
+            149.5,
+            148.1,
+            146.8,
+            145.5,
+            144.1,
+            144.1,
+            142.9,
+            142.9,
+            142.9,
+            142.9,
+            142.9,
+            141.6,
+            141.6,
+            140.4,
+            139.1,
+            139.1,
+            137.9,
+            137.9
+          ],
+          "noExtraSyllables": true,
+          "uncertain": false
+        },
+        "final": {
+          "start": 0.33,
+          "syllableWindowSeconds": 0.38,
+          "f0Hz": [
+            152.4,
+            146.8,
+            145.5,
+            145.5,
+            145.5,
+            145.5,
+            146.8,
+            146.8,
+            148.1,
+            148.1,
+            148.1,
+            148.1,
+            148.1,
+            149.5,
+            149.5,
+            149.5,
+            149.5,
+            149.5,
+            149.5,
+            149.5,
+            149.5,
+            148.1,
+            146.8,
+            145.5,
+            144.1,
+            144.1,
+            142.9,
+            142.9,
+            142.9,
+            142.9,
+            142.9,
+            141.6,
+            141.6,
+            140.4,
+            139.1,
+            139.1,
+            137.9,
+            137.9
+          ],
+          "noExtraSyllables": true,
+          "uncertain": false
+        },
+        "syllableWindowIndependentlyLocated": true
+      },
+      "after": {
+        "t": 1,
+        "r": 2,
+        "p": "jiē",
+        "v": "nhận, đón, nghe (điện thoại)",
+        "hv": "Tiếp",
+        "rad": "扌",
+        "a": "/audio/v1/zh/words/716912f4263c66fca2c3.mp3?v=human-716912f4263c",
+        "mc": "free",
+        "prod": 33,
+        "up": [
+          "接到",
+          "链接",
+          "接下来",
+          "接受",
+          "直接",
+          "接着"
+        ],
+        "th": [
+          "society"
+        ],
+        "mn": "Gắn với bộ tài gẩy (hành động bằng tay), ghi nhớ cụm 「接」 (jiē) = nhận, đón, nghe (điện thoại).",
+        "ex": [
+          "爸爸开车去机场接爷爷了。",
+          "bà ba kāi chē qù jī chǎng jiē yé ye le.",
+          "Bố lái xe ra sân bay đón ông nội rồi."
+        ],
+        "audioVerification": "human-recorded-text-verified-needs-native-review",
+        "retiredAudioPaths": [
+          "/audio/v1/zh/words/e25e6f6bf2f0d84467ac.mp3"
+        ]
+      }
+    }
+  ],
+  "oldManifestSHA": "765fa861487fef376e9ba691b1e5071886bf5e154e739ceeec214fd8a3e3be0a",
+  "oldManifestFileSHA": "a5aec5209360900d90551ebdfda03d6670c6970678bd7612c7bad3002291088e",
+  "oldManifestEntriesSHA": "8e9850c86552afe9ebb9a6cb2aac21f30f9858ae1647530816c6d0591e8c11b1",
+  "newManifestSHA": "cd4aecd5ea63395393472e614771e05a91b3e3ed31ead923aff1cbd2f2516061",
+  "oldHeader": {
+    "totalFiles": 32972,
+    "trimmedFiles": 30872,
+    "updatedAt": "2026-12-26T08:51:58.628Z"
+  },
+  "publicNewManifestFileSHA": "6cafc4bd9a38d65500a9451d67e925f58787f3c4a9e8cb4a39dfeb5a5a04ec4a",
+  "sourceRepoCommit": "80198be1562115eef425b69b0ac2fdabd0be418d",
+  "sourceProofSHA256": "fa4d08409db644529972b92e2d161fdb3e7b1ce62e533c6e32eaac2b40220f52"
+}
