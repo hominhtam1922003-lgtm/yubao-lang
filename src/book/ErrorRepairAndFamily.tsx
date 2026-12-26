@@ -1,4 +1,4 @@
-import { reviewEligibility, buildRepairChoices } from '../core/lessonIntegrity';
+import { reviewEligibility, buildRepairChoices, startReviewPass, inspectReviewPass, rateReviewPass } from '../core/lessonIntegrity';
 import { isAtomAudioPending } from '../core/audioReviewPolicy';
 /**
  * Error Repair Room (zero premature answer reveal) + Family Multi-Profile + Honest Badges + Legal/Privacy Panel
@@ -37,7 +37,6 @@ export function ErrorRepairRoom({
   onRecordConfusion,
 }: ErrorRepairRoomProps) {
   const meta = useMemo(() => getCorpusMeta(corpus), [corpus]);
-  const [idx, setIdx] = useState(0);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string; pickedVal?: string } | null>(null);
   const [lockedCard, setLockedCard] = useState<{
     id: string;
@@ -51,7 +50,9 @@ export function ErrorRepairRoom({
     const requested = [...new Set([...progress.demotedAtoms, ...confused, ...(progress.bookmarkedAtoms ?? [])])];
     return requested.filter(id => (eligible.known.has(id) || eligible.recoverable.has(id)) && buildRepairChoices(corpus, progress, id, eligible).length === 3);
   }, [progress, corpus, eligible]);
-  const queueTargetId = repairQueue[idx % Math.max(1, repairQueue.length)] ?? null;
+  const [pass, setPass] = useState(() => startReviewPass(repairQueue));
+  const passage = inspectReviewPass(pass, repairQueue);
+  const queueTargetId = passage.currentId;
   const queueTargetAtom = queueTargetId ? corpus.atoms[queueTargetId] : null;
   const queueOptions = useMemo(() => queueTargetId ? buildRepairChoices(corpus, progress, queueTargetId, eligible) : [], [queueTargetId, corpus, progress, eligible]);
 
@@ -60,6 +61,17 @@ export function ErrorRepairRoom({
   const options = lockedCard?.options ?? queueOptions;
 
   if (!targetId || !targetAtom) {
+    if (pass.rated.length > 0 || repairQueue.length > 0) {
+      return (
+        <div className="bk-empty-card" data-testid="error-repair-complete">
+          <CheckCircle2 size={20} />
+          <h3>Đã xong lượt chữa lỗi</h3>
+          <p>Đã chữa {pass.rated.length} từ. Lịch sử nhầm lẫn và XP vẫn được giữ nguyên.</p>
+          {repairQueue.length > 0 && <button type="button" className="bk-mini-btn" data-testid="btn-repair-repeat"
+            onClick={() => setPass(startReviewPass(repairQueue))}>Bắt đầu lượt mới</button>}
+        </div>
+      );
+    }
     return (
       <div className="bk-empty-card" data-testid="error-repair-empty">
         <CheckCircle2 size={20} />
@@ -114,6 +126,7 @@ export function ErrorRepairRoom({
                     pickedVal: opt.value,
                     text: `Chính xác!「${targetId}」(${targetAtom.p}) = "${targetAtom.v}". Đã luyện lại nghĩa. Không cấp thêm XP hay xác thực mới.`,
                   });
+                  setPass(old => rateReviewPass(old, repairQueue, targetId, false));
                   onRepairAnswer(targetId, opt.value);
                 } else {
                   playBookChime('incorrect');
@@ -143,10 +156,9 @@ export function ErrorRepairRoom({
               onClick={() => {
                 setLockedCard(null);
                 setFeedback(null);
-                setIdx((n) => n + 1);
               }}
             >
-              Từ tiếp theo
+              {passage.complete ? 'Kết thúc lượt chữa lỗi' : 'Từ tiếp theo'}
             </button>
           )}
         </div>

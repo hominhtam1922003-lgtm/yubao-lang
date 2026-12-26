@@ -1608,6 +1608,7 @@ export function TableOfContentsSpread({
 
             {reviewDeckMode !== 'topic-verified' && (
                 <ErrorRepairRoom
+                  key={profile.profileId + ":" + profile.lang}
                   corpus={corpus}
                   progress={progress}
                   audioRate={profile.audioRate}

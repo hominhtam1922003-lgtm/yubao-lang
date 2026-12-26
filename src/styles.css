@@ -9142,7 +9142,37 @@ opacity: 0.13;
   color: var(--bk-ink);
   font: inherit;
 }
-.bk-lesson-tools .bk-mini-btn { min-height: 38px; }
+.bk-lesson-tools .bk-mini-btn {
+  min-height: 38px;
+  background: var(--pg-tab-active);
+  color: var(--bk-ink);
+  border-color: var(--pg-rule-strong);
+}
+.bk-lesson-tools .bk-mini-btn:hover:not(:disabled),
+.bk-lesson-tools .bk-mini-btn[aria-pressed='true'] {
+  background: var(--bk-accent-soft);
+  color: var(--bk-ink);
+  border-color: var(--bk-ink);
+}
+.bk-lesson-tools .bk-mini-btn:focus-visible,
+.bk-rate-select select:focus-visible {
+  outline: 2px solid var(--bk-ink);
+  outline-offset: 3px;
+}
+.bk-hint-banner[data-testid='audio-human-reviewed'] {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.bk-hint-banner[data-testid='audio-human-reviewed'] a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.bk-hint-banner[data-testid='audio-human-reviewed'] a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
 .bk-replay-book { display:flex; flex-wrap: wrap; justify-content:center; align-items:center; gap:6px; }
 .bk-replay-book small { width:100%; color:var(--bk-ink-muted); font-weight:400; }
 .bk-replay-label { font-size: 12px; color: var(--bk-ink-muted); overflow-wrap:anywhere; }

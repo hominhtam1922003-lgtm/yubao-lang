@@ -357,19 +357,21 @@ export function ScriptAtlasPanel({ meta, audioRate }: ScriptAtlasPanelProps) {
             <div
               className={`bk-atlas-grid ${sec.cells.length > 20 ? 'is-kana-grid' : sec.cells.length <= 5 ? 'is-wide-grid' : ''}`}
             >
-              {sec.cells.map((cell, idx) => (
+              {sec.cells.map((cell, idx) => {
+                const pending = isPendingAudioPlayback(cell.glyph, undefined, meta.bcp47) || isPendingAudioPlayback(cell.speakText ?? cell.glyph, undefined, meta.bcp47);
+                return (
                 <button
                   key={`${cell.glyph}-${idx}`}
                   type="button"
                   className={`bk-atlas-cell is-${cell.tone ?? 'jade'}`}
-                  disabled={isPendingAudioPlayback(cell.glyph, undefined, meta.bcp47) || isPendingAudioPlayback(cell.speakText ?? cell.glyph, undefined, meta.bcp47)}
-                  onClick={() => { if (!isPendingAudioPlayback(cell.glyph, undefined, meta.bcp47)) speak(cell.speakText ?? cell.glyph); }}
-                  title={`Bấm nghe phát âm: ${cell.speakText ?? cell.glyph}`}
+                  disabled={pending}
+                  onClick={() => { if (!pending) speak(cell.speakText ?? cell.glyph); }}
+                  title={pending ? `Chưa phát âm: ${cell.speakText ?? cell.glyph} đang chờ xác minh` : `Bấm nghe phát âm: ${cell.speakText ?? cell.glyph}`}
                 >
                   <strong lang={meta.bcp47}>{cell.glyph}</strong>
                   <span>{cell.sub}</span>
                 </button>
-              ))}
+              );})}
             </div>
           </section>
         ))}

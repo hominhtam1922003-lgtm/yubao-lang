@@ -202,7 +202,7 @@ export function LibraryBookshelfIntro({
               disabled={Boolean(pickingLang)} onDoubleClick={() => { if (Date.now() - dragEndedAt.current > 350) openBook(activeBook.id); }}
               onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragStop} onPointerCancel={dragStop}
               onKeyDown={(e) => { if (dimensional && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); rotate(e.key === 'ArrowRight' ? 25 : -25); } }}
-              aria-label={`Xem bìa sách ${activeBook.titleVi}. Kéo để xoay hoặc dùng phím mũi tên. Nhấp đúp hoặc nút Mở sách để đọc.`}
+              aria-label={`Xem bìa sách ${activeBook.titleVi}. ${dimensional ? 'Kéo để xoay hoặc dùng phím mũi tên. ' : ''}Nhấp đúp hoặc nút Mở sách để đọc.`}
               style={{ '--mt-yaw': `${rotation.yaw}deg`, '--mt-pitch': `${rotation.pitch}deg` } as CSSProperties}>
               <span className="mt-tome-shadow" aria-hidden="true"/>
               <span className="mt-tome-model">

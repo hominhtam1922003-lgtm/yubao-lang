@@ -98,3 +98,13 @@ test('Future legacy due-only, future last_review and malformed FSRS cards never 
   for(const g of ['again','hard','good','easy'])assert.ok(Number.isFinite(Date.parse(m.reviewCardFsrs5(raw,g,past,now).card.due)));
   const invalid={...raw,last_review:'not-a-date',stability:0,scheduled_days:99999};assert.equal(Object.keys(m.previewFsrs5Intervals(invalid,past,now)).length,4);assert.equal(JSON.stringify(raw),before);
 });
+
+test('repair panel uses finite explicit passes rather than wrapping indices; independent scope',()=>{
+ const repair=fs.readFileSync('src/book/ErrorRepairAndFamily.tsx','utf8'),toc=fs.readFileSync('src/book/TableOfContentsSpread.tsx','utf8');
+ assert.match(repair,/startReviewPass\(repairQueue\)/);assert.match(repair,/rateReviewPass\(old, repairQueue, targetId, false\)/);
+ assert.match(repair,/error-repair-complete/);assert.match(repair,/btn-repair-repeat/);
+ assert.doesNotMatch(repair,/idx % Math.max/);assert.match(toc,/<ErrorRepairRoom\s+key=\{profile.profileId/);
+ const pass=m.startReviewPass(['one']);const rated=m.rateReviewPass(pass,['one'],'one',false);
+ assert.equal(m.inspectReviewPass(rated,['one']).complete,true);
+ assert.equal(m.inspectReviewPass(m.startReviewPass(['one']),['one']).currentId,'one');
+});

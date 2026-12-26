@@ -277,7 +277,7 @@ export function getScriptAtlasForLang(lang: LangId): LanguageAtlasData {
     case 'zh':
       return {
         headlineVi: 'Hệ thống 4 Thanh điệu, Biến điệu & Bộ thủ cốt lõi',
-        leadVi: 'Bấm vào từng ô để nghe chuẩn giọng Bắc Kinh (zh-CN) và nắm vững quy luật cấu tạo Hán tự.',
+        leadVi: 'Bấm vào các ô có âm mẫu để nghe tham khảo cách đọc tiếng Trung (zh-CN). Âm mẫu chưa được chứng nhận giọng bản ngữ; ô đang chờ xác minh không phát âm.',
         sections: [
           {
             titleVi: '4 Thanh điệu + Thanh nhẹ',
