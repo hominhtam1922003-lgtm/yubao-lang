@@ -6110,5 +6110,32 @@ export const BULK_HUMAN_LEARNING = [
     "addLead": 0,
     "addTail": 0,
     "lang": "zh"
+  },
+  {
+    "id": "措施",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/d870284f18860e95e0be.mp3?v=human-d870284f1886",
+    "retired": "/audio/v1/zh/words/b86efc3cea1f4dafc6ff.mp3",
+    "addLead": 0,
+    "addTail": 0.08,
+    "lang": "zh"
+  },
+  {
+    "id": "社区",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/40d05fb07df93322ba79.mp3?v=human-40d05fb07df9",
+    "retired": "/audio/v1/zh/words/c00efb8bef16167434bd.mp3",
+    "addLead": 0,
+    "addTail": 0.07,
+    "lang": "zh"
+  },
+  {
+    "id": "维护",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/c066ea92132ac30f8689.mp3?v=human-c066ea92132a",
+    "retired": "/audio/v1/zh/words/5173921a70c4654e7720.mp3",
+    "addLead": 0,
+    "addTail": 0.02,
+    "lang": "zh"
   }
 ] as const;

@@ -9,7 +9,7 @@ const mod=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputF
 for(const lang of langs)mod.registerCorpusAudioReview(load(lang));
 
 test('release SHA pins all eight public corpora and rejects stale same-count JSON',async()=>{
-  assert.equal(mod.CORPUS_REVISION,'phase27-20261226-a068cf714aa9');
+  assert.equal(mod.CORPUS_REVISION,'phase28-20261226-04f40d4165c4');
   for(const lang of langs){const bytes=fs.readFileSync('public/data/'+lang+'-world-compiled.json');const d=await mod.decodeReleaseCorpus(lang,new Response(bytes));assert.equal(d.audit.closedTotal,Object.keys(d.atoms).length);}
   const stale=load('ja');delete stale.atoms['試'].audioReview;
   await assert.rejects(mod.decodeReleaseCorpus('ja',new Response(JSON.stringify(stale))),/Corpus release mismatch/);

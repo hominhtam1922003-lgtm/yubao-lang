@@ -93,7 +93,7 @@ export function verifyIsolatedPitchCorroboration(q,e){
  const lexical=numbered(q.numberedPinyin);assert.ok(!lexical.includes(' '));const tone=Number(lexical.at(-1));
  assert.equal(e.method,'isolated-f0-corroboration-v1');
  assert.ok(e.evidenceRef&&e.extractorVersion&&e.independentOfTextASR&&e.rawSourceSHA256&&e.finalSHA256);
- assert.ok((e.exactSourceGitBlobVerified||e.exactPublishedSourceSHA1Verified)&&e.dualRawFinalASRPassed&&e.noArtifactRawFinal&&e.syllableWindowIndependentlyLocated);
+ assert.ok((e.exactSourceGitBlobVerified||e.exactPublishedSourceSHA1Verified||e.exactSourceExcerptVerified)&&e.dualRawFinalASRPassed&&e.noArtifactRawFinal&&e.syllableWindowIndependentlyLocated);
  assert.equal(e.lexicalReading,q.numberedPinyin);
  const r=contour(e.raw,tone),f=contour(e.final,tone);
  for(const k of ['early','mid','late','first20','last20'])assert.ok(Math.abs(r[k]-f[k])<=1.7,'raw/final contour disagrees');
@@ -137,7 +137,7 @@ export function verifyCompoundSourceTextStability(q,e){
  assert.equal(q.dictionaryPinyinAlternatives[0],q.numberedPinyin);
  const exp=surfacePinyin(q.text,q.numberedPinyin);assert.equal(exp.rule,'lexical','complex surface sandhi held');
  assert.equal(e.method,'compound-source-text-pitch-stability-v1');assert.equal(e.lexicalReading,q.numberedPinyin);
- assert.ok(e.evidenceRef&&e.extractorVersion&&e.independentOfTextASR&&e.rawSourceSHA256&&e.finalSHA256&&(e.exactSourceGitBlobVerified||e.exactPublishedSourceSHA1Verified)&&e.dualRawFinalASRPassed&&e.noArtifactRawFinal);
+ assert.ok(e.evidenceRef&&e.extractorVersion&&e.independentOfTextASR&&e.rawSourceSHA256&&e.finalSHA256&&(e.exactSourceGitBlobVerified||e.exactPublishedSourceSHA1Verified||e.exactSourceExcerptVerified)&&e.dualRawFinalASRPassed&&e.noArtifactRawFinal);
  assert.equal(e.syllableToneCertified,false);assert.equal(e.obviousContradiction,false);
  assert.equal(e.normalization.tempo,1);assert.ok(e.normalization.noPitchShift&&e.normalization.sampleCopyExactBeforeGain&&e.normalization.floatDirectEncodeNoIntermediatePCMClipping);
  const {cropStartSample,headZeros,sampleRate}=e.normalization;assert.ok(sampleRate>0&&cropStartSample>=0&&headZeros>=0);
