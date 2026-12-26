@@ -7784,5 +7784,32 @@ export const BULK_HUMAN_LEARNING = [
     "addLead": 0,
     "addTail": 0,
     "lang": "zh"
+  },
+  {
+    "id": "回头",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/642ce51bdef9218e94c4.mp3?v=human-642ce51bdef9",
+    "retired": "/audio/v1/zh/words/2869a06f62cac3d0da9c.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "惊人",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/00b4311bb231730e6164.mp3?v=human-00b4311bb231",
+    "retired": "/audio/v1/zh/words/eec2653d6b055757b966.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "成熟",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/4c30cac93d2a6afe52ec.mp3?v=human-4c30cac93d2a",
+    "retired": "/audio/v1/zh/words/9a7f6ddfc544ce2e14d9.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
   }
 ] as const;
