@@ -7739,5 +7739,50 @@ export const BULK_HUMAN_LEARNING = [
     "addLead": 0,
     "addTail": 0,
     "lang": "zh"
+  },
+  {
+    "id": "恩",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/e65d66a3c27767c4cd5d.mp3?v=human-e65d66a3c277",
+    "retired": "/audio/v1/zh/words/2880d78eea859402e47c.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "灰",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/c02ad755bceaa92d2d8a.mp3?v=human-c02ad755bcea",
+    "retired": "/audio/v1/zh/words/b08bba733ea21918d7cd.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "粗",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/9b25e928c0f2ac0e61d9.mp3?v=human-9b25e928c0f2",
+    "retired": "/audio/v1/zh/words/fbc85d7f9fe1eb41ab2d.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "蠢",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/b9d8d4fe1e6674f7574c.mp3?v=human-b9d8d4fe1e66",
+    "retired": "/audio/v1/zh/words/3e3735da31d945ecc2c2.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "鼓",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/1a9836879959c5b941ed.mp3?v=human-1a9836879959",
+    "retired": "/audio/v1/zh/words/77ca15adfb0d1e022938.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
   }
 ] as const;
