@@ -1,5 +1,5 @@
 /* Tủ Sách Mộc Thư — Versioned Offline-First Service Worker (v30 four additional human recordings; retain existing MP3 cache) */
-const CACHE_NAME = 'moc-thu-v41-human-mandarin-sync020-2026-12';
+const CACHE_NAME = 'moc-thu-v42-human-mandarin-sync021-2026-12';
 const AUDIO_CACHE_NAME = 'moc-thu-audio-v1';
 const MAX_AUDIO_CACHE_ENTRIES = 360;
 const PRECACHE_URLS = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest', '/audio-credits.html'];
