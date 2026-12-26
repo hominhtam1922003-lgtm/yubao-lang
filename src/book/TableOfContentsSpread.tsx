@@ -62,7 +62,7 @@ import { planTopicTargets, readTopicResume, validateTopicResume } from '../core/
 import { TopicTargetPanel } from './TopicTargetPanel';
 import {resolveLastOpenLesson} from '../core/resumeStore';
 import { describeCurriculumStatus } from '../core/progressionPresentation';
-import { type AuthSessionState } from '../core/authClient';
+import { describeAuthStorage, type AuthSessionState } from '../core/authClient';
 import {
   computeMemoryTelemetry,
   getCardRetrievability,
@@ -75,6 +75,7 @@ import { ExamCertPanel } from './ExamCertPanel';
 import { ErrorRepairRoom, FamilyAndBadgesSection } from './ErrorRepairAndFamily';
 import { StudyAudioPlayer } from './StudyAudioPlayer';
 import { AudioRateSelect } from './AudioRateSelect';
+import { MAX_PROGRESS_BACKUP_BYTES } from '../core/backupImport';
 
 export type TocPanel = 'chapters' | 'themes' | 'atlas' | 'review' | 'exam' | 'search' | 'blitz' | 'audit' | 'profile';
 
@@ -249,6 +250,7 @@ export function TableOfContentsSpread({
   };
 
   const activeLangSpec = FOREST_LANGUAGES.find((l) => l.id === profile.lang) ?? FOREST_LANGUAGES[0];
+  const authStorage=describeAuthStorage(authSession.mode,Boolean(authSession.user));
   const meta = useMemo(() => getCorpusMeta(corpus), [corpus]);
   const ageSpec = getAgeGroupSpec(profile.ageGroup);
   const curriculumStatus = useMemo(() => describeCurriculumStatus(corpus, progress, evalState, profile.lockMode), [corpus, progress, evalState, profile.lockMode]);
@@ -563,20 +565,26 @@ export function TableOfContentsSpread({
   const handleExportData = () => {
     try {
       const payload = {
+        schemaVersion: 2,
+        scope: 'single-language',
+        lang: profile.lang,
         exportedAt: new Date().toISOString(),
         profile,
         progress,
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      if (blob.size > MAX_PROGRESS_BACKUP_BYTES) {
+        onNotify('Bản sao lưu vượt quá giới hạn khôi phục 32 MiB. Tiến độ trên máy vẫn giữ nguyên.'); return;
+      }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `mocthu-backup-${getLocalDateKey()}.json`;
+      a.download = `mocthu-backup-${profile.lang}-${getLocalDateKey()}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      onNotify('Đã tải về bản sao lưu JSON hồ sơ & tiến độ học.');
+      onNotify(`Đã tải bản sao lưu tiến độ sách ${activeLangSpec.nameVi} của hồ sơ đang chọn.`);
     } catch {
       onNotify('Không thể xuất file lúc này.');
     }
@@ -1885,9 +1893,7 @@ export function TableOfContentsSpread({
                     : 'Đang đọc không cần tài khoản'}
                 </strong>
                 <small>
-                  {authSession.user
-                    ? 'Tiến độ 8 ngôn ngữ được bảo vệ bằng mật khẩu đã mã hóa.'
-                    : 'Gấp bìa để tạo hoặc đăng nhập tài khoản.'}
+                  {authStorage.title}. {authStorage.detail}
                 </small>
               </div>
               {authSession.user ? (
@@ -2021,10 +2027,9 @@ export function TableOfContentsSpread({
                   </div>
                 )}
               </div>
+              <p className="bk-privacy-note">Sao lưu chỉ chứa tiến độ cuốn sách đang mở trong hồ sơ này. Khi khôi phục, kiểm tra đúng sách và hồ sơ trước khi xác nhận.</p>
               <p className="bk-privacy-note" data-testid="profile-privacy-note">
-                {authSession.user
-                  ? 'Tiến độ học của bạn được đồng bộ bảo mật vào tài khoản đã đăng nhập và lưu bản sao trên trình duyệt này.'
-                  : 'Khi đọc không cần tài khoản, hồ sơ và tiến độ chỉ lưu cục bộ trên trình duyệt này.'}
+                {authStorage.privacyNote}
               </p>
             </div>
 

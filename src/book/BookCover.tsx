@@ -25,6 +25,7 @@ import {
 import {
   loginAccount,
   registerAccount,
+  describeAuthStorage,
   type AuthSessionState,
 } from '../core/authClient';
 import { SHELF_BOOKS } from './LibraryBookshelfIntro';
@@ -79,6 +80,7 @@ export function BookCover({
   const bookMeta = SHELF_BOOKS.find((b) => b.id === profile.lang) ?? SHELF_BOOKS[0];
   const ageSpec = getAgeGroupSpec(profile.ageGroup);
   const themeCount = corpus.themes?.length ?? 16;
+  const authStorage=describeAuthStorage(authSession.mode,Boolean(authSession.user));
 
   const handleSelectAge = (age: AgeGroup) => {
     const spec = getAgeGroupSpec(age);
@@ -318,7 +320,7 @@ export function BookCover({
                         <ShieldCheck size={16} />
                         <div>
                           <strong>{authSession.user.name}</strong> ({authSession.user.email})
-                          <small>Đã đăng nhập và bảo vệ tiến độ</small>
+                          <small>{authStorage.title}. {authStorage.detail}</small>
                         </div>
                       </div>
                     ) : (
@@ -444,7 +446,7 @@ export function BookCover({
                           </label>
                         </div>
                         <div className="bk-auth-sec-note">
-                          <ShieldCheck size={13} /> Mật khẩu được mã hóa an toàn, không lưu dạng trần.
+                          <ShieldCheck size={13} /> {authStorage.passwordNote}
                         </div>
                       </div>
                     )
@@ -495,12 +497,12 @@ export function BookCover({
                   <BookOpen size={18} />
                   <span>
                     {authBusy
-                      ? 'Đang mã hóa & xác thực...'
+                      ? 'Đang xác thực...'
                       : completedCount > 0
                         ? 'Lật mở sách tiếp tục học'
                         : authTab === 'account' && !authSession.user
                           ? accountAction === 'register'
-                            ? 'Đăng ký bảo mật & Mở sách'
+                            ? 'Tạo tài khoản & Mở sách'
                             : 'Đăng nhập & Mở sách'
                           : 'Lật mở quyển sách'}
                   </span>

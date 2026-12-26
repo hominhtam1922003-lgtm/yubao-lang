@@ -46,6 +46,7 @@ import {
   eraseLocalAuthVault,
   logoutAccount,
   syncProgressToAccount,
+  accountSyncFailureMessage,
   type AuthSessionState,
 } from './core/authClient';
 import { setActiveProgressProfileId, getActiveProgressProfileId, storageKeyForLang, saveProgress, isCanonicalEnglishCorpus, confirmCanonicalEnglishCorpus } from './core/worldStore';
@@ -72,6 +73,7 @@ async function fetchLanguageCorpus(lang: LangId, cache: Map<LangId, CompiledCorp
   return data;
 }
 import { clearLearningDraft, clearLearningDrafts, clearStudyPhonetics, readLearningDraft } from './core/studySession';
+import { parseProgressBackup, applyScopedBackup, MAX_PROGRESS_BACKUP_BYTES } from './core/backupImport';
 import { LibraryBookshelfIntro, SHELF_BOOKS } from './book/LibraryBookshelfIntro';
 import { BookCover } from './book/BookCover';
 import { TableOfContentsSpread, type TocPanel } from './book/TableOfContentsSpread';
@@ -86,6 +88,10 @@ export default function App() {
   const [profile, setProfile] = useState<LearnerProfile>(() => loadLearnerProfile());
   const liveProfileRef=useRef(profile);
   liveProfileRef.current=profile;
+  const backupContextRef=useRef({profileId:profile.profileId,lang:profile.lang,revision:0});
+  if (backupContextRef.current.profileId!==profile.profileId || backupContextRef.current.lang!==profile.lang) {
+    backupContextRef.current={profileId:profile.profileId,lang:profile.lang,revision:backupContextRef.current.revision+1};
+  }
   const [familyProfiles, setFamilyProfiles] = useState<FamilyProfileSlot[]>(() => loadFamilyProfiles());
   const [corpus, setCorpus] = useState<CompiledCorpus | null>(null);
   const [corpusLoading, setCorpusLoading] = useState(false);
@@ -102,6 +108,9 @@ export default function App() {
     user: null,
     mode: 'local-pbkdf2',
   });
+  const liveAuthSessionRef=useRef(authSession);
+  liveAuthSessionRef.current=authSession;
+  const syncWarningRef=useRef<string|null>(null);
 
   const corpusCacheRef = useRef<Map<LangId, CompiledCorpus>>(new Map());
   const prefetchCorpus = (lang: LangId) => {
@@ -469,6 +478,21 @@ export default function App() {
     triggerTurn('turn-prev');
   };
 
+  const syncWithWarning=(snap:ProgressSnapshot,session=authSession)=>{
+    if(!session.user||getActiveProgressProfileId()!=='default')return;
+    const email=session.user.email,mode=session.mode;
+    const warningKey=mode+':'+email;
+    void syncProgressToAccount(snap,mode,email).then(ok=>{
+      if(getActiveProgressProfileId()!=='default'||liveAuthSessionRef.current.user?.email!==email||liveAuthSessionRef.current.mode!==mode)return;
+      if(ok){if(syncWarningRef.current===warningKey)syncWarningRef.current=null;return;}
+      if(syncWarningRef.current!==warningKey){syncWarningRef.current=warningKey;flashToast(accountSyncFailureMessage(mode));}
+    }).catch(()=>{
+      if(getActiveProgressProfileId()==='default'&&liveAuthSessionRef.current.user?.email===email&&liveAuthSessionRef.current.mode===mode&&syncWarningRef.current!==warningKey){
+        syncWarningRef.current=warningKey;flashToast(accountSyncFailureMessage(mode));
+      }
+    });
+  };
+
   const handleReviewGrade = (atomId: string, grade: ReviewGrade) => {
     if (!corpus) return;
     setProgress(prev => {
@@ -478,7 +502,7 @@ export default function App() {
         return prev;
       }
       refreshShelfSummaries();
-      void syncProgressToAccount(res.next, authSession.mode, authSession.user?.email ?? null);
+      syncWithWarning(res.next);
       flashToast(`Đã lưu lịch ôn「${atomId}」· ${res.intervalLabelVi}.`);
       return res.next;
     });
@@ -486,6 +510,8 @@ export default function App() {
 
 
   const handleAuthSuccess = (session: AuthSessionState) => {
+    liveAuthSessionRef.current=session;
+    syncWarningRef.current=null;
     setAuthSession(session);
     if (session.syncedProgressByLang || session.syncedProgress) {
       if(getActiveProgressProfileId()==='default'){
@@ -496,9 +522,9 @@ export default function App() {
       refreshShelfSummaries();
     }
     if (session.user) {
-      void syncProgressToAccount(loadProgress(profile.lang), session.mode, session.user.email);
+      syncWithWarning(loadProgress(profile.lang),session);
     }
-    flashToast(`Đã đăng nhập hồ sơ ${session.user?.name || 'của bạn'}.`);
+    flashToast(session.mode==='local-pbkdf2' ? 'Đã đăng nhập tài khoản trên trình duyệt này.' : 'Đã đăng nhập tài khoản máy chủ.');
   };
 
   const handleSwitchFamilyProfile = (slot: FamilyProfileSlot) => {
@@ -553,50 +579,41 @@ export default function App() {
   };
 
   const handleImportBackup = (file: File) => {
-    if (file.size > 2 * 1024 * 1024) {
-      flashToast('File sao lưu vượt quá 2 MB — vui lòng chọn file JSON hợp lệ.');
+    if (file.size > MAX_PROGRESS_BACKUP_BYTES) {
+      flashToast('File sao lưu vượt quá 32 MiB — vui lòng chọn file JSON hợp lệ.');
       return;
     }
+    const context={...backupContextRef.current};
+    const isCurrent=()=>backupContextRef.current.revision===context.revision &&
+      liveProfileRef.current.profileId===context.profileId && liveProfileRef.current.lang===context.lang &&
+      getActiveProgressProfileId()===context.profileId;
+    if (!isCurrent()) { flashToast('Hồ sơ đang thay đổi. Hãy thử lại.'); return; }
     const reader = new FileReader();
-    reader.onerror = () => {
-      flashToast('Không thể đọc file sao lưu từ thiết bị.');
-    };
+    reader.onerror = () => flashToast('Không thể đọc file sao lưu từ thiết bị.');
     reader.onload = () => {
+      if (!isCurrent()) { flashToast('Hồ sơ hoặc sách đã thay đổi. Hãy chọn lại tệp sao lưu.'); return; }
       try {
-        const parsed = JSON.parse(String(reader.result || '')) as {
-          progress?: ProgressSnapshot;
-          progressByLang?: unknown;
-        };
-        if (parsed.progressByLang && typeof parsed.progressByLang === 'object' && !Array.isArray(parsed.progressByLang)) {
-          const safeMap: Partial<Record<LangId, ProgressSnapshot>> = {};
-          let validLangCount = 0;
-          for (const [k, v] of Object.entries(parsed.progressByLang as Record<string, unknown>)) {
-            if (
-              (ALL_LANG_IDS as readonly string[]).includes(k) &&
-              v &&
-              typeof v === 'object' &&
-              Array.isArray((v as ProgressSnapshot).completedLessonIds)
-            ) {
-              safeMap[k as LangId] = v as ProgressSnapshot;
-              validLangCount++;
-            }
-          }
-          if (validLangCount === 0) {
-            flashToast('File JSON sao lưu không chứa dữ liệu tiến độ hợp lệ.');
-            return;
-          }
-          applySyncedMultiLangProgress(safeMap, null);
-        } else if (parsed.progress && typeof parsed.progress === 'object' && Array.isArray(parsed.progress.completedLessonIds)) {
-          saveProgress(parsed.progress, profile.lang);
-        } else {
-          flashToast('File JSON sao lưu không đúng định dạng Mộc Thư.');
-          return;
+        const plan=parseProgressBackup(JSON.parse(String(reader.result || '')),context);
+        const names=plan.languages.map(lang=>FOREST_LANGUAGES.find(x=>x.id===lang)?.nameVi??lang).join(', ');
+        const target=liveProfileRef.current.name || familyProfiles.find(x=>x.id===context.profileId)?.label || context.profileId;
+        const fromOther=plan.sourceProfileId && plan.sourceProfileId!==context.profileId;
+        const source=fromOther ? `\nLưu ý: bản sao thuộc hồ sơ khác (${plan.sourceProfileName||plan.sourceProfileId}).` : '';
+        const mode=plan.mode==='replace-book' ? 'Thay thế tiến độ hiện tại của cuốn sách được nêu. Các sách khác không bị thay đổi.' : 'Gộp tiến độ các cuốn sách được nêu vào hồ sơ hiện tại. Các sách khác không bị thay đổi.';
+        const sync=authSession.user && context.profileId==='default'
+          ? authSession.mode==='local-pbkdf2' ? '\nỨng dụng sẽ thử lưu bản sao tài khoản trên trình duyệt này.' : '\nỨng dụng sẽ thử đồng bộ với tài khoản máy chủ đang đăng nhập.' : '';
+        if (!window.confirm(`Khôi phục JSON vào hồ sơ ${target}?\nSách: ${names}\n${mode}${source}${sync}`)) {
+          flashToast('Đã hủy khôi phục. Tiến độ giữ nguyên.'); return;
         }
-        setProgress(loadProgress(profile.lang));
+        const result=applyScopedBackup(plan,context,isCurrent);
+        if (!result.ok) { flashToast(result.reason);return; }
+        if (!isCurrent())return; // UI may already represent a different profile.
+        const restored=loadProgress(context.lang);
+        setProgress(restored);
         refreshShelfSummaries();
-        flashToast('Đã khôi phục tiến độ từ file sao lưu JSON thành công.');
-      } catch {
-        flashToast('Không đọc được file sao lưu JSON.');
+        flashToast('Đã khôi phục tiến độ vào đúng hồ sơ và sách đã xác nhận.');
+        syncWithWarning(restored);
+      } catch (error) {
+        flashToast(error instanceof Error && !(error instanceof SyntaxError) ? error.message : 'Không đọc được file sao lưu JSON.');
       }
     };
     reader.readAsText(file);
@@ -643,7 +660,7 @@ export default function App() {
     setReplayMode(false);
     setTocPanel('chapters');
     setView('toc');
-    void syncProgressToAccount(reset,authSession.mode,authSession.user?.email??null);
+    syncWithWarning(reset);
     refreshShelfSummaries();
     setActiveLessonId(null);
     clearLastOpenLesson(profile.profileId,profile.lang);
@@ -860,7 +877,7 @@ export default function App() {
                             const next = restoreDemotedFromRepair(prev, corpus, id, pickedId, profile.lang);
                             if (next !== prev) {
                               refreshShelfSummaries();
-                              void syncProgressToAccount(next, authSession.mode, authSession.user?.email ?? null);
+                              syncWithWarning(next);
                               flashToast(`Đã phục hồi xác thực trước đây「${id}」.`);
                             }
                             return next;
@@ -881,7 +898,7 @@ export default function App() {
                         onOpenLesson={(l, theme, wordId) => handleOpenLesson(l, 'next', theme ?? null, false, wordId ?? null)}
                         onStartFromBeginning={handleStartFromBeginning}
                         onReviewGrade={handleReviewGrade}
-                        onTopicProgress={(next)=>{if(getActiveProgressProfileId()!==profile.profileId||liveProfileRef.current.lang!==profile.lang)return;setProgress(next);refreshShelfSummaries();void syncProgressToAccount(next,authSession.mode,authSession.user?.email??null);}}
+                        onTopicProgress={(next)=>{if(getActiveProgressProfileId()!==profile.profileId||liveProfileRef.current.lang!==profile.lang)return;setProgress(next);refreshShelfSummaries();syncWithWarning(next);}}
                         onResetProgress={handleResetProgress}
                         onEraseAllData={handleEraseAllData}
                         onCloseBook={handleCloseBook}
@@ -934,7 +951,7 @@ export default function App() {
                           clearLearningDraft(profile.profileId, profile.lang, l);
                           setProgress(result.progress);
                           refreshShelfSummaries();
-                          void syncProgressToAccount(result.progress,authSession.mode,authSession.user?.email??null);
+                          syncWithWarning(result.progress);
                           flashToast('Hoàn thành Bài #'+l.tu+' · +'+result.xp+' XP');
                           return result.xp;
                         }}
@@ -944,7 +961,7 @@ export default function App() {
                         onToggleBookmark={(id) => {
                           setProgress((prev) => {
                             const res = toggleBookmarkAtom(prev, id, profile.lang);
-                            void syncProgressToAccount(res.next, authSession.mode, authSession.user?.email ?? null);
+                            syncWithWarning(res.next);
                             flashToast(
                               res.saved
                                 ? `Đã đánh dấu「${id}」vào sổ từ khó (xem trong Ôn tập FSRS).`

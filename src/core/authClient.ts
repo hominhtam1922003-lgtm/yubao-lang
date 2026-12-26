@@ -12,6 +12,23 @@ import { getActiveProgressProfileId, storageKeyForLang, loadProgress, saveProgre
 
 export type AuthSecurityMode = 'server-httponly' | 'local-pbkdf2';
 
+export function describeAuthStorage(mode:AuthSecurityMode,signedIn:boolean){
+  const passwordNote=mode==='local-pbkdf2'
+    ? 'Mật khẩu được băm, không lưu dạng trần. Tài khoản chỉ dùng trên trình duyệt này.'
+    : 'Mật khẩu được xử lý qua kết nối bảo mật, không lưu dạng trần trên trình duyệt.';
+  if(!signedIn)return {title:'Đọc không cần tài khoản',detail:'Hồ sơ và tiến độ lưu trên trình duyệt này.',passwordNote,
+    privacyNote:'Khi đọc không cần tài khoản, hồ sơ và tiến độ chỉ lưu cục bộ trên trình duyệt này.'};
+  if(mode==='local-pbkdf2')return {title:'Tài khoản trên trình duyệt này',detail:'Tiến độ lưu cục bộ, không đồng bộ sang thiết bị khác.',passwordNote,
+    privacyNote:'Mật khẩu được băm nhưng tiến độ học lưu cục bộ, không được mã hóa bằng mật khẩu. Hãy sao lưu JSON để tránh mất dữ liệu khi xóa dữ liệu trình duyệt.'};
+  return {title:'Tài khoản máy chủ',detail:'Ứng dụng thử đồng bộ tiến độ với máy chủ khi kết nối thành công.',passwordNote,
+    privacyNote:'Tiến độ có bản sao trên trình duyệt này. Việc đồng bộ qua máy chủ phụ thuộc vào kết nối và kết quả lưu thực tế; hãy giữ bản sao JSON.'};
+}
+export function accountSyncFailureMessage(mode:AuthSecurityMode):string{
+  return mode==='local-pbkdf2'
+    ? 'Chưa lưu được bản sao tài khoản trên trình duyệt này. Kiểm tra bộ nhớ và sao lưu JSON.'
+    : 'Chưa đồng bộ được tiến độ lên máy chủ. Kiểm tra mạng và giữ bản sao JSON.';
+}
+
 export interface AuthUser {
   id: string;
   name: string;
@@ -237,12 +254,18 @@ function readLocalVault(): Record<string, LocalVaultUser> {
   }
 }
 
-function writeLocalVault(vault: Record<string, LocalVaultUser>): void {
+function writeLocalVault(vault: Record<string, LocalVaultUser>): boolean {
   try {
-    localStorage.setItem(VAULT_KEY, JSON.stringify(vault));
+    const bytes=JSON.stringify(vault);
+    localStorage.setItem(VAULT_KEY,bytes);
+    return localStorage.getItem(VAULT_KEY)===bytes;
   } catch {
-    // ignore storage quota
+    return false;
   }
+}
+function writeLocalSession(email:string):boolean{
+  try {localStorage.setItem(ACTIVE_SESSION_KEY,email);return localStorage.getItem(ACTIVE_SESSION_KEY)===email;}
+  catch{return false;}
 }
 
 function checkLocalLockout(): string | null {
@@ -369,11 +392,11 @@ export async function registerAccount(params: {
     // Automatically upgrade guest multi-language progress into the newly registered account
     if(getActiveProgressProfileId()!=='default')return {ok:true,session:{user:srv.data.user,mode:'server-httponly'}};
     const allProg = collectAllLanguagesProgress();
-    await tryServerJson('/api/progress', {
+    const sync=await tryServerJson('/api/progress', {
       method: 'PUT',
       body: JSON.stringify({ progressByLang: allProg }),
     });
-    return { ok: true, session: { user: srv.data.user, mode: 'server-httponly', syncedProgressByLang: allProg } };
+    return { ok: true, session: { user: srv.data.user, mode: 'server-httponly', ...(sync.ok?{syncedProgressByLang:allProg}:{}) } };
   }
 
   const vault = readLocalVault();
@@ -396,8 +419,8 @@ export async function registerAccount(params: {
     progressByLang: allProg,
   };
   vault[cleanEmail] = user;
-  writeLocalVault(vault);
-  localStorage.setItem(ACTIVE_SESSION_KEY, cleanEmail);
+  if(!writeLocalVault(vault))return {ok:false,error:'Không lưu được tài khoản trên trình duyệt. Hãy kiểm tra bộ nhớ và sao lưu JSON.'};
+  if(!writeLocalSession(cleanEmail))return {ok:false,error:'Tài khoản đã lưu trên trình duyệt nhưng chưa mở được phiên. Hãy thử đăng nhập lại.'};
   clearLocalFailure();
 
   return {
@@ -461,8 +484,8 @@ export async function loginAccount(params: {
     return { ok: false, error: 'Email hoặc mật khẩu chưa đúng.' };
   }
 
+  if(!writeLocalSession(cleanEmail))return {ok:false,error:'Không mở được phiên trên trình duyệt. Hãy kiểm tra bộ nhớ.'};
   clearLocalFailure();
-  localStorage.setItem(ACTIVE_SESSION_KEY, cleanEmail);
   return {
     ok: true,
     session: {
@@ -504,7 +527,7 @@ export async function changeAccountPassword(params: {
   crypto.getRandomValues(newSalt);
   stored.saltHex = toHex(newSalt);
   stored.hashHex = await derivePasswordHashHex(params.newPassword, newSalt);
-  writeLocalVault(vault);
+  if(!writeLocalVault(vault))return {ok:false,error:'Không lưu được mật khẩu mới trên trình duyệt.'};
   return { ok: true };
 }
 
@@ -515,7 +538,7 @@ export async function deleteAccount(mode: AuthSecurityMode, email: string | null
   if (email) {
     const vault = readLocalVault();
     delete vault[email.trim().toLowerCase()];
-    writeLocalVault(vault);
+    if(!writeLocalVault(vault))return false;
   }
   try {
     localStorage.removeItem(ACTIVE_SESSION_KEY);
@@ -554,8 +577,7 @@ export async function syncProgressToAccount(
   if (!u) return false;
   u.progress = allLangProgress.zh;
   u.progressByLang = allLangProgress;
-  writeLocalVault(vault);
-  return true;
+  return writeLocalVault(vault);
 }
 
 export function eraseLocalAuthVault(): void {
