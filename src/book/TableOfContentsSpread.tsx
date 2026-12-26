@@ -557,6 +557,7 @@ export function TableOfContentsSpread({
   };
 
   const handleSelectAge = (age: AgeGroup) => {
+    if (age === profile.ageGroup) return;
     const spec = getAgeGroupSpec(age);
     onUpdateProfile({ ageGroup: age, audioRate: spec.defaultRate });
     onNotify(`Đã chuyển chế độ ${spec.labelVi} (tốc độ đọc ${spec.defaultRate}x).`);

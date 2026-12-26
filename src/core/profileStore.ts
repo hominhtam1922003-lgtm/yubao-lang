@@ -12,6 +12,7 @@ export interface FamilyProfileSlot {
   label: string;
   ageGroup: AgeGroup;
   createdAt: string;
+  audioRate?: number;
 }
 
 export const PAPER_TONES: readonly { id: PaperTone; labelVi: string; hintVi: string; swatch: string }[] = [
@@ -201,12 +202,8 @@ export function loadLearnerProfile(): LearnerProfile {
     const lockMode: LockMode = p.lockMode === 'full-tree' ? 'full-tree' : 'ring-wave';
     const ringNum = Number(p.activeRing);
     const activeRing = (ringNum >= 1 && ringNum <= 7 ? ringNum : 1) as WorldRing;
-    // Migrate legacy 0.78–1.0x profiles once to the clear 0.68–0.70x learning pace
-    const isCurrentAudioSchema = p.audioRateVersion === AUDIO_RATE_SCHEMA_VERSION;
-    const audioRate =
-      isCurrentAudioSchema && typeof p.audioRate === 'number' && p.audioRate >= 0.5 && p.audioRate <= 1.25
-        ? p.audioRate
-        : getAgeGroupSpec(ageGroup).defaultRate;
+    // Preserve a previously selected valid pace, including records without a version.
+    const audioRate = validAudioRate(p.audioRate) ? p.audioRate : getAgeGroupSpec(ageGroup).defaultRate;
 
     const legacyLessonId=typeof p.lastLessonId==='string' ? p.lastLessonId : null;
     const savedLessonId=readLastOpenLesson(profileId,lang) ?? legacyLessonId;
@@ -234,19 +231,34 @@ export function loadLearnerProfile(): LearnerProfile {
           ? p.dailyGoalOverride
           : undefined,
     };
-    if (!isCurrentAudioSchema) {
-      saveLearnerProfile(hydrated);
-    }
+    saveLearnerProfile(hydrated);
     return hydrated;
   } catch {
     return def;
   }
 }
 
+function validAudioRate(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0.5 && value <= 1.25;
+}
+
+/** Use persisted slot preferences, not a possibly stale rendered family list. */
+export function readFamilyReadingPreference(slot: FamilyProfileSlot): Pick<LearnerProfile,'ageGroup'|'audioRate'> {
+  const saved = loadFamilyProfiles().find(s => s.id === slot.id) ?? slot;
+  return { ageGroup: saved.ageGroup, audioRate: validAudioRate(saved.audioRate) ? saved.audioRate : getAgeGroupSpec(saved.ageGroup).defaultRate };
+}
+
 export function saveLearnerProfile(profile: LearnerProfile): void {
   setActiveProgressProfileId(profile.profileId || 'default');
   try {
     localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    // The legacy singleton keeps the current profile; remember its pace in its own family slot.
+    const slots = loadFamilyProfiles();
+    const slot = slots.find(s => s.id === profile.profileId);
+    if (slot && (slot.ageGroup !== profile.ageGroup || slot.audioRate !== profile.audioRate)) {
+      saveFamilyProfiles(slots.map(s => s.id === profile.profileId
+        ? {...s, ageGroup: profile.ageGroup, audioRate: profile.audioRate} : s));
+    }
   } catch {
     // ignore storage quota errors
   }

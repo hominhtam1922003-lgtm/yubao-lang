@@ -83,6 +83,7 @@ export function BookCover({
   const authStorage=describeAuthStorage(authSession.mode,Boolean(authSession.user));
 
   const handleSelectAge = (age: AgeGroup) => {
+    if (age === profile.ageGroup) return;
     const spec = getAgeGroupSpec(age);
     onUpdateProfile({ ageGroup: age, audioRate: spec.defaultRate });
   };
@@ -485,7 +486,7 @@ export function BookCover({
                       );
                     })}
                   </div>
-                  <div className="bk-ex-hint">{ageSpec.hintVi}</div>
+                  <div className="bk-ex-hint"><span data-testid="cover-audio-rate">Nhịp học hiện tại: {profile.audioRate.toFixed(2)}x</span> <span>(mặc định theo tuổi: {ageSpec.defaultRate.toFixed(2)}x)</span></div>
                 </div>
 
                 <MagneticButton

@@ -325,6 +325,27 @@ export function safeAnnotation(corpus: CompiledCorpus, value: string, allowed: R
   return !re || [...value.matchAll(re)].every((m) => inspectSentence(corpus, m[0], allowed).safe);
 }
 
+/** For a Korean syllable's authored gloss, its exact compatibility-jamo spelling
+ * is an orthographic annotation of that exposed syllable, not an unseen word. */
+export function safeKoreanStudyGloss(corpus: CompiledCorpus, id: string, allowed: ReadonlySet<string>): string | null {
+  if (corpus.lang !== 'ko' || !allowed.has(id) || !/^[\uAC00-\uD7A3]$/u.test(id)) return null;
+  const atom = corpus.atoms[id];
+  if (!atom || pendingLexicalSense(atom)) return null;
+  const code = id.charCodeAt(0) - 0xac00;
+  const initials = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  const vowels = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+  const finals = ' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+  const formula = [initials[Math.floor(code/588)], vowels[Math.floor((code%588)/28)], ...(code%28 ? [finals[code%28]] : [])].join('+');
+  const authored = atom.v.split(';').map(part => part.trim());
+  const safe = authored.filter(part => {
+    if (!part) return false;
+    if (safeAnnotation(corpus,part,allowed)) return true;
+    // Exact authored syllable label only. No unrelated foreign text or invented sense.
+    return part.replace(/\s+/g,'') === `âmtiết${id}(${formula})`;
+  });
+  return safe.length ? safe.join('; ') : null;
+}
+
 /** A bookmark, old Blitz/provisional grant or self-rating is not evidence of study.
  * Keep historical progress intact, but require the independently recorded lesson
  * completion and verified ID before awarding anything from a review path.

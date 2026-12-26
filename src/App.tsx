@@ -29,6 +29,7 @@ import {
   createDefaultProfile,
   getAgeGroupSpec,
   loadFamilyProfiles,
+  readFamilyReadingPreference,
   loadLearnerProfile,
   PAPER_TONES,
   removeFamilyProfile,
@@ -300,6 +301,8 @@ export default function App() {
     });
   };
 
+  useEffect(() => { setFamilyProfiles(loadFamilyProfiles()); }, [profile.ageGroup, profile.audioRate]);
+
   const refreshShelfSummaries = () => {
     setProgressByLang(getSavedProgressSummaryByLang(corpusCacheRef.current));
   };
@@ -530,12 +533,12 @@ export default function App() {
   const handleSwitchFamilyProfile = (slot: FamilyProfileSlot) => {
     stopHanziAudio();
     setActiveProgressProfileId(slot.id);
-    const spec = getAgeGroupSpec(slot.ageGroup);
+    const reading = readFamilyReadingPreference(slot);
+    const spec = getAgeGroupSpec(reading.ageGroup);
     updateProfile({
       profileId: slot.id,
       name: slot.label,
-      ageGroup: slot.ageGroup,
-      audioRate: spec.defaultRate,
+      ...reading,
       lastLessonId: readLastOpenLesson(slot.id,profile.lang),
       resumeOnReload:false,
     });

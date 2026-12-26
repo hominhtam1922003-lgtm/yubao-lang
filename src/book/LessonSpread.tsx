@@ -1,7 +1,7 @@
 import { withBase } from '../core/assetUrl';
 import { isAtomAudioPending } from '../core/audioReviewPolicy';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { verifiedStudyAtoms, standardRecordedStudyAtoms, inspectSentence, safeAnnotation, exactComponents, isUsableExample } from '../core/lessonIntegrity';
+import { verifiedStudyAtoms, standardRecordedStudyAtoms, inspectSentence, safeAnnotation, safeKoreanStudyGloss, exactComponents, isUsableExample } from '../core/lessonIntegrity';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -1033,7 +1033,7 @@ export function LessonSpread({
                 {showOptionPinyin && exposureSet.has(id) && <span className="bk-word-tab-py fx-pill-label">{corpus.atoms[id]?.p}</span>}
                 {exposureSet.has(id) && !(phase === 'quiz' && !peekDuringQuiz) && corpus.atoms[id]?.v && (
                   <span className="bk-word-tab-vi fx-pill-label">
-                    {safeAnnotation(corpus, corpus.atoms[id].v, exposureSet) ? cleanShortGloss(corpus.atoms[id].v, 30) : 'Chú thích chờ xác minh'}
+                    {safeAnnotation(corpus, corpus.atoms[id].v, exposureSet) ? cleanShortGloss(corpus.atoms[id].v, 30) : safeKoreanStudyGloss(corpus,id,exposureSet) ? cleanShortGloss(safeKoreanStudyGloss(corpus,id,exposureSet)!,30) : 'Chú thích chờ xác minh'}
                   </span>
                 )}
               </button>
@@ -1136,7 +1136,7 @@ export function LessonSpread({
                     ) : null;
                   })()}
                 </div>
-                <div className="bk-word-meaning">{safeAnnotation(corpus, curAtom.v, exposureSet) ? curAtom.v : cleanShortGloss(curAtom.v)}</div>
+                <div className="bk-word-meaning">{safeAnnotation(corpus, curAtom.v, exposureSet) ? curAtom.v : safeKoreanStudyGloss(corpus,curWordId,exposureSet) ?? cleanShortGloss(curAtom.v)}</div>
                 <div className="bk-meta-chips">
                   {curAtom.hv && (
                     <span className="bk-meta-chip">
