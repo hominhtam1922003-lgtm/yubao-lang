@@ -2,9 +2,9 @@ import type { CompiledCorpus, LangId } from './types';
 
 // This release pins the actual full corpus payload, not just its URL or atom count.
 // Refresh these hashes alongside library-manifest.json for every intentional corpus release.
-export const CORPUS_REVISION = 'phase30-20261226-b8f0402cdbe9';
+export const CORPUS_REVISION = 'phase31-20261226-c2e79ae8ec53';
 export const CORPUS_RELEASE_SHA256: Readonly<Record<LangId, string>> = {
-  'zh': 'b8f0402cdbe99ee30a98a610b72b87bac1cc7bf38dfa3e096b7ef936cbc7fdec',
+  'zh': 'c2e79ae8ec53f6696e2431d8ccb0f4c59e5a8c62966720340d3833b952afa6d6',
   'en': 'f8d0bf64f521e6147a4cde869887cdda0ab367eb9110ffdd301afde736d2e831',
   'en-AU': '467f142b8a56af3470759955042eed9cb6d12be48c4f3adbd5c1a5679eb909e1',
   'ja': '0dc37240b601abbbf8574ff989232719d1958252c8e04f58677569174832dc66',
