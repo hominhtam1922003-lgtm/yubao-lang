@@ -74,6 +74,7 @@ import { ScriptAtlasPanel } from './ScriptAtlasPanel';
 import { ExamCertPanel } from './ExamCertPanel';
 import { ErrorRepairRoom, FamilyAndBadgesSection } from './ErrorRepairAndFamily';
 import { StudyAudioPlayer } from './StudyAudioPlayer';
+import { AudioRateSelect } from './AudioRateSelect';
 
 export type TocPanel = 'chapters' | 'themes' | 'atlas' | 'review' | 'exam' | 'search' | 'blitz' | 'audit' | 'profile';
 
@@ -97,7 +98,8 @@ interface TableOfContentsSpreadProps {
   onToggleBookmark?: (atomId: string) => void;
   onAuthSuccess: (session: AuthSessionState) => void;
   onLogout: () => Promise<void>;
-  onOpenLesson: (lesson: CompiledLesson, theme?: { id: string; tier: number }) => void;
+  onOpenLesson: (lesson: CompiledLesson, theme?: { id: string; tier: number }, wordId?: string) => void;
+  onStartFromBeginning: () => void;
   onReviewGrade: (atomId: string, grade: ReviewGrade) => void;
   onTopicProgress: (progress:ProgressSnapshot)=>void;
   onResetProgress: () => void;
@@ -133,6 +135,7 @@ export function TableOfContentsSpread({
   onToggleBookmark,
   onLogout,
   onOpenLesson,
+  onStartFromBeginning,
   onReviewGrade,
   onTopicProgress,
   onResetProgress,
@@ -279,24 +282,26 @@ export function TableOfContentsSpread({
   const searchResults = useMemo(() => {
     const q = searchQuery.trim();
     if (!q) return [];
-    const qLower = q.toLowerCase();
-    const out: { atomId: string; lesson: CompiledLesson }[] = [];
+    const qLower = q.normalize('NFC').toLowerCase();
+    const foldPinyin = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const matches = new Map<string, { atomId: string; lesson: CompiledLesson; rank: number }>();
     for (const l of corpus.lessons) {
       for (const id of l.w) {
         const a = corpus.atoms[id];
         if (!a) continue;
-        if (
-          id.toLowerCase().includes(qLower) ||
-          a.p.toLowerCase().includes(qLower) ||
-          a.v.toLowerCase().includes(qLower) ||
-          a.hv.toLowerCase().includes(qLower)
-        ) {
-          out.push({ atomId: id, lesson: l });
-          if (out.length >= 16) return out;
-        }
+        const head = id.normalize('NFC').toLowerCase(), p = a.p.normalize('NFC').toLowerCase();
+        const meaning = a.v.normalize('NFC').toLowerCase();
+        const rank = head === qLower ? 0 : p === qLower ? 1 : meaning === qLower ? 2
+          : foldPinyin(p) === foldPinyin(qLower) ? 3
+          : head.startsWith(qLower) ? 4
+          : [head,p,meaning,a.hv.toLowerCase()].some(value => value.includes(qLower)) ? 5 : 99;
+        if (rank === 99) continue;
+        const previous = matches.get(id);
+        if (!previous || rank < previous.rank) matches.set(id, { atomId: id, lesson: l, rank });
       }
     }
-    return out;
+    return [...matches.values()].sort((a,b) => a.rank-b.rank).slice(0,16);
+
   }, [corpus, searchQuery]);
 
   // Interference-Aware Smart FSRS-5 Review Queue & Live Memory Telemetry (lazy-computed only when needed)
@@ -731,6 +736,11 @@ export function TableOfContentsSpread({
             <button type="button" className="bk-mini-btn" onClick={onReturnToShelf}>Về tủ sách</button>
           </div>
         )}
+
+        <button type="button" className="bk-paper-btn bk-replay-book" data-testid="btn-study-from-beginning" onClick={onStartFromBeginning}>
+          <RotateCcw size={15} /> Học lại từ đầu
+          <small>Giữ nguyên tiến độ đã lưu</small>
+        </button>
 
         {/* Instant unified search input right in the TOC */}
         <div className="bk-quick-search">
@@ -1292,8 +1302,10 @@ export function TableOfContentsSpread({
               ) : (
                 searchResults.map(({ atomId, lesson }) => {
                   const a = corpus.atoms[atomId];
+                  const lockKind = curriculumStatus.classify(lesson);
+                  const foundation = lockKind === 'prerequisite' ? curriculumStatus.foundationFor(lesson) : null;
                   return (
-                    <div key={`${lesson.id}-${atomId}`} className="bk-search-row">
+                    <div key={`${lesson.id}-${atomId}`} className="bk-search-row" data-testid="search-result" data-lock-kind={lockKind}>
                       <div className="bk-search-hz" lang={meta.bcp47}>{atomId}</div>
                       <div className="bk-search-info">
                         <div>
@@ -1326,13 +1338,16 @@ export function TableOfContentsSpread({
                           <Bookmark size={14} fill={bookmarkedSet.has(atomId) ? 'currentColor' : 'none'} />
                         </button>
                       )}
-                      <button
-                        type="button"
-                        className="bk-mini-btn is-accent"
-                        onClick={() => onOpenLesson(lesson)}
-                      >
+                      {lockKind === 'available' ? <button
+                        type="button" className="bk-mini-btn is-accent"
+                        onClick={() => onOpenLesson(lesson, undefined, atomId)}>
                         Học ngay
-                      </button>
+                      </button> : <div className="bk-search-gate">
+                        <span role="status">{curriculumStatus.lockMessage(lesson)}</span>
+                        {foundation ? <button type="button" className="bk-mini-btn is-accent"
+                          onClick={() => onOpenLesson(foundation)}>Học bài nền tảng #{foundation.tu}</button>
+                          : <span className="bk-pill-done">{lockKind === 'review-required' ? 'Chờ kiểm định' : 'Cần nền tảng'}</span>}
+                      </div>}
                     </div>
                   );
                 })
@@ -1958,27 +1973,7 @@ export function TableOfContentsSpread({
                   </button>
                 ))}
               </div>
-              <div className="bk-rate-row">
-                <span>
-                  Tốc độ phát âm: <strong>{profile.audioRate.toFixed(2)}x</strong>
-                </span>
-                <div className="bk-rate-btns">
-                  {[0.58, 0.68, 0.7, 0.85, 1.0].map((r) => {
-                    const isRate = Math.abs(profile.audioRate - r) < 0.015;
-                    return (
-                      <button
-                        key={r}
-                        type="button"
-                        aria-pressed={isRate}
-                        className={`bk-mini-btn ${isRate ? 'is-accent' : ''}`}
-                        onClick={() => onUpdateProfile({ audioRate: r })}
-                      >
-                        {r.toFixed(2)}x
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <AudioRateSelect rate={profile.audioRate} onChange={rate=>onUpdateProfile({audioRate:rate})} testId="profile-audio-rate" />
             </div>
 
             <div className="bk-setting-group">

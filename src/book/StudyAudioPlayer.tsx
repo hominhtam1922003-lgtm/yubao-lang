@@ -16,6 +16,7 @@ interface StudyAudioPlayerProps {
   audioBaseUrl: string;
   bcp47: string;
   audioRate: number;
+  showPhonetics?: boolean;
   onActiveTrackChange?: (atomId: string | null) => void;
 }
 
@@ -33,6 +34,7 @@ export function StudyAudioPlayer({
   audioBaseUrl,
   bcp47,
   audioRate,
+  showPhonetics = true,
   onActiveTrackChange,
 }: StudyAudioPlayerProps) {
   const tracks = useMemo(() => sourceTracks.filter(track => !isAtomAudioPending(track.atom)), [sourceTracks]);
@@ -104,7 +106,7 @@ export function StudyAudioPlayer({
         setPhaseLabel('Nhắc lại chậm');
         const kept = await sleep(520, token);
         if (!kept) return;
-        const slowRate = Math.max(0.55, Number((rateRef.current * 0.82).toFixed(2)));
+        const slowRate = Math.max(0.5, Number((rateRef.current * 0.82).toFixed(2)));
         await playHanziAudioAsync(
           tr.id,
           tr.atom.a,
@@ -152,7 +154,7 @@ export function StudyAudioPlayer({
           <span className="bk-podcast-title">Nghe thụ động · {tracks.length} từ</span>
           {playing && activeTrack && (
             <span className="bk-podcast-now" data-testid="podcast-active-word">
-              <strong lang={bcp47}>{activeTrack.id}</strong> ({activeTrack.atom.p}) · {phaseLabel}
+              <strong lang={bcp47}>{activeTrack.id}</strong>{showPhonetics && ` (${activeTrack.atom.p})`} · {phaseLabel}
             </span>
           )}
         </div>
@@ -225,9 +227,9 @@ export function StudyAudioPlayer({
           aria-pressed={echoSlow}
           data-testid="btn-podcast-echo"
           onClick={() => setEchoSlow((v) => !v)}
-          title="Đọc chuẩn rồi nhắc lại tốc độ chậm"
+          title="Nghe theo tốc độ đã chọn rồi nhắc lại chậm hơn"
         >
-          2× Chậm
+          Nhại 2 lượt
         </button>
 
         <button

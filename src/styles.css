@@ -9103,3 +9103,72 @@ opacity: 0.13;
     max-width: 100%;
   }
 }
+
+/* Shared lesson actions: one rate and phonetics control for both reading and practice. */
+.bk-spread.is-lesson {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.bk-spread.is-lesson .bk-page { min-width: 0; min-height: 0; }
+.bk-lesson-tools {
+  grid-column: 1 / -1;
+  z-index: 7;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px 12px;
+  padding: 8px clamp(12px, 2vw, 24px);
+  border-bottom: 1px solid var(--pg-rule);
+  background: var(--pg-base);
+}
+.bk-rate-select {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  color: var(--bk-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.bk-rate-select select {
+  min-height: 38px;
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--pg-rule-strong);
+  border-radius: 6px;
+  background: var(--pg-elev);
+  color: var(--bk-ink);
+  font: inherit;
+}
+.bk-lesson-tools .bk-mini-btn { min-height: 38px; }
+.bk-replay-book { display:flex; flex-wrap: wrap; justify-content:center; align-items:center; gap:6px; }
+.bk-replay-book small { width:100%; color:var(--bk-ink-muted); font-weight:400; }
+.bk-replay-label { font-size: 12px; color: var(--bk-ink-muted); overflow-wrap:anywhere; }
+.bk-search-row { flex-wrap: wrap; }
+.bk-search-row .bk-search-info { flex-basis: 110px; }
+.bk-search-gate {
+  flex-basis:100%;
+  min-width:0;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+  border-top:1px solid var(--pg-rule);
+  padding-top:6px;
+  color:var(--bk-ink-muted);
+  font-size:12px;
+}
+.bk-search-gate span { overflow-wrap:anywhere; }
+.bk-search-gate > span[role='status'] { flex:1 1 125px; }
+@media (max-width:900px) {
+  .bk-spread.is-lesson {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  .bk-lesson-tools { padding: 8px 12px; gap: 6px 8px; }
+  .bk-lesson-tools .bk-mini-btn, .bk-rate-select select { min-height:44px; }
+  .bk-rate-select { flex: 1 1 100%; }
+  .bk-rate-select select { flex: 1; }
+}

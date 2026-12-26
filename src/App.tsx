@@ -71,6 +71,7 @@ async function fetchLanguageCorpus(lang: LangId, cache: Map<LangId, CompiledCorp
   if (!signal?.aborted) { registerCorpusAudioReview(data); cache.set(lang, data); }
   return data;
 }
+import { clearLearningDraft, clearLearningDrafts, clearStudyPhonetics, readLearningDraft } from './core/studySession';
 import { LibraryBookshelfIntro, SHELF_BOOKS } from './book/LibraryBookshelfIntro';
 import { BookCover } from './book/BookCover';
 import { TableOfContentsSpread, type TocPanel } from './book/TableOfContentsSpread';
@@ -148,6 +149,10 @@ export default function App() {
   const [view, setView] = useState<AppView>(() => (profile.bookOpened ? profile.resumeOnReload&&profile.lastLessonId?'lesson':'toc' : 'shelf'));
   const [tocPanel, setTocPanel] = useState<TocPanel>(()=>profile.bookOpened&&!profile.resumeOnReload&&readTopicResume(profile.profileId,profile.lang)?'themes':'chapters');
   const [topicGoal, setTopicGoal] = useState<{ id: string; tier: number } | null>(null);
+  const [replayMode, setReplayMode] = useState(false);
+  const [forceTeaching, setForceTeaching] = useState(false);
+  const [lessonAttempt, setLessonAttempt] = useState(0);
+  const [requestedWordId, setRequestedWordId] = useState<string | null>(null);
   const resumePendingRef=useRef(Boolean(profile.bookOpened&&profile.resumeOnReload&&profile.lastLessonId));
   const [activeLessonId, setActiveLessonId] = useState<string | null>(profile.lastLessonId);
   const [isOpeningCover, setIsOpeningCover] = useState(false);
@@ -327,6 +332,12 @@ export default function App() {
     if (!activeLesson || !corpus || !evalState) return { prevLesson: null, nextLesson: null };
     const eligible = (l: CompiledLesson) => !studyGate(corpus, l, learned, evalState.statusByLesson);
     const idx = orderedLessons.findIndex((l) => l.id === activeLesson.id);
+    if (replayMode) {
+      // Replay follows the book's order, never the first unfinished lesson elsewhere.
+      const prevLesson = orderedLessons.slice(0, idx).reverse().find(eligible) ?? null;
+      const nextLesson = orderedLessons.slice(idx + 1).find(eligible) ?? null;
+      return { prevLesson, nextLesson };
+    }
     if (topicGoal) {
       const plan = planThemeLessons(corpus, topicGoal.id, learned, evalState.statusByLesson, profile.lockMode, topicGoal.tier);
       const done = ['verified','due'].includes(evalState.statusByLesson.get(activeLesson.id)??'locked');
@@ -337,7 +348,7 @@ export default function App() {
     const currentDone = ['verified','due'].includes(evalState.statusByLesson.get(activeLesson.id)??'locked');
     const next = currentDone ? orderedLessons.find(l=>l.id!==activeLesson.id&&!['verified','due'].includes(evalState.statusByLesson.get(l.id)??'locked')&&eligible(l))??null : null;
     return { prevLesson: prev, nextLesson: next };
-  }, [activeLesson, orderedLessons, corpus, evalState, learned, topicGoal, profile.lockMode]);
+  }, [activeLesson, orderedLessons, corpus, evalState, learned, topicGoal, profile.lockMode, replayMode]);
 
   useEffect(() => {
     if (view === 'lesson' && corpus && getCorpusMeta(corpus).lang===profile.lang && evalState && activeLesson &&
@@ -350,6 +361,7 @@ export default function App() {
   const ageSpec = getAgeGroupSpec(profile.ageGroup);
 
   const handlePickBookFromShelf = (lang: LangId) => {
+    setReplayMode(false);
     setTopicGoal(null);
     stopHanziAudio();
     playPageFlipSound('pick');
@@ -401,23 +413,57 @@ export default function App() {
     setView('cover');
   };
 
-  const handleOpenLesson = (lesson: CompiledLesson, dir: 'next' | 'prev' = 'next', goal = topicGoal) => {
+  const handleOpenLesson = (lesson: CompiledLesson, dir: 'next' | 'prev' = 'next', goal = topicGoal, replay = false, wordId: string | null = null, restartTeaching = false) => {
     if (!corpus || !evalState || getCorpusMeta(corpus).lang!==profile.lang || getActiveProgressProfileId()!==profile.profileId || liveProfileRef.current.lang!==profile.lang) return;
     const freshProgress=loadProgress(profile.lang);
-    const issue = studyGate(corpus,lesson,verifiedStudyAtoms(corpus,freshProgress),evaluateLessons(corpus,freshProgress,profile.lockMode).statusByLesson);
+    const freshEval = evaluateLessons(corpus,freshProgress,profile.lockMode);
+    const issue = studyGate(corpus,lesson,verifiedStudyAtoms(corpus,freshProgress),freshEval.statusByLesson);
     if (issue) {
       flashToast(issue);
       return;
     }
+    const isCompleted = ['verified', 'due'].includes(freshEval.statusByLesson.get(lesson.id) ?? 'locked');
+    const isReplay = replay && isCompleted;
+    setReplayMode(isReplay);
+    setForceTeaching(isReplay || restartTeaching);
+    setRequestedWordId(wordId);
+    setLessonAttempt(n => n + 1);
     setTopicGoal(goal);
     setActiveLessonId(lesson.id);
-    rememberLastOpenLesson(profile.profileId,profile.lang,lesson.id);
-    updateProfile({ activeRing: lesson.r, lastLessonId: lesson.id, bookOpened: true,resumeOnReload:true });
+    if (isReplay) {
+      // Keep the saved unfinished lesson and durable progress intact.
+      updateProfile({ activeRing: lesson.r, bookOpened: true, resumeOnReload: false });
+    } else {
+      rememberLastOpenLesson(profile.profileId,profile.lang,lesson.id);
+      updateProfile({ activeRing: lesson.r, lastLessonId: lesson.id, bookOpened: true,resumeOnReload:true });
+    }
     setView('lesson');
     triggerTurn(dir === 'next' ? 'turn-next' : 'turn-prev');
   };
 
+  const handleStartFromBeginning = () => {
+    const first = orderedLessons[0];
+    if (!first || !corpus) return;
+    if (!['verified', 'due'].includes(evalState?.statusByLesson.get(first.id) ?? 'locked')) {
+      const draft = readLearningDraft(profile.profileId, profile.lang, first, learned);
+      if (draft && Object.values(draft.lockedWords).some(Boolean) &&
+          !window.confirm('Bắt đầu lại bước học của bài đầu tiên? Tiến độ đã hoàn thành không bị xoá.')) return;
+      clearLearningDraft(profile.profileId, profile.lang, first);
+    }
+    handleOpenLesson(first, 'next', null, true, null, true);
+  };
+
+  const handleRestartCurrentLesson = () => {
+    if (!activeLesson) return;
+    if (!['verified', 'due'].includes(evalState?.statusByLesson.get(activeLesson.id) ?? 'locked')) {
+      clearLearningDraft(profile.profileId, profile.lang, activeLesson);
+    }
+    handleOpenLesson(activeLesson, 'next', topicGoal, true, null, true);
+  };
+
   const handleBackToToc = () => {
+    stopHanziAudio();
+    setReplayMode(false);
     updateProfile({resumeOnReload:false});
     setView('toc');
     triggerTurn('turn-prev');
@@ -491,7 +537,7 @@ export default function App() {
     const curId = profile.profileId || 'default';
     setActiveProgressProfileId(slotId);
     resetAllLanguagesProgress();
-    for(const lang of ALL_LANG_IDS){clearLastOpenLesson(slotId,lang);clearTopicResume(slotId,lang);}
+    for(const lang of ALL_LANG_IDS){clearLastOpenLesson(slotId,lang);clearLearningDrafts(slotId,lang);clearStudyPhonetics(slotId,lang);clearTopicResume(slotId,lang);}
     const updated = removeFamilyProfile(slotId);
     setFamilyProfiles(updated);
     if (curId === slotId) {
@@ -589,14 +635,19 @@ export default function App() {
   };
 
   const handleResetProgress = () => {
+    stopHanziAudio();
     const reset=resetProgress(profile.lang);
     try{if(localStorage.getItem(storageKeyForLang(profile.lang,profile.profileId))!==JSON.stringify(reset))throw Error('storage');}
     catch{flashToast('Không lưu được thao tác đặt lại. Tiến độ cũ chưa bị xóa.');return;}
     setProgress(reset);
+    setReplayMode(false);
+    setTocPanel('chapters');
+    setView('toc');
     void syncProgressToAccount(reset,authSession.mode,authSession.user?.email??null);
     refreshShelfSummaries();
     setActiveLessonId(null);
     clearLastOpenLesson(profile.profileId,profile.lang);
+    clearLearningDrafts(profile.profileId, profile.lang);
     clearTopicResume(profile.profileId,profile.lang);
     updateProfile({ lastLessonId: null,resumeOnReload:false });
     const langName = FOREST_LANGUAGES.find((l) => l.id === profile.lang)?.nameVi ?? 'sách này';
@@ -608,11 +659,11 @@ export default function App() {
     for (const slot of familyProfiles) {
       setActiveProgressProfileId(slot.id);
       resetAllLanguagesProgress();
-      for(const lang of ALL_LANG_IDS){clearLastOpenLesson(slot.id,lang);clearTopicResume(slot.id,lang);}
+      for(const lang of ALL_LANG_IDS){clearLastOpenLesson(slot.id,lang);clearLearningDrafts(slot.id,lang);clearStudyPhonetics(slot.id,lang);clearTopicResume(slot.id,lang);}
     }
     setActiveProgressProfileId('default');
     resetAllLanguagesProgress();
-    for(const lang of ALL_LANG_IDS){clearLastOpenLesson('default',lang);clearTopicResume('default',lang);}
+    for(const lang of ALL_LANG_IDS){clearLastOpenLesson('default',lang);clearLearningDrafts('default',lang);clearStudyPhonetics('default',lang);clearTopicResume('default',lang);}
     setFamilyProfiles(resetFamilyProfiles());
     setProgress(loadProgress('zh'));
     refreshShelfSummaries();
@@ -827,7 +878,8 @@ export default function App() {
                         }}
                         onAuthSuccess={handleAuthSuccess}
                         onLogout={handleLogout}
-                        onOpenLesson={(l, theme) => handleOpenLesson(l, 'next', theme ?? null)}
+                        onOpenLesson={(l, theme, wordId) => handleOpenLesson(l, 'next', theme ?? null, false, wordId ?? null)}
+                        onStartFromBeginning={handleStartFromBeginning}
                         onReviewGrade={handleReviewGrade}
                         onTopicProgress={(next)=>{if(getActiveProgressProfileId()!==profile.profileId||liveProfileRef.current.lang!==profile.lang)return;setProgress(next);refreshShelfSummaries();void syncProgressToAccount(next,authSession.mode,authSession.user?.email??null);}}
                         onResetProgress={handleResetProgress}
@@ -849,6 +901,11 @@ export default function App() {
                       />
                     ) : (
                       <LessonSpread
+                        key={profile.profileId + ':' + profile.lang + ':' + activeLesson.id + ':' + lessonAttempt}
+                        replayMode={replayMode}
+                        forceTeaching={forceTeaching}
+                        requestedWordId={requestedWordId}
+                        onRestartLesson={handleRestartCurrentLesson}
                         corpus={corpus!}
                         lesson={activeLesson}
                         lessonStatus={evalState!.statusByLesson.get(activeLesson.id) ?? 'locked'}
@@ -863,8 +920,18 @@ export default function App() {
                         }
                         onComplete={(l) => {
                           if(getActiveProgressProfileId()!==profile.profileId || getCorpusMeta(corpus!).lang!==profile.lang || l.id!==activeLessonId)return false;
+                          if (replayMode) {
+                            const saved = loadProgress(profile.lang);
+                            const freshEval = evaluateLessons(corpus!, saved, profile.lockMode);
+                            if (!['verified', 'due'].includes(freshEval.statusByLesson.get(l.id) ?? 'locked') || studyGate(corpus!,l,verifiedStudyAtoms(corpus!,saved),freshEval.statusByLesson)) {
+                              flashToast('Bài cần xác thực lại theo tiến độ hiện tại. Hãy trở về mục lục.'); return false;
+                            }
+                            flashToast('Đã học lại bài. Tiến độ, XP và lịch ôn cũ được giữ nguyên.');
+                            return 0;
+                          }
                           const result=completePersistedLesson(corpus!,l,profile.lockMode,profile.profileId,profile.lang);
                           if(!result.ok){flashToast(result.reason);return false;}
+                          clearLearningDraft(profile.profileId, profile.lang, l);
                           setProgress(result.progress);
                           refreshShelfSummaries();
                           void syncProgressToAccount(result.progress,authSession.mode,authSession.user?.email??null);
@@ -872,7 +939,7 @@ export default function App() {
                           return result.xp;
                         }}
                         onRecordConfusion={(expectedId, wrongId) => {
-                          setProgress((prev) => recordConfusionPair(prev, expectedId, wrongId, profile.lang));
+                          if (!replayMode) setProgress((prev) => recordConfusionPair(prev, expectedId, wrongId, profile.lang));
                         }}
                         onToggleBookmark={(id) => {
                           setProgress((prev) => {
@@ -892,7 +959,7 @@ export default function App() {
                           updateProfile({ audioRate: rate });
                           flashToast(`Đã đổi tốc độ đọc sang ${rate.toFixed(2)}x.`);
                         }}
-                        onTurnToLesson={(target, dir) => handleOpenLesson(target, dir, topicGoal)}
+                        onTurnToLesson={(target, dir) => handleOpenLesson(target, dir, topicGoal, replayMode)}
                       />
                     )}
                   </div>
