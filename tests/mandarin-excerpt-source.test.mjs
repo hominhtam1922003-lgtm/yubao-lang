@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {checkAishellExcerptRecord} from '../scripts/aishell-excerpt-source.mjs';
+import {checkAishellExcerptRecord,checkAlignedExcerptToneEvidence} from '../scripts/aishell-excerpt-source.mjs';
 import {verifyCompoundSourceTextStability} from '../scripts/mandarin-bulk-queue.mjs';
 const proof=JSON.parse(fs.readFileSync('tests/fixtures/mandarin-human-bulk-public-019.json'));
 test('AISHELL excerpts bind the original recording, interval, raw bytes, lexical evidence and license',()=>{
@@ -16,5 +16,17 @@ test('AISHELL excerpts bind the original recording, interval, raw bytes, lexical
   assert.throws(()=>checkAishellExcerptRecord(r,{...q,numberedPinyin:'wrong'}));
   assert.throws(()=>checkAishellExcerptRecord({...r,sourceLicense:'CC0'},q));
   assert.throws(()=>verifyCompoundSourceTextStability(q,{...p,exactSourceExcerptVerified:false}));
+ }
+});
+
+test('batch 020 source-aligned pitch windows are bound to actual source receipt',()=>{
+ const p=JSON.parse(fs.readFileSync('tests/fixtures/mandarin-human-bulk-public-020.json'));
+ for(const {record:r,mandarinSourceRow:q,mandarinToneEvidence:e} of p.entries){
+  checkAishellExcerptRecord(r,q);checkAlignedExcerptToneEvidence(q,e);
+  assert.throws(()=>checkAishellExcerptRecord(r,{...q,excerptReceipt:{...q.excerptReceipt,clip_sha256:'0'.repeat(64)}}));
+  if(e.sourceAlignedSyllables){
+   const wrong=structuredClone(e);wrong.sourceAlignedSyllables.intervals[0][0]+=1;
+   assert.throws(()=>checkAlignedExcerptToneEvidence(q,wrong));
+  }
  }
 });

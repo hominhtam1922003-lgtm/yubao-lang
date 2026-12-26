@@ -6137,5 +6137,77 @@ export const BULK_HUMAN_LEARNING = [
     "addLead": 0,
     "addTail": 0.02,
     "lang": "zh"
+  },
+  {
+    "id": "包括",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/efc77ed1cc3f57fe6c79.mp3?v=human-efc77ed1cc3f",
+    "retired": "/audio/v1/zh/words/f98883b5e1e6461fd4af.mp3",
+    "addLead": 0,
+    "addTail": 0.02,
+    "lang": "zh"
+  },
+  {
+    "id": "参与",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/c71537bbf00f8bb15053.mp3?v=human-c71537bbf00f",
+    "retired": "/audio/v1/zh/words/dd7fb1ee26eb6633567e.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "因为",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/9b188c502dc0ec3c6ec7.mp3?v=human-9b188c502dc0",
+    "retired": "/audio/v1/zh/words/70dedc9a062be5fdcf22.mp3",
+    "addLead": 0,
+    "addTail": 0.08,
+    "lang": "zh"
+  },
+  {
+    "id": "当然",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/60625cc69f9928dcb5e6.mp3?v=human-60625cc69f99",
+    "retired": "/audio/v1/zh/words/b9ec2004b9e47485dccd.mp3",
+    "addLead": 0,
+    "addTail": 0.01,
+    "lang": "zh"
+  },
+  {
+    "id": "是",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/6c294019e8788b91bcf8.mp3?v=human-6c294019e878",
+    "retired": "/audio/v1/zh/words/82b42e3b022372080b06.mp3",
+    "addLead": 0,
+    "addTail": 0.07,
+    "lang": "zh"
+  },
+  {
+    "id": "票",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/b27382805c414ab7c88f.mp3?v=human-b27382805c41",
+    "retired": "/audio/v1/zh/words/da8c4d3cf038e899c0c8.mp3",
+    "addLead": 0,
+    "addTail": 0.01,
+    "lang": "zh"
+  },
+  {
+    "id": "追究",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/354a32fcec4b92e73253.mp3?v=human-354a32fcec4b",
+    "retired": "/audio/v1/zh/words/b9daeaaca111a41786cf.mp3",
+    "addLead": 0.01,
+    "addTail": 0.02,
+    "lang": "zh"
+  },
+  {
+    "id": "音乐",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/3b4e70c947c01fa3d69d.mp3?v=human-3b4e70c947c0",
+    "retired": "/audio/v1/zh/words/cf9aa39bbbb38b2aa0bd.mp3",
+    "addLead": 0,
+    "addTail": 0.05,
+    "lang": "zh"
   }
 ] as const;
