@@ -43,7 +43,25 @@ test('Topic flashcard review is ephemeral, excludes siblings, finishes once, and
  assert.equal(JSON.stringify(progress),before);
  const toc=fs.readFileSync('src/book/TableOfContentsSpread.tsx','utf8');
  const handler=toc.slice(toc.indexOf('const handleGradeReviewCard'),toc.indexOf('// Keyboard shortcuts inside'));
- assert.match(handler,/if \(reviewDeckMode !== 'topic-verified' && !onReviewGrade\(atomId, grade\)\) return;/);assert.equal((handler.match(/onReviewGrade\(atomId, grade\)/g)??[]).length,1);assert.ok(handler.indexOf('!onReviewGrade')<handler.indexOf('reviewPassRef.current = next'));assert.match(handler,/!reviewShowAnswer \|\| !activeReviewItems.includes\(atomId\)/);assert.match(handler,/rateReviewPass[\s\S]*return;[\s\S]*onReviewGrade\(atomId, grade\)/);
+ assert.match(handler,/!reviewShowAnswer \|\| !activeReviewItems.includes\(atomId\)/);
+ assert.match(handler,/if \(reviewDeckMode !== 'topic-verified' && !eligibleReview\?\.known.has\(atomId\)\) return;/);
+ assert.match(handler,/if \(reviewDeckMode !== 'topic-verified' && !onReviewGrade\(atomId, grade\)\) return;/);
+ assert.equal((handler.match(/onReviewGrade\(/g)||[]).length,1);
+ assert.match(handler,/rateReviewPass[\s\S]*if \(next === previous\) return;[\s\S]*onReviewGrade[\s\S]*reviewPassRef.current = next[\s\S]*setRevealedReviewId\(null\)/);
+ // Execute the actual extracted handler with synthetic refs only; no account or storage.
+ const runMode=(mode,writable,known=true,revealed=true)=>{
+  const pass=m.startReviewPass(['hi']),ref={current:pass},context={current:'scope'},calls=[],advances=[];
+  const names=['currentReviewId','reviewShowAnswer','activeReviewItems','reviewDeckMode','eligibleReview','reviewPassContextRef','reviewContext','reviewPassRef','pass','rateReviewPass','onReviewGrade','setReviewPass','setRevealedReviewId'];
+  const js=handler.replace('(atomId: string, grade: ReviewGrade)','(atomId, grade)');
+  const fn=new Function(...names,js+'\nreturn handleGradeReviewCard;')('hi',revealed,['hi'],mode,{known:new Set(known?['hi']:[])},context,'scope',ref,pass,m.rateReviewPass,(id,grade)=>{calls.push([id,grade]);return writable;},next=>advances.push(['pass',next]),id=>advances.push(['reveal',id]));
+  fn('hi','good');
+  return {calls,advances,ref,pass};
+ };
+ const topic=runMode('topic-verified',false,false);assert.deepEqual(topic.calls,[]);assert.deepEqual(topic.ref.current.rated,['hi']);assert.equal(topic.advances.length,2);
+ const failed=runMode('due',false);assert.deepEqual(failed.calls,[['hi','good']]);assert.equal(failed.ref.current,failed.pass);assert.deepEqual(failed.advances,[]);
+ const saved=runMode('due',true);assert.deepEqual(saved.calls,[['hi','good']]);assert.deepEqual(saved.ref.current.rated,['hi']);assert.equal(saved.advances.length,2);
+ for(const blocked of [runMode('due',true,false),runMode('due',true,true,false)]){assert.deepEqual(blocked.calls,[]);assert.equal(blocked.ref.current,blocked.pass);assert.deepEqual(blocked.advances,[]);}
+
  assert.match(toc,/data-testid="topic-review-no-progress"/);assert.match(toc,/data-testid="btn-repeat-topic-review"/);
  assert.match(toc,/review-pass-complete/);
 });

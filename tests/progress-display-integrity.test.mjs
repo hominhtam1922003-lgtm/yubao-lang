@@ -62,7 +62,9 @@ test('Public introduction and collection metadata use one real origin, plain lea
  assert.ok(html.includes('property="og:url" content="'+base+'"'));
  assert.ok(html.includes('property="og:image" content="'+hero+'"'));
  assert.ok(html.includes('name="twitter:image" content="'+hero+'"'));
- assert.ok(fs.existsSync('public/images/cover-zh.jpg'));
+ assert.ok(fs.statSync('public/images/cover-zh.jpg').size>0);
+ assert.ok(!/\son[a-z]+\s*=/i.test(html),'index.html contains no inline on*= handlers');
+ assert.ok(!/FSRS|Đóng Kín/i.test(fs.readFileSync('public/manifest.webmanifest','utf8')),'manifest must not leak internal jargon');
  assert.equal(pwa.name,'Tủ Sách Mộc Thư · Học 8 ngôn ngữ');
  assert.match(robots,/^Disallow: \/api\/$/m);
  assert.ok(robots.includes('Sitemap: '+base+'sitemap.xml'));
