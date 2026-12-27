@@ -1,0 +1,55 @@
+name: Isolated strict local vault browser proof
+on:
+  push:
+    branches: [quality/local-vault-browser-20261227]
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.repository == 'hominhtam1922003-lgtm/yubao-lang' && github.event_name == 'push' && github.ref == 'refs/heads/quality/local-vault-browser-20261227'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '${{ github.sha }}'
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prove exact candidate tree and isolate fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^1)" = 'fcf5da118fc088e1fb868014929479488d02cf19'
+          test "$(git rev-parse HEAD^1^{tree})" = '2e22b1f91cd06074adbf631492fc6c5d410c7414'
+          test "$(git rev-parse HEAD^1^1)" = '3f4f052fe8031b1aa480d532e0fbc757b88e8eb5'
+          test "$(git diff --name-only HEAD^1 HEAD | sort)" = "$(printf '%s\n' .github/workflows/vault-browser-only.yml scripts/vault-browser-ci.mjs | sort)"
+          git show HEAD:scripts/vault-browser-ci.mjs > "$RUNNER_TEMP/vault-browser-ci.mjs"
+          git checkout --detach HEAD^1
+          git status --porcelain | grep -q . && exit 1 || true
+          git log -1 --format='candidate=%H tree=%T parent=%P'
+      - run: npm ci
+      - name: Build and verify exact candidate
+        env:
+          VITE_BASE: /
+        run: |
+          set -euo pipefail
+          npm run build
+          node scripts/csp-static-verify.mjs dist/index.html
+          node scripts/verify-release-artifact.mjs dist "$(git rev-parse HEAD)"
+          test "$(jq -er .treeSha256 dist/release-proof.json)" = 'f107b66b1ba49f705200da5dbfff1e96ec9224ffe12e15e839f32da588594d5b'
+          test "$(sha256sum dist/assets/index-FMSz5YeI.js | cut -d' ' -f1)" = '9840d875d5e120e2634330497a58e7bf0a1557a712303f7136802235cbef2183'
+          jq -c '{commit,treeSha256,files,indexSha256}' dist/release-proof.json
+      - name: Actual synthetic browser, dedicated profile, no external navigation
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          google-chrome --version
+          node "$RUNNER_TEMP/vault-browser-ci.mjs" "$PWD/dist" "$RUNNER_TEMP/vault-browser-result" "$(command -v google-chrome)"
+          jq -e '.checks|length==10' "$RUNNER_TEMP/vault-browser-result/result.json"
+          jq -e '.errors|length==0' "$RUNNER_TEMP/vault-browser-result/result.json"
+          git status --porcelain | grep -q . && exit 1 || true
