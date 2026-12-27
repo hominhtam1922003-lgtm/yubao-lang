@@ -53,7 +53,7 @@ import {
 } from '../core/adaptiveEngine';
 import { PAPER_TONES, type LearnerProfile, type PaperTone } from '../core/profileStore';
 import { MagneticButton } from './LuxuryMotionFX';
-import { StudyAudioPlayer } from './StudyAudioPlayer';
+import { StudyAudioPlayer, type StudyAudioPlayerHandle } from './StudyAudioPlayer';
 import { AudioRateSelect } from './AudioRateSelect';
 import { CatalogAudioNotice } from './CatalogAudioNotice';
 import { readLearningDraft, saveLearningDraft, initialStudyIndex, readStudyPhonetics, saveStudyPhonetics } from '../core/studySession';
@@ -229,6 +229,8 @@ export function LessonSpread({
   const finishRecordingRef = useRef<(() => void) | null>(null);
   const micGenerationRef = useRef(0);
   const micReplayRef = useRef<HTMLAudioElement | null>(null);
+  const podcastRef = useRef<StudyAudioPlayerHandle | null>(null);
+  const stopPodcast = () => podcastRef.current?.stop();
   const micBlobUrlRef = useRef<string | null>(null);
 
   const stopMicReplay = () => {
@@ -274,7 +276,9 @@ export function LessonSpread({
     {
       const contextId = keyOverride?.startsWith('ex:') || keyOverride?.startsWith('qcloze:') ? keyOverride.slice(keyOverride.indexOf(':') + 1) : undefined;
       if (isAtomAudioPending(corpus.atoms[text]) || (contextId && isAtomAudioPending(corpus.atoms[contextId]))) return;
+      stopPodcast();
       if (stopMicRef.current) cancelMicSession();
+      else stopMicReplay();
       playHanziAudio(text, audioRelPath, corpus.audioBaseUrl, rate, keyOverride, meta.bcp47);
     };
 
@@ -395,6 +399,7 @@ export function LessonSpread({
       stopHanziAudio();
       return;
     }
+    stopPodcast();
     stopPlayAll();
     cancelMicSession();
     const runId = ++shadowRunIdRef.current;
@@ -424,6 +429,7 @@ export function LessonSpread({
       stopHanziAudio();
       return;
     }
+    stopPodcast();
     stopPlayAll();
     cancelMicSession();
     const runId = ++shadowRunIdRef.current;
@@ -762,7 +768,7 @@ export function LessonSpread({
   const handleToggleMic = () => {
     if (!curAtom || micBlocked || (micState?.status === 'listening' && micState.mode === 'recording')) return;
     if (micState?.status === 'listening') { cancelMicSession(); return; }
-    stopPlayAll(); stopHanziAudio(); cancelMicSession();
+    stopPodcast(); stopPlayAll(); stopHanziAudio(); cancelMicSession();
     const generation = micGenerationRef.current;
     const normPy = (s: string) => s.normalize('NFC').replace(/[\s·]/g, '').toLowerCase();
     const targetPyNorm = normPy(curAtom.p || '');
@@ -783,7 +789,7 @@ export function LessonSpread({
   const handleRecordMic = () => {
     if (!curAtom || micBlocked || (micState?.status === 'listening' && micState.mode !== 'recording')) return;
     if (micState?.status === 'listening') { finishRecordingRef.current?.(); return; }
-    stopPlayAll(); stopHanziAudio(); cancelMicSession();
+    stopPodcast(); stopPlayAll(); stopHanziAudio(); cancelMicSession();
     const generation = micGenerationRef.current;
     let terminal = false;
     const session = startLocalRecordingSession((res) => {
@@ -949,7 +955,7 @@ export function LessonSpread({
           onRestartLesson();
         }}><RotateCcw size={14} /> Học lại bài</button>
         {onChangeAudioRate && <AudioRateSelect rate={profile.audioRate} testId="lesson-audio-rate"
-          onChange={rate => { stopPlayAll(); stopHanziAudio(); onChangeAudioRate(rate); }} />}
+          onChange={rate => { stopPodcast(); stopPlayAll(); stopHanziAudio(); onChangeAudioRate(rate); }} />}
         {replayMode && <span className="bk-replay-label">Học lại · giữ tiến độ</span>}
         <CatalogAudioNotice microphone />
       </div>
@@ -1403,6 +1409,7 @@ export function LessonSpread({
                       className="bk-mini-btn is-accent"
                       data-testid="btn-replay-mic"
                       onClick={() => {
+                        stopPodcast();
                         stopPlayAll();
                         stopHanziAudio();
                         stopMicReplay();
@@ -1981,6 +1988,12 @@ export function LessonSpread({
               </div>
 
               <StudyAudioPlayer
+                ref={podcastRef}
+                onBeforeStart={()=>{
+                  stopPlayAll();
+                  if(stopMicRef.current)cancelMicSession();
+                  else stopMicReplay();
+                }}
                 title={`Bài #${lesson.tu}`}
                 tracks={lesson.w
                   .map((id) => ({ id, atom: corpus.atoms[id] }))

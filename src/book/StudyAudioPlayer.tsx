@@ -1,15 +1,17 @@
 import {isTtsPolicyLearningOnlyPath} from '../core/humanLearningAudio';
 import { isAtomAudioPending } from '../core/audioReviewPolicy';
 import { withBase } from '../core/assetUrl';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Headphones, Pause, Play, Repeat, SkipBack, SkipForward, Square } from 'lucide-react';
 import type { CompiledAtom } from '../core/types';
-import { playHanziAudioAsync, stopHanziAudio } from '../core/audio';
+import { playHanziAudioAsync, stopHanziAudio, subscribeAudioState } from '../core/audio';
 
 export interface PodcastTrack {
   id: string;
   atom: CompiledAtom;
 }
+
+export interface StudyAudioPlayerHandle { stop: () => void; }
 
 interface StudyAudioPlayerProps {
   title: string;
@@ -19,6 +21,7 @@ interface StudyAudioPlayerProps {
   audioRate: number;
   showPhonetics?: boolean;
   onActiveTrackChange?: (atomId: string | null) => void;
+  onBeforeStart?: () => void; // Explicit user starts, not delayed track/echo steps.
 }
 
 /**
@@ -29,7 +32,7 @@ interface StudyAudioPlayerProps {
  * - Brief 900ms cognitive recall gap before advancing to next track
  * - Cleanly stops on Pause, Stop, unmount, or track list change with zero audio overlap.
  */
-export function StudyAudioPlayer({
+export const StudyAudioPlayer = forwardRef<StudyAudioPlayerHandle, StudyAudioPlayerProps>(function StudyAudioPlayer({
   title,
   tracks: sourceTracks,
   audioBaseUrl,
@@ -37,7 +40,8 @@ export function StudyAudioPlayer({
   audioRate,
   showPhonetics = true,
   onActiveTrackChange,
-}: StudyAudioPlayerProps) {
+  onBeforeStart,
+}, ref) {
   const tracks = useMemo(() => sourceTracks.filter(track => !isAtomAudioPending(track.atom)), [sourceTracks]);
   const [playing, setPlaying] = useState(false);
   const [idx, setIdx] = useState(0);
@@ -46,6 +50,8 @@ export function StudyAudioPlayer({
   const [phaseLabel, setPhaseLabel] = useState('');
 
   const runTokenRef = useRef(0);
+  const ownedKeyRef = useRef<string | null>(null);
+  const observedAudioKeyRef = useRef<string | null>(null);
   const loopRef = useRef(loop);
   const echoRef = useRef(echoSlow);
   const rateRef = useRef(audioRate);
@@ -53,19 +59,31 @@ export function StudyAudioPlayer({
   echoRef.current = echoSlow;
   rateRef.current = audioRate;
 
-  const stopPlayback = () => {
+  // Observe the global channel but stop only this runner's exact active key.
+  // In an idle/inter-word/externally replaced state, do not interrupt audio
+  // owned by another control (or break ordinary same-key sample toggling).
+  useEffect(() => subscribeAudioState((_state, key) => { observedAudioKeyRef.current=key; }), []);
+  const interruptPlayback = () => {
     runTokenRef.current++;
-    stopHanziAudio();
+    const key=ownedKeyRef.current;
+    ownedKeyRef.current=null;
+    if(key!==null&&observedAudioKeyRef.current===key)stopHanziAudio();
+  };
+  const stopPlayback = () => {
+    interruptPlayback();
     setPlaying(false);
     setPhaseLabel('');
     onActiveTrackChange?.(null);
   };
 
+  useImperativeHandle(ref, () => ({ stop: stopPlayback }));
+
   useEffect(() => {
     setIdx(0);
+    setPlaying(false);
+    setPhaseLabel('');
     return () => {
-      runTokenRef.current++;
-      stopHanziAudio();
+      interruptPlayback();
       onActiveTrackChange?.(null);
     };
   }, [title, tracks.length]);
@@ -81,6 +99,7 @@ export function StudyAudioPlayer({
 
   const startFromIndex = async (startIdx: number) => {
     if (tracks.length === 0) return;
+    onBeforeStart?.();
     const token = ++runTokenRef.current;
     stopHanziAudio();
     setPlaying(true);
@@ -93,30 +112,40 @@ export function StudyAudioPlayer({
       onActiveTrackChange?.(tr.id);
       setPhaseLabel('Đang phát chuẩn');
 
+      const clearKey=`podcast:${tr.id}`;
+      ownedKeyRef.current=clearKey;
       const ok1 = await playHanziAudioAsync(
         tr.id,
         tr.atom.a,
         audioBaseUrl,
         rateRef.current,
-        `podcast:${tr.id}`,
+        clearKey,
         bcp47,
       );
       if (runTokenRef.current !== token) return;
+      ownedKeyRef.current=null;
+      // An interrupted/failed sample is not a completed track. Never advance
+      // after a different playback owner or a mic session interrupted it.
+      if (!ok1) break;
 
-      if (echoRef.current && ok1) {
+      if (echoRef.current) {
         setPhaseLabel('Nhắc lại chậm');
         const kept = await sleep(520, token);
         if (!kept) return;
         const slowRate = Math.max(0.5, Number((rateRef.current * 0.82).toFixed(2)));
-        await playHanziAudioAsync(
+        const slowKey=`podcast-slow:${tr.id}`;
+        ownedKeyRef.current=slowKey;
+        const ok2 = await playHanziAudioAsync(
           tr.id,
           tr.atom.a,
           audioBaseUrl,
           slowRate,
-          `podcast-slow:${tr.id}`,
+          slowKey,
           bcp47,
         );
         if (runTokenRef.current !== token) return;
+        ownedKeyRef.current=null;
+        if (!ok2) break;
       }
 
       setPhaseLabel('Nhẩm nghĩa...');
@@ -248,4 +277,4 @@ export function StudyAudioPlayer({
       </div>
     </div>
   );
-}
+});
