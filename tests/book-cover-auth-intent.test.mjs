@@ -72,3 +72,26 @@ test('guest artwork opens normally, signed-in explicit form opens account; busy/
  const a=fixture();a.props.authSession=signed;t=a.render();await a.submit(t);assert.equal(a.h.opened,1);assert.equal(a.h.updates[0].authMode,'account');assert.equal(a.h.authCalls.length,0);
  const b=fixture();b.props.isOpening=true;t=b.render();const art=get(t,'book-cover');assert.equal(art.props['aria-disabled'],true);art.props.onClick({pointerType:'mouse'});art.props.onKeyDown(b.key('Enter'));assert.equal(b.h.opened,0);assert.equal(b.h.updates.length,0);assert.equal(b.h.authCalls.length,0);
 });
+
+test('actual closed/opening BookCover has separate artwork and non-mirrored decorative inside faces for all eight covers',()=>{
+ const css=fs.readFileSync('src/book/mocThuExperience.css','utf8');
+ for(const lang of ['zh','en','en-AU','ja','ko','th','de','fr']){
+  const f=fixture();f.props.profile.lang=lang;
+  for(const opening of [false,true]){
+   f.props.isOpening=opening;const tree=f.render(),all=nodes(tree);
+   const hinge=all.find(x=>x.props.className===('bk-tome-cover '+(opening?'is-opening':'')));
+   assert.ok(hinge);const front=nodes(hinge).find(x=>x.props.className==='bk-tome-cover-front'),inside=nodes(hinge).find(x=>x.props.className==='bk-tome-cover-inside');
+   assert.ok(front&&inside);assert.equal(inside.props['aria-hidden'],'true');
+   assert.equal(nodes(front).filter(x=>x.type==='img').length,1);assert.equal(nodes(inside).filter(x=>x.type==='img').length,0);
+   assert.match(nodes(front).find(x=>x.type==='img').props.src,/cover-.+\.jpg$/);
+   assert.equal(nodes(front).filter(x=>x.props.className==='bk-tome-badge').length,1);
+   assert.equal(all.filter(x=>x.props.className==='bk-tome-endpaper').length,1);
+   assert.match(renderToStaticMarkup(tree),/bk-tome-cover-inside" aria-hidden="true"/);
+  }
+ }
+ assert.match(css,/\.bk-tome-stage3d \.bk-tome-cover \{\s*overflow:visible;[^}]*transform-style:preserve-3d/);
+ assert.match(css,/\.bk-tome-cover-front,\s*[\s\S]*?\.bk-tome-cover-inside \{[^}]*backface-visibility:hidden;-webkit-backface-visibility:hidden/);
+ assert.match(css,/\.bk-tome-cover-front \{\s*transform:rotateY\(0deg\)/);
+ assert.match(css,/\.bk-tome-cover-inside \{\s*transform:rotateY\(180deg\)/);
+ assert.match(css,/@media \(prefers-reduced-motion:reduce\) \{\s*\.bk-app \.bk-desk\.is-cover-desk \.bk-tome-cover\.is-opening \{transform:none;transition:none!important/);
+});

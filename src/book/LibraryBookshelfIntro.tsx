@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Check, Clock, Moon, Orbit, RotateCcw, RotateCw, Sun, Volume2, VolumeX } from 'lucide-react';
 import { type LangId } from '../core/types';
 import type { LearnerProfile } from '../core/profileStore';
@@ -69,7 +69,9 @@ export function LibraryBookshelfIntro({
   const [isDragging, setIsDragging] = useState(false);
   const drag = useRef<{ id: number; x: number; y: number; yaw: number; pitch: number; moved: boolean } | null>(null);
   const dragEndedAt = useRef(0);
-  const touchIntent = useRef<{ id: number; key: string; x: number; y: number } | null>(null);
+  const touchIntent = useRef<{ id: number; key: string; x: number; y: number; moved?: boolean } | null>(null);
+  const rotationClickFence = useRef(new Map<string, number>());
+  const bookDoubleTouch = useRef(new Map<string, { id: number; until: number }>());
   const [reduced, setReduced] = useState(() =>
     typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches));
   const timer = useRef<number | null>(null);
@@ -112,7 +114,7 @@ export function LibraryBookshelfIntro({
     }
   };
   const dragStart = (e: ReactPointerEvent<HTMLButtonElement>) => {
-    if (!dimensional || busy.current || e.button !== 0) return;
+    if (!dimensional || busy.current || e.button !== 0 || e.isPrimary === false || drag.current) return;
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, ...rotation, moved: false };
     e.currentTarget.setPointerCapture?.(e.pointerId);
   };
@@ -134,14 +136,78 @@ export function LibraryBookshelfIntro({
     if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
   };
   const beginTouch = (e: ReactPointerEvent<HTMLButtonElement>, key: string) => {
-    if (e.pointerType === 'touch') touchIntent.current = { id: e.pointerId, key, x: e.clientX, y: e.clientY };
+    if (e.pointerType === 'touch' && e.isPrimary !== false) touchIntent.current = { id: e.pointerId, key, x: e.clientX, y: e.clientY };
   };
   const endTouch = (e: ReactPointerEvent<HTMLButtonElement>, key: string, action: () => void) => {
     const d = touchIntent.current;
+    if (!d || d.id !== e.pointerId || d.key !== key) return;
     touchIntent.current = null;
-    if (e.pointerType === 'touch' && d?.id === e.pointerId && d.key === key &&
+    if (e.pointerType === 'touch' && e.isPrimary !== false && !d.moved &&
         Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) < 12) action();
   };
+  const cancelTouch = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (touchIntent.current?.id === e.pointerId) touchIntent.current = null;
+  };
+  // Native mobile compatibility events can report detail=2/dblclick after
+  // only one touch. Mobile selection never opens; use the explicit Open CTA.
+  // Keep genuine mouse/pen double-clicks and keyboard/AT activation.
+  const markBookPointer = (e: ReactPointerEvent<HTMLButtonElement>, key: string, start: boolean) => {
+    if (e.isPrimary === false) return;
+    if (start) {
+      if (e.pointerType === 'touch') bookDoubleTouch.current.set(key, { id: e.pointerId, until: Date.now() + 1000 });
+      else if (e.pointerType === 'mouse' || e.pointerType === 'pen') bookDoubleTouch.current.delete(key);
+    } else if (e.pointerType === 'touch' && bookDoubleTouch.current.get(key)?.id === e.pointerId) {
+      bookDoubleTouch.current.set(key, { id: e.pointerId, until: Date.now() + 1000 });
+    }
+  };
+  const acceptsBookDoubleClick = (e: ReactMouseEvent<HTMLButtonElement>, key: string) => {
+    const native = e.nativeEvent as MouseEvent & { pointerType?: string; sourceCapabilities?: { firesTouchEvents?: boolean } };
+    if (native.pointerType === 'touch' || native.sourceCapabilities?.firesTouchEvents === true) return false;
+    if (native.pointerType === 'mouse' || native.pointerType === 'pen' || native.sourceCapabilities?.firesTouchEvents === false) return true;
+    // Older engines omit event provenance; fence only the matching control's
+    // recent primary touch. A new physical mouse/pen pointerdown clears it.
+    return Date.now() > (bookDoubleTouch.current.get(key)?.until ?? 0);
+  };
+  // Some touch engines suppress the compatibility click after a book drag.
+  // Act on the verified primary tap itself, then fence the same touch's click.
+  // Keyboard/AT activation (detail=0) and new physical mouse/pen input stay native.
+  const rotationControl = (key: string, action: () => void) => ({
+    onPointerDown: (e: ReactPointerEvent<HTMLButtonElement>) => {
+      if (e.isPrimary === false) return;
+      if (e.pointerType === 'touch') {
+        rotationClickFence.current.set(key, Date.now() + 1000);
+        beginTouch(e, key);
+      } else rotationClickFence.current.delete(key);
+    },
+    onPointerMove: (e: ReactPointerEvent<HTMLButtonElement>) => {
+      const d = touchIntent.current;
+      if (d?.id === e.pointerId && d.key === key &&
+          Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) >= 12) d.moved = true;
+    },
+    onPointerUp: (e: ReactPointerEvent<HTMLButtonElement>) => {
+      if (e.pointerType !== 'touch' || e.isPrimary === false || touchIntent.current?.id !== e.pointerId || touchIntent.current.key !== key) return;
+      rotationClickFence.current.set(key, Date.now() + 1000);
+      endTouch(e, key, action);
+    },
+    onPointerCancel: (e: ReactPointerEvent<HTMLButtonElement>) => {
+      if (touchIntent.current?.id === e.pointerId && touchIntent.current.key === key) {
+        rotationClickFence.current.set(key, Date.now() + 1000);
+        cancelTouch(e);
+      }
+    },
+    onLostPointerCapture: (e: ReactPointerEvent<HTMLButtonElement>) => {
+      if (touchIntent.current?.id === e.pointerId && touchIntent.current.key === key) {
+        rotationClickFence.current.set(key, Date.now() + 1000);
+        cancelTouch(e);
+      }
+    },
+    onClick: (e: ReactMouseEvent<HTMLButtonElement>) => {
+      const native = e.nativeEvent as MouseEvent & { pointerType?: string; sourceCapabilities?: { firesTouchEvents?: boolean } };
+      if (e.detail !== 0 && (native.pointerType === 'touch' || native.sourceCapabilities?.firesTouchEvents ||
+          Date.now() <= (rotationClickFence.current.get(key) ?? 0))) return;
+      action();
+    },
+  });
   const rotate = (delta: number) => setRotation((v) => ({ ...v, yaw: v.yaw + delta }));
   const cta = activeStats?.due
     ? `Ôn ${activeStats.due} thẻ · ${activeBook.titleVi}`
@@ -190,7 +256,7 @@ export function LibraryBookshelfIntro({
                 <div><dt>Khung tham khảo</dt><dd title="Tham khảo, không phải chương trình hay chứng chỉ chính thức">{activeMeta.examSystemLabel}</dd></div>
               </dl>
             </div>
-            <button type="button" className="mt-primary" data-testid="btn-take-book" disabled={Boolean(pickingLang)} onPointerDown={(e) => beginTouch(e, 'open')} onPointerUp={(e) => endTouch(e, 'open', () => openBook(activeBook.id))} onPointerCancel={() => {touchIntent.current = null;}} onClick={() => openBook(activeBook.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBook(activeBook.id); } }}>
+            <button type="button" className="mt-primary" data-testid="btn-take-book" disabled={Boolean(pickingLang)} onPointerDown={(e) => beginTouch(e, 'open')} onPointerUp={(e) => endTouch(e, 'open', () => openBook(activeBook.id))} onPointerCancel={cancelTouch} onClick={() => openBook(activeBook.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBook(activeBook.id); } }}>
               <BookOpen size={17}/><span>{pickingLang ? 'Đang mở sách…' : cta}</span><ArrowRight size={19}/>
             </button>
           </div>
@@ -199,10 +265,15 @@ export function LibraryBookshelfIntro({
             <div className="mt-plate" aria-hidden="true"><i/><i/><i/></div>
             <span className="mt-stage-name" aria-hidden="true">{activeBook.scriptBadge}</span>
             <button className="mt-tome" type="button" data-testid={dimensional ? 'hero-tome-btn' : 'fallback-tome-btn'}
-              disabled={Boolean(pickingLang)} onDoubleClick={() => { if (Date.now() - dragEndedAt.current > 350) openBook(activeBook.id); }}
-              onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragStop} onPointerCancel={dragStop}
+              disabled={Boolean(pickingLang)}
+              onClick={(e) => { if (e.detail === 0) openBook(activeBook.id); }}
+              onDoubleClick={(e) => { if (acceptsBookDoubleClick(e, 'hero') && Date.now() - dragEndedAt.current > 350) openBook(activeBook.id); }}
+              onPointerDown={(e) => {markBookPointer(e, 'hero', true); dragStart(e);}} onPointerMove={dragMove}
+              onPointerUp={(e) => {markBookPointer(e, 'hero', false); dragStop(e);}}
+              onPointerCancel={(e) => {markBookPointer(e, 'hero', false); dragStop(e);}}
+              onLostPointerCapture={(e) => {markBookPointer(e, 'hero', false); dragStop(e);}}
               onKeyDown={(e) => { if (dimensional && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); rotate(e.key === 'ArrowRight' ? 25 : -25); } }}
-              aria-label={`Xem bìa sách ${activeBook.titleVi}. ${dimensional ? 'Kéo để xoay hoặc dùng phím mũi tên. ' : ''}Nhấp đúp hoặc nút Mở sách để đọc.`}
+              aria-label={`Xem bìa sách ${activeBook.titleVi}. ${dimensional ? 'Kéo để xoay hoặc dùng phím mũi tên. ' : ''}Nhấp đúp bằng chuột, dùng Enter hoặc Space, hoặc nút Mở sách để đọc.`}
               style={{ '--mt-yaw': `${rotation.yaw}deg`, '--mt-pitch': `${rotation.pitch}deg` } as CSSProperties}>
               <span className="mt-tome-shadow" aria-hidden="true"/>
               <span className="mt-tome-model">
@@ -218,9 +289,9 @@ export function LibraryBookshelfIntro({
             <div className="mt-stage-caption">
               <span>{dimensional ? 'KÉO ĐỂ XOAY · NHẤP ĐÚP ĐỂ MỞ' : 'NHẤP ĐÚP HOẶC CHỌN MỞ SÁCH'}</span>
               {dimensional && <div className="mt-rotate-tools">
-                <button type="button" onClick={() => rotate(-35)} disabled={Boolean(pickingLang)} aria-label="Xoay sách sang trái" title="Xoay trái"><RotateCcw size={16}/></button>
-                <button type="button" onClick={() => setRotation((v) => ({ yaw: Math.round((v.yaw + 24) / 360) * 360 - 24, pitch: 5 }))} disabled={Boolean(pickingLang)} aria-label="Đưa sách về góc nhìn ban đầu" title="Góc ban đầu">↺</button>
-                <button type="button" onClick={() => rotate(35)} disabled={Boolean(pickingLang)} aria-label="Xoay sách sang phải" title="Xoay phải"><RotateCw size={16}/></button>
+                <button type="button" {...rotationControl('rotate-left', () => rotate(-35))} disabled={Boolean(pickingLang)} aria-label="Xoay sách sang trái" title="Xoay trái"><RotateCcw size={16}/></button>
+                <button type="button" {...rotationControl('rotate-reset', () => setRotation((v) => ({ yaw: Math.round((v.yaw + 24) / 360) * 360 - 24, pitch: 5 })))} disabled={Boolean(pickingLang)} aria-label="Đưa sách về góc nhìn ban đầu" title="Góc ban đầu">↺</button>
+                <button type="button" {...rotationControl('rotate-right', () => rotate(35))} disabled={Boolean(pickingLang)} aria-label="Xoay sách sang phải" title="Xoay phải"><RotateCw size={16}/></button>
               </div>}
             </div>
           </div>
@@ -229,7 +300,7 @@ export function LibraryBookshelfIntro({
         <section id="mt-collection" className="mt-collection" aria-labelledby="mt-collection-title">
           <div className="mt-collection-head">
             <div><div className="mt-overline"><span/> MỘC THƯ · ẤN BẢN 01–08</div><h2 id="mt-collection-title">Tủ sách của bạn<span>.</span></h2></div>
-            <p>{SHELF_BOOKS.length} ngôn ngữ · {totalWords.toLocaleString('vi-VN')} mục từ<br/><small>Nhấp chọn để xem · nhấp đúp để mở.</small></p>
+            <p>{SHELF_BOOKS.length} ngôn ngữ · {totalWords.toLocaleString('vi-VN')} mục từ<br/><small>Nhấp hoặc chạm để chọn · nhấp đúp bằng chuột để mở.</small></p>
           </div>
           <nav className="mt-books" aria-label="Chọn quyển sách ngôn ngữ">
             {SHELF_BOOKS.map((book, index) => {
@@ -237,9 +308,13 @@ export function LibraryBookshelfIntro({
               const featured = activeBook.id === book.id;
               const details = stats?.due ? `${stats.due} thẻ ôn` : stats?.lessons ? `${stats.lessons} bài ${stats.validated?"đã xác thực":"đã ghi nhận"}` : book.editionTag;
               return <button key={book.id} className={`mt-shelf-card ${featured ? 'is-featured' : ''}`} type="button"
-                data-testid={`shelf-book-${book.id}`} disabled={Boolean(pickingLang)} onClick={() => preview(book.id)} onPointerDown={(e) => beginTouch(e, book.id)} onPointerUp={(e) => endTouch(e, book.id, () => preview(book.id))} onPointerCancel={() => {touchIntent.current = null;}}
-                onDoubleClick={() => openBook(book.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); preview(book.id); } }}
-                aria-pressed={featured} aria-label={`Chọn xem sách ${book.titleVi} – ${details}. Nhấp đúp hoặc dùng nút Mở sách để đọc.`}
+                data-testid={`shelf-book-${book.id}`} disabled={Boolean(pickingLang)} onClick={() => preview(book.id)}
+                onPointerDown={(e) => {markBookPointer(e, book.id, true); beginTouch(e, book.id);}}
+                onPointerUp={(e) => {markBookPointer(e, book.id, false); endTouch(e, book.id, () => preview(book.id));}}
+                onPointerCancel={(e) => {markBookPointer(e, book.id, false); cancelTouch(e);}}
+                onLostPointerCapture={(e) => {markBookPointer(e, book.id, false); cancelTouch(e);}}
+                onDoubleClick={(e) => {if(acceptsBookDoubleClick(e, book.id)) openBook(book.id);}} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); preview(book.id); } }}
+                aria-pressed={featured} aria-label={`Chọn xem sách ${book.titleVi} – ${details}. Nhấp đúp bằng chuột hoặc dùng nút Mở sách để đọc.`}
                 style={{ '--mt-volume-color': book.spineColor } as CSSProperties}>
                 <span className="mt-card-top"><span>{String(index + 1).padStart(2, '0')}</span><ArrowUpRight size={14}/></span>
                 <span className="mt-mini-book">
