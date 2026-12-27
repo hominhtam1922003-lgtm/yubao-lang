@@ -1,4 +1,6 @@
 import { isAtomAudioPending } from '../core/audioReviewPolicy';
+import { getStorageOwnerRevision } from '../core/storageOwner';
+import { captureResetIntent, resetIntentIsCurrent, resetIntentWarning, type ResetContext, type ResetScope, type ResetIntent } from '../core/dataResetConfirmation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
@@ -52,6 +54,7 @@ import {
   cleanShortGloss,
   computeStudyStreak,
   getLocalDateKey,
+  getActiveProgressProfileId,
   type EvaluatedTreeState,
   type ProgressSnapshot,
   type ReviewGrade,
@@ -60,6 +63,7 @@ import { playHanziAudio } from '../core/audio';
 import { playBookChime, playPageFlipSound } from '../core/pageSound';
 import { startReviewPass, inspectReviewPass, rateReviewPass, type ReviewPass, lessonMatchesTheme, verifiedStudyAtoms, planThemeLessons, studyGate, themeCoverage, topicReviewMasteredAtoms, verifiedThemeReviewIds, reviewEligibility } from '../core/lessonIntegrity';
 import { planTopicTargets, readTopicResume, validateTopicResume } from '../core/topicTargetRuntime';
+import { planTopicPathway, type TopicPathwayRequest, type TopicPathwayTier } from '../core/topicPathway';
 import { TopicTargetPanel } from './TopicTargetPanel';
 import { PlacementPanel } from './PlacementPanel';
 import {resolveLastOpenLesson} from '../core/resumeStore';
@@ -102,6 +106,8 @@ interface TableOfContentsSpreadProps {
   onAuthSuccess: (session: AuthSessionState) => void;
   onLogout: () => Promise<void>;
   onOpenLesson: (lesson: CompiledLesson, theme?: { id: string; tier: number }, wordId?: string) => void;
+  initialPathwayTheme?: {themeId:string; tier:TopicPathwayTier}|null;
+  onOpenPathwayLesson:(request:TopicPathwayRequest)=>void;
   onStartFromBeginning: () => void;
   onReviewGrade: (atomId: string, grade: ReviewGrade) => void;
   onTopicProgress: (progress:ProgressSnapshot)=>void;
@@ -138,6 +144,8 @@ export function TableOfContentsSpread({
   onToggleBookmark,
   onLogout,
   onOpenLesson,
+  initialPathwayTheme,
+  onOpenPathwayLesson,
   onStartFromBeginning,
   onReviewGrade,
   onTopicProgress,
@@ -158,14 +166,14 @@ export function TableOfContentsSpread({
   const [searchQuery, setSearchQuery] = useState('');
   const topicContext=`${profile.profileId}:${profile.lang}`;
   const initialTopic=()=>readTopicResume(profile.profileId,profile.lang);
-  const [selectedThemeId,setSelectedThemeId]=useState<string|null>(()=>initialTopic()?.themeId??null);
+  const [selectedThemeId,setSelectedThemeId]=useState<string|null>(()=>initialPathwayTheme?.themeId??initialTopic()?.themeId??null);
   const [topicSelection,setTopicSelection]=useState<{context:string;key:string}|null>(()=>{
     const marker=validateTopicResume(corpus,profile.profileId,profile.lang,progress);
-    return activePanel==='themes'&&marker&&!marker.reason?{context:topicContext,key:marker.marker.anchorKey}:null;
+    return !initialPathwayTheme&&activePanel==='themes'&&marker&&!marker.reason?{context:topicContext,key:marker.marker.anchorKey}:null;
   });
   const activeTopicKey=topicSelection?.context===topicContext?topicSelection.key:null;
   const setActiveTopicKey=(key:string|null)=>setTopicSelection(key?{context:topicContext,key}:null);
-  const [themeTierFilter, setThemeTierFilter] = useState<0 | WorldTier>(0);
+  const [themeTierFilter, setThemeTierFilter] = useState<0 | WorldTier>(initialPathwayTheme?.tier??0);
   const [themeVisibleCount, setThemeVisibleCount] = useState(32);
   const [activePodcastAtomId, setActivePodcastAtomId] = useState<string | null>(null);
 
@@ -209,7 +217,7 @@ export function TableOfContentsSpread({
   // Profile inline form & mobile right-page scroll target
   const [editName, setEditName] = useState(profile.name);
   const [editEmail, setEditEmail] = useState(profile.email);
-  const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmReset, setConfirmReset] = useState<'choose' | ResetIntent | null>(null);
   const [profileSection, setProfileSection] = useState<'summary' | 'settings'>('summary');
   const rightPageRef = useRef<HTMLElement | null>(null);
 
@@ -222,10 +230,10 @@ export function TableOfContentsSpread({
   // Reset book-scoped UI state cleanly whenever switching to another language book
   useEffect(() => {
     const marker=readTopicResume(profile.profileId,profile.lang);
-    setSelectedThemeId(marker?.themeId??null);
+    setSelectedThemeId(initialPathwayTheme?.themeId??marker?.themeId??null);
     const validated=validateTopicResume(corpus,profile.profileId,profile.lang,progress);
-    setActiveTopicKey(activePanel==='themes'&&validated&&!validated.reason?validated.marker.anchorKey:null);
-    setThemeTierFilter(0);
+    setActiveTopicKey(!initialPathwayTheme&&activePanel==='themes'&&validated&&!validated.reason?validated.marker.anchorKey:null);
+    setThemeTierFilter(initialPathwayTheme?.tier??0);
     setThemeVisibleCount(32);
     beginReviewPass();
     setReviewDeckMode('due');
@@ -253,6 +261,34 @@ export function TableOfContentsSpread({
   };
 
   const activeLangSpec = FOREST_LANGUAGES.find((l) => l.id === profile.lang) ?? FOREST_LANGUAGES[0];
+  const currentResetContext = (): ResetContext => ({
+    ownerRevision: getStorageOwnerRevision(),
+    profileId: profile.profileId || 'default',
+    activeProfileId: getActiveProgressProfileId(),
+    lang: profile.lang,
+    learnerLabel: profile.name || familyProfiles.find(s=>s.id===(profile.profileId||'default'))?.label || 'Hồ sơ chính',
+    bookLabel: activeLangSpec.nameVi,
+    familyIds: familyProfiles.map(s=>s.id),
+    accountMode: authSession.user ? authSession.mode : 'guest',
+  });
+  const resetSettingsOpen = activePanel==='profile' && profileSection==='settings';
+  const resetOwnerRevision = getStorageOwnerRevision();
+  useEffect(()=>{setConfirmReset(null);},[profile.profileId,profile.lang,activePanel,profileSection,resetOwnerRevision]);
+  const selectResetScope = (scope:ResetScope) => {
+    const intent=resetSettingsOpen ? captureResetIntent(currentResetContext(),scope) : null;
+    setConfirmReset(intent);
+    if(!intent)onNotify('Hồ sơ hoặc sách đã thay đổi. Hãy mở lại cài đặt rồi thử lại.');
+  };
+  const confirmSelectedReset = (intent:ResetIntent) => {
+    if(!resetIntentIsCurrent(intent,currentResetContext(),resetSettingsOpen)){
+      setConfirmReset(null);
+      onNotify('Hồ sơ hoặc sách đã thay đổi. Chưa xóa dữ liệu.');
+      return;
+    }
+    setConfirmReset(null);
+    if(intent.scope==='book')onResetProgress();
+    else onEraseAllData();
+  };
   const authStorage=describeAuthStorage(authSession.mode,Boolean(authSession.user));
   const meta = useMemo(() => getCorpusMeta(corpus), [corpus]);
   const ageSpec = getAgeGroupSpec(profile.ageGroup);
@@ -477,6 +513,11 @@ export function TableOfContentsSpread({
     return { ...plan, all };
   }, [corpus, selectedThemeId, themeTierFilter, learned, topicLearned, evalState.statusByLesson, profile.lockMode]);
   const themeSampleWords = themeMatches.all.slice(0, themeVisibleCount);
+  const topicPathway=useMemo(()=>activePanel==='themes'&&activeTheme&&themeMatches.matchingLessons.length===0
+    ?planTopicPathway(corpus,activeTheme.id,themeTierFilter,progress,profile.lockMode,{known:learned,standard:topicLearned,statuses:evalState.statusByLesson,full:themeMatches})
+    :null,[activePanel,activeTheme,themeMatches,corpus,themeTierFilter,progress,profile.lockMode,learned,topicLearned,evalState.statusByLesson]);
+  const pathwayLesson=topicPathway&&(topicPathway.kind==='canonical-foundation'||topicPathway.kind==='mixed-canonical-study')
+    ?corpus.lessons.find(l=>l.id===topicPathway.lessonId)??null:null;
   const themePilotPlan=useMemo(()=>planTopicTargets(corpus,selectedThemeId??"",themeTierFilter,progress),[corpus,selectedThemeId,themeTierFilter,progress]);
   const topicMarker=validateTopicResume(corpus,profile.profileId,profile.lang,progress);
   const startTopicReview = (ids: string[]) => {
@@ -1135,6 +1176,30 @@ export function TableOfContentsSpread({
                 {themeMatches.matchingLessons.length === 0 && (
                   <div className="bk-audit-summary" role="status" data-testid="theme-no-full-lesson">
                     {themeMatches.matchCount ? 'Chưa có bài trọn chủ đề ở lựa chọn này. Các mục thử nghiệm đủ căn cứ có thể học riêng; các mục khác theo lộ trình chung.' : 'Chưa có mục được phân loại vào chủ đề ở lựa chọn này. Mục chưa phân loại vẫn nằm trong lộ trình chung.'}
+                  </div>
+                )}
+                {topicPathway&&topicPathway.kind!=='delegate-existing-full-topic-plan'&&(
+                  <div className="bk-audit-summary" data-testid="theme-safe-pathway" data-kind={topicPathway.kind}>
+                    <strong>Đường học theo mục tiêu</strong>
+                    {topicPathway.kind==='admitted-topic-learning'&&<p>Luyện từng từ đã qua kiểm định. Không tính hoàn thành bài chính hoặc XP. Dùng nút học từ ở trên.</p>}
+                    {topicPathway.kind==='canonical-foundation'&&pathwayLesson&&<>
+                      <p>Cần {topicPathway.missingCount} đơn vị nền tảng. Bài #{pathwayLesson.tu} · Tầng {pathwayLesson.t} trong sách chính có thể chứa mục ngoài chủ đề.</p>
+                      <p>{topicPathway.reason}</p>
+                      {!topicPathway.sourceAdmitted&&<p>Mục học riêng chủ đề đang chờ đối chiếu nguồn; học nền không tự mở mục thử nghiệm.</p>}
+                      <button type="button" className="bk-primary-cta" data-testid="btn-theme-pathway-foundation"
+                        onClick={()=>onOpenPathwayLesson({themeId:activeTheme.id,tier:themeTierFilter,kind:topicPathway.kind,lessonId:pathwayLesson.id})}>
+                        Học bài nền tảng #{pathwayLesson.tu} <ArrowRight size={15}/>
+                      </button>
+                    </>}
+                    {topicPathway.kind==='mixed-canonical-study'&&pathwayLesson&&<>
+                      <p>Các điều kiện nền đã đủ. Bài #{pathwayLesson.tu} · Tầng {pathwayLesson.t} là bài chính hỗn hợp, không phải bài trọn chủ đề. Tiến độ tính theo bài chính, không cộng điểm chủ đề.</p>
+                      <button type="button" className="bk-primary-cta" data-testid="btn-theme-pathway-canonical"
+                        onClick={()=>onOpenPathwayLesson({themeId:activeTheme.id,tier:themeTierFilter,kind:topicPathway.kind,lessonId:pathwayLesson.id})}>
+                        Mở bài hỗn hợp #{pathwayLesson.tu} <ArrowRight size={15}/>
+                      </button>
+                    </>}
+                    {topicPathway.kind==='verified-topic-review'&&<p>Ôn {topicPathway.actualReviewCount} từ đã học trong chủ đề bằng nút ôn bên dưới; không tính hoàn thành bài mới.</p>}
+                    {topicPathway.kind==='source-review-hold'&&<p>Chưa có mục học riêng qua kiểm định nguồn. Không tự mở bài; lộ trình chung vẫn giữ nguyên.</p>}
                   </div>
                 )}
                 {themeMatches.reviewOnly && <div className="bk-audit-summary" role="status" data-testid="theme-full-lessons-verified">Đã xác thực toàn bộ {themeMatches.completedMatchingLessons} bài trọn chủ đề ở lựa chọn này. Không có nghĩa đã học hết chủ đề: mục thử nghiệm đủ điều kiện có thể học riêng; các mục khác vẫn học theo lộ trình chung.</div>}
@@ -2012,36 +2077,24 @@ export function TableOfContentsSpread({
                 >
                   <Download size={14} /> Sao lưu JSON
                 </button>
-                {!confirmReset ? (
-                  <button type="button" className="bk-mini-btn" onClick={() => setConfirmReset(true)}>
+                {confirmReset === null ? (
+                  <button type="button" className="bk-mini-btn" onClick={() => setConfirmReset('choose')}>
                     <RotateCcw size={14} /> Đặt lại tiến độ
                   </button>
+                ) : confirmReset === 'choose' ? (
+                  <div className="bk-confirm-row" role="group" aria-label="Chọn phạm vi đặt lại">
+                    <span>Chọn phạm vi xóa; chưa có dữ liệu nào bị xóa.</span>
+                    <button type="button" className="bk-mini-btn" data-testid="reset-select-book" onClick={()=>selectResetScope('book')}>Chỉ tiến độ sách đang mở</button>
+                    <button type="button" className="bk-mini-btn" data-testid="reset-select-all" onClick={()=>selectResetScope('all-local')}>Toàn bộ dữ liệu học của phiên hiện tại</button>
+                    <button type="button" className="bk-mini-btn" onClick={()=>setConfirmReset(null)}>Hủy</button>
+                  </div>
                 ) : (
-                  <div className="bk-confirm-row">
-                    <span>Chọn mức xóa:</span>
-                    <button
-                      type="button"
-                      className="bk-mini-btn is-danger"
-                      onClick={() => {
-                        onResetProgress();
-                        setConfirmReset(false);
-                      }}
-                    >
-                      Xóa tiến độ học
-                    </button>
-                    <button
-                      type="button"
-                      className="bk-mini-btn is-danger"
-                      data-testid="btn-erase-all"
-                      onClick={() => {
-                        onEraseAllData();
-                        setConfirmReset(false);
-                      }}
-                    >
-                      <Trash2 size={13} /> Xóa sạch cả hồ sơ
-                    </button>
-                    <button type="button" className="bk-mini-btn" onClick={() => setConfirmReset(false)}>
-                      Hủy
+                  <div className="bk-confirm-row" role="group" aria-label="Xác nhận xóa dữ liệu đã chọn" aria-describedby="reset-scope-warning">
+                    <p id="reset-scope-warning" role="alert" className="bk-privacy-note">{resetIntentWarning(confirmReset)}</p>
+                    <button type="button" className="bk-mini-btn" data-testid="reset-cancel" onClick={()=>setConfirmReset(null)}>Hủy, giữ dữ liệu</button>
+                    <button type="button" className="bk-mini-btn" onClick={()=>{handleExportData();setConfirmReset(null);}}>Sao lưu sách đang mở trước</button>
+                    <button type="button" className="bk-mini-btn is-danger" data-testid={confirmReset.scope==='book'?'reset-confirm-book':'btn-erase-all'} onClick={()=>confirmSelectedReset(confirmReset)}>
+                      {confirmReset.scope==='book'?'Xác nhận xóa tiến độ sách này':'Xác nhận xóa toàn bộ dữ liệu học cục bộ'}
                     </button>
                   </div>
                 )}

@@ -82,6 +82,7 @@ interface LessonSpreadProps {
   onRecordConfusion?: (expectedId: string, wrongPickedId: string) => void;
   onToggleBookmark: (atomId: string) => void;
   onBackToToc: () => void;
+  returnToTopic?:boolean;
   onSelectPaperTone: (tone: PaperTone) => void;
   onChangeAudioRate?: (rate: number) => void;
   onTurnToLesson: (target: CompiledLesson, dir: 'next' | 'prev') => void;
@@ -193,6 +194,7 @@ export function LessonSpread({
   onRecordConfusion,
   onToggleBookmark,
   onBackToToc,
+  returnToTopic=false,
   onSelectPaperTone,
   onChangeAudioRate,
   onTurnToLesson,
@@ -935,7 +937,7 @@ export function LessonSpread({
 
       <div className="bk-lesson-tools" role="group" aria-label="Công cụ bài học">
         <button type="button" className="bk-mini-btn bk-lesson-back" data-testid="btn-back-toc" onClick={onBackToToc}>
-          <List size={15} /> Mục lục
+          <List size={15} /> {returnToTopic?'Chủ đề':'Mục lục'}
         </button>
         <button type="button" className="bk-mini-btn" data-testid="btn-toggle-quiz-pinyin" aria-pressed={showOptionPinyin}
           title={`Bật hoặc ẩn dòng ${meta.phoneticLabel} trên trang học, câu hỏi và đáp án`}
@@ -2422,7 +2424,7 @@ export function LessonSpread({
                   <RotateCcw size={14} /> Ôn lại trang này
                 </button>
                 <button type="button" className="bk-mini-btn" onClick={onBackToToc}>
-                  <List size={14} /> Về Mục lục
+                  <List size={14} /> {returnToTopic?'Quay lại chủ đề':'Về Mục lục'}
                 </button>
               </div>
             </div>

@@ -14,6 +14,18 @@ export const CORPUS_RELEASE_SHA256: Readonly<Record<LangId, string>> = {
   'fr': '4f05cc17bffbc35b486d439337d7e0f854ac2880454c090ac1a9ee2afcd0fa16',
 };
 
+// Generated count summary from exact checked-in public full corpora and manifest.
+export const CORPUS_RELEASE_COUNTS: Readonly<Record<LangId, number>> = {
+  "zh": 13345,
+  "en": 4314,
+  "en-AU": 1572,
+  "ja": 2563,
+  "ko": 2764,
+  "th": 1853,
+  "de": 2200,
+  "fr": 1848
+};
+
 export async function decodeReleaseCorpus(lang: LangId, response: Response): Promise<CompiledCorpus> {
   if (!response.ok) throw new Error(`Corpus unavailable: ${response.status}`);
   const bytes = await response.arrayBuffer();

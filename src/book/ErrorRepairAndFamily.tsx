@@ -7,6 +7,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Award, CheckCircle2, FileText, ShieldCheck, Upload, UserPlus, Users, Volume2, X } from 'lucide-react';
 import { ALL_LANG_IDS, getCorpusMeta, type CompiledCorpus, type LangId } from '../core/types';
 import { getLanguageBook } from '../core/languageRegistry';
+import { CORPUS_RELEASE_COUNTS } from '../core/corpusRevision';
 import {
   AGE_GROUPS,
   type AgeGroup,
@@ -403,10 +404,10 @@ export function FamilyAndBadgesSection({
         {showLegal && (
           <div className="bk-legal-box" data-testid="legal-privacy-box">
             <p>
-              <strong>1. Minh bạch truy cập:</strong> Cả 8 quyển sách (30.445 mục từ), Sổ Ôn Chữ, Bảng chữ & âm và Đề thi thử đều mở sẵn, không quảng cáo, không khóa trả phí ẩn.
+              <strong>1. Minh bạch truy cập:</strong> Cả {ALL_LANG_IDS.length} quyển sách ({ALL_LANG_IDS.reduce((total,lang)=>total+CORPUS_RELEASE_COUNTS[lang],0).toLocaleString('vi-VN')} mục từ), Sổ Ôn Chữ, Bảng chữ & âm và Đề thi thử đều mở sẵn, không quảng cáo, không khóa trả phí ẩn.
             </p>
             <p>
-              <strong>2. Quyền riêng tư & An toàn trẻ em:</strong> Không thu thập vị trí, danh bạ hay camera. Âm thanh luyện đọc xử lý trực tiếp trên thiết bị và tự xóa khi rời bài, không gửi ra máy chủ ngoài.
+              <strong>2. Quyền riêng tư & An toàn trẻ em:</strong> Ứng dụng không yêu cầu vị trí, danh bạ hay camera. Chỉ dùng Micro khi bạn chủ động chọn. Chế độ “Ghi âm & nghe lại” giữ bản ghi trong bộ nhớ trình duyệt và xóa khi rời bài; ứng dụng không tải bản ghi này lên máy chủ. Chế độ nhận dạng chữ bằng giọng nói của trình duyệt có thể gửi âm thanh tới dịch vụ nhận dạng của nhà cung cấp trình duyệt; hãy đọc chính sách của họ, hoặc chọn ghi âm cục bộ/tự đọc nếu không muốn dùng dịch vụ đó. Nhận dạng chữ không phải chấm phát âm, âm vị hoặc thanh điệu. Người học nhỏ tuổi nên dùng Micro với sự hướng dẫn của phụ huynh.
             </p>
             <p>
               <strong>3. Quyền kiểm soát dữ liệu:</strong> Bạn có thể xuất bản sao lưu, khôi phục hoặc xóa sạch toàn bộ hồ sơ bất kỳ lúc nào ngay tại đây.

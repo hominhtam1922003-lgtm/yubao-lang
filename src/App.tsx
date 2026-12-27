@@ -59,6 +59,7 @@ import { playPageFlipSound, setFoleyEnabled } from './core/pageSound';
 import { withBase } from './core/assetUrl';
 import { verifiedStudyAtoms, standardRecordedStudyAtoms, planThemeLessons, studyGate } from './core/lessonIntegrity';
 import {readTopicResume,clearTopicResume} from './core/topicTargetRuntime';
+import {resolveTopicPathwayRequest, type TopicPathwayRequest} from './core/topicPathway';
 import { clearPlacementGoal } from './core/placementGoalStore';
 import {readLastOpenLesson,rememberLastOpenLesson,clearLastOpenLesson,resolveLastOpenLesson,completePersistedLesson} from './core/resumeStore';
 // Public production contains complete independent corpora; do not require a private delta overlay.
@@ -132,6 +133,8 @@ export default function App() {
   return <StudyApp key={context.generation} initialSession={context.session} onSessionChange={selectSession}/>;
 }
 
+type TopicPathwayContext = TopicPathwayRequest & { ownerRevision:number; profileId:string; lang:LangId };
+
 function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionState;onSessionChange:(st:AuthSessionState,lang?:LangId)=>void}) {
   const ownerRevision=useRef(getStorageOwnerRevision()).current;
   const isOwnerCurrent=()=>ownerRevision===getStorageOwnerRevision();
@@ -183,6 +186,11 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   liveViewRef.current = view;
   const [tocPanel, setTocPanel] = useState<TocPanel>(()=>profile.bookOpened&&!profile.resumeOnReload&&readTopicResume(profile.profileId,profile.lang)?'themes':'chapters');
   const [topicGoal, setTopicGoal] = useState<{ id: string; tier: number } | null>(null);
+  // Ordinary canonical pathway is an ephemeral goal, never a topic proof or stored course completion.
+  const [pathwayContext,setPathwayContext]=useState<TopicPathwayContext|null>(null);
+  const currentPathway=pathwayContext?.ownerRevision===ownerRevision&&isOwnerCurrent()&&
+    pathwayContext.profileId===profile.profileId&&pathwayContext.lang===profile.lang?pathwayContext:null;
+  useEffect(()=>{setPathwayContext(null);},[ownerRevision,profile.profileId,profile.lang]);
   const [replayMode, setReplayMode] = useState(false);
   const [forceTeaching, setForceTeaching] = useState(false);
   const [lessonAttempt, setLessonAttempt] = useState(0);
@@ -351,6 +359,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     if (!activeLesson || !corpus || !evalState) return { prevLesson: null, nextLesson: null };
     const eligible = (l: CompiledLesson) => !studyGate(corpus, l, learned, evalState.statusByLesson);
     const idx = orderedLessons.findIndex((l) => l.id === activeLesson.id);
+    if (currentPathway?.lessonId===activeLesson.id) return { prevLesson:null, nextLesson:null };
     if (replayMode) {
       // Replay follows the book's order, never the first unfinished lesson elsewhere.
       const prevLesson = orderedLessons.slice(0, idx).reverse().find(eligible) ?? null;
@@ -367,7 +376,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     const currentDone = ['verified','due'].includes(evalState.statusByLesson.get(activeLesson.id)??'locked');
     const next = currentDone ? orderedLessons.find(l=>l.id!==activeLesson.id&&!['verified','due'].includes(evalState.statusByLesson.get(l.id)??'locked')&&eligible(l))??null : null;
     return { prevLesson: prev, nextLesson: next };
-  }, [activeLesson, orderedLessons, corpus, evalState, learned, topicGoal, profile.lockMode, replayMode]);
+  }, [activeLesson, orderedLessons, corpus, evalState, learned, topicGoal, profile.lockMode, replayMode, currentPathway]);
 
   useEffect(() => {
     if (view === 'lesson' && corpus && getCorpusMeta(corpus).lang===profile.lang && evalState && activeLesson &&
@@ -381,7 +390,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
 
   const handlePickBookFromShelf = (lang: LangId) => {
     setReplayMode(false);
-    setTopicGoal(null);
+    setTopicGoal(null);setPathwayContext(null);
     stopHanziAudio();
     playPageFlipSound('pick');
     setActiveLessonId(null);
@@ -390,7 +399,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   };
 
   const handleBackToShelf = () => {
-    setTopicGoal(null);
+    setTopicGoal(null);setPathwayContext(null);
     stopHanziAudio();
     refreshShelfSummaries();
     updateProfile({ bookOpened: false,resumeOnReload:false });
@@ -426,14 +435,14 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   };
 
   const handleCloseBook = () => {
-    setTopicGoal(null);
+    setTopicGoal(null);setPathwayContext(null);
     stopHanziAudio();
     refreshShelfSummaries();
     updateProfile({ bookOpened: false,resumeOnReload:false });
     setView('cover');
   };
 
-  const handleOpenLesson = (lesson: CompiledLesson, dir: 'next' | 'prev' = 'next', goal = topicGoal, replay = false, wordId: string | null = null, restartTeaching = false) => {
+  const handleOpenLesson = (lesson: CompiledLesson, dir: 'next' | 'prev' = 'next', goal = topicGoal, replay = false, wordId: string | null = null, restartTeaching = false, pathway:TopicPathwayContext|null=null) => {
     if (!isOwnerCurrent()||!corpus || !evalState || getCorpusMeta(corpus).lang!==profile.lang || getActiveProgressProfileId()!==profile.profileId || liveProfileRef.current.lang!==profile.lang) return;
     const freshProgress=loadProgress(profile.lang);
     const freshEval = evaluateLessons(corpus,freshProgress,profile.lockMode);
@@ -449,6 +458,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     setRequestedWordId(wordId);
     setLessonAttempt(n => n + 1);
     setTopicGoal(goal);
+    setPathwayContext(pathway);
     setActiveLessonId(lesson.id);
     if (isReplay) {
       // Keep the saved unfinished lesson and durable progress intact.
@@ -459,6 +469,14 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     }
     setView('lesson');
     triggerTurn(dir === 'next' ? 'turn-next' : 'turn-prev');
+  };
+
+  const handleOpenPathwayLesson = (request:TopicPathwayRequest) => {
+    if(!isOwnerCurrent()||!corpus||getCorpusMeta(corpus).lang!==profile.lang||
+      getActiveProgressProfileId()!==profile.profileId||liveProfileRef.current.profileId!==profile.profileId||liveProfileRef.current.lang!==profile.lang)return;
+    const lesson=resolveTopicPathwayRequest(corpus,request,loadProgress(profile.lang),profile.lockMode);
+    if(!lesson){flashToast('Đường học đã đổi, hãy chọn lại.');return;}
+    handleOpenLesson(lesson,'next',null,false,null,false,{...request,ownerRevision,profileId:profile.profileId,lang:profile.lang});
   };
 
   const handleStartFromBeginning = () => {
@@ -478,13 +496,14 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     if (!['verified', 'due'].includes(evalState?.statusByLesson.get(activeLesson.id) ?? 'locked')) {
       clearLearningDraft(profile.profileId, profile.lang, activeLesson);
     }
-    handleOpenLesson(activeLesson, 'next', topicGoal, true, null, true);
+    handleOpenLesson(activeLesson, 'next', topicGoal, true, null, true,currentPathway?.lessonId===activeLesson.id?currentPathway:null);
   };
 
   const handleBackToToc = () => {
     stopHanziAudio();
     setReplayMode(false);
     updateProfile({resumeOnReload:false});
+    if(currentPathway&&currentPathway.lessonId===activeLesson?.id)setTocPanel('themes');
     setView('toc');
     triggerTurn('turn-prev');
   };
@@ -539,7 +558,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
       lastLessonId: readLastOpenLesson(slot.id,profile.lang),
       resumeOnReload:false,
     });
-    setActiveLessonId(null);setView('toc');setTopicGoal(null);setReplayMode(false);setForceTeaching(false);setRequestedWordId(null);
+    setActiveLessonId(null);setView('toc');setTopicGoal(null);setPathwayContext(null);setReplayMode(false);setForceTeaching(false);setRequestedWordId(null);
     setProgress(loadProgress(profile.lang));
     refreshShelfSummaries();
     flashToast(`Đã chuyển sang hồ sơ「${slot.label}」(${spec.labelVi}).`);
@@ -665,6 +684,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     try{if(localStorage.getItem(storageKeyForLang(profile.lang,profile.profileId))!==JSON.stringify(reset))throw Error('storage');}
     catch{flashToast('Không lưu được thao tác đặt lại. Tiến độ cũ chưa bị xóa.');return;}
     setProgress(reset);
+    setPathwayContext(null);
     setReplayMode(false);
     setTocPanel('chapters');
     setView('toc');
@@ -694,6 +714,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     resetAllLanguagesProgress();
     for(const lang of ALL_LANG_IDS){clearLastOpenLesson('default',lang);clearLearningDrafts('default',lang);clearStudyPhonetics('default',lang);clearTopicResume('default',lang);clearPlacementGoal('default',lang,ownerRevision);}
     setFamilyProfiles(resetFamilyProfiles());
+    setPathwayContext(null);
     setProgress(loadProgress('zh'));
     refreshShelfSummaries();
 
@@ -850,6 +871,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
                           onClick={() => {
                             stopHanziAudio();
                             setTocPanel(t.id);
+                            if(t.id!=='themes')setPathwayContext(null);
                             if (view !== 'toc') {
                               updateProfile({resumeOnReload:false});
                               setView('toc');
@@ -892,7 +914,9 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
                         authSession={authSession}
                         boardGradient={activeBookMeta.boardGradient}
                         activePanel={tocPanel}
-                        onSelectPanel={setTocPanel}
+                        onSelectPanel={panel=>{setTocPanel(panel);if(panel!=='themes')setPathwayContext(null);}}
+                        initialPathwayTheme={currentPathway?{themeId:currentPathway.themeId,tier:currentPathway.tier}:null}
+                        onOpenPathwayLesson={handleOpenPathwayLesson}
                         onUpdateProfile={updateProfile}
                         onSwitchFamilyProfile={handleSwitchFamilyProfile}
                         onAddFamilyProfile={handleAddFamilyProfile}
@@ -1004,6 +1028,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
                           });
                         }}
                         onBackToToc={handleBackToToc}
+                        returnToTopic={currentPathway?.lessonId===activeLesson.id}
                         onSelectPaperTone={handleSelectPaperTone}
                         onChangeAudioRate={(rate) => {
                           updateProfile({ audioRate: rate });
