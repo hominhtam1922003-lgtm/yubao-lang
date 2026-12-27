@@ -1,0 +1,68 @@
+name: Isolated exact live learner self-audit (proposal)
+on:
+  push:
+    branches: [quality/learner-journey-live7e918-20261228]
+permissions:
+  contents: read
+jobs:
+  learner:
+    if: github.repository == 'hominhtam1922003-lgtm/yubao-lang' && github.event_name == 'push' && github.ref == 'refs/heads/quality/learner-journey-live7e918-20261228'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '${{ github.sha }}'
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bind exact existing live code; fixture-only commit, no deploy
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^1)" = '7e91804fd6328a483661e19e3076c43814b61e57'
+          test "$(git rev-parse HEAD^1^{tree})" = '4d1db61469c7304d1e83ba5eae22ecf839daf2cf'
+          test "$(git rev-parse HEAD^1^1)" = 'ba304de2410b63d82d97eb64ea913f0f84b7a689'
+          test "$(git diff --name-only HEAD^1 HEAD | sort)" = "$(printf '%s\n' .github/workflows/learner-journey-only.yml scripts/quality-learner-journey-ci.mjs scripts/quality-learner-fast-defects-ci.mjs | sort)"
+          git show HEAD:scripts/quality-learner-journey-ci.mjs > "$RUNNER_TEMP/learner-journey-ci.mjs"
+          git show HEAD:scripts/quality-learner-fast-defects-ci.mjs > "$RUNNER_TEMP/learner-fast-defects-ci.mjs"
+          test "$(sha256sum "$RUNNER_TEMP/learner-journey-ci.mjs" | cut -d' ' -f1)" = '38d20c748d9a9f32feffc98cd4aacefc3e4fb376495209dceeb302ed55058fa9'
+          test "$(sha256sum "$RUNNER_TEMP/learner-fast-defects-ci.mjs" | cut -d' ' -f1)" = '1694c8b9002ae0c0951b7b95d03e153305b559bd262c1b27ea6b02c2e6432a2d'
+          git checkout --detach HEAD^1
+          test -z "$(git status --porcelain)"
+      - run: npm ci
+      - name: Build exact existing live artifact and verify all pins
+        env:
+          VITE_BASE: /
+        run: |
+          set -euo pipefail
+          npm run build
+          node scripts/csp-static-verify.mjs dist/index.html
+          node scripts/verify-release-artifact.mjs dist "$(git rev-parse HEAD)"
+          test "$(jq -er .treeSha256 dist/release-proof.json)" = '134deaa29d9838cd042d3803685c8842a1177e1c6d774dceb3f732ed6f80e46a'
+          test "$(sha256sum dist/assets/index-ChCYNELH.js | cut -d' ' -f1)" = 'c2c673304fe41d53eabd8f1fdde94dd1109cfcc1ccaa9853840b04841c186c9b'
+          test "$(sha256sum dist/assets/index-D7a7THoL.css | cut -d' ' -f1)" = '53dd16f5c11ac433b8ec4a3615e16bbb8da05d88f2115a37de4b01e5a8a709f5'
+      - name: Actual isolated Chrome learner audit, fast defects then full journey, fail closed
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          google-chrome --version
+          # Record real known-risk probes first; still execute broad journey if
+          # a probe fails. Both exit statuses are mandatory, not softened.
+          fast_rc=0
+          node "$RUNNER_TEMP/learner-fast-defects-ci.mjs" "$PWD/dist" "$RUNNER_TEMP/learner-fast-result" "$(command -v google-chrome)" || fast_rc=$?
+          broad_rc=0
+          node "$RUNNER_TEMP/learner-journey-ci.mjs" "$PWD/dist" "$RUNNER_TEMP/learner-journey-result" "$(command -v google-chrome)" || broad_rc=$?
+          echo "ACTUAL_LEARNER_EXIT fast=$fast_rc broad=$broad_rc"
+          for f in "$RUNNER_TEMP/learner-fast-result/result.json" "$RUNNER_TEMP/learner-journey-result/result.json"; do
+            if test -f "$f"; then jq -c '{allPassed,checks,observedDefects,completedUi,expandedUi,typedEvidence,mixedLanguageEvidence,validImportEvidence,errors}' "$f"; fi
+          done
+          test "$fast_rc" -eq 0
+          test "$broad_rc" -eq 0
+          jq -e '.allPassed==true and (.observedDefects|length)==0' "$RUNNER_TEMP/learner-fast-result/result.json"
+          jq -e '.allPassed==true and (.observedDefects|length)==0 and (.completedUi|length)==4 and (.expandedUi|length)==5 and (.examEvidence|length)==12 and (.mobileResults|length)==2 and (.errors|length)==0 and .finalSummary.guestXp==130 and .finalSummary.accountIsolation==true' "$RUNNER_TEMP/learner-journey-result/result.json"
+          jq -e '(.reviewEvidence.learnedSeen|length)==12 and (.reviewEvidence.dueIds|length)==2 and .finalSummary.backupScope=="single-language" and .mixedLanguageEvidence.jaFr.actualReopen==true and .validImportEvidence.otherScopesByteIdentical==true and ([.typedEvidence[]|select(.mandatory)]|length)>0 and ([.typedEvidence[]|select(.wrongThenCorrect)]|length)>0' "$RUNNER_TEMP/learner-journey-result/result.json"
+          test -z "$(git status --porcelain)"
