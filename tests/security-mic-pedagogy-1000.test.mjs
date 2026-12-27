@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import {readPedagogicEvent,reversePedagogicSnapshot} from '../scripts/pedagogic-history.mjs';
 import { planAllAudioJobs, computeAudioJobHash, ZH_POLYPHONE_ANCHORS } from '../scripts/speechify-tts-pipeline.mjs';
@@ -133,6 +136,93 @@ test('Speechify 8-language planner deduplicates deterministically and locks Mand
   const h1 = computeAudioJobHash({ lang: 'zh', text: '你好', voiceId: 'nanxu', model: 'simba-3.5', speed: 0.74 });
   const h2 = computeAudioJobHash({ lang: 'zh', text: '你好', voiceId: 'nanxu', model: 'simba-3.5', speed: 0.74 });
   assert.equal(h1, h2);
+});
+
+test('Legacy Speechify CLI blocks execution before credentials, corpus planning, writes or network; offline plan remains compatible', () => {
+  const script = fileURLToPath(new URL('../scripts/speechify-tts-pipeline.mjs', import.meta.url));
+  const parallel = fileURLToPath(new URL('../scripts/speechify-parallel-runner.mjs', import.meta.url));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'moc-offline-tts-'));
+  const data = path.join(tmp, 'public', 'data');
+  fs.mkdirSync(data, { recursive: true });
+  const corpus = path.join(data, 'zh-world-compiled.json');
+  const manifest = path.join(data, 'audio-manifest.json');
+  // A malformed corpus forces an observable failure if execution tries to plan first.
+  fs.writeFileSync(corpus, '{invalid-before-planning');
+  fs.writeFileSync(manifest, 'fixture manifest must remain untouched');
+  const guard = `
+    import fs from 'node:fs';
+    import http from 'node:http';
+    import https from 'node:https';
+    import net from 'node:net';
+    import tls from 'node:tls';
+    import dgram from 'node:dgram';
+    import { syncBuiltinESMExports } from 'node:module';
+    const denied = (what) => () => { throw new Error('OFFLINE_TEST_DENIED_' + what); };
+    globalThis.fetch = denied('NETWORK');
+    http.request = http.get = https.request = https.get = denied('NETWORK');
+    net.connect = net.createConnection = net.Socket.prototype.connect = tls.connect = dgram.createSocket = denied('NETWORK');
+    const env = process.env;
+    Object.defineProperty(process, 'env', { value: new Proxy(env, {
+      get(target, prop) {
+        if (typeof prop === 'string' && /SPEECHIFY_API_KEY/i.test(prop)) throw new Error('OFFLINE_TEST_DENIED_CREDENTIAL');
+        return Reflect.get(target, prop);
+      },
+    }) });
+    const executes = process.argv.some((arg) => arg === '--execute' || arg.startsWith('--execute='));
+    if (executes) {
+      const read = fs.readFileSync;
+      fs.readFileSync = function (file, ...args) {
+        if (String(file).includes('world-compiled.json')) throw new Error('OFFLINE_TEST_DENIED_PLAN');
+        return read.call(this, file, ...args);
+      };
+    }
+    fs.mkdirSync = fs.writeFileSync = fs.renameSync = fs.unlinkSync = denied('WRITE');
+    syncBuiltinESMExports();
+  `;
+  const run = (args, entry = script) => spawnSync(process.execPath, [
+    '--import', 'data:text/javascript,' + encodeURIComponent(guard), entry, ...args,
+  ], {
+    cwd: tmp,
+    // Deliberately no inherited environment; the only key-shaped value is fake.
+    env: { SPEECHIFY_API_KEY: 'synthetic-offline-fixture-not-a-key', SPEECHIFY_API_KEYS: 'synthetic-offline-fixture-not-a-key' },
+    encoding: 'utf8', timeout: 15000,
+  });
+  try {
+    for (const args of [['--execute'], ['--execute', '--dry-run', '--lang=zh', '--limit=1'], ['--execute=true', '--lang=zh']]) {
+      const result = run(args);
+      assert.equal(result.error, undefined);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /Legacy live synthesis disabled/);
+      assert.doesNotMatch(result.stdout + result.stderr, /OFFLINE_TEST_DENIED|synthetic-offline-fixture-not-a-key|TOTAL DEDUPED JOBS/);
+      assert.equal(fs.readFileSync(corpus, 'utf8'), '{invalid-before-planning');
+      assert.equal(fs.readFileSync(manifest, 'utf8'), 'fixture manifest must remain untouched');
+      assert.equal(fs.existsSync(path.join(tmp, 'audio-staging')), false);
+    }
+    for (const args of [[], ['--execute', '--limit=1'], ['--words-only', '--limit=1']]) {
+      const result = run(args, parallel);
+      assert.equal(result.error, undefined);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /Legacy live synthesis disabled/);
+      assert.doesNotMatch(result.stdout + result.stderr, /OFFLINE_TEST_DENIED|synthetic-offline-fixture-not-a-key|TOTAL DEDUPED JOBS/);
+      assert.equal(fs.readFileSync(corpus, 'utf8'), '{invalid-before-planning');
+      assert.equal(fs.readFileSync(manifest, 'utf8'), 'fixture manifest must remain untouched');
+      assert.equal(fs.existsSync(path.join(tmp, 'audio-staging')), false);
+      assert.equal(fs.existsSync(path.join(tmp, 'public', 'audio')), false);
+    }
+    fs.writeFileSync(corpus, JSON.stringify({ atoms: { '一': { t: 1 } } }));
+    for (const args of [['--lang=zh'], ['--dry-run', '--lang=zh', '--limit=1']]) {
+      const result = run(args);
+      assert.equal(result.error, undefined);
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, /TOTAL DEDUPED JOBS: 1/);
+      assert.match(result.stdout, /0 network calls made, 0 characters billed/);
+      assert.doesNotMatch(result.stdout + result.stderr, /OFFLINE_TEST_DENIED|synthetic-offline-fixture-not-a-key/);
+      assert.equal(fs.readFileSync(manifest, 'utf8'), 'fixture manifest must remain untouched');
+      assert.equal(fs.existsSync(path.join(tmp, 'audio-staging')), false);
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 test('Library manifest is synchronized with all 8 compiled JSON corpora', () => {

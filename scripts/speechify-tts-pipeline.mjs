@@ -2,21 +2,16 @@
 /**
  * Tủ Sách Mộc Thư — Production Speechify 8-Language TTS Pipeline (`scripts/speechify-tts-pipeline.mjs`)
  *
- * Security & Compliance Invariants:
- *  - Reads authorization ONLY from process.env.SPEECHIFY_API_KEY (single authorized key).
- *  - NEVER accepts raw keys on CLI args, NEVER logs or writes any API key to manifest/logs.
- *  - NEVER rotates across multiple free-tier accounts to bypass provider quotas/limits.
- *  - Defaults to --dry-run (0 network calls, 0 billed characters) for exact character/request estimation.
- *  - Content-addressed SHA-256 idempotency key prevents duplicate synthesis/double-billing on re-runs.
- *  - Exponential backoff on HTTP 429; immediate fail-fast on HTTP 401/403/402.
+ * Offline planning only:
+ *  - No credential access, network requests, synthesis, or output writes.
+ *  - Legacy --execute requests fail before any corpus planning.
+ *  - Content-addressed job identities and deterministic estimates remain available.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const DATA_DIR = path.resolve(process.cwd(), 'public/data');
-const OUT_MANIFEST = path.join(DATA_DIR, 'audio-manifest.json');
-const OUT_AUDIO_DIR = path.resolve(process.cwd(), 'audio-staging');
 
 // Verified live against GET https://api.speechify.ai/v1/voices (1,108 voices, simba-3.5)
 export const SPEECHIFY_VOICE_CATALOG = {
@@ -195,9 +190,10 @@ export function planAllAudioJobs(targetLangs = Object.keys(SPEECHIFY_VOICE_CATAL
 
 async function main() {
   const args = process.argv.slice(2);
-  const execute = args.includes('--execute');
+  if (args.some((arg) => arg === '--execute' || arg.startsWith('--execute='))) {
+    throw new Error('Legacy live synthesis disabled. Use offline audio-integrity-audit.py and a reviewed capped staging adapter.');
+  }
   const langArg = args.find((a) => a.startsWith('--lang='))?.split('=')[1];
-  const limitArg = Number(args.find((a) => a.startsWith('--limit='))?.split('=')[1] || '0');
   const targetLangs = langArg ? [langArg] : Object.keys(SPEECHIFY_VOICE_CATALOG);
 
   const { jobs, summaryByLang } = planAllAudioJobs(targetLangs);
@@ -211,91 +207,7 @@ async function main() {
   }
   console.log(`TOTAL DEDUPED JOBS: ${jobs.length} | ESTIMATED BILLABLE CHARS: ${totalChars.toLocaleString('en-US')}`);
 
-  if (!execute) {
-    console.log('[DRY-RUN] 0 network calls made, 0 characters billed. Set SPEECHIFY_API_KEY env var and pass --execute --limit=N only after key rotation & R2 provisioning.');
-    return;
-  }
-
-  const apiKey = process.env.SPEECHIFY_API_KEY;
-  if (!apiKey) {
-    console.error('[BLOCKED] Missing process.env.SPEECHIFY_API_KEY. Refusing to run.');
-    process.exit(1);
-  }
-
-  fs.mkdirSync(OUT_AUDIO_DIR, { recursive: true });
-  const existingManifest = fs.existsSync(OUT_MANIFEST)
-    ? JSON.parse(fs.readFileSync(OUT_MANIFEST, 'utf8'))
-    : { schemaVersion: 1, provider: 'speechify', updatedAt: null, files: {} };
-
-  const slice = limitArg > 0 ? jobs.slice(0, limitArg) : jobs;
-  let synthesized = 0;
-  let skipped = 0;
-
-  for (const job of slice) {
-    if (existingManifest.files[job.hash]?.status === 'ok') {
-      skipped++;
-      continue;
-    }
-
-    let attempt = 0;
-    let done = false;
-    while (attempt < 4 && !done) {
-      attempt++;
-      const res = await fetch('https://api.speechify.ai/v1/audio/speech', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          input: job.ssml,
-          voice_id: job.voiceId,
-          model: job.model,
-          audio_format: 'mp3',
-        }),
-      });
-
-      if (res.status === 401 || res.status === 402 || res.status === 403) {
-        console.error(`[FAIL-FAST] HTTP ${res.status} — stopping batch immediately to protect quota.`);
-        process.exit(2);
-      }
-      if (res.status === 429) {
-        const waitMs = Math.min(15_000, 1000 * Math.pow(2, attempt));
-        await new Promise((r) => setTimeout(r, waitMs));
-        continue;
-      }
-      if (!res.ok) {
-        console.error(`[WARN] Job ${job.hash} failed HTTP ${res.status}`);
-        break;
-      }
-
-      const body = await res.json();
-      const buf = Buffer.from(body.audio_data, 'base64');
-      const fileOut = path.join(OUT_AUDIO_DIR, job.relPath);
-      fs.mkdirSync(path.dirname(fileOut), { recursive: true });
-      fs.writeFileSync(fileOut, buf);
-
-      existingManifest.files[job.hash] = {
-        relPath: job.relPath,
-        lang: job.lang,
-        atomId: job.atomId,
-        purpose: job.purpose,
-        voiceId: job.voiceId,
-        model: job.model,
-        bytes: buf.length,
-        sha256: crypto.createHash('sha256').update(buf).digest('hex'),
-        billableChars: body.billable_characters_count ?? job.text.length,
-        status: 'ok',
-        generatedAt: new Date().toISOString(),
-      };
-      synthesized++;
-      done = true;
-    }
-  }
-
-  existingManifest.updatedAt = new Date().toISOString();
-  fs.writeFileSync(OUT_MANIFEST, JSON.stringify(existingManifest, null, 2) + '\n', 'utf8');
-  console.log(`[DONE] synthesized=${synthesized}, skipped=${skipped}, manifest=${OUT_MANIFEST}`);
+  console.log('[DRY-RUN] 0 network calls made, 0 characters billed. Legacy live execution is disabled; use offline audio-integrity-audit.py for the production provider policy.');
 }
 
 const isCli = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1'));
