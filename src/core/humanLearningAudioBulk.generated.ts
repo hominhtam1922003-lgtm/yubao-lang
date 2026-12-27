@@ -7820,5 +7820,23 @@ export const BULK_HUMAN_LEARNING = [
     "addLead": 0,
     "addTail": 0,
     "lang": "zh"
+  },
+  {
+    "id": "桥",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/9be210f639b0929bd598.mp3?v=human-9be210f639b0",
+    "retired": "/audio/v1/zh/words/7acb033ad8545907f08d.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
+  },
+  {
+    "id": "灯",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/9c26a33b926ac5d8abb7.mp3?v=human-9c26a33b926a",
+    "retired": "/audio/v1/zh/words/c98b4d9b120c7b669591.mp3",
+    "addLead": 0,
+    "addTail": 0.01,
+    "lang": "zh"
   }
 ] as const;

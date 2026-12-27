@@ -1,0 +1,1254 @@
+{
+  "base": "46c07819f9e2da4402246f5c6805375a9b3a1279",
+  "languages": {
+    "zh": {
+      "beforeSHA": "ba4a842abe95345c6f9379004628354c2923f034a1ab59a0fb3c4b92fe3361ce",
+      "afterSHA": "f0fe6c39c39c0400156e439f82f32b89e9d5d4967c909d9190666b52afead09e"
+    }
+  },
+  "entries": [
+    {
+      "lang": "zh",
+      "id": "灯",
+      "action": "replace",
+      "reason": "human-preference",
+      "before": {
+        "t": 1,
+        "r": 2,
+        "p": "dēng",
+        "v": "đèn",
+        "hv": "Đăng",
+        "rad": "火",
+        "a": "/audio/v1/zh/words/c98b4d9b120c7b669591.mp3?v=ms70",
+        "mc": "free",
+        "prod": 10,
+        "up": [
+          "灯笼",
+          "灯光",
+          "红灯",
+          "灯泡",
+          "路灯",
+          "绿灯"
+        ],
+        "th": [
+          "home",
+          "travel"
+        ],
+        "mn": "Gắn với bộ hỏa (lửa / nhiệt), ghi nhớ cụm 「灯」 (dēng) = đèn.",
+        "ex": [
+          "天晚了，把房间里的灯打开吧。",
+          "tiān wǎn le, bǎ fáng jiān lǐ de dēng dǎ kāi ba.",
+          "Trời tối rồi, hãy bật đèn trong phòng lên nhé."
+        ]
+      },
+      "oldRecord": {
+        "relPath": "/audio/v1/zh/words/c98b4d9b120c7b669591.mp3",
+        "lang": "zh",
+        "atomId": "灯",
+        "purpose": "word",
+        "voiceId": "nanxu",
+        "model": "simba-3.5",
+        "bytes": 6189,
+        "sha256": "2156e55183e98011425802c711aa4d5b478c4d77ea857a538289bc672a652065",
+        "billableChars": 1,
+        "status": "ok",
+        "trimmed": "trimmed-padded",
+        "provenanceStatus": "legacy-metadata-unverified",
+        "observedProviderTag": "microsoft"
+      },
+      "record": {
+        "relPath": "/audio/v1/zh/words/9c26a33b926ac5d8abb7.mp3",
+        "lang": "zh",
+        "locale": "zh-CN",
+        "atomId": "灯",
+        "purpose": "word",
+        "audioText": "灯",
+        "expectedPronunciation": "dēng",
+        "provider": "wei-gao-human",
+        "humanRecorded": true,
+        "aiGenerated": false,
+        "sourceRecordingTitle": "File:Zh-dēng.ogg",
+        "speakerAttribution": "Wei Gao, Vion Nicolas",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Zh-d%C4%93ng.ogg",
+        "sourceDownloadURL": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Zh-d%C4%93ng.ogg",
+        "sourcePublishedSHA1": "3bcf25508460aaf78b9451d454ade4eb0a81bdbd",
+        "sourceContentGitBlobSHA1": "63b093fb70b0a8a3ed415aae0a161a8c390ac24a",
+        "sourceSHA256": "f1ac4e89a9a1f11fbf31039f6612e4bd4ab0ae8396df8031968ccedfdf0b31c3",
+        "sourceBytes": 12510,
+        "sourceLicense": "CC BY 2.0 fr",
+        "sourceLicenseURL": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+        "sourceLicenseNote": "CC BY 2.0 fr",
+        "sourceLocaleEvidence": "Exact published Mandarin source filename and unique CC-CEDICT lexical reading; no independently certified native accent.",
+        "attribution": "Shtooka Base Audio Libre de Mots Chinois 2006 Wei Gao/Vion Nicolas (CC BY 2.0 France); metadata exact word and pinyin, documented male Beijing; https://commons.wikimedia.org/wiki/File:Zh-d%C4%93ng.ogg; https://creativecommons.org/licenses/by/2.0/fr/deed.en; changes: original tempo, gain, outer silence crop as needed and 150/200ms padding; source terms retained. No endorsement implied.",
+        "modifications": {
+          "tempo": 1,
+          "noPitchShift": true,
+          "gainDb": -2.9200000000000017,
+          "cropStartSample": 5733,
+          "cropEndSample": 32193,
+          "padHeadMs": 150,
+          "padTailMs": 200,
+          "encoding": "MP3; original-tempo sample-copy before static gain"
+        },
+        "sha256": "9c26a33b926ac5d8abb79338c360e8adc942769669b1af7e51cdd83ced505d37",
+        "bytes": 16343,
+        "durationSeconds": 0.95,
+        "headSilenceSeconds": 0.22,
+        "tailSilenceSeconds": 0.2699999999999999,
+        "lufsI": -19.91,
+        "truePeakDb": -4.3,
+        "clippedRatio": 0,
+        "status": "ok",
+        "trimmed": "human-original-tempo-level-outer-silence-padded",
+        "nativeReviewed": false,
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "transcriptVerification": {
+          "status": "VERIFIED_PHONETIC_EQUIVALENCE_TWO_OFFLINE_MODELS",
+          "noPrompt": true,
+          "nativeAccentToneVerified": false,
+          "characterIdentityCertified": false,
+          "rawAndNormalized": [
+            {
+              "stage": "original",
+              "model": "base",
+              "transcript": "燈"
+            },
+            {
+              "stage": "final",
+              "model": "base",
+              "transcript": "燈"
+            },
+            {
+              "stage": "original",
+              "model": "small",
+              "transcript": "登"
+            },
+            {
+              "stage": "final",
+              "model": "small",
+              "transcript": "登"
+            }
+          ],
+          "phoneticAliasEvidence": [
+            {
+              "stage": "raw",
+              "model": "base",
+              "transcript": "燈",
+              "han": "燈",
+              "reading": "deng1",
+              "source": "CC-CEDICT unique reading in pinned 2026-12-26 dictionary snapshot"
+            },
+            {
+              "stage": "raw",
+              "model": "small",
+              "transcript": "登",
+              "han": "登",
+              "reading": "deng1",
+              "source": "CC-CEDICT unique reading in pinned 2026-12-26 dictionary snapshot"
+            },
+            {
+              "stage": "final",
+              "model": "base",
+              "transcript": "燈",
+              "han": "燈",
+              "reading": "deng1",
+              "source": "CC-CEDICT unique reading in pinned 2026-12-26 dictionary snapshot"
+            },
+            {
+              "stage": "final",
+              "model": "small",
+              "transcript": "登",
+              "han": "登",
+              "reading": "deng1",
+              "source": "CC-CEDICT unique reading in pinned 2026-12-26 dictionary snapshot"
+            }
+          ],
+          "mandarinEvidenceStatus": "isolated-f0-corroboration-v1",
+          "syllableToneCertified": false
+        }
+      },
+      "evidence": {
+        "sourceSHA256": "f1ac4e89a9a1f11fbf31039f6612e4bd4ab0ae8396df8031968ccedfdf0b31c3",
+        "finalSHA256": "9c26a33b926ac5d8abb79338c360e8adc942769669b1af7e51cdd83ced505d37",
+        "exactOrthography": true,
+        "readingSenseChecked": true,
+        "licenseChecked": true,
+        "localeChecked": true,
+        "noRepeatRaw": true,
+        "noRepeatFinal": true,
+        "noTrailingSpeech": true,
+        "noCut": true,
+        "localeEvidenceRef": "https://commons.wikimedia.org/wiki/File:Zh-d%C4%93ng.ogg",
+        "lexicalEvidenceRef": "Target unique numeric reading in frozen queue; complete exact alias lines independently verified against pinned 2026-12-26 CC-CEDICT snapshot",
+        "qaReportSHA256": "d92a2ae8ed9750855bd679b3319b539e1107007b9c5d866a95467c17cbd99054",
+        "disposition": "strict-two-model-human-source"
+      },
+      "mandarinSourceRow": {
+        "atomId": "灯",
+        "text": "灯",
+        "pinyin": "dēng",
+        "numberedPinyin": "deng1",
+        "dictionaryPinyinAlternatives": [
+          "deng1"
+        ],
+        "dictionaryExact": true,
+        "dictionaryUniqueReading": true,
+        "meaningVI": "đèn",
+        "tier": 1,
+        "ring": 2,
+        "lesson": {
+          "lessonId": "zh:r2:t1:u190",
+          "u": 190,
+          "r": 2,
+          "t": 1
+        },
+        "oldAudioUrl": "/audio/v1/zh/words/c98b4d9b120c7b669591.mp3?v=ms70",
+        "oldSha256": "2156e55183e98011425802c711aa4d5b478c4d77ea857a538289bc672a652065",
+        "oldBytes": 6189,
+        "flags": {},
+        "sourceBytes": 12510,
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Zh-d%C4%93ng.ogg",
+        "sourceAuthor": "Yue Tan, Nicolas Vion, Hugo Pierre Lopez",
+        "sourceLicense": "CC BY-SA 4.0 (Audio-CMN compiled dataset citation; original Shtooka Yue Tan CC BY-SA3 as applicable)",
+        "rank": [
+          1,
+          0,
+          0,
+          190,
+          "灯"
+        ],
+        "sourcePublishedSHA1": "3bcf25508460aaf78b9451d454ade4eb0a81bdbd",
+        "independentSourceProvenance": {
+          "schema": "independent-commons-source-v1",
+          "priorAttemptStatus": "unknown",
+          "priorFinalUnavailable": true,
+          "priorComparatorNotReplayed": true,
+          "frozenQueueSHA256": "f42b0976b70221663d647105000b28c5e3415f45a9799e2c48253495e0498873",
+          "independentReviewSHA256": "87e6f5916c8bfe6c8bf37136df54e74583ae35be27603c45f16cffeb9621d52b",
+          "priorFrozenSource": {
+            "repoCommit": "3b48e380c5eb5d23c1d3d815d52c182a812c81c8",
+            "path": "96k/hsk/cmn-灯.mp3",
+            "gitBlobSHA": "dc81663f69376811d9797ed96cd13268691c8591",
+            "bytes": 12538,
+            "author": "Yue Tan, Nicolas Vion, Hugo Pierre Lopez",
+            "uri": "https://raw.githubusercontent.com/hugolpz/audio-cmn/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E7%81%AF.mp3"
+          },
+          "candidateContentGitBlobSHA1": "63b093fb70b0a8a3ed415aae0a161a8c390ac24a",
+          "candidateSourceSHA256": "f1ac4e89a9a1f11fbf31039f6612e4bd4ab0ae8396df8031968ccedfdf0b31c3",
+          "candidateFinalSHA256": "9c26a33b926ac5d8abb79338c360e8adc942769669b1af7e51cdd83ced505d37"
+        }
+      },
+      "mandarinToneEvidence": {
+        "method": "isolated-f0-corroboration-v1",
+        "evidenceRef": "QA SHA256 d92a2ae8ed9750855bd679b3319b539e1107007b9c5d866a95467c17cbd99054",
+        "extractorVersion": "original normalized-autocorrelation 10ms + independently recomputed target-blind acoustic gate v2",
+        "independentOfTextASR": true,
+        "rawSourceSHA256": "f1ac4e89a9a1f11fbf31039f6612e4bd4ab0ae8396df8031968ccedfdf0b31c3",
+        "finalSHA256": "9c26a33b926ac5d8abb79338c360e8adc942769669b1af7e51cdd83ced505d37",
+        "exactPublishedSourceSHA1Verified": true,
+        "dualRawFinalASRPassed": true,
+        "noArtifactRawFinal": true,
+        "syllableWindowIndependentlyLocated": true,
+        "lexicalReading": "deng1",
+        "raw": {
+          "noExtraSyllables": true,
+          "uncertain": false,
+          "syllableWindowSeconds": 0.42,
+          "f0Hz": [
+            161.6,
+            160,
+            158.4,
+            158.4,
+            158.4,
+            158.4,
+            158.4,
+            160,
+            160,
+            160,
+            160,
+            161.6,
+            161.6,
+            161.6,
+            163.3,
+            163.3,
+            163.3,
+            164.9,
+            164.9,
+            164.9,
+            164.9,
+            164.9,
+            164.9,
+            164.9,
+            163.3,
+            163.3,
+            163.3,
+            163.3,
+            163.3,
+            163.3,
+            163.3,
+            163.3,
+            163.3,
+            163.3,
+            163.3,
+            163.3,
+            164.9,
+            164.9,
+            164.9,
+            166.7,
+            168.4,
+            172
+          ],
+          "mainSpan": [
+            0.2,
+            0.66
+          ],
+          "t0": 23,
+          "t1": 64,
+          "allReliableFramesRetained": true,
+          "independentSignalEvidence": {
+            "decodedPCM16kSHA256": "9db7a7657829b238ea25228231ff372c2df9ab86c9ffaaf7dcdf926be3c8222d",
+            "broadEnergyRegions": [
+              {
+                "start": 0.2,
+                "end": 0.66,
+                "peakDb": -7.816741943359375
+              }
+            ],
+            "absoluteIslands": [
+              {
+                "start": 0.2,
+                "end": 0.66,
+                "zcr": 0.043348281016442454,
+                "centroidHz": 219.6987523197295,
+                "highbandRatio": 0.003365025232594529,
+                "reliableF0Frames": 42
+              }
+            ],
+            "mainSpan": [
+              0.2,
+              0.66
+            ],
+            "t0": 23,
+            "t1": 64,
+            "allReliableF0": [
+              161.6,
+              160,
+              158.4,
+              158.4,
+              158.4,
+              158.4,
+              158.4,
+              160,
+              160,
+              160,
+              160,
+              161.6,
+              161.6,
+              161.6,
+              163.3,
+              163.3,
+              163.3,
+              164.9,
+              164.9,
+              164.9,
+              164.9,
+              164.9,
+              164.9,
+              164.9,
+              163.3,
+              163.3,
+              163.3,
+              163.3,
+              163.3,
+              163.3,
+              163.3,
+              163.3,
+              163.3,
+              163.3,
+              163.3,
+              163.3,
+              164.9,
+              164.9,
+              164.9,
+              166.7,
+              168.4,
+              172
+            ],
+            "voicedCoverage": 1,
+            "early": -0.3534346294436449,
+            "mid": 0.08439964725463289,
+            "late": 0,
+            "first20": -0.5274294657850238,
+            "last20": 0.16879929450926578,
+            "iqr": 0.34997040822807024,
+            "maxJump": 0.3661971182767717,
+            "repeatCorrelation": 0.3838967978954315,
+            "pcmMetrics": {
+              "seconds": 0.9,
+              "spans45": [
+                [
+                  0.2,
+                  0.66
+                ]
+              ],
+              "spans35": [
+                [
+                  0.2,
+                  0.66
+                ]
+              ],
+              "leading": 0.2,
+              "trailing": 0.24,
+              "LUFS": -16.58,
+              "truePeak": -0.96,
+              "peakDBFS": -0.9733939170837402,
+              "clippedRatio": 0
+            }
+          }
+        },
+        "final": {
+          "noExtraSyllables": true,
+          "uncertain": false,
+          "syllableWindowSeconds": 0.42,
+          "f0Hz": [
+            161.6,
+            160,
+            158.4,
+            158.4,
+            158.4,
+            158.4,
+            158.4,
+            160,
+            160,
+            160,
+            160,
+            161.6,
+            161.6,
+            161.6,
+            163.3,
+            163.3,
+            163.3,
+            164.9,
+            164.9,
+            164.9,
+            164.9,
+            164.9,
+            164.9,
+            164.9,
+            163.3,
+            163.3,
+            163.3,
+            163.3,
+            163.3,
+            163.3,
+            163.3,
+            163.3,
+            163.3,
+            163.3,
+            163.3,
+            163.3,
+            164.9,
+            164.9,
+            164.9,
+            166.7,
+            168.4,
+            172
+          ],
+          "mainSpan": [
+            0.22,
+            0.68
+          ],
+          "t0": 25,
+          "t1": 66,
+          "allReliableFramesRetained": true,
+          "independentSignalEvidence": {
+            "decodedPCM16kSHA256": "de78e054ab81d39cfeb8d1a2aa731262db693796ce7d97b8686ca239627d60af",
+            "broadEnergyRegions": [
+              {
+                "start": 0.22,
+                "end": 0.68,
+                "peakDb": -11.177484512329102
+              }
+            ],
+            "absoluteIslands": [
+              {
+                "start": 0.22,
+                "end": 0.68,
+                "zcr": 0.04389183312950129,
+                "centroidHz": 219.6413246190149,
+                "highbandRatio": 0.003356664579886609,
+                "reliableF0Frames": 42
+              }
+            ],
+            "mainSpan": [
+              0.22,
+              0.68
+            ],
+            "t0": 25,
+            "t1": 66,
+            "allReliableF0": [
+              161.6,
+              160,
+              158.4,
+              158.4,
+              158.4,
+              158.4,
+              158.4,
+              160,
+              160,
+              160,
+              160,
+              161.6,
+              161.6,
+              161.6,
+              163.3,
+              163.3,
+              163.3,
+              164.9,
+              164.9,
+              164.9,
+              164.9,
+              164.9,
+              164.9,
+              164.9,
+              163.3,
+              163.3,
+              163.3,
+              163.3,
+              163.3,
+              163.3,
+              163.3,
+              163.3,
+              163.3,
+              163.3,
+              163.3,
+              163.3,
+              164.9,
+              164.9,
+              164.9,
+              166.7,
+              168.4,
+              172
+            ],
+            "voicedCoverage": 1,
+            "early": -0.3534346294436449,
+            "mid": 0.08439964725463289,
+            "late": 0,
+            "first20": -0.5274294657850238,
+            "last20": 0.16879929450926578,
+            "iqr": 0.34997040822807024,
+            "maxJump": 0.3661971182767717,
+            "repeatCorrelation": 0.38381996750831604,
+            "pcmMetrics": {
+              "seconds": 0.95,
+              "spans45": [
+                [
+                  0.22,
+                  0.68
+                ]
+              ],
+              "spans35": [
+                [
+                  0.22,
+                  0.67
+                ]
+              ],
+              "leading": 0.22,
+              "trailing": 0.2699999999999999,
+              "LUFS": -19.91,
+              "truePeak": -4.3,
+              "peakDBFS": -4.3119282722473145,
+              "clippedRatio": 0
+            }
+          }
+        }
+      },
+      "mandarinAliases": {
+        "燈": {
+          "reading": "deng1",
+          "source": "CC-CEDICT unique reading in pinned 2026-12-26 dictionary snapshot",
+          "dictionary": {
+            "gzipSHA256": "88c6ce86e77ebb8c53bafd25c1ecf0be8b4977e14cbc70c98a69abcd9a669f60",
+            "plaintextSHA256": "aae3c23776e75fb717b80a6b3b19700d05a2067a6abced73822ff2945b91416d",
+            "revision": "2026-12-26T07:49:28Z",
+            "source": "https://www.mdbg.net/chinese/dictionary?page=cc-cedict",
+            "license": "CC BY-SA 4.0"
+          },
+          "exactLines": [
+            "燈 灯 [deng1] /lamp/light/lantern/CL:盞|盏[zhan3]/"
+          ]
+        },
+        "登": {
+          "reading": "deng1",
+          "source": "CC-CEDICT unique reading in pinned 2026-12-26 dictionary snapshot",
+          "dictionary": {
+            "gzipSHA256": "88c6ce86e77ebb8c53bafd25c1ecf0be8b4977e14cbc70c98a69abcd9a669f60",
+            "plaintextSHA256": "aae3c23776e75fb717b80a6b3b19700d05a2067a6abced73822ff2945b91416d",
+            "revision": "2026-12-26T07:49:28Z",
+            "source": "https://www.mdbg.net/chinese/dictionary?page=cc-cedict",
+            "license": "CC BY-SA 4.0"
+          },
+          "exactLines": [
+            "登 登 [deng1] /to scale (a height)/to ascend/to mount/to publish or record/to enter (e.g. in a register)/to press down with the foot/to step or tread on/to put on (shoes or trousers) (dialect)/to be gathered and taken to the threshing ground (old)/"
+          ]
+        }
+      },
+      "after": {
+        "t": 1,
+        "r": 2,
+        "p": "dēng",
+        "v": "đèn",
+        "hv": "Đăng",
+        "rad": "火",
+        "a": "/audio/v1/zh/words/9c26a33b926ac5d8abb7.mp3?v=human-9c26a33b926a",
+        "mc": "free",
+        "prod": 10,
+        "up": [
+          "灯笼",
+          "灯光",
+          "红灯",
+          "灯泡",
+          "路灯",
+          "绿灯"
+        ],
+        "th": [
+          "home",
+          "travel"
+        ],
+        "mn": "Gắn với bộ hỏa (lửa / nhiệt), ghi nhớ cụm 「灯」 (dēng) = đèn.",
+        "ex": [
+          "天晚了，把房间里的灯打开吧。",
+          "tiān wǎn le, bǎ fáng jiān lǐ de dēng dǎ kāi ba.",
+          "Trời tối rồi, hãy bật đèn trong phòng lên nhé."
+        ],
+        "audioVerification": "human-recorded-text-verified-needs-native-review",
+        "retiredAudioPaths": [
+          "/audio/v1/zh/words/c98b4d9b120c7b669591.mp3"
+        ]
+      }
+    },
+    {
+      "lang": "zh",
+      "id": "桥",
+      "action": "replace",
+      "reason": "human-preference",
+      "before": {
+        "t": 1,
+        "r": 4,
+        "p": "qiáo",
+        "v": "cầu",
+        "hv": "Kiều",
+        "rad": "木",
+        "a": "/audio/v1/zh/words/7acb033ad8545907f08d.mp3?v=ms70",
+        "mc": "free",
+        "prod": 3,
+        "up": [
+          "桥梁",
+          "天桥",
+          "立交桥"
+        ],
+        "th": [
+          "travel"
+        ],
+        "ex": [
+          "今天我们学会了「桥」。",
+          "jīn tiān wǒ men xué huì le qiáo.",
+          "Hôm nay chúng ta đã học được chữ「桥」(cầu)."
+        ]
+      },
+      "oldRecord": {
+        "relPath": "/audio/v1/zh/words/7acb033ad8545907f08d.mp3",
+        "lang": "zh",
+        "atomId": "桥",
+        "purpose": "word",
+        "voiceId": "nanxu",
+        "model": "simba-3.5",
+        "bytes": 7149,
+        "sha256": "f40bf0bd396fbd643c9b11089ff042f80e9a82be680c8e7064c81b262b24caeb",
+        "billableChars": 1,
+        "trimmed": "trimmed-padded",
+        "status": "ok",
+        "provenanceStatus": "legacy-metadata-unverified",
+        "observedProviderTag": "microsoft"
+      },
+      "record": {
+        "relPath": "/audio/v1/zh/words/9be210f639b0929bd598.mp3",
+        "lang": "zh",
+        "locale": "zh-CN",
+        "atomId": "桥",
+        "purpose": "word",
+        "audioText": "桥",
+        "expectedPronunciation": "qiáo",
+        "provider": "wei-gao-human",
+        "humanRecorded": true,
+        "aiGenerated": false,
+        "sourceRecordingTitle": "File:Zh-qiáo.ogg",
+        "speakerAttribution": "Wei Gao, Vion Nicolas",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Zh-qi%C3%A1o.ogg",
+        "sourceDownloadURL": "https://upload.wikimedia.org/wikipedia/commons/1/15/Zh-qi%C3%A1o.ogg",
+        "sourcePublishedSHA1": "ccdcbe58beb9a973c80bf919bbd45a429c77ecc1",
+        "sourceContentGitBlobSHA1": "e029de3d0a2886bf20c59cc3bfd9f549ee7f177e",
+        "sourceSHA256": "73f0ed1aad3d2d4bb1a5f158fc41514661a0d4a0e6676b73d126b14050f059e0",
+        "sourceBytes": 13886,
+        "sourceLicense": "CC BY 2.0 fr",
+        "sourceLicenseURL": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+        "sourceLicenseNote": "CC BY 2.0 fr",
+        "sourceLocaleEvidence": "Exact published Mandarin source filename and unique CC-CEDICT lexical reading; no independently certified native accent.",
+        "attribution": "Shtooka Base Audio Libre de Mots Chinois 2006 Wei Gao/Vion Nicolas (CC BY 2.0 France); metadata exact word and pinyin, documented male Beijing; https://commons.wikimedia.org/wiki/File:Zh-qi%C3%A1o.ogg; https://creativecommons.org/licenses/by/2.0/fr/deed.en; changes: original tempo, gain, outer silence crop as needed and 150/200ms padding; source terms retained. No endorsement implied.",
+        "modifications": {
+          "tempo": 1,
+          "noPitchShift": true,
+          "gainDb": -2.34,
+          "cropStartSample": 3087,
+          "cropEndSample": 44982,
+          "padHeadMs": 150,
+          "padTailMs": 200,
+          "encoding": "MP3; original-tempo sample-copy before static gain"
+        },
+        "sha256": "9be210f639b0929bd598f329e62c52d9a05aaf54b2e686cc0c857d873c378807",
+        "bytes": 21776,
+        "durationSeconds": 1.3,
+        "headSilenceSeconds": 0.25,
+        "tailSilenceSeconds": 0.39,
+        "lufsI": -20.42,
+        "truePeakDb": -4.11,
+        "clippedRatio": 0,
+        "status": "ok",
+        "trimmed": "human-original-tempo-level-outer-silence-padded",
+        "nativeReviewed": false,
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "transcriptVerification": {
+          "status": "VERIFIED_PHONETIC_EQUIVALENCE_TWO_OFFLINE_MODELS",
+          "noPrompt": true,
+          "nativeAccentToneVerified": false,
+          "characterIdentityCertified": false,
+          "rawAndNormalized": [
+            {
+              "stage": "original",
+              "model": "base",
+              "transcript": "喬"
+            },
+            {
+              "stage": "final",
+              "model": "base",
+              "transcript": "喬"
+            },
+            {
+              "stage": "original",
+              "model": "small",
+              "transcript": "瞧"
+            },
+            {
+              "stage": "final",
+              "model": "small",
+              "transcript": "瞧"
+            }
+          ],
+          "phoneticAliasEvidence": [
+            {
+              "stage": "raw",
+              "model": "base",
+              "transcript": "喬",
+              "han": "喬",
+              "reading": "qiao2",
+              "source": "CC-CEDICT unique reading in pinned 2026-12-26 dictionary snapshot"
+            },
+            {
+              "stage": "raw",
+              "model": "small",
+              "transcript": "瞧",
+              "han": "瞧",
+              "reading": "qiao2",
+              "source": "CC-CEDICT unique reading in pinned 2026-12-26 dictionary snapshot"
+            },
+            {
+              "stage": "final",
+              "model": "base",
+              "transcript": "喬",
+              "han": "喬",
+              "reading": "qiao2",
+              "source": "CC-CEDICT unique reading in pinned 2026-12-26 dictionary snapshot"
+            },
+            {
+              "stage": "final",
+              "model": "small",
+              "transcript": "瞧",
+              "han": "瞧",
+              "reading": "qiao2",
+              "source": "CC-CEDICT unique reading in pinned 2026-12-26 dictionary snapshot"
+            }
+          ],
+          "mandarinEvidenceStatus": "isolated-f0-corroboration-v1",
+          "syllableToneCertified": false
+        }
+      },
+      "evidence": {
+        "sourceSHA256": "73f0ed1aad3d2d4bb1a5f158fc41514661a0d4a0e6676b73d126b14050f059e0",
+        "finalSHA256": "9be210f639b0929bd598f329e62c52d9a05aaf54b2e686cc0c857d873c378807",
+        "exactOrthography": true,
+        "readingSenseChecked": true,
+        "licenseChecked": true,
+        "localeChecked": true,
+        "noRepeatRaw": true,
+        "noRepeatFinal": true,
+        "noTrailingSpeech": true,
+        "noCut": true,
+        "localeEvidenceRef": "https://commons.wikimedia.org/wiki/File:Zh-qi%C3%A1o.ogg",
+        "lexicalEvidenceRef": "Target unique numeric reading in frozen queue; complete exact alias lines independently verified against pinned 2026-12-26 CC-CEDICT snapshot",
+        "qaReportSHA256": "d92a2ae8ed9750855bd679b3319b539e1107007b9c5d866a95467c17cbd99054",
+        "disposition": "strict-two-model-human-source"
+      },
+      "mandarinSourceRow": {
+        "atomId": "桥",
+        "text": "桥",
+        "pinyin": "qiáo",
+        "numberedPinyin": "qiao2",
+        "dictionaryPinyinAlternatives": [
+          "qiao2"
+        ],
+        "dictionaryExact": true,
+        "dictionaryUniqueReading": true,
+        "meaningVI": "cầu",
+        "tier": 1,
+        "ring": 4,
+        "lesson": {
+          "lessonId": "zh:r4:t1:u835",
+          "u": 835,
+          "r": 4,
+          "t": 1
+        },
+        "oldAudioUrl": "/audio/v1/zh/words/7acb033ad8545907f08d.mp3?v=ms70",
+        "oldSha256": "f40bf0bd396fbd643c9b11089ff042f80e9a82be680c8e7064c81b262b24caeb",
+        "oldBytes": 7149,
+        "flags": {},
+        "sourceBytes": 13886,
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/1/15/Zh-qi%C3%A1o.ogg",
+        "sourceAuthor": "Yue Tan, Nicolas Vion, Hugo Pierre Lopez",
+        "sourceLicense": "CC BY-SA 4.0 (Audio-CMN compiled dataset citation; original Shtooka Yue Tan CC BY-SA3 as applicable)",
+        "rank": [
+          1,
+          0,
+          0,
+          835,
+          "桥"
+        ],
+        "sourcePublishedSHA1": "ccdcbe58beb9a973c80bf919bbd45a429c77ecc1",
+        "independentSourceProvenance": {
+          "schema": "independent-commons-source-v1",
+          "priorAttemptStatus": "unknown",
+          "priorFinalUnavailable": true,
+          "priorComparatorNotReplayed": true,
+          "frozenQueueSHA256": "f42b0976b70221663d647105000b28c5e3415f45a9799e2c48253495e0498873",
+          "independentReviewSHA256": "87e6f5916c8bfe6c8bf37136df54e74583ae35be27603c45f16cffeb9621d52b",
+          "priorFrozenSource": {
+            "repoCommit": "3b48e380c5eb5d23c1d3d815d52c182a812c81c8",
+            "path": "96k/hsk/cmn-桥.mp3",
+            "gitBlobSHA": "b31e1771e0331d7352df9195f5e268399ceee932",
+            "bytes": 14419,
+            "author": "Yue Tan, Nicolas Vion, Hugo Pierre Lopez",
+            "uri": "https://raw.githubusercontent.com/hugolpz/audio-cmn/3b48e380c5eb5d23c1d3d815d52c182a812c81c8/96k/hsk/cmn-%E6%A1%A5.mp3"
+          },
+          "candidateContentGitBlobSHA1": "e029de3d0a2886bf20c59cc3bfd9f549ee7f177e",
+          "candidateSourceSHA256": "73f0ed1aad3d2d4bb1a5f158fc41514661a0d4a0e6676b73d126b14050f059e0",
+          "candidateFinalSHA256": "9be210f639b0929bd598f329e62c52d9a05aaf54b2e686cc0c857d873c378807"
+        }
+      },
+      "mandarinToneEvidence": {
+        "method": "isolated-f0-corroboration-v1",
+        "evidenceRef": "QA SHA256 d92a2ae8ed9750855bd679b3319b539e1107007b9c5d866a95467c17cbd99054",
+        "extractorVersion": "original normalized-autocorrelation 10ms + independently recomputed target-blind acoustic gate v2",
+        "independentOfTextASR": true,
+        "rawSourceSHA256": "73f0ed1aad3d2d4bb1a5f158fc41514661a0d4a0e6676b73d126b14050f059e0",
+        "finalSHA256": "9be210f639b0929bd598f329e62c52d9a05aaf54b2e686cc0c857d873c378807",
+        "exactPublishedSourceSHA1Verified": true,
+        "dualRawFinalASRPassed": true,
+        "noArtifactRawFinal": true,
+        "syllableWindowIndependentlyLocated": true,
+        "lexicalReading": "qiao2",
+        "raw": {
+          "noExtraSyllables": true,
+          "uncertain": false,
+          "syllableWindowSeconds": 0.38,
+          "f0Hz": [
+            124,
+            117.6,
+            114.3,
+            111.1,
+            110.3,
+            110.3,
+            109.6,
+            107.4,
+            106,
+            105.3,
+            103.9,
+            103.9,
+            103.9,
+            104.6,
+            105.3,
+            106,
+            106.7,
+            107.4,
+            108.8,
+            110.3,
+            111.9,
+            113.5,
+            115.1,
+            116.8,
+            117.6,
+            119.4,
+            123.1,
+            125,
+            127,
+            130.1,
+            133.3,
+            135.6,
+            136.8,
+            140.4,
+            144.1,
+            146.8,
+            149.5,
+            152.4
+          ],
+          "mainSpan": [
+            0.16,
+            0.83
+          ],
+          "t0": 41,
+          "t1": 78,
+          "allReliableFramesRetained": true,
+          "independentSignalEvidence": {
+            "decodedPCM16kSHA256": "0c04fa9b5d5a8205689c465e28a59c72e6c6760f4733e85d9f74e04f9ec12a34",
+            "broadEnergyRegions": [
+              {
+                "start": 0.16,
+                "end": 0.86,
+                "peakDb": -11.846471786499023
+              }
+            ],
+            "absoluteIslands": [
+              {
+                "start": 0.14,
+                "end": 0.15,
+                "zcr": 0.34591194968553457,
+                "centroidHz": 3806.3972027631644,
+                "highbandRatio": 0.8378991463048677,
+                "reliableF0Frames": 0
+              },
+              {
+                "start": 0.16,
+                "end": 0.83,
+                "zcr": 0.2274465901669932,
+                "centroidHz": 736.5261797802215,
+                "highbandRatio": 0.07931944990712061,
+                "reliableF0Frames": 38
+              }
+            ],
+            "mainSpan": [
+              0.16,
+              0.83
+            ],
+            "t0": 41,
+            "t1": 78,
+            "allReliableF0": [
+              124,
+              117.6,
+              114.3,
+              111.1,
+              110.3,
+              110.3,
+              109.6,
+              107.4,
+              106,
+              105.3,
+              103.9,
+              103.9,
+              103.9,
+              104.6,
+              105.3,
+              106,
+              106.7,
+              107.4,
+              108.8,
+              110.3,
+              111.9,
+              113.5,
+              115.1,
+              116.8,
+              117.6,
+              119.4,
+              123.1,
+              125,
+              127,
+              130.1,
+              133.3,
+              135.6,
+              136.8,
+              140.4,
+              144.1,
+              146.8,
+              149.5,
+              152.4
+            ],
+            "voicedCoverage": 1,
+            "early": -0.6111294291858875,
+            "mid": -0.7930702854932696,
+            "late": 3.0190731771387838,
+            "first20": -0.43090716382824046,
+            "last20": 4.071631061599627,
+            "iqr": 2.8333128377591508,
+            "maxJump": 0.9174247252544784,
+            "repeatCorrelation": 0.05220702290534973,
+            "pcmMetrics": {
+              "seconds": 1.05,
+              "spans45": [
+                [
+                  0.14,
+                  0.15
+                ],
+                [
+                  0.16,
+                  0.83
+                ]
+              ],
+              "spans35": [
+                [
+                  0.18,
+                  0.82
+                ]
+              ],
+              "leading": 0.14,
+              "trailing": 0.22000000000000008,
+              "LUFS": -17.16,
+              "truePeak": -1.26,
+              "peakDBFS": -1.838263988494873,
+              "clippedRatio": 0
+            }
+          }
+        },
+        "final": {
+          "noExtraSyllables": true,
+          "uncertain": false,
+          "syllableWindowSeconds": 0.38,
+          "f0Hz": [
+            124,
+            117.6,
+            114.3,
+            111.1,
+            110.3,
+            110.3,
+            109.6,
+            107.4,
+            106,
+            105.3,
+            103.9,
+            103.9,
+            103.9,
+            104.6,
+            105.3,
+            106,
+            106.7,
+            107.4,
+            108.8,
+            110.3,
+            111.9,
+            113.5,
+            115.1,
+            116.8,
+            117.6,
+            119.4,
+            123.1,
+            125,
+            127,
+            130.1,
+            133.3,
+            135.6,
+            136.8,
+            140.4,
+            144.1,
+            146.8,
+            149.5,
+            152.4
+          ],
+          "mainSpan": [
+            0.25,
+            0.91
+          ],
+          "t0": 49,
+          "t1": 86,
+          "allReliableFramesRetained": true,
+          "independentSignalEvidence": {
+            "decodedPCM16kSHA256": "e683e820f9bf8efead906f86510b5c5c3da26f14b281a2c20291660340f8db9d",
+            "broadEnergyRegions": [
+              {
+                "start": 0.24,
+                "end": 0.94,
+                "peakDb": -14.631874084472656
+              }
+            ],
+            "absoluteIslands": [
+              {
+                "start": 0.25,
+                "end": 0.91,
+                "zcr": 0.22350601382706695,
+                "centroidHz": 706.939692021313,
+                "highbandRatio": 0.06924985191645018,
+                "reliableF0Frames": 38
+              }
+            ],
+            "mainSpan": [
+              0.25,
+              0.91
+            ],
+            "t0": 49,
+            "t1": 86,
+            "allReliableF0": [
+              124,
+              117.6,
+              114.3,
+              111.1,
+              110.3,
+              110.3,
+              109.6,
+              107.4,
+              106,
+              105.3,
+              103.9,
+              103.9,
+              103.9,
+              104.6,
+              105.3,
+              106,
+              106.7,
+              107.4,
+              108.8,
+              110.3,
+              111.9,
+              113.5,
+              115.1,
+              116.8,
+              117.6,
+              119.4,
+              123.1,
+              125,
+              127,
+              130.1,
+              133.3,
+              135.6,
+              136.8,
+              140.4,
+              144.1,
+              146.8,
+              149.5,
+              152.4
+            ],
+            "voicedCoverage": 1,
+            "early": -0.6111294291858875,
+            "mid": -0.7930702854932696,
+            "late": 3.0190731771387838,
+            "first20": -0.43090716382824046,
+            "last20": 4.071631061599627,
+            "iqr": 2.8333128377591508,
+            "maxJump": 0.9174247252544784,
+            "repeatCorrelation": 0.0692482516169548,
+            "pcmMetrics": {
+              "seconds": 1.3,
+              "spans45": [
+                [
+                  0.25,
+                  0.91
+                ]
+              ],
+              "spans35": [
+                [
+                  0.27,
+                  0.45
+                ],
+                [
+                  0.48,
+                  0.9
+                ]
+              ],
+              "leading": 0.25,
+              "trailing": 0.39,
+              "LUFS": -20.42,
+              "truePeak": -4.11,
+              "peakDBFS": -4.644521713256836,
+              "clippedRatio": 0
+            }
+          }
+        }
+      },
+      "mandarinAliases": {
+        "喬": {
+          "reading": "qiao2",
+          "source": "CC-CEDICT unique reading in pinned 2026-12-26 dictionary snapshot",
+          "dictionary": {
+            "gzipSHA256": "88c6ce86e77ebb8c53bafd25c1ecf0be8b4977e14cbc70c98a69abcd9a669f60",
+            "plaintextSHA256": "aae3c23776e75fb717b80a6b3b19700d05a2067a6abced73822ff2945b91416d",
+            "revision": "2026-12-26T07:49:28Z",
+            "source": "https://www.mdbg.net/chinese/dictionary?page=cc-cedict",
+            "license": "CC BY-SA 4.0"
+          },
+          "exactLines": [
+            "喬 乔 [Qiao2] /surname Qiao/",
+            "喬 乔 [qiao2] /tall/"
+          ]
+        },
+        "瞧": {
+          "reading": "qiao2",
+          "source": "CC-CEDICT unique reading in pinned 2026-12-26 dictionary snapshot",
+          "dictionary": {
+            "gzipSHA256": "88c6ce86e77ebb8c53bafd25c1ecf0be8b4977e14cbc70c98a69abcd9a669f60",
+            "plaintextSHA256": "aae3c23776e75fb717b80a6b3b19700d05a2067a6abced73822ff2945b91416d",
+            "revision": "2026-12-26T07:49:28Z",
+            "source": "https://www.mdbg.net/chinese/dictionary?page=cc-cedict",
+            "license": "CC BY-SA 4.0"
+          },
+          "exactLines": [
+            "瞧 瞧 [qiao2] /to look at/to see/to see (a doctor)/to visit/"
+          ]
+        }
+      },
+      "after": {
+        "t": 1,
+        "r": 4,
+        "p": "qiáo",
+        "v": "cầu",
+        "hv": "Kiều",
+        "rad": "木",
+        "a": "/audio/v1/zh/words/9be210f639b0929bd598.mp3?v=human-9be210f639b0",
+        "mc": "free",
+        "prod": 3,
+        "up": [
+          "桥梁",
+          "天桥",
+          "立交桥"
+        ],
+        "th": [
+          "travel"
+        ],
+        "ex": [
+          "今天我们学会了「桥」。",
+          "jīn tiān wǒ men xué huì le qiáo.",
+          "Hôm nay chúng ta đã học được chữ「桥」(cầu)."
+        ],
+        "audioVerification": "human-recorded-text-verified-needs-native-review",
+        "retiredAudioPaths": [
+          "/audio/v1/zh/words/7acb033ad8545907f08d.mp3"
+        ]
+      }
+    }
+  ],
+  "oldManifestSHA": "df99f964f48a551b897f88ccea3d0f7b1549126974f69be29573e98005381cb8",
+  "oldManifestFileSHA": "543fa654a9ee054cc429cd42b1ea951174b2b90d4ebe3baa1d720fb80863ea6d",
+  "oldManifestEntriesSHA": "d94538423e0577629f574fad514faea802419f4249bfe5e3319b14f64df1a1c4",
+  "newManifestSHA": "f6b2cbf15929cd4a00b0640f7617595394afe583e2bc1cd3b00a04ac0076ac61",
+  "oldHeader": {
+    "totalFiles": 33427,
+    "trimmedFiles": 31327,
+    "updatedAt": "2026-12-27T00:46:52Z"
+  },
+  "publicNewManifestFileSHA": "c08815d36cc75fa1e03ceeff6a02f90c9da839ba3990e31798c6b38529c0cb1a",
+  "sourceRepoCommit": "9f5c3287ff5ea9582d1e53212395fc7c7b5feffd",
+  "sourceProofSHA256": "0137f72e620b78145119c4ca8add386e05a633efd553fe28470ec0a36504a291"
+}

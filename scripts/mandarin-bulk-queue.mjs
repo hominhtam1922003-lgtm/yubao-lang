@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {PINNED_ALIAS_SOURCE,verifyPinnedAlias} from './mandarin-independent-wei.mjs';
 import {createHash} from 'node:crypto';
 const sha=(b,n='sha256')=>createHash(n).update(b).digest('hex');
 const sourceCommit='3b48e380c5eb5d23c1d3d815d52c182a812c81c8';
@@ -122,7 +123,7 @@ export function verifySingleSyllableASR(q,transcripts,aliases){
    }
    let p;
    if(han===q.text)p=q.numberedPinyin;
-   else {const a=aliases[han];assert.ok(a&&a.source==='CC-CEDICT unique reading in frozen metadata queue','alias lacks unique authoritative reading');p=a.reading;aliasSource=a.source;}
+   else {const a=aliases[han];assert.ok(a,'alias lacks unique authoritative reading');if(a.source===PINNED_ALIAS_SOURCE)p=verifyPinnedAlias(q,han,a);else {assert.equal(a.source,'CC-CEDICT unique reading in frozen metadata queue','alias lacks unique authoritative reading');p=a.reading;}aliasSource=a.source;}
    assert.equal(p,q.numberedPinyin,'non-equivalent tone or syllable');
    used.push({stage,model:x.model,transcript:x.transcript,han,reading:p,source:aliasSource});
   }

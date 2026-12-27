@@ -27,4 +27,68 @@ for(const [name,mut] of [['pitch shifted',e=>e.finalF0=e.finalF0.map(x=>({...x,h
 test('sandhi compound hold even stable',()=>{const e=cEvidence();e.lexicalReading='bu4 da4';assert.throws(()=>verifyCompoundSourceTextStability(sq('不大','bu4 da4'),e))});const pairQ=sq('大学','da4 xue2'),pair={simplified:'大学',traditional:'大學',reading:'da4 xue2',sourceRef:'fixture',exactDictionaryLine:'大學 大学 [da4 xue2]',dictionarySHA256:'a'.repeat(64)};
 test('exact dictionary trad/simp pair only, no broad conversion',()=>assert.equal(verifyWholeWordASR(pairQ,asr(['大學','大学','大學','大学']),pair).status,'VERIFIED_EXACT_LEXICAL_PAIR_TWO_OFFLINE_MODELS'));
 test('unrelated compound holds',()=>assert.throws(()=>verifyWholeWordASR(pairQ,asr(['大學','大学','風雪','大学']),pair)));
-test('unsupported pair metadata holds',()=>assert.throws(()=>verifyWholeWordASR(pairQ,asr(['大學','大学','大學','大学']),{...pair,reading:'da4 xue4'})));
+test('unsupported pair metadata holds',()=>assert.throws(()=>verifyWholeWordASR(pairQ,asr(['大學','大学','大學','大学']),{...pair,reading:'da4 xue4'})));import fs from 'node:fs';
+import {verifyPinnedAlias,verifyIndependentWeiProof,buildPinnedDictionaryAliasMap} from '../scripts/mandarin-independent-wei.mjs';
+import {planBulk,reverseBulk} from '../scripts/bulk-human-plan.mjs';
+const proof028=JSON.parse(fs.readFileSync(new URL('./fixtures/mandarin-human-bulk-public-028.json',import.meta.url)));
+const e028=proof028.entries;
+const copied=structuredClone;
+const observations=e=>e.record.transcriptVerification.rawAndNormalized.map(x=>({...x,variant:x.stage==='original'?'raw':'final'}));
+test('proof028 independent-source provenance and pinned single-syllable aliases verify exact two',()=>{
+ assert.deepEqual(e028.map(e=>e.id).sort(),['\u706f','\u6865'].sort());
+ for(const e of e028){
+  const q=e.mandarinSourceRow,p=q.independentSourceProvenance;assert.equal(q.sourceDistinctFromHeld,undefined);assert.equal(p.priorAttemptStatus,'unknown');assert.equal(p.priorFinalUnavailable,true);assert.equal(p.priorComparatorNotReplayed,true);
+  assert.equal(verifyIndependentWeiProof(q,e.record),true);
+  const as=verifySingleSyllableASR(q,observations(e),e.mandarinAliases);assert.equal(as.status,'VERIFIED_PHONETIC_EQUIVALENCE_TWO_OFFLINE_MODELS');assert.equal(as.characterIdentityCertified,false);
+  assert.equal(verifyIsolatedPitchCorroboration(q,e.mandarinToneEvidence).nativeReviewed,false);
+ }
+});
+test('proof028 independent provenance fails closed on false status, missing or equal blob, duplicate identity',()=>{
+ const e=e028[0];
+ for(const mut of [
+  q=>q.independentSourceProvenance.priorAttemptStatus='HOLD',
+  q=>delete q.independentSourceProvenance.priorAttemptStatus,
+  q=>delete q.independentSourceProvenance.priorFrozenSource.gitBlobSHA,
+  q=>q.independentSourceProvenance.candidateContentGitBlobSHA1=q.independentSourceProvenance.priorFrozenSource.gitBlobSHA,
+  q=>q.independentSourceProvenance.priorFrozenSource.uri='https://upload.wikimedia.org/wikipedia/commons/a/a.ogg',
+  q=>q.independentSourceProvenance.priorComparatorNotReplayed=false,
+  q=>q.independentSourceProvenance.priorFinalUnavailable=false,
+  q=>q.sourceDistinctFromHeld=true,
+  q=>q.priorHeldFinalSHA='0'.repeat(64),
+  q=>q.independentSourceProvenance.independentReviewSHA256='0'.repeat(64),
+  q=>q.independentSourceProvenance.candidateFinalSHA256=e.oldRecord.sha256,
+ ]){const q=copied(e.mandarinSourceRow);mut(q);assert.throws(()=>verifyIndependentWeiProof(q,e.record))}
+ const duplicate=copied(e.record);duplicate.sha256=e.oldRecord.sha256;assert.throws(()=>verifyIndependentWeiProof(e.mandarinSourceRow,duplicate));
+ const equalSource=copied(e.record);equalSource.sourceSHA256=e028[1].record.sourceSHA256;assert.throws(()=>verifyIndependentWeiProof(e.mandarinSourceRow,equalSource));
+});
+test('proof028 pinned dictionary alias rejects incomplete, wrong tone, ambiguous, digit and compound',()=>{
+ const e=e028[1],q=e.mandarinSourceRow,tokens=observations(e),keys=Object.keys(e.mandarinAliases),token=keys.find(k=>e.mandarinAliases[k].exactLines.length>1);
+ assert.ok(token);
+ for(const mut of [
+  a=>a[token].exactLines.pop(),
+  a=>a[token].reading='qiao3',
+  a=>a[token].exactLines.push(token+' '+token+' [qiao3] /extra/'),
+  a=>a[token].dictionary.gzipSHA256='0'.repeat(64),
+  a=>delete a[token]
+ ]){const map=copied(e.mandarinAliases);mut(map);assert.throws(()=>verifySingleSyllableASR(q,tokens,map));}
+ assert.throws(()=>verifySingleSyllableASR({...q,text:'\u533b\u751f',numberedPinyin:'yi1 sheng1',dictionaryPinyinAlternatives:['yi1 sheng1']},tokens,e.mandarinAliases));
+ assert.throws(()=>verifySingleSyllableASR({...q,numberedPinyin:'qiao5',dictionaryPinyinAlternatives:['qiao5']},tokens,e.mandarinAliases));
+ assert.throws(()=>verifySingleSyllableASR(q,tokens.map((x,i)=>i===0?{...x,transcript:'2'}:x),e.mandarinAliases));
+ assert.throws(()=>verifySingleSyllableASR(q,tokens.map((x,i)=>i===0?{...x,transcript:token+token}:x),e.mandarinAliases));
+ assert.throws(()=>verifySingleSyllableASR(q,tokens.map((x,i)=>i===0?{...x,transcript:'\u706f'}:x),e.mandarinAliases));
+ assert.throws(()=>buildPinnedDictionaryAliasMap(Buffer.from('not pinned')));
+});
+test('proof028 original physical no-repeat/edge/tone guards and golden inverse remain fail closed',()=>{
+ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url)), manifest=JSON.parse(read('public/data/audio-manifest.json')), raw={};
+ for(const k of ['zh','en','en-AU','ja','ko','th','de','fr'])raw[k]=read('public/data/'+k+'-world-compiled.json');
+ const stat=p=>{const b=read('public'+p);return {sha256:createHash('sha256').update(b).digest('hex'),bytes:b.length}};
+ const prev=reverseBulk(raw,manifest,proof028,stat);const sourceRaw=prev.raw;const sourceManifest=prev.manifest;const manifestRaw=Buffer.concat([Buffer.from(JSON.stringify(sourceManifest)),Buffer.from('\n')]);
+ const ledger={schemaVersion:1,base:proof028.base,oldCorpusSHA:{zh:proof028.languages.zh.beforeSHA},oldManifestSHA:proof028.oldManifestFileSHA,releaseUtc:manifest.updatedAt,entries:e028};
+ const aliases=Object.assign({},...e028.map(e=>e.mandarinAliases));
+ const evidenceStat=e=>({rawSHA256:e.record.sourceSHA256,rawBytes:e.record.sourceBytes,qaReportSHA256:e.evidence.qaReportSHA256,rawPublishedSHA1:e.mandarinSourceRow.sourcePublishedSHA1,rawGitBlobSHA:e.mandarinSourceRow.independentSourceProvenance.candidateContentGitBlobSHA1});
+ const run=entries=>planBulk({raw:sourceRaw,manifest:sourceManifest,manifestRaw,ledger:{...ledger,entries},base:ledger.base,stat,evidenceStat,mandarinAliasMap:aliases});
+ const again=run(e028);assert.equal(again.proof.newManifestSHA,proof028.newManifestSHA);
+ for(const mut of [e=>e.evidence.noRepeatRaw=false,e=>e.evidence.noTrailingSpeech=false,e=>e.record.clippedRatio=.01,e=>e.record.headSilenceSeconds=.1,e=>e.mandarinToneEvidence.raw.noExtraSyllables=false,e=>e.mandarinToneEvidence.raw.f0Hz=track(100,130,160),e=>e.record.sha256=e.oldRecord.sha256]){
+  const items=copied(e028);mut(items[0]);assert.throws(()=>run(items));
+ }
+});
