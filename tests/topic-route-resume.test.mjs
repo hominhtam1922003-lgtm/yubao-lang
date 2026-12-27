@@ -41,9 +41,16 @@ test('App revalidates exact route before ordinary resume, only explicit canonica
  assert.ok(app.indexOf('const route=resolveTopicRouteResume')<app.indexOf('const candidate=resolveLastOpenLesson'));
  assert.match(app,/if\(route.kind==='themes'\)\{setTocPanel\('themes'\);setView\('toc'\)/);
  assert.match(app,/if\(pathway&&!isReplay\)rememberTopicRoute/);
- for(const handler of ['handlePickBookFromShelf','handleBackToShelf','handleCloseBook','handleSwitchFamilyProfile','handleRemoveFamilyProfile','handleResetProgress','handleEraseAllData']){
+ for(const handler of ['handlePickBookFromShelf','handleBackToShelf','handleCloseBook','handleSwitchFamilyProfile','handleResetProgress']){
   const i=app.indexOf('const '+handler+' ='),end=app.indexOf('\n  const ',i+10);assert.match(app.slice(i,end),/clearTopicRoute/,handler);
  }
+ const erase=fs.readFileSync('src/core/scopedDataErase.ts','utf8');
+ assert.match(erase,/ownerStorageKey\('moc-thu-topic-route-v1:'\+context\)/);
+ for(const handler of ['handleRemoveFamilyProfile','handleEraseAllData']){
+  const i=app.indexOf('const '+handler+' ='),end=app.indexOf('\n  const ',i+10);
+  assert.match(app.slice(i,end<0?undefined:end),/eraseScopedLearnerData/,handler);
+ }
+
 });
 
 test('repeat TOC reload preserves validated route only; explicit theme switch/reset invalidates, no auto-open or XP',()=>{

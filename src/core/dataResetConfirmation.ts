@@ -25,6 +25,6 @@ export function resetIntentIsCurrent(intent: ResetIntent,context: ResetContext,s
 }
 export function resetIntentWarning(intent: ResetIntent): string {
   if(intent.scope==='book') return `Xóa tiến độ học của hồ sơ “${intent.learnerLabel}” trong sách ${intent.bookLabel}. Lịch ôn, bài đã học và vị trí học của sách này sẽ bị đặt lại; các sách và hồ sơ khác không bị xóa. Không thể hoàn tác trực tiếp.`;
-  const account=intent.accountMode==='local-pbkdf2'?' Tài khoản cục bộ đang đăng nhập cũng sẽ bị xóa.':intent.accountMode==='server-httponly'?' Bạn sẽ đăng xuất; thao tác này không xóa tài khoản hoặc dữ liệu trên máy chủ.':'';
+  const account=intent.accountMode==='local-pbkdf2'?' Tài khoản cục bộ đang đăng nhập cũng sẽ bị xóa.':intent.accountMode==='server-httponly'?' Hiện chưa hỗ trợ xóa an toàn phiên máy chủ; thao tác này không xóa tài khoản hoặc dữ liệu trên máy chủ.':'';
   return `Xóa dữ liệu học trên trình duyệt của phiên hiện tại: cả 8 sách và ${intent.familyCount} hồ sơ gia đình, không chỉ hồ sơ “${intent.learnerLabel}”.${account} Không thể hoàn tác trực tiếp. Sao lưu JSON chỉ chứa sách và hồ sơ đang mở; hãy sao lưu từng sách/hồ sơ cần giữ trước khi xóa.`;
 }

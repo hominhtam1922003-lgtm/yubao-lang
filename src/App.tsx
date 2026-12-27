@@ -18,7 +18,6 @@ import {
   loadProgress,
   restoreDemotedFromRepair,
   recordConfusionPair,
-  resetAllLanguagesProgress,
   resetProgress,
   toggleBookmarkAtom,
   type ProgressSnapshot,
@@ -32,8 +31,6 @@ import {
   readFamilyReadingPreference,
   loadLearnerProfile,
   PAPER_TONES,
-  removeFamilyProfile,
-  resetFamilyProfiles,
   saveLearnerProfile,
   type AgeGroup,
   type FamilyProfileSlot,
@@ -44,7 +41,6 @@ import {
   applySyncedMultiLangProgress,
   restoreLocalVaultProgress,
   checkAuthSession,
-  deleteAccount,
   logoutAccount,
   syncProgressToAccount,
   accountSyncFailureMessage,
@@ -60,7 +56,6 @@ import { verifiedStudyAtoms, standardRecordedStudyAtoms, planThemeLessons, study
 import {readTopicResume,clearTopicResume} from './core/topicTargetRuntime';
 import {resolveTopicPathwayRequest, type TopicPathwayRequest} from './core/topicPathway';
 import {clearTopicRoute,rememberTopicRoute,resolveTopicRouteResume} from './core/topicRouteResume';
-import { clearPlacementGoal } from './core/placementGoalStore';
 import {readLastOpenLesson,rememberLastOpenLesson,clearLastOpenLesson,resolveLastOpenLesson,completePersistedLesson,reviewPersistedGrade} from './core/resumeStore';
 // Public production contains complete independent corpora; do not require a private delta overlay.
 async function fetchLanguageCorpus(lang: LangId, cache: Map<LangId, CompiledCorpus>, signal?: AbortSignal): Promise<CompiledCorpus> {
@@ -77,8 +72,9 @@ async function fetchLanguageCorpus(lang: LangId, cache: Map<LangId, CompiledCorp
   return data;
 }
 import { createCorpusRequestPool } from './core/corpusRequestPool';
-import { clearLearningDraft, clearLearningDrafts, clearStudyPhonetics, readLearningDraft } from './core/studySession';
+import { clearLearningDraft, clearLearningDrafts, readLearningDraft } from './core/studySession';
 import { parseProgressBackup, applyScopedBackup, MAX_PROGRESS_BACKUP_BYTES } from './core/backupImport';
+import { eraseScopedLearnerData } from './core/scopedDataErase';
 import { LibraryBookshelfIntro, SHELF_BOOKS } from './book/LibraryBookshelfIntro';
 import { BookCover } from './book/BookCover';
 import { TableOfContentsSpread, type TocPanel } from './book/TableOfContentsSpread';
@@ -611,24 +607,20 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   };
 
   const handleRemoveFamilyProfile = (slotId: string) => {
-    if(!isOwnerCurrent())return;
-    if (slotId === 'default') return;
+    if(!isOwnerCurrent()||slotId==='default')return;
+    const current=()=>isOwnerCurrent()&&liveProfileRef.current.profileId===profile.profileId&&liveProfileRef.current.lang===profile.lang;
+    const result=eraseScopedLearnerData({scope:{kind:'family',slotId},profile,family:familyProfiles,ownerRevision,auth:authSession},current);
+    if(!result.ok){flashToast(result.reason);return;}
     stopHanziAudio();
-    const curId = profile.profileId || 'default';
-    setActiveProgressProfileId(slotId);
-    resetAllLanguagesProgress();
-    for(const lang of ALL_LANG_IDS){clearLastOpenLesson(slotId,lang);clearLearningDrafts(slotId,lang);clearStudyPhonetics(slotId,lang);clearTopicResume(slotId,lang);clearTopicRoute(slotId,lang,ownerRevision);clearPlacementGoal(slotId,lang,ownerRevision);}
-    const updated = removeFamilyProfile(slotId);
-    setFamilyProfiles(updated);
-    if (curId === slotId) {
-      const defSlot = updated.find((s) => s.id === 'default') ?? updated[0];
-      if (defSlot) {
-        handleSwitchFamilyProfile(defSlot);
-      }
-    } else {
-      setActiveProgressProfileId(curId);
-      refreshShelfSummaries();
+    setFamilyProfiles(result.family);
+    if(result.nextProfile){
+      const next=result.nextProfile;
+      setActiveProgressProfileId(next.profileId);
+      setProfile(next);
+      setActiveLessonId(null);setView('toc');setTopicGoal(null);setPathwayContext(null);setReplayMode(false);setForceTeaching(false);setRequestedWordId(null);
+      setProgress(loadProgress(next.lang));
     }
+    refreshShelfSummaries();
     flashToast('Đã xóa hồ sơ gia đình khỏi máy này.');
   };
 
@@ -735,27 +727,19 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     flashToast(`Đã đặt lại toàn bộ tiến độ học của cuốn ${langName}.`);
   };
 
-  const handleEraseAllData = async () => {
+  const handleEraseAllData = () => {
     if(!isOwnerCurrent())return;
-    if(authSession.user&&authSession.mode==='local-pbkdf2'&&!await deleteAccount('local-pbkdf2',authSession.user.email)){flashToast('Chưa xóa được tài khoản.');return;}
-    if(authSession.user&&authSession.mode==='server-httponly'&&!await logoutAccount(authSession.mode)){flashToast('Chưa đăng xuất được.');return;}
-    if(!isOwnerCurrent())return;
+    const current=()=>isOwnerCurrent()&&liveProfileRef.current.profileId===profile.profileId&&liveProfileRef.current.lang===profile.lang;
+    const result=eraseScopedLearnerData({scope:{kind:'all-local'},profile,family:familyProfiles,ownerRevision,auth:authSession},current);
+    if(!result.ok){flashToast(result.reason);return;}
     stopHanziAudio();
-    for (const slot of familyProfiles) {
-      setActiveProgressProfileId(slot.id);
-      resetAllLanguagesProgress();
-      for(const lang of ALL_LANG_IDS){clearLastOpenLesson(slot.id,lang);clearLearningDrafts(slot.id,lang);clearStudyPhonetics(slot.id,lang);clearTopicResume(slot.id,lang);clearTopicRoute(slot.id,lang,ownerRevision);clearPlacementGoal(slot.id,lang,ownerRevision);}
-    }
+    // Only after verified deletion, reset the active namespace before loading progress.
     setActiveProgressProfileId('default');
-    resetAllLanguagesProgress();
-    for(const lang of ALL_LANG_IDS){clearLastOpenLesson('default',lang);clearLearningDrafts('default',lang);clearStudyPhonetics('default',lang);clearTopicResume('default',lang);clearTopicRoute('default',lang,ownerRevision);clearPlacementGoal('default',lang,ownerRevision);}
-    setFamilyProfiles(resetFamilyProfiles());
-    setPathwayContext(null);
+    const fresh=createDefaultProfile();
+    setFamilyProfiles(loadFamilyProfiles());
+    setPathwayContext(null);setTopicGoal(null);setReplayMode(false);setForceTeaching(false);setRequestedWordId(null);
     setProgress(loadProgress('zh'));
     refreshShelfSummaries();
-
-    const fresh = createDefaultProfile();
-    saveLearnerProfile(fresh);
     setProfile(fresh);
     setActiveLessonId(null);
     setView('shelf');
