@@ -10,6 +10,7 @@ import { normalizeTopicRecallProofs } from './topicPilot';
  */
 import { ALL_LANG_IDS, type LangId } from './types';
 import { getActiveProgressProfileId, storageKeyForLang, loadProgress, saveProgress, type ProgressSnapshot } from './worldStore';
+import { capturedCompletionState } from './resumeStore';
 
 export type AuthSecurityMode = 'server-httponly' | 'local-pbkdf2';
 
@@ -255,6 +256,65 @@ function readLocalVault(): Record<string, LocalVaultUser> {
   }
 }
 
+type LocalVaultCapture={raw:string|null;vault:Record<string,LocalVaultUser>};
+type LocalProgressCapture={rows:{key:string;raw:string|null}[];progress:Record<LangId,ProgressSnapshot>};
+const objectRecord=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
+
+/** Local backup writes must not use the tolerant display loader or replace
+ * a vault that could not be read. No account contents are sent off device. */
+function readStrictLocalVault():LocalVaultCapture{
+ const raw=localStorage.getItem(VAULT_KEY),parsed:unknown=raw===null?{}:JSON.parse(raw);
+ if(!objectRecord(parsed))throw Error('invalid vault');
+ return {raw,vault:parsed as Record<string,LocalVaultUser>};
+}
+function hasBackupEvidence(p:ProgressSnapshot){
+ return p.xp>0||p.verifiedAtoms.length||p.completedLessonIds.length||p.provisionalAtoms.length||p.demotedAtoms.length||
+  p.bookmarkedAtoms.length||(p.reassessedSenseKeys?.length??0)||(p.topicRecallProofs?.length??0)||p.blitzRings.length||
+  Object.keys(p.fsrsDueByAtom).length||Object.keys(p.fsrsCardsByAtom??{}).length||Object.keys(p.confusionPairs??{}).length||
+  p.activeDates.length||p.todayLessons>0||(p.todayCompletedIds?.length??0);
+}
+function captureLocalProgress(current:()=>boolean,prior?:LocalVaultUser):LocalProgressCapture|null{
+ try{
+  const rows:LocalProgressCapture['rows']=[],progress={} as Record<LangId,ProgressSnapshot>;
+  if(prior?.progressByLang!==undefined&&!objectRecord(prior.progressByLang))throw Error('invalid prior backup');
+  for(const lang of ALL_LANG_IDS){
+   if(!current())return null;
+   const key=storageKeyForLang(lang,'default'),raw=localStorage.getItem(key);
+   // A present validated zero is an intentional reset. A missing primary
+   // key cannot authorize deleting a nonempty recoverable backup.
+   const previous=prior?.progressByLang?.[lang]??(lang==='zh'?prior?.progress:undefined);
+   if(raw===null&&previous!==undefined&&previous!==null){
+    const checked=capturedCompletionState(JSON.stringify(previous));
+    if(hasBackupEvidence(checked.snapshot)||Object.keys(checked.parsed).some(key=>!Object.hasOwn(checked.snapshot,key)))return null;
+   }
+   const {parsed,snapshot}=capturedCompletionState(raw);
+   progress[lang]={...parsed,...snapshot};rows.push({key,raw});
+  }
+  return current()?{rows,progress}:null;
+ }catch{return null;}
+}
+function localProgressUnchanged(c:LocalProgressCapture|undefined,current:()=>boolean){
+ return current()&&(!c||c.rows.every(r=>localStorage.getItem(r.key)===r.raw))&&current();
+}
+/** Compare exact vault and all captured primary bytes around the secondary
+ * write. No cross-tab CAS exists; roll back only our observed attempted bytes. */
+function writeCapturedLocalVault(c:LocalVaultCapture,vault:Record<string,LocalVaultUser>,current:()=>boolean,
+ progress?:LocalProgressCapture):boolean{
+ let encoded:string|null=null,attempted=false;
+ try{
+  if(!localProgressUnchanged(progress,current)||localStorage.getItem(VAULT_KEY)!==c.raw||!current())return false;
+  encoded=JSON.stringify(vault);attempted=true;localStorage.setItem(VAULT_KEY,encoded);
+  if(localStorage.getItem(VAULT_KEY)!==encoded||!localProgressUnchanged(progress,current)||localStorage.getItem(VAULT_KEY)!==encoded)throw Error('storage mismatch');
+  return true;
+ }catch{
+  if(attempted)try{
+   const value=localStorage.getItem(VAULT_KEY);
+   if(value!==c.raw&&value===encoded){if(c.raw===null)localStorage.removeItem(VAULT_KEY);else localStorage.setItem(VAULT_KEY,c.raw);if(localStorage.getItem(VAULT_KEY)!==c.raw)throw Error('rollback mismatch');}
+  }catch{/* fail closed, do not overwrite a different concurrent writer */}
+  return false;
+ }
+}
+
 function writeLocalVault(vault: Record<string, LocalVaultUser>): boolean {
   try {
     const bytes=JSON.stringify(vault);
@@ -401,15 +461,21 @@ export async function registerAccount(params: {
   }
   if(serverApiEnabled())return {ok:false,error:'Máy chủ chưa kết nối. Hãy thử lại; không tạo tài khoản khác trên máy.'};
 
-  const vault = readLocalVault();
-  if (vault[cleanEmail]) {
+  const guestCurrent=()=>revision===getStorageOwnerRevision()&&isGuestStorageOwner()&&getActiveProgressProfileId()==='default'&&localStorage.getItem(ACTIVE_SESSION_KEY)===null;
+  let initial:LocalVaultCapture;
+  try{if(!guestCurrent())return {ok:false,error:'Phiên đã thay đổi. Hãy thử lại.'};initial=readStrictLocalVault();}
+  catch{return {ok:false,error:'Không đọc được tài khoản trên trình duyệt. Hãy kiểm tra bộ nhớ; dữ liệu cũ giữ nguyên.'};}
+  if (Object.hasOwn(initial.vault,cleanEmail)) {
     return { ok: false, error: 'Email này đã được đăng ký trên máy. Hãy chọn Đăng nhập.' };
   }
   const salt = new Uint8Array(16);
   crypto.getRandomValues(salt);
   const hashHex = await derivePasswordHashHex(params.password, salt);
-  if(revision!==getStorageOwnerRevision()||!isGuestStorageOwner()||getActiveProgressProfileId()!=='default')return {ok:false,error:'Hồ sơ đã thay đổi. Hãy trở lại hồ sơ chính để tạo tài khoản.'};
-  const allProg = params.migrateGuestProgress ? collectAllLanguagesProgress() : undefined;
+  try{if(!guestCurrent())return {ok:false,error:'Hồ sơ đã thay đổi. Hãy trở lại hồ sơ chính để tạo tài khoản.'};}
+  catch{return {ok:false,error:'Không đọc được phiên trên trình duyệt. Hãy thử lại.'};}
+  const captured = params.migrateGuestProgress ? captureLocalProgress(guestCurrent) : undefined;
+  if(params.migrateGuestProgress&&!captured)return {ok:false,error:'Không đọc được đầy đủ tiến độ của 8 sách. Chưa tạo tài khoản hoặc sao chép dữ liệu; hãy kiểm tra bộ nhớ rồi thử lại.'};
+  const allProg = captured?.progress;
   const user: LocalVaultUser = {
     id: crypto.randomUUID(),
     name: cleanName,
@@ -420,11 +486,14 @@ export async function registerAccount(params: {
     progress: allProg?.zh,
     progressByLang: allProg,
   };
-  const latestVault=readLocalVault();
-  if(latestVault[cleanEmail])return {ok:false,error:'Email này đã được đăng ký. Hãy đăng nhập.'};
-  latestVault[cleanEmail] = user;
-  if(!writeLocalVault(latestVault))return {ok:false,error:'Không lưu được tài khoản trên trình duyệt. Hãy kiểm tra bộ nhớ và sao lưu JSON.'};
-  if(!writeLocalSession(cleanEmail))return {ok:false,error:'Tài khoản đã lưu trên trình duyệt nhưng chưa mở được phiên. Hãy thử đăng nhập lại.'};
+  let latest:LocalVaultCapture;
+  try{latest=readStrictLocalVault();}
+  catch{return {ok:false,error:'Không đọc được tài khoản trên trình duyệt. Hãy kiểm tra bộ nhớ; dữ liệu cũ giữ nguyên.'};}
+  if(Object.hasOwn(latest.vault,cleanEmail))return {ok:false,error:'Email này đã được đăng ký. Hãy đăng nhập.'};
+  const nextVault={...latest.vault,[cleanEmail]:user};
+  if(!writeCapturedLocalVault(latest,nextVault,guestCurrent,captured??undefined))return {ok:false,error:'Không lưu được tài khoản trên trình duyệt. Hãy kiểm tra bộ nhớ và sao lưu JSON.'};
+  try{if(!guestCurrent()||!writeLocalSession(cleanEmail))return {ok:false,error:'Tài khoản đã lưu trên trình duyệt nhưng chưa mở được phiên. Hãy thử đăng nhập lại.'};}
+  catch{return {ok:false,error:'Tài khoản đã lưu trên trình duyệt nhưng chưa mở được phiên. Hãy thử đăng nhập lại.'};}
   clearLocalFailure();
 
   return {
@@ -588,14 +657,18 @@ export async function syncProgressToAccount(
     serverSyncTail=pending;
     return pending;
   }
-  const vault = readLocalVault();
-  const u = vault[cleanEmail];
-  if (!u||getStorageOwner()!==accountStorageScope(mode,u.id)||(userId&&userId!==u.id))return false;
-  try{if(localStorage.getItem(ACTIVE_SESSION_KEY)!==cleanEmail)return false;}catch{return false;}
-  const allLangProgress=collectAllLanguagesProgress();
-  u.progress = allLangProgress.zh;
-  u.progressByLang = allLangProgress;
-  return writeLocalVault(vault);
+  try{
+    const before=readStrictLocalVault(),u=Object.hasOwn(before.vault,cleanEmail)?before.vault[cleanEmail]:null;
+    if(!u||typeof u.id!=='string'||typeof u.email!=='string'||u.email.toLowerCase()!==cleanEmail||(userId&&userId!==u.id))return false;
+    const current=()=>revision===getStorageOwnerRevision()&&getStorageOwner()===accountStorageScope(mode,u.id)&&
+      getActiveProgressProfileId()==='default'&&localStorage.getItem(ACTIVE_SESSION_KEY)===cleanEmail;
+    if(!current())return false;
+    // Never substitute caller/UI state for the durable primary keys, and never
+    // use a tolerant loadProgress fallback as the authoritative backup.
+    const captured=captureLocalProgress(current,u);if(!captured)return false;
+    const nextVault={...before.vault,[cleanEmail]:{...u,progress:captured.progress.zh,progressByLang:captured.progress}};
+    return writeCapturedLocalVault(before,nextVault,current,captured);
+  }catch{return false;}
 }
 
 export function eraseLocalAuthVault(): void {
