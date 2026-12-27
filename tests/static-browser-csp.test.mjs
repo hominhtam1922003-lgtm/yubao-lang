@@ -38,8 +38,14 @@ test('SW shell revision only, no audio cache change, API bypass retained',()=>{
  assert.ok(historical.includes("if (url.pathname.startsWith('/api/')) return;"));
  assert.throws(()=>verifySwCandidate(csp.replace('moc-thu-audio-v3-tts-only','bad'),pre));
  assert.throws(()=>verifySwCandidate(csp.replace("if (url.pathname.startsWith('/api/')) return;",""),pre));
- assert.equal(sha(sw),'f4a2c2777f920365c8e6a6b71f41bf6850614b6fb46098987453422b2da7d86d','exact approved prelaunch worker bytes');
- assert.match(sw,/const CACHE_NAME = 'moc-thu-v52-tts-only-release-2026-12-prelaunch1'/);
+ const nextName="const CACHE_NAME = 'moc-thu-v53-tts-only-release-2026-12-topic-resume';";
+ const priorName="const CACHE_NAME = 'moc-thu-v52-tts-only-release-2026-12-prelaunch1';";
+ assert.equal(sw.split(nextName).length,2,'exact topic shell name');
+ const prior=sw.replace(nextName,priorName);
+ assert.equal(sha(prior),'f4a2c2777f920365c8e6a6b71f41bf6850614b6fb46098987453422b2da7d86d','exact approved prelaunch worker reconstructed, only shell revision changed');
+ assert.match(prior,/const CACHE_NAME = 'moc-thu-v52-tts-only-release-2026-12-prelaunch1'/);
+ assert.equal(sha(sw),'af6312f84ef1fae3277b1b85f91b9096d0f34a856aa2e594e10c1680e707e6f5','exact topic resume worker');
+ assert.match(sw,/const CACHE_NAME = 'moc-thu-v53-tts-only-release-2026-12-topic-resume'/);
  assert.match(sw,/const AUDIO_CACHE_NAME = 'moc-thu-audio-v3-tts-only'/);
  assert.match(sw,/MAX_AUDIO_CACHE_ENTRIES = 360/);
  assert.ok(sw.includes("if (url.pathname.startsWith('/api/')) return;"));

@@ -107,6 +107,7 @@ interface TableOfContentsSpreadProps {
   onLogout: () => Promise<void>;
   onOpenLesson: (lesson: CompiledLesson, theme?: { id: string; tier: number }, wordId?: string) => void;
   initialPathwayTheme?: {themeId:string; tier:TopicPathwayTier}|null;
+  onLeavePathwayTheme?:()=>void;
   onOpenPathwayLesson:(request:TopicPathwayRequest)=>void;
   onStartFromBeginning: () => void;
   onReviewGrade: (atomId: string, grade: ReviewGrade) => boolean;
@@ -145,6 +146,7 @@ export function TableOfContentsSpread({
   onLogout,
   onOpenLesson,
   initialPathwayTheme,
+  onLeavePathwayTheme,
   onOpenPathwayLesson,
   onStartFromBeginning,
   onReviewGrade,
@@ -1119,7 +1121,7 @@ export function TableOfContentsSpread({
                   type="button"
                   className="bk-mini-btn"
                   data-testid="btn-themes-back"
-                  onClick={() => {setActiveTopicKey(null);setSelectedThemeId(null);}}
+                  onClick={() => {onLeavePathwayTheme?.();setActiveTopicKey(null);setSelectedThemeId(null);}}
                 >
                   Tất cả chủ đề
                 </button>
@@ -1142,7 +1144,7 @@ export function TableOfContentsSpread({
                     data-testid={`theme-card-${th.id}`}
                     className="bk-theme-card"
                     onClick={() => {
-                      setActiveTopicKey(null);setSelectedThemeId(th.id);
+                      onLeavePathwayTheme?.();setActiveTopicKey(null);setSelectedThemeId(th.id);
                       setThemeTierFilter(0);
                       setThemeVisibleCount(32);
                     }}
@@ -1169,9 +1171,9 @@ export function TableOfContentsSpread({
                 {themePilotPlan.total>0&&<div className="bk-audit-summary" data-testid="topic-pilot-coverage">
                   <strong>Học từng từ theo chủ đề · Thử nghiệm đã đối chiếu nguồn</strong>
                   <p>{themePilotPlan.total} mục trong nhóm học riêng · {themePilotPlan.known} đã biết · {themePilotPlan.ready} đủ điều kiện học · {themePilotPlan.pending} chờ xác minh/nền tảng. Không phải toàn bộ chủ đề.</p>
-                  {topicMarker?.marker.themeId===activeTheme.id&&!topicMarker.reason&&<button type="button" className="bk-mini-btn is-accent" data-testid="btn-topic-resume" onClick={()=>setActiveTopicKey(topicMarker.marker.anchorKey)}>Tiếp tục mục đang lưu</button>}
+                  {topicMarker?.marker.themeId===activeTheme.id&&!topicMarker.reason&&<button type="button" className="bk-mini-btn is-accent" data-testid="btn-topic-resume" onClick={()=>{onLeavePathwayTheme?.();setActiveTopicKey(topicMarker.marker.anchorKey);}}>Tiếp tục mục đang lưu</button>}
                   {topicMarker?.marker.themeId===activeTheme.id&&topicMarker.reason&&<p role="status">{topicMarker.reason}</p>}
-                  {themePilotPlan.nextKey&&<button type="button" className="bk-primary-cta" data-testid="btn-topic-start-target" onClick={()=>{onUpdateProfile({resumeOnReload:false});setActiveTopicKey(themePilotPlan.nextKey);}}>Học một từ chủ đề <ArrowRight size={15}/></button>}
+                  {themePilotPlan.nextKey&&<button type="button" className="bk-primary-cta" data-testid="btn-topic-start-target" onClick={()=>{onLeavePathwayTheme?.();onUpdateProfile({resumeOnReload:false});setActiveTopicKey(themePilotPlan.nextKey);}}>Học một từ chủ đề <ArrowRight size={15}/></button>}
                   {!themePilotPlan.nextKey&&themePilotPlan.pending>0&&<p>{themePilotPlan.reason??'Chưa có mục đủ điều kiện học riêng.'} Không tự chuyển sang mục khác.</p>}
                 </div>}
                 {themeMatches.matchingLessons.length === 0 && (
@@ -1257,6 +1259,7 @@ export function TableOfContentsSpread({
                       aria-selected={themeTierFilter === tierVal}
                       className={`bk-tier-tab ${themeTierFilter === tierVal ? 'is-active' : ''}`}
                       onClick={() => {
+                        if(tierVal!==themeTierFilter)onLeavePathwayTheme?.();
                         setThemeTierFilter(tierVal);
                         setThemeVisibleCount(32);
                       }}
@@ -1277,6 +1280,7 @@ export function TableOfContentsSpread({
                         className="bk-mini-btn is-accent"
                         data-testid="btn-reset-theme-tier"
                         onClick={() => {
+                          if(themeTierFilter!==0)onLeavePathwayTheme?.();
                           setThemeTierFilter(0);
                           setThemeVisibleCount(32);
                         }}

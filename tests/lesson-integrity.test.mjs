@@ -113,7 +113,8 @@ test('canonical corpus release cannot reuse the pre-migration service-worker dat
   assert.match(app,/confirmCanonicalEnglishCorpus\(data\)/);
   const historicalSw=fs.readFileSync(path.join(root,'tests/fixtures/sw-prelaunch-public-before.js'),'utf8');
   assert.match(historicalSw,/CACHE_NAME = 'moc-thu-v51-tts-only-release-2026-12-course-exam'/);
-  assert.match(sw,/CACHE_NAME = 'moc-thu-v52-tts-only-release-2026-12-prelaunch1'/);
+  assert.match(sw.replace('moc-thu-v53-tts-only-release-2026-12-topic-resume','moc-thu-v52-tts-only-release-2026-12-prelaunch1'),/CACHE_NAME = 'moc-thu-v52-tts-only-release-2026-12-prelaunch1'/);
+  assert.match(sw,/CACHE_NAME = 'moc-thu-v53-tts-only-release-2026-12-topic-resume'/);
   assert.match(sw,/AUDIO_CACHE_NAME = 'moc-thu-audio-v3-tts-only'/);
   assert.match(sw,/url\.searchParams\.has\('v'\)/);
   assert.match(sw,/MAX_AUDIO_CACHE_ENTRIES = 360/);

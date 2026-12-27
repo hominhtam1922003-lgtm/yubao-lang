@@ -59,6 +59,7 @@ import { withBase } from './core/assetUrl';
 import { verifiedStudyAtoms, standardRecordedStudyAtoms, planThemeLessons, studyGate } from './core/lessonIntegrity';
 import {readTopicResume,clearTopicResume} from './core/topicTargetRuntime';
 import {resolveTopicPathwayRequest, type TopicPathwayRequest} from './core/topicPathway';
+import {clearTopicRoute,rememberTopicRoute,resolveTopicRouteResume} from './core/topicRouteResume';
 import { clearPlacementGoal } from './core/placementGoalStore';
 import {readLastOpenLesson,rememberLastOpenLesson,clearLastOpenLesson,resolveLastOpenLesson,completePersistedLesson,reviewPersistedGrade} from './core/resumeStore';
 // Public production contains complete independent corpora; do not require a private delta overlay.
@@ -185,7 +186,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   liveViewRef.current = view;
   const [tocPanel, setTocPanel] = useState<TocPanel>(()=>profile.bookOpened&&!profile.resumeOnReload&&readTopicResume(profile.profileId,profile.lang)?'themes':'chapters');
   const [topicGoal, setTopicGoal] = useState<{ id: string; tier: number } | null>(null);
-  // Ordinary canonical pathway is an ephemeral goal, never a topic proof or stored course completion.
+  // Ordinary canonical pathway is a navigation goal, never a topic proof or stored course completion.
   const [pathwayContext,setPathwayContext]=useState<TopicPathwayContext|null>(null);
   const currentPathway=pathwayContext?.ownerRevision===ownerRevision&&isOwnerCurrent()&&
     pathwayContext.profileId===profile.profileId&&pathwayContext.lang===profile.lang?pathwayContext:null;
@@ -195,6 +196,10 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   const [lessonAttempt, setLessonAttempt] = useState(0);
   const [requestedWordId, setRequestedWordId] = useState<string | null>(null);
   const resumePendingRef=useRef(Boolean(profile.bookOpened&&profile.resumeOnReload&&profile.lastLessonId));
+  // Mount-only restore for an explicitly open book already on its TOC.
+  // Wait for the pinned corpus before mounting that TOC's selection state.
+  const initialTocRoute=useRef({profileId:profile.profileId,lang:profile.lang,lastId:profile.lastLessonId});
+  const [tocRouteRestorePending,setTocRouteRestorePending]=useState(Boolean(profile.bookOpened&&!profile.resumeOnReload&&profile.lastLessonId));
   const [activeLessonId, setActiveLessonId] = useState<string | null>(profile.lastLessonId);
   const lastFocusedBookRoute = useRef<string | null>(null);
   const [isOpeningCover, setIsOpeningCover] = useState(false);
@@ -344,9 +349,30 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   useEffect(()=>{
     if(!resumePendingRef.current||!corpus||!evalState||getCorpusMeta(corpus).lang!==profile.lang)return;
     resumePendingRef.current=false;
+    const route=resolveTopicRouteResume(corpus,progress,profile.lockMode,profile.profileId,profile.lang,ownerRevision,profile.lastLessonId);
+    if(route){
+      setPathwayContext({...route.request,ownerRevision,profileId:profile.profileId,lang:profile.lang});
+      if(route.kind==='themes'){setTocPanel('themes');setView('toc');updateProfile({resumeOnReload:false});}
+      return;
+    }
     const candidate=resolveLastOpenLesson(corpus,progress,evalState,profile.lastLessonId);
     if(!candidate.lesson){setView('toc');updateProfile({resumeOnReload:false});}
   },[corpus,evalState,profile.lang,profile.lastLessonId,progress]);
+
+  // A second reload after returning to Themes restores only navigation.
+  // Never auto-open a lesson when resumeOnReload was explicitly cleared.
+  useEffect(()=>{
+    if(!tocRouteRestorePending||!corpus||!evalState||getCorpusMeta(corpus).lang!==profile.lang)return;
+    setTocRouteRestorePending(false);
+    const initial=initialTocRoute.current;
+    if(!isOwnerCurrent()||liveViewRef.current!=='toc'||!profile.bookOpened||profile.resumeOnReload||
+      initial.profileId!==profile.profileId||initial.lang!==profile.lang||initial.lastId!==profile.lastLessonId)return;
+    const route=resolveTopicRouteResume(corpus,progress,profile.lockMode,profile.profileId,profile.lang,ownerRevision,profile.lastLessonId);
+    if(route){
+      setPathwayContext({...route.request,ownerRevision,profileId:profile.profileId,lang:profile.lang});
+      setTocPanel('themes');
+    }
+  },[tocRouteRestorePending,corpus,evalState,profile.lang,profile.profileId,profile.lastLessonId,profile.bookOpened,profile.resumeOnReload,profile.lockMode,progress]);
 
   // Reconcile view cleanly if activeLessonId is missing from the active language corpus
   useEffect(() => {
@@ -390,6 +416,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
 
   const handlePickBookFromShelf = (lang: LangId) => {
     setReplayMode(false);
+    clearTopicRoute(profile.profileId,profile.lang,ownerRevision);
     setTopicGoal(null);setPathwayContext(null);
     stopHanziAudio();
     playPageFlipSound('pick');
@@ -399,6 +426,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   };
 
   const handleBackToShelf = () => {
+    clearTopicRoute(profile.profileId,profile.lang,ownerRevision);
     setTopicGoal(null);setPathwayContext(null);
     stopHanziAudio();
     refreshShelfSummaries();
@@ -435,6 +463,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   };
 
   const handleCloseBook = () => {
+    clearTopicRoute(profile.profileId,profile.lang,ownerRevision);
     setTopicGoal(null);setPathwayContext(null);
     stopHanziAudio();
     refreshShelfSummaries();
@@ -457,6 +486,10 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     setForceTeaching(isReplay || restartTeaching);
     setRequestedWordId(wordId);
     setLessonAttempt(n => n + 1);
+    // Keep only independently validated pathway navigation. On storage failure,
+    // this live session remains usable, but reload falls back to ordinary resume.
+    clearTopicRoute(profile.profileId,profile.lang,ownerRevision);
+    if(pathway&&!isReplay)rememberTopicRoute(corpus,pathway,freshProgress,profile.lockMode,profile.profileId,profile.lang,ownerRevision);
     setTopicGoal(goal);
     setPathwayContext(pathway);
     setActiveLessonId(lesson.id);
@@ -547,6 +580,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   const handleSwitchFamilyProfile = (slot: FamilyProfileSlot) => {
     if(!isOwnerCurrent())return;
     stopHanziAudio();
+    clearTopicRoute(profile.profileId,profile.lang,ownerRevision);
     setActiveProgressProfileId(slot.id);
     const reading = readFamilyReadingPreference(slot);
     const spec = getAgeGroupSpec(reading.ageGroup);
@@ -583,7 +617,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     const curId = profile.profileId || 'default';
     setActiveProgressProfileId(slotId);
     resetAllLanguagesProgress();
-    for(const lang of ALL_LANG_IDS){clearLastOpenLesson(slotId,lang);clearLearningDrafts(slotId,lang);clearStudyPhonetics(slotId,lang);clearTopicResume(slotId,lang);clearPlacementGoal(slotId,lang,ownerRevision);}
+    for(const lang of ALL_LANG_IDS){clearLastOpenLesson(slotId,lang);clearLearningDrafts(slotId,lang);clearStudyPhonetics(slotId,lang);clearTopicResume(slotId,lang);clearTopicRoute(slotId,lang,ownerRevision);clearPlacementGoal(slotId,lang,ownerRevision);}
     const updated = removeFamilyProfile(slotId);
     setFamilyProfiles(updated);
     if (curId === slotId) {
@@ -627,6 +661,8 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
         const result=applyScopedBackup(plan,context,isCurrent);
         if (!result.ok) { flashToast(result.reason);return; }
         if (!isCurrent())return; // UI may already represent a different profile.
+        for(const lang of plan.languages)clearTopicRoute(context.profileId,lang,ownerRevision);
+        setPathwayContext(null);
         const restored=loadProgress(context.lang);
         setProgress(restored);
         refreshShelfSummaries();
@@ -693,6 +729,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     clearLastOpenLesson(profile.profileId,profile.lang);
     clearLearningDrafts(profile.profileId, profile.lang);
     clearTopicResume(profile.profileId,profile.lang);
+    clearTopicRoute(profile.profileId,profile.lang,ownerRevision);
     updateProfile({ lastLessonId: null,resumeOnReload:false });
     const langName = FOREST_LANGUAGES.find((l) => l.id === profile.lang)?.nameVi ?? 'sách này';
     flashToast(`Đã đặt lại toàn bộ tiến độ học của cuốn ${langName}.`);
@@ -707,11 +744,11 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     for (const slot of familyProfiles) {
       setActiveProgressProfileId(slot.id);
       resetAllLanguagesProgress();
-      for(const lang of ALL_LANG_IDS){clearLastOpenLesson(slot.id,lang);clearLearningDrafts(slot.id,lang);clearStudyPhonetics(slot.id,lang);clearTopicResume(slot.id,lang);clearPlacementGoal(slot.id,lang,ownerRevision);}
+      for(const lang of ALL_LANG_IDS){clearLastOpenLesson(slot.id,lang);clearLearningDrafts(slot.id,lang);clearStudyPhonetics(slot.id,lang);clearTopicResume(slot.id,lang);clearTopicRoute(slot.id,lang,ownerRevision);clearPlacementGoal(slot.id,lang,ownerRevision);}
     }
     setActiveProgressProfileId('default');
     resetAllLanguagesProgress();
-    for(const lang of ALL_LANG_IDS){clearLastOpenLesson('default',lang);clearLearningDrafts('default',lang);clearStudyPhonetics('default',lang);clearTopicResume('default',lang);clearPlacementGoal('default',lang,ownerRevision);}
+    for(const lang of ALL_LANG_IDS){clearLastOpenLesson('default',lang);clearLearningDrafts('default',lang);clearStudyPhonetics('default',lang);clearTopicResume('default',lang);clearTopicRoute('default',lang,ownerRevision);clearPlacementGoal('default',lang,ownerRevision);}
     setFamilyProfiles(resetFamilyProfiles());
     setPathwayContext(null);
     setProgress(loadProgress('zh'));
@@ -745,7 +782,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
 
   const isCorpusMatched = Boolean(corpus && getCorpusMeta(corpus).lang === profile.lang);
 
-  if (view !== 'shelf' && (!corpus || !evalState || !isCorpusMatched || corpusLoading)) {
+  if (view !== 'shelf' && (!corpus || !evalState || !isCorpusMatched || corpusLoading || tocRouteRestorePending)) {
     const loadingBook = SHELF_BOOKS.find((b) => b.id === profile.lang) ?? SHELF_BOOKS[0];
     return (
       <div className="bk-loading" role="status" aria-live="polite">
@@ -870,7 +907,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
                           onClick={() => {
                             stopHanziAudio();
                             setTocPanel(t.id);
-                            if(t.id!=='themes')setPathwayContext(null);
+                            if(t.id!=='themes'){clearTopicRoute(profile.profileId,profile.lang,ownerRevision);setPathwayContext(null);}
                             if (view !== 'toc') {
                               updateProfile({resumeOnReload:false});
                               setView('toc');
@@ -913,8 +950,9 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
                         authSession={authSession}
                         boardGradient={activeBookMeta.boardGradient}
                         activePanel={tocPanel}
-                        onSelectPanel={panel=>{setTocPanel(panel);if(panel!=='themes')setPathwayContext(null);}}
+                        onSelectPanel={panel=>{setTocPanel(panel);if(panel!=='themes'){clearTopicRoute(profile.profileId,profile.lang,ownerRevision);setPathwayContext(null);}}}
                         initialPathwayTheme={currentPathway?{themeId:currentPathway.themeId,tier:currentPathway.tier}:null}
+                        onLeavePathwayTheme={()=>{clearTopicRoute(profile.profileId,profile.lang,ownerRevision);setPathwayContext(null);}}
                         onOpenPathwayLesson={handleOpenPathwayLesson}
                         onUpdateProfile={updateProfile}
                         onSwitchFamilyProfile={handleSwitchFamilyProfile}
