@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import {reversePedagogicSnapshot} from './pedagogic-history.mjs';
+import {readPedagogicEvent,reversePedagogicSnapshot} from './pedagogic-history.mjs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -129,6 +129,9 @@ export function sealTtsPolicyLibrary(root=process.cwd()){
  * historical inputs remain untouched for their original exact guards. */
 export function maybePolicyHistoricalCorpus(corpus,root=process.cwd()){
  const p=readTtsPolicy(root),lang=corpus?.lang??'zh',h=p?.languages?.[lang];
- const b=buf(corpus);if(!h||sha(b)!==h.afterSHA)return corpus;
+ const b=buf(corpus),later=readPedagogicEvent(root)?.languages?.[lang];
+ // Only exact current later-corrected data maps through the validated pedagogic inverse.
+ if(later&&sha(b)===later.afterSHA)return JSON.parse(readPolicyHumanSnapshot({[lang]:b},root).raw[lang]);
+ if(!h||sha(b)!==h.afterSHA)return corpus;
  return JSON.parse(readPolicyHumanSnapshot({[lang]:b},root).raw[lang]);
 }

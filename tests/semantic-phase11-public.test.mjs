@@ -1,4 +1,5 @@
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import {execFileSync} from 'node:child_process';import {historicalBuild as build,historicalReadFileSync} from './fixtures/tts-policy-historical.mjs';
+import test from 'node:test';
+import {assertPedagogicClosureTransition} from './fixtures/pedagogic-closure-transition.mjs';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import {execFileSync} from 'node:child_process';import {historicalBuild as build,historicalReadFileSync} from './fixtures/tts-policy-historical.mjs';
 import {preCoverageCorpus} from './fixtures/coverage-audio-first-legacy-view.mjs';
 import {roots11 as ledger,preRoots11Corpus} from './fixtures/semantic-phase11-legacy-view.mjs';
 const read=f=>JSON.parse(historicalReadFileSync(f,'utf8')),sha=b=>createHash('sha256').update(b).digest('hex');
@@ -18,12 +19,7 @@ test('Exact four approved records and historical byte hashes; no IDs, lessons, t
 
 });
 test('All eight actual core closure counts unchanged; no graph migration or new atom/lesson',()=>{
- const expected={zh:[4458,0,4458,13345],en:[1451,101,1350,4016],'en-AU':[527,19,508,1518],ja:[870,421,368,1063],ko:[922,20,902,2706],th:[619,5,614,1838],de:[733,13,720,2161],fr:[616,20,596,1789]};
- for(const [lang,e] of Object.entries(expected)){
-  const d=read('public/data/'+lang+'-world-compiled.json'),memo=new Map(),blocked=d.lessons.filter(l=>m.lessonStructuralIssue(d,l,memo)).length,known=new Set(),done=new Set();
-  let changed=true;while(changed){changed=false;for(const l of d.lessons)if(!done.has(l.id)&&!m.lessonPrerequisiteIssue(d,l,known,memo)){for(const id of l.w)known.add(id);done.add(l.id);changed=true;}}
-  assert.deepEqual([d.lessons.length,blocked,done.size,known.size],e,lang);
- }
+ assertPedagogicClosureTransition(m);
  const manifest=read('public/data/library-manifest.json');assert.equal(manifest.totalAtoms,30459);assert.equal(manifest.totalLessons,10196);assert.equal(manifest.verificationPolicy.compositionPending,687);assert.equal(manifest.languages.reduce((n,l)=>n+l.sensePendingReview,0),214);assert.equal(manifest.languages.reduce((n,l)=>n+l.audioPendingReview,0),469);
 });
 test('Old mastered four roots await current actual sense, no review/exam/Blitz or duplicate XP, audio holds on both hi',()=>{

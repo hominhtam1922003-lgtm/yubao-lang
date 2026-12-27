@@ -1,6 +1,7 @@
 import {preJATailCorpus} from './fixtures/ja-tail-audio-legacy-view.mjs';
 import {phase8LessonLayout} from './fixtures/topic-phase9-legacy-view.mjs';
 import test from 'node:test';
+import {readPedagogicEvent,reversePedagogicSnapshot} from '../scripts/pedagogic-history.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {build} from 'esbuild';
@@ -80,6 +81,6 @@ test('Phase8 manifest, registry, prior examples and graph counters exactly match
  const d=load(),m=read('public/data/library-manifest.json'),ja=m.languages.find(l=>l.id==='ja'),{LANGUAGE_REGISTRY,getTotalLibraryAtoms,getTotalLibraryLessons}=await mod('src/core/languageRegistry.ts'),j=LANGUAGE_REGISTRY.find(l=>l.id==='ja');
  assert.equal(m.totalAtoms,30459);assert.equal(m.totalLessons,10196);assert.equal(getTotalLibraryAtoms(),30459);assert.equal(getTotalLibraryLessons(),10196);assert.equal(j.lessonCountHint,870);assert.equal(ja.lessonCount,870);
  assert.deepEqual(ja.tierCounts,{1:1388,2:901,3:198,4:76});assert.deepEqual([ja.compositionPending.pendingAtoms,ja.compositionPending.pendingLessons,ja.compositionPending.graphReachableLessons],[245,152,718]);
- assert.equal(m.verificationPolicy.compositionPending,687);assert.equal(m.languages.reduce((s,row)=>s+row.compositionPending.pendingLessons,0),330);assert.equal(m.languages.reduce((s,row)=>s+row.compositionPending.graphReachableLessons,0),9866);assert.equal(m.languages.reduce((s,row)=>s+row.quarantinedExamples,0),13629);
+ assert.equal(m.verificationPolicy.compositionPending,687);assert.equal(m.languages.reduce((s,row)=>s+row.compositionPending.pendingLessons,0),330);assert.equal(m.languages.reduce((s,row)=>s+row.compositionPending.graphReachableLessons,0),9866);const prior=reversePedagogicSnapshot().library,event=readPedagogicEvent(),exampleChanges=event.changes.filter(row=>row.before.exReview!==row.after.exReview);assert.deepEqual(exampleChanges.map(row=>[row.lang,row.id,row.before.exReview,row.after.exReview]),[['en-AU','father',undefined,'phonetics-mismatch']]);assert.equal(prior.languages.reduce((s,row)=>s+row.quarantinedExamples,0),13629);assert.equal(m.languages.reduce((s,row)=>s+row.quarantinedExamples,0),13629+1);
  assert.ok(j.tiersVi[0].includes('1.388')&&j.tiersVi[1].includes('901'));
 });

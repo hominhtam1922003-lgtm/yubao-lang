@@ -5,7 +5,8 @@ import {roots11} from './fixtures/semantic-phase11-legacy-view.mjs';
 import {character10,preCharacter10Corpus} from './fixtures/character-phase10-legacy-view.mjs';
 import {preSemantic9Corpus,semantic9} from './fixtures/semantic-phase9-ten-legacy-view.mjs';
 import {preAudioGuardCorpus,audioGuard} from './fixtures/audio-review-guard-16-legacy-view.mjs';
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import crypto from 'node:crypto';import {execFileSync} from 'node:child_process';import {build} from 'esbuild';
+import test from 'node:test';
+import {readPedagogicEvent,reversePedagogicSnapshot} from '../scripts/pedagogic-history.mjs';import assert from 'node:assert/strict';import fs from 'node:fs';import crypto from 'node:crypto';import {execFileSync} from 'node:child_process';import {build} from 'esbuild';
 import {normalizeThemeTags,unreviewedThemeTags,sharedThemeIds,validateTopicCatalog,summarizeTopicCatalog} from '../scripts/theme-integrity.mjs';
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8')),proof=read('tests/fixtures/topic-phase9-public.json'),manifest=read('public/data/library-manifest.json');
 const load=l=>read('public/data/'+l+'-world-compiled.json'),sha=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex'),rawSha=b=>crypto.createHash('sha256').update(b).digest('hex'),omit=(o,keys)=>Object.fromEntries(Object.entries(o).filter(([k])=>!keys.includes(k)));
@@ -14,6 +15,7 @@ const {atomMatchesTheme,lessonMatchesTheme,themeCoverage,verifiedThemeReviewIds,
 const {evaluateLessons}=await mod('src/core/worldStore.ts');
 test('All exact Phase9 30,450 atom non-theme fields, identities and 10,187 lesson IDs/order/coordinates/bridges, registry metadata unchanged',()=>{
  let total=0,lessons=0,pending=0,classified=0,complete=0;
+ const event=readPedagogicEvent(),course=reversePedagogicSnapshot();const aliases=event.changes.filter(row=>row.id!==row.newId);assert.deepEqual(aliases.map(row=>[row.lang,row.id,row.newId]),[['de','die Mitglied','das Mitglied']]);
  for(const [lang,p] of Object.entries(proof.languages)){
   const actualCorpus=load(lang),historicalCorpus=JSON.parse(historicalReadFileSync('public/data/'+lang+'-world-compiled.json','utf8')),d=preAudioGuardCorpus(historicalCorpus),m=manifest.languages.find(x=>x.id===lang),actual=validateTopicCatalog(actualCorpus);
   assert.equal(rawSha(JSON.stringify(preCoverageCorpus(preJATailCorpus(historicalCorpus)))),roots11.languages[lang]?.afterSHA??character10.languages[lang]?.afterSHA??semantic9.languages[lang]?.afterSHA??audioGuard.corpora[lang].afterSHA);assert.equal(rawSha(JSON.stringify(d)),p.afterSHA);
@@ -26,7 +28,8 @@ test('All exact Phase9 30,450 atom non-theme fields, identities and 10,187 lesso
   assert.deepEqual(m.themeCoverage,{classified:actual.classified,unclassified:actual.unclassified,pendingVerification:actual.pending,fullLessons:actual.full,mixedOrUnclassifiedLessons:actual.mixed});
   for(const t of actualCorpus.themes){assert.equal(t.wordCount,Object.keys(actualCorpus.atoms).filter(id=>atomMatchesTheme(actualCorpus,id,t.id)).length);assert.equal(t.lessonCount,actualCorpus.lessons.filter(l=>lessonMatchesTheme(actualCorpus,l,t.id)).length);}
   for(const l of d.lessons)if(l.th)assert.ok(lessonMatchesTheme(d,l,l.th));
-  for(const [id] of p.pending){const a=d.atoms[id];assert.deepEqual(a.th,[]);assert.equal(a.themeReview,'needs-theme-verification');}
+  const preCourse=course.corpora[lang]?JSON.parse(course.corpora[lang]):actualCorpus;
+  for(const [id] of p.pending){const old=d.atoms[id];assert.deepEqual(old.th,[]);assert.equal(old.themeReview,'needs-theme-verification');const rename=aliases.find(row=>row.lang===lang&&row.id===id),a=actualCorpus.atoms[rename?.newId??id];assert.ok(a,lang+' current pending '+id);if(rename){assert.ok(!actualCorpus.atoms[id]);assert.deepEqual(preCourse.atoms[id],rename.before);assert.deepEqual(a,rename.after);}assert.deepEqual(a.th,[]);assert.equal(a.themeReview,'needs-theme-verification');}
   total+=Object.keys(actualCorpus.atoms).length;lessons+=actualCorpus.lessons.length;classified+=actual.classified;pending+=actual.pending;complete+=actual.full;
  }
  assert.deepEqual([total,lessons,classified,pending,complete],[30459,10196,18009,12450,1644]);assert.equal(manifest.verificationPolicy.themePendingVerification,12450);

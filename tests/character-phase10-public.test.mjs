@@ -1,6 +1,7 @@
 import {preNew4Corpus} from './fixtures/human-new4-legacy-view.mjs';
 import {preJATailCorpus} from './fixtures/ja-tail-audio-legacy-view.mjs';
 import test from 'node:test';
+import {assertPedagogicClosureTransition} from './fixtures/pedagogic-closure-transition.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -31,8 +32,7 @@ test('Exact 16 authorized records, previous hashes, source proof, unchanged IDs,
 
 });
 test('Actual core all eight structural closure counts, prior JA and DE exact comparison, no unrelated graph changes',()=>{
- const expected={zh:[4458,0,4458,13345],en:[1451,101,1350,4016],'en-AU':[527,19,508,1518],ja:[870,421,368,1063],ko:[922,20,902,2706],th:[619,5,614,1838],de:[733,13,720,2161],fr:[616,20,596,1789]};
- for(const [lang,e] of Object.entries(expected)){const c=read('public/data/'+lang+'-world-compiled.json');assert.deepEqual(stats(c),e,lang);}
+ assertPedagogicClosureTransition(m);
  assert.deepEqual(stats(historical.ja),[870,463,347,1000]);assert.deepEqual(stats(historical.de),[732,14,718,2156]);
 });
 test('Returning JA profile has historical XP, bookmarks, IDs but must genuinely reassess each exact revised meaning; no duplicate XP or old key transfer',()=>{
