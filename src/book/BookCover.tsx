@@ -65,6 +65,9 @@ export function BookCover({
     authSession.user || profile.authMode === 'account' ? 'account' : 'trial',
   );
   const [accountAction, setAccountAction] = useState<'login' | 'register'>('register');
+  // A signed-in session is always account-scoped, even if an old rendered tab state says trial.
+  const effectiveAuthTab=authSession.user?'account':authTab;
+  const accountActionPending=effectiveAuthTab==='account'&&!authSession.user;
   const [nameInput, setNameInput] = useState(authSession.user?.name || profile.name);
   const [emailInput, setEmailInput] = useState(authSession.user?.email || profile.email);
   const [passwordInput, setPasswordInput] = useState('');
@@ -94,7 +97,7 @@ export function BookCover({
     if (authBusy || isOpening) return;
     setFormError('');
 
-    if (authTab === 'account') {
+    if (effectiveAuthTab === 'account') {
       // Already authenticated session: open book directly
       if (authSession.user) {
         onUpdateProfile({
@@ -157,6 +160,16 @@ export function BookCover({
     onOpenBook();
   };
 
+  const handleArtworkOpen=()=>{
+    if(authBusy||isOpening)return;
+    // An illustration labelled as opening a book must never submit a new login or registration.
+    if(accountActionPending){
+      (accountAction==='register'?nameRef.current:emailRef.current)?.focus();
+      return;
+    }
+    void handleOpen();
+  };
+
   return (
     <main className="bk-desk is-cover-desk" aria-label={`Bìa cuốn sách ${bookMeta.bookNameVi} đặt trên bàn`}>
       <AmbientDustCanvas mode={profile.deskAmbiance} />
@@ -194,14 +207,15 @@ export function BookCover({
         <div
           className="bk-tome-wrap"
           data-testid="book-cover"
-          onClick={() => void handleOpen()}
+          onClick={handleArtworkOpen}
           role="button"
           tabIndex={0}
-          aria-label={`Mở cuốn sách ${bookMeta.bookNameVi}`}
+          aria-disabled={authBusy||isOpening}
+          aria-label={accountActionPending?(accountAction==='register'?'Đi tới biểu mẫu tạo tài khoản':'Đi tới biểu mẫu đăng nhập'):`Mở cuốn sách ${bookMeta.bookNameVi}`}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              handleOpen();
+              handleArtworkOpen();
             }
           }}
         >
@@ -281,7 +295,7 @@ export function BookCover({
               <>
                 <div className="bk-exlibris-block">
                   <div className="bk-exlibris-label">1. Phiếu mượn</div>
-                  <div className="bk-ex-seg" role="tablist">
+                  {!authSession.user&&<div className="bk-ex-seg" role="tablist" aria-label="Chọn cách đọc sách">
                     <button
                       type="button"
                       role="tab"
@@ -310,15 +324,16 @@ export function BookCover({
                     >
                       <LogIn size={15} /> Tài khoản
                     </button>
-                  </div>
+                  </div>}
 
-                  {authTab === 'account' ? (
+                  {effectiveAuthTab === 'account' ? (
                     authSession.user ? (
                       <div className="bk-auth-signed-banner" data-testid="cover-signed-in">
                         <ShieldCheck size={16} />
                         <div>
                           <strong>{authSession.user.name}</strong> ({authSession.user.email})
                           <small>{authStorage.title}. {authStorage.detail}</small>
+                          <small>Muốn đọc không cần tài khoản, hãy đăng xuất trong Hồ sơ &amp; Cài đặt sau khi mở sách.</small>
                         </div>
                       </div>
                     ) : (
@@ -500,12 +515,12 @@ export function BookCover({
                   <span>
                     {authBusy
                       ? 'Đang xác thực...'
-                      : completedCount > 0
-                        ? 'Lật mở sách tiếp tục học'
-                        : authTab === 'account' && !authSession.user
-                          ? accountAction === 'register'
-                            ? 'Tạo tài khoản & Mở sách'
-                            : 'Đăng nhập & Mở sách'
+                      : accountActionPending
+                        ? accountAction === 'register'
+                          ? 'Tạo tài khoản & Mở sách'
+                          : 'Đăng nhập & Mở sách'
+                        : completedCount > 0
+                          ? 'Lật mở sách tiếp tục học'
                           : 'Lật mở quyển sách'}
                   </span>
                   <ArrowRight size={18} />
