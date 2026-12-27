@@ -109,7 +109,7 @@ interface TableOfContentsSpreadProps {
   initialPathwayTheme?: {themeId:string; tier:TopicPathwayTier}|null;
   onOpenPathwayLesson:(request:TopicPathwayRequest)=>void;
   onStartFromBeginning: () => void;
-  onReviewGrade: (atomId: string, grade: ReviewGrade) => void;
+  onReviewGrade: (atomId: string, grade: ReviewGrade) => boolean;
   onTopicProgress: (progress:ProgressSnapshot)=>void;
   onResetProgress: () => void;
   onEraseAllData: () => void;
@@ -448,13 +448,14 @@ export function TableOfContentsSpread({
     const previous = reviewPassContextRef.current === reviewContext ? reviewPassRef.current ?? pass : pass;
     const next = rateReviewPass(previous, activeReviewItems, atomId, grade === 'again');
     if (next === previous) return;
+    // A due review advances only after the parent confirms durable storage.
+    if (reviewDeckMode !== 'topic-verified' && !onReviewGrade(atomId, grade)) return;
     // Synchronous ref prevents repeated keyboard/click events before React renders.
     reviewPassRef.current = next;
     reviewPassContextRef.current = reviewContext;
     setReviewPass(next);
     setRevealedReviewId(null);
-    if (reviewDeckMode === 'topic-verified') return;
-    onReviewGrade(atomId, grade);
+
   };
 
   // Keyboard shortcuts inside Sổ Ôn Chữ: Space/Enter reveals answer, 1-4 grades Again/Hard/Good/Easy
@@ -890,7 +891,7 @@ export function TableOfContentsSpread({
 
       {/* RIGHT PAGE: Active View */}
       <section ref={rightPageRef} className="bk-page bk-page-right" tabIndex={-1}
-        aria-label={`Nội dung: ${bookIndexChapters.find(ch => ch.id === activePanel)?.label ?? ({ exam: 'Đề thi thử', search: 'Tra cứu từ vựng', blitz: 'Ôn nhanh', audit: 'Kiểm tra dữ liệu', placement: 'Chọn trình độ' } as Partial<Record<TocPanel, string>>)[activePanel] ?? 'Mục lục'}`}>
+        aria-label={`Nội dung: ${bookIndexChapters.find(ch => ch.id === activePanel)?.label ?? ({ exam: 'Đề thi thử', search: 'Tra cứu từ vựng', blitz: 'Ôn nhanh', audit: 'Thống kê kho học liệu', placement: 'Chọn trình độ' } as Partial<Record<TocPanel, string>>)[activePanel] ?? 'Mục lục'}`}>
         {activePanel === 'chapters' && (
           <div className="bk-panel" data-testid="panel-chapters">
             <div className="bk-page-head">
@@ -1163,19 +1164,19 @@ export function TableOfContentsSpread({
                 <div className="bk-audit-summary" data-testid="theme-coverage">
                   <strong>{activeTheme.nameVi}</strong>: {activeTheme.descVi}
                   <p>{themeMatches.matchCount.toLocaleString('vi-VN')} mục đã phân loại · {themeMatches.reviewedWordCount.toLocaleString('vi-VN')} đã xác thực để ôn · {themeMatches.matchingLessons.length.toLocaleString('vi-VN')} bài trọn chủ đề.</p>
-                  {themeMatches.mixedTaggedCount > 0 && <p>{themeMatches.mixedTaggedCount.toLocaleString('vi-VN')} mục thuộc chủ đề nằm trong bài hỗn hợp; mục có bằng chứng thử nghiệm có thể học riêng, các mục khác theo lộ trình chung, không bỏ qua các từ nền tảng.</p>}
+                  {themeMatches.mixedTaggedCount > 0 && <p>{themeMatches.mixedTaggedCount.toLocaleString('vi-VN')} mục thuộc chủ đề nằm trong bài hỗn hợp; mục đủ điều kiện có thể học riêng, các mục khác theo lộ trình chung, không bỏ qua các từ nền tảng.</p>}
                 </div>
                 {themePilotPlan.total>0&&<div className="bk-audit-summary" data-testid="topic-pilot-coverage">
                   <strong>Học từng từ theo chủ đề · Thử nghiệm đã đối chiếu nguồn</strong>
-                  <p>{themePilotPlan.total} mục trong thử nghiệm này · {themePilotPlan.known} đã biết · {themePilotPlan.ready} đủ điều kiện học · {themePilotPlan.pending} chờ xác minh/nền tảng. Không phải toàn bộ chủ đề.</p>
+                  <p>{themePilotPlan.total} mục trong nhóm học riêng · {themePilotPlan.known} đã biết · {themePilotPlan.ready} đủ điều kiện học · {themePilotPlan.pending} chờ xác minh/nền tảng. Không phải toàn bộ chủ đề.</p>
                   {topicMarker?.marker.themeId===activeTheme.id&&!topicMarker.reason&&<button type="button" className="bk-mini-btn is-accent" data-testid="btn-topic-resume" onClick={()=>setActiveTopicKey(topicMarker.marker.anchorKey)}>Tiếp tục mục đang lưu</button>}
                   {topicMarker?.marker.themeId===activeTheme.id&&topicMarker.reason&&<p role="status">{topicMarker.reason}</p>}
                   {themePilotPlan.nextKey&&<button type="button" className="bk-primary-cta" data-testid="btn-topic-start-target" onClick={()=>{onUpdateProfile({resumeOnReload:false});setActiveTopicKey(themePilotPlan.nextKey);}}>Học một từ chủ đề <ArrowRight size={15}/></button>}
-                  {!themePilotPlan.nextKey&&themePilotPlan.pending>0&&<p>{themePilotPlan.reason??'Chưa có mục thử nghiệm đủ điều kiện.'} Không tự chuyển sang mục khác.</p>}
+                  {!themePilotPlan.nextKey&&themePilotPlan.pending>0&&<p>{themePilotPlan.reason??'Chưa có mục đủ điều kiện học riêng.'} Không tự chuyển sang mục khác.</p>}
                 </div>}
                 {themeMatches.matchingLessons.length === 0 && (
                   <div className="bk-audit-summary" role="status" data-testid="theme-no-full-lesson">
-                    {themeMatches.matchCount ? 'Chưa có bài trọn chủ đề ở lựa chọn này. Các mục thử nghiệm đủ căn cứ có thể học riêng; các mục khác theo lộ trình chung.' : 'Chưa có mục được phân loại vào chủ đề ở lựa chọn này. Mục chưa phân loại vẫn nằm trong lộ trình chung.'}
+                    {themeMatches.matchCount ? 'Chưa có bài trọn chủ đề ở lựa chọn này. Các mục đủ điều kiện có thể học riêng; các mục khác theo lộ trình chung.' : 'Chưa có mục được phân loại vào chủ đề ở lựa chọn này. Mục chưa phân loại vẫn nằm trong lộ trình chung.'}
                   </div>
                 )}
                 {topicPathway&&topicPathway.kind!=='delegate-existing-full-topic-plan'&&(
@@ -1185,7 +1186,7 @@ export function TableOfContentsSpread({
                     {topicPathway.kind==='canonical-foundation'&&pathwayLesson&&<>
                       <p>Cần {topicPathway.missingCount} đơn vị nền tảng. Bài #{pathwayLesson.tu} · Tầng {pathwayLesson.t} trong sách chính có thể chứa mục ngoài chủ đề.</p>
                       <p>{topicPathway.reason}</p>
-                      {!topicPathway.sourceAdmitted&&<p>Mục học riêng chủ đề đang chờ đối chiếu nguồn; học nền không tự mở mục thử nghiệm.</p>}
+                      {!topicPathway.sourceAdmitted&&<p>Mục học riêng chủ đề đang chờ đối chiếu nguồn; học nền không tự mở mục học riêng.</p>}
                       <button type="button" className="bk-primary-cta" data-testid="btn-theme-pathway-foundation"
                         onClick={()=>onOpenPathwayLesson({themeId:activeTheme.id,tier:themeTierFilter,kind:topicPathway.kind,lessonId:pathwayLesson.id})}>
                         Học bài nền tảng #{pathwayLesson.tu} <ArrowRight size={15}/>
@@ -1202,7 +1203,7 @@ export function TableOfContentsSpread({
                     {topicPathway.kind==='source-review-hold'&&<p>Chưa có mục học riêng qua kiểm định nguồn. Không tự mở bài; lộ trình chung vẫn giữ nguyên.</p>}
                   </div>
                 )}
-                {themeMatches.reviewOnly && <div className="bk-audit-summary" role="status" data-testid="theme-full-lessons-verified">Đã xác thực toàn bộ {themeMatches.completedMatchingLessons} bài trọn chủ đề ở lựa chọn này. Không có nghĩa đã học hết chủ đề: mục thử nghiệm đủ điều kiện có thể học riêng; các mục khác vẫn học theo lộ trình chung.</div>}
+                {themeMatches.reviewOnly && <div className="bk-audit-summary" role="status" data-testid="theme-full-lessons-verified">Đã xác thực toàn bộ {themeMatches.completedMatchingLessons} bài trọn chủ đề ở lựa chọn này. Không có nghĩa đã học hết chủ đề: mục đủ điều kiện có thể học riêng; các mục khác vẫn học theo lộ trình chung.</div>}
                 {themeMatches.all.length > 0 && <button type="button" className="bk-mini-btn is-accent" data-testid="btn-theme-review-verified" onClick={() => startTopicReview(themeMatches.all.map(x => x.atomId))}>Ôn {themeMatches.all.length} từ đã xác thực</button>}
 
                 {!themeMatches.starterLesson && themeMatches.foundationLesson && (
@@ -1508,7 +1509,7 @@ export function TableOfContentsSpread({
             {reviewDeckMode === 'bookmarked' && previewBookmarkIds.length > 0 && (
               <section className="bk-empty-card" data-testid="review-bookmark-preview">
                 <h3>Từ đã lưu chưa đủ điều kiện ôn ({previewBookmarkIds.length})</h3>
-                <p>Chỉ xem nghĩa, không phải bài kiểm tra. Học và xác thực trong lộ trình trước khi được ôn FSRS, chữa lỗi hay nhận XP.</p>
+                <p>Chỉ xem nghĩa, không phải bài kiểm tra. Học và xác thực trong lộ trình trước khi được ôn theo lịch, chữa lỗi hay nhận XP.</p>
                 <div className="bk-search-results">
                   {previewBookmarkIds.map(id => {
                     const atom = corpus.atoms[id];
@@ -1565,7 +1566,7 @@ export function TableOfContentsSpread({
                       : 'Chưa có thẻ đến hạn ôn'}
                 </h3>
                 <p>
-                  {reviewDeckMode === 'topic-verified' ? 'Đây là phiên ôn nhanh, không cấp XP, không thay đổi mức xác thực, lịch FSRS hoặc mở khóa bài mới.' : reviewDeckMode === 'due' && learnedPoolIds.length > 0
+                  {reviewDeckMode === 'topic-verified' ? 'Đây là phiên ôn nhanh, không cấp XP, không thay đổi mức xác thực, lịch ôn tập hoặc mở khóa bài mới.' : reviewDeckMode === 'due' && learnedPoolIds.length > 0
                     ? `Bạn đang đúng lịch hoàn hảo — có thể luyện nhanh ${learnedPoolIds.length} từ đã học ngay bây giờ.`
                     : reviewDeckMode === 'bookmarked'
                       ? 'Bấm biểu tượng đánh dấu ở bài học, chủ đề hoặc tra từ để lưu từ khó cần ôn riêng.'
@@ -1825,7 +1826,7 @@ export function TableOfContentsSpread({
             <div className="bk-page-head">
               <span className="bk-running-head">THỐNG KÊ KHO TỪ</span>
               <div className="bk-head-actions">
-                <span className="bk-pill-muted">Đủ gốc 100%</span>
+                <span className="bk-pill-muted">{themesList.length} chủ đề</span>
                 <button
                   type="button"
                   className="bk-mini-btn"
@@ -1844,25 +1845,22 @@ export function TableOfContentsSpread({
 
             <div className="bk-audit-grid">
               <div className="bk-audit-cell">
-                <span>Chữ đơn nền tảng</span>
-                <strong>{corpus.audit.totalSingles.toLocaleString('vi-VN')} chữ</strong>
+                <span>Mục nền tảng</span>
+                <strong>{corpus.audit.totalSingles.toLocaleString('vi-VN')} mục</strong>
               </div>
               <div className="bk-audit-cell">
-                <span>Từ ghép 2 / 3 / 4+ chữ</span>
+                <span>Mục học tầng 2 / 3 / 4+</span>
                 <strong>
                   {corpus.audit.t2Count} · {corpus.audit.t3Count} · {corpus.audit.t4Count}
                 </strong>
               </div>
               <div className="bk-audit-cell">
-                <span>Liên kết giữa các bài (T1–T4)</span>
-                <strong>
-                  {corpus.audit.t1BridgePct}% · {corpus.audit.t2BridgePct}% · {corpus.audit.t3BridgePct}% ·{' '}
-                  {corpus.audit.t4BridgePct}%
-                </strong>
+                <span>Đã phân loại chủ đề</span>
+                <strong>{coverage.classified.toLocaleString('vi-VN')} mục</strong>
               </div>
               <div className="bk-audit-cell">
-                <span>Từ lạ chưa dạy trước</span>
-                <strong>0% trên toàn bộ sách</strong>
+                <span>Chưa phân loại chủ đề</span>
+                <strong>{coverage.unclassified.toLocaleString('vi-VN')} mục</strong>
               </div>
             </div>
 
@@ -1955,7 +1953,7 @@ export function TableOfContentsSpread({
                     type="email"
                     value={editEmail}
                     data-testid="profile-input-email"
-                    placeholder="tenban@mocthu.vn"
+                    placeholder="tenban@example.com"
                     onChange={(e) => setEditEmail(e.target.value)}
                   />
                 </label>

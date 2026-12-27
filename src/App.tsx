@@ -20,7 +20,6 @@ import {
   recordConfusionPair,
   resetAllLanguagesProgress,
   resetProgress,
-  reviewAtomFsrs,
   toggleBookmarkAtom,
   type ProgressSnapshot,
   type ReviewGrade,
@@ -61,7 +60,7 @@ import { verifiedStudyAtoms, standardRecordedStudyAtoms, planThemeLessons, study
 import {readTopicResume,clearTopicResume} from './core/topicTargetRuntime';
 import {resolveTopicPathwayRequest, type TopicPathwayRequest} from './core/topicPathway';
 import { clearPlacementGoal } from './core/placementGoalStore';
-import {readLastOpenLesson,rememberLastOpenLesson,clearLastOpenLesson,resolveLastOpenLesson,completePersistedLesson} from './core/resumeStore';
+import {readLastOpenLesson,rememberLastOpenLesson,clearLastOpenLesson,resolveLastOpenLesson,completePersistedLesson,reviewPersistedGrade} from './core/resumeStore';
 // Public production contains complete independent corpora; do not require a private delta overlay.
 async function fetchLanguageCorpus(lang: LangId, cache: Map<LangId, CompiledCorpus>, signal?: AbortSignal): Promise<CompiledCorpus> {
   const cached = cache.get(lang);
@@ -524,20 +523,19 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     });
   };
 
-  const handleReviewGrade = (atomId: string, grade: ReviewGrade) => {
-    if (!isOwnerCurrent()||!corpus) return;
-    setProgress(prev => {
-      if(!isOwnerCurrent())return prev;
-      const res = reviewAtomFsrs(prev, atomId, grade, profile.lang, new Date(), corpus);
-      if (res.next === prev) {
-        flashToast('Luyện xem lại: không thay đổi xác thực, lịch ôn hoặc XP.');
-        return prev;
-      }
-      refreshShelfSummaries();
-      syncWithWarning(res.next);
-      flashToast(`Đã lưu lịch ôn「${atomId}」· ${res.intervalLabelVi}.`);
-      return res.next;
-    });
+  const handleReviewGrade = (atomId: string, grade: ReviewGrade): boolean => {
+    if(!isOwnerCurrent()||!corpus||liveProfileRef.current.profileId!==profile.profileId||liveProfileRef.current.lang!==profile.lang)return false;
+    const result=reviewPersistedGrade(corpus,atomId,grade,ownerRevision,profile.profileId,profile.lang);
+    if(!result.ok){flashToast(result.reason);return false;}
+    setProgress(result.progress);
+    if(!result.changed){
+      flashToast('Luyện xem lại: không thay đổi xác thực, lịch ôn hoặc XP.');
+      return true;
+    }
+    refreshShelfSummaries();
+    syncWithWarning(result.progress);
+    flashToast(`Đã lưu lịch ôn「${atomId}」· ${result.intervalLabelVi}.`);
+    return true;
   };
 
 

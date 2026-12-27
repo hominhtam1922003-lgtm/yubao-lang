@@ -187,7 +187,7 @@ export function LibraryBookshelfIntro({
               <dl className="mt-hero-stats">
                 <div><dt>Mục từ</dt><dd>{activeMeta.wordCountHint.toLocaleString('vi-VN')}</dd></div>
                 <div><dt>Bài học</dt><dd>{activeMeta.lessonCountHint.toLocaleString('vi-VN')}</dd></div>
-                <div><dt>Lộ trình</dt><dd>{activeMeta.examSystemLabel}</dd></div>
+                <div><dt>Khung tham khảo</dt><dd title="Tham khảo, không phải chương trình hay chứng chỉ chính thức">{activeMeta.examSystemLabel}</dd></div>
               </dl>
             </div>
             <button type="button" className="mt-primary" data-testid="btn-take-book" disabled={Boolean(pickingLang)} onPointerDown={(e) => beginTouch(e, 'open')} onPointerUp={(e) => endTouch(e, 'open', () => openBook(activeBook.id))} onPointerCancel={() => {touchIntent.current = null;}} onClick={() => openBook(activeBook.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBook(activeBook.id); } }}>

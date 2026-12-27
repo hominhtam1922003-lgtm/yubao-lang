@@ -43,7 +43,7 @@ test('Topic flashcard review is ephemeral, excludes siblings, finishes once, and
  assert.equal(JSON.stringify(progress),before);
  const toc=fs.readFileSync('src/book/TableOfContentsSpread.tsx','utf8');
  const handler=toc.slice(toc.indexOf('const handleGradeReviewCard'),toc.indexOf('// Keyboard shortcuts inside'));
- assert.match(handler,/if \(reviewDeckMode === 'topic-verified'\) return/);assert.match(handler,/!reviewShowAnswer \|\| !activeReviewItems.includes\(atomId\)/);assert.match(handler,/rateReviewPass[\s\S]*return;[\s\S]*onReviewGrade\(atomId, grade\)/);
+ assert.match(handler,/if \(reviewDeckMode !== 'topic-verified' && !onReviewGrade\(atomId, grade\)\) return;/);assert.equal((handler.match(/onReviewGrade\(atomId, grade\)/g)??[]).length,1);assert.ok(handler.indexOf('!onReviewGrade')<handler.indexOf('reviewPassRef.current = next'));assert.match(handler,/!reviewShowAnswer \|\| !activeReviewItems.includes\(atomId\)/);assert.match(handler,/rateReviewPass[\s\S]*return;[\s\S]*onReviewGrade\(atomId, grade\)/);
  assert.match(toc,/data-testid="topic-review-no-progress"/);assert.match(toc,/data-testid="btn-repeat-topic-review"/);
  assert.match(toc,/review-pass-complete/);
 });

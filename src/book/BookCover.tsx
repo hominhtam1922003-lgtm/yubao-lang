@@ -399,7 +399,7 @@ export function BookCover({
                               data-testid="input-email"
                               aria-invalid={errorField === 'email'}
                               aria-describedby={errorField === 'email' ? 'cover-form-error' : undefined}
-                              placeholder="tenban@mocthu.vn"
+                              placeholder="tenban@example.com"
                               onChange={(e) => {
                                 setEmailInput(e.target.value);
                                 if (formError) {

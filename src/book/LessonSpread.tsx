@@ -1819,15 +1819,14 @@ export function LessonSpread({
                 </div>
 
                 <div className="bk-lock-choices">
-                  {learnLockOptions.map((opt) => {
+                  {learnLockOptions.map((opt, optIdx) => {
                     const isPickedWrong = lockWrong === opt.value;
                     const isCorrectDone = isCurLocked && opt.correct;
                     return (
                       <button
                         key={opt.value}
                         type="button"
-                        data-testid={`lock-opt-${opt.value}`}
-                        data-correct={opt.correct ? 'true' : 'false'}
+                        data-testid={`lock-opt-${optIdx}`}
                         disabled={isCurLocked}
                         className={`bk-choice-btn ${isCorrectDone ? 'is-correct' : isPickedWrong ? 'is-wrong' : ''}`}
                         onClick={() => {
@@ -2305,8 +2304,7 @@ export function LessonSpread({
                             key={opt.value}
                             type="button"
                             disabled={answered || wasEliminated}
-                            data-correct={opt.correct ? 'true' : 'false'}
-                            data-testid={`quiz-opt-${opt.value}`}
+                            data-testid={`quiz-opt-${oIdx}`}
                             className={`bk-choice-btn ${isHanziOpt ? 'is-hanzi' : ''} ${stateCls}`}
                             onClick={() => handleSelectQuizOption(opt.value, opt.correct)}
                           >

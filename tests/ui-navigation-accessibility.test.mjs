@@ -38,3 +38,16 @@ test('44px primary touch controls and visible focus styling are declared',()=>{
   assert.match(css,/\.bk-app \.bk-learn-fasttrack \.bk-more-toggle:disabled[\s\S]{0,150}text-decoration: none/);
   assert.match(shelf,/\.mt-library \.mt-tool,[\s\S]{0,150}width: 44px/);
 });
+
+test('Public introduction reflects actual local-only website and three-part self-check; email examples are neutral',()=>{
+ const readme=fs.readFileSync('README.md','utf8'),cover=fs.readFileSync('src/book/BookCover.tsx','utf8');
+ const manifest=JSON.parse(fs.readFileSync('public/data/library-manifest.json','utf8'));
+ const exam=fs.readFileSync('src/book/ExamCertPanel.tsx','utf8');
+ assert.ok(readme.includes(manifest.totalAtoms.toLocaleString('vi-VN'))&&readme.includes(manifest.totalLessons.toLocaleString('vi-VN')));
+ assert.match(readme,/12 câu, chia thành ba nhóm/);assert.match(exam,/12 câu trắc nghiệm, mỗi nhóm 4 câu/);
+ assert.match(readme,/không phải đề thi quốc tế hoặc chứng nhận năng lực/);
+ assert.match(readme,/không đồng bộ giữa các thiết bị/);assert.match(readme,/không phải tính năng đang hoạt động trên website tĩnh hiện tại/);
+ assert.doesNotMatch(readme,/0,00%|4 kỹ năng|Chứng nhận nội bộ|tương tác chính thức/);
+ for(const view of [cover,toc]) {assert.match(view,/placeholder="tenban@example\.com"/);assert.doesNotMatch(view,/placeholder="tenban@mocthu\.vn"/);}
+ assert.match(toc,/audit: 'Thống kê kho học liệu'/);
+});

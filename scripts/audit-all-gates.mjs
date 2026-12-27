@@ -9,6 +9,7 @@
  *  5. All 8 cover images + PWA manifest + Service Worker + robots.txt + sitemap.xml present
  */
 import crypto from 'node:crypto';
+import {stripReviewedIndexMetadata} from './audit-reviewed-metadata.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -61,7 +62,8 @@ const runtimeFiles = [
 ];
 const brandHits = [];
 for (const f of runtimeFiles) {
-  const txt = fs.readFileSync(f, 'utf8');
+  const raw = fs.readFileSync(f, 'utf8');
+  const txt = f === path.join(ROOT, 'index.html') ? stripReviewedIndexMetadata(raw) : raw;
   if (/yubao|玉宝|pub-f60deff3353b453b89413d9d226392b1\.r2\.dev/i.test(txt)) {
     brandHits.push(path.relative(ROOT, f));
   }

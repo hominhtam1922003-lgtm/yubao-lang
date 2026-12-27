@@ -499,6 +499,7 @@ export function reviewAtomFsrs(
   lang: LangId = 'zh',
   now = new Date(),
   corpus?: CompiledCorpus,
+  persist = true,
 ): { next: ProgressSnapshot; nextDueIso: string; intervalDays: number; intervalLabelVi: string; stability: number; deduplicated?: boolean; previewOnly?: boolean } {
   const prevCards = snap.fsrsCardsByAtom ?? {};
   const prevCard = prevCards[atomId];
@@ -538,7 +539,7 @@ export function reviewAtomFsrs(
     xp: snap.xp + (grade === 'again' ? 2 : 8),
     ...dayMeta,
   };
-  saveProgress(next, lang);
+  if(persist)saveProgress(next, lang);
   return { next, nextDueIso, intervalDays, intervalLabelVi, stability: card.stability };
 }
 

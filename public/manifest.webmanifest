@@ -1,7 +1,7 @@
 {
-  "name": "Tủ Sách Mộc Thư — Học 8 Ngôn Ngữ Đóng Kín",
+  "name": "Tủ Sách Mộc Thư · Học 8 ngôn ngữ",
   "short_name": "Mộc Thư",
-  "description": "Bộ 8 cuốn sách học ngôn ngữ tương tác chính thức (Trung, Anh, Anh Úc, Nhật, Hàn, Thái, Đức, Pháp) với 30.459 mục học, 10.196 bài theo tầng, FSRS-5; nội dung chờ kiểm định được ghi rõ.",
+  "description": "Thư viện học tiếng Trung, Anh, Anh Úc, Nhật, Hàn, Thái, Đức và Pháp với kho 30.459 mục học, 10.196 bài học, luyện nghe và ôn tập. Nội dung chờ kiểm định được ghi rõ.",
   "lang": "vi",
   "start_url": "/",
   "scope": "/",

@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {injectStaticBrowserPolicy,staticBrowserCspPlugin} from '../scripts/static-browser-csp.mjs';
 import {verifyStaticCsp,verifySwCandidate} from '../scripts/csp-static-verify.mjs';
+import {stripReviewedIndexMetadata} from '../scripts/audit-reviewed-metadata.mjs';
 const get=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 const raw=get('../index.html'),sw=get('../public/sw.js'),html=injectStaticBrowserPolicy(raw);
 const policy=()=>verifyStaticCsp(html).policy;
@@ -22,22 +23,48 @@ test('preserve fonts, exact Hanzi path, local blob/data media and local worker o
 test('reject duplicate/late CSP or unsupported meta frame-ancestors',()=>{const m=html.match(/    <meta http-equiv="Content-Security-Policy"[^\n]+\n/)[0];assert.throws(()=>verifyStaticCsp(html.replace('</head>',m+'</head>')));assert.throws(()=>verifyStaticCsp(html.replace(m,'').replace('</head>',m+'</head>')));assert.throws(()=>verifyStaticCsp(html.replace("form-action 'none'","form-action 'none'; frame-ancestors 'none'")));});
 test('forms fail closed for native submission; frames, objects and base disabled',()=>{const p=policy();for(const k of ['form-action','frame-src','object-src','base-uri','script-src-attr'])assert.deepEqual(p[k],["'none'"]);assert.throws(()=>staticBrowserCspPlugin().transformIndexHtml.handler(raw.replace('</body>','<iframe src="/"></iframe></body>')));});
 test('SW shell revision only, no audio cache change, API bypass retained',()=>{
+ const historical=get('./fixtures/sw-prelaunch-public-before.js');
  const current="const CACHE_NAME = 'moc-thu-v51-tts-only-release-2026-12-course-exam';";
  const cspName="const CACHE_NAME = 'moc-thu-v50-tts-only-release-2026-12-static-csp1';";
  const preCspName="const CACHE_NAME = 'moc-thu-v50-tts-only-release-2026-12';";
  const sha=s=>createHash('sha256').update(s.replace(/\r\n/g,'\n')).digest('hex');
- assert.equal(sw.split(current).length,2,'exact current shell revision');
- const csp=sw.replace(current,cspName),pre=sw.replace(current,preCspName);
+ assert.equal(historical.split(current).length,2,'exact current shell revision');
+ const csp=historical.replace(current,cspName),pre=historical.replace(current,preCspName);
  assert.equal(sha(csp),'2e6260a50671ebd07d80c0120dd3341449d5d752a0f80247908b08952a8faeaa','reconstruct exact e39 CSP service worker, only shell revision changed');
  assert.equal(sha(pre),'77a15921fb44abf7f4f8932132facef8ae588dd38b1fe2880fbb8829b49391f9','reconstruct exact pre-CSP worker');
  const r=verifySwCandidate(csp,pre);assert.equal(r.next,r.old+'-static-csp1');
- assert.equal(sha(sw),'e017e9fefe63b491e7c87f3daa6e40c5f5d63adbc53673703dbdade95d5d7f85','exact approved current worker bytes');
- assert.ok(sw.includes("const AUDIO_CACHE_NAME = 'moc-thu-audio-v3-tts-only';"));
- assert.ok(sw.includes("if (url.pathname.startsWith('/api/')) return;"));
+ assert.equal(sha(historical),'e017e9fefe63b491e7c87f3daa6e40c5f5d63adbc53673703dbdade95d5d7f85','exact approved current worker bytes');
+ assert.ok(historical.includes("const AUDIO_CACHE_NAME = 'moc-thu-audio-v3-tts-only';"));
+ assert.ok(historical.includes("if (url.pathname.startsWith('/api/')) return;"));
  assert.throws(()=>verifySwCandidate(csp.replace('moc-thu-audio-v3-tts-only','bad'),pre));
  assert.throws(()=>verifySwCandidate(csp.replace("if (url.pathname.startsWith('/api/')) return;",""),pre));
+ assert.equal(sha(sw),'f4a2c2777f920365c8e6a6b71f41bf6850614b6fb46098987453422b2da7d86d','exact approved prelaunch worker bytes');
+ assert.match(sw,/const CACHE_NAME = 'moc-thu-v52-tts-only-release-2026-12-prelaunch1'/);
+ assert.match(sw,/const AUDIO_CACHE_NAME = 'moc-thu-audio-v3-tts-only'/);
+ assert.match(sw,/MAX_AUDIO_CACHE_ENTRIES = 360/);
+ assert.ok(sw.includes("if (url.pathname.startsWith('/api/')) return;"));
 });
 test('reject unreviewed external links/preconnect and stylesheet',()=>{for(const x of ['<link rel="preconnect" href="https://evil.invalid">','<link rel="stylesheet" href="https://evil.invalid/a.css">','<link rel="dns-prefetch" href="//evil.invalid">'])assert.throws(()=>staticBrowserCspPlugin().transformIndexHtml.handler(raw.replace('</head>',x+'</head>')));});
 test('mirror canonical audio path only in media/connect, no remote script',()=>{const b=staticBrowserCspPlugin({audioBase:'https://yubao.online'}).transformIndexHtml.handler(raw);const p=verifyStaticCsp(b,{audioBase:'https://yubao.online'}).policy;assert.ok(p['media-src'].includes('https://yubao.online/audio/'));assert.ok(p['connect-src'].includes('https://yubao.online/audio/'));assert.ok(!p['script-src'].some(x=>x.includes('yubao.online')));assert.throws(()=>verifyStaticCsp(b));});
 test('reject unreviewed mirror host, HTTP, nested path and protocol-relative origin',()=>{for(const a of ['https://evil.invalid','https://yubao.online.evil.invalid','https://yubao.online/extra','http://yubao.online','//yubao.online'])assert.throws(()=>staticBrowserCspPlugin({audioBase:a}).transformIndexHtml.handler(raw));});
 test('celebration avoids executable Blob workers but retains reduced-motion guard',()=>{const s=get('../src/book/LessonSpread.tsx');assert.match(s,/prefers-reduced-motion: reduce/);assert.match(s,/fireConfetti\.create\(undefined,\{\s*useWorker:false,\s*resize:true\s*\}\)\(/);assert.match(s,/particleCount: 40/);});
+
+test('canonical metadata permits the exact production origin only; no additional fetch/source privilege',()=>{
+ const canonical='<link rel="canonical" href="https://yubao.online/" />';
+ assert.ok(raw.includes(canonical));const p=policy();
+ for(const link of ['<link rel="canonical" href="https://evil.invalid/" />','<link rel="canonical" href="https://yubao.online/other" />','<link rel="canonical" href="//yubao.online/" />']) {
+  assert.throws(()=>injectStaticBrowserPolicy(raw.replace(canonical,link)) && staticBrowserCspPlugin().transformIndexHtml.handler(raw.replace(canonical,link)));
+ }
+ assert.throws(()=>staticBrowserCspPlugin().transformIndexHtml.handler(raw.replace(canonical,canonical+canonical)));
+ assert.ok(!p['script-src'].some(x=>x.includes('https://yubao.online')));
+ assert.ok(!p['connect-src'].some(x=>x.includes('https://yubao.online')));
+ assert.equal(verifyStaticCsp(html).jsonLdHash,"'sha256-s5YSq4oYVHtt/d5NA35iDGns+UPQ8C+4qXCOrNZ06hE='");
+});
+
+test('brand audit permits only exact five production metadata lines once; no runtime or external host exception',()=>{
+ const clean=stripReviewedIndexMetadata(raw);assert.ok(!/yubao/i.test(clean));
+ const line='    <link rel="canonical" href="https://yubao.online/" />';
+ for(const modified of [raw.replace('https://yubao.online/','https://yubao.online.evil.invalid/'),raw.replace(line,line+'\n'+line),raw.replace('</body>','<p>yubao.online</p></body>'),raw.replace('</head>','<script src="https://yubao.online/evil.js"></script></head>'),raw.replace('</head>','<meta name="anything" content="https://yubao.online/" /></head>')])assert.match(stripReviewedIndexMetadata(modified),/yubao/i);
+ assert.ok(stripReviewedIndexMetadata(raw+'\n<script src="https://pub-f60deff3353b453b89413d9d226392b1.r2.dev/x"></script>').includes('pub-f60deff3353b453b89413d9d226392b1.r2.dev'));
+ const master=get('../scripts/audit-all-gates.mjs');assert.ok(master.includes("f === path.join(ROOT, 'index.html') ? stripReviewedIndexMetadata(raw) : raw"));
+});

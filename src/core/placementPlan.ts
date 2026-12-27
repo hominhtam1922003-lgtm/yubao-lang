@@ -1,6 +1,6 @@
 import type { CompiledCorpus, CompiledLesson, LangId, LessonVisualStatus, WorldRing } from './types';
 import { verifiedStudyAtoms, standardRecordedStudyAtoms, exactComponents, lessonStructuralIssue, lessonPrerequisiteIssue, studyOrder, type StudyEvidence } from './lessonIntegrity';
-import { containsExamTarget } from './examEngine';
+import { safeExamMeaningLabel } from './examEngine';
 
 export type PlacementGoal = 'beginner' | 'intermediate' | 'advanced';
 export const PLACEMENT_GOALS = ['beginner','intermediate','advanced'] as const;
@@ -45,11 +45,12 @@ export function planPlacement(corpus:CompiledCorpus,progress:StudyEvidence,goal:
   const foundation=ordered.find(l=>needed.has(l.id)&&unfinished(l)&&safe(l))??null;
   const recommended=available[0]??foundation;
   const challenge=(foundation&&strict(foundation)?foundation:available.find(strict))??null;
-  // Conservative diagnostic: exact unique gloss, no visible answer, no options/audio/examples.
+  // Conservative diagnostic: exact unique authored gloss, no visible answer or untaught explicit foreign annotation, no options/audio/examples.
+  // The same meaning guard as the mock exam uses actual known text evidence; this never grants mastery to its target.
   // Sample only currently structurally eligible lessons; even advanced diagnostic cannot show a compound with missing prerequisites.
   const meanings=new Map<string,number>();for(const a of Object.values(corpus.atoms)){if(typeof a.v==='string'){const k=normalized(a.v).toLowerCase();meanings.set(k,(meanings.get(k)??0)+1);}}
   const buckets=new Map<WorldRing,PlacementProbe[]>();
-  for(const l of ordered){if(!band.has(l.r)||!strict(l))continue;for(const id of l.w){const a=corpus.atoms[id],prompt=normalized(a.v??'');if(!prompt||containsExamTarget(prompt,id)||meanings.get(prompt.toLowerCase())!==1)continue;const bucket=buckets.get(l.r)??[];bucket.push({id:`${corpus.lang??'zh'}:${l.id}:${id}`,lessonId:l.id,ring:l.r,prompt,target:id});buckets.set(l.r,bucket);}}
+  for(const l of ordered){if(!band.has(l.r)||!strict(l))continue;for(const id of l.w){const a=corpus.atoms[id],prompt=normalized(a.v??'');if(!prompt||!safeExamMeaningLabel(corpus,id,known)||meanings.get(prompt.toLowerCase())!==1)continue;const bucket=buckets.get(l.r)??[];bucket.push({id:`${corpus.lang??'zh'}:${l.id}:${id}`,lessonId:l.id,ring:l.r,prompt,target:id});buckets.set(l.r,bucket);}}
   // Distributed deterministic sample within each rank, then round-robin ranks.
   const cap=Math.min(24,Math.max(0,Math.floor(Number.isFinite(limit)?limit:18))),probes:PlacementProbe[]=[];
   for(const r of rings){const b=buckets.get(r)??[];const count=Math.min(b.length,Math.ceil(cap/Math.max(1,rings.length)));buckets.set(r,Array.from({length:count},(_,i)=>b[Math.floor((i+0.5)*b.length/count)]));}

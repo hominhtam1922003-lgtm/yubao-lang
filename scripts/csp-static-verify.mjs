@@ -40,9 +40,11 @@ export function verifyStaticCsp(html,{audioBase=''}={}){
  for(const raw of csp.attr.content.split(';')){const t=raw.trim();if(!t)continue;const [name,...values]=t.split(/\s+/);assert.ok(!policy.has(name),'duplicate CSP directive');policy.set(name,values);}
  assert.deepEqual([...policy.keys()].sort(),Object.keys(expected).sort(),'unsupported/widened directive, meta-only limitation');
  for(const [name,tokens] of Object.entries(expected)){if(name==='script-src')continue;assert.deepEqual(policy.get(name),tokens,'policy allowlist changed: '+name);}
+ let canonicalCount=0;
  for(const link of source.matchAll(/<link\b([^>]*)>/gi)){
-  const a=attrs(link[1]);const rel=a.rel?.toLowerCase();assert.ok(['manifest','icon','apple-touch-icon','preconnect','modulepreload','stylesheet','preload'].includes(rel),'unexpected link relation');
+  const a=attrs(link[1]);const rel=a.rel?.toLowerCase();assert.ok(['manifest','icon','apple-touch-icon','preconnect','modulepreload','stylesheet','preload','canonical'].includes(rel),'unexpected link relation');
   assert.ok(typeof a.href==='string'&&a.href.length>0,'missing link href');
+  if(rel==='canonical'){assert.ok(++canonicalCount===1&&a.href==='https://yubao.online/','unapproved or duplicate canonical URL');continue;}
   if(rel==='preconnect')assert.ok(['https://fonts.googleapis.com','https://fonts.gstatic.com'].includes(a.href),'unapproved preconnect');
   else if(rel==='stylesheet'&&a.href.startsWith('https://fonts.googleapis.com/css2?family='))assert.ok(!/[\s<>]/.test(a.href),'invalid Google Fonts CSS URL');
   else assert.ok(/^(?:\.?\/)?[a-zA-Z0-9_.\-/]+$/.test(a.href)&&!a.href.startsWith('//')&&!a.href.includes('..'),'non-local resource link');
@@ -56,7 +58,7 @@ export function verifyStaticCsp(html,{audioBase=''}={}){
  assert.equal(attrs(inline[0][1]).type,'application/ld+json','no executable inline script');
  const body=inline[0][2];const obj=JSON.parse(body);assert.equal(obj['@type'],'WebApplication');
  const actualHash=sha(body);
- assert.ok(['fuZXubd4G59l0xgDFEYIGEBxuKByPnEHjD0T3jkXs9w=','gxGWKG9+UNn09/CkJMuEN0J/rqjSEf2kW9vhg0nGxgQ='].includes(actualHash),'unreviewed JSON-LD hash');
+ assert.ok(['fuZXubd4G59l0xgDFEYIGEBxuKByPnEHjD0T3jkXs9w=','gxGWKG9+UNn09/CkJMuEN0J/rqjSEf2kW9vhg0nGxgQ=','s5YSq4oYVHtt/d5NA35iDGns+UPQ8C+4qXCOrNZ06hE='].includes(actualHash),'unreviewed JSON-LD hash');
  const hash="'sha256-"+actualHash+"'";
  assert.deepEqual(policy.get('script-src'),["'self'",hash],'exact static JSON-LD hash only; no scripts/eval allowances');
  assert.equal(module.length,1,'one local module entrypoint');

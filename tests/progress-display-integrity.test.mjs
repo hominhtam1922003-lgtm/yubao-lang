@@ -53,3 +53,26 @@ test('Actual eight books: old claimed IDs without canonical current completion c
  const ui=fs.readFileSync('src/book/TableOfContentsSpread.tsx','utf8'),badges=fs.readFileSync('src/book/ErrorRepairAndFamily.tsx','utf8');
  assert.match(ui,/resumeNotice\?\.foundation \?\? curriculumStatus\.nextSafe/);assert.match(ui,/data-kind=\{resumeNotice.kind\}/);assert.match(badges,/data-badge-kind=\{b.kind\}/);assert.match(badges,/computeHonestBadges\(progress, startedBooksCount, corpus\)/);
 });
+
+test('Public introduction and collection metadata use one real origin, plain learner-facing wording, and factual counts',()=>{
+ const html=fs.readFileSync('index.html','utf8'),pwa=JSON.parse(fs.readFileSync('public/manifest.webmanifest','utf8'));
+ const robots=fs.readFileSync('public/robots.txt','utf8'),sitemap=fs.readFileSync('public/sitemap.xml','utf8');
+ const base='https://yubao.online/',hero=base+'images/cover-zh.jpg';
+ assert.ok(html.includes('<link rel="canonical" href="'+base+'" />'));
+ assert.ok(html.includes('property="og:url" content="'+base+'"'));
+ assert.ok(html.includes('property="og:image" content="'+hero+'"'));
+ assert.ok(html.includes('name="twitter:image" content="'+hero+'"'));
+ assert.ok(fs.existsSync('public/images/cover-zh.jpg'));
+ assert.equal(pwa.name,'Tủ Sách Mộc Thư · Học 8 ngôn ngữ');
+ assert.match(robots,/^Disallow: \/api\/$/m);
+ assert.ok(robots.includes('Sitemap: '+base+'sitemap.xml'));
+ assert.ok(sitemap.includes('<loc>'+base+'</loc>'));
+ for(const value of ['30.459','10.196']) {assert.ok(html.includes(value));assert.ok(pwa.description.includes(value));}
+ assert.doesNotMatch(html+pwa.description,/FSRS-5|DSR thực thụ|đóng kín|tương tác chính thức|mocthu\.vn|moc-thu\.pages\.dev/i);
+ const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+ assert.equal(schema.url,base);assert.equal(schema['@type'],'WebApplication');assert.equal(schema.offers.price,'0');
+ const toc=fs.readFileSync('src/book/TableOfContentsSpread.tsx','utf8'),shelf=fs.readFileSync('src/book/LibraryBookshelfIntro.tsx','utf8');
+ assert.doesNotMatch(toc,/Đủ gốc 100%|0% trên toàn bộ sách/);
+ assert.match(toc,/coverage\.classified\.toLocaleString/);assert.match(toc,/coverage\.unclassified\.toLocaleString/);
+ assert.match(shelf,/Khung tham khảo/);assert.match(shelf,/không phải chương trình hay chứng chỉ chính thức/);
+});

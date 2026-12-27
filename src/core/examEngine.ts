@@ -98,7 +98,7 @@ export function safeExamMeaningLabel(corpus: CompiledCorpus, id: string, known: 
   const meaning = meaningLabel(atom.v);
   const lang = corpus.lang ?? 'zh';
   if (!meaning || containsExamSpelling(meaning, id, lang) || !safeAnnotation(corpus, meaning, known)) return null;
-  const explicitForeign = meaning.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]+/gu) ?? [];
+  const explicitForeign = meaning.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u30FC\uFF70\p{Script=Hangul}\p{Script=Thai}]+/gu) ?? [];
   return explicitForeign.every(text => inspectSentence(corpus, text, known).safe) ? meaning : null;
 }
 

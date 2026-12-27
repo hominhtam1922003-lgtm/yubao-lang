@@ -1,10 +1,11 @@
 import {createHash} from 'node:crypto';
 import {verifyStaticCsp} from './csp-static-verify.mjs';
-// Two exact reviewed HTML fixtures: source9f5c and historical release752cbb7.
+// Exact reviewed HTML fixtures: source9f5c, historical release752cbb7, and the canonical public introduction.
 // Future metadata changes must update a reviewed pin; do not accept arbitrary inline scripts.
 const APPROVED_JSONLD = new Set([
  'fuZXubd4G59l0xgDFEYIGEBxuKByPnEHjD0T3jkXs9w=',
- 'gxGWKG9+UNn09/CkJMuEN0J/rqjSEf2kW9vhg0nGxgQ='
+ 'gxGWKG9+UNn09/CkJMuEN0J/rqjSEf2kW9vhg0nGxgQ=',
+ 's5YSq4oYVHtt/d5NA35iDGns+UPQ8C+4qXCOrNZ06hE='
 ]);
 const CANONICAL_AUDIO='https://yubao.online';
 const AUDIO_PATH=CANONICAL_AUDIO+'/audio/';

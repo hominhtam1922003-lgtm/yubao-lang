@@ -321,7 +321,7 @@ export function inspectSentence(corpus: CompiledCorpus, sentence: string, allowe
 export function safeAnnotation(corpus: CompiledCorpus, value: string, allowed: ReadonlySet<string>): boolean {
   const lang = corpus.lang ?? 'zh';
   const re = lang === 'zh' ? /\p{Script=Han}+/gu
-    : lang === 'ja' ? /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+/gu
+    : lang === 'ja' ? /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u30FC\uFF70]+/gu
     : lang === 'ko' ? /\p{Script=Hangul}+/gu
     : lang === 'th' ? /\p{Script=Thai}+/gu : null;
   return !re || [...value.matchAll(re)].every((m) => inspectSentence(corpus, m[0], allowed).safe);

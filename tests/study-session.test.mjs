@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/core/studySession';",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const { readLearningDraft, saveLearningDraft, clearLearningDraft, clearLearningDrafts, initialStudyIndex, readStudyPhonetics, saveStudyPhonetics, clearStudyPhonetics, audioRateOptions } = await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
@@ -69,4 +70,13 @@ test('phonetics preference is persistent and isolated; one set of rate presets h
   assert.equal(readStudyPhonetics('default','zh'),true);
   assert.deepEqual(audioRateOptions(1),[0.58,0.7,0.85,1]);
   assert.deepEqual(audioRateOptions(0.68),[0.58,0.68,0.7,0.85,1]);
+});
+
+test('Practice answers do not disclose an answer key through pre-answer DOM attributes',()=>{
+ const ui=fs.readFileSync('src/book/LessonSpread.tsx','utf8');
+ assert.doesNotMatch(ui,/data-correct\s*=/);assert.doesNotMatch(ui,/data-testid=\{`(?:lock|quiz)-opt-\$\{opt\.value\}`\}/);
+ assert.match(ui,/learnLockOptions\.map\(\(opt, optIdx\) =>/);assert.match(ui,/data-testid=\{`lock-opt-\$\{optIdx\}`\}/);assert.match(ui,/data-testid=\{`quiz-opt-\$\{oIdx\}`\}/);
+ // No change to learning/scoring or legitimate feedback once an answer is given.
+ assert.match(ui,/const isCorrectDone = isCurLocked && opt\.correct/);assert.match(ui,/const stateCls = !answered/);assert.match(ui,/onClick=\{\(\) => handleSelectQuizOption\(opt\.value, opt\.correct\)\}/);assert.match(ui,/if \(opt\.correct\) \{/);
+ const exam=fs.readFileSync('src/book/ExamCertPanel.tsx','utf8');assert.doesNotMatch(exam,/data-correct\s*=/);assert.match(exam,/data-testid=\{'exam-opt-' \+ idx\}/);
 });
