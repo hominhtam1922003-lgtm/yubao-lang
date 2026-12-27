@@ -196,6 +196,8 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   const initialTocRoute=useRef({profileId:profile.profileId,lang:profile.lang,lastId:profile.lastLessonId});
   const [tocRouteRestorePending,setTocRouteRestorePending]=useState(Boolean(profile.bookOpened&&!profile.resumeOnReload&&profile.lastLessonId));
   const [activeLessonId, setActiveLessonId] = useState<string | null>(profile.lastLessonId);
+  const liveLessonIdRef=useRef(activeLessonId);
+  liveLessonIdRef.current=activeLessonId;
   const lastFocusedBookRoute = useRef<string | null>(null);
   const [isOpeningCover, setIsOpeningCover] = useState(false);
   const [turnAnim, setTurnAnim] = useState<TurnAnim>('idle');
@@ -1009,7 +1011,8 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
                             : false
                         }
                         onComplete={(l) => {
-                          if(!isOwnerCurrent()||getActiveProgressProfileId()!==profile.profileId || getCorpusMeta(corpus!).lang!==profile.lang || l.id!==activeLessonId)return false;
+                          const current=()=>isOwnerCurrent()&&liveViewRef.current==='lesson'&&liveProfileRef.current.profileId===profile.profileId&&liveProfileRef.current.lang===profile.lang&&liveLessonIdRef.current===l.id&&getActiveProgressProfileId()===profile.profileId&&getCorpusMeta(corpus!).lang===profile.lang;
+                          if(!current()||l.id!==activeLessonId)return false;
                           if (replayMode) {
                             const saved = loadProgress(profile.lang);
                             const freshEval = evaluateLessons(corpus!, saved, profile.lockMode);
@@ -1019,7 +1022,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
                             flashToast('Đã học lại bài. Tiến độ, XP và lịch ôn cũ được giữ nguyên.');
                             return 0;
                           }
-                          const result=completePersistedLesson(corpus!,l,profile.lockMode,profile.profileId,profile.lang);
+                          const result=completePersistedLesson(corpus!,l,profile.lockMode,profile.profileId,profile.lang,{ownerRevision,isCurrent:current});
                           if(!result.ok){flashToast(result.reason);return false;}
                           clearLearningDraft(profile.profileId, profile.lang, l);
                           setProgress(result.progress);

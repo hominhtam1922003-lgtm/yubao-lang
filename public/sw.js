@@ -1,5 +1,5 @@
 /* Tủ Sách Mộc Thư — Versioned Offline-First Service Worker (v30 four additional human recordings; retain existing MP3 cache) */
-const CACHE_NAME = 'moc-thu-v56-tts-only-release-2026-12-progress-mutation';
+const CACHE_NAME = 'moc-thu-v57-tts-only-release-2026-12-completion-transaction';
 const AUDIO_CACHE_NAME = 'moc-thu-audio-v3-tts-only';
 const MAX_AUDIO_CACHE_ENTRIES = 360;
 const PRECACHE_URLS = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest', '/audio-credits.html'];

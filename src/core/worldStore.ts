@@ -257,7 +257,7 @@ export function confirmCanonicalEnglishCorpus(corpus: CompiledCorpus): boolean {
 export function migrateProgressAtomIds(snap: ProgressSnapshot, lang: LangId): ProgressSnapshot {
   const map = LEGACY_ATOM_MIGRATIONS[lang];
   if (!map) return snap;
-  const remap = (id: string) => map[id] ?? id;
+  const remap = (id: string) => Object.hasOwn(map,id)?map[id]:id;
   const remapList = (arr: string[]) => [...new Set(arr.map(remap))];
 
   const fsrsDueByAtom: Record<string, string> = {};
@@ -328,6 +328,23 @@ export function decodeProgressSnapshot(p: Partial<ProgressSnapshot>): ProgressSn
   };
 }
 
+/** Apply only the already-approved alias migration to a captured snapshot.
+ * The caller commits the resulting snapshot atomically with the lesson, never
+ * writes a migration before the completion transaction has verified its scope. */
+export function migrateCapturedCompletionProgress(snap:ProgressSnapshot,lang:LangId):ProgressSnapshot{
+ if(lang==='de'&&confirmedCanonicalGermanProfiles.has(germanApprovalKey()))return migrateGermanMemberAlias(snap);
+ if(lang!=='en'||!confirmedCanonicalEnglishProfiles.has(activeProfileNamespace))return snap;
+ const aliases=LEGACY_ATOM_MIGRATIONS.en!;
+ const ids=[...snap.verifiedAtoms,...snap.provisionalAtoms,...snap.demotedAtoms,...snap.bookmarkedAtoms,
+   ...Object.keys(snap.fsrsDueByAtom),...Object.keys(snap.fsrsCardsByAtom??{}),
+   ...Object.keys(snap.confusionPairs??{}),...Object.values(snap.confusionPairs??{}).flatMap(row=>Object.keys(row))];
+ if(!ids.some(id=>Object.hasOwn(aliases,id)))return snap;
+ const migrated=migrateProgressAtomIds(snap,'en');
+ // A legacy verified ID may still be intentionally demoted. Never unlock it
+ // merely because its spelling has been migrated during completion.
+ return {...migrated,demotedAtoms:[...new Set(snap.demotedAtoms.map(id=>Object.hasOwn(aliases,id)?aliases[id]:id))]};
+}
+
 export function loadProgress(lang: LangId = 'zh'): ProgressSnapshot {
   try {
     const raw = localStorage.getItem(storageKeyForLang(lang));
@@ -385,6 +402,7 @@ export function completeLesson(
   lesson: CompiledLesson,
   lang: LangId = 'zh',
   corpus?: CompiledCorpus,
+  persist=true,
 ): ProgressSnapshot {
   const canonical = corpus?.lessons.find(l => l.id === lesson.id);
   if(lang==='de'&&canonical?.w.includes(DE_NEW_ID)&&germanAliasStatePresence(snap).old)return snap;
@@ -435,7 +453,7 @@ export function completeLesson(
     todayCompletedIds: nextTodayIds,
     ...dayMeta,
   };
-  saveProgress(next, lang);
+  if(persist)saveProgress(next, lang);
   return next;
 }
 

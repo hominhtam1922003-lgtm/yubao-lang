@@ -1,6 +1,6 @@
 import { ownerStorageKey, getStorageOwnerRevision } from './storageOwner';
 import type {CompiledCorpus, CompiledLesson, LangId, LockMode} from './types';
-import {completeLesson,evaluateLessons,getActiveProgressProfileId,loadProgress,storageKeyForLang,reviewAtomFsrs,type ReviewGrade,type EvaluatedTreeState,type ProgressSnapshot} from './worldStore';
+import {completeLesson,decodeProgressSnapshot,migrateCapturedCompletionProgress,evaluateLessons,getActiveProgressProfileId,loadProgress,storageKeyForLang,reviewAtomFsrs,type ReviewGrade,type EvaluatedTreeState,type ProgressSnapshot} from './worldStore';
 import {getCorpusMeta} from './types';
 import {verifiedStudyAtoms,studyGate,reviewEligibility} from './lessonIntegrity';
 
@@ -27,25 +27,70 @@ export function resolveLastOpenLesson(corpus:CompiledCorpus,progress:ProgressSna
  return {lesson:null,blocked:null};
 }
 
-/** Commit synchronously against actual durable progress; never signal UI completion if storage rejected it. */
-export function completePersistedLesson(corpus:CompiledCorpus,lesson:CompiledLesson,mode:LockMode,profileId:string,lang:LangId){
- if(getActiveProgressProfileId()!==profileId||getCorpusMeta(corpus).lang!==lang)return {ok:false as const,reason:'Hồ sơ hoặc sách đang thay đổi. Hãy thử lại.'};
- try{
-  const raw=localStorage.getItem(storageKeyForLang(lang,profileId));
-  if(raw!==null){const parsed=JSON.parse(raw);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||!Array.isArray(parsed.verifiedAtoms)||!Array.isArray(parsed.completedLessonIds))throw Error('invalid saved progress');}
- }catch{return {ok:false as const,reason:'Không đọc được tiến độ đã lưu. Dữ liệu cũ chưa bị thay đổi.'};}
- const before=loadProgress(lang),state=evaluateLessons(corpus,before,mode);
+/** Validate the captured object before decoding: the normal loadProgress
+ * recovery fallback is deliberately unsuitable for destructive overwrites. */
+function capturedCompletionState(raw:string|null):{parsed:Partial<ProgressSnapshot>;snapshot:ProgressSnapshot}{
+ const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
+ const list=(v:unknown):v is string[]=>Array.isArray(v)&&v.every(x=>typeof x==='string'&&x.length>0);
+ const integer=(v:unknown)=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0;
+ const number=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
+ const date=(v:unknown)=>typeof v==='string'&&Number.isFinite(Date.parse(v));
+ if(raw===null)return {parsed:{},snapshot:decodeProgressSnapshot({})};
+ const value:unknown=JSON.parse(raw);
+ if(!obj(value)||!list(value.verifiedAtoms)||!list(value.completedLessonIds)||!integer(value.xp))throw Error('invalid progress');
+ for(const field of ['provisionalAtoms','demotedAtoms','bookmarkedAtoms','reassessedSenseKeys','activeDates','todayCompletedIds'])if(value[field]!==undefined&&!list(value[field]))throw Error('invalid progress list');
+ if(value.todayDate!==undefined&&typeof value.todayDate!=='string'||value.todayLessons!==undefined&&!integer(value.todayLessons)||
+    value.blitzRings!==undefined&&(!Array.isArray(value.blitzRings)||!value.blitzRings.every(integer)))throw Error('invalid historical progress');
+ for(const field of ['fsrsDueByAtom','fsrsCardsByAtom','confusionPairs'])if(value[field]!==undefined&&!obj(value[field]))throw Error('invalid progress map');
+ if(value.fsrsDueByAtom&&Object.values(value.fsrsDueByAtom).some(v=>!date(v)))throw Error('invalid due');
+ if(value.fsrsCardsByAtom&&Object.values(value.fsrsCardsByAtom).some(v=>!obj(v)||!date(v.due)||!number(v.stability)||!number(v.difficulty)||
+  !number(v.elapsed_days)||!number(v.scheduled_days)||!integer(v.reps)||!integer(v.lapses)||!integer(v.state)||Number(v.state)>3||
+  (v.learning_steps!==undefined&&!integer(v.learning_steps))||(v.last_review!==undefined&&!date(v.last_review))))throw Error('invalid card');
+ if(value.confusionPairs&&Object.values(value.confusionPairs).some(v=>!obj(v)||Object.values(v).some(n=>!integer(n))))throw Error('invalid confusion pairs');
+ const parsed=value as Partial<ProgressSnapshot>;
+ const snapshot=decodeProgressSnapshot(parsed);
+ if(value.topicRecallProofs!==undefined&&(!Array.isArray(value.topicRecallProofs)||snapshot.topicRecallProofs?.length!==value.topicRecallProofs.length))throw Error('invalid topic proof');
+ return {parsed,snapshot};
+}
+
+/** Commit from one captured exact raw snapshot, never a second fallback read.
+ * LocalStorage has no cross-tab CAS; compare immediately before/after writes,
+ * conditionally roll back only our exact attempted bytes on failure. */
+export function completePersistedLesson(corpus:CompiledCorpus,lesson:CompiledLesson,mode:LockMode,profileId:string,lang:LangId,
+ context:{ownerRevision:number;isCurrent:()=>boolean}={ownerRevision:getStorageOwnerRevision(),isCurrent:()=>true}){
+ const current=()=>context.isCurrent()&&getStorageOwnerRevision()===context.ownerRevision&&getActiveProgressProfileId()===profileId&&getCorpusMeta(corpus).lang===lang;
+ const failed=(reason:string)=>({ok:false as const,reason});
+ if(!current())return failed('Hồ sơ hoặc sách đang thay đổi. Hãy thử lại.');
  const canonical=corpus.lessons.find(l=>l.id===lesson.id);
- if(!canonical)return {ok:false as const,reason:'Bài không thuộc sách hiện tại.'};
- const issue=studyGate(corpus,canonical,verifiedStudyAtoms(corpus,before),state.statusByLesson);
- if(issue)return {ok:false as const,reason:issue};
- const next=completeLesson(before,canonical,lang,corpus);
- if(next===before)return {ok:false as const,reason:'Bài chưa đủ điều kiện xác thực.'};
+ if(!canonical||canonical.r!==lesson.r||canonical.t!==lesson.t||canonical.w.length!==lesson.w.length||canonical.w.some((id,i)=>id!==lesson.w[i]))return failed('Bài không thuộc sách hiện tại.');
+ const key=storageKeyForLang(lang,profileId);
+ let raw:string|null=null,encoded:string|null=null,attempted=false;
  try{
-  // Compare the exact persisted byte string, not JS object key order after normalization.
-  if(localStorage.getItem(storageKeyForLang(lang,profileId))!==JSON.stringify(next))throw Error('storage mismatch');
- }catch{return {ok:false as const,reason:'Không lưu được tiến độ trên thiết bị. Hãy kiểm tra bộ nhớ rồi thử lại.'};}
- return {ok:true as const,progress:loadProgress(lang),xp:next.xp-before.xp};
+  raw=localStorage.getItem(key);
+  const {parsed,snapshot}=capturedCompletionState(raw);
+  const before=migrateCapturedCompletionProgress(snapshot,lang),state=evaluateLessons(corpus,before,mode);
+  const issue=studyGate(corpus,canonical,verifiedStudyAtoms(corpus,before),state.statusByLesson);
+  if(issue)return failed(issue);
+  const next=completeLesson(before,canonical,lang,corpus,false);
+  if(next===before||!Number.isSafeInteger(next.xp))return failed('Bài chưa đủ điều kiện xác thực.');
+  if(!current()||localStorage.getItem(key)!==raw)return failed('Tiến độ hoặc hồ sơ đã thay đổi. Hãy thử lại.');
+  // Preserve extension fields in old backups, not merely the currently known schema.
+  encoded=JSON.stringify({...parsed,...next});
+  attempted=true;
+  localStorage.setItem(key,encoded);
+  if(!current()||localStorage.getItem(key)!==encoded)throw Error('storage mismatch');
+  return {ok:true as const,progress:decodeProgressSnapshot(next),xp:next.xp-before.xp};
+ }catch{
+  let restored=true;
+  if(attempted)try{
+   const value=localStorage.getItem(key);
+   if(value!==raw){
+    if(value!==encoded)restored=false;
+    else{if(raw===null)localStorage.removeItem(key);else localStorage.setItem(key,raw);if(localStorage.getItem(key)!==raw)restored=false;}
+   }
+  }catch{restored=false;}
+  return failed(restored?'Không đọc hoặc lưu được tiến độ trên thiết bị. Tiến độ đã lưu chưa thay đổi; hãy kiểm tra bộ nhớ rồi thử lại.':'Không xác minh được khôi phục dữ liệu sau lỗi. Hãy mở lại sách và kiểm tra bản sao lưu.');
+ }
 }
 
 /** Grade a real due review using fresh durable state and the exact current owner/profile/book.
