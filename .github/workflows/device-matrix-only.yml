@@ -1,0 +1,115 @@
+name: Isolated exact combined cover and hero device matrix
+on:
+  push:
+    branches: [quality/device-matrix-cover-selection-diagnostic-20261227]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    if: github.repository == 'hominhtam1922003-lgtm/yubao-lang' && github.event_name == 'push' && github.ref == 'refs/heads/quality/device-matrix-cover-selection-diagnostic-20261227'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '${{ github.sha }}'
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bind exact hinge candidate and isolate fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^1)" = '63c7b9aaa8c9f9b0bb1795919ece14e2804b40c5'
+          test "$(git rev-parse HEAD^1^{tree})" = '5fd7ab04a1a8b32c91ffc74090b66efe5f401000'
+          test "$(git rev-parse HEAD^1^1)" = 'ba304de2410b63d82d97eb64ea913f0f84b7a689'
+          test "$(git diff --name-only HEAD^1 HEAD | sort)" = "$(printf '%s\n' .github/workflows/device-matrix-only.yml scripts/quality-device-matrix-ci.mjs scripts/quality-webkit-device-smoke.py | sort)"
+          git show HEAD:scripts/quality-device-matrix-ci.mjs > "$RUNNER_TEMP/device-matrix-ci.mjs"
+          git checkout --detach HEAD^1
+          test -z "$(git status --porcelain)"
+          git log -1 --format='candidate=%H tree=%T parent=%P'
+      - run: npm ci
+      - name: Build and pin exact reviewed artifact
+        env:
+          VITE_BASE: /
+        run: |
+          set -euo pipefail
+          npm run build
+          node scripts/csp-static-verify.mjs dist/index.html
+          node scripts/verify-release-artifact.mjs dist "$(git rev-parse HEAD)"
+          test "$(jq -er .treeSha256 dist/release-proof.json)" = '75802e029ae79d10dbc1742234e4ae6248aaaa08f402d36d441dae48df172168'
+          test "$(sha256sum dist/assets/index-uB6aaRmU.js | cut -d' ' -f1)" = '0abba8d4d095b95f5d29a5ee1b63179ea064d148ef4e4843d034319cfb25b2b3'
+          test "$(sha256sum dist/assets/index-D7a7THoL.css | cut -d' ' -f1)" = '53dd16f5c11ac433b8ec4a3615e16bbb8da05d88f2115a37de4b01e5a8a709f5'
+      - name: Actual Chrome 8 device profiles and native mouse/touch
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          google-chrome --version
+          node "$RUNNER_TEMP/device-matrix-ci.mjs" "$PWD/dist" "$RUNNER_TEMP/chrome-device-proof" "$(command -v google-chrome)"
+          jq -e '.allProfilesPassed==true and (.deviceProfiles|length)==8 and (.errors|length)==0 and (.consoleErrors|length)==0' "$RUNNER_TEMP/chrome-device-proof/result.json"
+          jq -e '[.deviceProfiles[].coverSelection|length]|add==64' "$RUNNER_TEMP/chrome-device-proof/result.json"
+          jq -e '[.deviceProfiles[].secondHingeTrace|any(.opening and .m33<0)]|all' "$RUNNER_TEMP/chrome-device-proof/result.json"
+          jq -e '[.deviceProfiles[]|select(.kind=="touch" and .pointerCancellation.nativePrimary==true and .pointerCancellation.nativeSecondary==true and .pointerCancellation.nativeLostCapture==true)]|length==6' "$RUNNER_TEMP/chrome-device-proof/result.json"
+          jq -e '[.deviceProfiles[].heroNativeKeys[]? | select(.click==[{"detail":0,"trusted":true}])]|length==2' "$RUNNER_TEMP/chrome-device-proof/result.json"
+          jq -e '[.deviceProfiles[].nativeKeyCalibration[]?|select(.success==true)]|length==2' "$RUNNER_TEMP/chrome-device-proof/result.json"
+          test -z "$(git status --porcelain)"
+  webkit:
+    if: github.repository == 'hominhtam1922003-lgtm/yubao-lang' && github.event_name == 'push' && github.ref == 'refs/heads/quality/device-matrix-cover-selection-diagnostic-20261227'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '${{ github.sha }}'
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Bind exact hinge candidate and isolate fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^1)" = '63c7b9aaa8c9f9b0bb1795919ece14e2804b40c5'
+          test "$(git rev-parse HEAD^1^{tree})" = '5fd7ab04a1a8b32c91ffc74090b66efe5f401000'
+          test "$(git rev-parse HEAD^1^1)" = 'ba304de2410b63d82d97eb64ea913f0f84b7a689'
+          test "$(git diff --name-only HEAD^1 HEAD | sort)" = "$(printf '%s\n' .github/workflows/device-matrix-only.yml scripts/quality-device-matrix-ci.mjs scripts/quality-webkit-device-smoke.py | sort)"
+          git show HEAD:scripts/quality-webkit-device-smoke.py > "$RUNNER_TEMP/webkit-device-smoke.py"
+          git checkout --detach HEAD^1
+          test -z "$(git status --porcelain)"
+      - run: npm ci
+      - name: Build and pin exact reviewed artifact
+        env:
+          VITE_BASE: /
+        run: |
+          set -euo pipefail
+          npm run build
+          node scripts/csp-static-verify.mjs dist/index.html
+          node scripts/verify-release-artifact.mjs dist "$(git rev-parse HEAD)"
+          test "$(jq -er .treeSha256 dist/release-proof.json)" = '75802e029ae79d10dbc1742234e4ae6248aaaa08f402d36d441dae48df172168'
+          test "$(sha256sum dist/assets/index-uB6aaRmU.js | cut -d' ' -f1)" = '0abba8d4d095b95f5d29a5ee1b63179ea064d148ef4e4843d034319cfb25b2b3'
+          test "$(sha256sum dist/assets/index-D7a7THoL.css | cut -d' ' -f1)" = '53dd16f5c11ac433b8ec4a3615e16bbb8da05d88f2115a37de4b01e5a8a709f5'
+      - name: Official pinned Playwright WebKit engine only (quality runner)
+        run: |
+          set -euo pipefail
+          python -m pip install --no-cache-dir 'playwright==1.62.0'
+          python -m playwright --version
+          python -m playwright install --with-deps webkit
+      - name: Actual WebKit four iPhone/iPad CSS viewport smoke (not Safari)
+        run: |
+          set -euo pipefail
+          python "$RUNNER_TEMP/webkit-device-smoke.py" "$PWD/dist" "$RUNNER_TEMP/webkit-device-proof"
+          jq -e '.allProfilesPassed==true and (.profiles|length)==4' "$RUNNER_TEMP/webkit-device-proof/result.json"
+          jq -e '[.profiles[].selected|length]|add==32' "$RUNNER_TEMP/webkit-device-proof/result.json"
+          jq -e '[.profiles[].heroNativeKeys[] | select(.click==[{"detail":0,"trusted":true}])]|length==8' "$RUNNER_TEMP/webkit-device-proof/result.json"
+          jq -e '[.profiles[] | (.nativeTouchEvidence.events | (any(.trusted and .type=="touchstart")) and (any(.trusted and .type=="touchend")) and (any(.trusted and .type=="pointerdown" and .pointerType=="touch")) and (any(.trusted and .type=="pointerup" and .pointerType=="touch")))]|length==4 and all' "$RUNNER_TEMP/webkit-device-proof/result.json"
+          test -z "$(git status --porcelain)"
