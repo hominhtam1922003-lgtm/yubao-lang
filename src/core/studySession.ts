@@ -1,3 +1,4 @@
+import { ownerStorageKey } from './storageOwner';
 import type { CompiledLesson, LangId } from './types';
 
 export type LearningDraft = {
@@ -9,7 +10,7 @@ const draftPrefix = 'moc-thu-study-draft-v1:';
 const prefPrefix = 'moc-thu-study-phonetics-v1:';
 const contextKey = (profileId: string, lang: LangId) => encodeURIComponent(profileId || 'default') + ':' + lang;
 const draftKey = (profileId: string, lang: LangId, lesson: CompiledLesson) =>
-  draftPrefix + contextKey(profileId, lang) + ':' + encodeURIComponent(lesson.id);
+  ownerStorageKey(draftPrefix + contextKey(profileId, lang) + ':' + encodeURIComponent(lesson.id));
 
 /**
  * Navigation-only state. No verified atoms, completion, XP, quiz result, or FSRS state
@@ -50,7 +51,7 @@ export function clearLearningDraft(profileId: string, lang: LangId, lesson: Comp
 }
 export function clearLearningDrafts(profileId: string, lang: LangId): void {
   try {
-    const prefix = draftPrefix + contextKey(profileId, lang) + ':';
+    const prefix = ownerStorageKey(draftPrefix + contextKey(profileId, lang) + ':');
     const keys: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
@@ -60,13 +61,13 @@ export function clearLearningDrafts(profileId: string, lang: LangId): void {
   } catch { /* unavailable */ }
 }
 export function readStudyPhonetics(profileId: string, lang: LangId): boolean {
-  try { return localStorage.getItem(prefPrefix + contextKey(profileId, lang)) !== 'hidden'; } catch { return true; }
+  try { return localStorage.getItem(ownerStorageKey(prefPrefix + contextKey(profileId, lang))) !== 'hidden'; } catch { return true; }
 }
 export function saveStudyPhonetics(profileId: string, lang: LangId, shown: boolean): void {
-  try { localStorage.setItem(prefPrefix + contextKey(profileId, lang), shown ? 'shown' : 'hidden'); } catch { /* unavailable */ }
+  try { localStorage.setItem(ownerStorageKey(prefPrefix + contextKey(profileId, lang)), shown ? 'shown' : 'hidden'); } catch { /* unavailable */ }
 }
 export function clearStudyPhonetics(profileId: string, lang: LangId): void {
-  try { localStorage.removeItem(prefPrefix + contextKey(profileId, lang)); } catch { /* unavailable */ }
+  try { localStorage.removeItem(ownerStorageKey(prefPrefix + contextKey(profileId, lang))); } catch { /* unavailable */ }
 }
 export const AUDIO_RATE_OPTIONS = [0.58, 0.7, 0.85, 1] as const;
 export function audioRateOptions(current: number): number[] {

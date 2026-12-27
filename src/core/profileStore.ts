@@ -1,3 +1,4 @@
+import { ownerStorageKey } from './storageOwner';
 import { ALL_LANG_IDS, type LangId, type LockMode, type WorldRing } from './types';
 import {readLastOpenLesson,rememberLastOpenLesson} from './resumeStore';
 import { setActiveProgressProfileId } from './worldStore';
@@ -94,7 +95,7 @@ export function loadFamilyProfiles(): FamilyProfileSlot[] {
     createdAt: new Date().toISOString(),
   };
   try {
-    const raw = localStorage.getItem(FAMILY_KEY);
+    const raw = localStorage.getItem(ownerStorageKey(FAMILY_KEY));
     if (raw) {
       const parsed = JSON.parse(raw) as unknown;
       if (Array.isArray(parsed)) {
@@ -123,7 +124,7 @@ export function loadFamilyProfiles(): FamilyProfileSlot[] {
 
 export function saveFamilyProfiles(slots: FamilyProfileSlot[]): void {
   try {
-    localStorage.setItem(FAMILY_KEY, JSON.stringify(slots));
+    localStorage.setItem(ownerStorageKey(FAMILY_KEY), JSON.stringify(slots));
   } catch {
     // ignore
   }
@@ -153,7 +154,7 @@ export function removeFamilyProfile(id: string): FamilyProfileSlot[] {
 
 export function resetFamilyProfiles(): FamilyProfileSlot[] {
   try {
-    localStorage.removeItem(FAMILY_KEY);
+    localStorage.removeItem(ownerStorageKey(FAMILY_KEY));
   } catch {
     // ignore
   }
@@ -186,7 +187,7 @@ export function createDefaultProfile(): LearnerProfile {
 export function loadLearnerProfile(): LearnerProfile {
   const def = createDefaultProfile();
   try {
-    const raw = localStorage.getItem(PROFILE_KEY);
+    const raw = localStorage.getItem(ownerStorageKey(PROFILE_KEY));
     if (!raw) return def;
     const p = JSON.parse(raw) as Partial<LearnerProfile>;
     const profileId = typeof p.profileId === 'string' && p.profileId ? p.profileId : 'default';
@@ -251,7 +252,7 @@ export function readFamilyReadingPreference(slot: FamilyProfileSlot): Pick<Learn
 export function saveLearnerProfile(profile: LearnerProfile): void {
   setActiveProgressProfileId(profile.profileId || 'default');
   try {
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    localStorage.setItem(ownerStorageKey(PROFILE_KEY), JSON.stringify(profile));
     // The legacy singleton keeps the current profile; remember its pace in its own family slot.
     const slots = loadFamilyProfiles();
     const slot = slots.find(s => s.id === profile.profileId);

@@ -1,3 +1,4 @@
+import { ownerStorageKey } from './storageOwner';
 import { getHumanLearningClip } from './humanLearningAudio';
 import { normalizeTopicRecallProofs, type TopicRecallProof } from './topicPilot';
 import { exactComponents, inspectSentence, lessonPrerequisiteIssue, lessonStructuralIssue, verifiedStudyAtoms, verifiedFullLessonIds, standardRecordedStudyAtoms, isUsableExample, reviewEligibility, buildRepairChoices, studyOrder, hasRecordedLessonEvidence, correctedSenseKey, hasReassessedSense } from './lessonIntegrity';
@@ -157,7 +158,7 @@ export function getActiveProgressProfileId(): string {
 
 export function storageKeyForLang(lang: LangId = 'zh', profileId = activeProfileNamespace): string {
   const prefix = profileId && profileId !== 'default' ? `${BASE_STORAGE_KEY}:p:${profileId}` : BASE_STORAGE_KEY;
-  return lang === 'zh' ? prefix : `${prefix}:${lang}`;
+  return ownerStorageKey(lang === 'zh' ? prefix : `${prefix}:${lang}`);
 }
 
 export function cleanShortGloss(raw: string | undefined, maxLen = 48): string {

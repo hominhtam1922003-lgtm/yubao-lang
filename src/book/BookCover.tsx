@@ -68,6 +68,7 @@ export function BookCover({
   const [nameInput, setNameInput] = useState(authSession.user?.name || profile.name);
   const [emailInput, setEmailInput] = useState(authSession.user?.email || profile.email);
   const [passwordInput, setPasswordInput] = useState('');
+  const [migrateGuestProgress,setMigrateGuestProgress]=useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [formError, setFormError] = useState('');
@@ -98,7 +99,7 @@ export function BookCover({
       if (authSession.user) {
         onUpdateProfile({
           authMode: 'account' as AuthMode,
-          name: authSession.user.name,
+          name: profile.profileId==='default'?authSession.user.name:profile.name,
           email: authSession.user.email,
           bookOpened: true,
         });
@@ -114,6 +115,7 @@ export function BookCover({
                 name: nameInput,
                 email: emailInput,
                 password: passwordInput,
+                migrateGuestProgress,
               })
             : await loginAccount({
                 email: emailInput,
@@ -138,15 +140,9 @@ export function BookCover({
           return;
         }
         setErrorField(null);
-        onAuthSuccess(res.session);
-        onUpdateProfile({
-          authMode: 'account' as AuthMode,
-          name: res.session.user?.name || nameInput.trim(),
-          email: res.session.user?.email || emailInput.trim().toLowerCase(),
-          bookOpened: true,
-        });
         setPasswordInput('');
-        onOpenBook();
+        // Parent remounts under the authenticated owner, loading only its own progress.
+        onAuthSuccess(res.session);
       } finally {
         setAuthBusy(false);
       }
@@ -169,6 +165,7 @@ export function BookCover({
           type="button"
           className="bk-desk-back-btn"
           data-testid="btn-back-shelf"
+          disabled={authBusy}
           onClick={() => { playPageFlipSound('close'); onBackToShelf(); }}
         >
           <ArrowLeft size={15} /> Trả về kệ sách
@@ -445,6 +442,10 @@ export function BookCover({
                               </button>
                             </div>
                           </label>
+                          {accountAction==='register'&&<label className="bk-field-paper is-full">
+                            <span><input type="checkbox" data-testid="migrate-guest-progress" checked={migrateGuestProgress}
+                              onChange={e=>setMigrateGuestProgress(e.target.checked)} /> Chuyển tiến độ học thử của tôi vào tài khoản mới (tùy chọn)</span>
+                          </label>}
                         </div>
                         <div className="bk-auth-sec-note">
                           <ShieldCheck size={13} /> {authStorage.passwordNote}

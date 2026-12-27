@@ -1,3 +1,4 @@
+import { ownerStorageKey,getStorageOwnerRevision } from './storageOwner';
 import type { CompiledCorpus, LangId } from './types';
 import type { ProgressSnapshot } from './worldStore';
 import { exactTypedRecall, getActiveProgressProfileId, loadProgress, saveProgress, storageKeyForLang } from './worldStore';
@@ -34,7 +35,7 @@ export function planTopicTargets(corpus:CompiledCorpus,themeId:string,tier:numbe
 }
 
 export interface TopicResumeMarker {anchorKey:string;themeId:string;fingerprint:string}
-const markerKey=(profileId:string,lang:LangId)=>'moc-thu-topic-target-v1:'+encodeURIComponent(profileId)+':'+lang;
+const markerKey=(profileId:string,lang:LangId)=>ownerStorageKey('moc-thu-topic-target-v1:'+encodeURIComponent(profileId)+':'+lang);
 export function readTopicResume(profileId:string,lang:LangId):TopicResumeMarker|null{
   try {const raw=JSON.parse(localStorage.getItem(markerKey(profileId,lang))??'null');if(!raw||typeof raw!=='object'||typeof raw.fingerprint!=='string'||raw.fingerprint.length>2048)return null;
     const a=TOPIC_PILOT_ANCHORS.find(a=>a.key===raw.anchorKey&&a.themeId===raw.themeId&&a.lang===lang);return a?{anchorKey:a.key,themeId:a.themeId,fingerprint:raw.fingerprint}:null;
@@ -54,7 +55,7 @@ export function validateTopicResume(corpus:CompiledCorpus,profileId:string,lang:
 
 type Phase='study'|'recall1'|'pause'|'recall2'|'done'|'blocked';
 export interface TopicSessionHandle { readonly key:string }
-interface TopicSession {context:{profileId:string;lang:LangId};resolved:ResolvedTopicAnchor;phase:Phase;readyAt:number;firstAt:number;message:string}
+interface TopicSession {context:{profileId:string;lang:LangId;ownerRevision:number};resolved:ResolvedTopicAnchor;phase:Phase;readyAt:number;firstAt:number;message:string}
 const sessions=new WeakMap<TopicSessionHandle,TopicSession>();
 export { TOPIC_RECALL_PAUSE_MS } from "./topicPilot";
 export interface TopicSessionView {phase:Phase;cue:string;target?:string;message:string;readyAt:number;progress?:ProgressSnapshot}
@@ -71,13 +72,13 @@ export function beginTopicTarget(corpus:CompiledCorpus,key:string,profileId:stri
  if(!exactContext(corpus,profileId,lang))return {reason:'Hồ sơ hoặc sách đã đổi.'};
  const progress=readFresh(lang);if(!progress)return {reason:'Không đọc được tiến độ đã lưu.'};
  const g=topicTargetGate(corpus,key,progress);if(g.reason||!g.resolved)return {reason:g.reason??'Chưa đủ điều kiện.'};
- const handle=Object.freeze({key});const session:TopicSession={context:{profileId,lang},resolved:g.resolved,phase:'study',readyAt:0,firstAt:0,message:''};sessions.set(handle,session);
+ const handle=Object.freeze({key});const session:TopicSession={context:{profileId,lang,ownerRevision:getStorageOwnerRevision()},resolved:g.resolved,phase:'study',readyAt:0,firstAt:0,message:''};sessions.set(handle,session);
  if(!rememberTopicResume(profileId,lang,g.resolved)){sessions.delete(handle);return {reason:'Không lưu được vị trí học chủ đề; thử lại sau khi kiểm tra bộ nhớ.'};}return {handle,view:snapshot(session)};
 }
 export function cancelTopicTarget(handle:TopicSessionHandle){sessions.delete(handle);}
 function current(corpus:CompiledCorpus,handle:TopicSessionHandle,profileId:string,lang:LangId):TopicSession|null{
  const s=sessions.get(handle);
- if(!s||s.context.profileId!==profileId||s.context.lang!==lang||!exactContext(corpus,profileId,lang)||resolveTopicAnchor(corpus,handle.key)?.fingerprint!==s.resolved.fingerprint)return null;
+ if(!s||s.context.ownerRevision!==getStorageOwnerRevision()||s.context.profileId!==profileId||s.context.lang!==lang||!exactContext(corpus,profileId,lang)||resolveTopicAnchor(corpus,handle.key)?.fingerprint!==s.resolved.fingerprint)return null;
  return s;
 }
 const blocked=():TopicSessionView=>({phase:'blocked',cue:'',message:'Phiên học không còn hợp lệ; chọn lại mục chủ đề.',readyAt:0});

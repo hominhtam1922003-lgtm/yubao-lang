@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import {initializeStorageOwner,setStorageOwner,getStorageOwnerRevision} from './core/storageOwner';
 import { BookOpen } from 'lucide-react';
 import { getLanguageBook } from './core/languageRegistry';
 import {
@@ -44,7 +45,7 @@ import {
   applySyncedMultiLangProgress,
   restoreLocalVaultProgress,
   checkAuthSession,
-  eraseLocalAuthVault,
+  deleteAccount,
   logoutAccount,
   syncProgressToAccount,
   accountSyncFailureMessage,
@@ -85,7 +86,54 @@ import { installGlobalPaperTexture } from './book/paperTextureEngine';
 type AppView = 'shelf' | 'cover' | 'toc' | 'lesson';
 type TurnAnim = 'idle' | 'turn-next' | 'turn-prev' | 'open-in';
 
+// Authenticate first, then mount a fully isolated study UI. Switching identity remounts
+// every child (review queue, audio, modal, drafts) so no prior account state survives.
 export default function App() {
+  const [context,setContext]=useState<{session:AuthSessionState;generation:number}|null>(null);
+  const generation=useRef(0);
+  const selectSession=(session:AuthSessionState,requestedLang?:LangId)=>{
+    stopHanziAudio();
+    setStorageOwner(session.user?{mode:session.mode,id:session.user.id}:null);
+    setActiveProgressProfileId('default');
+    let next=loadLearnerProfile();
+    const savedProfileId=next.profileId;
+    setActiveProgressProfileId('default');
+    if(session.user){
+      if(session.syncedProgressByLang||session.syncedProgress){
+        if(session.mode==='local-pbkdf2')restoreLocalVaultProgress(session.syncedProgressByLang,session.syncedProgress);
+        else applySyncedMultiLangProgress(session.syncedProgressByLang,session.syncedProgress);
+      }
+      next={...next,authMode:'account',email:session.user.email,
+        name:savedProfileId==='default'?session.user.name:next.name};
+      if(requestedLang){
+        const id=readLastOpenLesson('default',requestedLang);
+        next={...next,profileId:'default',name:session.user.name,lang:requestedLang,
+          activeRing:1,lastLessonId:id,bookOpened:true,resumeOnReload:Boolean(id)};
+      }
+    }else{
+      // Guest account never carries a previous authenticated name or email.
+      next={...next,email:'',authMode:next.authMode==='account'?'guest':next.authMode};
+    }
+    saveLearnerProfile(next);
+    setContext({session,generation:++generation.current});
+  };
+  useEffect(()=>{
+    initializeStorageOwner();
+    let cancelled=false,attempt=0;
+    const hydrate=()=>{const ticket=++attempt;void checkAuthSession().then(st=>{if(!cancelled&&ticket===attempt)selectSession(st);});};
+    hydrate();
+    const onStorage=(event:StorageEvent)=>{if(event.key==='moc-thu-auth-active-v1'||event.key===null)hydrate();};
+    window.addEventListener('storage',onStorage);
+    return ()=>{cancelled=true;window.removeEventListener('storage',onStorage);};
+  },[]);
+  if(!context)return <div className="bk-loading" role="status" aria-live="polite"><BookOpen size={26}/>Đang kiểm tra phiên học...</div>;
+  return <StudyApp key={context.generation} initialSession={context.session} onSessionChange={selectSession}/>;
+}
+
+function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionState;onSessionChange:(st:AuthSessionState,lang?:LangId)=>void}) {
+  const ownerRevision=useRef(getStorageOwnerRevision()).current;
+  const isOwnerCurrent=()=>ownerRevision===getStorageOwnerRevision();
+  const logoutBusyRef=useRef(false);
   const [profile, setProfile] = useState<LearnerProfile>(() => loadLearnerProfile());
   const liveProfileRef=useRef(profile);
   liveProfileRef.current=profile;
@@ -105,10 +153,7 @@ export default function App() {
   const [progressByLang, setProgressByLang] = useState<Record<LangId, ShelfProgress>>(
     () => getSavedProgressSummaryByLang(),
   );
-  const [authSession, setAuthSession] = useState<AuthSessionState>({
-    user: null,
-    mode: 'local-pbkdf2',
-  });
+  const authSession=initialSession;
   const liveAuthSessionRef=useRef(authSession);
   liveAuthSessionRef.current=authSession;
   const syncWarningRef=useRef<string|null>(null);
@@ -125,35 +170,6 @@ export default function App() {
 
   useEffect(() => {
     installGlobalPaperTexture();
-  }, []);
-
-  useEffect(() => {
-    let cancelled=false;
-    const capturedProfileId=getActiveProgressProfileId();
-    void checkAuthSession().then((st) => {
-      if(cancelled)return;
-      setAuthSession(st);
-      if (st.user && capturedProfileId==='default' && getActiveProgressProfileId()===capturedProfileId) {
-        setProfile((prev) => {
-          const next: LearnerProfile = {
-            ...prev,
-            authMode: 'account',
-            name: st.user!.name,
-            email: st.user!.email,
-          };
-          saveLearnerProfile(next);
-          return next;
-        });
-        if (st.syncedProgressByLang || st.syncedProgress) {
-          if(capturedProfileId!=='default'||getActiveProgressProfileId()!==capturedProfileId)return;
-          if(st.mode==='local-pbkdf2')restoreLocalVaultProgress(st.syncedProgressByLang,st.syncedProgress);
-          else applySyncedMultiLangProgress(st.syncedProgressByLang, st.syncedProgress);
-          setProgress(loadProgress(liveProfileRef.current.lang));
-          setProgressByLang(getSavedProgressSummaryByLang(corpusCacheRef.current));
-        }
-      }
-    });
-    return ()=>{cancelled=true;};
   }, []);
 
   const [view, setView] = useState<AppView>(() => (profile.bookOpened ? profile.resumeOnReload&&profile.lastLessonId?'lesson':'toc' : 'shelf'));
@@ -294,7 +310,9 @@ export default function App() {
   };
 
   const updateProfile = (patch: Partial<LearnerProfile>) => {
+    if(!isOwnerCurrent())return;
     setProfile((prev) => {
+      if(!isOwnerCurrent())return prev;
       const next = { ...prev, ...patch };
       saveLearnerProfile(next);
       return next;
@@ -400,6 +418,7 @@ export default function App() {
     const freshProgress=loadProgress(profile.lang);
     const candidate=corpus&&getCorpusMeta(corpus).lang===profile.lang ? resolveLastOpenLesson(corpus,freshProgress,evaluateLessons(corpus,freshProgress,profile.lockMode),profile.lastLessonId).lesson:null;
     const enter=()=>{
+      if(!isOwnerCurrent())return;
       if(candidate)handleOpenLesson(candidate,'next',null);
       else {setView('toc');setTocPanel('chapters');updateProfile({bookOpened:true,resumeOnReload:false});}
     };
@@ -426,7 +445,7 @@ export default function App() {
   };
 
   const handleOpenLesson = (lesson: CompiledLesson, dir: 'next' | 'prev' = 'next', goal = topicGoal, replay = false, wordId: string | null = null, restartTeaching = false) => {
-    if (!corpus || !evalState || getCorpusMeta(corpus).lang!==profile.lang || getActiveProgressProfileId()!==profile.profileId || liveProfileRef.current.lang!==profile.lang) return;
+    if (!isOwnerCurrent()||!corpus || !evalState || getCorpusMeta(corpus).lang!==profile.lang || getActiveProgressProfileId()!==profile.profileId || liveProfileRef.current.lang!==profile.lang) return;
     const freshProgress=loadProgress(profile.lang);
     const freshEval = evaluateLessons(corpus,freshProgress,profile.lockMode);
     const issue = studyGate(corpus,lesson,verifiedStudyAtoms(corpus,freshProgress),freshEval.statusByLesson);
@@ -482,23 +501,24 @@ export default function App() {
   };
 
   const syncWithWarning=(snap:ProgressSnapshot,session=authSession)=>{
-    if(!session.user||getActiveProgressProfileId()!=='default')return;
+    if(!isOwnerCurrent()||!session.user||getActiveProgressProfileId()!=='default')return;
     const email=session.user.email,mode=session.mode;
     const warningKey=mode+':'+email;
-    void syncProgressToAccount(snap,mode,email).then(ok=>{
-      if(getActiveProgressProfileId()!=='default'||liveAuthSessionRef.current.user?.email!==email||liveAuthSessionRef.current.mode!==mode)return;
+    void syncProgressToAccount(snap,mode,email,session.user.id).then(ok=>{
+      if(!isOwnerCurrent()||getActiveProgressProfileId()!=='default'||liveAuthSessionRef.current.user?.email!==email||liveAuthSessionRef.current.mode!==mode)return;
       if(ok){if(syncWarningRef.current===warningKey)syncWarningRef.current=null;return;}
       if(syncWarningRef.current!==warningKey){syncWarningRef.current=warningKey;flashToast(accountSyncFailureMessage(mode));}
     }).catch(()=>{
-      if(getActiveProgressProfileId()==='default'&&liveAuthSessionRef.current.user?.email===email&&liveAuthSessionRef.current.mode===mode&&syncWarningRef.current!==warningKey){
+      if(isOwnerCurrent()&&getActiveProgressProfileId()==='default'&&liveAuthSessionRef.current.user?.email===email&&liveAuthSessionRef.current.mode===mode&&syncWarningRef.current!==warningKey){
         syncWarningRef.current=warningKey;flashToast(accountSyncFailureMessage(mode));
       }
     });
   };
 
   const handleReviewGrade = (atomId: string, grade: ReviewGrade) => {
-    if (!corpus) return;
+    if (!isOwnerCurrent()||!corpus) return;
     setProgress(prev => {
+      if(!isOwnerCurrent())return prev;
       const res = reviewAtomFsrs(prev, atomId, grade, profile.lang, new Date(), corpus);
       if (res.next === prev) {
         flashToast('Luyện xem lại: không thay đổi xác thực, lịch ôn hoặc XP.');
@@ -513,24 +533,12 @@ export default function App() {
 
 
   const handleAuthSuccess = (session: AuthSessionState) => {
-    liveAuthSessionRef.current=session;
-    syncWarningRef.current=null;
-    setAuthSession(session);
-    if (session.syncedProgressByLang || session.syncedProgress) {
-      if(getActiveProgressProfileId()==='default'){
-        if(session.mode==='local-pbkdf2')restoreLocalVaultProgress(session.syncedProgressByLang,session.syncedProgress);
-        else applySyncedMultiLangProgress(session.syncedProgressByLang, session.syncedProgress);
-        setProgress(loadProgress(liveProfileRef.current.lang));
-      }
-      refreshShelfSummaries();
-    }
-    if (session.user) {
-      syncWithWarning(loadProgress(profile.lang),session);
-    }
-    flashToast(session.mode==='local-pbkdf2' ? 'Đã đăng nhập tài khoản trên trình duyệt này.' : 'Đã đăng nhập tài khoản máy chủ.');
+    if(!isOwnerCurrent()||!session.user)return;
+    onSessionChange(session,profile.lang);
   };
 
   const handleSwitchFamilyProfile = (slot: FamilyProfileSlot) => {
+    if(!isOwnerCurrent())return;
     stopHanziAudio();
     setActiveProgressProfileId(slot.id);
     const reading = readFamilyReadingPreference(slot);
@@ -542,13 +550,14 @@ export default function App() {
       lastLessonId: readLastOpenLesson(slot.id,profile.lang),
       resumeOnReload:false,
     });
-    setActiveLessonId(null);setView('toc');setTopicGoal(null);
+    setActiveLessonId(null);setView('toc');setTopicGoal(null);setReplayMode(false);setForceTeaching(false);setRequestedWordId(null);
     setProgress(loadProgress(profile.lang));
     refreshShelfSummaries();
     flashToast(`Đã chuyển sang hồ sơ「${slot.label}」(${spec.labelVi}).`);
   };
 
   const handleAddFamilyProfile = (label: string, ageGroup: AgeGroup) => {
+    if(!isOwnerCurrent())return;
     const prevLen = familyProfiles.length;
     const updated = addFamilyProfile(label, ageGroup);
     setFamilyProfiles(updated);
@@ -561,6 +570,7 @@ export default function App() {
   };
 
   const handleRemoveFamilyProfile = (slotId: string) => {
+    if(!isOwnerCurrent())return;
     if (slotId === 'default') return;
     stopHanziAudio();
     const curId = profile.profileId || 'default';
@@ -587,7 +597,7 @@ export default function App() {
       return;
     }
     const context={...backupContextRef.current};
-    const isCurrent=()=>backupContextRef.current.revision===context.revision &&
+    const isCurrent=()=>isOwnerCurrent()&&backupContextRef.current.revision===context.revision &&
       liveProfileRef.current.profileId===context.profileId && liveProfileRef.current.lang===context.lang &&
       getActiveProgressProfileId()===context.profileId;
     if (!isCurrent()) { flashToast('Hồ sơ đang thay đổi. Hãy thử lại.'); return; }
@@ -623,10 +633,15 @@ export default function App() {
   };
 
   const handleLogout = async () => {
-    await logoutAccount();
-    setAuthSession((prev) => ({ user: null, mode: prev.mode }));
-    updateProfile({ authMode: 'trial' });
-    flashToast('Đã đăng xuất an toàn — bạn vẫn có thể học ở chế độ Học thử.');
+    if(!isOwnerCurrent()||logoutBusyRef.current)return;
+    logoutBusyRef.current=true;
+    try{
+      if(!await logoutAccount(authSession.mode)){
+        flashToast('Chưa đăng xuất được. Hãy thử lại.');
+        return;
+      }
+      if(isOwnerCurrent())onSessionChange({user:null,mode:authSession.mode});
+    }finally{logoutBusyRef.current=false;}
   };
 
   const handleToggleFoley = () => {
@@ -655,6 +670,7 @@ export default function App() {
   };
 
   const handleResetProgress = () => {
+    if(!isOwnerCurrent())return;
     stopHanziAudio();
     const reset=resetProgress(profile.lang);
     try{if(localStorage.getItem(storageKeyForLang(profile.lang,profile.profileId))!==JSON.stringify(reset))throw Error('storage');}
@@ -674,7 +690,11 @@ export default function App() {
     flashToast(`Đã đặt lại toàn bộ tiến độ học của cuốn ${langName}.`);
   };
 
-  const handleEraseAllData = () => {
+  const handleEraseAllData = async () => {
+    if(!isOwnerCurrent())return;
+    if(authSession.user&&authSession.mode==='local-pbkdf2'&&!await deleteAccount('local-pbkdf2',authSession.user.email)){flashToast('Chưa xóa được tài khoản.');return;}
+    if(authSession.user&&authSession.mode==='server-httponly'&&!await logoutAccount(authSession.mode)){flashToast('Chưa đăng xuất được.');return;}
+    if(!isOwnerCurrent())return;
     stopHanziAudio();
     for (const slot of familyProfiles) {
       setActiveProgressProfileId(slot.id);
@@ -687,14 +707,14 @@ export default function App() {
     setFamilyProfiles(resetFamilyProfiles());
     setProgress(loadProgress('zh'));
     refreshShelfSummaries();
-    eraseLocalAuthVault();
-    setAuthSession((prev) => ({ user: null, mode: prev.mode }));
+
     const fresh = createDefaultProfile();
     saveLearnerProfile(fresh);
     setProfile(fresh);
     setActiveLessonId(null);
     setView('shelf');
-    flashToast('Đã xóa sạch tài khoản, hồ sơ gia đình và tiến độ lưu trên máy này.');
+    if(authSession.user)onSessionChange({user:null,mode:authSession.mode});
+    else flashToast('Đã xóa hồ sơ và tiến độ của phiên học hiện tại.');
   };
 
   if (error) {
@@ -875,8 +895,9 @@ export default function App() {
                         onRemoveFamilyProfile={handleRemoveFamilyProfile}
                         onImportBackup={handleImportBackup}
                         onRepairAnswer={(id, pickedId) => {
-                          if (!corpus) return;
+                          if (!isOwnerCurrent()||!corpus) return;
                           setProgress(prev => {
+                            if(!isOwnerCurrent())return prev;
                             const next = restoreDemotedFromRepair(prev, corpus, id, pickedId, profile.lang);
                             if (next !== prev) {
                               refreshShelfSummaries();
@@ -887,10 +908,13 @@ export default function App() {
                           });
                         }}
                         onRecordConfusion={(expectedId, wrongId) => {
-                          setProgress((prev) => recordConfusionPair(prev, expectedId, wrongId, profile.lang));
+                          if(!isOwnerCurrent())return;
+                          setProgress((prev) => isOwnerCurrent()?recordConfusionPair(prev, expectedId, wrongId, profile.lang):prev);
                         }}
                         onToggleBookmark={(id) => {
+                          if(!isOwnerCurrent())return;
                           setProgress((prev) => {
+                            if(!isOwnerCurrent())return prev;
                             const { next, saved } = toggleBookmarkAtom(prev, id, profile.lang);
                             flashToast(saved ? `Đã lưu「${id}」vào danh sách từ khó.` : `Đã bỏ lưu「${id}」.`);
                             return next;
@@ -901,7 +925,7 @@ export default function App() {
                         onOpenLesson={(l, theme, wordId) => handleOpenLesson(l, 'next', theme ?? null, false, wordId ?? null)}
                         onStartFromBeginning={handleStartFromBeginning}
                         onReviewGrade={handleReviewGrade}
-                        onTopicProgress={(next)=>{if(getActiveProgressProfileId()!==profile.profileId||liveProfileRef.current.lang!==profile.lang)return;setProgress(next);refreshShelfSummaries();syncWithWarning(next);}}
+                        onTopicProgress={(next)=>{if(!isOwnerCurrent()||getActiveProgressProfileId()!==profile.profileId||liveProfileRef.current.lang!==profile.lang)return;setProgress(next);refreshShelfSummaries();syncWithWarning(next);}}
                         onResetProgress={handleResetProgress}
                         onEraseAllData={handleEraseAllData}
                         onCloseBook={handleCloseBook}
@@ -939,7 +963,7 @@ export default function App() {
                             : false
                         }
                         onComplete={(l) => {
-                          if(getActiveProgressProfileId()!==profile.profileId || getCorpusMeta(corpus!).lang!==profile.lang || l.id!==activeLessonId)return false;
+                          if(!isOwnerCurrent()||getActiveProgressProfileId()!==profile.profileId || getCorpusMeta(corpus!).lang!==profile.lang || l.id!==activeLessonId)return false;
                           if (replayMode) {
                             const saved = loadProgress(profile.lang);
                             const freshEval = evaluateLessons(corpus!, saved, profile.lockMode);
@@ -962,7 +986,9 @@ export default function App() {
                           if (!replayMode) setProgress((prev) => recordConfusionPair(prev, expectedId, wrongId, profile.lang));
                         }}
                         onToggleBookmark={(id) => {
+                          if(!isOwnerCurrent())return;
                           setProgress((prev) => {
+                            if(!isOwnerCurrent())return prev;
                             const res = toggleBookmarkAtom(prev, id, profile.lang);
                             syncWithWarning(res.next);
                             flashToast(

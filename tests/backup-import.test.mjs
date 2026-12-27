@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-const bundle=await build({stdin:{contents:"export * from './src/core/backupImport';export {storageKeyForLang,setActiveProgressProfileId} from './src/core/worldStore';export {describeAuthStorage,accountSyncFailureMessage,syncProgressToAccount,registerAccount} from './src/core/authClient';",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
-const {parseProgressBackup,applyScopedBackup,storageKeyForLang,MAX_PROGRESS_BACKUP_BYTES,setActiveProgressProfileId,describeAuthStorage,accountSyncFailureMessage,syncProgressToAccount,registerAccount}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
+const bundle=await build({stdin:{contents:"export * from './src/core/backupImport';export {storageKeyForLang,setActiveProgressProfileId} from './src/core/worldStore';export * from './src/core/storageOwner';export {describeAuthStorage,accountSyncFailureMessage,syncProgressToAccount,registerAccount} from './src/core/authClient';",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
+const {parseProgressBackup,applyScopedBackup,storageKeyForLang,MAX_PROGRESS_BACKUP_BYTES,setActiveProgressProfileId,describeAuthStorage,accountSyncFailureMessage,syncProgressToAccount,registerAccount,setStorageOwner}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const zh={profileId:'default',lang:'zh'},en={profileId:'default',lang:'en'},child={profileId:'qa-child',lang:'zh'};
 const snapshot=(id='一',xp=30,lesson='zh:r1:t1:u1')=>({verifiedAtoms:[id],completedLessonIds:[lesson],xp,provisionalAtoms:[],demotedAtoms:[],bookmarkedAtoms:[],blitzRings:[],fsrsDueByAtom:{},activeDates:['2026-12-26'],todayDate:'2026-12-26',todayLessons:1,todayCompletedIds:[lesson]});
 const legacy=(context=zh,progress=snapshot())=>({profile:{...context,name:'QA'},progress});
@@ -91,6 +91,7 @@ test('local vault sync verifies persisted bytes and never returns true on quota 
  const storage=store();globalThis.localStorage=storage;setActiveProgressProfileId('default');
  const email='fixture@example.test',key='moc-thu-auth-vault-v1';
  storage.setItem(key,JSON.stringify({[email]:{id:'fixture',name:'Fixture',email,saltHex:'',hashHex:'',createdAt:'2026-12-26T00:00:00Z',progress:snapshot('一',30)}}));
+ setStorageOwner({mode:'local-pbkdf2',id:'fixture'});storage.setItem('moc-thu-auth-active-v1',email);
  const before=storage.getItem(key);storage.setItem(storageKeyForLang('zh','default'),JSON.stringify(snapshot('二',90)));
  const set=storage.setItem;
  storage.setItem=(k,v)=>{if(k===key)throw Error('quota');set(k,v)};
@@ -99,7 +100,7 @@ test('local vault sync verifies persisted bytes and never returns true on quota 
  assert.equal(await syncProgressToAccount(snapshot(),'local-pbkdf2',email),false);assert.equal(storage.getItem(key),before);
  storage.setItem=set;
  assert.equal(await syncProgressToAccount(snapshot(),'local-pbkdf2',email),true);
- assert.equal(JSON.parse(storage.getItem(key))[email].progressByLang.zh.xp,90);
+ assert.equal(JSON.parse(storage.getItem(key))[email].progressByLang.zh.xp,90);setStorageOwner(null);
 });
 test('local account registration does not claim success or open a session when storage rejects vault',async()=>{
  const storage=store();globalThis.localStorage=storage;setActiveProgressProfileId('default');const set=storage.setItem;

@@ -530,7 +530,12 @@ export default {
             completedLessonIds?: unknown;
             xp?: unknown;
             progressByLang?: Record<string, { completedLessonIds?: unknown; xp?: unknown }>;
+            expectedUserId?: unknown;
           };
+
+          if(parsed.expectedUserId!==undefined&&parsed.expectedUserId!==user.id){
+            return jsonResponse({error:'Phiên tài khoản đã thay đổi.'},409,undefined,env);
+          }
 
           // Support multi-language bundle payload
           if (parsed.progressByLang && typeof parsed.progressByLang === 'object') {

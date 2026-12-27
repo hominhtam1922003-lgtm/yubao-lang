@@ -1,10 +1,11 @@
+import { ownerStorageKey } from './storageOwner';
 import type {CompiledCorpus, CompiledLesson, LangId, LockMode} from './types';
 import {completeLesson,evaluateLessons,getActiveProgressProfileId,loadProgress,storageKeyForLang,type EvaluatedTreeState,type ProgressSnapshot} from './worldStore';
 import {getCorpusMeta} from './types';
 import {verifiedStudyAtoms,studyGate} from './lessonIntegrity';
 
 const prefix='moc-thu-last-open-v1:';
-const key=(profileId:string,lang:LangId)=>prefix+encodeURIComponent(profileId||'default')+':'+lang;
+const key=(profileId:string,lang:LangId)=>ownerStorageKey(prefix+encodeURIComponent(profileId||'default')+':'+lang);
 export function readLastOpenLesson(profileId:string,lang:LangId):string|null{
  try{return localStorage.getItem(key(profileId,lang))||null;}catch{return null;}
 }

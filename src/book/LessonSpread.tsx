@@ -1,3 +1,4 @@
+import {getStorageOwnerRevision} from '../core/storageOwner';
 import { withBase } from '../core/assetUrl';
 import { isAtomAudioPending } from '../core/audioReviewPolicy';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -286,7 +287,9 @@ export function LessonSpread({
   const [earnedXp, setEarnedXp] = useState(30);
   const [peekDuringQuiz, setPeekDuringQuiz] = useState(false);
   const [showOptionPinyin, setShowOptionPinyin] = useState(() => readStudyPhonetics(profile.profileId, profile.lang));
+  const studyOwnerRevision=useRef(getStorageOwnerRevision()).current;
   const togglePhonetics = () => {
+    if(studyOwnerRevision!==getStorageOwnerRevision())return;
     const next = !showOptionPinyin;
     setShowOptionPinyin(next);
     saveStudyPhonetics(profile.profileId, profile.lang, next);
@@ -327,7 +330,7 @@ export function LessonSpread({
   // Keep the teaching checkpoint across navigation/reload. Quiz attempts are
   // restarted from the summary instead of trusting answer or pass data from storage.
   useEffect(() => {
-    if (replayMode || ['verified', 'due'].includes(lessonStatus) || phase === 'done') return;
+    if (studyOwnerRevision!==getStorageOwnerRevision()||replayMode || ['verified', 'due'].includes(lessonStatus) || phase === 'done') return;
     saveLearningDraft(profile.profileId, profile.lang, lesson, {
       selectedIdx, lockedWords, phase: phase === 'quiz' ? 'ready' : phase,
     });

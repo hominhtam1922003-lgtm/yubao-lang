@@ -1,3 +1,4 @@
+import {accountStorageScope,getStorageOwner,getStorageOwnerRevision,isGuestStorageOwner} from './storageOwner';
 import { normalizeTopicRecallProofs } from './topicPilot';
 /**
  * Hardened Multi-Language Authentication & Sync Client (`src/core/authClient.ts`):
@@ -304,6 +305,7 @@ function clearLocalFailure(): void {
 }
 
 let serverApiKnownUnavailable = false;
+const serverApiEnabled=()=> (import.meta as unknown as { env?: { VITE_AUTH_API_ENABLED?: string } }).env?.VITE_AUTH_API_ENABLED === 'true';
 
 async function tryServerJson<T>(
   path: string,
@@ -311,8 +313,7 @@ async function tryServerJson<T>(
 ): Promise<{ ok: boolean; status: number; data: T | null; available: boolean }> {
   // Only probe server /api/* endpoints when explicitly enabled (e.g. Cloudflare Workers deployment).
   // Static GitHub Pages deployments run zero-404 local PBKDF2-SHA256 vaults cleanly.
-  const isServerApiEnabled =
-    (import.meta as unknown as { env?: { VITE_AUTH_API_ENABLED?: string } }).env?.VITE_AUTH_API_ENABLED === 'true';
+  const isServerApiEnabled = serverApiEnabled();
   if (serverApiKnownUnavailable || !isServerApiEnabled) {
     return { ok: false, status: 0, data: null, available: false };
   }
@@ -350,6 +351,7 @@ export async function checkAuthSession(): Promise<AuthSessionState> {
     };
   }
 
+  if(serverApiEnabled())return {user:null,mode:'server-httponly'};
   try {
     const rawEmail = localStorage.getItem(ACTIVE_SESSION_KEY);
     const email = rawEmail ? rawEmail.trim().toLowerCase() : '';
@@ -372,7 +374,10 @@ export async function registerAccount(params: {
   name: string;
   email: string;
   password: string;
+  migrateGuestProgress?:boolean;
 }): Promise<{ ok: true; session: AuthSessionState } | { ok: false; error: string }> {
+  if(!isGuestStorageOwner())return {ok:false,error:'Hãy đăng xuất tài khoản hiện tại trước.'};
+  const revision=getStorageOwnerRevision();
   if(getActiveProgressProfileId()!=='default')return {ok:false,error:'Hãy chuyển về hồ sơ chính để tạo tài khoản.'};
   const err = validateAccountInputs({ ...params, requireName: true });
   if (err) return { ok: false, error: err };
@@ -389,15 +394,12 @@ export async function registerAccount(params: {
     if (!srv.ok || !srv.data?.user) {
       return { ok: false, error: srv.data?.error || 'Không thể đăng ký lúc này.' };
     }
-    // Automatically upgrade guest multi-language progress into the newly registered account
-    if(getActiveProgressProfileId()!=='default')return {ok:true,session:{user:srv.data.user,mode:'server-httponly'}};
-    const allProg = collectAllLanguagesProgress();
-    const sync=await tryServerJson('/api/progress', {
-      method: 'PUT',
-      body: JSON.stringify({ progressByLang: allProg }),
-    });
-    return { ok: true, session: { user: srv.data.user, mode: 'server-httponly', ...(sync.ok?{syncedProgressByLang:allProg}:{}) } };
+    if(revision!==getStorageOwnerRevision()||!isGuestStorageOwner()||getActiveProgressProfileId()!=='default')return {ok:false,error:'Phiên đã thay đổi. Hãy thử lại.'};
+    const allProg=params.migrateGuestProgress?collectAllLanguagesProgress():undefined;
+    if(allProg)await tryServerJson('/api/progress',{method:'PUT',body:JSON.stringify({expectedUserId:srv.data.user.id,progressByLang:allProg})});
+    return {ok:true,session:{user:srv.data.user,mode:'server-httponly',syncedProgressByLang:allProg}};
   }
+  if(serverApiEnabled())return {ok:false,error:'Máy chủ chưa kết nối. Hãy thử lại; không tạo tài khoản khác trên máy.'};
 
   const vault = readLocalVault();
   if (vault[cleanEmail]) {
@@ -406,8 +408,8 @@ export async function registerAccount(params: {
   const salt = new Uint8Array(16);
   crypto.getRandomValues(salt);
   const hashHex = await derivePasswordHashHex(params.password, salt);
-  if(getActiveProgressProfileId()!=='default')return {ok:false,error:'Hồ sơ đã thay đổi. Hãy trở lại hồ sơ chính để tạo tài khoản.'};
-  const allProg = collectAllLanguagesProgress();
+  if(revision!==getStorageOwnerRevision()||!isGuestStorageOwner()||getActiveProgressProfileId()!=='default')return {ok:false,error:'Hồ sơ đã thay đổi. Hãy trở lại hồ sơ chính để tạo tài khoản.'};
+  const allProg = params.migrateGuestProgress ? collectAllLanguagesProgress() : undefined;
   const user: LocalVaultUser = {
     id: crypto.randomUUID(),
     name: cleanName,
@@ -415,11 +417,13 @@ export async function registerAccount(params: {
     saltHex: toHex(salt),
     hashHex,
     createdAt: new Date().toISOString(),
-    progress: allProg.zh,
+    progress: allProg?.zh,
     progressByLang: allProg,
   };
-  vault[cleanEmail] = user;
-  if(!writeLocalVault(vault))return {ok:false,error:'Không lưu được tài khoản trên trình duyệt. Hãy kiểm tra bộ nhớ và sao lưu JSON.'};
+  const latestVault=readLocalVault();
+  if(latestVault[cleanEmail])return {ok:false,error:'Email này đã được đăng ký. Hãy đăng nhập.'};
+  latestVault[cleanEmail] = user;
+  if(!writeLocalVault(latestVault))return {ok:false,error:'Không lưu được tài khoản trên trình duyệt. Hãy kiểm tra bộ nhớ và sao lưu JSON.'};
   if(!writeLocalSession(cleanEmail))return {ok:false,error:'Tài khoản đã lưu trên trình duyệt nhưng chưa mở được phiên. Hãy thử đăng nhập lại.'};
   clearLocalFailure();
 
@@ -428,7 +432,7 @@ export async function registerAccount(params: {
     session: {
       user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt },
       mode: 'local-pbkdf2',
-      syncedProgress: allProg.zh,
+      syncedProgress: allProg?.zh,
       syncedProgressByLang: allProg,
     },
   };
@@ -438,6 +442,8 @@ export async function loginAccount(params: {
   email: string;
   password: string;
 }): Promise<{ ok: true; session: AuthSessionState } | { ok: false; error: string }> {
+  if(!isGuestStorageOwner())return {ok:false,error:'Hãy đăng xuất trước khi đổi tài khoản.'};
+  const revision=getStorageOwnerRevision();
   const cleanEmail = params.email.trim().toLowerCase();
   if (!EMAIL_RE.test(cleanEmail) || !params.password) {
     return { ok: false, error: 'Vui lòng nhập đầy đủ email và mật khẩu.' };
@@ -457,6 +463,7 @@ export async function loginAccount(params: {
     if (!srv.ok || !srv.data?.user) {
       return { ok: false, error: srv.data?.error || 'Email hoặc mật khẩu chưa đúng.' };
     }
+    if(revision!==getStorageOwnerRevision()||!isGuestStorageOwner())return {ok:false,error:'Phiên đã thay đổi.'};
     return {
       ok: true,
       session: {
@@ -468,6 +475,7 @@ export async function loginAccount(params: {
     };
   }
 
+  if(serverApiEnabled())return {ok:false,error:'Máy chủ chưa kết nối. Hãy thử lại.'};
   const lockErr = checkLocalLockout();
   if (lockErr) return { ok: false, error: lockErr };
 
@@ -484,6 +492,7 @@ export async function loginAccount(params: {
     return { ok: false, error: 'Email hoặc mật khẩu chưa đúng.' };
   }
 
+  if(revision!==getStorageOwnerRevision()||!isGuestStorageOwner()||readLocalVault()[cleanEmail]?.hashHex!==stored.hashHex)return {ok:false,error:'Phiên đã thay đổi. Hãy thử lại.'};
   if(!writeLocalSession(cleanEmail))return {ok:false,error:'Không mở được phiên trên trình duyệt. Hãy kiểm tra bộ nhớ.'};
   clearLocalFailure();
   return {
@@ -533,7 +542,8 @@ export async function changeAccountPassword(params: {
 
 export async function deleteAccount(mode: AuthSecurityMode, email: string | null): Promise<boolean> {
   if (mode === 'server-httponly') {
-    await tryServerJson('/api/auth/account', { method: 'DELETE' });
+    const result=await tryServerJson('/api/auth/account',{method:'DELETE'});
+    if(!result.ok)return false;
   }
   if (email) {
     const vault = readLocalVault();
@@ -542,39 +552,47 @@ export async function deleteAccount(mode: AuthSecurityMode, email: string | null
   }
   try {
     localStorage.removeItem(ACTIVE_SESSION_KEY);
-  } catch {
-    // ignore
-  }
-  return true;
+    return localStorage.getItem(ACTIVE_SESSION_KEY)===null;
+  } catch {return false;}
 }
 
-export async function logoutAccount(): Promise<void> {
-  await tryServerJson('/api/auth/logout', { method: 'POST' });
+export async function logoutAccount(mode:AuthSecurityMode='local-pbkdf2'): Promise<boolean> {
+  if(mode==='server-httponly'){
+    const result=await tryServerJson('/api/auth/logout',{method:'POST'});
+    if(!result.ok)return false;
+  }
   try {
     localStorage.removeItem(ACTIVE_SESSION_KEY);
-  } catch {
-    // ignore
-  }
+    return localStorage.getItem(ACTIVE_SESSION_KEY)===null;
+  } catch {return false;}
 }
 
+let serverSyncTail:Promise<unknown>=Promise.resolve();
 export async function syncProgressToAccount(
   _progress: ProgressSnapshot,
   mode: AuthSecurityMode,
   userEmail: string | null,
+  userId?:string,
 ): Promise<boolean> {
   if (!userEmail || getActiveProgressProfileId()!=='default') return false;
   const cleanEmail = userEmail.trim().toLowerCase();
-  const allLangProgress = collectAllLanguagesProgress();
+  const revision=getStorageOwnerRevision();
   if (mode === 'server-httponly') {
-    const res = await tryServerJson('/api/progress', {
-      method: 'PUT',
-      body: JSON.stringify({ progressByLang: allLangProgress }),
+    if(!userId||getStorageOwner()!==accountStorageScope(mode,userId))return false;
+    const pending=serverSyncTail.catch(()=>{}).then(async()=>{
+      if(revision!==getStorageOwnerRevision()||getStorageOwner()!==accountStorageScope(mode,userId)||getActiveProgressProfileId()!=='default')return false;
+      const allLangProgress=collectAllLanguagesProgress();
+      const res=await tryServerJson('/api/progress',{method:'PUT',body:JSON.stringify({expectedUserId:userId,progressByLang:allLangProgress})});
+      return res.ok&&revision===getStorageOwnerRevision();
     });
-    return res.ok;
+    serverSyncTail=pending;
+    return pending;
   }
   const vault = readLocalVault();
   const u = vault[cleanEmail];
-  if (!u) return false;
+  if (!u||getStorageOwner()!==accountStorageScope(mode,u.id)||(userId&&userId!==u.id))return false;
+  try{if(localStorage.getItem(ACTIVE_SESSION_KEY)!==cleanEmail)return false;}catch{return false;}
+  const allLangProgress=collectAllLanguagesProgress();
   u.progress = allLangProgress.zh;
   u.progressByLang = allLangProgress;
   return writeLocalVault(vault);
