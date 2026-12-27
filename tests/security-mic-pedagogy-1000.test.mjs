@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
+import {readPedagogicEvent,reversePedagogicSnapshot} from '../scripts/pedagogic-history.mjs';
 import { planAllAudioJobs, computeAudioJobHash, ZH_POLYPHONE_ANCHORS } from '../scripts/speechify-tts-pipeline.mjs';
 
 function loadTsModule(relPath) {
@@ -171,7 +172,14 @@ test('30-Round Invariants: 100% MP3 coverage, 100% example records (quarantine t
   assert.equal(totalMp3, 30459, 'All 30,459 atoms must have a real MP3 file on disk');
   assert.equal(totalEx, 30450, 'All old example records preserved; exactly nine new roots intentionally omit unaudited examples');
   for(const e of [...JSON.parse(fs.readFileSync('tests/fixtures/coverage-audio-first-public.json','utf8')).entries,...JSON.parse(fs.readFileSync('tests/fixtures/human-new4-public.json','utf8')).entries,...JSON.parse(fs.readFileSync('tests/fixtures/human-next3-public.json','utf8')).entries])assert.equal(JSON.parse(fs.readFileSync('public/data/'+e.lang+'-world-compiled.json','utf8')).atoms[e.id].ex,undefined);
-  assert.equal(quarantined, 13629, 'Quarantined example records are retained but not learner-facing');
+  const raw=Object.fromEntries(langs.map(lang=>[lang,fs.readFileSync(path.resolve(process.cwd(),`public/data/${lang}-world-compiled.json`))]));
+  const prior=reversePedagogicSnapshot(raw),event=readPedagogicEvent();
+  const changes=event.changes.filter(row=>row.before.exReview!==row.after.exReview);
+  assert.deepEqual(changes.map(row=>[row.lang,row.id,row.before.exReview,row.after.exReview]),[['en-AU','father',undefined,'phonetics-mismatch']]);
+  const priorCount=langs.reduce((n,lang)=>n+Object.values(JSON.parse(prior.raw[lang]).atoms).filter(a=>a.exReview).length,0);
+  assert.equal(priorCount,13629,'Exact historical quarantined example records remain');
+  assert.equal(prior.library.languages.reduce((n,row)=>n+row.quarantinedExamples,0),priorCount);
+  assert.equal(quarantined,priorCount+1,'Only the approved AU father mispronunciation example is newly quarantined');
   assert.equal(selfBridges, 0, 'Zero self-bridging lessons allowed');
   assert.equal(longGlosses, 0, 'Zero overly verbose >140-char glosses allowed');
 });
