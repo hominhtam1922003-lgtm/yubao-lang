@@ -70,7 +70,7 @@ async function fetchLanguageCorpus(lang: LangId, cache: Map<LangId, CompiledCorp
 }
 import { createCorpusRequestPool } from './core/corpusRequestPool';
 import { clearLearningDraft, clearLearningDrafts, readLearningDraft } from './core/studySession';
-import { parseProgressBackup, applyScopedBackup, MAX_PROGRESS_BACKUP_BYTES } from './core/backupImport';
+import { parseProgressBackup, applyScopedBackup, captureProgressBackup, MAX_PROGRESS_BACKUP_BYTES } from './core/backupImport';
 import { eraseScopedLearnerData } from './core/scopedDataErase';
 import { mutatePersistedProgress } from './core/progressMutation';
 import { recordPersistedConfusion } from './core/progressFieldCommit';
@@ -320,8 +320,20 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
 
   useEffect(() => { setFamilyProfiles(loadFamilyProfiles()); }, [profile.ageGroup, profile.audioRate]);
 
-  const refreshShelfSummaries = () => {
-    setProgressByLang(getSavedProgressSummaryByLang(corpusCacheRef.current));
+  const refreshShelfSummaries = (verified?:Partial<Record<LangId,ProgressSnapshot>>) => {
+    if(!verified){setProgressByLang(getSavedProgressSummaryByLang(corpusCacheRef.current));return;}
+    // An import already verified these exact bytes. Do not replace their shelf
+    // summaries with tolerant fallback reads; unrelated shelves are unchanged.
+    const updates:Partial<Record<LangId,ShelfProgress>>={};
+    for(const id of ALL_LANG_IDS){
+      const p=verified[id];if(!p)continue;
+      const c=corpusCacheRef.current.get(id);
+      if(c){
+        const e=evaluateLessons(c,p,'ring-wave');
+        updates[id]={lessons:Object.values(e.tierDone).reduce((sum,n)=>sum+n,0),xp:p.xp,due:e.dueCount,validated:true};
+      }else updates[id]={lessons:p.completedLessonIds.length,xp:p.xp,due:0,validated:false};
+    }
+    setProgressByLang(prev=>({...prev,...updates}));
   };
 
   const evalState = useMemo(() => {
@@ -651,6 +663,14 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     flashToast('Đã xóa hồ sơ gia đình khỏi máy này.');
   };
 
+  const handleCaptureBackup = () => {
+    const context={...backupContextRef.current};
+    const current=()=>isOwnerCurrent()&&backupContextRef.current.revision===context.revision&&
+      liveProfileRef.current.profileId===profile.profileId&&liveProfileRef.current.lang===profile.lang&&
+      context.profileId===profile.profileId&&context.lang===profile.lang&&getActiveProgressProfileId()===context.profileId;
+    return captureProgressBackup(context,liveProfileRef.current.name,current,progress);
+  };
+
   const handleImportBackup = (file: File) => {
     if (file.size > MAX_PROGRESS_BACKUP_BYTES) {
       flashToast('File sao lưu vượt quá 32 MiB — vui lòng chọn file JSON hợp lệ.');
@@ -682,9 +702,9 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
         if (!isCurrent())return; // UI may already represent a different profile.
         for(const lang of plan.languages)clearTopicRoute(context.profileId,lang,ownerRevision);
         setPathwayContext(null);
-        const restored=loadProgress(context.lang);
+        const restored=result.progress;
         setProgress(restored);
-        refreshShelfSummaries();
+        refreshShelfSummaries(result.verifiedByLang);
         flashToast('Đã khôi phục tiến độ vào đúng hồ sơ và sách đã xác nhận.');
         syncWithWarning(restored);
       } catch (error) {
@@ -970,6 +990,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
                         onAddFamilyProfile={handleAddFamilyProfile}
                         onRemoveFamilyProfile={handleRemoveFamilyProfile}
                         onImportBackup={handleImportBackup}
+                        onCaptureBackup={handleCaptureBackup}
                         onRepairAnswer={handleRepairAnswer}
                         onRecordConfusion={handleRecordConfusion}
                         onToggleBookmark={handleToggleBookmark}

@@ -1,5 +1,5 @@
 import { ALL_LANG_IDS, type LangId } from './types';
-import { storageKeyForLang, type ProgressSnapshot, type SerializedFsrsCard } from './worldStore';
+import { storageKeyForLang, decodeProgressSnapshot, migrateCapturedCompletionProgress, type ProgressSnapshot, type SerializedFsrsCard } from './worldStore';
 import { mergeProgressSnapshots } from './authClient';
 import { normalizeTopicRecallProofs } from './topicPilot';
 
@@ -78,6 +78,37 @@ function checkedSnapshot(raw:unknown,lang:LangId):ProgressSnapshot{
     fsrsDueByAtom,fsrsCardsByAtom,confusionPairs};
 }
 
+/** Export the progress actually stored for the selected owner/book, not a
+ * potentially stale React snapshot. The v2 importer needs only these scope
+ * fields; email, account details, age and settings never enter the file. */
+export function captureProgressBackup(context:BackupContext,profileName:string,isCurrent:()=>boolean,
+ observed:ProgressSnapshot,storage:Pick<Storage,'getItem'>=localStorage){
+ if(!isCurrent())return null;
+ try{
+  const key=storageKeyForLang(context.lang,context.profileId),raw=storage.getItem(key);
+  // An erased/missing key from a previously populated screen is ambiguous.
+  // todayDate alone is initialized even for an empty book; any actual
+  // learning, review, history, or saved-word evidence forbids a blank export.
+  if(raw===null&&(observed.xp>0||observed.todayLessons>0||
+    [observed.completedLessonIds,observed.verifiedAtoms,observed.provisionalAtoms,observed.demotedAtoms,
+     observed.bookmarkedAtoms,observed.topicRecallProofs,observed.reassessedSenseKeys,observed.blitzRings,
+     observed.activeDates,observed.todayCompletedIds].some(list=>!!list?.length)||
+    [observed.fsrsDueByAtom,observed.fsrsCardsByAtom,observed.confusionPairs].some(map=>!!map&&Object.keys(map).length>0)))return null;
+  const progress=raw===null?decodeProgressSnapshot({}):checkedSnapshot(JSON.parse(raw),context.lang);
+  // Historical imports accepted arbitrary extra fields on FSRS cards.
+  // Preserve those stored bytes and backward import behavior, but export only
+  // the actual SerializedFsrsCard schema (including optional last_review).
+  progress.fsrsCardsByAtom=Object.fromEntries(Object.entries(progress.fsrsCardsByAtom??{}).map(([id,c])=>[id,{
+    due:c.due,stability:c.stability,difficulty:c.difficulty,elapsed_days:c.elapsed_days,scheduled_days:c.scheduled_days,
+    reps:c.reps,lapses:c.lapses,learning_steps:c.learning_steps,state:c.state,
+    ...(c.last_review!==undefined?{last_review:c.last_review}:{})
+  }]));
+  if(!isCurrent()||storage.getItem(key)!==raw||!isCurrent())return null;
+  return {schemaVersion:2 as const,scope:'single-language' as const,lang:context.lang,
+    exportedAt:new Date().toISOString(),profile:{profileId:context.profileId,name:profileName.slice(0,80),lang:context.lang},progress};
+ }catch{return null;}
+}
+
 /** Single-book exports, including old {profile,progress}, are bound to the exported language.
  * Multi-book exports are bound to their explicit language keys. Never guess an unknown language. */
 export function parseProgressBackup(value:unknown,context:BackupContext):BackupPlan{
@@ -112,14 +143,18 @@ export function parseProgressBackup(value:unknown,context:BackupContext):BackupP
  * explicit confirmation. Capture exact destination keys before writing; verify durable bytes.
  * A storage failure rolls back attempted writes without touching unrelated data. */
 export function applyScopedBackup(plan:BackupPlan,context:BackupContext,isCurrent:()=>boolean,
- storage:Pick<Storage,'getItem'|'setItem'|'removeItem'>=localStorage):{ok:true}|{ok:false;reason:string}{
+ storage:Pick<Storage,'getItem'|'setItem'|'removeItem'>=localStorage):{ok:true;progress:ProgressSnapshot;verifiedByLang:Partial<Record<LangId,ProgressSnapshot>>}|{ok:false;reason:string}{
   if(!isCurrent())return {ok:false,reason:'Hồ sơ hoặc sách đã thay đổi. Hãy chọn lại tệp sao lưu.'};
   if(!plan.languages.length||!plan.languages.every(isLang)||
     (plan.mode==='replace-book'&&(plan.languages.length!==1||plan.languages[0]!==context.lang)))
     return {ok:false,reason:'Phạm vi khôi phục không còn hợp lệ.'};
-  const writes:{key:string;before:string|null;after:string}[]=[];
+  const writes:{key:string;before:string|null;after:string;lang:LangId;progress:ProgressSnapshot}[]=[];
   const attempted:typeof writes=[];
   try{
+    const currentKey=storageKeyForLang(context.lang,context.profileId);
+    const currentOutsidePlan=!plan.languages.includes(context.lang);
+    const outsideRaw=currentOutsidePlan?storage.getItem(currentKey):null;
+    const outsideSnapshot=currentOutsidePlan?(outsideRaw===null?decodeProgressSnapshot({}):checkedSnapshot(JSON.parse(outsideRaw),context.lang)):null;
     for(const lang of plan.languages){
       const imported=plan.progressByLang[lang];if(!imported)throw Error('missing snapshot');
       const key=storageKeyForLang(lang,context.profileId);
@@ -132,7 +167,10 @@ export function applyScopedBackup(plan:BackupPlan,context:BackupContext,isCurren
         // Backup merge must not silently promote an item either snapshot demoted.
         next.demotedAtoms=[...new Set([...existing.demotedAtoms,...imported.demotedAtoms])];
       }
-      writes.push({key,before,after:JSON.stringify(next)});
+      // Preserve the existing authenticated active-book alias migration, but
+      // include it in the same verified write rather than a later fallback read.
+      if(lang===context.lang)next=migrateCapturedCompletionProgress(next,lang);
+      writes.push({key,before,after:JSON.stringify(next),lang,progress:next});
     }
     for(const w of writes){
       if(!isCurrent())throw Error('context changed');
@@ -140,7 +178,13 @@ export function applyScopedBackup(plan:BackupPlan,context:BackupContext,isCurren
       attempted.push(w);storage.setItem(w.key,w.after);
       if(storage.getItem(w.key)!==w.after)throw Error('storage did not persist');
     }
-    return {ok:true};
+    if(!isCurrent()||writes.some(w=>storage.getItem(w.key)!==w.after)||
+      (currentOutsidePlan&&storage.getItem(currentKey)!==outsideRaw)||!isCurrent())throw Error('context or storage changed');
+    const progress=outsideSnapshot??writes.find(w=>w.lang===context.lang)?.progress;
+    if(!progress)throw Error('missing active snapshot');
+    const verifiedByLang:Partial<Record<LangId,ProgressSnapshot>>=Object.fromEntries(writes.map(w=>[w.lang,w.progress]));
+    verifiedByLang[context.lang]=progress;
+    return {ok:true,progress,verifiedByLang};
   }catch{
     let restored=true;
     for(const w of [...attempted].reverse()){

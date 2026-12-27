@@ -81,7 +81,7 @@ import { ExamCertPanel } from './ExamCertPanel';
 import { ErrorRepairRoom, FamilyAndBadgesSection } from './ErrorRepairAndFamily';
 import { StudyAudioPlayer } from './StudyAudioPlayer';
 import { AudioRateSelect } from './AudioRateSelect';
-import { MAX_PROGRESS_BACKUP_BYTES } from '../core/backupImport';
+import { MAX_PROGRESS_BACKUP_BYTES, type captureProgressBackup } from '../core/backupImport';
 
 export type TocPanel = 'chapters' | 'themes' | 'atlas' | 'review' | 'exam' | 'search' | 'blitz' | 'audit' | 'profile' | 'placement';
 
@@ -100,6 +100,7 @@ interface TableOfContentsSpreadProps {
   onAddFamilyProfile: (label: string, ageGroup: AgeGroup) => void;
   onRemoveFamilyProfile?: (slotId: string) => void;
   onImportBackup: (file: File) => void;
+  onCaptureBackup: () => ReturnType<typeof captureProgressBackup>;
   onRepairAnswer: (atomId: string, pickedId: string) => boolean;
   onRecordConfusion: (expectedId: string, wrongId: string) => void;
   onToggleBookmark?: (atomId: string) => void;
@@ -140,6 +141,7 @@ export function TableOfContentsSpread({
   onAddFamilyProfile,
   onRemoveFamilyProfile,
   onImportBackup,
+  onCaptureBackup,
   onRepairAnswer,
   onRecordConfusion,
   onToggleBookmark,
@@ -612,29 +614,24 @@ export function TableOfContentsSpread({
 
   const handleExportData = () => {
     try {
-      const payload = {
-        schemaVersion: 2,
-        scope: 'single-language',
-        lang: profile.lang,
-        exportedAt: new Date().toISOString(),
-        profile,
-        progress,
-      };
+      const payload=onCaptureBackup();
+      if(!payload){onNotify('Không thể xác minh tiến độ đã lưu của hồ sơ và sách đang mở. Hãy thử lại.');return false;}
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       if (blob.size > MAX_PROGRESS_BACKUP_BYTES) {
-        onNotify('Bản sao lưu vượt quá giới hạn khôi phục 32 MiB. Tiến độ trên máy vẫn giữ nguyên.'); return;
+        onNotify('Bản sao lưu vượt quá giới hạn khôi phục 32 MiB. Tiến độ trên máy vẫn giữ nguyên.'); return false;
       }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `mocthu-backup-${profile.lang}-${getLocalDateKey()}.json`;
+      a.download = `mocthu-backup-${payload.lang}-${getLocalDateKey()}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
       onNotify(`Đã tải bản sao lưu tiến độ sách ${activeLangSpec.nameVi} của hồ sơ đang chọn.`);
+      return true;
     } catch {
-      onNotify('Không thể xuất file lúc này.');
+      onNotify('Không thể xuất file lúc này.');return false;
     }
   };
 
@@ -2094,7 +2091,7 @@ export function TableOfContentsSpread({
                   <div className="bk-confirm-row" role="group" aria-label="Xác nhận xóa dữ liệu đã chọn" aria-describedby="reset-scope-warning">
                     <p id="reset-scope-warning" role="alert" className="bk-privacy-note">{resetIntentWarning(confirmReset)}</p>
                     <button type="button" className="bk-mini-btn" data-testid="reset-cancel" onClick={()=>setConfirmReset(null)}>Hủy, giữ dữ liệu</button>
-                    <button type="button" className="bk-mini-btn" onClick={()=>{handleExportData();setConfirmReset(null);}}>Sao lưu sách đang mở trước</button>
+                    <button type="button" className="bk-mini-btn" onClick={()=>{if(handleExportData())setConfirmReset(null);}}>Sao lưu sách đang mở trước</button>
                     <button type="button" className="bk-mini-btn is-danger" data-testid={confirmReset.scope==='book'?'reset-confirm-book':'btn-erase-all'} onClick={()=>confirmSelectedReset(confirmReset)}>
                       {confirmReset.scope==='book'?'Xác nhận xóa tiến độ sách này':'Xác nhận xóa toàn bộ dữ liệu học cục bộ'}
                     </button>
