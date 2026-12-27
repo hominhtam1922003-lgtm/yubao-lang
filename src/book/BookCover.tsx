@@ -240,18 +240,23 @@ export function BookCover({
 
             {/* Hinged Clothbound Front Cover — seamless emerald-to-gold-foil bookplate (zero black sticker box!) */}
             <div className={`bk-tome-cover ${isOpening ? 'is-opening' : ''}`}>
-              <img src={bookMeta.coverImg} alt="" className="bk-tome-art" draggable={false} />
-              <div className="bk-tome-scrim" aria-hidden="true" />
+              <div className="bk-tome-cover-front">
+                <img src={bookMeta.coverImg} alt="" className="bk-tome-art" draggable={false} />
+                <div className="bk-tome-scrim" aria-hidden="true" />
 
-              {/* The original jacket contains its complete typography. Live progress is layered separately. */}
-              <h1 className="mt-visually-hidden">{bookMeta.bookNameVi}</h1>
-              {completedCount > 0 && (
-                <div className="bk-tome-safe">
-                  <div className="bk-tome-top-meta">
-                    <span className="bk-tome-badge"><Check size={12} /> {completedCount} bài · {xp} XP</span>
+                {/* The original jacket contains its complete typography. Live progress is layered separately. */}
+                <h1 className="mt-visually-hidden">{bookMeta.bookNameVi}</h1>
+                {completedCount > 0 && (
+                  <div className="bk-tome-safe">
+                    <div className="bk-tome-top-meta">
+                      <span className="bk-tome-badge"><Check size={12} /> {completedCount} bài · {xp} XP</span>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
+              <div className="bk-tome-cover-inside" aria-hidden="true">
+                <span>木書</span>
+              </div>
             </div>
           </div>
 
