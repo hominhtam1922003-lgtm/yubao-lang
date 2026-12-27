@@ -427,3 +427,12 @@
   .mt-hero h1 {font-size:44px;}
   .mt-rotate-tools button {width:44px;height:44px;}
 }
+
+/* Main shelf controls keep 44px targets on mouse, keyboard and touch. */
+.mt-library .mt-tool,
+.mt-library .mt-rotate-tools button {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}

@@ -45,7 +45,7 @@ import {
   subscribeAudioState,
 } from '../core/audio';
 import { playBookChime } from '../core/pageSound';
-import { startLanguageMicSession, type MicResult } from '../core/speechMic';
+import { startLanguageMicSession, startLocalRecordingSession, type MicResult } from '../core/speechMic';
 import {
   buildContrastiveFeedback,
   findDecayingRootPrerequisites,
@@ -222,6 +222,8 @@ export function LessonSpread({
   const [micState, setMicState] = useState<MicResult | null>(null);
   const [micLevel, setMicLevel] = useState(0);
   const stopMicRef = useRef<(() => void) | null>(null);
+  const finishRecordingRef = useRef<(() => void) | null>(null);
+  const micGenerationRef = useRef(0);
   const micReplayRef = useRef<HTMLAudioElement | null>(null);
   const micBlobUrlRef = useRef<string | null>(null);
 
@@ -230,6 +232,9 @@ export function LessonSpread({
       try {
         micReplayRef.current.pause();
         micReplayRef.current.currentTime = 0;
+        micReplayRef.current.onended = null;
+        micReplayRef.current.removeAttribute('src');
+        micReplayRef.current.load();
       } catch {
         // ignore
       }
@@ -248,6 +253,16 @@ export function LessonSpread({
     }
   };
 
+  const cancelMicSession = (reset = true) => {
+    micGenerationRef.current++;
+    stopMicRef.current?.();
+    stopMicRef.current = null;
+    finishRecordingRef.current = null;
+    stopMicReplay();
+    revokeMicBlobUrl();
+    if (reset) { setMicState(null); setMicLevel(0); }
+  };
+
   const meta = useMemo(() => getCorpusMeta(corpus), [corpus]);
   const activeLangSpec = FOREST_LANGUAGES.find((l) => l.id === meta.lang) ?? FOREST_LANGUAGES[0];
   const isCjkLike = meta.lang === 'zh' || meta.lang === 'ja';
@@ -255,6 +270,7 @@ export function LessonSpread({
     {
       const contextId = keyOverride?.startsWith('ex:') || keyOverride?.startsWith('qcloze:') ? keyOverride.slice(keyOverride.indexOf(':') + 1) : undefined;
       if (isAtomAudioPending(corpus.atoms[text]) || (contextId && isAtomAudioPending(corpus.atoms[contextId]))) return;
+      if (stopMicRef.current) cancelMicSession();
       playHanziAudio(text, audioRelPath, corpus.audioBaseUrl, rate, keyOverride, meta.bcp47);
     };
 
@@ -340,11 +356,22 @@ export function LessonSpread({
   useEffect(() => {
     return () => {
       stopPlayAll();
-      stopMicRef.current?.();
-      stopMicReplay();
-      revokeMicBlobUrl();
+      cancelMicSession(false);
       stopHanziAudio();
     };
+  }, []);
+
+  useEffect(() => {
+    setMicState(null); setMicLevel(0);
+    return () => cancelMicSession(false);
+  }, [lesson.id, profile.profileId, profile.lang, selectedIdx, phase, mobilePane]);
+
+  useEffect(() => {
+    const hidden = () => { if (document.visibilityState === 'hidden') cancelMicSession(); };
+    document.addEventListener('visibilitychange', hidden);
+    const pageHidden = () => cancelMicSession();
+    window.addEventListener('pagehide', pageHidden);
+    return () => { document.removeEventListener('visibilitychange', hidden); window.removeEventListener('pagehide', pageHidden); };
   }, []);
 
   const waitShadowPause = (ms: number, runId: number) =>
@@ -365,8 +392,7 @@ export function LessonSpread({
       return;
     }
     stopPlayAll();
-    stopMicRef.current?.();
-    stopMicRef.current = null;
+    cancelMicSession();
     const runId = ++shadowRunIdRef.current;
     const clearRate = profile.audioRate;
     const slowRate = Math.max(0.5, Number((clearRate * 0.82).toFixed(2)));
@@ -395,8 +421,7 @@ export function LessonSpread({
       return;
     }
     stopPlayAll();
-    stopMicRef.current?.();
-    stopMicRef.current = null;
+    cancelMicSession();
     const runId = ++shadowRunIdRef.current;
     setIsPlayingAll(true);
     const clearRate = profile.audioRate;
@@ -696,8 +721,7 @@ export function LessonSpread({
     if (!lesson.w.every((id) => lockedWords[id] || mastered.has(id))) return;
     if (baseQuestions.length < lesson.w.length * 2) return;
     setPeekDuringQuiz(false);
-    stopMicRef.current?.();
-    stopMicRef.current = null;
+    cancelMicSession();
     setMobilePane('practice');
     setQuizQueue(baseQuestions);
     retryNeededRef.current.clear();
@@ -713,53 +737,59 @@ export function LessonSpread({
     setPhase('quiz');
   };
 
-  const handleToggleMic = () => {
-    if (!curAtom || curAtom.audioReview || curAtom.audioVerification || curAtom.readingReview) return;
-    if (micState?.status === 'listening') {
-      stopMicRef.current?.();
-      stopMicRef.current = null;
-      stopMicReplay();
-      revokeMicBlobUrl();
-      setMicState(null);
+  const micBlocked = !curAtom || Boolean(curAtom?.audioReview || curAtom?.audioVerification || curAtom?.readingReview);
+  const updateMic = (generation: number, res: MicResult) => {
+    if (generation !== micGenerationRef.current) {
+      if (res.playbackUrl) URL.revokeObjectURL(res.playbackUrl);
       return;
     }
-    stopPlayAll();
-    stopMicReplay();
-    revokeMicBlobUrl();
-    stopHanziAudio();
-    stopMicRef.current?.();
-    const normPy = (s: string) =>
-      s
-        .normalize('NFC')
-        .replace(/[\s·]/g, '')
-        .toLowerCase();
+    if (res.playbackUrl) {
+      revokeMicBlobUrl(res.playbackUrl);
+      micBlobUrlRef.current = res.playbackUrl;
+    }
+    setMicState(res);
+    if (res.status !== 'listening') {
+      stopMicRef.current = null;
+      finishRecordingRef.current = null;
+      setMicLevel(0);
+    }
+  };
+
+  const handleToggleMic = () => {
+    if (!curAtom || micBlocked || (micState?.status === 'listening' && micState.mode === 'recording')) return;
+    if (micState?.status === 'listening') { cancelMicSession(); return; }
+    stopPlayAll(); stopHanziAudio(); cancelMicSession();
+    const generation = micGenerationRef.current;
+    const normPy = (s: string) => s.normalize('NFC').replace(/[\s·]/g, '').toLowerCase();
     const targetPyNorm = normPy(curAtom.p || '');
-    const homophoneCheck =
-      targetPyNorm.length >= 2
-        ? (spoken: string) => {
-            const spAtom = corpus.atoms[spoken];
-            if (!spAtom || !spAtom.p) return false;
-            return normPy(spAtom.p) === targetPyNorm;
-          }
-        : undefined;
-    stopMicRef.current = startLanguageMicSession(
-      curWordId,
-      curAtom.p,
-      (res) => {
-        if (res.playbackUrl) {
-          revokeMicBlobUrl(res.playbackUrl);
-          micBlobUrlRef.current = res.playbackUrl;
+    const homophoneCheck = targetPyNorm.length >= 2
+      ? (spoken: string) => {
+          const spAtom = corpus.atoms[spoken];
+          return Boolean(spAtom?.p && !spAtom.readingReview && !spAtom.audioReview && !spAtom.audioVerification && normPy(spAtom.p) === targetPyNorm);
         }
-        setMicState(res);
-        if (res.status !== 'listening') {
-          stopMicRef.current = null;
-        }
-      },
-      meta.bcp47,
-      activeLangSpec.nameVi,
-      (lvl) => setMicLevel(lvl),
-      homophoneCheck,
-    );
+      : undefined;
+    let terminal = false;
+    const cancel = startLanguageMicSession(curWordId, curAtom.p, (res) => {
+      terminal = res.status !== 'listening';
+      updateMic(generation, res);
+    }, meta.bcp47, activeLangSpec.nameVi, undefined, homophoneCheck);
+    if (!terminal && generation === micGenerationRef.current) stopMicRef.current = cancel;
+  };
+
+  const handleRecordMic = () => {
+    if (!curAtom || micBlocked || (micState?.status === 'listening' && micState.mode !== 'recording')) return;
+    if (micState?.status === 'listening') { finishRecordingRef.current?.(); return; }
+    stopPlayAll(); stopHanziAudio(); cancelMicSession();
+    const generation = micGenerationRef.current;
+    let terminal = false;
+    const session = startLocalRecordingSession((res) => {
+      terminal = res.status !== 'listening';
+      updateMic(generation, res);
+    }, (level) => { if (generation === micGenerationRef.current) setMicLevel(level); });
+    if (!terminal && generation === micGenerationRef.current) {
+      stopMicRef.current = session.cancel;
+      finishRecordingRef.current = session.stop;
+    }
   };
 
   // Keyboard shortcuts for effortless book navigation (1-4 pick option, Enter next, R slow audio, ? cheat-sheet, ArrowLeft/Right turn page)
@@ -874,6 +904,7 @@ export function LessonSpread({
 
   const normalAudioKey = `study:${curWordId}:norm`;
   const mandatoryRecall=phase==='quiz' && !!quizQueue[qIdx]?.mandatoryTyping && picked===null;
+  const canFastTrack = lesson.w.every((id) => lockedWords[id] || mastered.has(id));
 
   return (
     <div className="bk-spread is-lesson" data-testid="lesson-spread" data-lesson-id={lesson.id}>
@@ -902,8 +933,9 @@ export function LessonSpread({
       </div>
 
       <div className="bk-lesson-tools" role="group" aria-label="Công cụ bài học">
-        {onChangeAudioRate && <AudioRateSelect rate={profile.audioRate} testId="lesson-audio-rate"
-          onChange={rate => { stopPlayAll(); stopHanziAudio(); onChangeAudioRate(rate); }} />}
+        <button type="button" className="bk-mini-btn bk-lesson-back" data-testid="btn-back-toc" onClick={onBackToToc}>
+          <List size={15} /> Mục lục
+        </button>
         <button type="button" className="bk-mini-btn" data-testid="btn-toggle-quiz-pinyin" aria-pressed={showOptionPinyin}
           title={`Bật hoặc ẩn dòng ${meta.phoneticLabel} trên trang học, câu hỏi và đáp án`}
           onClick={togglePhonetics}>{showOptionPinyin ? `Ẩn ${meta.phoneticLabel}` : `Hiện ${meta.phoneticLabel}`}</button>
@@ -912,6 +944,8 @@ export function LessonSpread({
               !window.confirm('Học lại bài này từ đầu? Các bước đang làm sẽ bắt đầu lại; tiến độ đã lưu không bị xoá.')) return;
           onRestartLesson();
         }}><RotateCcw size={14} /> Học lại bài</button>
+        {onChangeAudioRate && <AudioRateSelect rate={profile.audioRate} testId="lesson-audio-rate"
+          onChange={rate => { stopPlayAll(); stopHanziAudio(); onChangeAudioRate(rate); }} />}
         {replayMode && <span className="bk-replay-label">Học lại · giữ tiến độ</span>}
       </div>
       {/* LEFT PAGE: Lesson Reading, Audio Playback State, Speaking Mic & Stroke Order */}
@@ -920,14 +954,6 @@ export function LessonSpread({
         aria-label="Trang học từ vựng"
       >
         <div className="bk-page-head">
-          <button
-            type="button"
-            className="bk-link-btn"
-            data-testid="btn-back-toc"
-            onClick={onBackToToc}
-          >
-            <List size={15} /> Mục lục
-          </button>
           <span className="bk-running-head">
             {(meta.ringNames[lesson.r - 1] ?? `VÒNG ${lesson.r}`).toUpperCase()} · {meta.tierLabels[lesson.t - 1].toUpperCase()} · BÀI #{lesson.tu}
           </span>
@@ -1011,11 +1037,7 @@ export function LessonSpread({
                 disabled={!canSelectStudyWord(idx)}
                 onClick={() => {
                   stopPlayAll();
-                  stopMicRef.current?.();
-                  stopMicRef.current = null;
-                  stopMicReplay();
-                  revokeMicBlobUrl();
-                  setMicState(null);
+                  cancelMicSession();
                   setSelectedIdx(idx);
                   setLockWrong(null);
                   setShowStroke(false);
@@ -1269,16 +1291,28 @@ export function LessonSpread({
               </button>
               <button
                 type="button"
-                className={`bk-paper-btn ${micState?.status === 'listening' ? 'is-listening' : ''}`}
+                className={`bk-paper-btn ${micState?.status === 'listening' && micState.mode !== 'recording' ? 'is-listening' : ''}`}
                 data-testid="btn-speak-mic"
-                aria-pressed={micState?.status === 'listening'}
-                disabled={Boolean(curAtom.audioReview || curAtom.audioVerification || curAtom.readingReview)}
-                title={curAtom.audioReview || curAtom.audioVerification || curAtom.readingReview ? "Đọc và âm thanh đang chờ xác minh" : undefined}
+                aria-describedby="mic-mode-notice"
+                aria-pressed={micState?.status === 'listening' && micState.mode !== 'recording'}
+                disabled={micBlocked || (micState?.status === 'listening' && micState.mode === 'recording')}
+                title={micBlocked ? 'Đọc và âm thanh đang chờ xác minh' : 'Nhận dạng chữ có thể dùng dịch vụ giọng nói của trình duyệt'}
                 onClick={handleToggleMic}
               >
-                {micState?.status === 'listening' ? <MicOff size={14} /> : <Mic size={14} />}
-                {micState?.status === 'listening' ? 'Dừng nghe' : 'Đọc thử (Mic)'}
+                {micState?.status === 'listening' && micState.mode !== 'recording' ? <MicOff size={14} /> : <Mic size={14} />}
+                {micState?.status === 'listening' && micState.mode !== 'recording' ? 'Dừng nghe' : 'Nhận dạng chữ (Mic)'}
               </button>
+                <button
+                  type="button"
+                  className="bk-paper-btn"
+                  data-testid="btn-record-mic"
+                  aria-describedby="mic-mode-notice"
+                  aria-pressed={micState?.status === 'listening' && micState.mode === 'recording'}
+                  disabled={micBlocked || (micState?.status === 'listening' && micState.mode !== 'recording')}
+                  onClick={handleRecordMic}
+                >
+                  <Mic size={14} /> {micState?.status === 'listening' && micState.mode === 'recording' ? 'Dừng & nghe lại' : 'Ghi âm & nghe lại'}
+                </button>
               {canShowStroke ? (
                 <button
                   type="button"
@@ -1322,6 +1356,8 @@ export function LessonSpread({
 
             </div>
 
+            {!micBlocked && <small id="mic-mode-notice" className="bk-mic-privacy" data-testid="mic-mode-notice">Nhận dạng chữ có thể dùng dịch vụ giọng nói của trình duyệt; ghi âm chỉ lưu trong bộ nhớ. Chưa thể đánh giá chính xác phát âm, âm vị hay thanh điệu.</small>}
+
             {shadowCue && (
               <div className="bk-shadow-cue" role="status" aria-live="polite" data-testid="shadow-cue-banner">
                 <div className="bk-shadow-steps" aria-hidden="true">
@@ -1345,13 +1381,13 @@ export function LessonSpread({
               >
                 <div className="bk-mic-fb-copy">
                   <span>{micState.feedbackVi}</span>
-                  {micState.status === 'listening' && (
+                  {micState.status === 'listening' && micState.mode === 'recording' && micState.captureActive && micState.meterAvailable && (
                     <div className="bk-mic-meter" aria-hidden="true">
-                      <div className="bk-mic-meter-fill" style={{ width: `${Math.max(8, Math.round(micLevel * 100))}%` }} />
+                      <div className="bk-mic-meter-fill" style={{ width: `${Math.max(0, Math.round(micLevel * 100))}%` }} />
                     </div>
                   )}
                   <small className="bk-mic-privacy">
-                    Âm thanh xử lý tại chỗ, tự xóa khi rời bài.
+                    {micState.mode === 'recording' ? 'Bản ghi ở bộ nhớ trình duyệt, không gửi lên máy chủ; tự xóa khi rời bài.' : 'Nhận dạng chữ có thể gửi giọng nói tới dịch vụ của trình duyệt. Không dùng để chấm phát âm hay XP.'}
                   </small>
                 </div>
                 <div className="bk-mic-fb-actions">
@@ -1370,7 +1406,7 @@ export function LessonSpread({
                           if (micReplayRef.current === a) micReplayRef.current = null;
                         };
                         void a.play().catch(() => {
-                          if (micReplayRef.current === a) micReplayRef.current = null;
+                          if (micReplayRef.current === a) { micReplayRef.current = null; setMicState(prev => prev ? { ...prev, feedbackVi: 'Trình duyệt không phát được bản ghi này. Bạn có thể ghi lại hoặc tự đọc tiếp.' } : prev); }
                         });
                       }}
                     >
@@ -1382,9 +1418,7 @@ export function LessonSpread({
                       type="button"
                       className="bk-mini-btn"
                       onClick={() => {
-                        stopMicReplay();
-                        revokeMicBlobUrl();
-                        setMicState(null);
+                        cancelMicSession();
                       }}
                     >
                       Tự đọc tiếp
@@ -1877,11 +1911,15 @@ export function LessonSpread({
                       type="button"
                       className="bk-more-toggle"
                       data-testid="btn-skip-to-ready"
-                      onClick={() => { if (lesson.w.every((id) => lockedWords[id] || mastered.has(id))) setPhase('ready'); }}
-                      disabled={!lesson.w.every((id) => lockedWords[id] || mastered.has(id))}
+                      onClick={() => { if (canFastTrack) setPhase('ready'); }}
+                      disabled={!canFastTrack}
+                      aria-describedby={!canFastTrack ? 'bk-fasttrack-locked-reason' : undefined}
                     >
                       Đã quen {lesson.w.length} {isCjkLike ? 'chữ' : 'từ'} này? Xem bảng tổng hợp & vào phản xạ ngay
                     </button>
+                    {!canFastTrack && <p id="bk-fasttrack-locked-reason" className="bk-fasttrack-locked-reason">
+                      Hoàn thành các bước học từng {isCjkLike ? 'chữ' : 'từ'} để mở bảng tổng hợp.
+                    </p>}
                   </div>
                 )}
               </div>

@@ -1,12 +1,8 @@
-// Gentle, language-locked multi-language speaking practice via Web Speech API + Local RAM Playback
-// Supports all 8 book languages (zh-CN, en-US, en-AU, ja-JP, ko-KR, th-TH, de-DE, fr-FR)
-// iOS / iPadOS Safari Hardened:
-// - NEVER invokes concurrent getUserMedia() during webkitSpeechRecognition on iOS/iPadOS/Safari
-//   (CoreAudio enforces a single exclusive mic session; concurrent getUserMedia steals audio from ASR).
-// - Enables interimResults = true for real-time feedback + immediate match on single-character words.
-// - Adds 6.5s watchdog auto-stop so Safari never hangs indefinitely on "Đang nghe...".
-// - Normalizes Arabic digits <-> CJK numerals (e.g. Safari transcribing "yī" as "1").
-// Privacy guarantee: self-playback recordings stay strictly in browser RAM (objectURL revoked immediately).
+// Separate browser speech-to-text feedback and local-only recording/replay.
+// Recording owns getUserMedia exclusively; recognition owns the browser speech service.
+// Neither mode grades pronunciation, awards XP, or overrides lesson gates.
+// WebKit MediaRecorder: https://webkit.org/blog/11353/
+// SpeechRecognition may use a remote service: https://developer.mozilla.org/docs/Web/API/SpeechRecognition
 
 export type MicStatus =
   | 'idle'
@@ -15,7 +11,8 @@ export type MicStatus =
   | 'near-match'
   | 'uncertain'
   | 'denied'
-  | 'unsupported';
+  | 'unsupported'
+  | 'recorded';
 
 /** V3 Section 25 explicit 7-state speaking outcome classification */
 export type MicOutcomeCode =
@@ -36,6 +33,10 @@ export interface MicResult {
   similarity: number; // 0..1
   feedbackVi: string;
   playbackUrl?: string | null;
+  mode?: 'recognition' | 'recording';
+  pronunciationAssessment?: 'not-available';
+  captureActive?: boolean;
+  meterAvailable?: boolean;
 }
 
 export function classifySpeechRecognitionError(errorCode: string, langNameVi = 'ngôn ngữ này'): MicResult {
@@ -118,6 +119,7 @@ interface SpeechRecognitionLike {
   onresult: ((ev: { results: ArrayLike<SpeechRecognitionResultLike> }) => void) | null;
   onerror: ((ev: { error: string }) => void) | null;
   onend: (() => void) | null;
+  onstart?: (() => void) | null;
   onspeechend?: (() => void) | null;
 }
 
@@ -130,16 +132,6 @@ function getSpeechCtor(): SpeechCtor | null {
     webkitSpeechRecognition?: SpeechCtor;
   };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
-}
-
-function isAppleWebKit(): boolean {
-  if (typeof navigator === 'undefined') return false;
-  const ua = navigator.userAgent || '';
-  const isIos = /iPad|iPhone|iPod/i.test(ua);
-  // iPadOS 13+ reports "Macintosh" in desktop Safari mode with maxTouchPoints > 1
-  const isIpadDesktopUa = /Macintosh/i.test(ua) && (navigator.maxTouchPoints ?? 0) > 1;
-  const isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Android/i.test(ua);
-  return isIos || isIpadDesktopUa || isSafari;
 }
 
 export function isSpeechMicSupported(): boolean {
@@ -258,7 +250,7 @@ export function evaluateSpokenMatch(
         canContinueWithoutMic: true,
         transcript: raw,
         similarity: 1,
-        feedbackVi: `Nghe rất rõ「${raw}」— khớp chính xác mục tiêu「${targetText}」!`,
+        feedbackVi: `Máy nhận dạng chữ「${raw}」khớp mục tiêu「${targetText}」. Đây không phải điểm phát âm.`,
       };
     }
 
@@ -271,7 +263,7 @@ export function evaluateSpokenMatch(
         canContinueWithoutMic: true,
         transcript: raw,
         similarity: 0.96,
-        feedbackVi: `Phát âm chuẩn âm「${targetPhonetic}」(máy ghi nhận đồng âm「${raw}」cho「${targetText}」)!`,
+        feedbackVi: `Máy nhận dạng từ đồng âm「${raw}」với「${targetText}」. Không xác nhận thanh điệu hay phát âm.`,
       };
     }
 
@@ -280,19 +272,6 @@ export function evaluateSpokenMatch(
     if (exactSim > bestExactSim) {
       bestExactSim = exactSim;
       bestTranscript = raw;
-    }
-
-    // Allow containment ONLY when spoken text covers >= 75% of target length (handles polite filler around target)
-    if (lenRatio >= 0.75 && clean.includes(cleanTarget)) {
-      return {
-        status: 'matched',
-        outcomeCode: 'CORRECT',
-        penaltyApplied: false,
-        canContinueWithoutMic: true,
-        transcript: raw,
-        similarity: Number(Math.max(0.92, exactSim).toFixed(2)),
-        feedbackVi: `Nghe rõ「${raw}」— khớp trọn vẹn mục tiêu「${targetText}」!`,
-      };
     }
 
     // Loose ASCII/diacritic-stripped similarity (detects right word with slightly off accent/tone)
@@ -312,18 +291,6 @@ export function evaluateSpokenMatch(
     }
   }
 
-  if (bestExactSim >= 0.8) {
-    return {
-      status: 'matched',
-      outcomeCode: 'CORRECT',
-      penaltyApplied: false,
-      canContinueWithoutMic: true,
-      transcript: bestTranscript,
-      similarity: Number(bestExactSim.toFixed(2)),
-      feedbackVi: `Nghe rất rõ「${bestTranscript}」(${Math.round(bestExactSim * 100)}%) — khớp tốt với「${targetText}」!`,
-    };
-  }
-
   if (bestLooseSim >= 0.78 || bestExactSim >= 0.6) {
     const score = Math.max(bestExactSim, bestLooseSim);
     return {
@@ -333,7 +300,7 @@ export function evaluateSpokenMatch(
       canContinueWithoutMic: true,
       transcript: bestTranscript,
       similarity: Number(score.toFixed(2)),
-      feedbackVi: `Gần chuẩn rồi (máy nghe「${bestTranscript}」· ${Math.round(score * 100)}%) — chú ý thanh điệu / dấu âm của「${targetPhonetic}」rồi đọc chậm lại nhé (không trừ điểm).`,
+      feedbackVi: `Máy nhận dạng「${bestTranscript}」gần với chữ mục tiêu (${Math.round(score * 100)}% độ giống văn bản). Nghe mẫu và thử lại; không phải điểm phát âm.`,
     };
   }
 
@@ -360,286 +327,222 @@ export function startLanguageMicSession(
   onUpdate: (res: MicResult) => void,
   langBcp47 = 'zh-CN',
   langNameVi = 'Tiếng Trung',
-  onVolume?: (level01: number) => void,
+  _onVolume?: (level01: number) => void,
   homophoneCheck?: (spoken: string) => boolean,
 ): () => void {
+  const emit = (res: MicResult) => onUpdate({ ...res, mode: 'recognition', pronunciationAssessment: 'not-available' });
   const Ctor = getSpeechCtor();
   if (!Ctor) {
-    onUpdate({
-      status: 'unsupported',
-      outcomeCode: 'UNSUPPORTED_LANGUAGE',
-      penaltyApplied: false,
-      canContinueWithoutMic: true,
-      transcript: '',
-      similarity: 0,
-      feedbackVi:
-        'Trình duyệt này chưa hỗ trợ nhận diện giọng nói trực tiếp (không trừ điểm). Bạn vẫn có thể bấm Nghe mẫu và tự đọc theo rồi tiếp tục học.',
-    });
+    emit({ status: 'unsupported', outcomeCode: 'UNSUPPORTED_LANGUAGE', penaltyApplied: false,
+      canContinueWithoutMic: true, transcript: '', similarity: 0,
+      feedbackVi: 'Trình duyệt chưa hỗ trợ nhận dạng giọng nói. Bạn có thể Ghi âm & nghe lại hoặc tự đọc tiếp (không trừ điểm).' });
     return () => {};
   }
 
-  const appleWebKit = isAppleWebKit();
+  let rec: SpeechRecognitionLike;
+  try { rec = new Ctor(); }
+  catch { emit(classifySpeechRecognitionError('audio-capture', langNameVi)); return () => {}; }
   let finished = false;
-  let mediaStream: MediaStream | null = null;
-  let recorder: MediaRecorder | null = null;
-  let audioCtx: AudioContext | null = null;
-  let rafId: number | null = null;
-  let watchdogTimer: number | null = null;
-  let settleTimer: number | null = null;
-  let recordedChunks: Blob[] = [];
-  let pendingResult: MicResult | null = null;
-  let latestTranscripts: string[] = [];
-
-  const clearTimers = () => {
-    if (watchdogTimer !== null) {
-      window.clearTimeout(watchdogTimer);
-      watchdogTimer = null;
-    }
-    if (settleTimer !== null) {
-      window.clearTimeout(settleTimer);
-      settleTimer = null;
-    }
+  let timer: number | null = null;
+  let interim = '';
+  const clearTimer = () => { if (timer !== null) window.clearTimeout(timer); timer = null; };
+  const detach = () => { rec.onresult = null; rec.onerror = null; rec.onend = null; rec.onstart = null; rec.onspeechend = null; };
+  const finish = (res: MicResult, abort = false) => {
+    if (finished) return;
+    finished = true; clearTimer(); detach();
+    if (abort) { try { rec.abort(); } catch { /* already ended */ } }
+    else { try { rec.stop(); } catch { /* already ended */ } }
+    emit(res);
   };
-
-  const stopAuxAudio = () => {
-    if (rafId !== null) {
-      window.cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-    onVolume?.(0);
-    if (audioCtx) {
-      void audioCtx.close().catch(() => {});
-      audioCtx = null;
-    }
-    if (recorder && recorder.state !== 'inactive') {
-      try {
-        recorder.stop();
-      } catch {
-        // ignore
-      }
-    }
-    if (mediaStream) {
-      mediaStream.getTracks().forEach((t) => t.stop());
-      mediaStream = null;
-    }
-  };
-
-  // CRITICAL iOS / iPadOS SAFARI FIX:
-  // Never call getUserMedia() concurrently with webkitSpeechRecognition on Apple WebKit!
-  // CoreAudio enforces one exclusive mic stream — concurrent getUserMedia steals all audio from ASR and hangs forever.
-  if (!appleWebKit && typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
-    navigator.mediaDevices
-      .getUserMedia({ audio: true })
-      .then((stream) => {
-        if (finished) {
-          stream.getTracks().forEach((t) => t.stop());
-          return;
-        }
-        mediaStream = stream;
-        if (typeof MediaRecorder !== 'undefined') {
-          try {
-            recorder = new MediaRecorder(stream);
-            recordedChunks = [];
-            recorder.ondataavailable = (ev) => {
-              if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
-            };
-            recorder.onstop = () => {
-              if (recordedChunks.length > 0 && pendingResult) {
-                const blob = new Blob(recordedChunks, { type: recorder?.mimeType || 'audio/webm' });
-                const url = URL.createObjectURL(blob);
-                onUpdate({ ...pendingResult, playbackUrl: url });
-              }
-            };
-            recorder.start();
-          } catch {
-            // ignore MediaRecorder failure
-          }
-        }
-        if (onVolume && typeof window !== 'undefined' && 'AudioContext' in window) {
-          try {
-            audioCtx = new AudioContext();
-            const src = audioCtx.createMediaStreamSource(stream);
-            const analyser = audioCtx.createAnalyser();
-            analyser.fftSize = 256;
-            src.connect(analyser);
-            const buf = new Uint8Array(analyser.frequencyBinCount);
-            const pump = () => {
-              if (finished || !audioCtx) return;
-              analyser.getByteTimeDomainData(buf);
-              let sum = 0;
-              for (let i = 0; i < buf.length; i++) {
-                const v = (buf[i] - 128) / 128;
-                sum += v * v;
-              }
-              const rms = Math.min(1, Math.sqrt(sum / buf.length) * 3.5);
-              onVolume(rms);
-              rafId = window.requestAnimationFrame(pump);
-            };
-            pump();
-          } catch {
-            // ignore AudioContext failure
-          }
-        }
-      })
-      .catch(() => {
-        // Web Speech Recognition still works independently
-      });
-  } else if (appleWebKit && onVolume) {
-    // Gentle visual pulse indicator on iPad/iOS while Safari's native Dictation owns the exclusive mic
-    let phase = 0;
-    const pulse = () => {
-      if (finished) return;
-      phase += 0.14;
-      onVolume(0.22 + 0.18 * Math.abs(Math.sin(phase)));
-      rafId = window.requestAnimationFrame(pulse);
-    };
-    pulse();
-  }
-
-  const rec = new Ctor();
-  rec.lang = langBcp47;
-  // Enable interimResults so iOS/iPadOS Safari emits single-character utterances cleanly without stalling
-  rec.interimResults = true;
-  rec.maxAlternatives = 5;
-  rec.continuous = false;
-
-  onUpdate({
-    status: 'listening',
-    transcript: '',
-    similarity: 0,
-    feedbackVi: `Đang nghe ${langNameVi} (${langBcp47})... Hãy đọc rõ「${targetText}」(${targetPhonetic}).`,
+  const uncertain = (feedbackVi: string): MicResult => ({
+    status: 'uncertain', outcomeCode: 'UNCERTAIN', penaltyApplied: false,
+    canContinueWithoutMic: true, transcript: interim, similarity: 0, feedbackVi,
   });
-
-  const finalize = (res: MicResult) => {
-    clearTimers();
-    pendingResult = res;
-    onUpdate(res);
-    stopAuxAudio();
+  const watchdog = (ms: number) => {
+    clearTimer();
+    timer = window.setTimeout(() => finish(uncertain('Chưa nhận được kết quả cuối cùng từ trình duyệt (không trừ điểm). Có thể ghi âm để tự nghe lại hoặc thử nhận dạng lần nữa.'), true), ms);
   };
-
-  rec.onresult = (ev) => {
-    if (finished) return;
-    const alts: string[] = [];
-    let hasFinal = false;
-
-    for (let r = 0; r < (ev.results?.length ?? 0); r++) {
-      const seg = ev.results[r];
-      if (!seg) continue;
-      if (seg.isFinal) hasFinal = true;
-      for (let i = 0; i < seg.length; i++) {
-        const t = seg[i]?.transcript?.trim();
-        if (t && !alts.includes(t)) alts.push(t);
-      }
-    }
-
-    if (alts.length === 0) return;
-    latestTranscripts = alts;
-
-    const evalRes = evaluateSpokenMatch(targetText, targetPhonetic, alts, homophoneCheck);
-
-    // If final OR already an exact match on interim, finish immediately!
-    if (hasFinal || evalRes.status === 'matched') {
-      finished = true;
-      try {
-        rec.stop();
-      } catch {
-        // ignore
-      }
-      finalize(evalRes);
-      return;
-    }
-
-    // Show live interim transcript so the iPad user sees the mic IS actively hearing them
-    onUpdate({
-      status: 'listening',
-      transcript: alts[0],
-      similarity: evalRes.similarity,
-      feedbackVi: `Đang nghe thấy「${alts[0]}」... giữ nhịp hoặc đọc lại「${targetText}」(${targetPhonetic}).`,
-    });
-
-    // On Safari/iPadOS, if no new speech arrives for 1.35s after an interim transcript, grade it cleanly
-    if (settleTimer !== null) window.clearTimeout(settleTimer);
-    settleTimer = window.setTimeout(() => {
-      if (finished) return;
-      finished = true;
-      try {
-        rec.stop();
-      } catch {
-        // ignore
-      }
-      finalize(evaluateSpokenMatch(targetText, targetPhonetic, latestTranscripts, homophoneCheck));
-    }, 1350);
-  };
-
-  rec.onerror = (ev) => {
-    if (finished) return;
-    finished = true;
-    if (latestTranscripts.length > 0) {
-      finalize(evaluateSpokenMatch(targetText, targetPhonetic, latestTranscripts, homophoneCheck));
-      return;
-    }
-    finalize(classifySpeechRecognitionError(ev.error, langNameVi));
-  };
-
-  rec.onend = () => {
-    if (finished) return;
-    finished = true;
-    if (latestTranscripts.length > 0) {
-      finalize(evaluateSpokenMatch(targetText, targetPhonetic, latestTranscripts, homophoneCheck));
-      return;
-    }
-    finalize({
-      status: 'uncertain',
-      transcript: '',
-      similarity: 0,
-      feedbackVi: 'Hết nhịp nghe mà chưa bắt rõ giọng (không trừ điểm). Bạn có thể thử lại hoặc tự đọc tiếp.',
-    });
-  };
-
-  // Hard 6.5s watchdog so Safari/iPadOS can NEVER get stuck forever on "Đang nghe..."
-  watchdogTimer = window.setTimeout(() => {
-    if (finished) return;
-    finished = true;
-    try {
-      rec.stop();
-    } catch {
-      // ignore
-    }
-    if (latestTranscripts.length > 0) {
-      finalize(evaluateSpokenMatch(targetText, targetPhonetic, latestTranscripts, homophoneCheck));
-    } else {
-      finalize({
-        status: 'uncertain',
-        transcript: '',
-        similarity: 0,
-        feedbackVi:
-          'Hết 6 giây chưa nghe rõ giọng (không trừ điểm). Trên iPad/iOS hãy đảm bảo đã bật Micro & Đọc chính tả (Dictation) trong Cài đặt.',
-      });
-    }
-  }, 6500);
 
   try {
-    rec.start();
-  } catch {
-    finished = true;
-    finalize({
-      status: 'uncertain',
-      transcript: '',
-      similarity: 0,
-      feedbackVi: 'Không thể khởi động Micro lúc này. Bạn hãy nghe mẫu và tự đọc theo nhé.',
-    });
+    rec.lang = langBcp47;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1; // Do not accept a speculative lower-ranked alternative.
+    rec.continuous = false;
+    rec.onstart = () => {
+      if (finished) return;
+      watchdog(12000);
+      emit({ status: 'listening', transcript: '', similarity: 0,
+        feedbackVi: `Trình duyệt đang nghe ${langNameVi}. Hãy đọc「${targetText}」(${targetPhonetic}).` });
+    };
+    rec.onresult = (ev) => {
+      if (finished) return;
+      const segments: string[] = [];
+      let allFinal = true;
+      for (let i = 0; i < (ev.results?.length ?? 0); i++) {
+        const seg = ev.results[i];
+        const text = seg?.[0]?.transcript?.trim();
+        if (!text) { allFinal = false; continue; }
+        segments.push(text);
+        if (seg.isFinal !== true) allFinal = false;
+      }
+      if (!segments.length) return;
+      interim = segments.join(' ');
+      // A result list can contain final segments followed by unfinished ones. Only grade the complete final text.
+      if (allFinal) {
+        finish(evaluateSpokenMatch(targetText, targetPhonetic, [interim], homophoneCheck));
+      } else {
+        emit({ status: 'listening', transcript: interim, similarity: 0,
+          feedbackVi: `Máy nghe tạm「${interim}」. Đợi kết quả cuối cùng, chưa đánh giá.` });
+      }
+    };
+    rec.onerror = (ev) => { finish(classifySpeechRecognitionError(ev.error, langNameVi), true); };
+    rec.onend = () => { finish(uncertain('Phiên nhận dạng kết thúc mà chưa có kết quả cuối (không trừ điểm). Hãy thử lại hoặc tự ghi âm.'), true); };
+    emit({ status: 'listening', transcript: '', similarity: 0,
+      feedbackVi: 'Đang chờ quyền Micro và dịch vụ nhận dạng của trình duyệt…' });
+    watchdog(20000);
+    rec.start(); // Called synchronously from explicit user gesture.
+  } catch (e) {
+    finish(classifySpeechRecognitionError((e as { name?: string })?.name === 'NotAllowedError' ? 'not-allowed' : 'audio-capture', langNameVi), true);
+  }
+  return () => {
+    if (finished) return;
+    finished = true; clearTimer(); detach();
+    try { rec.abort(); } catch { /* already ended */ }
+  };
+}
+
+export interface LocalRecordingSession {
+  stop: () => void;
+  cancel: () => void;
+}
+
+export function isLocalRecordingSupported(): boolean {
+  return typeof MediaRecorder !== 'undefined' && typeof navigator !== 'undefined'
+    && typeof navigator.mediaDevices?.getUserMedia === 'function'
+    && typeof window !== 'undefined' && window.isSecureContext !== false;
+}
+
+/** Local recording only: no SpeechRecognition, network request, or persistent storage. */
+export function startLocalRecordingSession(
+  onUpdate: (res: MicResult) => void,
+  onVolume?: (level01: number) => void,
+): LocalRecordingSession {
+  let disposed = false, stopping = false;
+  let stream: MediaStream | null = null;
+  let recorder: MediaRecorder | null = null;
+  let audioCtx: AudioContext | null = null;
+  let raf: number | null = null;
+  let timer: number | null = null;
+  const chunks: Blob[] = [];
+  const emit = (res: Omit<MicResult, 'mode' | 'transcript' | 'similarity'>) =>
+    onUpdate({ ...res, mode: 'recording', pronunciationAssessment: 'not-available', transcript: '', similarity: 0 });
+  const clearTimer = () => { if (timer !== null) window.clearTimeout(timer); timer = null; };
+  const release = () => {
+    clearTimer();
+    if (raf !== null) window.cancelAnimationFrame(raf);
+    raf = null;
+    if (audioCtx) { void audioCtx.close().catch(() => {}); audioCtx = null; }
+    if (recorder) { recorder.ondataavailable = null; recorder.onstop = null; recorder.onerror = null; }
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null;
+  };
+  const fail = (status: MicStatus, feedbackVi: string, outcomeCode?: MicOutcomeCode) => {
+    if (disposed) return;
+    disposed = true;
+    if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch { /* already stopped */ } }
+    release(); chunks.length = 0;
+    emit({ status, feedbackVi, outcomeCode, penaltyApplied: false, canContinueWithoutMic: true });
+  };
+  const cancel = () => {
+    if (disposed) return;
+    disposed = true;
+    if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch { /* already stopped */ } }
+    release(); chunks.length = 0;
+  };
+  const stop = () => {
+    if (disposed || stopping) return;
+    if (!recorder) { fail('uncertain', 'Đã dừng trước khi Micro được cấp quyền. Chưa lưu âm thanh.'); return; }
+    stopping = true; clearTimer();
+    try {
+      if (recorder.state !== 'inactive') recorder.stop();
+      if (!disposed) timer = window.setTimeout(() => fail('uncertain', 'Trình duyệt chưa trả bản ghi. Vui lòng thử lại hoặc tự đọc tiếp.'), 3000);
+    } catch { fail('uncertain', 'Không thể kết thúc bản ghi. Vui lòng thử lại.'); }
+  };
+  if (!isLocalRecordingSupported()) {
+    fail('unsupported', 'Trình duyệt không hỗ trợ ghi âm tại chỗ. Hãy dùng nhận dạng chữ hoặc tự đọc theo mẫu.');
+    return { stop, cancel };
   }
 
-  return () => {
-    finished = true;
-    clearTimers();
-    stopAuxAudio();
-    try {
-      rec.abort();
-    } catch {
-      // ignore
-    }
-  };
+  emit({ status: 'listening', captureActive: false, feedbackVi: 'Đang xin quyền Micro để ghi âm tại chỗ…' });
+  timer = window.setTimeout(() => fail('uncertain', 'Chưa cấp được quyền Micro. Bạn có thể thử lại hoặc tự đọc tiếp.'), 20000);
+  // Invoke synchronously inside the user gesture. Permission can resolve after cancel; release late streams.
+  try {
+    void navigator.mediaDevices.getUserMedia({ audio: true }).then(s => {
+      if (disposed) { s.getTracks().forEach(t => t.stop()); return; }
+      stream = s;
+      clearTimer();
+      const formats = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/ogg'];
+      // Safari versions differ; select only browser-declared formats, fallback to UA default.
+      if (typeof MediaRecorder.isTypeSupported === 'function') {
+        for (const mimeType of formats) {
+          try {
+            if (MediaRecorder.isTypeSupported(mimeType)) { recorder = new MediaRecorder(s, { mimeType }); break; }
+          } catch { /* try next declared supported format */ }
+        }
+      }
+      if (!recorder) recorder = new MediaRecorder(s);
+      const active = recorder;
+      active.ondataavailable = e => { if (!disposed && e.data?.size) chunks.push(e.data); };
+      active.onerror = () => fail('uncertain', 'Ghi âm gặp lỗi thiết bị. Hãy thử lại hoặc tự đọc tiếp.', 'DEVICE_FAILURE');
+      active.onstop = () => {
+        if (disposed) return;
+        disposed = true; clearTimer();
+        const type = active.mimeType || chunks.find(c => c.type)?.type || '';
+        const blob = new Blob(chunks, { type }); chunks.length = 0; release();
+        if (!blob.size) {
+          emit({ status: 'uncertain', feedbackVi: 'Bản ghi trống. Hãy thử nói gần Micro hơn.', penaltyApplied: false, canContinueWithoutMic: true });
+          return;
+        }
+        try {
+          emit({ status: 'recorded', feedbackVi: 'Đã ghi âm tại chỗ. Nghe lại để tự so sánh với mẫu; không chấm điểm phát âm.', playbackUrl: URL.createObjectURL(blob), penaltyApplied: false, canContinueWithoutMic: true });
+        } catch {
+          emit({ status: 'uncertain', feedbackVi: 'Không phát được bản ghi trên trình duyệt này. Bạn có thể tự đọc tiếp.', penaltyApplied: false, canContinueWithoutMic: true });
+        }
+      };
+      active.start();
+      let meterAvailable = false;
+      if (onVolume && typeof AudioContext !== 'undefined') {
+        try {
+          audioCtx = new AudioContext();
+          if (audioCtx.state === 'running') {
+            const analyser = audioCtx.createAnalyser(); analyser.fftSize = 256;
+            audioCtx.createMediaStreamSource(s).connect(analyser);
+            const buffer = new Uint8Array(analyser.fftSize);
+            meterAvailable = true;
+            const pump = () => {
+              if (disposed || !audioCtx) return;
+              analyser.getByteTimeDomainData(buffer);
+              let sum = 0;
+              for (const v of buffer) sum += ((v - 128) / 128) ** 2;
+              onVolume(Math.min(1, Math.sqrt(sum / buffer.length) * 3.5));
+              raf = window.requestAnimationFrame(pump);
+            };
+            pump();
+          }
+        } catch { /* No fabricated meter. Recording can continue. */ }
+      }
+      emit({ status: 'listening', captureActive: true, meterAvailable,
+        feedbackVi: 'Đang ghi âm tại chỗ. Bấm Dừng & nghe lại khi đọc xong (tối đa 15 giây).' });
+      timer = window.setTimeout(stop, 15000);
+    }).catch(e => {
+      const denied = e?.name === 'NotAllowedError' || e?.name === 'SecurityError';
+      fail(denied ? 'denied' : 'uncertain', denied
+        ? 'Micro chưa được cấp quyền. Kiểm tra Cài đặt trình duyệt hoặc tự đọc tiếp.'
+        : 'Không thể mở Micro (thiết bị bận hoặc không hỗ trợ). Hãy thử lại hoặc tự đọc tiếp.',
+        denied ? 'PERMISSION_DENIED' : 'DEVICE_FAILURE');
+    });
+  } catch { fail('uncertain', 'Không thể khởi động ghi âm. Hãy thử lại hoặc tự đọc tiếp.', 'DEVICE_FAILURE'); }
+  return { stop, cancel };
 }
 
 // Backward-compatible alias

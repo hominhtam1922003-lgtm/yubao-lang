@@ -52,13 +52,14 @@ import {
   type AuthSessionState,
 } from './core/authClient';
 import { setActiveProgressProfileId, getActiveProgressProfileId, storageKeyForLang, saveProgress, isCanonicalEnglishCorpus, confirmCanonicalEnglishCorpus } from './core/worldStore';
-import { stopHanziAudio } from './core/audio';
 import { registerCorpusAudioReview } from './core/audioReviewPolicy';
+import { stopHanziAudio } from './core/audio';
 import { CORPUS_REVISION, decodeReleaseCorpus } from './core/corpusRevision';
 import { playPageFlipSound, setFoleyEnabled } from './core/pageSound';
 import { withBase } from './core/assetUrl';
 import { verifiedStudyAtoms, standardRecordedStudyAtoms, planThemeLessons, studyGate } from './core/lessonIntegrity';
 import {readTopicResume,clearTopicResume} from './core/topicTargetRuntime';
+import { clearPlacementGoal } from './core/placementGoalStore';
 import {readLastOpenLesson,rememberLastOpenLesson,clearLastOpenLesson,resolveLastOpenLesson,completePersistedLesson} from './core/resumeStore';
 // Public production contains complete independent corpora; do not require a private delta overlay.
 async function fetchLanguageCorpus(lang: LangId, cache: Map<LangId, CompiledCorpus>, signal?: AbortSignal): Promise<CompiledCorpus> {
@@ -74,6 +75,7 @@ async function fetchLanguageCorpus(lang: LangId, cache: Map<LangId, CompiledCorp
   if (!signal?.aborted) { registerCorpusAudioReview(data); cache.set(lang, data); }
   return data;
 }
+import { createCorpusRequestPool } from './core/corpusRequestPool';
 import { clearLearningDraft, clearLearningDrafts, clearStudyPhonetics, readLearningDraft } from './core/studySession';
 import { parseProgressBackup, applyScopedBackup, MAX_PROGRESS_BACKUP_BYTES } from './core/backupImport';
 import { LibraryBookshelfIntro, SHELF_BOOKS } from './book/LibraryBookshelfIntro';
@@ -159,13 +161,17 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   const syncWarningRef=useRef<string|null>(null);
 
   const corpusCacheRef = useRef<Map<LangId, CompiledCorpus>>(new Map());
+  const requestCorpusRef = useRef<((lang: LangId) => Promise<CompiledCorpus>) | null>(null);
+  if (!requestCorpusRef.current) {
+    requestCorpusRef.current = createCorpusRequestPool(corpusCacheRef.current, lang => fetchLanguageCorpus(lang, corpusCacheRef.current));
+  }
+  const requestCorpus = requestCorpusRef.current;
   const prefetchCorpus = (lang: LangId) => {
-    if (corpusCacheRef.current.has(lang)) return;
     const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
     if (conn?.saveData) return;
-    void fetchLanguageCorpus(lang, corpusCacheRef.current).then(()=>setProgressByLang(getSavedProgressSummaryByLang(corpusCacheRef.current))).catch(() => {
-      // ignore prefetch failure
-    });
+    // Only an explicit Open action requests this warm-up. The cover effect joins
+    // the same promise; prefetch itself never installs a corpus or mutates UI.
+    void requestCorpus(lang).catch(() => { /* selected book can retry on open */ });
   };
 
   useEffect(() => {
@@ -173,6 +179,8 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   }, []);
 
   const [view, setView] = useState<AppView>(() => (profile.bookOpened ? profile.resumeOnReload&&profile.lastLessonId?'lesson':'toc' : 'shelf'));
+  const liveViewRef = useRef(view);
+  liveViewRef.current = view;
   const [tocPanel, setTocPanel] = useState<TocPanel>(()=>profile.bookOpened&&!profile.resumeOnReload&&readTopicResume(profile.profileId,profile.lang)?'themes':'chapters');
   const [topicGoal, setTopicGoal] = useState<{ id: string; tier: number } | null>(null);
   const [replayMode, setReplayMode] = useState(false);
@@ -181,6 +189,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   const [requestedWordId, setRequestedWordId] = useState<string | null>(null);
   const resumePendingRef=useRef(Boolean(profile.bookOpened&&profile.resumeOnReload&&profile.lastLessonId));
   const [activeLessonId, setActiveLessonId] = useState<string | null>(profile.lastLessonId);
+  const lastFocusedBookRoute = useRef<string | null>(null);
   const [isOpeningCover, setIsOpeningCover] = useState(false);
   const [turnAnim, setTurnAnim] = useState<TurnAnim>('idle');
   const [toast, setToast] = useState('');
@@ -188,17 +197,25 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   const toastTimer = useRef<number | null>(null);
   const turnTimer = useRef<number | null>(null);
 
-  // Dynamically load the selected language's compiled book corpus with instant in-memory cache.
-  // On the Shelf landing view, defer background preload until idle so initial LCP is never blocked by the 6MB JSON.
+  // A preview on the shelf needs no full book data. Load only after an
+  // explicit open or when restoring an already-open book/lesson.
   useEffect(() => {
+    if (view === 'shelf') {
+      setCorpusLoading(false);
+      setError(null);
+      return;
+    }
     const lang = profile.lang;
-    const loadProfileId = getActiveProgressProfileId();
+    const progressProfileId = getActiveProgressProfileId();
+    let subscribed = true;
+    const isCurrent = () => isOwnerCurrent() && subscribed && liveViewRef.current !== 'shelf' &&
+      liveProfileRef.current.lang === lang && liveProfileRef.current.profileId === profile.profileId &&
+      getActiveProgressProfileId() === progressProfileId;
     const installCorpus = (data: CompiledCorpus) => {
-      if (getActiveProgressProfileId() !== loadProfileId) return;
+      if (!isCurrent()) return;
       registerCorpusAudioReview(data);
       if (lang === 'en' && confirmCanonicalEnglishCorpus(data)) {
         setProgress(loadProgress('en'));
-        setProgressByLang(getSavedProgressSummaryByLang(corpusCacheRef.current));
       }
       setCorpus(data);
       setProgressByLang(getSavedProgressSummaryByLang(corpusCacheRef.current));
@@ -210,49 +227,21 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
       setError(null);
       return;
     }
-
-    const controller = new AbortController();
-    const startFetch = () => {
-      if (controller.signal.aborted) return;
-      setCorpusLoading(true);
-      setError(null);
-      fetchLanguageCorpus(lang, corpusCacheRef.current, controller.signal)
-        .then((data: CompiledCorpus) => {
-          if (controller.signal.aborted) return;
-          installCorpus(data);
-          setCorpusLoading(false);
-        })
-        .catch((err) => {
-          if (err?.name === 'AbortError') return;
-          setCorpusLoading(false);
-          setError(`Chưa tải được cuốn sách này. Kiểm tra mạng rồi bấm Thử lại.`);
-        });
-    };
-
-    if (view === 'shelf') {
-      const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
-      if (conn?.saveData) return () => controller.abort();
-      const w = window as unknown as {
-        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-        cancelIdleCallback?: (id: number) => void;
-      };
-      if (typeof w.requestIdleCallback === 'function') {
-        const idleId = w.requestIdleCallback(startFetch, { timeout: 1800 });
-        return () => {
-          w.cancelIdleCallback?.(idleId);
-          controller.abort();
-        };
-      }
-      const timer = window.setTimeout(startFetch, 1400);
-      return () => {
-        window.clearTimeout(timer);
-        controller.abort();
-      };
-    }
-
-    startFetch();
-    return () => controller.abort();
-  }, [profile.lang, profile.profileId, reloadTick, view]);
+    setCorpusLoading(true);
+    setError(null);
+    void requestCorpus(lang).then(data => {
+      if (!isCurrent()) return;
+      installCorpus(data);
+      setCorpusLoading(false);
+    }).catch(err => {
+      if (!isCurrent() || err?.name === 'AbortError') return;
+      setCorpusLoading(false);
+      setError('Chưa tải được cuốn sách này. Kiểm tra mạng rồi bấm Thử lại.');
+    });
+    // A shared immutable fetch may complete for the cache after a consumer
+    // leaves. Only the current profile/lang/view is allowed to install it.
+    return () => { subscribed = false; };
+  }, [profile.lang, profile.profileId, reloadTick, view, requestCorpus]);
 
   // Reload isolated progress whenever switching to another book language
   useEffect(() => {
@@ -576,7 +565,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     const curId = profile.profileId || 'default';
     setActiveProgressProfileId(slotId);
     resetAllLanguagesProgress();
-    for(const lang of ALL_LANG_IDS){clearLastOpenLesson(slotId,lang);clearLearningDrafts(slotId,lang);clearStudyPhonetics(slotId,lang);clearTopicResume(slotId,lang);}
+    for(const lang of ALL_LANG_IDS){clearLastOpenLesson(slotId,lang);clearLearningDrafts(slotId,lang);clearStudyPhonetics(slotId,lang);clearTopicResume(slotId,lang);clearPlacementGoal(slotId,lang,ownerRevision);}
     const updated = removeFamilyProfile(slotId);
     setFamilyProfiles(updated);
     if (curId === slotId) {
@@ -699,11 +688,11 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     for (const slot of familyProfiles) {
       setActiveProgressProfileId(slot.id);
       resetAllLanguagesProgress();
-      for(const lang of ALL_LANG_IDS){clearLastOpenLesson(slot.id,lang);clearLearningDrafts(slot.id,lang);clearStudyPhonetics(slot.id,lang);clearTopicResume(slot.id,lang);}
+      for(const lang of ALL_LANG_IDS){clearLastOpenLesson(slot.id,lang);clearLearningDrafts(slot.id,lang);clearStudyPhonetics(slot.id,lang);clearTopicResume(slot.id,lang);clearPlacementGoal(slot.id,lang,ownerRevision);}
     }
     setActiveProgressProfileId('default');
     resetAllLanguagesProgress();
-    for(const lang of ALL_LANG_IDS){clearLastOpenLesson('default',lang);clearLearningDrafts('default',lang);clearStudyPhonetics('default',lang);clearTopicResume('default',lang);}
+    for(const lang of ALL_LANG_IDS){clearLastOpenLesson('default',lang);clearLearningDrafts('default',lang);clearStudyPhonetics('default',lang);clearTopicResume('default',lang);clearPlacementGoal('default',lang,ownerRevision);}
     setFamilyProfiles(resetFamilyProfiles());
     setProgress(loadProgress('zh'));
     refreshShelfSummaries();
@@ -717,7 +706,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     else flashToast('Đã xóa hồ sơ và tiến độ của phiên học hiện tại.');
   };
 
-  if (error) {
+  if (error && view !== 'shelf') {
     return (
       <div className="bk-loading" role="alert">
         <BookOpen size={30} />
@@ -767,6 +756,21 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     { id: 'profile', label: 'Hồ sơ & Cài đặt', short: 'Hồ sơ', color: '#53473a' },
   ];
 
+  // Move keyboard/screen-reader context on actual book route changes, not on
+  // every progress/profile render. The callback also waits for the loaded view.
+  const focusView = view === 'lesson' && !activeLesson ? 'toc' : view;
+  const routeFocusKey = focusView + ':' + profile.lang + (focusView === 'lesson' ? ':' + activeLesson?.id : '');
+  const routeFocusLabel = focusView === 'shelf' ? 'Tủ sách ngôn ngữ'
+    : focusView === 'cover' ? 'Bìa sách ' + activeBookMeta.bookNameVi
+      : focusView === 'toc' ? 'Mục lục ' + activeBookMeta.bookNameVi
+        : 'Bài học ' + activeBookMeta.bookNameVi + ' · Bài #' + activeLesson?.tu;
+  const focusBookRoute = (node: HTMLDivElement | null) => {
+    if (!node) return;
+    const previous = lastFocusedBookRoute.current;
+    lastFocusedBookRoute.current = routeFocusKey;
+    if (previous !== null && previous !== routeFocusKey) node.focus();
+  };
+
   return (
     <div
       className="bk-app"
@@ -785,7 +789,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
           Đang ngoại tuyến · tiến độ vẫn lưu trên máy này.
         </div>
       )}
-      <div id="main-book-content" className="bk-app-main">
+      <div id="main-book-content" className="bk-app-main" ref={focusBookRoute} tabIndex={-1} role="region" aria-label={routeFocusLabel}>
           {view === 'shelf' ? (
             <div key="scene-shelf" className="bk-scene-wrap bk-anim-fade">
               <LibraryBookshelfIntro
@@ -832,7 +836,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
 
                   {/* Die-cut archival index tabs for ALL 8 official books */}
                   <nav className="bk-edge-tabs" aria-label="Thẻ chỉ mục mép sách">
-                    {sideTabs.map((t) => {
+                    {sideTabs.filter((t) => view !== 'lesson' || t.id !== 'chapters').map((t) => {
                       const isCurrent = view === 'toc' && tocPanel === t.id;
                       return (
                         <button

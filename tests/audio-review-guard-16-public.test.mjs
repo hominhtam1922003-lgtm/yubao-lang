@@ -124,8 +124,22 @@ test('existing runtime guard parity: no Audio/fetch/TTS, pending target/distract
  }finally{Object.assign(globalThis,originals);}
 });
 
-test('Mic UI retains existing audioReview early return and disabled guard',()=>{
+test('Both Mic entry modes fail closed for missing or pending/learning-only atoms, before reaching device APIs',()=>{
  const ui=fs.readFileSync('src/book/LessonSpread.tsx','utf8');
- assert.match(ui,/if\s*\(!curAtom\s*\|\|\s*curAtom\.audioReview\s*\|\|\s*curAtom\.audioVerification\s*\|\|\s*curAtom\.readingReview\)\s*return/);
- assert.match(ui,/disabled=\{Boolean\(curAtom\.audioReview\s*\|\|\s*curAtom\.audioVerification\s*\|\|\s*curAtom\.readingReview\)\}/);
+ const predicate=ui.match(/const micBlocked = ([^;]+);/)?.[1];
+ assert.equal(predicate,'!curAtom || Boolean(curAtom?.audioReview || curAtom?.audioVerification || curAtom?.readingReview)');
+ const isBlocked=Function('curAtom',`return ${predicate}`);
+ for(const [handler,testid,otherMode] of [['handleToggleMic','btn-speak-mic',"micState.mode === 'recording'"],['handleRecordMic','btn-record-mic',"micState.mode !== 'recording'"]]){
+  const prefix=ui.match(new RegExp(`const ${handler} = \\(\\) => \\{\\s*(if \\([^\\n]+\\) return;)`))?.[1];
+  assert.ok(prefix?.startsWith('if (!curAtom || micBlocked ||'));assert.ok(prefix.includes(otherMode));
+  const enter=Function('curAtom','micBlocked','micState','onDeviceEntry',`${prefix}\nonDeviceEntry()`);
+  const button=ui.match(new RegExp(`data-testid="${testid}"([\\s\\S]*?)</button>`))?.[1];
+  assert.ok(button?.includes(`disabled={micBlocked || (micState?.status === 'listening' && ${otherMode})}`));
+  assert.ok(button.includes(`onClick={${handler}}`));
+  let deviceCalls=0;
+  const fixture=[undefined,{audioReview:'needs-phonetic-verification'},{readingReview:'needs-review'},{audioVerification:{mode:'human-verified-learning-only'}},{audioVerification:{mode:'machine-verified-learning-only'}}];
+  for(const atom of fixture){assert.equal(isBlocked(atom),true);enter(atom,isBlocked(atom),null,()=>{deviceCalls++});}
+  assert.equal(deviceCalls,0);
+  assert.equal(isBlocked({}),false);enter({},false,null,()=>deviceCalls++);assert.equal(deviceCalls,1,'unblocked still reaches its real entry gate');
+ }
 });

@@ -9,6 +9,7 @@ import {
   BookOpen,
   CheckCircle2,
   Clock,
+  Compass,
   Download,
   Flame,
   Lock,
@@ -60,6 +61,7 @@ import { playBookChime, playPageFlipSound } from '../core/pageSound';
 import { startReviewPass, inspectReviewPass, rateReviewPass, type ReviewPass, lessonMatchesTheme, verifiedStudyAtoms, planThemeLessons, studyGate, themeCoverage, topicReviewMasteredAtoms, verifiedThemeReviewIds, reviewEligibility } from '../core/lessonIntegrity';
 import { planTopicTargets, readTopicResume, validateTopicResume } from '../core/topicTargetRuntime';
 import { TopicTargetPanel } from './TopicTargetPanel';
+import { PlacementPanel } from './PlacementPanel';
 import {resolveLastOpenLesson} from '../core/resumeStore';
 import { describeCurriculumStatus } from '../core/progressionPresentation';
 import { describeAuthStorage, type AuthSessionState } from '../core/authClient';
@@ -77,7 +79,7 @@ import { StudyAudioPlayer } from './StudyAudioPlayer';
 import { AudioRateSelect } from './AudioRateSelect';
 import { MAX_PROGRESS_BACKUP_BYTES } from '../core/backupImport';
 
-export type TocPanel = 'chapters' | 'themes' | 'atlas' | 'review' | 'exam' | 'search' | 'blitz' | 'audit' | 'profile';
+export type TocPanel = 'chapters' | 'themes' | 'atlas' | 'review' | 'exam' | 'search' | 'blitz' | 'audit' | 'profile' | 'placement';
 
 interface TableOfContentsSpreadProps {
   corpus: CompiledCorpus;
@@ -244,6 +246,7 @@ export function TableOfContentsSpread({
     if (typeof window !== 'undefined' && window.innerWidth <= 900) {
       const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       window.requestAnimationFrame(() => {
+        rightPageRef.current?.focus({ preventScroll: true });
         rightPageRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
       });
     }
@@ -746,10 +749,17 @@ export function TableOfContentsSpread({
           </div>
         )}
 
-        <button type="button" className="bk-paper-btn bk-replay-book" data-testid="btn-study-from-beginning" onClick={onStartFromBeginning}>
-          <RotateCcw size={15} /> Học lại từ đầu
-          <small>Giữ nguyên tiến độ đã lưu</small>
+        <button type="button" className="bk-paper-btn bk-placement-entry" data-testid="toc-nav-placement"
+          aria-current={activePanel === 'placement' ? 'page' : undefined} onClick={() => navigatePanel('placement')}>
+          <Compass size={17} /> <span><strong>Chọn trình độ</strong><small>Đã biết ngôn ngữ? Tìm bài phù hợp với nền tảng.</small></span><ArrowRight size={16} />
         </button>
+
+        {(totalDone > 0 || Boolean(savedResume.lesson || resumeNotice || profile.lastLessonId)) && (
+          <button type="button" className="bk-paper-btn bk-replay-book" data-testid="btn-study-from-beginning" onClick={onStartFromBeginning}>
+            <RotateCcw size={15} /> Học lại từ đầu
+            <small>Giữ nguyên tiến độ đã lưu</small>
+          </button>
+        )}
 
         {/* Instant unified search input right in the TOC */}
         <div className="bk-quick-search">
@@ -758,6 +768,7 @@ export function TableOfContentsSpread({
             id="toc-quick-search"
             name="quickSearch"
             type="search"
+            aria-label="Tra cứu từ vựng"
             value={searchQuery}
             data-testid="search-input"
             placeholder={`Tra nhanh ${corpus.audit.closedTotal.toLocaleString('vi-VN')} từ...`}
@@ -837,7 +848,8 @@ export function TableOfContentsSpread({
       <div className="bk-gutter" aria-hidden="true" />
 
       {/* RIGHT PAGE: Active View */}
-      <section ref={rightPageRef} className="bk-page bk-page-right" aria-label="Nội dung đang chọn">
+      <section ref={rightPageRef} className="bk-page bk-page-right" tabIndex={-1}
+        aria-label={`Nội dung: ${bookIndexChapters.find(ch => ch.id === activePanel)?.label ?? ({ exam: 'Đề thi thử', search: 'Tra cứu từ vựng', blitz: 'Ôn nhanh', audit: 'Kiểm tra dữ liệu', placement: 'Chọn trình độ' } as Partial<Record<TocPanel, string>>)[activePanel] ?? 'Mục lục'}`}>
         {activePanel === 'chapters' && (
           <div className="bk-panel" data-testid="panel-chapters">
             <div className="bk-page-head">
@@ -897,15 +909,14 @@ export function TableOfContentsSpread({
               </div>
             )}
 
-            <div className="bk-tier-tabs" role="tablist">
+            <div className="bk-tier-tabs" role="group" aria-label="Lọc theo tầng bài học">
               {([1, 2, 3, 4] as WorldTier[]).map((t) => {
                 const active = selectedTier === t;
                 return (
                   <button
                     key={t}
                     type="button"
-                    role="tab"
-                    aria-selected={active}
+                    aria-pressed={active}
                     data-testid={`tier-tab-${t}`}
                     className={`bk-tier-tab ${active ? 'is-active' : ''}`}
                     onClick={() => {
@@ -1022,7 +1033,7 @@ export function TableOfContentsSpread({
               >
                 Trang trước
               </button>
-              <span>
+              <span aria-live="polite" aria-atomic="true">
                 Mục {safeListPage + 1} / {totalListPages} ({filteredLessons.length} bài)
               </span>
               <button
@@ -1047,6 +1058,12 @@ export function TableOfContentsSpread({
               <span>Danh sách bài học</span>
             </div>
           </div>
+        )}
+
+        {activePanel === 'placement' && (
+          <PlacementPanel key={profile.profileId + ':' + profile.lang} corpus={corpus} progress={progress}
+            profileId={profile.profileId} lang={profile.lang} statuses={evalState.statusByLesson}
+            onOpenLesson={lesson => onOpenLesson(lesson)} onBack={() => navigatePanel('chapters')} />
         )}
 
         {activePanel === 'themes' && (
