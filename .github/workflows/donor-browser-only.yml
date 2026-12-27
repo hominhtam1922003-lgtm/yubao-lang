@@ -1,0 +1,52 @@
+name: Isolated donor readiness browser gate
+on:
+  push:
+    branches: [quality/quiz-donor-public-browser-20261228]
+permissions:
+  contents: read
+jobs:
+  donor:
+    if: github.repository == 'hominhtam1922003-lgtm/yubao-lang' && github.event_name == 'push' && github.ref == 'refs/heads/quality/quiz-donor-public-browser-20261228'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '${{ github.sha }}'
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bind exact nine-path public product and isolate fixture
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^1)" = '4438d8b9da376ebaad1a0ea61179a324fdfad8e0'
+          test "$(git rev-parse HEAD^1^{tree})" = '5d3c475176e1bf7f728d4897135f664b85a610e3'
+          test "$(git rev-parse HEAD^1^1)" = '8248f646d58a4a89027fa95da6c192b5a2e2c98f'
+          test "$(git diff --name-only HEAD^1 HEAD | sort)" = "$(printf '%s\n' .github/workflows/donor-browser-only.yml scripts/quality-donor-browser-ci.mjs | sort)"
+          git show HEAD:scripts/quality-donor-browser-ci.mjs > "$RUNNER_TEMP/donor-browser-ci.mjs"
+          test "$(sha256sum "$RUNNER_TEMP/donor-browser-ci.mjs" | cut -d' ' -f1)" = '41a315c8558ff5ca1abac281bfffc39ee40c7b4adafbe5be901c3879c8fedccd' 
+          git checkout --detach HEAD^1
+          test -z "$(git status --porcelain)"
+      - run: npm ci
+      - name: Build exact product
+        env:
+          VITE_BASE: /
+        run: |
+          set -euo pipefail
+          npm run build
+          node scripts/csp-static-verify.mjs dist/index.html
+          node scripts/verify-release-artifact.mjs dist "$(git rev-parse HEAD)"
+          test "$(jq -er .treeSha256 dist/release-proof.json)" = '4c000bc2f6bfc27cab440de371249dac523c39abfcc71f85c8d863ae4d5b166f'
+          test "$(sha256sum dist/assets/index-Atx-6Cs6.js | cut -d' ' -f1)" = '70deffe5e30147e7f533699fc1b695be975c930348123e13cec06ea82aae2098'
+          test "$(sha256sum dist/assets/index-CXuaVf9r.css | cut -d' ' -f1)" = '6be1879971b52953147503c3891b1ce832ce8e912429833ecb10030965654bff' 
+          test -z "$(git status --porcelain)"
+      - name: Actual Chrome synthetic donor learning, desktop and mobile
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          google-chrome --version
+          node "$RUNNER_TEMP/donor-browser-ci.mjs" "$PWD/dist" "$RUNNER_TEMP/donor-browser-result" "$(command -v google-chrome)"
+          jq -e '.allPassed and (.checks|length)==3 and (.expandedUi|length)==2 and (.errors|length)==0 and all(.expandedUi[]; (.donors|length)==2 and .target.questions==2 and .target.xp==90)' "$RUNNER_TEMP/donor-browser-result/result.json"
+          test -z "$(git status --porcelain)"
