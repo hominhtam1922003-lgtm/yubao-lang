@@ -26,7 +26,7 @@ interface ErrorRepairRoomProps {
   corpus: CompiledCorpus;
   progress: ProgressSnapshot;
   audioRate: number;
-  onRepairAnswer: (atomId: string, pickedId: string) => void;
+  onRepairAnswer: (atomId: string, pickedId: string) => boolean;
   onRecordConfusion: (expectedId: string, wrongId: string) => void;
 }
 
@@ -120,6 +120,7 @@ export function ErrorRepairRoom({
               onClick={() => {
                 if (feedback?.ok) return;
                 if (opt.correct) {
+                  if(!onRepairAnswer(targetId, opt.value))return;
                   playBookChime('lock');
                   setLockedCard({ id: targetId, atom: targetAtom, options });
                   setFeedback({
@@ -128,7 +129,6 @@ export function ErrorRepairRoom({
                     text: `Chính xác!「${targetId}」(${targetAtom.p}) = "${targetAtom.v}". Đã luyện lại nghĩa. Không cấp thêm XP hay xác thực mới.`,
                   });
                   setPass(old => rateReviewPass(old, repairQueue, targetId, false));
-                  onRepairAnswer(targetId, opt.value);
                 } else {
                   playBookChime('incorrect');
                   onRecordConfusion(targetId, opt.value);

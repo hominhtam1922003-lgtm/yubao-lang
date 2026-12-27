@@ -16,10 +16,8 @@ import {
   getSavedProgressSummaryByLang,
   type ShelfProgress,
   loadProgress,
-  restoreDemotedFromRepair,
   recordConfusionPair,
   resetProgress,
-  toggleBookmarkAtom,
   type ProgressSnapshot,
   type ReviewGrade,
 } from './core/worldStore';
@@ -75,6 +73,7 @@ import { createCorpusRequestPool } from './core/corpusRequestPool';
 import { clearLearningDraft, clearLearningDrafts, readLearningDraft } from './core/studySession';
 import { parseProgressBackup, applyScopedBackup, MAX_PROGRESS_BACKUP_BYTES } from './core/backupImport';
 import { eraseScopedLearnerData } from './core/scopedDataErase';
+import { mutatePersistedProgress } from './core/progressMutation';
 import { LibraryBookshelfIntro, SHELF_BOOKS } from './book/LibraryBookshelfIntro';
 import { BookCover } from './book/BookCover';
 import { TableOfContentsSpread, type TocPanel } from './book/TableOfContentsSpread';
@@ -552,6 +551,24 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     });
   };
 
+  const mutateStudyMarker = (mutation: Parameters<typeof mutatePersistedProgress>[1]): boolean => {
+    if(!corpus||!isOwnerCurrent())return false;
+    const current=()=>isOwnerCurrent()&&liveProfileRef.current.profileId===profile.profileId&&liveProfileRef.current.lang===profile.lang;
+    const result=mutatePersistedProgress(corpus,mutation,{ownerRevision,profileId:profile.profileId,lang:profile.lang,isCurrent:current});
+    if(!result.ok){flashToast(result.reason);return false;}
+    setProgress(result.progress);
+    if(result.changed){
+      refreshShelfSummaries();
+      syncWithWarning(result.progress);
+      if(mutation.kind==='bookmark')flashToast(result.saved ? `Đã lưu「${mutation.atomId}」vào danh sách từ khó.` : `Đã bỏ lưu「${mutation.atomId}」.`);
+      else flashToast(`Đã phục hồi xác thực trước đây「${mutation.atomId}」.`);
+    }
+    return true;
+  };
+
+  const handleToggleBookmark=(atomId:string)=>{mutateStudyMarker({kind:'bookmark',atomId});};
+  const handleRepairAnswer=(atomId:string,pickedId:string)=>mutateStudyMarker({kind:'repair',atomId,pickedId});
+
   const handleReviewGrade = (atomId: string, grade: ReviewGrade): boolean => {
     if(!isOwnerCurrent()||!corpus||liveProfileRef.current.profileId!==profile.profileId||liveProfileRef.current.lang!==profile.lang)return false;
     const result=reviewPersistedGrade(corpus,atomId,grade,ownerRevision,profile.profileId,profile.lang);
@@ -943,32 +960,12 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
                         onAddFamilyProfile={handleAddFamilyProfile}
                         onRemoveFamilyProfile={handleRemoveFamilyProfile}
                         onImportBackup={handleImportBackup}
-                        onRepairAnswer={(id, pickedId) => {
-                          if (!isOwnerCurrent()||!corpus) return;
-                          setProgress(prev => {
-                            if(!isOwnerCurrent())return prev;
-                            const next = restoreDemotedFromRepair(prev, corpus, id, pickedId, profile.lang);
-                            if (next !== prev) {
-                              refreshShelfSummaries();
-                              syncWithWarning(next);
-                              flashToast(`Đã phục hồi xác thực trước đây「${id}」.`);
-                            }
-                            return next;
-                          });
-                        }}
+                        onRepairAnswer={handleRepairAnswer}
                         onRecordConfusion={(expectedId, wrongId) => {
                           if(!isOwnerCurrent())return;
                           setProgress((prev) => isOwnerCurrent()?recordConfusionPair(prev, expectedId, wrongId, profile.lang):prev);
                         }}
-                        onToggleBookmark={(id) => {
-                          if(!isOwnerCurrent())return;
-                          setProgress((prev) => {
-                            if(!isOwnerCurrent())return prev;
-                            const { next, saved } = toggleBookmarkAtom(prev, id, profile.lang);
-                            flashToast(saved ? `Đã lưu「${id}」vào danh sách từ khó.` : `Đã bỏ lưu「${id}」.`);
-                            return next;
-                          });
-                        }}
+                        onToggleBookmark={handleToggleBookmark}
                         onAuthSuccess={handleAuthSuccess}
                         onLogout={handleLogout}
                         onOpenLesson={(l, theme, wordId) => handleOpenLesson(l, 'next', theme ?? null, false, wordId ?? null)}
@@ -1034,20 +1031,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
                         onRecordConfusion={(expectedId, wrongId) => {
                           if (!replayMode) setProgress((prev) => recordConfusionPair(prev, expectedId, wrongId, profile.lang));
                         }}
-                        onToggleBookmark={(id) => {
-                          if(!isOwnerCurrent())return;
-                          setProgress((prev) => {
-                            if(!isOwnerCurrent())return prev;
-                            const res = toggleBookmarkAtom(prev, id, profile.lang);
-                            syncWithWarning(res.next);
-                            flashToast(
-                              res.saved
-                                ? `Đã đánh dấu「${id}」vào sổ từ khó (xem trong Ôn tập FSRS).`
-                                : `Đã bỏ đánh dấu từ「${id}」.`,
-                            );
-                            return res.next;
-                          });
-                        }}
+                        onToggleBookmark={handleToggleBookmark}
                         onBackToToc={handleBackToToc}
                         returnToTopic={currentPathway?.lessonId===activeLesson.id}
                         onSelectPaperTone={handleSelectPaperTone}

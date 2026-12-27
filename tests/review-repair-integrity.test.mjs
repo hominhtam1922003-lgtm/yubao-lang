@@ -58,7 +58,7 @@ test('An old self-rated verified bookmark without a completed lesson is not revi
 test('UI wiring keeps unknown saved words preview-only, removes legacy micro-check mutation and enforces known repair options',()=>{
   const toc=fs.readFileSync('src/book/TableOfContentsSpread.tsx','utf8'),repair=fs.readFileSync('src/book/ErrorRepairAndFamily.tsx','utf8'),lesson=fs.readFileSync('src/book/LessonSpread.tsx','utf8'),app=fs.readFileSync('src/App.tsx','utf8');
   assert.match(toc,/review-bookmark-preview/);assert.match(toc,/eligibleReview\?\.known\.has\(id\)/);assert.match(toc,/reviewDeckMode !== 'topic-verified' && !eligibleReview\?\.known\.has\(atomId\)/);assert.match(toc,/reviewShowAnswer \|\| !activeReviewItems\.includes/);
-  assert.match(repair,/buildRepairChoices/);assert.doesNotMatch(repair,/lessons\.slice\(0, 12\)/);assert.doesNotMatch(lesson,/phase-micro|onPromoteAtom|onDemoteAtom/);assert.match(app,/restoreDemotedFromRepair/);assert.doesNotMatch(app,/onPromoteAtom=/);
+  assert.match(repair,/buildRepairChoices/);assert.doesNotMatch(repair,/lessons\.slice\(0, 12\)/);assert.doesNotMatch(lesson,/phase-micro|onPromoteAtom|onDemoteAtom/);assert.match(app,/onRepairAnswer=\{handleRepairAnswer\}/);assert.match(app,/mutatePersistedProgress/);assert.match(repair,/if\(!onRepairAnswer\(targetId, opt.value\)\)return;/);assert.doesNotMatch(app,/onPromoteAtom=/);
 });
 
 

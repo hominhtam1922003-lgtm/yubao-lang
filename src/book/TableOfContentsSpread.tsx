@@ -100,7 +100,7 @@ interface TableOfContentsSpreadProps {
   onAddFamilyProfile: (label: string, ageGroup: AgeGroup) => void;
   onRemoveFamilyProfile?: (slotId: string) => void;
   onImportBackup: (file: File) => void;
-  onRepairAnswer: (atomId: string, pickedId: string) => void;
+  onRepairAnswer: (atomId: string, pickedId: string) => boolean;
   onRecordConfusion: (expectedId: string, wrongId: string) => void;
   onToggleBookmark?: (atomId: string) => void;
   onAuthSuccess: (session: AuthSessionState) => void;

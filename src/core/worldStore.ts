@@ -302,33 +302,38 @@ export function migrateProgressAtomIds(snap: ProgressSnapshot, lang: LangId): Pr
   };
 }
 
-export function loadProgress(lang: LangId = 'zh'): ProgressSnapshot {
+/** Decode a captured progress object without storage reads or migration writes. */
+export function decodeProgressSnapshot(p: Partial<ProgressSnapshot>): ProgressSnapshot {
   const cleanStrList = (v: unknown): string[] =>
     Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length > 0) : [];
   const cleanNumList = (v: unknown): number[] =>
     Array.isArray(v) ? v.filter((x): x is number => typeof x === 'number' && Number.isFinite(x)) : [];
+  return {
+    verifiedAtoms: cleanStrList(p.verifiedAtoms),
+    provisionalAtoms: cleanStrList(p.provisionalAtoms),
+    demotedAtoms: cleanStrList(p.demotedAtoms),
+    bookmarkedAtoms: cleanStrList(p.bookmarkedAtoms),
+    completedLessonIds: cleanStrList(p.completedLessonIds),
+    reassessedSenseKeys: cleanStrList(p.reassessedSenseKeys),
+    topicRecallProofs: normalizeTopicRecallProofs(p.topicRecallProofs),
+    blitzRings: cleanNumList(p.blitzRings),
+    fsrsDueByAtom: p.fsrsDueByAtom && typeof p.fsrsDueByAtom === 'object' && !Array.isArray(p.fsrsDueByAtom) ? p.fsrsDueByAtom : {},
+    fsrsCardsByAtom: p.fsrsCardsByAtom && typeof p.fsrsCardsByAtom === 'object' && !Array.isArray(p.fsrsCardsByAtom) ? p.fsrsCardsByAtom : {},
+    confusionPairs: p.confusionPairs && typeof p.confusionPairs === 'object' && !Array.isArray(p.confusionPairs) ? p.confusionPairs : {},
+    xp: typeof p.xp === 'number' && Number.isFinite(p.xp) && p.xp >= 0 ? Math.floor(p.xp) : 0,
+    activeDates: cleanStrList(p.activeDates),
+    todayDate: typeof p.todayDate === 'string' ? p.todayDate : getLocalDateKey(),
+    todayLessons: typeof p.todayLessons === 'number' && Number.isFinite(p.todayLessons) && p.todayLessons >= 0 ? Math.floor(p.todayLessons) : 0,
+    todayCompletedIds: cleanStrList(p.todayCompletedIds),
+  };
+}
+
+export function loadProgress(lang: LangId = 'zh'): ProgressSnapshot {
   try {
     const raw = localStorage.getItem(storageKeyForLang(lang));
     if (raw) {
       const p = JSON.parse(raw) as Partial<ProgressSnapshot>;
-      const loaded: ProgressSnapshot = {
-        verifiedAtoms: cleanStrList(p.verifiedAtoms),
-        provisionalAtoms: cleanStrList(p.provisionalAtoms),
-        demotedAtoms: cleanStrList(p.demotedAtoms),
-        bookmarkedAtoms: cleanStrList(p.bookmarkedAtoms),
-        completedLessonIds: cleanStrList(p.completedLessonIds),
-        reassessedSenseKeys: cleanStrList(p.reassessedSenseKeys),
-        topicRecallProofs: normalizeTopicRecallProofs(p.topicRecallProofs),
-        blitzRings: cleanNumList(p.blitzRings),
-        fsrsDueByAtom: p.fsrsDueByAtom && typeof p.fsrsDueByAtom === 'object' && !Array.isArray(p.fsrsDueByAtom) ? p.fsrsDueByAtom : {},
-        fsrsCardsByAtom: p.fsrsCardsByAtom && typeof p.fsrsCardsByAtom === 'object' && !Array.isArray(p.fsrsCardsByAtom) ? p.fsrsCardsByAtom : {},
-        confusionPairs: p.confusionPairs && typeof p.confusionPairs === 'object' && !Array.isArray(p.confusionPairs) ? p.confusionPairs : {},
-        xp: typeof p.xp === 'number' && Number.isFinite(p.xp) && p.xp >= 0 ? Math.floor(p.xp) : 0,
-        activeDates: cleanStrList(p.activeDates),
-        todayDate: typeof p.todayDate === 'string' ? p.todayDate : getLocalDateKey(),
-        todayLessons: typeof p.todayLessons === 'number' && Number.isFinite(p.todayLessons) && p.todayLessons >= 0 ? Math.floor(p.todayLessons) : 0,
-        todayCompletedIds: cleanStrList(p.todayCompletedIds),
-      };
+      const loaded = decodeProgressSnapshot(p);
       if (lang==='de' && confirmedCanonicalGermanProfiles.has(germanApprovalKey())) {
         const migrated=migrateGermanMemberAlias(loaded);
         if(migrated===loaded)return loaded;
@@ -348,24 +353,7 @@ export function loadProgress(lang: LangId = 'zh'): ProgressSnapshot {
   } catch {
     // ignore
   }
-  return {
-    verifiedAtoms: [],
-    provisionalAtoms: [],
-    demotedAtoms: [],
-    bookmarkedAtoms: [],
-    completedLessonIds: [],
-    reassessedSenseKeys: [],
-    topicRecallProofs: [],
-    blitzRings: [],
-    fsrsDueByAtom: {},
-    fsrsCardsByAtom: {},
-    confusionPairs: {},
-    xp: 0,
-    activeDates: [],
-    todayDate: getLocalDateKey(),
-    todayLessons: 0,
-    todayCompletedIds: [],
-  };
+  return decodeProgressSnapshot({});
 }
 
 export function saveProgress(snap: ProgressSnapshot, lang: LangId = 'zh'): void {
@@ -483,12 +471,12 @@ export function promoteAtom(snap: ProgressSnapshot, _atomId: string, _lang: Lang
 }
 
 /** Restore only documented prior mastery after a real, eligible repair answer. */
-export function restoreDemotedFromRepair(snap: ProgressSnapshot, corpus: CompiledCorpus, atomId: string, pickedId: string, lang: LangId = 'zh'): ProgressSnapshot {
+export function restoreDemotedFromRepair(snap: ProgressSnapshot, corpus: CompiledCorpus, atomId: string, pickedId: string, lang: LangId = 'zh', persist=true): ProgressSnapshot {
   const eligible = reviewEligibility(corpus, snap);
   if ((corpus.lang ?? 'zh') !== lang || !eligible.recoverable.has(atomId) || pickedId !== atomId || !buildRepairChoices(corpus, snap, atomId, eligible).some(o => o.correct && o.value === pickedId)) return snap;
   // Existing verified ID is retained: this is restoration, never new mastery or XP.
   const next = { ...snap, demotedAtoms: snap.demotedAtoms.filter(id => id !== atomId) };
-  saveProgress(next, lang);
+  if(persist)saveProgress(next, lang);
   return next;
 }
 
@@ -568,13 +556,14 @@ export function toggleBookmarkAtom(
   snap: ProgressSnapshot,
   atomId: string,
   lang: LangId = 'zh',
+  persist=true,
 ): { next: ProgressSnapshot; saved: boolean } {
   const set = new Set(snap.bookmarkedAtoms ?? []);
   const saved = !set.has(atomId);
   if (saved) set.add(atomId);
   else set.delete(atomId);
   const next: ProgressSnapshot = { ...snap, bookmarkedAtoms: [...set] };
-  saveProgress(next, lang);
+  if(persist)saveProgress(next, lang);
   return { next, saved };
 }
 

@@ -113,10 +113,11 @@ test('canonical corpus release cannot reuse the pre-migration service-worker dat
   assert.match(app,/confirmCanonicalEnglishCorpus\(data\)/);
   const historicalSw=fs.readFileSync(path.join(root,'tests/fixtures/sw-prelaunch-public-before.js'),'utf8');
   assert.match(historicalSw,/CACHE_NAME = 'moc-thu-v51-tts-only-release-2026-12-course-exam'/);
-  assert.match(sw.replace('moc-thu-v55-tts-only-release-2026-12-cover-auth','moc-thu-v54-tts-only-release-2026-12-scoped-erase').replace('moc-thu-v54-tts-only-release-2026-12-scoped-erase','moc-thu-v53-tts-only-release-2026-12-topic-resume').replace('moc-thu-v53-tts-only-release-2026-12-topic-resume','moc-thu-v52-tts-only-release-2026-12-prelaunch1'),/CACHE_NAME = 'moc-thu-v52-tts-only-release-2026-12-prelaunch1'/);
-  assert.match(sw.replace('moc-thu-v55-tts-only-release-2026-12-cover-auth','moc-thu-v54-tts-only-release-2026-12-scoped-erase').replace('moc-thu-v54-tts-only-release-2026-12-scoped-erase','moc-thu-v53-tts-only-release-2026-12-topic-resume'),/CACHE_NAME = 'moc-thu-v53-tts-only-release-2026-12-topic-resume'/);
-  assert.match(sw.replace('moc-thu-v55-tts-only-release-2026-12-cover-auth','moc-thu-v54-tts-only-release-2026-12-scoped-erase'),/CACHE_NAME = 'moc-thu-v54-tts-only-release-2026-12-scoped-erase'/);
-  assert.match(sw,/CACHE_NAME = 'moc-thu-v55-tts-only-release-2026-12-cover-auth'/);
+  assert.match(sw.replace('moc-thu-v56-tts-only-release-2026-12-progress-mutation','moc-thu-v55-tts-only-release-2026-12-cover-auth').replace('moc-thu-v55-tts-only-release-2026-12-cover-auth','moc-thu-v54-tts-only-release-2026-12-scoped-erase').replace('moc-thu-v54-tts-only-release-2026-12-scoped-erase','moc-thu-v53-tts-only-release-2026-12-topic-resume').replace('moc-thu-v53-tts-only-release-2026-12-topic-resume','moc-thu-v52-tts-only-release-2026-12-prelaunch1'),/CACHE_NAME = 'moc-thu-v52-tts-only-release-2026-12-prelaunch1'/);
+  assert.match(sw.replace('moc-thu-v56-tts-only-release-2026-12-progress-mutation','moc-thu-v55-tts-only-release-2026-12-cover-auth').replace('moc-thu-v55-tts-only-release-2026-12-cover-auth','moc-thu-v54-tts-only-release-2026-12-scoped-erase').replace('moc-thu-v54-tts-only-release-2026-12-scoped-erase','moc-thu-v53-tts-only-release-2026-12-topic-resume'),/CACHE_NAME = 'moc-thu-v53-tts-only-release-2026-12-topic-resume'/);
+  assert.match(sw.replace('moc-thu-v56-tts-only-release-2026-12-progress-mutation','moc-thu-v55-tts-only-release-2026-12-cover-auth').replace('moc-thu-v55-tts-only-release-2026-12-cover-auth','moc-thu-v54-tts-only-release-2026-12-scoped-erase'),/CACHE_NAME = 'moc-thu-v54-tts-only-release-2026-12-scoped-erase'/);
+  assert.match(sw.replace('moc-thu-v56-tts-only-release-2026-12-progress-mutation','moc-thu-v55-tts-only-release-2026-12-cover-auth'),/CACHE_NAME = 'moc-thu-v55-tts-only-release-2026-12-cover-auth'/);
+  assert.match(sw,/CACHE_NAME = 'moc-thu-v56-tts-only-release-2026-12-progress-mutation'/);
   assert.match(sw,/AUDIO_CACHE_NAME = 'moc-thu-audio-v3-tts-only'/);
   assert.match(sw,/url\.searchParams\.has\('v'\)/);
   assert.match(sw,/MAX_AUDIO_CACHE_ENTRIES = 360/);
