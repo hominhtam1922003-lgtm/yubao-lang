@@ -1,0 +1,55 @@
+name: Isolated TOC podcast sample priority browser proof
+on:
+  push:
+    branches: [quality/toc-podcast-browser-20261227]
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.repository == 'hominhtam1922003-lgtm/yubao-lang' && github.event_name == 'push' && github.ref == 'refs/heads/quality/toc-podcast-browser-20261227'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '${{ github.sha }}'
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prove exact release candidate tree and isolate fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^1)" = 'ba304de2410b63d82d97eb64ea913f0f84b7a689'
+          test "$(git rev-parse HEAD^1^{tree})" = 'edeb0fac58aa0a50b0983b69ca54be2a08453c08'
+          test "$(git rev-parse HEAD^1^1)" = '61530f1fa94264c1dfbb39b0f470b81b9287eaa9'
+          test "$(git diff --name-only HEAD^1 HEAD | sort)" = "$(printf '%s\n' .github/workflows/toc-podcast-browser-only.yml scripts/toc-podcast-browser-ci.mjs | sort)"
+          git show HEAD:scripts/toc-podcast-browser-ci.mjs > "$RUNNER_TEMP/toc-podcast-browser-ci.mjs"
+          git checkout --detach HEAD^1
+          test -z "$(git status --porcelain)"
+          git log -1 --format='candidate=%H tree=%T parent=%P'
+      - run: npm ci
+      - name: Build and verify exact reviewed artifact
+        env:
+          VITE_BASE: /
+        run: |
+          set -euo pipefail
+          npm run build
+          node scripts/csp-static-verify.mjs dist/index.html
+          node scripts/verify-release-artifact.mjs dist "$(git rev-parse HEAD)"
+          test "$(jq -er .treeSha256 dist/release-proof.json)" = '1e90b37a9fb64e8bc7fb7d81ae43d547880ad7c67fa8f3a6e0d32b455fd7dab3'
+          test "$(sha256sum dist/assets/index-Br9lJr7H.js | cut -d' ' -f1)" = 'aff105b4724862d884c23ff39f4babc46ee2205e8d665b4561de8bf05fa23d27'
+      - name: Actual Chrome UI with deterministic fake audio boundary, no media bytes or microphone
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          google-chrome --version
+          node "$RUNNER_TEMP/toc-podcast-browser-ci.mjs" "$PWD/dist" "$RUNNER_TEMP/toc-podcast-browser-result" "$(command -v google-chrome)"
+          jq -e '.checks|length==8' "$RUNNER_TEMP/toc-podcast-browser-result/result.json"
+          jq -e '.errors|length==0' "$RUNNER_TEMP/toc-podcast-browser-result/result.json"
+          jq -e '.progressUnchanged==true' "$RUNNER_TEMP/toc-podcast-browser-result/result.json"
+          test -z "$(git status --porcelain)"
