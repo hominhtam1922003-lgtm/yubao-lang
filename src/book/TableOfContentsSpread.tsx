@@ -308,6 +308,7 @@ export function TableOfContentsSpread({
   const curriculumStatus = useMemo(() => describeCurriculumStatus(corpus, progress, evalState, profile.lockMode), [corpus, progress, evalState, profile.lockMode]);
   const savedResume=resolveLastOpenLesson(corpus,progress,evalState,profile.lastLessonId);
   const resumeNotice=curriculumStatus.resumeNotice(savedResume.blocked);
+  const lockedFoundation=lockedNotice?curriculumStatus.foundationFor(lockedNotice.lesson):null;
   const nextLesson = savedResume.lesson ?? resumeNotice?.foundation ?? curriculumStatus.nextSafe;
   const effectiveRing = Math.min(profile.activeRing, meta.rings[meta.rings.length - 1] ?? 1) as WorldRing;
 
@@ -524,8 +525,10 @@ export function TableOfContentsSpread({
       if (themeTierFilter !== 0 && l.t !== themeTierFilter) continue;
       for (const id of l.w) if (safe.has(id) && !seen.has(id)) { all.push({ atomId: id, lesson: l }); seen.add(id); }
     }
-    return { ...plan, all };
-  }, [corpus, selectedThemeId, themeTierFilter, learned, topicLearned, evalState.statusByLesson, profile.lockMode]);
+    const donorTarget=!plan.starterLesson&&!plan.foundationLesson?plan.matchingLessons.find(l=>!['verified','due'].includes(evalState.statusByLesson.get(l.id)??'locked')&&curriculumStatus.donorIssue(l)&&curriculumStatus.foundationFor(l)):null;
+    const donorRoute=donorTarget?curriculumStatus.foundationFor(donorTarget):null;
+    return { ...plan, all, donorRoute };
+  }, [corpus, selectedThemeId, themeTierFilter, learned, topicLearned, evalState.statusByLesson, profile.lockMode,curriculumStatus]);
   const themeSampleWords = themeMatches.all.slice(0, themeVisibleCount);
   const topicPathway=useMemo(()=>activePanel==='themes'&&activeTheme&&themeMatches.matchingLessons.length===0
     ?planTopicPathway(corpus,activeTheme.id,themeTierFilter,progress,profile.lockMode,{known:learned,standard:topicLearned,statuses:evalState.statusByLesson,full:themeMatches})
@@ -990,8 +993,8 @@ export function TableOfContentsSpread({
                   <strong>Bài #{lockedNotice.lesson.tu} {lockedNotice.kind === 'review-required' ? 'chờ kiểm định' : 'đang khóa'}</strong>
                   <span>{lockedNotice.reason}</span>
                 </div>
-                {lockedNotice.kind === 'prerequisite' && nextLesson && (
-                  <button type="button" className="bk-mini-btn is-accent" data-testid="btn-lock-foundation" onClick={() => onOpenLesson(nextLesson)}>Học bài nền tảng</button>
+                {lockedNotice.kind === 'prerequisite' && lockedFoundation && (
+                  <button type="button" className="bk-mini-btn is-accent" data-testid="btn-lock-foundation" onClick={() => onOpenLesson(lockedFoundation)}>{curriculumStatus.routeLabel(lockedNotice.lesson)}</button>
                 )}
                 {lockedNotice.kind === 'review-required' && curriculumStatus.verifiedReviewIds.length > 0 && (
                   <button type="button" className="bk-mini-btn is-accent" data-testid="btn-lock-review" onClick={() => { setReviewDeckMode('verified'); beginReviewPass(); navigatePanel('review'); }}>Ôn từ đã xác thực</button>
@@ -1013,7 +1016,7 @@ export function TableOfContentsSpread({
                   const isAvailable = st === 'available';
                   const isLocked = st === 'locked';
                   const lockKind = curriculumStatus.classify(lesson);
-                  const exposeVocabulary = lesson.w.every(id => learned.has(id)) && lockKind === 'available';
+                  const exposeVocabulary = lesson.w.every(id => learned.has(id)) && (lockKind === 'available'||isDone&&curriculumStatus.donorIssue(lesson));
                   const themeName = lesson.th && lessonMatchesTheme(corpus, lesson, lesson.th) ? themesList.find(th => th.id === lesson.th)?.nameVi : undefined;
                   return (
                     <button
@@ -1039,7 +1042,7 @@ export function TableOfContentsSpread({
                               return a.p ? `${a.p} (${gv})` : gv;
                             })
                             .filter(Boolean)
-                            .join(' · ') : lockKind === 'review-required' ? 'Đang chờ kiểm định nội dung' : lockKind === 'prerequisite' ? 'Cần đúng đơn vị nền tảng của bài' : 'Mở bài để bắt đầu học'}
+                            .join(' · ') : lockKind === 'review-required' ? 'Đang chờ kiểm định nội dung' : lockKind === 'prerequisite' ? (curriculumStatus.donorIssue(lesson)?'Cần thêm từ liên quan đã học':'Cần đúng đơn vị nền tảng của bài') : 'Mở bài để bắt đầu học'}
                         </span>
                         {themeName && exposeVocabulary && <span className="bk-lesson-theme">{themeName}</span>}
                       </span>
@@ -1224,7 +1227,11 @@ export function TableOfContentsSpread({
                     </button>
                   </div>
                 )}
-                {!themeMatches.starterLesson && !themeMatches.foundationLesson && themeMatches.pendingMatchingLessons > 0 && (
+                {!themeMatches.starterLesson&&!themeMatches.foundationLesson&&themeMatches.donorRoute&&<div className="bk-audit-summary" role="status" data-testid="theme-donor-readiness">
+                  Cần học thêm từ liên quan để đủ lựa chọn luyện tập. Bài liên quan này có thể không thuộc chủ đề; mục tiêu {activeTheme.nameVi} vẫn được giữ.
+                  <button type="button" className="bk-primary-cta" data-testid="btn-theme-donor" onClick={()=>onOpenLesson(themeMatches.donorRoute!,{id:activeTheme.id,tier:themeTierFilter})}>Học bài liên quan #{themeMatches.donorRoute.tu} <ArrowRight size={15}/></button>
+                </div>}
+                {!themeMatches.starterLesson && !themeMatches.foundationLesson && !themeMatches.donorRoute&&themeMatches.pendingMatchingLessons > 0 && (
                   <div className="bk-audit-summary" role="status" data-testid="theme-waiting" data-kind={curriculumStatus.kind}>
                     {themeMatches.structuralPendingLessons > 0 ? `${themeMatches.structuralPendingLessons} bài trọn chủ đề chờ kiểm định cấu thành. Các từ đã xác thực vẫn có thể ôn tập.` : 'Các bài trọn chủ đề chưa đủ điều kiện. Hãy học hoặc ôn nền tảng theo thứ tự.'}
                   </div>
@@ -1451,7 +1458,7 @@ export function TableOfContentsSpread({
                       </button> : <div className="bk-search-gate">
                         <span role="status">{curriculumStatus.lockMessage(lesson)}</span>
                         {foundation ? <button type="button" className="bk-mini-btn is-accent"
-                          onClick={() => onOpenLesson(foundation)}>Học bài nền tảng #{foundation.tu}</button>
+                          onClick={() => onOpenLesson(foundation)}>{curriculumStatus.routeLabel(lesson)} #{foundation.tu}</button>
                           : <span className="bk-pill-done">{lockKind === 'review-required' ? 'Chờ kiểm định' : 'Cần nền tảng'}</span>}
                       </div>}
                     </div>

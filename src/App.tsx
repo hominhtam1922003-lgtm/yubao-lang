@@ -43,7 +43,7 @@ import {
   accountSyncFailureMessage,
   type AuthSessionState,
 } from './core/authClient';
-import { setActiveProgressProfileId, getActiveProgressProfileId, storageKeyForLang, saveProgress, isCanonicalEnglishCorpus, confirmCanonicalEnglishCorpus, confirmCanonicalGermanCorpus } from './core/worldStore';
+import { setActiveProgressProfileId, getActiveProgressProfileId, storageKeyForLang, saveProgress, isCanonicalEnglishCorpus, confirmCanonicalEnglishCorpus, confirmCanonicalGermanCorpus,quizDonorReadinessForProgress,QUIZ_DONOR_REQUIRED } from './core/worldStore';
 import { registerCorpusAudioReview } from './core/audioReviewPolicy';
 import { stopHanziAudio } from './core/audio';
 import { CORPUS_REVISION, decodeReleaseCorpus } from './core/corpusRevision';
@@ -392,7 +392,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
 
   const { prevLesson, nextLesson } = useMemo(() => {
     if (!activeLesson || !corpus || !evalState) return { prevLesson: null, nextLesson: null };
-    const eligible = (l: CompiledLesson) => !studyGate(corpus, l, learned, evalState.statusByLesson);
+    const eligible = (l: CompiledLesson) => !studyGate(corpus, l, learned, evalState.statusByLesson)&&quizDonorReadinessForProgress(corpus,l,progress).ready;
     const idx = orderedLessons.findIndex((l) => l.id === activeLesson.id);
     if (currentPathway?.lessonId===activeLesson.id) return { prevLesson:null, nextLesson:null };
     if (replayMode) {
@@ -411,7 +411,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     const currentDone = ['verified','due'].includes(evalState.statusByLesson.get(activeLesson.id)??'locked');
     const next = currentDone ? orderedLessons.find(l=>l.id!==activeLesson.id&&!['verified','due'].includes(evalState.statusByLesson.get(l.id)??'locked')&&eligible(l))??null : null;
     return { prevLesson: prev, nextLesson: next };
-  }, [activeLesson, orderedLessons, corpus, evalState, learned, topicGoal, profile.lockMode, replayMode, currentPathway]);
+  }, [activeLesson, orderedLessons, corpus, evalState, learned, progress,topicGoal, profile.lockMode, replayMode, currentPathway]);
 
   useEffect(() => {
     if (view === 'lesson' && corpus && getCorpusMeta(corpus).lang===profile.lang && evalState && activeLesson &&
@@ -484,9 +484,9 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
     if (!isOwnerCurrent()||!corpus || !evalState || getCorpusMeta(corpus).lang!==profile.lang || getActiveProgressProfileId()!==profile.profileId || liveProfileRef.current.lang!==profile.lang) return;
     const freshProgress=loadProgress(profile.lang);
     const freshEval = evaluateLessons(corpus,freshProgress,profile.lockMode);
-    const issue = studyGate(corpus,lesson,verifiedStudyAtoms(corpus,freshProgress),freshEval.statusByLesson);
+    const issue = studyGate(corpus,lesson,verifiedStudyAtoms(corpus,freshProgress),freshEval.statusByLesson)??(!quizDonorReadinessForProgress(corpus,lesson,freshProgress).ready?QUIZ_DONOR_REQUIRED:null);
     if (issue) {
-      flashToast(issue);
+      flashToast(freshEval.lockReasonByLesson.get(lesson.id)??issue);
       return;
     }
     const isCompleted = ['verified', 'due'].includes(freshEval.statusByLesson.get(lesson.id) ?? 'locked');

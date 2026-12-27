@@ -29,7 +29,7 @@ import {
   type LessonVisualStatus,
 } from '../core/types';
 import {
-  buildZeroLeakQuiz,
+  buildZeroLeakQuiz,quizMasteredForLesson,curatedQuizDonorReadiness,QUIZ_DONOR_REQUIRED,
   exactTypedRecall,
   isCoverageSingletonTypedLesson,
   cleanShortGloss,
@@ -289,11 +289,14 @@ export function LessonSpread({
 
   // Practice phase on the right page
   const mastered = useMemo(() => verifiedStudyAtoms(corpus,progress), [corpus,progress]);
-  const quizMastered=useMemo(()=>{const standard=standardRecordedStudyAtoms(corpus,progress,mastered);for(const id of lesson.w.flatMap(id=>exactComponents(corpus,id)??[]))if(mastered.has(id))standard.add(id);return standard;},[corpus,progress,mastered,lesson]);
+  const quizMastered=useMemo(()=>quizMasteredForLesson(corpus,lesson,progress,mastered),[corpus,progress,mastered,lesson]);
   const baseQuestions = useMemo(
     () => buildZeroLeakQuiz(corpus, lesson, { ageGroup: profile.ageGroup, confusionPairs: progress.confusionPairs, masteredAtomIds: quizMastered }),
     [corpus, lesson, profile.ageGroup, progress.confusionPairs, quizMastered],
   );
+  const quizReady=baseQuestions.length>=lesson.w.length*2;
+  const quizBlockMessage=!curatedQuizDonorReadiness(corpus,lesson,quizMastered).ready?QUIZ_DONOR_REQUIRED:'Bài luyện chưa đủ câu hỏi đã kiểm định. Hãy quay lại mục lục.';
+  const quizBlockedControl=<div className="bk-lock-banner" role="status" data-testid="quiz-readiness-blocked"><span>{quizBlockMessage}</span><button type="button" className="bk-mini-btn" onClick={onBackToToc}>Quay lại mục lục</button></div>;
   const isInitDone = lesson.w.every((id) => mastered.has(id));
   const [phase, setPhase] = useState<'learn' | 'ready' | 'quiz' | 'done'>(() =>
     forceTeaching ? 'learn' : initialDraft?.phase ?? (isInitDone ? 'ready' : 'learn'),
@@ -729,7 +732,7 @@ export function LessonSpread({
 
   const startPractice = () => {
     if (!lesson.w.every((id) => lockedWords[id] || mastered.has(id))) return;
-    if (baseQuestions.length < lesson.w.length * 2) return;
+    if (baseQuestions.length < lesson.w.length * 2) {setMobilePane('practice');return;}
     setPeekDuringQuiz(false);
     cancelMicSession();
     setMobilePane('practice');
@@ -1734,7 +1737,7 @@ export function LessonSpread({
 
         {/* Mobile CTA to move to right practice page */}
         <div className="bk-mobile-next-pane">
-          <button
+          {phase!=='learn'&&!quizReady?quizBlockedControl:<button
             type="button"
             className="bk-primary-cta"
             data-testid="btn-mobile-next-pane"
@@ -1747,7 +1750,7 @@ export function LessonSpread({
             }}
           >
             {phase === 'learn' ? 'Sang khóa chữ đang học' : 'Sang trang luyện tập'} <ArrowRight size={16} />
-          </button>
+          </button>}
         </div>
 
         <div className="bk-page-foot">
@@ -1902,7 +1905,7 @@ export function LessonSpread({
                         </span>
                         <ArrowRight size={16} />
                       </MagneticButton>
-                    ) : (
+                    ) : !quizReady ? quizBlockedControl : (
                       <MagneticButton
                         type="button"
                         className="bk-primary-cta is-hero"
@@ -2016,7 +2019,7 @@ export function LessonSpread({
                   : 'Mỗi từ ghép được kiểm tra các đơn vị cấu thành đã xác thực trước khi giao bài.'}
               </div>
 
-              <MagneticButton
+              {!quizReady?quizBlockedControl:<MagneticButton
                 type="button"
                 className="bk-primary-cta is-hero"
                 data-testid="btn-start-quiz"
@@ -2027,7 +2030,7 @@ export function LessonSpread({
               >
                 <span>{isPreviouslyDone ? 'Làm lại bài luyện phản xạ' : `Bắt đầu luyện phản xạ (${baseQuestions.length} câu)`}</span>
                 <ArrowRight size={16} />
-              </MagneticButton>
+              </MagneticButton>}
             </div>
           </div>
         )}
@@ -2433,9 +2436,9 @@ export function LessonSpread({
                 </>
               )}
               <div className="bk-done-secondary">
-                <button type="button" className="bk-mini-btn" onClick={startPractice}>
+                {quizReady?<button type="button" className="bk-mini-btn" onClick={startPractice}>
                   <RotateCcw size={14} /> Ôn lại trang này
-                </button>
+                </button>:quizBlockedControl}
                 <button type="button" className="bk-mini-btn" onClick={onBackToToc}>
                   <List size={14} /> {returnToTopic?'Quay lại chủ đề':'Về Mục lục'}
                 </button>

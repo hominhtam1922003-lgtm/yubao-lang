@@ -9,7 +9,7 @@ const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 const source=read('tests/fixtures/ja-lexical-phase8-public.json'),ledger=source,load=()=>read('public/data/ja-world-compiled.json');
 async function mod(entry){const out=await build({entryPoints:[entry],bundle:true,format:'esm',platform:'node',write:false});return import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'))}
 const {exactComponents,lessonPrerequisiteIssue,studyGate,inspectSentence,isUsableExample,planThemeLessons,correctedSenseKey}=await mod('src/core/lessonIntegrity.ts');
-const {evaluateLessons,buildZeroLeakQuiz}=await mod('src/core/worldStore.ts');
+const {evaluateLessons,buildZeroLeakQuiz,quizMasteredForLesson,quizDonorReadinessForProgress,QUIZ_DONOR_REQUIRED}=await mod('src/core/worldStore.ts');
 const {buildExamPlan}=await mod('src/core/examEngine.ts');
 const snap=(known=[],done=[],xp=4321)=>({verifiedAtoms:[...known],provisionalAtoms:[],demotedAtoms:[],completedLessonIds:done,bookmarkedAtoms:[],blitzRings:[],fsrsDueByAtom:{},xp,activeDates:[],todayDate:'',todayLessons:0});
 test('Phase8 exact source 16 independent lexical atoms, four unsafe sibling relations held, old reading, raw example and clip retained',()=>{
@@ -51,13 +51,19 @@ test('Fresh or completed-only profiles cannot jump; ideal earlier study opens ac
  const d=load();
  for(const g of source.groups){
   const neo=d.lessons.find(l=>l.id===(g.newId??g.old)),fake=snap([],[g.old,neo.id]);
-  assert.equal(studyGate(d,neo,new Set(),evaluateLessons(d,fake,'ring-wave').statusByLesson),null);assert.notEqual(evaluateLessons(d,fake,'ring-wave').statusByLesson.get(neo.id),'verified');
+  const cold=evaluateLessons(d,fake,'ring-wave'),coldKnown=quizMasteredForLesson(d,neo,fake);
+  // Completed IDs alone were already not mastery. A curated group without genuine related donor meanings must now remain closed, rather than open to a zero-question exercise.
+  assert.equal(lessonPrerequisiteIssue(d,neo,new Set()),null,neo.id);
+  assert.equal(cold.statusByLesson.get(neo.id),'locked',neo.id);assert.equal(cold.lockReasonByLesson.get(neo.id),QUIZ_DONOR_REQUIRED,neo.id);
+  assert.ok(studyGate(d,neo,new Set(),cold.statusByLesson),neo.id);assert.notEqual(cold.statusByLesson.get(neo.id),'verified');
+  assert.equal(quizDonorReadinessForProgress(d,neo,fake).ready,false,neo.id);assert.equal(buildZeroLeakQuiz(d,neo,{ageGroup:'adult',masteredAtomIds:coldKnown}).length,0,neo.id);
   const before=d.lessons.slice(0,d.lessons.indexOf(neo)),known=new Set(),done=[];
   for(const l of before){if(!lessonPrerequisiteIssue(d,l,known)){l.w.forEach(k=>known.add(k));done.push(l.id)}}
   const p=snap(known,done);p.reassessedSenseKeys=[...known].filter(id=>d.atoms[id].senseReview==='corrected-meaning-needs-reassessment').map(id=>correctedSenseKey(id,d.atoms[id]));const s=evaluateLessons(d,p,'ring-wave');assert.equal(studyGate(d,neo,known,s.statusByLesson),null,neo.id);assert.equal(s.nextActiveLesson?.id,neo.id);
   const theme=planThemeLessons(d,'food',known,s.statusByLesson,'ring-wave');assert.equal(theme.starterLesson?.id,neo.id);
-  const quiz=buildZeroLeakQuiz(d,neo,{ageGroup:'adult',masteredAtomIds:known});assert.equal(quiz.length,neo.w.length*2,neo.id);
-  for(const q of quiz){const a=d.atoms[q.atomId];assert.ok(q.options.length>=3,q.atomId+' insufficient choices');assert.ok(q.options.every(o=>o.value===q.atomId||known.has(o.value)&&a.studyDistractors.includes(o.value)));assert.ok(q.kind!=='compose-word'&&q.kind!=='context-cloze');}
+  const actualKnown=quizMasteredForLesson(d,neo,p);assert.equal(quizDonorReadinessForProgress(d,neo,p).ready,true,neo.id);
+  const quiz=buildZeroLeakQuiz(d,neo,{ageGroup:'adult',masteredAtomIds:actualKnown});assert.equal(quiz.length,neo.w.length*2,neo.id);
+  for(const q of quiz){const a=d.atoms[q.atomId];assert.ok(q.options.length>=3,q.atomId+' insufficient choices');assert.ok(q.options.every(o=>o.value===q.atomId||known.has(o.value)&&actualKnown.has(o.value)&&a.studyDistractors.includes(o.value)));assert.ok(q.kind!=='compose-word'&&q.kind!=='context-cloze');}
  }
 });
 test('Existing IDs, old full-group completion, bookmarks and XP remain; 4 residual false relations fail closed even with former mastery',()=>{

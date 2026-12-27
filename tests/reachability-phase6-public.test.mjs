@@ -13,7 +13,7 @@ const source=read('tests/fixtures/reachability-phase6-public.json'),ledger=sourc
 const load=l=>read('public/data/'+l+'-world-compiled.json');
 async function mod(entry){const out=await build({entryPoints:[entry],bundle:true,format:'esm',platform:'node',write:false});return import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'))}
 const {exactComponents,lessonPrerequisiteIssue,atomStructuralIssue,correctedSenseKey,studyGate,isUsableExample,inspectSentence,planThemeLessons}=await mod('src/core/lessonIntegrity.ts');
-const {buildZeroLeakQuiz,evaluateLessons}=await mod('src/core/worldStore.ts');
+const {buildZeroLeakQuiz,evaluateLessons,quizMasteredForLesson,quizDonorReadinessForProgress,QUIZ_DONOR_REQUIRED}=await mod('src/core/worldStore.ts');
 const {getExamAtomAudioPath}=await mod('src/core/examEngine.ts');
 const snap=(known,done=[],xp=1234)=>({verifiedAtoms:[...known],provisionalAtoms:[],demotedAtoms:[],completedLessonIds:done,bookmarkedAtoms:[],blitzRings:[],fsrsDueByAtom:{},xp,activeDates:[],todayDate:'',todayLessons:0});
 test('Phase6 exact evidence-backed 19 previously existing atom IDs, no duplicate membership or unsafe examples',()=>{
@@ -37,7 +37,14 @@ test('Cross-rank A2 lexical moves preserve returning mastery and old ID/bookmark
   const d=load(q.lang),l=d.lessons.find(x=>x.id===q.lessonId),old=d.lessons.find(x=>x.id===q.oldLesson);
   assert.ok(d.lessons.filter(x=>x.r<q.ring).every(x=>!x.br?.includes(q.id)),q.id+' earlier bridge points forward');
   assert.ok(Object.values(d.atoms).filter(a=>a.parts?.includes(q.id)).every(a=>a.r>=q.ring&&a.t>q.tier),q.id+' earlier literal dependence');
-  const fresh=snap([],[q.oldLesson,l.id]);assert.equal(evaluateLessons(d,fresh,'ring-wave').statusByLesson.get(l.id),'available');
+  const fresh=snap([],[q.oldLesson,l.id]),cold=evaluateLessons(d,fresh,'ring-wave');
+  assert.equal(cold.statusByLesson.get(l.id),'locked',q.id);assert.equal(cold.lockReasonByLesson.get(l.id),QUIZ_DONOR_REQUIRED,q.id);
+  assert.equal(quizDonorReadinessForProgress(d,l,fresh).ready,false,q.id);assert.equal(buildZeroLeakQuiz(d,l,{masteredAtomIds:quizMasteredForLesson(d,l,fresh)}).length,0,q.id);
+  const known=new Set(),done=[];for(const prior of d.lessons.slice(0,d.lessons.indexOf(l)))if(!lessonPrerequisiteIssue(d,prior,known)){prior.w.forEach(id=>known.add(id));done.push(prior.id);}
+  const genuine={...snap(known,done),reassessedSenseKeys:[...known].filter(id=>d.atoms[id].senseReview==='corrected-meaning-needs-reassessment').map(id=>correctedSenseKey(id,d.atoms[id]))};
+  const active=evaluateLessons(d,genuine,'ring-wave'),actualKnown=quizMasteredForLesson(d,l,genuine);
+  assert.equal(quizDonorReadinessForProgress(d,l,genuine).ready,true,q.id);assert.equal(studyGate(d,l,known,active.statusByLesson),null,q.id);assert.equal(active.nextActiveLesson?.id,l.id);
+  const quiz=buildZeroLeakQuiz(d,l,{ageGroup:'adult',masteredAtomIds:actualKnown});assert.equal(quiz.length,2,q.id);assert.ok(quiz.every(z=>z.options.every(o=>o.value===q.id||actualKnown.has(o.value)&&q.studyDistractors.includes(o.value))),q.id+' unrelated options');
   const returned=snap([q.id],[q.oldLesson],1234);returned.bookmarkedAtoms=[q.id];const before=JSON.stringify(returned);
   assert.equal(evaluateLessons(d,returned,'ring-wave').statusByLesson.get(l.id),'verified');assert.equal(JSON.stringify(returned),before);
   assert.equal(lessonPrerequisiteIssue(d,l,new Set()),null,'independent new rank has no structural blocker');
@@ -77,11 +84,22 @@ test('A2 independent lexical item unlocks after genuine valid A1 mastery in a sm
   {id:'valid-a1',r:1,t:1,u:1,tu:1,w:['nationality'],br:[]},
   {id:'valid-a2',r:2,t:1,u:2,tu:1,w:['wonderful'],br:[]}
  ]};
+ // The historical two-word subset deliberately omits both curated donor sets. It is structurally independent but cannot produce honest practice, even with an old completed A1 ID.
  const after=snap(['nationality'],['valid-a1'],1234),before=JSON.stringify(after);
- assert.equal(evaluateLessons(fixture,snap([]),'ring-wave').statusByLesson.get('valid-a2'),'available');
- assert.equal(evaluateLessons(fixture,after,'ring-wave').statusByLesson.get('valid-a2'),'active');
- assert.equal(studyGate(fixture,fixture.lessons[1],new Set(['nationality']),evaluateLessons(fixture,after,'ring-wave').statusByLesson),null);
+ for(const p of [snap([]),after]){
+  const state=evaluateLessons(fixture,p,'ring-wave');assert.equal(state.statusByLesson.get('valid-a2'),'locked');
+  assert.equal(state.lockReasonByLesson.get('valid-a2'),QUIZ_DONOR_REQUIRED);assert.equal(lessonPrerequisiteIssue(fixture,fixture.lessons[1],new Set(p.verifiedAtoms)),null);
+  assert.equal(quizDonorReadinessForProgress(fixture,fixture.lessons[1],p).ready,false);assert.equal(buildZeroLeakQuiz(fixture,fixture.lessons[1],{masteredAtomIds:quizMasteredForLesson(fixture,fixture.lessons[1],p)}).length,0);
+ }
  assert.equal(JSON.stringify(after),before);assert.ok(!after.verifiedAtoms.includes('wonderful'));
+ // Preserve the rank-independence oracle separately with two complete real canonical uncurated groups (no removing curated metadata or fabricating donors).
+ const a1=d.lessons.find(l=>l.id==='r1-t1-u1'),a2=d.lessons.find(l=>l.id==='r2-t1-u264');assert.deepEqual(a1.w,['air','port','sun']);assert.deepEqual(a2.w,['borrow','lend','airline']);
+ const simple={...d,atoms:Object.fromEntries([...a1.w,...a2.w].map(id=>[id,d.atoms[id]])),lessons:[a1,a2]};
+ assert.ok([...a1.w,...a2.w].every(id=>!simple.atoms[id].studyDistractors));assert.equal(lessonPrerequisiteIssue(simple,a2,new Set()),null);
+ const valid=snap(a1.w,[a1.id],1234),unchanged=JSON.stringify(valid),cold=evaluateLessons(simple,snap([]),'ring-wave'),warm=evaluateLessons(simple,valid,'ring-wave');
+ assert.equal(cold.statusByLesson.get(a2.id),'available');assert.equal(warm.statusByLesson.get(a2.id),'active');assert.equal(studyGate(simple,a2,new Set(a1.w),warm.statusByLesson),null);
+ const quiz=buildZeroLeakQuiz(simple,a2,{masteredAtomIds:quizMasteredForLesson(simple,a2,valid)});assert.equal(quiz.length,6);assert.ok(quiz.every(q=>q.options.every(o=>[...a1.w,...a2.w].includes(o.value))));
+ assert.equal(JSON.stringify(valid),unchanged);assert.ok(a2.w.every(id=>!valid.verifiedAtoms.includes(id)));
 });
 
 
