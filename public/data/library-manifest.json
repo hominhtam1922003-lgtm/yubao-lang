@@ -1,10 +1,10 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2026-12-26T22:50:41.386Z",
+  "generatedAt": "2026-12-27T01:04:31.832Z",
   "languageCount": 8,
   "totalAtoms": 30459,
   "totalLessons": 10196,
-  "totalBytes": 14824141,
+  "totalBytes": 14824294,
   "verificationPolicy": {
     "automatedChecked": 30459,
     "themePendingVerification": 12450,
@@ -12,7 +12,7 @@
     "note": "Storage/declared graph checks and component declarations are not semantic, native pronunciation, or mastery certification.",
     "expertReviewed": 0,
     "needsHumanReview": 30459,
-    "audioSource": "TTS_GENERATED (Microsoft Neural + Speechify + offline Kokoro/Piper) plus 877 attributed human recordings; 0 native-reviewed"
+    "audioSource": "TTS_GENERATED (Microsoft Neural + Speechify + offline Kokoro/Piper) plus 878 attributed human recordings; 0 native-reviewed"
   },
   "languages": [
     {
@@ -39,8 +39,8 @@
         "3": 805,
         "4": 583
       },
-      "bytes": 6283368,
-      "sha256": "608360dbab16c42fda3608729c7837491f3a17b000474beec124cc1c68817e70",
+      "bytes": 6283521,
+      "sha256": "ba4a842abe95345c6f9379004628354c2923f034a1ab59a0fb3c4b92fe3361ce",
       "compositionPending": {
         "pendingAtoms": 0,
         "missingDeclaredAtoms": 0,
@@ -54,7 +54,7 @@
       "missingExamples": 0,
       "audioPendingReview": 0,
       "audioMachineTextVerifiedPendingNative": 3,
-      "audioHumanTextVerifiedPendingNative": 868,
+      "audioHumanTextVerifiedPendingNative": 869,
       "readingReferences": 0,
       "sensePendingReview": 0,
       "verificationLevels": {
@@ -65,11 +65,11 @@
         "needsHumanReview": 13345
       },
       "audioProvenance": {
-        "ttsGenerated": 12477,
-        "ttsMicrosoftNeural": 3015,
+        "ttsGenerated": 12476,
+        "ttsMicrosoftNeural": 3014,
         "ttsSpeechify": 9462,
         "ttsOffline": 0,
-        "humanRecorded": 868,
+        "humanRecorded": 869,
         "nativeReviewed": 0
       },
       "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS/attributed human audio review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"

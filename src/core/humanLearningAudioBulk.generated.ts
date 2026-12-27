@@ -7811,5 +7811,14 @@ export const BULK_HUMAN_LEARNING = [
     "addLead": 0,
     "addTail": 0,
     "lang": "zh"
+  },
+  {
+    "id": "您",
+    "locale": "zh-cn",
+    "path": "/audio/v1/zh/words/57088f1ccffba18e6339.mp3?v=human-57088f1ccffb",
+    "retired": "/audio/v1/zh/words/bc9e881bcec6975f0a51.mp3",
+    "addLead": 0,
+    "addTail": 0,
+    "lang": "zh"
   }
 ] as const;

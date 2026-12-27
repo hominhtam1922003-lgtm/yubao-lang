@@ -1,0 +1,402 @@
+{
+  "base": "f6db85a9f6365a81ad404a2c3c0f1e8ceb3e6c89",
+  "languages": {
+    "zh": {
+      "beforeSHA": "608360dbab16c42fda3608729c7837491f3a17b000474beec124cc1c68817e70",
+      "afterSHA": "ba4a842abe95345c6f9379004628354c2923f034a1ab59a0fb3c4b92fe3361ce"
+    }
+  },
+  "entries": [
+    {
+      "lang": "zh",
+      "id": "您",
+      "action": "replace",
+      "reason": "human-preference",
+      "before": {
+        "t": 1,
+        "r": 2,
+        "p": "nín",
+        "v": "ngài, ông/bà, anh/chị (kính ngữ)",
+        "hv": "Nâm",
+        "rad": "心",
+        "a": "/audio/v1/zh/words/bc9e881bcec6975f0a51.mp3?v=ms70",
+        "mc": "free",
+        "prod": 1,
+        "up": [
+          "辛苦您了"
+        ],
+        "th": [
+          "greet"
+        ],
+        "mn": "你 (bạn) đặt trên 心 (lòng) = kính trọng",
+        "ex": [
+          "请问您要喝茶还是喝水？",
+          "qǐng wèn nín yào hē chá hái shi hē shuǐ?",
+          "Xin hỏi ngài muốn uống trà hay uống nước ạ?"
+        ]
+      },
+      "oldRecord": {
+        "relPath": "/audio/v1/zh/words/bc9e881bcec6975f0a51.mp3",
+        "lang": "zh",
+        "atomId": "您",
+        "purpose": "word",
+        "voiceId": "nanxu",
+        "model": "simba-3.5",
+        "bytes": 6573,
+        "sha256": "5148948979dd489a115a5befb4b61401e7933e28405ecad9b0a963678ed75c86",
+        "billableChars": 1,
+        "status": "ok",
+        "trimmed": "trimmed-padded",
+        "provenanceStatus": "legacy-metadata-unverified",
+        "observedProviderTag": "microsoft"
+      },
+      "record": {
+        "relPath": "/audio/v1/zh/words/57088f1ccffba18e6339.mp3",
+        "lang": "zh",
+        "locale": "zh-CN",
+        "atomId": "您",
+        "purpose": "word",
+        "audioText": "您",
+        "expectedPronunciation": "nín",
+        "provider": "wei-gao-human",
+        "humanRecorded": true,
+        "aiGenerated": false,
+        "sourceRecordingTitle": "File:Zh-nín.ogg",
+        "speakerAttribution": "Wei Gao, Vion Nicolas",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Zh-n%C3%ADn.ogg",
+        "sourceDownloadURL": "https://upload.wikimedia.org/wikipedia/commons/5/56/Zh-n%C3%ADn.ogg",
+        "sourcePublishedSHA1": "dbbef86798576ebbab5b22c0cfa035e3554867cb",
+        "sourceSHA256": "d897f7e1cc47a897bc7510700e4643656deb314dd8e4626b387b1bde2d389fa0",
+        "sourceBytes": 12682,
+        "sourceLicense": "CC BY 2.0 fr",
+        "sourceLicenseURL": "https://creativecommons.org/licenses/by/2.0/fr/deed.en",
+        "sourceLicenseNote": "CC BY 2.0 fr",
+        "sourceLocaleEvidence": "Exact published Mandarin source filename and unique CC-CEDICT lexical reading; no independently certified native accent.",
+        "attribution": "Shtooka Base Audio Libre de Mots Chinois 2006 Wei Gao/Vion Nicolas (CC BY 2.0 France); metadata exact word and pinyin, documented male Beijing; https://commons.wikimedia.org/wiki/File:Zh-n%C3%ADn.ogg; https://creativecommons.org/licenses/by/2.0/fr/deed.en; changes: original tempo, gain, outer silence crop as needed and 150/200ms padding; source terms retained. No endorsement implied.",
+        "modifications": {
+          "tempo": 1,
+          "noPitchShift": true,
+          "gainDb": -8.28,
+          "cropStartSample": 0,
+          "cropEndSample": 35721,
+          "padHeadMs": 150,
+          "padTailMs": 200,
+          "encoding": "MP3; original-tempo sample-copy before static gain"
+        },
+        "sha256": "57088f1ccffba18e633930b25ba335fe63e78a7da4f0f2e838b112c33e5465ef",
+        "bytes": 19688,
+        "durationSeconds": 1.16,
+        "headSilenceSeconds": 0.35,
+        "tailSilenceSeconds": 0.33999999999999997,
+        "lufsI": -20.47,
+        "truePeakDb": -9.47,
+        "clippedRatio": 0,
+        "status": "ok",
+        "trimmed": "human-original-tempo-level-outer-silence-padded",
+        "nativeReviewed": false,
+        "reviewStatus": "NEEDS_HUMAN_REVIEW",
+        "transcriptVerification": {
+          "status": "VERIFIED_EXACT_TEXT_TWO_OFFLINE_MODELS",
+          "noPrompt": true,
+          "nativeAccentToneVerified": false,
+          "characterIdentityCertified": false,
+          "rawAndNormalized": [
+            {
+              "stage": "original",
+              "model": "base",
+              "transcript": "您"
+            },
+            {
+              "stage": "final",
+              "model": "base",
+              "transcript": "您"
+            },
+            {
+              "stage": "original",
+              "model": "small",
+              "transcript": "您"
+            },
+            {
+              "stage": "final",
+              "model": "small",
+              "transcript": "您"
+            }
+          ],
+          "mandarinEvidenceStatus": "isolated-f0-corroboration-v1",
+          "syllableToneCertified": false
+        }
+      },
+      "evidence": {
+        "sourceSHA256": "d897f7e1cc47a897bc7510700e4643656deb314dd8e4626b387b1bde2d389fa0",
+        "finalSHA256": "57088f1ccffba18e633930b25ba335fe63e78a7da4f0f2e838b112c33e5465ef",
+        "exactOrthography": true,
+        "readingSenseChecked": true,
+        "licenseChecked": true,
+        "localeChecked": true,
+        "noRepeatRaw": true,
+        "noRepeatFinal": true,
+        "noTrailingSpeech": true,
+        "noCut": true,
+        "localeEvidenceRef": "https://commons.wikimedia.org/wiki/File:Zh-n%C3%ADn.ogg",
+        "lexicalEvidenceRef": "CC-CEDICT exact unique lexical reading in frozen metadata queue",
+        "qaReportSHA256": "f443355c28823dab84d5ba7795bc2a220ead62b45067c7ed10724701dae5c5f0",
+        "disposition": "strict-two-model-human-source"
+      },
+      "mandarinSourceRow": {
+        "atomId": "您",
+        "text": "您",
+        "pinyin": "nín",
+        "numberedPinyin": "nin2",
+        "dictionaryPinyinAlternatives": [
+          "nin2"
+        ],
+        "dictionaryExact": true,
+        "dictionaryUniqueReading": true,
+        "meaningVI": "ngài, ông/bà, anh/chị (kính ngữ)",
+        "tier": 1,
+        "ring": 2,
+        "lesson": {
+          "lessonId": "zh:r2:t1:u227",
+          "u": 227,
+          "r": 2,
+          "t": 1
+        },
+        "oldAudioUrl": "/audio/v1/zh/words/bc9e881bcec6975f0a51.mp3?v=ms70",
+        "oldSha256": "5148948979dd489a115a5befb4b61401e7933e28405ecad9b0a963678ed75c86",
+        "oldBytes": 6573,
+        "flags": {},
+        "sourceBytes": 12682,
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/5/56/Zh-n%C3%ADn.ogg",
+        "sourceAuthor": "Yue Tan, Nicolas Vion, Hugo Pierre Lopez",
+        "sourceLicense": "CC BY-SA 4.0 (Audio-CMN compiled dataset citation; original Shtooka Yue Tan CC BY-SA3 as applicable)",
+        "rank": [
+          1,
+          0,
+          0,
+          227,
+          "您"
+        ],
+        "sourcePublishedSHA1": "dbbef86798576ebbab5b22c0cfa035e3554867cb",
+        "sourceDistinctFromHeld": true,
+        "priorHeldSourceSHA": "60daf0a28534b5317b1cd0816184f871e04c4c0c5246dff114b5d49d4ad7d892",
+        "priorHeldFinalSHA": "350d3fb5bab340a30d1979693390dcbab0a957a8cf05f15f94c465a938f57db4"
+      },
+      "mandarinToneEvidence": {
+        "method": "isolated-f0-corroboration-v1",
+        "evidenceRef": "QA SHA256 f443355c28823dab84d5ba7795bc2a220ead62b45067c7ed10724701dae5c5f0",
+        "extractorVersion": "moc normalized-autocorrelation 10ms + moc-target-blind-articulatory-full-f0-v2",
+        "independentOfTextASR": true,
+        "rawSourceSHA256": "d897f7e1cc47a897bc7510700e4643656deb314dd8e4626b387b1bde2d389fa0",
+        "finalSHA256": "57088f1ccffba18e633930b25ba335fe63e78a7da4f0f2e838b112c33e5465ef",
+        "exactPublishedSourceSHA1Verified": true,
+        "dualRawFinalASRPassed": true,
+        "noArtifactRawFinal": true,
+        "syllableWindowIndependentlyLocated": true,
+        "lexicalReading": "nin2",
+        "raw": {
+          "noExtraSyllables": true,
+          "uncertain": false,
+          "syllableWindowSeconds": 0.5,
+          "f0Hz": [
+            126,
+            142.9,
+            132.2,
+            128,
+            125,
+            124,
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130.1,
+            131.1,
+            131.1,
+            132.2,
+            133.3,
+            133.3,
+            133.3,
+            133.3,
+            134.5,
+            135.6,
+            136.8,
+            137.9,
+            139.1,
+            140.4,
+            141.6,
+            144.1,
+            146.8,
+            149.5,
+            155.3,
+            160,
+            166.7,
+            170.2,
+            177.8,
+            181.8,
+            186,
+            190.5,
+            195.1,
+            197.5,
+            202.5,
+            205.1,
+            207.8,
+            207.8,
+            207.8,
+            207.8,
+            205.1,
+            202.5,
+            200,
+            210.5
+          ],
+          "mainSpan": [
+            0.19,
+            0.7
+          ],
+          "t0": 19,
+          "t1": 68,
+          "frameCount": 50,
+          "voicedCoverage": 1,
+          "allReliableFramesRetained": true,
+          "islandFeatures": [
+            {
+              "span": [
+                0.19,
+                0.7
+              ],
+              "duration": 0.51,
+              "zcr": 0.030028189729133473,
+              "spectralCentroidHz": 200.7030851417764,
+              "highBandRatio": 0.002977223130807114,
+              "rmsDb": -9.271373748779297,
+              "reliableF0Frames": 50
+            }
+          ],
+          "repeatCorrelation": 0.20790165662765503,
+          "leading": 0.19,
+          "trailing": 0.20000000000000007
+        },
+        "final": {
+          "noExtraSyllables": true,
+          "uncertain": false,
+          "syllableWindowSeconds": 0.48,
+          "f0Hz": [
+            142.9,
+            132.2,
+            128,
+            125,
+            124,
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130.1,
+            131.1,
+            131.1,
+            132.2,
+            133.3,
+            133.3,
+            133.3,
+            133.3,
+            134.5,
+            135.6,
+            136.8,
+            137.9,
+            139.1,
+            140.4,
+            141.6,
+            144.1,
+            146.8,
+            149.5,
+            155.3,
+            160,
+            166.7,
+            170.2,
+            177.8,
+            181.8,
+            186,
+            190.5,
+            195.1,
+            197.5,
+            202.5,
+            205.1,
+            207.8,
+            207.8,
+            207.8,
+            207.8,
+            205.1,
+            202.5,
+            200
+          ],
+          "mainSpan": [
+            0.35,
+            0.82
+          ],
+          "t0": 35,
+          "t1": 82,
+          "frameCount": 48,
+          "voicedCoverage": 1,
+          "allReliableFramesRetained": true,
+          "islandFeatures": [
+            {
+              "span": [
+                0.35,
+                0.82
+              ],
+              "duration": 0.47,
+              "zcr": 0.02859422795584519,
+              "spectralCentroidHz": 201.3238920815553,
+              "highBandRatio": 0.0029918382388766846,
+              "rmsDb": -17.639387130737305,
+              "reliableF0Frames": 48
+            }
+          ],
+          "repeatCorrelation": 0.20064909756183624,
+          "leading": 0.35,
+          "trailing": 0.33999999999999997
+        }
+      },
+      "after": {
+        "t": 1,
+        "r": 2,
+        "p": "nín",
+        "v": "ngài, ông/bà, anh/chị (kính ngữ)",
+        "hv": "Nâm",
+        "rad": "心",
+        "a": "/audio/v1/zh/words/57088f1ccffba18e6339.mp3?v=human-57088f1ccffb",
+        "mc": "free",
+        "prod": 1,
+        "up": [
+          "辛苦您了"
+        ],
+        "th": [
+          "greet"
+        ],
+        "mn": "你 (bạn) đặt trên 心 (lòng) = kính trọng",
+        "ex": [
+          "请问您要喝茶还是喝水？",
+          "qǐng wèn nín yào hē chá hái shi hē shuǐ?",
+          "Xin hỏi ngài muốn uống trà hay uống nước ạ?"
+        ],
+        "audioVerification": "human-recorded-text-verified-needs-native-review",
+        "retiredAudioPaths": [
+          "/audio/v1/zh/words/bc9e881bcec6975f0a51.mp3"
+        ]
+      }
+    }
+  ],
+  "oldManifestSHA": "c2c91d3b5c3b34964c5db7cc86bb7030cbae817226cf1a6fb0258edade050cc5",
+  "oldManifestFileSHA": "522d74902a0fa83640b4c2a0094f9dd14cd72ec398216096b2e211f3d270e2cf",
+  "oldManifestEntriesSHA": "3cd4ed0af51b6b6fd41b4b36fbce10bf02818af7d8f1e8a31625c1ca10f66d6e",
+  "newManifestSHA": "df99f964f48a551b897f88ccea3d0f7b1549126974f69be29573e98005381cb8",
+  "oldHeader": {
+    "totalFiles": 33426,
+    "trimmedFiles": 31326,
+    "updatedAt": "2026-12-26T22:26:18Z"
+  },
+  "publicNewManifestFileSHA": "543fa654a9ee054cc429cd42b1ea951174b2b90d4ebe3baa1d720fb80863ea6d",
+  "sourceRepoCommit": "16996cc5f9e033c48aaefc74cf019426a9a19144",
+  "sourceProofSHA256": "7772caf83ac4006aff88f384e325c0f851719ad307de70e428e1d26c0240a397"
+}
