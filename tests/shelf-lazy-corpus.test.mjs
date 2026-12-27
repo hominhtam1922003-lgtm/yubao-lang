@@ -56,3 +56,54 @@ test('late shared responses never install stale profile, locale or shelf',()=>{
  assert.match(effect,/return \(\) => \{ subscribed = false; \}/);
  assert.match(app,/profile\.bookOpened \? profile\.resumeOnReload&&profile\.lastLessonId\?'lesson':'toc' : 'shelf'/);
 });
+
+// Exercise the actual library component handlers with synthetic hooks/pointer
+// events. Real browser native keyboard event generation and touch capture are
+// checked separately in the device matrix, not claimed from these fixtures.
+const shelfBundle=await build({stdin:{contents:"export * from './src/book/LibraryBookshelfIntro';",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node',jsx:'automatic',loader:{'.css':'empty'},define:{'import.meta.env.BASE_URL':'"/"'},plugins:[{name:'shelf-input-hooks',setup(b){
+ b.onResolve({filter:/^react$/},a=>a.importer.endsWith('LibraryBookshelfIntro.tsx')?{path:'shelf-hooks',namespace:'shelf-test'}:null);
+ b.onLoad({filter:/^shelf-hooks$/,namespace:'shelf-test'},()=>({loader:'js',contents:`
+ export function useState(init){const h=globalThis.__shelfFixture,i=h.si++;if(!(i in h.state))h.state[i]=typeof init==='function'?init():init;return [h.state[i],v=>h.state[i]=typeof v==='function'?v(h.state[i]):v];}
+ export function useRef(init){const h=globalThis.__shelfFixture,i=h.ri++;if(!h.refs[i])h.refs[i]={current:init};return h.refs[i];}
+ export function useEffect(){}
+ `}));
+ b.onResolve({filter:/^\.\.\/core\/pageSound$/},a=>a.importer.endsWith('LibraryBookshelfIntro.tsx')?{path:'sound-stub',namespace:'shelf-test'}:null);
+ b.onLoad({filter:/^sound-stub$/,namespace:'shelf-test'},()=>({loader:'js',contents:`export const playPageFlipSound=()=>{};`}));
+}}]});
+const {LibraryBookshelfIntro}=await import('data:text/javascript;base64,'+Buffer.from(shelfBundle.outputFiles[0].text).toString('base64'));
+function shelfFixture(portal3dEnabled=true){
+ const h={state:[],refs:[],si:0,ri:0,picks:[],prefetch:[],timers:[],captured:new Set()};
+ globalThis.window={matchMedia:()=>({matches:false}),setTimeout:cb=>h.timers.push(cb)};
+ const stats=Object.fromEntries(['zh','en','en-AU','ja','ko','th','de','fr'].map(id=>[id,{lessons:0,xp:0,due:0,validated:true}]));
+ const props={profile:{lang:'zh',portal3dEnabled,deskAmbiance:'morning',foleyEnabled:false},progressByLang:stats,onToggleFoley(){},onTogglePortal3d(){},onToggleAmbiance(){},onPickBook:x=>h.picks.push(x),onPrefetchBook:x=>h.prefetch.push(x)};
+ const render=()=>{globalThis.__shelfFixture=h;h.si=h.ri=0;const root=LibraryBookshelfIntro(props);const nodes=[];const visit=x=>{if(Array.isArray(x)){x.forEach(visit);return;}if(x?.props){nodes.push(x);visit(x.props.children);}};visit(root);return nodes;};
+ const get=(id)=>render().find(x=>x.props['data-testid']===id).props;
+ const hero=()=>get(portal3dEnabled?'hero-tome-btn':'fallback-tome-btn');
+ const currentTarget={setPointerCapture:id=>h.captured.add(id),hasPointerCapture:id=>h.captured.has(id),releasePointerCapture:id=>h.captured.delete(id)};
+ const pointer=(id,x=0,y=0,isPrimary=true,pointerType='touch')=>({pointerId:id,clientX:x,clientY:y,isPrimary,pointerType,button:0,currentTarget});
+ return {h,hero,get,pointer,flush(){h.timers.splice(0).forEach(cb=>cb());}};
+}
+test('shelf single click switches active language only; deliberate pointer double or native keyboard/AT click opens once',()=>{
+ const f=shelfFixture();f.get('shelf-book-fr').onClick();assert.equal(f.get('shelf-book-fr')['aria-pressed'],true);
+ f.hero().onClick?.({detail:1});assert.deepEqual(f.h.prefetch,[]);assert.deepEqual(f.h.picks,[]);
+ f.hero().onDoubleClick();f.hero().onClick?.({detail:0});f.flush();assert.deepEqual(f.h.prefetch,['fr']);assert.deepEqual(f.h.picks,['fr']);
+ for(const dimensional of [true,false]){
+  const k=shelfFixture(dimensional);k.hero().onClick?.({detail:0});k.hero().onClick?.({detail:0});k.flush();assert.deepEqual(k.h.picks,['zh']);assert.deepEqual(k.h.prefetch,['zh']);assert.match(k.hero()['aria-label'],/Enter hoặc Space/);
+ }
+ const c=shelfFixture();const card=c.get('shelf-book-ko');card.onClick();assert.deepEqual(c.h.picks,[]);c.get('shelf-book-ko').onDoubleClick();c.flush();assert.deepEqual(c.h.picks,['ko']);
+});
+test('hero rotation retains primary pointer and clears drag on lost capture; secondary contact cannot replace it',()=>{
+ const f=shelfFixture();f.hero().onPointerDown(f.pointer(1,0,0));f.hero().onPointerDown(f.pointer(2,100,100,false));
+ f.hero().onPointerMove(f.pointer(2,200,100,false));assert.equal(f.hero().style['--mt-yaw'],'-24deg');
+ f.hero().onPointerMove(f.pointer(1,30,10));assert.equal(f.hero().style['--mt-yaw'],'-1.5deg');
+ f.h.captured.delete(1);f.hero().onLostPointerCapture(f.pointer(1,30,10));f.hero().onPointerMove(f.pointer(1,80,10));assert.equal(f.hero().style['--mt-yaw'],'-1.5deg');
+ f.hero().onDoubleClick();f.flush();assert.deepEqual(f.h.picks,[]); // drag is not a double-open
+ f.hero().onPointerDown(f.pointer(3,0,0));f.hero().onPointerMove(f.pointer(3,20,0));assert.equal(f.hero().style['--mt-yaw'],'13.5deg');
+ f.hero().onPointerCancel(f.pointer(3,20,0));assert.equal(f.h.captured.size,0);
+});
+test('single primary touch selects, secondary cancellation cannot clear intent, and explicit mobile Open activates once',()=>{
+ const f=shelfFixture(),en=()=>f.get('shelf-book-en');
+ en().onPointerDown(f.pointer(1,0,0));en().onPointerDown(f.pointer(2,2,2,false));en().onPointerCancel(f.pointer(2,2,2,false));
+ en().onPointerUp(f.pointer(1,1,1));assert.equal(en()['aria-pressed'],true);assert.deepEqual(f.h.picks,[]);
+ const open=()=>f.get('btn-take-book');open().onPointerDown(f.pointer(3,0,0));open().onPointerUp(f.pointer(3,1,1));open().onClick();f.flush();assert.deepEqual(f.h.picks,['en']);assert.deepEqual(f.h.prefetch,['en']);
+});

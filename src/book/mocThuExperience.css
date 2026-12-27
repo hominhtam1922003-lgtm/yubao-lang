@@ -436,3 +436,27 @@
   min-width: 44px;
   min-height: 44px;
 }
+
+/* The reading-card book has a real two-sided hinge. A rotating parent must
+   not clip its 3D children (overflow:hidden flattens its faces). */
+.bk-app .bk-desk.is-cover-desk .bk-tome-stage3d .bk-tome-cover {
+  overflow:visible;border:0;background:transparent;box-shadow:none;transform-style:preserve-3d;
+}
+.bk-app .bk-desk.is-cover-desk .bk-tome-cover-front,
+.bk-app .bk-desk.is-cover-desk .bk-tome-cover-inside {
+  position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:0 12px 12px 0;border:1px solid rgba(226,191,121,.45);border-left:none;
+}
+.bk-app .bk-desk.is-cover-desk .bk-tome-cover-front {
+  transform:rotateY(0deg);box-shadow:8px 10px 24px rgba(0,0,0,.36);
+}
+.bk-app .bk-desk.is-cover-desk .bk-tome-cover-inside {
+  transform:rotateY(180deg);border-radius:12px 0 0 12px;
+  background:linear-gradient(90deg,#d2be96,#f4e7c6 13%,#efe0bf 90%,#cbb589);
+  display:grid;place-items:center;color:#76603f;
+}
+.bk-tome-cover-inside::before {content:'';position:absolute;inset:7%;border:1px solid #99815a80;pointer-events:none;}
+.bk-tome-cover-inside span {font:600 clamp(21px,4vw,36px)/1 var(--font-serif),Georgia,serif;opacity:.68;}
+@media (prefers-reduced-motion:reduce) {
+  .bk-app .bk-desk.is-cover-desk .bk-tome-cover.is-opening {transform:none;transition:none!important;}
+}
