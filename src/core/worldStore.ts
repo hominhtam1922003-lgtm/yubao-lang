@@ -554,6 +554,7 @@ export function recordConfusionPair(
   expectedId: string,
   wrongPickedId: string,
   lang: LangId = 'zh',
+  persist=true,
 ): ProgressSnapshot {
   if (!expectedId || !wrongPickedId || expectedId === wrongPickedId) return snap;
   const prev = snap.confusionPairs ?? {};
@@ -566,7 +567,7 @@ export function recordConfusionPair(
       [expectedId]: row,
     },
   };
-  saveProgress(next, lang);
+  if(persist)saveProgress(next, lang);
   return next;
 }
 

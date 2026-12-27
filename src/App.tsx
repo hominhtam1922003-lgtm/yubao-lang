@@ -16,7 +16,6 @@ import {
   getSavedProgressSummaryByLang,
   type ShelfProgress,
   loadProgress,
-  recordConfusionPair,
   resetProgress,
   type ProgressSnapshot,
   type ReviewGrade,
@@ -74,6 +73,7 @@ import { clearLearningDraft, clearLearningDrafts, readLearningDraft } from './co
 import { parseProgressBackup, applyScopedBackup, MAX_PROGRESS_BACKUP_BYTES } from './core/backupImport';
 import { eraseScopedLearnerData } from './core/scopedDataErase';
 import { mutatePersistedProgress } from './core/progressMutation';
+import { recordPersistedConfusion } from './core/progressFieldCommit';
 import { LibraryBookshelfIntro, SHELF_BOOKS } from './book/LibraryBookshelfIntro';
 import { BookCover } from './book/BookCover';
 import { TableOfContentsSpread, type TocPanel } from './book/TableOfContentsSpread';
@@ -571,6 +571,14 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   const handleToggleBookmark=(atomId:string)=>{mutateStudyMarker({kind:'bookmark',atomId});};
   const handleRepairAnswer=(atomId:string,pickedId:string)=>mutateStudyMarker({kind:'repair',atomId,pickedId});
 
+  const handleRecordConfusion=(expectedId:string,wrongId:string,lessonId?:string)=>{
+    if(!corpus||!isOwnerCurrent()||(lessonId&&replayMode))return;
+    const current=()=>isOwnerCurrent()&&liveProfileRef.current.profileId===profile.profileId&&liveProfileRef.current.lang===profile.lang&&
+      (lessonId?liveViewRef.current==='lesson'&&liveLessonIdRef.current===lessonId:liveViewRef.current==='toc');
+    const next=recordPersistedConfusion(corpus,expectedId,wrongId,{profileId:profile.profileId,lang:profile.lang,ownerRevision,isCurrent:current,observed:progress,lessonId,mode:profile.lockMode});
+    if(next)setProgress(next);
+  };
+
   const handleReviewGrade = (atomId: string, grade: ReviewGrade): boolean => {
     if(!isOwnerCurrent()||!corpus||liveProfileRef.current.profileId!==profile.profileId||liveProfileRef.current.lang!==profile.lang)return false;
     const result=reviewPersistedGrade(corpus,atomId,grade,ownerRevision,profile.profileId,profile.lang);
@@ -963,10 +971,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
                         onRemoveFamilyProfile={handleRemoveFamilyProfile}
                         onImportBackup={handleImportBackup}
                         onRepairAnswer={handleRepairAnswer}
-                        onRecordConfusion={(expectedId, wrongId) => {
-                          if(!isOwnerCurrent())return;
-                          setProgress((prev) => isOwnerCurrent()?recordConfusionPair(prev, expectedId, wrongId, profile.lang):prev);
-                        }}
+                        onRecordConfusion={handleRecordConfusion}
                         onToggleBookmark={handleToggleBookmark}
                         onAuthSuccess={handleAuthSuccess}
                         onLogout={handleLogout}
@@ -1031,9 +1036,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
                           flashToast('Hoàn thành Bài #'+l.tu+' · +'+result.xp+' XP');
                           return result.xp;
                         }}
-                        onRecordConfusion={(expectedId, wrongId) => {
-                          if (!replayMode) setProgress((prev) => recordConfusionPair(prev, expectedId, wrongId, profile.lang));
-                        }}
+                        onRecordConfusion={(expectedId, wrongId)=>handleRecordConfusion(expectedId,wrongId,activeLesson.id)}
                         onToggleBookmark={handleToggleBookmark}
                         onBackToToc={handleBackToToc}
                         returnToTopic={currentPathway?.lessonId===activeLesson.id}

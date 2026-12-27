@@ -29,7 +29,7 @@ export function resolveLastOpenLesson(corpus:CompiledCorpus,progress:ProgressSna
 
 /** Validate the captured object before decoding: the normal loadProgress
  * recovery fallback is deliberately unsuitable for destructive overwrites. */
-function capturedCompletionState(raw:string|null):{parsed:Partial<ProgressSnapshot>;snapshot:ProgressSnapshot}{
+export function capturedCompletionState(raw:string|null):{parsed:Partial<ProgressSnapshot>;snapshot:ProgressSnapshot}{
  const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
  const list=(v:unknown):v is string[]=>Array.isArray(v)&&v.every(x=>typeof x==='string'&&x.length>0);
  const integer=(v:unknown)=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0;

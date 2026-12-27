@@ -1,7 +1,8 @@
 import { ownerStorageKey,getStorageOwnerRevision } from './storageOwner';
 import type { CompiledCorpus, LangId } from './types';
 import type { ProgressSnapshot } from './worldStore';
-import { exactTypedRecall, getActiveProgressProfileId, loadProgress, saveProgress, storageKeyForLang } from './worldStore';
+import { exactTypedRecall, getActiveProgressProfileId } from './worldStore';
+import { captureScopedProgress, commitScopedProgressField } from './progressFieldCommit';
 import { atomStructuralIssue, exactComponents, verifiedStudyAtoms } from './lessonIntegrity';
 import { normalizeTopicRecallProofs, resolveTopicAnchor, topicCorpusLanguage, TOPIC_PILOT_ANCHORS, TOPIC_RECALL_VERSION, TOPIC_RECALL_PAUSE_MS, type ResolvedTopicAnchor, type TopicRecallProof } from './topicPilot';
 
@@ -41,8 +42,15 @@ export function readTopicResume(profileId:string,lang:LangId):TopicResumeMarker|
     const a=TOPIC_PILOT_ANCHORS.find(a=>a.key===raw.anchorKey&&a.themeId===raw.themeId&&a.lang===lang);return a?{anchorKey:a.key,themeId:a.themeId,fingerprint:raw.fingerprint}:null;
   }catch{return null;}
 }
-function rememberTopicResume(profileId:string,lang:LangId,r:ResolvedTopicAnchor):boolean{
- try{const value=JSON.stringify({anchorKey:r.anchor.key,themeId:r.anchor.themeId,fingerprint:r.fingerprint});localStorage.setItem(markerKey(profileId,lang),value);return localStorage.getItem(markerKey(profileId,lang))===value;}catch{return false;}
+/** A runtime attempt must retain its own marker; an old reader still sees the
+ * same anchor/theme/fingerprint fields and can explicitly resume with a new attempt. */
+function rememberTopicResume(profileId:string,lang:LangId,r:ResolvedTopicAnchor):{key:string;value:string}|null{
+ try{
+  const key=markerKey(profileId,lang),random=globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const attemptId=Array.from(random,n=>n.toString(16).padStart(2,'0')).join('');
+  const value=JSON.stringify({anchorKey:r.anchor.key,themeId:r.anchor.themeId,fingerprint:r.fingerprint,attemptId});
+  localStorage.setItem(key,value);return localStorage.getItem(key)===value?{key,value}:null;
+ }catch{return null;}
 }
 export function clearTopicResume(profileId:string,lang:LangId,expectedKey?:string){
  try{if(!expectedKey||readTopicResume(profileId,lang)?.anchorKey===expectedKey)localStorage.removeItem(markerKey(profileId,lang));}catch{/* history unchanged */}
@@ -55,7 +63,7 @@ export function validateTopicResume(corpus:CompiledCorpus,profileId:string,lang:
 
 type Phase='study'|'recall1'|'pause'|'recall2'|'done'|'blocked';
 export interface TopicSessionHandle { readonly key:string }
-interface TopicSession {context:{profileId:string;lang:LangId;ownerRevision:number};resolved:ResolvedTopicAnchor;phase:Phase;readyAt:number;firstAt:number;message:string}
+interface TopicSession {context:{profileId:string;lang:LangId;ownerRevision:number};marker:{key:string;value:string};history:{xp:number;completedLessonIds:string[];verifiedAtoms:string[];proofKeys:string[]};resolved:ResolvedTopicAnchor;phase:Phase;readyAt:number;firstAt:number;message:string}
 const sessions=new WeakMap<TopicSessionHandle,TopicSession>();
 export { TOPIC_RECALL_PAUSE_MS } from "./topicPilot";
 export interface TopicSessionView {phase:Phase;cue:string;target?:string;message:string;readyAt:number;progress?:ProgressSnapshot}
@@ -65,15 +73,16 @@ function snapshot(s:TopicSession):TopicSessionView {
 function exactContext(corpus:CompiledCorpus,profileId:string,lang:LangId){
   return getActiveProgressProfileId()===profileId&&topicCorpusLanguage(corpus)===lang;
 }
-function readFresh(lang:LangId):ProgressSnapshot|null{
-  try {const raw=localStorage.getItem(storageKeyForLang(lang));if(raw!==null){const parsed=JSON.parse(raw);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||!Array.isArray(parsed.verifiedAtoms)||!Array.isArray(parsed.completedLessonIds))return null;}return loadProgress(lang);}catch{return null;}
-}
 export function beginTopicTarget(corpus:CompiledCorpus,key:string,profileId:string,lang:LangId):{handle:TopicSessionHandle;view:TopicSessionView}|{reason:string}{
- if(!exactContext(corpus,profileId,lang))return {reason:'Hồ sơ hoặc sách đã đổi.'};
- const progress=readFresh(lang);if(!progress)return {reason:'Không đọc được tiến độ đã lưu.'};
- const g=topicTargetGate(corpus,key,progress);if(g.reason||!g.resolved)return {reason:g.reason??'Chưa đủ điều kiện.'};
- const handle=Object.freeze({key});const session:TopicSession={context:{profileId,lang,ownerRevision:getStorageOwnerRevision()},resolved:g.resolved,phase:'study',readyAt:0,firstAt:0,message:''};sessions.set(handle,session);
- if(!rememberTopicResume(profileId,lang,g.resolved)){sessions.delete(handle);return {reason:'Không lưu được vị trí học chủ đề; thử lại sau khi kiểm tra bộ nhớ.'};}return {handle,view:snapshot(session)};
+ const ownerRevision=getStorageOwnerRevision();
+ const valid=()=>ownerRevision===getStorageOwnerRevision()&&exactContext(corpus,profileId,lang);
+ if(!valid())return {reason:'Hồ sơ hoặc sách đã đổi.'};
+ const captured=captureScopedProgress(profileId,lang,valid);if(!captured)return {reason:'Không đọc được tiến độ đã lưu.'};
+ const g=topicTargetGate(corpus,key,captured.snapshot);if(g.reason||!g.resolved)return {reason:g.reason??'Chưa đủ điều kiện.'};
+ const marker=valid()?rememberTopicResume(profileId,lang,g.resolved):null;
+ if(!marker||!valid())return {reason:'Không lưu được vị trí học chủ đề; thử lại sau khi kiểm tra bộ nhớ.'};
+ const handle=Object.freeze({key});const session:TopicSession={context:{profileId,lang,ownerRevision},marker,history:{xp:captured.snapshot.xp,completedLessonIds:[...captured.snapshot.completedLessonIds],verifiedAtoms:[...captured.snapshot.verifiedAtoms],proofKeys:proofKeys(captured.snapshot)},resolved:g.resolved,phase:'study',readyAt:0,firstAt:0,message:''};sessions.set(handle,session);
+ return {handle,view:snapshot(session)};
 }
 export function cancelTopicTarget(handle:TopicSessionHandle){sessions.delete(handle);}
 function current(corpus:CompiledCorpus,handle:TopicSessionHandle,profileId:string,lang:LangId):TopicSession|null{
@@ -81,27 +90,42 @@ function current(corpus:CompiledCorpus,handle:TopicSessionHandle,profileId:strin
  if(!s||s.context.ownerRevision!==getStorageOwnerRevision()||s.context.profileId!==profileId||s.context.lang!==lang||!exactContext(corpus,profileId,lang)||resolveTopicAnchor(corpus,handle.key)?.fingerprint!==s.resolved.fingerprint)return null;
  return s;
 }
+function proofKeys(p:ProgressSnapshot){return normalizeTopicRecallProofs(p.topicRecallProofs).map(q=>JSON.stringify([q.anchorKey,q.fingerprint]));}
+function historyCurrent(s:TopicSession,p:ProgressSnapshot){
+ const keys=new Set(proofKeys(p));
+ return p.xp>=s.history.xp&&s.history.completedLessonIds.every(id=>p.completedLessonIds.includes(id))&&s.history.verifiedAtoms.every(id=>p.verifiedAtoms.includes(id))&&s.history.proofKeys.every(id=>keys.has(id));
+}
+function markerIntact(s:TopicSession){try{return localStorage.getItem(s.marker.key)===s.marker.value;}catch{return false;}}
+function clearSessionMarker(s:TopicSession){try{if(markerIntact(s))localStorage.removeItem(s.marker.key);}catch{/* current history unchanged */}}
 const blocked=():TopicSessionView=>({phase:'blocked',cue:'',message:'Phiên học không còn hợp lệ; chọn lại mục chủ đề.',readyAt:0});
-function recheck(corpus:CompiledCorpus,s:TopicSession,lang:LangId):boolean {
- const p=readFresh(lang);const g=p?topicTargetGate(corpus,s.resolved.anchor.key,p):null;
+function recheck(corpus:CompiledCorpus,h:TopicSessionHandle,s:TopicSession,lang:LangId):boolean {
+ const captured=captureScopedProgress(s.context.profileId,lang,()=>current(corpus,h,s.context.profileId,lang)===s&&markerIntact(s));
+ const g=captured&&historyCurrent(s,captured.snapshot)?topicTargetGate(corpus,s.resolved.anchor.key,captured.snapshot):null;
  if(!g||g.reason){s.phase='blocked';s.message=g?.reason??'Không đọc được tiến độ.';return false;}return true;
 }
 export function startTopicRecall(corpus:CompiledCorpus,h:TopicSessionHandle,profileId:string,lang:LangId):TopicSessionView{
- const s=current(corpus,h,profileId,lang);if(!s)return blocked();if(s.phase!=='study')return snapshot(s);if(!recheck(corpus,s,lang))return snapshot(s);
+ const s=current(corpus,h,profileId,lang);if(!s)return blocked();if(s.phase!=='study')return snapshot(s);if(!recheck(corpus,h,s,lang))return snapshot(s);
  s.phase='recall1';s.message='';return snapshot(s);
 }
 export function resumeTopicSecondRecall(corpus:CompiledCorpus,h:TopicSessionHandle,profileId:string,lang:LangId):TopicSessionView{
- const s=current(corpus,h,profileId,lang);if(!s)return blocked();if(s.phase!=='pause'||Date.now()<s.readyAt)return snapshot(s);if(!recheck(corpus,s,lang))return snapshot(s);
+ const s=current(corpus,h,profileId,lang);if(!s)return blocked();if(s.phase!=='pause'||Date.now()<s.readyAt)return snapshot(s);if(!recheck(corpus,h,s,lang))return snapshot(s);
  s.phase='recall2';s.message='';return snapshot(s);
 }
 /** The only proof-writing path requires both correct typed responses through a live
  * opaque in-memory handle. No public API accepts caller-supplied completion booleans. */
 export function answerTopicRecall(corpus:CompiledCorpus,h:TopicSessionHandle,profileId:string,lang:LangId,input:string):TopicSessionView {
   const s=current(corpus,h,profileId,lang);if(!s)return blocked();if(s.phase!=='recall1'&&s.phase!=='recall2')return snapshot(s);
-  const p=readFresh(lang);
-  if(!p){s.message='Không đọc được tiến độ. Thử lại.';return snapshot(s);}
+  const valid=()=>current(corpus,h,profileId,lang)===s&&markerIntact(s);
+  if(!valid()){s.phase='blocked';s.message='Vị trí học đã được xóa hoặc mở ở phiên khác. Hãy chọn lại mục chủ đề.';return snapshot(s);}
+  const captured=captureScopedProgress(profileId,lang,valid);
+  if(!captured){s.message='Không đọc được tiến độ. Thử lại.';return snapshot(s);}
+  const p=captured.snapshot;
+  if(!historyCurrent(s,p)){s.phase='blocked';s.message='Tiến độ đã được đặt lại hoặc thay đổi. Hãy chọn lại mục chủ đề.';return snapshot(s);}
   const r=s.resolved,existing=normalizeTopicRecallProofs(p.topicRecallProofs).some(q=>q.anchorKey===r.anchor.key&&q.fingerprint===r.fingerprint);
-  if(existing&&verifiedStudyAtoms(corpus,p).has(r.anchor.atomId)){s.phase='done';clearTopicResume(profileId,lang,r.anchor.key);return {...snapshot(s),progress:p};}
+  if(existing&&verifiedStudyAtoms(corpus,p).has(r.anchor.atomId)){
+    try{if(!valid()||localStorage.getItem(captured.key)!==captured.raw)throw Error('storage mismatch');}catch{s.message='Tiến độ đã thay đổi; thử lại.';return snapshot(s);}
+    s.phase='done';clearSessionMarker(s);return {...snapshot(s),progress:p};
+  }
   const g=topicTargetGate(corpus,h.key,p);if(g.reason||!g.resolved||g.resolved.fingerprint!==r.fingerprint){s.phase='blocked';s.message=g.reason??'Dữ liệu đã đổi.';return snapshot(s);}
   if(!input.trim())return snapshot(s);
   if(!exactTypedRecall(input,r.anchor.atomId)){s.phase='study';s.readyAt=0;s.firstAt=0;s.message='Chưa đúng. Xem lại từ, rồi làm lại cả hai lượt; chưa ghi xác thực.';return snapshot(s);}
@@ -110,8 +134,8 @@ export function answerTopicRecall(corpus:CompiledCorpus,h:TopicSessionHandle,pro
   const proof:TopicRecallProof={anchorKey:r.anchor.key,lang,themeId:r.anchor.themeId,atomId:r.anchor.atomId,lessonId:r.lesson.id,fingerprint:r.fingerprint,version:TOPIC_RECALL_VERSION,outcomes:[{round:1,typed:r.anchor.atomId,at:s.firstAt},{round:2,typed:r.anchor.atomId,at:secondAt}],completedAt:new Date(secondAt).toISOString()};
   const next:ProgressSnapshot={...p,topicRecallProofs:normalizeTopicRecallProofs([...normalizeTopicRecallProofs(p.topicRecallProofs),proof])};
   if(!next.topicRecallProofs?.some(q=>q.anchorKey===proof.anchorKey&&q.fingerprint===proof.fingerprint)){s.message="Chưa lưu được chứng cứ mới; lịch sử cũ vẫn giữ nguyên.";return snapshot(s);}
-  saveProgress(next,lang);
-  try {if(localStorage.getItem(storageKeyForLang(lang))!==JSON.stringify(next))throw Error('storage mismatch');}catch{s.message='Chưa lưu được tiến độ; thử lại. Chưa ghi xác thực.';return snapshot(s);}
-  s.phase='done';s.message='Đã xác thực chữ và nghĩa của một từ. Không tính bài chuẩn, XP hoặc lịch ôn.';clearTopicResume(profileId,lang,r.anchor.key);
-  return {...snapshot(s),progress:loadProgress(lang)};
+  const result=commitScopedProgressField(captured,next,'topicRecallProofs',valid);
+  if(!result.ok){s.message=result.uncertain?'Không xác minh được khôi phục dữ liệu sau lỗi. Hãy mở lại sách và kiểm tra bản sao lưu.':'Chưa lưu được tiến độ; thử lại. Chưa ghi xác thực.';return snapshot(s);}
+  s.phase='done';s.message='Đã xác thực chữ và nghĩa của một từ. Không tính bài chuẩn, XP hoặc lịch ôn.';clearSessionMarker(s);
+  return {...snapshot(s),progress:result.progress};
 }
