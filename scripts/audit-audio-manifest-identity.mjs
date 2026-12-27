@@ -4,12 +4,14 @@
  * Does not infer provider, voice, phonetics, or native approval from bytes.
  */
 import assert from 'node:assert/strict';
+import {pendingPedagogicAlias,reversePedagogicSnapshot} from './pedagogic-history.mjs';
 import {createHash} from 'node:crypto';
 import {readFileSync, realpathSync, statSync} from 'node:fs';
 import {join, resolve, relative, isAbsolute} from 'node:path';
 import {execFileSync} from 'node:child_process';
 
 const root = process.cwd();
+reversePedagogicSnapshot({},root);
 const langIds = ['zh','en','en-AU','ja','ko','th','de','fr'];
 const data = name => JSON.parse(readFileSync(join(root, 'public/data', name), 'utf8'));
 const manifest = data('audio-manifest.json');
@@ -32,7 +34,8 @@ for (const lang of langIds) {
     seen.add(key);
     const row=files[key];
     assert.ok(row,lang+'/'+atomId+' missing manifest record');
-    assert.deepEqual([String(row.relPath).replace(/^\//,''),row.lang,row.atomId,row.purpose],[rel.replace(/^\//,''),lang,atomId,'word'],'manifest identity mismatch '+lang+'/'+atomId);
+    const expectedId=pendingPedagogicAlias(lang,atomId,atom,row,root)?'die Mitglied':atomId;
+    assert.deepEqual([String(row.relPath).replace(/^\//,''),row.lang,row.atomId,row.purpose],[rel.replace(/^\//,''),lang,expectedId,'word'],'manifest identity mismatch '+lang+'/'+atomId);
     const path=realpathSync(resolve(root,'public',rel.replace(/^\//,'')));
     const inside=relative(audioRoot,path);
     assert.ok(inside && !inside.startsWith('..') && !isAbsolute(inside),'audio path escapes root');

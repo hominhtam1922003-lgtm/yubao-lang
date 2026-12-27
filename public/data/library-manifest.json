@@ -4,7 +4,7 @@
   "languageCount": 8,
   "totalAtoms": 30459,
   "totalLessons": 10196,
-  "totalBytes": 14685305,
+  "totalBytes": 14685968,
   "verificationPolicy": {
     "automatedChecked": 30459,
     "themePendingVerification": 12450,
@@ -161,8 +161,8 @@
         "3": 52,
         "4": 14
       },
-      "bytes": 760722,
-      "sha256": "76a1f8148a263dc30b3ddfad45913b280fc11e0c27d19b5b13467bb9253ac6b8",
+      "bytes": 760912,
+      "sha256": "27672e22cb4dff6cfafc4c8cb960dae200b5c9d5db6a8ff838302c19b9d24370",
       "compositionPending": {
         "pendingAtoms": 39,
         "missingDeclaredAtoms": 39,
@@ -172,13 +172,13 @@
         "graphReachableAtoms": 1518,
         "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
       },
-      "quarantinedExamples": 1375,
+      "quarantinedExamples": 1376,
       "missingExamples": 3,
       "audioPendingReview": 15,
       "audioMachineTextVerifiedPendingNative": 3,
       "audioHumanTextVerifiedPendingNative": 0,
       "readingReferences": 0,
-      "sensePendingReview": 4,
+      "sensePendingReview": 7,
       "verificationLevels": {
         "structureChecked": 1572,
         "automatedChecked": 1572,
@@ -405,8 +405,8 @@
         "3": 42,
         "4": 12
       },
-      "bytes": 1119888,
-      "sha256": "7ec9f8b41a23ef5e950d82e881384324d226cca23d47c1550c9e21228bef9404",
+      "bytes": 1120361,
+      "sha256": "8632b94ce546256045e679b777223f0b36c4a1e1e91d4dc2df1b09855ab216b9",
       "compositionPending": {
         "pendingAtoms": 35,
         "missingDeclaredAtoms": 35,
@@ -418,11 +418,11 @@
       },
       "quarantinedExamples": 2006,
       "missingExamples": 1,
-      "audioPendingReview": 4,
+      "audioPendingReview": 5,
       "audioMachineTextVerifiedPendingNative": 1,
       "audioHumanTextVerifiedPendingNative": 0,
       "readingReferences": 0,
-      "sensePendingReview": 3,
+      "sensePendingReview": 9,
       "verificationLevels": {
         "structureChecked": 2200,
         "automatedChecked": 2200,

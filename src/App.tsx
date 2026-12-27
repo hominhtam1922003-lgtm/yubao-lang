@@ -51,7 +51,7 @@ import {
   accountSyncFailureMessage,
   type AuthSessionState,
 } from './core/authClient';
-import { setActiveProgressProfileId, getActiveProgressProfileId, storageKeyForLang, saveProgress, isCanonicalEnglishCorpus, confirmCanonicalEnglishCorpus } from './core/worldStore';
+import { setActiveProgressProfileId, getActiveProgressProfileId, storageKeyForLang, saveProgress, isCanonicalEnglishCorpus, confirmCanonicalEnglishCorpus, confirmCanonicalGermanCorpus } from './core/worldStore';
 import { registerCorpusAudioReview } from './core/audioReviewPolicy';
 import { stopHanziAudio } from './core/audio';
 import { CORPUS_REVISION, decodeReleaseCorpus } from './core/corpusRevision';
@@ -225,6 +225,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
       if (lang === 'en' && confirmCanonicalEnglishCorpus(data)) {
         setProgress(loadProgress('en'));
       }
+      if (lang === 'de' && confirmCanonicalGermanCorpus(data)) setProgress(loadProgress('de'));
       setCorpus(data);
       setProgressByLang(getSavedProgressSummaryByLang(corpusCacheRef.current));
     };

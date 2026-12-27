@@ -33,11 +33,14 @@ export function registerCorpusAudioReview(corpus: CompiledCorpus): void {
 
 export function isPendingAudioPath(path?: string): boolean {
   const key = mediaPath(path);
+  // Exact retired article clip is denied even before a verified book is loaded.
+  try { if(new URL(path??'','https://local.invalid/').pathname.toLowerCase().endsWith('/audio/v1/de/words/7a3fb45ad9fa40180d98.mp3'))return true; } catch { /* ordinary policy below */ }
   return Boolean(key && (isArchivedHumanAudioPath(path)||isUntrustedPolicyTtsPath(path)||isRetiredHumanAudioPath(path)||[...byLocale.values()].some(policy => policy.paths.has(key))));
 }
 
 /** Never fall back to TTS for an uncertain standalone reading or reviewed MP3. */
 export function isPendingAudioPlayback(text: string, path: string | undefined, locale: string): boolean {
+  if(normalizeLocale(locale)==='de-de'&&['die mitglied','das mitglied'].includes(normalizeText(text)))return true;
   const policy=getTtsPolicyEntry(text,locale);
   if(policy){if(!isExactPolicyTts(text,path,locale))return true;return isPendingAudioPath(path)||Boolean(byLocale.get(normalizeLocale(locale))?.texts.has(normalizeText(text)));}
   if(isTtsPolicyLearningOnlyPath(path))return true;

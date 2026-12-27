@@ -1,4 +1,6 @@
-import { ownerStorageKey } from './storageOwner';
+import { ownerStorageKey, getStorageOwnerRevision } from './storageOwner';
+import { DE_OLD_ID, DE_NEW_ID, germanAliasStatePresence } from './dePedagogicAlias';
+import { CORPUS_RELEASE_COUNTS, CORPUS_RELEASE_SHA256 } from './corpusRevision';
 import { getHumanLearningClip,isTtsPolicyLearningOnlyPath,isPolicyCoverageSingleton } from './humanLearningAudio';
 import { normalizeTopicRecallProofs, type TopicRecallProof } from './topicPilot';
 import { exactComponents, inspectSentence, lessonPrerequisiteIssue, lessonStructuralIssue, verifiedStudyAtoms, verifiedFullLessonIds, standardRecordedStudyAtoms, isUsableExample, reviewEligibility, buildRepairChoices, studyOrder, hasRecordedLessonEvidence, correctedSenseKey, hasReassessedSense } from './lessonIntegrity';
@@ -211,6 +213,32 @@ const LEGACY_ATOM_MIGRATIONS: Partial<Record<LangId, Record<string, string>>> = 
 // Approval is in-memory and scoped to the current learner namespace. Merely loading the app,
 // reading shelf summaries, or failing to fetch a corpus must not rewrite existing progress.
 const confirmedCanonicalEnglishProfiles = new Set<string>();
+const confirmedCanonicalGermanProfiles = new Set<string>();
+const germanApprovalKey=()=>JSON.stringify([getStorageOwnerRevision(),activeProfileNamespace,'de',CORPUS_RELEASE_SHA256.de]);
+
+
+/** Only called after authenticated-by-release-pins full corpus load. Avoid migrating from a shelf summary. */
+export function confirmCanonicalGermanCorpus(corpus: CompiledCorpus): boolean {
+  const a = corpus.atoms?.[DE_NEW_ID];
+  if (corpus.lang !== 'de' || corpus.version !== 2 || Object.keys(corpus.atoms ?? {}).length !== CORPUS_RELEASE_COUNTS.de || corpus.atoms[DE_OLD_ID] || !a || a.v !== 'thành viên của một nhóm, gia đình hoặc tổ chức' || a.p !== '/das ˈmɪtˌɡliːt/' || a.senseReview !== 'corrected-meaning-needs-reassessment' || a.audioReview !== 'needs-phonetic-verification' || a.a !== '/audio/v1/de/words/7a3fb45ad9fa40180d98.mp3?v=ms70' || !corpus.lessons.some(l=>l.id==='r4-t1-u426' && l.w.includes(DE_NEW_ID)) || corpus.lessons.some(l=>l.w.includes(DE_OLD_ID))) return false;
+  confirmedCanonicalGermanProfiles.add(germanApprovalKey());return true;
+}
+
+/** One meaning-changing alias; NEVER erase prior demotion/provisional flags or re-key sense evidence. */
+export function migrateGermanMemberAlias(snap: ProgressSnapshot): ProgressSnapshot {
+  const presence=germanAliasStatePresence(snap);
+  if(!presence.old||presence.current)return snap; // mixed IDs need explicit review, never collapse raw history
+  const remap=(id:string)=>id===DE_OLD_ID?DE_NEW_ID:id;
+  const list=(v:string[])=>[...new Set(v.map(remap))];
+  // Conflicting old/new stored objects cannot be collapsed without discarding raw history. Fail closed.
+  const due=snap.fsrsDueByAtom, cards=snap.fsrsCardsByAtom??{}, cp=snap.confusionPairs??{};
+  const conflict=(x:Record<string,unknown>)=>Object.hasOwn(x,DE_OLD_ID)&&Object.hasOwn(x,DE_NEW_ID);
+  if(conflict(due)||conflict(cards)||conflict(cp)||Object.values(cp).some(r=>conflict(r)||Object.hasOwn(r,DE_OLD_ID)&&Object.hasOwn(r,DE_NEW_ID)))return snap;
+  if(cp[DE_OLD_ID]?.[DE_NEW_ID]!==undefined||cp[DE_NEW_ID]?.[DE_OLD_ID]!==undefined)return snap;
+  const map=<T,>(x:Record<string,T>):Record<string,T>=>Object.fromEntries(Object.entries(x).map(([id,v])=>[remap(id),v]));
+  const migrated:ProgressSnapshot={...snap,verifiedAtoms:list(snap.verifiedAtoms),provisionalAtoms:list(snap.provisionalAtoms),demotedAtoms:list(snap.demotedAtoms),bookmarkedAtoms:list(snap.bookmarkedAtoms),fsrsDueByAtom:map(due),fsrsCardsByAtom:map(cards),confusionPairs:map(Object.fromEntries(Object.entries(cp).map(([id,row])=>[id,map(row)])))};
+  return JSON.stringify(migrated)===JSON.stringify(snap)?snap:migrated;
+}
 
 export function isCanonicalEnglishCorpus(corpus: CompiledCorpus): boolean {
   const legacy = LEGACY_ATOM_MIGRATIONS.en!;
@@ -301,6 +329,11 @@ export function loadProgress(lang: LangId = 'zh'): ProgressSnapshot {
         todayLessons: typeof p.todayLessons === 'number' && Number.isFinite(p.todayLessons) && p.todayLessons >= 0 ? Math.floor(p.todayLessons) : 0,
         todayCompletedIds: cleanStrList(p.todayCompletedIds),
       };
+      if (lang==='de' && confirmedCanonicalGermanProfiles.has(germanApprovalKey())) {
+        const migrated=migrateGermanMemberAlias(loaded);
+        if(migrated===loaded)return loaded;
+        try {const key=storageKeyForLang(lang),encoded=JSON.stringify(migrated);localStorage.setItem(key,encoded);return localStorage.getItem(key)===encoded?migrated:loaded;}catch{return loaded;}
+      }
       if (lang !== 'en' || !confirmedCanonicalEnglishProfiles.has(activeProfileNamespace)) return loaded;
       const migrated = migrateProgressAtomIds(loaded, lang);
       if (migrated !== loaded && JSON.stringify(migrated) !== JSON.stringify(loaded)) {
@@ -366,6 +399,7 @@ export function completeLesson(
   corpus?: CompiledCorpus,
 ): ProgressSnapshot {
   const canonical = corpus?.lessons.find(l => l.id === lesson.id);
+  if(lang==='de'&&canonical?.w.includes(DE_NEW_ID)&&germanAliasStatePresence(snap).old)return snap;
   if (!corpus || (corpus.lang ?? 'zh') !== lang || !canonical || canonical.r !== lesson.r || canonical.t !== lesson.t || canonical.w.length !== lesson.w.length || canonical.w.some((id,i)=>id!==lesson.w[i]) || lessonPrerequisiteIssue(corpus,canonical,verifiedStudyAtoms(corpus,snap))) return snap;
   const verified = new Set(snap.verifiedAtoms);
   const provisional = new Set(snap.provisionalAtoms);
@@ -595,7 +629,7 @@ export function evaluateLessons(corpus: CompiledCorpus, snap: ProgressSnapshot, 
   const due = (id:string) => { const date = snap.fsrsCardsByAtom?.[id]?.due ?? snap.fsrsDueByAtom[id]; return !!date && Date.parse(date) <= now; };
   for (const lesson of ordered) {
     tierTotal[lesson.t]++;
-    const reason = lessonPrerequisiteIssue(corpus,lesson,learned,structuralMemo);
+    const reason = corpus.lang==='de'&&lesson.w.includes(DE_NEW_ID)&&germanAliasStatePresence(snap).old ? 'Hồ sơ còn mã từ cũ chưa chuyển đổi an toàn; giữ nguyên tiến độ, cần kiểm tra trước khi học lại bài này.' : lessonPrerequisiteIssue(corpus,lesson,learned,structuralMemo);
     if (reason) {
       lockReasonByLesson.set(lesson.id,reason);
       statusByLesson.set(lesson.id,'locked');

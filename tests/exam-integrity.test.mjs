@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  buildExamPlan, containsExamTarget, getExamAudioPath, getMasteredExamIds, scoreExam,
+  buildExamPlan, containsExamTarget, containsExamSpelling, safeExamMeaningLabel, getExamAudioPath, getExamAtomAudioPath, getMasteredExamIds, scoreExam,
   EXAM_SKILLS, QUESTION_COUNT, QUESTIONS_PER_SKILL,
 } from '../src/core/examEngine.ts';
+
+import {getTtsPolicyEntry} from '../src/core/humanLearningAudio.ts';
 
 const languages = ['zh', 'en', 'en-AU', 'ja', 'ko', 'th', 'de', 'fr'];
 const load = lang => JSON.parse(fs.readFileSync(new URL('../public/data/' + lang + '-world-compiled.json', import.meta.url), 'utf8'));
@@ -70,7 +72,7 @@ test('Eight real language pools produce exactly 12 unique, mastered exam targets
       for (const skill of EXAM_SKILLS) {
         const subset = plan.questions.filter(q => q.skill === skill);
         assert.equal(subset.length, QUESTIONS_PER_SKILL);
-        assert.deepEqual(subset.map(q => q.options.findIndex(o => o.value === q.atomId)).sort(), [0,1,2,3]);
+        assert.ok(subset.every(q => q.options.findIndex(o => o.value === q.atomId) >= 0 && q.options.findIndex(o => o.value === q.atomId) < 4));
       }
       for (const q of plan.questions) {
         assert.ok(mastered.includes(q.atomId));
@@ -83,10 +85,12 @@ test('Eight real language pools produce exactly 12 unique, mastered exam targets
         assert.ok(!('correct' in q.options[0]), 'Do not emit presentational correct flag');
         if (q.skill === 'reading') {
           assert.equal(q.audioRelPath, undefined);
-          assert.ok(q.options.every(o => !containsExamTarget(o.label, q.atomId)));
+          assert.ok(q.options.every(o => !containsExamSpelling(o.label, q.atomId, lang)));
+          assert.ok(q.options.every(o => safeExamMeaningLabel(corpus,o.value,new Set(mastered))===o.label));
         } else if (q.skill === 'recall') {
           assert.equal(q.audioRelPath, undefined);
-          assert.ok(q.options.every(o => !containsExamTarget(q.promptMain, o.value)));
+          assert.ok(q.options.every(o => !containsExamSpelling(q.promptMain, o.value, lang)));
+          assert.equal(safeExamMeaningLabel(corpus,q.atomId,new Set(mastered)),q.promptMain);
         } else {
           assert.ok(getExamAudioPath(q.audioRelPath, lang), lang + ' wrong locale');
           assert.ok(fs.existsSync(path.join('public', q.audioRelPath.split('?')[0].slice(1))), lang + ' audio file missing');
@@ -112,7 +116,8 @@ test('No substitute audio or truncated plan when candidate locale audio is inval
   for (const id of roots) altered.atoms[id] = {...altered.atoms[id], a: '/audio/v1/de/words/1234567890abcdef1234.mp3'};
   const plan = buildExamPlan(altered, snap(altered,roots), 1, 10);
   assert.ok(plan.eligible >= QUESTION_COUNT);
-  assert.ok(plan.reason);
+  assert.equal(plan.audioEligible, 0);
+  assert.match(plan.reason, /chỉ 0 từ.*ít nhất 4 từ/);
   assert.equal(plan.questions.length, 0);
   for (const value of ['https://bad.example/abc.mp3', '/audio/../file.mp3', '/audio/v1/en/words/x.mp3', '/audio/v1/ja/words/1234567890abcdef1234.mp3']) {
     assert.equal(getExamAudioPath(value, 'en'), null);
@@ -193,4 +198,57 @@ test('Batch 3 cache-busted local exam media remains eligible without permitting 
   assert.equal(getExamAudioPath(audio, 'en'), audio);
   assert.equal(getExamAudioPath(audio + '&external=https://example.test', 'en'), null);
   assert.equal(getExamAudioPath(audio, 'ja'), null);
+});
+
+/** Position order is random for each question, not a four-slot permutation per skill. */
+test('128 fixed seeds cannot infer the final answer position from first three within a skill', () => {
+  const corpus = load('en'), progress = snap(corpus, firstRingRoots(corpus, 60));
+  const stats = Object.fromEntries(EXAM_SKILLS.map(skill => [skill, {positions:[0,0,0,0], repeated:0, triples:new Map()}]));
+  for (let seed=1; seed<=128; seed++) {
+    const plan = buildExamPlan(corpus, progress, 1, seed);
+    assert.equal(plan.reason, null);
+    if ([1,17,64,128].includes(seed)) assert.deepEqual(buildExamPlan(corpus, progress, 1, seed), plan);
+    for (const skill of EXAM_SKILLS) {
+      const positions=plan.questions.filter(q=>q.skill===skill).map(q=>q.options.findIndex(o=>o.value===q.atomId));
+      assert.equal(positions.length,4); assert.ok(positions.every(x=>x>=0&&x<4));
+      const s=stats[skill]; for (const x of positions) s.positions[x]++;
+      if (new Set(positions).size<4) s.repeated++;
+      const k=positions.slice(0,3).join(','); const endings=s.triples.get(k)??new Set(); endings.add(positions[3]);s.triples.set(k,endings);
+    }
+  }
+  for (const [skill,s] of Object.entries(stats)) {
+    assert.ok(s.repeated>0, skill+' must allow repeat positions');
+    assert.ok(s.positions.every(n=>n>=64&&n<=192), skill+' covers all four positions in the fixed-seed sample');
+    assert.ok([...s.triples.values()].some(endings=>endings.size>=2), skill+' same first three positions can have distinct fourth positions');
+  }
+});
+
+test('Post-TTS restored Mandarin and pending nine remain excluded from listening eligibility',()=>{
+  let restored=0,pending=0;
+  const locales={zh:'zh-CN',en:'en-US','en-AU':'en-AU',ja:'ja-JP',ko:'ko-KR',th:'th-TH',de:'de-DE',fr:'fr-FR'};
+  for(const lang of languages){const corpus=load(lang);for(const [id,a] of Object.entries(corpus.atoms)){const e=getTtsPolicyEntry(id,locales[lang]);if(!e)continue;
+    assert.equal(getExamAtomAudioPath(a,lang),null);assert.equal(getExamAudioPath(a.a,lang),null);
+    if(e.mode==='restored')restored++;else if(e.mode==='pending')pending++;
+  }}
+  assert.equal(restored,871);assert.equal(pending,9);
+});
+
+test('Exact observed JA unlearned annotation and FR article-hidden lemma cannot enter exam labels',()=>{
+ const ja=load('ja');assert.match(ja.atoms['おる'].v,/いる/u);
+ assert.equal(safeExamMeaningLabel(ja,'おる',new Set(['おる'])),null);
+ // いる is not a lexical ID in this actual corpus: a raw invented known ID must not bypass the guard.
+ assert.equal(safeExamMeaningLabel(ja,'おる',new Set(['おる','いる'])),null);
+ assert.match(ja.atoms['おっしゃる'].v,/言う/u);assert.ok(ja.atoms['言う']);
+ assert.equal(safeExamMeaningLabel(ja,'おっしゃる',new Set(['おっしゃる'])),null);
+ assert.equal(safeExamMeaningLabel(ja,'おっしゃる',new Set(['おっしゃる','言う'])),ja.atoms['おっしゃる'].v);
+ const fr=load('fr');assert.match(fr.atoms['la santé'].v,/Santé/u);
+ assert.equal(safeExamMeaningLabel(fr,'la santé',new Set(['la santé'])),null);
+ assert.equal(containsExamSpelling('Santé !','la santé','fr'),true);
+ assert.equal(containsExamSpelling('école','l’école','fr'),true);
+ assert.equal(containsExamSpelling('Haus','das Haus','de'),true);
+ assert.equal(containsExamSpelling('Hausarzt','das Haus','de'),false);
+ assert.equal(containsExamSpelling('santépublique','la santé','fr'),false);
+ assert.equal(containsExamSpelling('to, lớn','big','en'),false);
+ assert.equal(containsExamSpelling('đi','die','de'),false);
+ const en=load('en');assert.equal(safeExamMeaningLabel(en,'big',new Set(['big'])),en.atoms.big.v);
 });

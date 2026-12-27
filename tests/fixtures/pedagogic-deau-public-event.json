@@ -1,0 +1,1217 @@
+{
+  "schema": 1,
+  "base": "e39b5ed5a0e4a33551f87f69b3809950b61cbe05",
+  "manifestSHA": "f6b2cbf15929cd4a00b0640f7617595394afe583e2bc1cd3b00a04ac0076ac61",
+  "beforeLibrarySemanticSHA": "64e61d91f1d77dc90b34abb66edb4d8d8be8fc7d50ee368cd92712cd2112ce76",
+  "afterLibrarySemanticSHA": "5a5c3a537b71652efcb5575cb42ed5c8101fee7313b248889dd5919f646dd8dd",
+  "languages": {
+    "de": {
+      "beforeSHA": "7ec9f8b41a23ef5e950d82e881384324d226cca23d47c1550c9e21228bef9404",
+      "afterSHA": "8632b94ce546256045e679b777223f0b36c4a1e1e91d4dc2df1b09855ab216b9"
+    },
+    "en-AU": {
+      "beforeSHA": "76a1f8148a263dc30b3ddfad45913b280fc11e0c27d19b5b13467bb9253ac6b8",
+      "afterSHA": "27672e22cb4dff6cfafc4c8cb960dae200b5c9d5db6a8ff838302c19b9d24370"
+    }
+  },
+  "changes": [
+    {
+      "lang": "de",
+      "id": "die Mitglied",
+      "newId": "das Mitglied",
+      "before": {
+        "t": 1,
+        "r": 4,
+        "p": "/ˈmɪtˌɡliːt/",
+        "v": "chân, tay, chi",
+        "hv": "Giống cái (die)",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/de/words/7a3fb45ad9fa40180d98.mp3?v=ms70",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "ex": [
+          "Wir lernen heute \"die Mitglied\" im Alltag.",
+          "/ˈmɪtˌɡliːt/",
+          "Hôm nay chúng ta học \"die Mitglied\" (chân) trong đời sống.",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification"
+      },
+      "after": {
+        "t": 1,
+        "r": 4,
+        "p": "/das ˈmɪtˌɡliːt/",
+        "v": "thành viên của một nhóm, gia đình hoặc tổ chức",
+        "hv": "Giống trung (das)",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/de/words/7a3fb45ad9fa40180d98.mp3?v=ms70",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "ex": [
+          "Wir lernen heute \"die Mitglied\" im Alltag.",
+          "/ˈmɪtˌɡliːt/",
+          "Hôm nay chúng ta học \"die Mitglied\" (chân) trong đời sống.",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification",
+        "senseReview": "corrected-meaning-needs-reassessment",
+        "audioReview": "needs-phonetic-verification"
+      }
+    },
+    {
+      "lang": "de",
+      "id": "die Bar",
+      "newId": "die Bar",
+      "before": {
+        "t": 1,
+        "r": 2,
+        "p": "[baːɐ]",
+        "v": "thanh, thỏi",
+        "hv": "Giống cái (die)",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/de/words/3e38e2e3a2382692436d.mp3?v=ms70",
+        "mc": "free",
+        "prod": 4,
+        "up": [
+          "das Bargeld",
+          "der Barmann",
+          "der Nachbar",
+          "barfuß"
+        ],
+        "th": [],
+        "ex": [
+          "Wir lernen heute \"die Bar\" im Alltag.",
+          "[baːɐ]",
+          "Hôm nay chúng ta học \"die Bar\" (thanh) trong đời sống.",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification"
+      },
+      "after": {
+        "t": 1,
+        "r": 2,
+        "p": "/diː baːɐ̯/",
+        "v": "quán bar; quầy phục vụ đồ uống",
+        "hv": "Giống cái (die)",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/de/words/3e38e2e3a2382692436d.mp3?v=ms70",
+        "mc": "free",
+        "prod": 4,
+        "up": [
+          "das Bargeld",
+          "der Barmann",
+          "der Nachbar",
+          "barfuß"
+        ],
+        "th": [],
+        "ex": [
+          "Wir lernen heute \"die Bar\" im Alltag.",
+          "[baːɐ]",
+          "Hôm nay chúng ta học \"die Bar\" (thanh) trong đời sống.",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification",
+        "senseReview": "corrected-meaning-needs-reassessment"
+      }
+    },
+    {
+      "lang": "de",
+      "id": "das Bar",
+      "newId": "das Bar",
+      "before": {
+        "t": 1,
+        "r": 2,
+        "p": "[baːɐ]",
+        "v": "thanh, thỏi",
+        "hv": "Giống trung (das)",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/de/words/d5fc6bfe380584fd57fe.mp3?v=ms70",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "ex": [
+          "Wir lernen heute \"das Bar\" im Alltag.",
+          "[baːɐ]",
+          "Hôm nay chúng ta học \"das Bar\" (thanh) trong đời sống.",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification"
+      },
+      "after": {
+        "t": 1,
+        "r": 2,
+        "p": "/das baːɐ̯/",
+        "v": "bar (đơn vị đo áp suất)",
+        "hv": "Giống trung (das)",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/de/words/d5fc6bfe380584fd57fe.mp3?v=ms70",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "ex": [
+          "Wir lernen heute \"das Bar\" im Alltag.",
+          "[baːɐ]",
+          "Hôm nay chúng ta học \"das Bar\" (thanh) trong đời sống.",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification",
+        "senseReview": "corrected-meaning-needs-reassessment"
+      }
+    },
+    {
+      "lang": "en-AU",
+      "id": "far",
+      "newId": "far",
+      "before": {
+        "t": 1,
+        "r": 2,
+        "p": "/fär/",
+        "v": "xa, xa xôi, xa xăm",
+        "hv": "Tính từ",
+        "rad": "Wiktionary CC-BY-SA · Tính từ",
+        "a": "/audio/v1/en-AU/words/5a0731189b4ec179dbb3.mp3?v=ms70",
+        "mc": "free",
+        "prod": 3,
+        "up": [
+          "far-gone",
+          "far-seeing",
+          "far cry"
+        ],
+        "th": [],
+        "ex": [
+          "You will hear \"far\" often across Australia.",
+          "/fär/",
+          "Bạn sẽ thường nghe \"far\" (xa) tại Úc.",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification"
+      },
+      "after": {
+        "t": 1,
+        "r": 2,
+        "p": "/fɐː/",
+        "v": "xa, xa xôi, xa xăm",
+        "hv": "Tính từ",
+        "rad": "Wiktionary CC-BY-SA · Tính từ",
+        "a": "/audio/v1/en-AU/words/5a0731189b4ec179dbb3.mp3?v=ms70",
+        "mc": "free",
+        "prod": 3,
+        "up": [
+          "far-gone",
+          "far-seeing",
+          "far cry"
+        ],
+        "th": [],
+        "ex": [
+          "You will hear \"far\" often across Australia.",
+          "/fär/",
+          "Bạn sẽ thường nghe \"far\" (xa) tại Úc.",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification",
+        "senseReview": "corrected-meaning-needs-reassessment"
+      }
+    },
+    {
+      "lang": "en-AU",
+      "id": "hard",
+      "newId": "hard",
+      "before": {
+        "t": 1,
+        "r": 1,
+        "p": "/ˈhɑːrd/",
+        "v": "cứng, rắn",
+        "hv": "Tính từ",
+        "rad": "Wiktionary CC-BY-SA · Tính từ",
+        "a": "/audio/v1/en-AU/words/17dec706ec782e94cb15.mp3?v=ms70",
+        "mc": "free",
+        "prod": 3,
+        "up": [
+          "die-hard",
+          "hard-line",
+          "hard-set"
+        ],
+        "th": [],
+        "ex": [
+          "hard as steel",
+          "/ˈhɑːrd/",
+          "rắn như thép",
+          ""
+        ],
+        "exReview": "phonetics-mismatch",
+        "themeReview": "needs-theme-verification"
+      },
+      "after": {
+        "t": 1,
+        "r": 1,
+        "p": "/hɐːd/",
+        "v": "cứng, rắn",
+        "hv": "Tính từ",
+        "rad": "Wiktionary CC-BY-SA · Tính từ",
+        "a": "/audio/v1/en-AU/words/17dec706ec782e94cb15.mp3?v=ms70",
+        "mc": "free",
+        "prod": 3,
+        "up": [
+          "die-hard",
+          "hard-line",
+          "hard-set"
+        ],
+        "th": [],
+        "ex": [
+          "hard as steel",
+          "/ˈhɑːrd/",
+          "rắn như thép",
+          ""
+        ],
+        "exReview": "phonetics-mismatch",
+        "themeReview": "needs-theme-verification",
+        "senseReview": "corrected-meaning-needs-reassessment"
+      }
+    },
+    {
+      "lang": "en-AU",
+      "id": "father",
+      "newId": "father",
+      "before": {
+        "t": 1,
+        "r": 1,
+        "p": "/ˈfɑ.ðɚ/",
+        "v": "cha, bố",
+        "hv": "Danh từ",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/en-AU/words/f46386d90a462e5220fa.mp3?v=ms70",
+        "mc": "free",
+        "prod": 1,
+        "up": [
+          "city-father"
+        ],
+        "th": [],
+        "ex": [
+          "My father wakes up early every Sunday.",
+          "maɪ ˈfɑːðə weɪks ʌp ˈɜːli ˈevri ˈsʌndeɪ",
+          "Bố tôi dậy sớm vào mỗi Chủ nhật.",
+          ""
+        ],
+        "themeReview": "needs-theme-verification"
+      },
+      "after": {
+        "t": 1,
+        "r": 1,
+        "p": "/ˈfɐːðə/",
+        "v": "cha, bố",
+        "hv": "Danh từ",
+        "rad": "Wiktionary CC-BY-SA · Danh từ",
+        "a": "/audio/v1/en-AU/words/f46386d90a462e5220fa.mp3?v=ms70",
+        "mc": "free",
+        "prod": 1,
+        "up": [
+          "city-father"
+        ],
+        "th": [],
+        "ex": [
+          "My father wakes up early every Sunday.",
+          "maɪ ˈfɑːðə weɪks ʌp ˈɜːli ˈevri ˈsʌndeɪ",
+          "Bố tôi dậy sớm vào mỗi Chủ nhật.",
+          ""
+        ],
+        "themeReview": "needs-theme-verification",
+        "senseReview": "corrected-meaning-needs-reassessment",
+        "exReview": "phonetics-mismatch"
+      }
+    },
+    {
+      "lang": "de",
+      "id": "der Nachbar",
+      "newId": "der Nachbar",
+      "before": {
+        "t": 2,
+        "r": 2,
+        "p": "/ˈnaxbaːr/",
+        "v": "ở gần, ở bên, ở cạnh",
+        "hv": "Giống đực (der)",
+        "rad": "Kompositum: nach + die Bar",
+        "a": "/audio/v1/de/words/d5d7770487916a0367cb.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "parts": [
+          "nach",
+          "die Bar"
+        ],
+        "ex": [
+          "Wir lernen heute \"der Nachbar\" im Alltag.",
+          "/ˈnaxbaːr/",
+          "Hôm nay chúng ta học \"der Nachbar\" (ở gần) trong đời sống.",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification"
+      },
+      "after": {
+        "t": 2,
+        "r": 2,
+        "p": "/ˈnaxbaːr/",
+        "v": "ở gần, ở bên, ở cạnh",
+        "hv": "Giống đực (der)",
+        "rad": "Kompositum: nach + die Bar",
+        "a": "/audio/v1/de/words/d5d7770487916a0367cb.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "parts": [
+          "nach",
+          "die Bar"
+        ],
+        "ex": [
+          "Wir lernen heute \"der Nachbar\" im Alltag.",
+          "/ˈnaxbaːr/",
+          "Hôm nay chúng ta học \"der Nachbar\" (ở gần) trong đời sống.",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification",
+        "senseReview": "needs-composition-sense-verification"
+      }
+    },
+    {
+      "lang": "de",
+      "id": "das Bargeld",
+      "newId": "das Bargeld",
+      "before": {
+        "t": 2,
+        "r": 2,
+        "p": "/ˈbaːɐ̯ɡɛlt/",
+        "v": "tiền, tiền mặt",
+        "hv": "Giống trung (das)",
+        "rad": "Kompositum: die Bar + das Geld",
+        "a": "/audio/v1/de/words/7d57f57343a05e5f6a16.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "parts": [
+          "die Bar",
+          "das Geld"
+        ],
+        "ex": [
+          "Wir lernen heute \"das Bargeld\" im Alltag.",
+          "/ˈbaːɐ̯ɡɛlt/",
+          "Hôm nay chúng ta học \"das Bargeld\" (tiền) trong đời sống.",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification"
+      },
+      "after": {
+        "t": 2,
+        "r": 2,
+        "p": "/ˈbaːɐ̯ɡɛlt/",
+        "v": "tiền, tiền mặt",
+        "hv": "Giống trung (das)",
+        "rad": "Kompositum: die Bar + das Geld",
+        "a": "/audio/v1/de/words/7d57f57343a05e5f6a16.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "parts": [
+          "die Bar",
+          "das Geld"
+        ],
+        "ex": [
+          "Wir lernen heute \"das Bargeld\" im Alltag.",
+          "/ˈbaːɐ̯ɡɛlt/",
+          "Hôm nay chúng ta học \"das Bargeld\" (tiền) trong đời sống.",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification",
+        "senseReview": "needs-composition-sense-verification"
+      }
+    },
+    {
+      "lang": "de",
+      "id": "barfuß",
+      "newId": "barfuß",
+      "before": {
+        "t": 2,
+        "r": 3,
+        "p": "/ˈbaːɐ̯fuːs/",
+        "v": "chân không",
+        "hv": "Tính từ",
+        "rad": "Kompositum: die Bar + der Fuß",
+        "a": "/audio/v1/de/words/f41e819ec3d3c713e970.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "parts": [
+          "die Bar",
+          "der Fuß"
+        ],
+        "ex": [
+          "Wir lernen heute \"barfuß\" im Alltag.",
+          "/ˈbaːɐ̯fuːs/",
+          "Hôm nay chúng ta học \"barfuß\" (chân không) trong đời sống.",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification"
+      },
+      "after": {
+        "t": 2,
+        "r": 3,
+        "p": "/ˈbaːɐ̯fuːs/",
+        "v": "chân không",
+        "hv": "Tính từ",
+        "rad": "Kompositum: die Bar + der Fuß",
+        "a": "/audio/v1/de/words/f41e819ec3d3c713e970.mp3",
+        "mc": "free",
+        "prod": 0,
+        "up": [],
+        "th": [],
+        "parts": [
+          "die Bar",
+          "der Fuß"
+        ],
+        "ex": [
+          "Wir lernen heute \"barfuß\" im Alltag.",
+          "/ˈbaːɐ̯fuːs/",
+          "Hôm nay chúng ta học \"barfuß\" (chân không) trong đời sống.",
+          ""
+        ],
+        "exReview": "template",
+        "themeReview": "needs-theme-verification",
+        "senseReview": "needs-composition-sense-verification"
+      }
+    }
+  ],
+  "members": [
+    {
+      "lang": "de",
+      "id": "r4-t1-u426",
+      "before": {
+        "id": "r4-t1-u426",
+        "u": 620,
+        "tu": 426,
+        "r": 4,
+        "t": 1,
+        "w": [
+          "die Million",
+          "die Mitglied",
+          "die Mitte"
+        ],
+        "bt": "coocc",
+        "br": [
+          "die Magie",
+          "die Marie"
+        ]
+      },
+      "after": {
+        "id": "r4-t1-u426",
+        "u": 620,
+        "tu": 426,
+        "r": 4,
+        "t": 1,
+        "w": [
+          "die Million",
+          "das Mitglied",
+          "die Mitte"
+        ],
+        "bt": "coocc",
+        "br": [
+          "die Magie",
+          "die Marie"
+        ]
+      }
+    },
+    {
+      "lang": "de",
+      "id": "r4-t1-u427",
+      "before": {
+        "id": "r4-t1-u427",
+        "u": 621,
+        "tu": 427,
+        "r": 4,
+        "t": 1,
+        "w": [
+          "die Mühe",
+          "die Null",
+          "die Panik"
+        ],
+        "bt": "coocc",
+        "br": [
+          "die Million",
+          "die Mitglied"
+        ]
+      },
+      "after": {
+        "id": "r4-t1-u427",
+        "u": 621,
+        "tu": 427,
+        "r": 4,
+        "t": 1,
+        "w": [
+          "die Mühe",
+          "die Null",
+          "die Panik"
+        ],
+        "bt": "coocc",
+        "br": [
+          "die Million",
+          "das Mitglied"
+        ]
+      }
+    }
+  ],
+  "audio": [
+    {
+      "lang": "de",
+      "id": "die Mitglied",
+      "newId": "das Mitglied",
+      "row": {
+        "relPath": "/audio/v1/de/words/7a3fb45ad9fa40180d98.mp3",
+        "lang": "de",
+        "atomId": "die Mitglied",
+        "purpose": "word",
+        "voiceId": "amalia",
+        "model": "simba-3.5",
+        "bytes": 11181,
+        "sha256": "3eade7a8f93a67f512a6e216405e103439cf0b29f1bf19b8d80fd5f266b946d4",
+        "billableChars": 12,
+        "trimmed": "trimmed-padded",
+        "status": "ok",
+        "provenanceStatus": "legacy-metadata-unverified",
+        "observedProviderTag": "microsoft"
+      },
+      "status": "pending-wrong-old-article"
+    },
+    {
+      "lang": "de",
+      "id": "die Bar",
+      "newId": "die Bar",
+      "row": {
+        "relPath": "/audio/v1/de/words/3e38e2e3a2382692436d.mp3",
+        "lang": "de",
+        "atomId": "die Bar",
+        "purpose": "word",
+        "voiceId": "amalia",
+        "model": "simba-3.5",
+        "bytes": 8301,
+        "sha256": "83664b613bdc005d3a5f8f1b62d28e484ba9a755dedf9522feb4f336d33915b2",
+        "billableChars": 7,
+        "trimmed": "trimmed-padded",
+        "status": "ok",
+        "provenanceStatus": "legacy-metadata-unverified",
+        "observedProviderTag": "microsoft"
+      },
+      "status": "unchanged-legacy-provenance-not-certified"
+    },
+    {
+      "lang": "de",
+      "id": "das Bar",
+      "newId": "das Bar",
+      "row": {
+        "relPath": "/audio/v1/de/words/d5fc6bfe380584fd57fe.mp3",
+        "lang": "de",
+        "atomId": "das Bar",
+        "purpose": "word",
+        "voiceId": "amalia",
+        "model": "simba-3.5",
+        "bytes": 9453,
+        "sha256": "49a4a3e1b1756918c80a9cb13d25d048c4187f0f4543760e1d7a4f43cae6b628",
+        "billableChars": 7,
+        "status": "ok",
+        "trimmed": "trimmed-padded",
+        "provenanceStatus": "legacy-metadata-unverified",
+        "observedProviderTag": "microsoft"
+      },
+      "status": "unchanged-legacy-provenance-not-certified"
+    },
+    {
+      "lang": "en-AU",
+      "id": "far",
+      "newId": "far",
+      "row": {
+        "relPath": "/audio/v1/en-AU/words/5a0731189b4ec179dbb3.mp3",
+        "lang": "en-AU",
+        "atomId": "far",
+        "purpose": "word",
+        "voiceId": "kim",
+        "model": "simba-3.5",
+        "bytes": 6573,
+        "sha256": "53606ea033aa785eaf736d8cc74ab57ee5c18a19ce9efd527b27d17dfcd379c9",
+        "billableChars": 3,
+        "status": "ok",
+        "trimmed": "trimmed-padded",
+        "provenanceStatus": "legacy-metadata-unverified",
+        "observedProviderTag": "microsoft"
+      },
+      "status": "unchanged-legacy-provenance-not-certified"
+    },
+    {
+      "lang": "en-AU",
+      "id": "hard",
+      "newId": "hard",
+      "row": {
+        "relPath": "/audio/v1/en-AU/words/17dec706ec782e94cb15.mp3",
+        "lang": "en-AU",
+        "atomId": "hard",
+        "purpose": "word",
+        "voiceId": "kim",
+        "model": "simba-3.5",
+        "bytes": 6957,
+        "sha256": "16dc28737b94644126ed427bc22531a7ee9dcff298acbbdf1c00bccb29de2a3d",
+        "billableChars": 4,
+        "status": "ok",
+        "trimmed": "trimmed-padded",
+        "provenanceStatus": "legacy-metadata-unverified",
+        "observedProviderTag": "microsoft"
+      },
+      "status": "unchanged-legacy-provenance-not-certified"
+    },
+    {
+      "lang": "en-AU",
+      "id": "father",
+      "newId": "father",
+      "row": {
+        "relPath": "/audio/v1/en-AU/words/f46386d90a462e5220fa.mp3",
+        "lang": "en-AU",
+        "atomId": "father",
+        "purpose": "word",
+        "voiceId": "kim",
+        "model": "simba-3.5",
+        "bytes": 7917,
+        "status": "ok",
+        "trimmed": "trimmed-padded",
+        "sha256": "27b1e6c5e568bcaf77be47c61541da3d6c8a9db9b4e94a28f59fabd176626124",
+        "provenanceStatus": "legacy-metadata-unverified",
+        "observedProviderTag": "microsoft"
+      },
+      "status": "unchanged-legacy-provenance-not-certified"
+    }
+  ],
+  "beforeLibrary": {
+    "schemaVersion": 3,
+    "generatedAt": "2026-12-27T03:34:00.596Z",
+    "languageCount": 8,
+    "totalAtoms": 30459,
+    "totalLessons": 10196,
+    "totalBytes": 14685305,
+    "verificationPolicy": {
+      "automatedChecked": 30459,
+      "themePendingVerification": 12450,
+      "compositionPending": 687,
+      "note": "Storage/declared graph checks and component declarations are not semantic, native pronunciation, or mastery certification.",
+      "expertReviewed": 0,
+      "needsHumanReview": 30459,
+      "audioSource": "TTS_GENERATED (Microsoft Neural + Speechify + offline Kokoro/Piper) plus 0 attributed human recordings; 0 native-reviewed"
+    },
+    "languages": [
+      {
+        "id": "zh",
+        "dataFile": "/data/zh-world-compiled.json",
+        "version": 4,
+        "bcp47": "zh-CN",
+        "scriptMode": "cjk",
+        "atomCount": 13345,
+        "lessonCount": 4458,
+        "themeCount": 16,
+        "themeCoverage": {
+          "classified": 13345,
+          "unclassified": 0,
+          "pendingVerification": 0,
+          "fullLessons": 1078,
+          "mixedOrUnclassifiedLessons": 3380
+        },
+        "ringCount": 7,
+        "ringLabel": "HSK",
+        "tierCounts": {
+          "1": 3047,
+          "2": 8910,
+          "3": 805,
+          "4": 583
+        },
+        "bytes": 6144775,
+        "sha256": "65ba41fcba74a47dcefb8fcf7a9d31199c6971a4a4ecc2102941389e8a80635e",
+        "compositionPending": {
+          "pendingAtoms": 0,
+          "missingDeclaredAtoms": 0,
+          "invalidDeclaredAtoms": 0,
+          "pendingLessons": 0,
+          "graphReachableLessons": 4458,
+          "graphReachableAtoms": 13345,
+          "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
+        },
+        "quarantinedExamples": 0,
+        "missingExamples": 0,
+        "audioPendingReview": 0,
+        "audioMachineTextVerifiedPendingNative": 3,
+        "audioHumanTextVerifiedPendingNative": 0,
+        "readingReferences": 0,
+        "sensePendingReview": 0,
+        "verificationLevels": {
+          "structureChecked": 13345,
+          "automatedChecked": 13345,
+          "sourceChecked": 0,
+          "expertReviewed": 0,
+          "needsHumanReview": 13345
+        },
+        "audioProvenance": {
+          "ttsGenerated": 13345,
+          "ttsLegacyRestoredUnverified": 827,
+          "humanArchivedPendingReplacement": 0,
+          "ttsMicrosoftNeural": 3056,
+          "ttsSpeechify": 9462,
+          "ttsOffline": 0,
+          "humanRecorded": 0,
+          "nativeReviewed": 0
+        },
+        "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS/attributed human audio review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
+      },
+      {
+        "id": "en",
+        "dataFile": "/data/en-world-compiled.json",
+        "version": 2,
+        "bcp47": "en-US",
+        "scriptMode": "latin",
+        "atomCount": 4314,
+        "lessonCount": 1451,
+        "themeCount": 11,
+        "themeCoverage": {
+          "classified": 1402,
+          "unclassified": 2912,
+          "pendingVerification": 2912,
+          "fullLessons": 140,
+          "mixedOrUnclassifiedLessons": 1311
+        },
+        "ringCount": 4,
+        "ringLabel": "CEFR",
+        "tierCounts": {
+          "1": 2878,
+          "2": 1165,
+          "3": 212,
+          "4": 59
+        },
+        "bytes": 2068846,
+        "sha256": "028bc2d190568d21b8985114805414b3c17c76b4cde0bb7a77cc70174fc6da74",
+        "compositionPending": {
+          "pendingAtoms": 287,
+          "missingDeclaredAtoms": 287,
+          "invalidDeclaredAtoms": 0,
+          "pendingLessons": 101,
+          "graphReachableLessons": 1350,
+          "graphReachableAtoms": 4016,
+          "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
+        },
+        "quarantinedExamples": 4097,
+        "missingExamples": 3,
+        "audioPendingReview": 14,
+        "audioMachineTextVerifiedPendingNative": 1,
+        "audioHumanTextVerifiedPendingNative": 0,
+        "readingReferences": 0,
+        "sensePendingReview": 5,
+        "verificationLevels": {
+          "structureChecked": 4314,
+          "automatedChecked": 4314,
+          "sourceChecked": 0,
+          "expertReviewed": 0,
+          "needsHumanReview": 4314
+        },
+        "audioProvenance": {
+          "ttsGenerated": 4312,
+          "ttsLegacyRestoredUnverified": 0,
+          "humanArchivedPendingReplacement": 2,
+          "ttsMicrosoftNeural": 2867,
+          "ttsSpeechify": 1444,
+          "ttsOffline": 1,
+          "humanRecorded": 0,
+          "nativeReviewed": 0
+        },
+        "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS/attributed human audio review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
+      },
+      {
+        "id": "en-AU",
+        "dataFile": "/data/en-AU-world-compiled.json",
+        "version": 2,
+        "bcp47": "en-AU",
+        "scriptMode": "latin",
+        "atomCount": 1572,
+        "lessonCount": 527,
+        "themeCount": 14,
+        "themeCoverage": {
+          "classified": 150,
+          "unclassified": 1422,
+          "pendingVerification": 1422,
+          "fullLessons": 12,
+          "mixedOrUnclassifiedLessons": 515
+        },
+        "ringCount": 4,
+        "ringLabel": "Úc",
+        "tierCounts": {
+          "1": 1123,
+          "2": 383,
+          "3": 52,
+          "4": 14
+        },
+        "bytes": 760722,
+        "sha256": "76a1f8148a263dc30b3ddfad45913b280fc11e0c27d19b5b13467bb9253ac6b8",
+        "compositionPending": {
+          "pendingAtoms": 39,
+          "missingDeclaredAtoms": 39,
+          "invalidDeclaredAtoms": 0,
+          "pendingLessons": 19,
+          "graphReachableLessons": 508,
+          "graphReachableAtoms": 1518,
+          "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
+        },
+        "quarantinedExamples": 1375,
+        "missingExamples": 3,
+        "audioPendingReview": 15,
+        "audioMachineTextVerifiedPendingNative": 3,
+        "audioHumanTextVerifiedPendingNative": 0,
+        "readingReferences": 0,
+        "sensePendingReview": 4,
+        "verificationLevels": {
+          "structureChecked": 1572,
+          "automatedChecked": 1572,
+          "sourceChecked": 0,
+          "expertReviewed": 0,
+          "needsHumanReview": 1572
+        },
+        "audioProvenance": {
+          "ttsGenerated": 1569,
+          "ttsLegacyRestoredUnverified": 0,
+          "humanArchivedPendingReplacement": 3,
+          "ttsMicrosoftNeural": 1120,
+          "ttsSpeechify": 449,
+          "ttsOffline": 0,
+          "humanRecorded": 0,
+          "nativeReviewed": 0
+        },
+        "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS/attributed human audio review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
+      },
+      {
+        "id": "ja",
+        "dataFile": "/data/ja-world-compiled.json",
+        "version": 2,
+        "bcp47": "ja-JP",
+        "scriptMode": "ja",
+        "atomCount": 2563,
+        "lessonCount": 870,
+        "themeCount": 11,
+        "themeCoverage": {
+          "classified": 2196,
+          "unclassified": 367,
+          "pendingVerification": 367,
+          "fullLessons": 347,
+          "mixedOrUnclassifiedLessons": 523
+        },
+        "ringCount": 4,
+        "ringLabel": "JLPT",
+        "tierCounts": {
+          "1": 1388,
+          "2": 901,
+          "3": 198,
+          "4": 76
+        },
+        "bytes": 1313244,
+        "sha256": "17737dfca512c9dae83643632fb9cb44d9a3260d262797d40c8ff657cbe49d04",
+        "compositionPending": {
+          "pendingAtoms": 245,
+          "missingDeclaredAtoms": 245,
+          "invalidDeclaredAtoms": 0,
+          "pendingLessons": 152,
+          "graphReachableLessons": 718,
+          "graphReachableAtoms": 2113,
+          "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
+        },
+        "quarantinedExamples": 417,
+        "missingExamples": 0,
+        "audioPendingReview": 417,
+        "audioMachineTextVerifiedPendingNative": 0,
+        "audioHumanTextVerifiedPendingNative": 0,
+        "readingReferences": 403,
+        "sensePendingReview": 190,
+        "verificationLevels": {
+          "structureChecked": 2563,
+          "automatedChecked": 2563,
+          "sourceChecked": 0,
+          "expertReviewed": 0,
+          "needsHumanReview": 2563
+        },
+        "audioProvenance": {
+          "ttsGenerated": 2561,
+          "ttsLegacyRestoredUnverified": 0,
+          "humanArchivedPendingReplacement": 2,
+          "ttsMicrosoftNeural": 1360,
+          "ttsSpeechify": 1201,
+          "ttsOffline": 0,
+          "humanRecorded": 0,
+          "nativeReviewed": 0
+        },
+        "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS/attributed human audio review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
+      },
+      {
+        "id": "ko",
+        "dataFile": "/data/ko-world-compiled.json",
+        "version": 2,
+        "bcp47": "ko-KR",
+        "scriptMode": "ko",
+        "atomCount": 2764,
+        "lessonCount": 922,
+        "themeCount": 11,
+        "themeCoverage": {
+          "classified": 355,
+          "unclassified": 2409,
+          "pendingVerification": 2409,
+          "fullLessons": 20,
+          "mixedOrUnclassifiedLessons": 902
+        },
+        "ringCount": 4,
+        "ringLabel": "TOPIK",
+        "tierCounts": {
+          "1": 1673,
+          "2": 768,
+          "3": 240,
+          "4": 83
+        },
+        "bytes": 1352152,
+        "sha256": "d91937e8d1068de0e0691c7a198bb324d69fd57c9a04102e0314002faded76ee",
+        "compositionPending": {
+          "pendingAtoms": 30,
+          "missingDeclaredAtoms": 30,
+          "invalidDeclaredAtoms": 0,
+          "pendingLessons": 20,
+          "graphReachableLessons": 902,
+          "graphReachableAtoms": 2706,
+          "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
+        },
+        "quarantinedExamples": 2417,
+        "missingExamples": 0,
+        "audioPendingReview": 2,
+        "audioMachineTextVerifiedPendingNative": 0,
+        "audioHumanTextVerifiedPendingNative": 0,
+        "readingReferences": 0,
+        "sensePendingReview": 4,
+        "verificationLevels": {
+          "structureChecked": 2764,
+          "automatedChecked": 2764,
+          "sourceChecked": 0,
+          "expertReviewed": 0,
+          "needsHumanReview": 2764
+        },
+        "audioProvenance": {
+          "ttsGenerated": 2764,
+          "ttsLegacyRestoredUnverified": 0,
+          "humanArchivedPendingReplacement": 0,
+          "ttsMicrosoftNeural": 1673,
+          "ttsSpeechify": 1091,
+          "ttsOffline": 0,
+          "humanRecorded": 0,
+          "nativeReviewed": 0
+        },
+        "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS/attributed human audio review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
+      },
+      {
+        "id": "th",
+        "dataFile": "/data/th-world-compiled.json",
+        "version": 2,
+        "bcp47": "th-TH",
+        "scriptMode": "th",
+        "atomCount": 1853,
+        "lessonCount": 619,
+        "themeCount": 11,
+        "themeCoverage": {
+          "classified": 237,
+          "unclassified": 1616,
+          "pendingVerification": 1616,
+          "fullLessons": 25,
+          "mixedOrUnclassifiedLessons": 594
+        },
+        "ringCount": 4,
+        "ringLabel": "Cấp",
+        "tierCounts": {
+          "1": 1488,
+          "2": 306,
+          "3": 47,
+          "4": 12
+        },
+        "bytes": 1105609,
+        "sha256": "a6d65609de3a40034569a1f7a9a61290b74551b5fabac5546c25ed73d50c116c",
+        "compositionPending": {
+          "pendingAtoms": 7,
+          "missingDeclaredAtoms": 7,
+          "invalidDeclaredAtoms": 0,
+          "pendingLessons": 5,
+          "graphReachableLessons": 614,
+          "graphReachableAtoms": 1838,
+          "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
+        },
+        "quarantinedExamples": 1625,
+        "missingExamples": 1,
+        "audioPendingReview": 7,
+        "audioMachineTextVerifiedPendingNative": 0,
+        "audioHumanTextVerifiedPendingNative": 0,
+        "readingReferences": 0,
+        "sensePendingReview": 8,
+        "verificationLevels": {
+          "structureChecked": 1853,
+          "automatedChecked": 1853,
+          "sourceChecked": 0,
+          "expertReviewed": 0,
+          "needsHumanReview": 1853
+        },
+        "audioProvenance": {
+          "ttsGenerated": 1852,
+          "ttsLegacyRestoredUnverified": 0,
+          "humanArchivedPendingReplacement": 1,
+          "ttsMicrosoftNeural": 1487,
+          "ttsSpeechify": 365,
+          "ttsOffline": 0,
+          "humanRecorded": 0,
+          "nativeReviewed": 0
+        },
+        "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS/attributed human audio review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
+      },
+      {
+        "id": "de",
+        "dataFile": "/data/de-world-compiled.json",
+        "version": 2,
+        "bcp47": "de-DE",
+        "scriptMode": "latin",
+        "atomCount": 2200,
+        "lessonCount": 733,
+        "themeCount": 10,
+        "themeCoverage": {
+          "classified": 187,
+          "unclassified": 2013,
+          "pendingVerification": 2013,
+          "fullLessons": 12,
+          "mixedOrUnclassifiedLessons": 721
+        },
+        "ringCount": 4,
+        "ringLabel": "Goethe",
+        "tierCounts": {
+          "1": 1514,
+          "2": 632,
+          "3": 42,
+          "4": 12
+        },
+        "bytes": 1119888,
+        "sha256": "7ec9f8b41a23ef5e950d82e881384324d226cca23d47c1550c9e21228bef9404",
+        "compositionPending": {
+          "pendingAtoms": 35,
+          "missingDeclaredAtoms": 35,
+          "invalidDeclaredAtoms": 0,
+          "pendingLessons": 13,
+          "graphReachableLessons": 720,
+          "graphReachableAtoms": 2161,
+          "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
+        },
+        "quarantinedExamples": 2006,
+        "missingExamples": 1,
+        "audioPendingReview": 4,
+        "audioMachineTextVerifiedPendingNative": 1,
+        "audioHumanTextVerifiedPendingNative": 0,
+        "readingReferences": 0,
+        "sensePendingReview": 3,
+        "verificationLevels": {
+          "structureChecked": 2200,
+          "automatedChecked": 2200,
+          "sourceChecked": 0,
+          "expertReviewed": 0,
+          "needsHumanReview": 2200
+        },
+        "audioProvenance": {
+          "ttsGenerated": 2199,
+          "ttsLegacyRestoredUnverified": 0,
+          "humanArchivedPendingReplacement": 1,
+          "ttsMicrosoftNeural": 1513,
+          "ttsSpeechify": 686,
+          "ttsOffline": 0,
+          "humanRecorded": 0,
+          "nativeReviewed": 0
+        },
+        "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS/attributed human audio review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
+      },
+      {
+        "id": "fr",
+        "dataFile": "/data/fr-world-compiled.json",
+        "version": 2,
+        "bcp47": "fr-FR",
+        "scriptMode": "latin",
+        "atomCount": 1848,
+        "lessonCount": 616,
+        "themeCount": 10,
+        "themeCoverage": {
+          "classified": 137,
+          "unclassified": 1711,
+          "pendingVerification": 1711,
+          "fullLessons": 10,
+          "mixedOrUnclassifiedLessons": 606
+        },
+        "ringCount": 4,
+        "ringLabel": "DELF",
+        "tierCounts": {
+          "1": 1699,
+          "2": 113,
+          "3": 24,
+          "4": 12
+        },
+        "bytes": 820069,
+        "sha256": "4f05cc17bffbc35b486d439337d7e0f854ac2880454c090ac1a9ee2afcd0fa16",
+        "compositionPending": {
+          "pendingAtoms": 44,
+          "missingDeclaredAtoms": 44,
+          "invalidDeclaredAtoms": 0,
+          "pendingLessons": 20,
+          "graphReachableLessons": 596,
+          "graphReachableAtoms": 1789,
+          "note": "Pending means no complete verified component declaration for the strict runtime gate; graph reachability excludes global tier/ring policy and is not actual mastery or semantic certification."
+        },
+        "quarantinedExamples": 1692,
+        "missingExamples": 1,
+        "audioPendingReview": 19,
+        "audioMachineTextVerifiedPendingNative": 1,
+        "audioHumanTextVerifiedPendingNative": 0,
+        "readingReferences": 0,
+        "sensePendingReview": 0,
+        "verificationLevels": {
+          "structureChecked": 1848,
+          "automatedChecked": 1848,
+          "sourceChecked": 0,
+          "expertReviewed": 0,
+          "needsHumanReview": 1848
+        },
+        "audioProvenance": {
+          "ttsGenerated": 1848,
+          "ttsLegacyRestoredUnverified": 0,
+          "humanArchivedPendingReplacement": 0,
+          "ttsMicrosoftNeural": 1698,
+          "ttsSpeechify": 149,
+          "ttsOffline": 1,
+          "humanRecorded": 0,
+          "nativeReviewed": 0
+        },
+        "licenseNote": "Curated open-standard pedagogical dataset for Tủ Sách Mộc Thư (storage and declared graph checks; pending composition and TTS/attributed human audio review recorded separately; NEEDS_HUMAN_REVIEW for native sign-off)"
+      }
+    ]
+  }
+}

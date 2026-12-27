@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {reversePedagogicSnapshot} from './pedagogic-history.mjs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -38,12 +39,13 @@ export function archivedPolicyPaths(root=process.cwd()){return new Set((readTtsP
 export function isTtsPolicyPending(entry){return entry?.mode==='pending';}
 export function reversePolicy(raw,manifest,proof,root=process.cwd()){
  if(!proof)return {raw,manifest};
+ const pedagogic=reversePedagogicSnapshot(raw,root);raw=pedagogic.raw;
  assert.equal(proof.schema,1);assert.equal(proof.base,'b40ac11dadc6f693f939b674de11c81632e1d6f7');
  const old=priorProofRows(root);assert.equal(old.size,880);assert.equal(proof.entries.length,old.size);
  assert.equal(proof.entries.filter(e=>e.mode==='restored').length,871);assert.equal(proof.entries.filter(e=>e.mode==='pending').length,9);assert.equal(proof.entries.some(e=>e.mode==='generated'),false,'new generated output is not approved in this policy release');
  const m=structuredClone(manifest),nextRaw={...raw},docs={},preserveRaw=new Set();
  for(const [lang,h] of Object.entries(proof.languages)){
-  const b=fs.readFileSync(path.join(root,file(lang)));assert.equal(sha(b),h.afterSHA,'current TTS-policy corpus drift '+lang);
+  const b=pedagogic.corpora[lang]??fs.readFileSync(path.join(root,file(lang)));assert.equal(sha(b),h.afterSHA,'current TTS-policy corpus drift '+lang);
   docs[lang]=JSON.parse(b);
   if(raw[lang]&&![h.beforeSHA,h.afterSHA].includes(sha(raw[lang]))){
    const known=lang==='ja'?['ja-human2-public.json','ja-tail-audio-public.json'].flatMap(f=>{const p=read(root,'tests/fixtures/'+f);return [p.beforeSHA,p.afterSHA]}):[];
@@ -80,7 +82,7 @@ export function reversePolicy(raw,manifest,proof,root=process.cwd()){
 }
 export function readPolicyHumanSnapshot(raw={},root=process.cwd()){
  const m=read(root,mf),p=readTtsPolicy(root);if(!p)return {raw,manifest:m,library:fs.existsSync(path.join(root,'public/data/library-manifest.json'))?read(root,'public/data/library-manifest.json'):undefined};
- const result=reversePolicy(raw,m,p,root);assert.match(p.afterLibrarySemanticSHA,/^[a-f0-9]{64}$/,'unsealed policy library');assert.equal(librarySemantic(read(root,'public/data/library-manifest.json')),p.afterLibrarySemanticSHA,'actual policy library drift');return result;
+ const result=reversePolicy(raw,m,p,root);assert.match(p.afterLibrarySemanticSHA,/^[a-f0-9]{64}$/,'unsealed policy library');assert.equal(librarySemantic(reversePedagogicSnapshot({},root).library??read(root,'public/data/library-manifest.json')),p.afterLibrarySemanticSHA,'actual policy library drift');return result;
 }
 export function createPolicyPlan(root=process.cwd(),generated={}){
  assert.equal(Object.keys(generated).length,0,'new generated outputs are not approved in this release');

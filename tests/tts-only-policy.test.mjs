@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {reversePedagogicSnapshot} from '../scripts/pedagogic-history.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {build} from 'esbuild';
@@ -6,7 +7,8 @@ import {readTtsPolicy,readPolicyHumanSnapshot,reversePolicy,canonicalLibraryArch
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 const langs=['zh','en','en-AU','ja','ko','th','de','fr'];
 const raw=Object.fromEntries(langs.map(l=>[l,fs.readFileSync('public/data/'+l+'-world-compiled.json')]));
-const cur=Object.fromEntries(langs.map(l=>[l,JSON.parse(raw[l])]));
+const postTts=reversePedagogicSnapshot(raw).raw;
+const cur=Object.fromEntries(langs.map(l=>[l,JSON.parse(postTts[l])]));
 const event=readTtsPolicy(),manifest=read('public/data/audio-manifest.json'),lib=read('public/data/library-manifest.json');
 const historical=readPolicyHumanSnapshot(raw);
 const bundle=await build({stdin:{contents:"export * from './src/core/audioReviewPolicy';export * from './src/core/humanLearningAudio';export * from './src/core/examEngine';export * from './src/core/worldStore';export * from './src/core/audio';",resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',write:false});

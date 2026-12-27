@@ -2,6 +2,7 @@ import type { CompiledAtom, CompiledCorpus, CompiledLesson, LessonVisualStatus, 
 import type { ProgressSnapshot } from './worldStore';
 import { HISTORICAL_LESSON_MEMBERSHIPS } from './historicalLessonMemberships.ts';
 import { topicProofsByAtom } from './topicPilot.ts';
+import {DE_NEW_ID,germanAliasStatePresence} from './dePedagogicAlias.ts';
 
 /** Historical raw IDs are useful for preserving records, never for unlocking. */
 export function masteredAtoms(progress: Pick<ProgressSnapshot, 'verifiedAtoms' | 'demotedAtoms'>): Set<string> {
@@ -82,11 +83,12 @@ export function verifiedStudyAtoms(corpus: CompiledCorpus, progress: StudyEviden
   const demoted = new Set(progress.demotedAtoms ?? []);
   const senses = new Set(progress.reassessedSenseKeys ?? []);
   const topic=includeTopic?topicProofsByAtom(corpus,progress.topicRecallProofs):new Map<string,never>();
+  const pendingAlias=corpus.lang==='de'&&germanAliasStatePresence(progress).old;
   const memo = new Map<string, boolean>();
   const qualifies = (id: string): boolean => {
     if (memo.has(id)) return memo.get(id)!;
     memo.set(id, false);
-    if (!Object.hasOwn(corpus.atoms,id)||provisional.has(id)||demoted.has(id))return false;
+    if ((pendingAlias&&id===DE_NEW_ID)||!Object.hasOwn(corpus.atoms,id)||provisional.has(id)||demoted.has(id))return false;
     const standard=recorded.has(id)&&verified.has(id),topicEvidence=topic.get(id);
     if(!standard&&!topicEvidence)return false;
     const atom=corpus.atoms[id];

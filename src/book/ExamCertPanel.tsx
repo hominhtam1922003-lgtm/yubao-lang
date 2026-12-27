@@ -279,7 +279,7 @@ export function ExamCertPanel({
             </div>
           </div>
           <div className="bk-audit-summary" role="status" data-testid="exam-eligibility">
-            <strong>{preview.eligible}</strong> từ đủ điều kiện thuộc vòng {ringTitle}. Đề chỉ đánh giá từ của vòng này; phương án nhiễu dùng từ đã học ở vòng này hoặc trước đó.
+            <strong>{preview.eligible}</strong> từ đủ điều kiện về từ vựng thuộc vòng {ringTitle}; trong đó <strong data-testid="exam-audio-eligible">{preview.audioEligible}</strong> từ có âm thanh đủ điều kiện kiểm tra nghe. Đề chỉ đánh giá từ của vòng này; phương án nhiễu dùng từ đã học ở vòng này hoặc trước đó.
             {preview.reason && <p>{preview.reason}</p>}
           </div>
           <button type="button" className="bk-open-cta" data-testid="btn-start-exam" disabled={Boolean(preview.reason)} onClick={() => startExam(preview)}>
