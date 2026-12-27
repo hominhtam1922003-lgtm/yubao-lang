@@ -604,7 +604,7 @@ export function LessonSpread({
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
       void import('canvas-confetti').then(({ default: fireConfetti }) =>
-        fireConfetti({
+        fireConfetti.create(undefined,{useWorker:false,resize:true})({
           particleCount: 40,
           spread: 62,
           origin: { y: 0.65 },

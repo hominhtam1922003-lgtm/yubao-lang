@@ -66,6 +66,7 @@ jobs:
         id: artifact-proof
         run: |
           set -euo pipefail
+          node scripts/csp-static-verify.mjs dist/index.html
           node scripts/verify-pages-root.mjs
           node --test scripts/verify-release-artifact.test.mjs
           node scripts/verify-release-artifact.mjs dist "$GITHUB_SHA"
@@ -86,6 +87,7 @@ jobs:
         run: |
           npm exec --no -- vite build --outDir dist-mirror
           node -e "require('node:fs').rmSync('dist-mirror/audio',{recursive:true,force:true})"
+          node scripts/csp-static-verify.mjs dist-mirror/index.html --mirror
           node scripts/verify-release-artifact.mjs dist-mirror "$GITHUB_SHA" --mirror
       - name: Upload lean mirror artifact
         if: github.repository == 'hominhtam1922003-lgtm/yubao-lang' && github.event_name == 'push' && github.ref == 'refs/heads/main'

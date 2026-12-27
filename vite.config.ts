@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { staticBrowserCspPlugin } from './scripts/static-browser-csp.mjs';
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -10,7 +11,7 @@ const SECURITY_HEADERS = {
 
 export default defineConfig({
   base: process.env.VITE_BASE || '/',
-  plugins: [react()],
+  plugins: [react(), staticBrowserCspPlugin({audioBase:process.env.VITE_AUDIO_BASE_URL || ''})],
   build: {
     rollupOptions: {
       output: {
