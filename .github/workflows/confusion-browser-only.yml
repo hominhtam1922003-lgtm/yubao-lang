@@ -1,0 +1,55 @@
+name: Isolated durable confusion and topic browser proof
+on:
+  push:
+    branches: [quality/confusion-topic-browser-20261227]
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.repository == 'hominhtam1922003-lgtm/yubao-lang' && github.event_name == 'push' && github.ref == 'refs/heads/quality/confusion-topic-browser-20261227'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '${{ github.sha }}'
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prove exact candidate tree and isolate fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^1)" = '3f4f052fe8031b1aa480d532e0fbc757b88e8eb5'
+          test "$(git rev-parse HEAD^1^{tree})" = 'b41db94cfa49dc50b073ce123cda410dd12c3b27'
+          test "$(git rev-parse HEAD^1^1)" = '3248ad295bc48f940420be9f5aaeb77c574ad911'
+          test "$(git diff --name-only HEAD^1 HEAD | sort)" = "$(printf '%s\n' .github/workflows/confusion-browser-only.yml scripts/confusion-browser-ci.mjs | sort)"
+          git show HEAD:scripts/confusion-browser-ci.mjs > "$RUNNER_TEMP/confusion-browser-ci.mjs"
+          git checkout --detach HEAD^1
+          git status --porcelain | grep -q . && exit 1 || true
+          git log -1 --format='candidate=%H tree=%T parent=%P'
+      - run: npm ci
+      - name: Build and verify exact candidate
+        env:
+          VITE_BASE: /
+        run: |
+          set -euo pipefail
+          npm run build
+          node scripts/csp-static-verify.mjs dist/index.html
+          node scripts/verify-release-artifact.mjs dist "$(git rev-parse HEAD)"
+          test "$(jq -er .treeSha256 dist/release-proof.json)" = '2939e1acea49b68653d7a86c504b3ffec0ada50ebc10394ea08749964fe2085f'
+          test "$(sha256sum dist/assets/index-qzjqwa1P.js | cut -d' ' -f1)" = 'af628b3d8f48fed0f9039ea7ffaf7eb6951c03d213fb5c9477e4d19998d42648'
+          jq -c '{commit,treeSha256,files,indexSha256}' dist/release-proof.json
+      - name: Actual synthetic browser, dedicated profile, no external navigation
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          google-chrome --version
+          node "$RUNNER_TEMP/confusion-browser-ci.mjs" "$PWD/dist" "$RUNNER_TEMP/confusion-browser-result" "$(command -v google-chrome)"
+          jq -e '.checks|length==15' "$RUNNER_TEMP/confusion-browser-result/result.json"
+          jq -e '.errors|length==0' "$RUNNER_TEMP/confusion-browser-result/result.json"
+          git status --porcelain | grep -q . && exit 1 || true
