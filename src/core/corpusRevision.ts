@@ -2,15 +2,15 @@ import type { CompiledCorpus, LangId } from './types';
 
 // This release pins the actual full corpus payload, not just its URL or atom count.
 // Refresh these hashes alongside library-manifest.json for every intentional corpus release.
-export const CORPUS_REVISION = 'phase37-20261227-f0fe6c39c39c';
+export const CORPUS_REVISION = 'phase38-20261227-65ba41fcba74';
 export const CORPUS_RELEASE_SHA256: Readonly<Record<LangId, string>> = {
-  'zh': 'f0fe6c39c39c0400156e439f82f32b89e9d5d4967c909d9190666b52afead09e',
-  'en': 'f8d0bf64f521e6147a4cde869887cdda0ab367eb9110ffdd301afde736d2e831',
-  'en-AU': '467f142b8a56af3470759955042eed9cb6d12be48c4f3adbd5c1a5679eb909e1',
-  'ja': '0dc37240b601abbbf8574ff989232719d1958252c8e04f58677569174832dc66',
+  'zh': '65ba41fcba74a47dcefb8fcf7a9d31199c6971a4a4ecc2102941389e8a80635e',
+  'en': '028bc2d190568d21b8985114805414b3c17c76b4cde0bb7a77cc70174fc6da74',
+  'en-AU': '76a1f8148a263dc30b3ddfad45913b280fc11e0c27d19b5b13467bb9253ac6b8',
+  'ja': '17737dfca512c9dae83643632fb9cb44d9a3260d262797d40c8ff657cbe49d04',
   'ko': 'd91937e8d1068de0e0691c7a198bb324d69fd57c9a04102e0314002faded76ee',
-  'th': 'b6883fb82ffe4860032e2ef4609cc1dbe23bb303d70f03499d3cd2437b4feb3d',
-  'de': 'aaf9cefb59414a9c5efbbb1c017ed0fec64bddd5749dd938a5dac63d60e3af1d',
+  'th': 'a6d65609de3a40034569a1f7a9a61290b74551b5fabac5546c25ed73d50c116c',
+  'de': '7ec9f8b41a23ef5e950d82e881384324d226cca23d47c1550c9e21228bef9404',
   'fr': '4f05cc17bffbc35b486d439337d7e0f854ac2880454c090ac1a9ee2afcd0fa16',
 };
 

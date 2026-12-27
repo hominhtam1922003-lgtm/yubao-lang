@@ -1,3 +1,4 @@
+import {readPolicyHumanSnapshot} from '../scripts/tts-policy-history.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {trustedHumanKey} from '../src/core/trustedHumanKey.mjs';import {normalizePinyin,surfacePinyin,verifyToneEvidence,verifySourceBlob,verifyIsolatedPitchCorroboration,verifySingleSyllableASR,verifyCompoundSourceTextStability,verifyWholeWordASR} from '../scripts/mandarin-bulk-queue.mjs';import {createHash} from 'node:crypto';
 test('normalization and explicit surface sandhi',()=>{assert.equal(normalizePinyin('nǚ ér'),'nv3 er2');assert.equal(normalizePinyin('bù dà'),'bu4 da4');assert.deepEqual(surfacePinyin('不大','bu4 da4').allowed,['bu2 da4']);assert.deepEqual(surfacePinyin('一','yi1').allowed,['yi1']);assert.deepEqual(surfacePinyin('你好','ni3 hao3').allowed,['ni2 hao3']);assert.throws(()=>surfacePinyin('你我好','ni3 wo3 hao3'));assert.throws(()=>normalizePinyin('ma5'));});
 const q={text:'不大',numberedPinyin:'bu4 da4'};
@@ -82,7 +83,8 @@ test('proof028 original physical no-repeat/edge/tone guards and golden inverse r
  const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url)), manifest=JSON.parse(read('public/data/audio-manifest.json')), raw={};
  for(const k of ['zh','en','en-AU','ja','ko','th','de','fr'])raw[k]=read('public/data/'+k+'-world-compiled.json');
  const stat=p=>{const b=read('public'+p);return {sha256:createHash('sha256').update(b).digest('hex'),bytes:b.length}};
- const prev=reverseBulk(raw,manifest,proof028,stat);const sourceRaw=prev.raw;const sourceManifest=prev.manifest;const manifestRaw=Buffer.concat([Buffer.from(JSON.stringify(sourceManifest)),Buffer.from('\n')]);
+ const historical=readPolicyHumanSnapshot(raw);assert.equal(createHash('sha256').update(historical.raw.zh).digest('hex'),proof028.languages.zh.afterSHA);assert.notEqual(createHash('sha256').update(raw.zh).digest('hex'),proof028.languages.zh.afterSHA);assert.deepEqual(historical.manifest,manifest);
+ const prev=reverseBulk(historical.raw,historical.manifest,proof028,stat);const sourceRaw=prev.raw;const sourceManifest=prev.manifest;const manifestRaw=Buffer.concat([Buffer.from(JSON.stringify(sourceManifest)),Buffer.from('\n')]);
  const ledger={schemaVersion:1,base:proof028.base,oldCorpusSHA:{zh:proof028.languages.zh.beforeSHA},oldManifestSHA:proof028.oldManifestFileSHA,releaseUtc:manifest.updatedAt,entries:e028};
  const aliases=Object.assign({},...e028.map(e=>e.mandarinAliases));
  const evidenceStat=e=>({rawSHA256:e.record.sourceSHA256,rawBytes:e.record.sourceBytes,qaReportSHA256:e.evidence.qaReportSHA256,rawPublishedSHA1:e.mandarinSourceRow.sourcePublishedSHA1,rawGitBlobSHA:e.mandarinSourceRow.independentSourceProvenance.candidateContentGitBlobSHA1});

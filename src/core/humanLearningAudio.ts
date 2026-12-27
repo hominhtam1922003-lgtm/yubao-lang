@@ -1,3 +1,4 @@
+import {TTS_ONLY_POLICY} from './ttsPolicy.generated.ts';
 import {BULK_HUMAN_LEARNING} from './humanLearningAudioBulk.generated.ts';
 import {withBase} from './assetUrl.ts';
 import {trustedHumanKey} from './trustedHumanKey.mjs';
@@ -21,18 +22,49 @@ export const HUMAN_LEARNING = [
   {id:"สอง",locale:"th-th",path:"/audio/v1/th/words/b396b51497cf1d07a4f4.mp3?v=human-b396b51497cf",retired:'',addLead:0,addTail:0.0,lessonId:"th:r1:t1:coverage-two",lang:"th"},
   ...BULK_HUMAN_LEARNING,
 ] as const;
+type TtsRow={id:string;lang:string;locale:string;mode:'restored'|'generated'|'pending';ttsPath:string;lessonId:string|null};
+const policyRows:readonly TtsRow[]=TTS_ONLY_POLICY;
+const policyByText=new Map(policyRows.map(x=>[x.locale+'|'+normalizeText(x.id),x]));
+const policyByPath=new Set(policyRows.filter(x=>x.ttsPath).map(x=>mediaPath(x.ttsPath)));
+const trustedPolicyUrls=new Set(policyRows.filter(x=>x.ttsPath).map(x=>x.ttsPath));
+export function getTtsPolicyEntry(text:string,locale:string){return policyByText.get(normalizeLocale(locale)+'|'+normalizeText(text));}
+function trustedTtsKey(value?:string):string{
+ if(!value||value.includes('\\')||value.includes('%')||value.startsWith('//')||/(?:^|\/)\.\.?\//.test(value))return '';
+ try{const origin=(typeof window!=='undefined'&&window.location?.origin)||'https://local.invalid',u=new URL(value,origin),base=new URL(origin);
+ if(u.origin!==base.origin||u.username||u.password||u.hash||!['https:','http:'].includes(u.protocol))return '';
+ const canonical=/^\/audio\/v1\/(zh|en|en-AU|ja|ko|th|de|fr)\/words\/[0-9a-f]{20}\.mp3$/;
+ const appBase=withBase('/'),prefix=appBase==='/'?'':appBase.replace(/\/$/,'');
+ const p=canonical.test(u.pathname)?u.pathname:prefix&&u.pathname.startsWith(prefix+'/audio/')?u.pathname.slice(prefix.length):'';
+ return canonical.test(p)?p+u.search:'';
+ }catch{return '';}
+}
+export function isExactPolicyTts(text:string,path:string|undefined,locale:string){
+ const row=getTtsPolicyEntry(text,locale);return !!row&&row.mode!=='pending'&&trustedTtsKey(path)===row.ttsPath;
+}
+export function isTtsPolicyLearningOnlyPath(path?:string){return policyByPath.has(mediaPath(path));}
+export function isUntrustedPolicyTtsPath(path?:string){return isTtsPolicyLearningOnlyPath(path)&&!trustedPolicyUrls.has(trustedTtsKey(path));}
+export function isArchivedHumanAudioPath(path?:string){
+ const key=mediaPath(path);return Boolean(key&&HUMAN_LEARNING.some(x=>mediaPath(x.path)===key&&getTtsPolicyEntry(x.id,x.locale)));
+}
+export function isPolicyCoverageSingleton(id:string,lang:string|undefined,lessonId:string,path?:string){
+ const row=policyRows.find(x=>x.id===id&&x.lang===lang&&x.lessonId===lessonId);
+ // Preserve only the exact already-verified text/structure root; pending audio cannot score.
+ if(!row)return false;
+ if(row.mode==='pending')return !!HUMAN_LEARNING.find(x=>x.id===id&&'lang' in x&&x.lang===lang&&x.path===path);
+ return trustedTtsKey(path)===row.ttsPath;
+}
 export function getHumanLearningClip(path?:string) {
   if(!path)return undefined;
-  const origin=(typeof window!=='undefined'&&window.location?.origin)||'https://local.invalid';const key=trustedHumanKey(path,origin,withBase('/'));return HUMAN_LEARNING.find(x=>x.path===key);
+  const origin=(typeof window!=='undefined'&&window.location?.origin)||'https://local.invalid';const key=trustedHumanKey(path,origin,withBase('/'));return HUMAN_LEARNING.find(x=>x.path===key&&!getTtsPolicyEntry(x.id,x.locale));
 }
 export function isHumanLearningAudioPath(path?:string):boolean {
   const key=mediaPath(path);return Boolean(key&&HUMAN_LEARNING.some(x=>mediaPath(x.path)===key));
 }
 export function humanText(text:string,locale:string) {
-  return HUMAN_LEARNING.find(x=>normalizeText(x.id)===normalizeText(text)&&x.locale===normalizeLocale(locale));
+  return HUMAN_LEARNING.find(x=>normalizeText(x.id)===normalizeText(text)&&x.locale===normalizeLocale(locale)&&!getTtsPolicyEntry(x.id,x.locale));
 }
 export function isHumanLearningFallbackForbidden(text:string,path:string|undefined,locale:string):boolean {
-  return Boolean(humanText(text,locale)||isHumanLearningAudioPath(path));
+  return Boolean(getTtsPolicyEntry(text,locale)||humanText(text,locale)||isHumanLearningAudioPath(path));
 }
 
-export function isRetiredHumanAudioPath(path?:string):boolean {const key=mediaPath(path);return Boolean(key&&HUMAN_LEARNING.some(x=>x.retired===key));}
+export function isRetiredHumanAudioPath(path?:string):boolean {const key=mediaPath(path);return Boolean(key&&HUMAN_LEARNING.some(x=>x.retired===key&&!policyByPath.has(key)));}

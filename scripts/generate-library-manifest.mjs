@@ -1,3 +1,4 @@
+import {policyRows,isTtsPolicyPending,readTtsPolicy,reversePolicy} from './tts-policy-history.mjs';
 import {isVerifiedHumanRecord,humanStatus} from '../tests/fixtures/ja-human2-legacy-view.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -11,6 +12,7 @@ const audioManifest=JSON.parse(fs.readFileSync(path.join(DATA_DIR,'audio-manifes
 
 const LANG_ORDER = ['zh', 'en', 'en-AU', 'ja', 'ko', 'th', 'de', 'fr'];
 
+const ttsPolicy=policyRows();if(ttsPolicy.size)reversePolicy({},audioManifest,readTtsPolicy());
 const entries = [];
 let totalAtoms = 0;
 let totalLessons = 0;
@@ -33,12 +35,15 @@ for (const langId of LANG_ORDER) {
   let ttsMs70 = 0;
   let ttsSpeechify = 0;
   let ttsOffline = 0;
-  let humanRecorded=0;
+  let humanRecorded=0,ttsLegacyRestoredUnverified=0,humanArchivedPendingReplacement=0;
   for (const [id,a] of Object.entries(atoms)) {
     const t = a.t;
     if (t >= 1 && t <= 4) tierCounts[t]++;
     if (typeof a.a === 'string' && a.a.length > 0) {
-      if(isVerifiedHumanRecord(langId,id,a,audioManifest))humanRecorded++;
+      const policy=ttsPolicy.get(langId+'|'+id);
+      if(isTtsPolicyPending(policy))humanArchivedPendingReplacement++;
+      else if(policy?.mode==='restored'&&!a.a.includes('v=ms70'))ttsLegacyRestoredUnverified++;
+      else if(isVerifiedHumanRecord(langId,id,a,audioManifest))humanRecorded++;
       else if (a.a.includes('v=ms70')) ttsMs70++;
       else if (a.a.includes('v=offline-')) ttsOffline++;
       else ttsSpeechify++;
@@ -82,7 +87,9 @@ for (const langId of LANG_ORDER) {
       needsHumanReview: atomCount,
     },
     audioProvenance: {
-      ttsGenerated: ttsMs70 + ttsSpeechify + ttsOffline,
+      ttsGenerated: ttsMs70 + ttsSpeechify + ttsOffline + ttsLegacyRestoredUnverified,
+      ttsLegacyRestoredUnverified,
+      humanArchivedPendingReplacement,
       ttsMicrosoftNeural: ttsMs70,
       ttsSpeechify,
       ttsOffline,

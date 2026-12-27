@@ -1,3 +1,4 @@
+import {isTtsPolicyLearningOnlyPath} from '../core/humanLearningAudio';
 import { isAtomAudioPending } from '../core/audioReviewPolicy';
 import { withBase } from '../core/assetUrl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -164,6 +165,7 @@ export function StudyAudioPlayer({
       </div>
 
       {activeTrack?.atom.audioVerification === 'machine-text-verified-needs-human-review' && <div className="bk-hint-banner">Âm TTS đã đối chiếu nội dung bằng máy; phát âm, thanh điệu hoặc giọng bản ngữ chưa xác minh.</div>}
+      {activeTrack && isTtsPolicyLearningOnlyPath(activeTrack.atom.a) && <div className="bk-hint-banner">Giọng AI (TTS) được khôi phục từ tệp đã lưu; chưa xác minh phát âm bản ngữ.</div>}
       {activeTrack?.atom.audioVerification === 'human-recorded-text-verified-needs-native-review' && <div className="bk-hint-banner" data-testid="podcast-human-reviewed">{bcp47 === 'zh-CN' ? 'Bản thu người thật, đã đối chiếu nguồn và cách đọc; chưa chứng nhận chữ viết, thanh điệu hay giọng bản ngữ.' : 'Bản thu người thật, đối chiếu nội dung bằng máy; chưa xác minh phát âm bản ngữ.'} <a href={withBase('/audio-credits.html')} target="_blank" rel="noopener noreferrer">Nguồn và giấy phép</a></div>}
       <div className="bk-podcast-controls">
         <button

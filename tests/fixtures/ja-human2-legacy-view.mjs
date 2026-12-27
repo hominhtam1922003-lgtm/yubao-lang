@@ -1,3 +1,4 @@
+import {maybePolicyHistoricalCorpus} from '../../scripts/tts-policy-history.mjs';
 import {maybePreBulkManifestRaw} from './mandarin-bulk-legacy-view.mjs';
 import {isVerifiedBulkHumanRecord} from '../../scripts/mandarin-human-history.mjs';
 import {next3,isVerifiedNext3Record} from './human-next3-legacy-view.mjs';
@@ -12,7 +13,7 @@ export function preHumanManifestRaw(raw=fs.readFileSync('public/data/audio-manif
  for(const e of human2.entries){assert.deepEqual(m.files[key(e.oldRecord.relPath)],e.oldRecord);assert.deepEqual(m.files[key(e.record.relPath)],e.record);assert.deepEqual(observe(e.oldRecord.relPath),{sha256:e.oldRecord.sha256,bytes:e.oldRecord.bytes});assert.deepEqual(observe(e.record.relPath),{sha256:e.record.sha256,bytes:e.record.bytes});delete m.files[key(e.record.relPath)];}
  for(const [k,v] of Object.entries(human2.priorHeader))m[k]=v;assert.equal(sha(JSON.stringify(m.files)),human2.oldManifestEntriesSHA);const b=JSON.stringify(m)+'\n';assert.equal(sha(b),human2.oldManifestSHA);return b;
 }
-export function preHumanCorpus(corpus,stat=observe){
+export function preHumanCorpus(corpus,stat=observe){corpus=maybePolicyHistoricalCorpus(corpus);
  if(corpus.lang!=='ja')return corpus;const digest=sha(JSON.stringify(corpus)),already=digest===human2.beforeSHA;assert.ok(already||digest===human2.afterSHA);const d=structuredClone(corpus);preHumanManifestRaw();
  for(const e of human2.entries){const a={...e.before,a:e.record.relPath+'?v=human-'+e.record.sha256.slice(0,12)};assert.equal(a.audioReview,'needs-phonetic-verification');delete a.audioReview;a.audioVerification=humanStatus;a.retiredAudioPaths=[e.before.a];assert.deepEqual(a,e.after);assert.deepEqual(d.atoms[e.id],already?e.before:e.after);assert.deepEqual(stat(e.oldRecord.relPath),{sha256:e.oldRecord.sha256,bytes:e.oldRecord.bytes});assert.deepEqual(stat(e.record.relPath),{sha256:e.record.sha256,bytes:e.record.bytes});d.atoms[e.id]=e.before;}
  assert.equal(sha(JSON.stringify(d)),human2.beforeSHA);return d;

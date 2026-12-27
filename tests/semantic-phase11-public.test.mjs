@@ -1,10 +1,10 @@
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import {execFileSync} from 'node:child_process';import {build} from 'esbuild';
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import {execFileSync} from 'node:child_process';import {historicalBuild as build,historicalReadFileSync} from './fixtures/tts-policy-historical.mjs';
 import {preCoverageCorpus} from './fixtures/coverage-audio-first-legacy-view.mjs';
 import {roots11 as ledger,preRoots11Corpus} from './fixtures/semantic-phase11-legacy-view.mjs';
-const read=f=>JSON.parse(fs.readFileSync(f,'utf8')),sha=b=>createHash('sha256').update(b).digest('hex');
+const read=f=>JSON.parse(historicalReadFileSync(f,'utf8')),sha=b=>createHash('sha256').update(b).digest('hex');
 
 const raw=Object.fromEntries(Object.keys(ledger.languages).map(l=>[l,Buffer.from(JSON.stringify(preCoverageCorpus(read('public/data/'+l+'-world-compiled.json'))))]));
-const stat=rel=>{const b=fs.readFileSync('public'+rel);return {sha256:sha(b),bytes:b.length}};
+const stat=rel=>{const b=historicalReadFileSync('public'+rel);return {sha256:sha(b),bytes:b.length}};
 const old=Object.fromEntries(Object.entries(raw).map(([l,b])=>[l,Buffer.from(JSON.stringify(preRoots11Corpus(JSON.parse(b),stat)))])),cur=Object.fromEntries(Object.entries(raw).map(([l,b])=>[l,JSON.parse(b)])),prev=Object.fromEntries(Object.entries(old).map(([l,b])=>[l,JSON.parse(b)]));
 const out=await build({stdin:{contents:"export * from './src/core/worldStore';export * from './src/core/lessonIntegrity';export * from './src/core/examEngine';export * from './src/core/audioReviewPolicy';",resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',write:false});
 const m=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));

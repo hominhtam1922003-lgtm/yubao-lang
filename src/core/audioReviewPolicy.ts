@@ -1,5 +1,5 @@
 import { getCorpusMeta, type CompiledAtom, type CompiledCorpus } from './types';
-import {getHumanLearningClip,isHumanLearningAudioPath,isRetiredHumanAudioPath,humanText} from './humanLearningAudio.ts';
+import {getHumanLearningClip,isHumanLearningAudioPath,isRetiredHumanAudioPath,humanText,getTtsPolicyEntry,isExactPolicyTts,isArchivedHumanAudioPath,isTtsPolicyLearningOnlyPath,isUntrustedPolicyTtsPath} from './humanLearningAudio.ts';
 export {getHumanLearningClip,isHumanLearningAudioPath,isHumanLearningFallbackForbidden} from './humanLearningAudio.ts';
 
 export const isAtomAudioPending = (atom?: CompiledAtom): boolean => Boolean(atom?.audioReview || atom?.readingReview);
@@ -33,11 +33,14 @@ export function registerCorpusAudioReview(corpus: CompiledCorpus): void {
 
 export function isPendingAudioPath(path?: string): boolean {
   const key = mediaPath(path);
-  return Boolean(key && (isRetiredHumanAudioPath(path)||[...byLocale.values()].some(policy => policy.paths.has(key))));
+  return Boolean(key && (isArchivedHumanAudioPath(path)||isUntrustedPolicyTtsPath(path)||isRetiredHumanAudioPath(path)||[...byLocale.values()].some(policy => policy.paths.has(key))));
 }
 
 /** Never fall back to TTS for an uncertain standalone reading or reviewed MP3. */
 export function isPendingAudioPlayback(text: string, path: string | undefined, locale: string): boolean {
+  const policy=getTtsPolicyEntry(text,locale);
+  if(policy){if(!isExactPolicyTts(text,path,locale))return true;return isPendingAudioPath(path)||Boolean(byLocale.get(normalizeLocale(locale))?.texts.has(normalizeText(text)));}
+  if(isTtsPolicyLearningOnlyPath(path))return true;
   const expected=humanText(text,locale);const human=getHumanLearningClip(path);
   if(expected||isHumanLearningAudioPath(path)){if(!expected||human!==expected)return true;}
   return isPendingAudioPath(path) || Boolean(byLocale.get(normalizeLocale(locale))?.texts.has(normalizeText(text)));

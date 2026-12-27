@@ -1,5 +1,5 @@
 import { ownerStorageKey } from './storageOwner';
-import { getHumanLearningClip } from './humanLearningAudio';
+import { getHumanLearningClip,isTtsPolicyLearningOnlyPath,isPolicyCoverageSingleton } from './humanLearningAudio';
 import { normalizeTopicRecallProofs, type TopicRecallProof } from './topicPilot';
 import { exactComponents, inspectSentence, lessonPrerequisiteIssue, lessonStructuralIssue, verifiedStudyAtoms, verifiedFullLessonIds, standardRecordedStudyAtoms, isUsableExample, reviewEligibility, buildRepairChoices, studyOrder, hasRecordedLessonEvidence, correctedSenseKey, hasReassessedSense } from './lessonIntegrity';
 import {
@@ -661,6 +661,7 @@ export function isCoverageSingletonTypedLesson(corpus: CompiledCorpus, lesson: C
   if (lesson.r !== 1 || lesson.t !== 1 || lesson.w.length !== 1) return false;
   const id = lesson.w[0], atom = corpus.atoms[id];
   if (!atom || atom.r !== 1 || atom.t !== 1) return false;
+  if(isPolicyCoverageSingleton(id,corpus.lang,lesson.id,atom.a))return true;
   if (atom.audioVerification === 'human-recorded-text-verified-needs-native-review') { const h=getHumanLearningClip(atom.a);return !!h&&'lessonId' in h&&h.lessonId===lesson.id&&h.lang===corpus.lang&&h.id===id;}
   if (atom.audioVerification !== 'machine-text-verified-needs-human-review') return false;
   return (corpus.lang === 'en' && id === 'school' && lesson.id === 'en:r1:t1:coverage-school' && atom.a === '/audio/v1/en/words/a0258c06c536c1f7e092.mp3?v=offline-a0258c06c536')
@@ -722,7 +723,7 @@ export function buildZeroLeakQuiz(
       const ranked = rankCandidates(pool, false);
       const isAmbiguous = (ca: CompiledAtom | undefined) => {
         if (!ca) return true;
-        if (salt === 'listen' && (ca.audioReview || ca.readingReview || ca.audioVerification)) return true;
+        if (salt === 'listen' && (ca.audioReview || ca.readingReview || ca.audioVerification || isTtsPolicyLearningOnlyPath(ca.a))) return true;
         if (salt === 'listen' && targetPy && (ca.p || '').trim().toLowerCase() === targetPy) return true;
         if ((salt === 'vi' || salt === 'cloze') && targetGloss && cleanShortGloss(ca.v).toLowerCase() === targetGloss) return true;
         return false;
@@ -745,7 +746,7 @@ export function buildZeroLeakQuiz(
     };
 
     // Round 1 (Guided)
-    if (idx === 2 && lesson.w.length >= 3 && !atom.audioReview && !atom.readingReview && !atom.audioVerification) {
+    if (idx === 2 && lesson.w.length >= 3 && !atom.audioReview && !atom.readingReview && !atom.audioVerification && !isTtsPolicyLearningOnlyPath(atom.a)) {
       guidedRound.push({
         atomId: id,
         atom,

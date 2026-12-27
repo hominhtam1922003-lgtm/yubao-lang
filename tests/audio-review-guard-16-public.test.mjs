@@ -1,3 +1,4 @@
+import {historicalReadFileSync} from './fixtures/tts-policy-historical.mjs';
 import {preRoots11Corpus} from './fixtures/semantic-phase11-legacy-view.mjs';
 import {preCharacter10Corpus} from './fixtures/character-phase10-legacy-view.mjs';
 import test from 'node:test';
@@ -11,7 +12,7 @@ import {exactGuardPlan,evidenceMembers,guardValue} from './fixtures/audio-review
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 const evidence=read('tests/fixtures/audio-review-guard-16-public.json');
 const members=evidenceMembers(evidence);
-const released=()=>Object.fromEntries(['th','ja'].map(l=>[l,preRoots11Corpus(preCharacter10Corpus(read('public/data/'+l+'-world-compiled.json')))]));
+const released=()=>Object.fromEntries(['th','ja'].map(l=>[l,preRoots11Corpus(preCharacter10Corpus(JSON.parse(historicalReadFileSync('public/data/'+l+'-world-compiled.json','utf8'))))]));
 const load=()=>{const before=released();for(const x of members){assert.equal(before[x.lang].atoms[x.atomId].audioReview,guardValue,'released guard absent');delete before[x.lang].atoms[x.atomId].audioReview;}return before;};
 const manifest=read('public/data/audio-manifest.json');
 const observe=rel=>{const b=fs.readFileSync('public'+rel);return {sha256:createHash('sha256').update(b).digest('hex'),bytes:b.length};};
@@ -70,7 +71,7 @@ async function runtime(){
   const req=createRequire(path.join(process.env.MOC_THU_ESBUILD_ROOT,'package.json'));
   ({build}=req('esbuild'));
  }else({build}=await import('esbuild'));
- const out=await build({stdin:{contents:`export * from './src/core/audioReviewPolicy'; export {playHanziAudioAsync,preloadPaddedAudio} from './src/core/audio'; export {buildZeroLeakQuiz} from './src/core/worldStore'; export {getExamAtomAudioPath,buildExamPlan} from './src/core/examEngine'; export {getCorpusMeta} from './src/core/types';`,resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',write:false,nodePaths:process.env.MOC_THU_ESBUILD_ROOT?[path.join(process.env.MOC_THU_ESBUILD_ROOT,'node_modules')]:[]});
+ const out=await build({stdin:{contents:`export * from './src/core/audioReviewPolicy'; export {isTtsPolicyLearningOnlyPath} from './src/core/humanLearningAudio'; export {playHanziAudioAsync,preloadPaddedAudio} from './src/core/audio'; export {buildZeroLeakQuiz} from './src/core/worldStore'; export {getExamAtomAudioPath,buildExamPlan} from './src/core/examEngine'; export {getCorpusMeta} from './src/core/types';`,resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',write:false,nodePaths:process.env.MOC_THU_ESBUILD_ROOT?[path.join(process.env.MOC_THU_ESBUILD_ROOT,'node_modules')]:[]});
  return import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
 }
 test('existing runtime guard parity: no Audio/fetch/TTS, pending target/distractor excluded from scored listening, text quiz retained',async()=>{
@@ -124,11 +125,12 @@ test('existing runtime guard parity: no Audio/fetch/TTS, pending target/distract
  }finally{Object.assign(globalThis,originals);}
 });
 
-test('Both Mic entry modes fail closed for missing or pending/learning-only atoms, before reaching device APIs',()=>{
+test('Both Mic entry modes fail closed for missing or pending/learning-only atoms, before reaching device APIs',async()=>{
  const ui=fs.readFileSync('src/book/LessonSpread.tsx','utf8');
  const predicate=ui.match(/const micBlocked = ([^;]+);/)?.[1];
- assert.equal(predicate,'!curAtom || Boolean(curAtom?.audioReview || curAtom?.audioVerification || curAtom?.readingReview)');
- const isBlocked=Function('curAtom',`return ${predicate}`);
+ assert.equal(predicate,'!curAtom || Boolean(curAtom?.audioReview || curAtom?.audioVerification || curAtom?.readingReview || isTtsPolicyLearningOnlyPath(curAtom?.a))');
+ const mod=await runtime();const isBlockedRaw=Function('curAtom','isTtsPolicyLearningOnlyPath',`return ${predicate}`);
+ const isBlocked=atom=>isBlockedRaw(atom,mod.isTtsPolicyLearningOnlyPath);const zh=read('public/data/zh-world-compiled.json'),restored=zh.atoms['\u706f'];assert.equal(mod.isTtsPolicyLearningOnlyPath(restored.a),true);const normal=Object.values(zh.atoms).find(a=>!a.audioReview&&!a.audioVerification&&!a.readingReview&&!mod.isTtsPolicyLearningOnlyPath(a.a));assert.ok(normal);
  for(const [handler,testid,otherMode] of [['handleToggleMic','btn-speak-mic',"micState.mode === 'recording'"],['handleRecordMic','btn-record-mic',"micState.mode !== 'recording'"]]){
   const prefix=ui.match(new RegExp(`const ${handler} = \\(\\) => \\{\\s*(if \\([^\\n]+\\) return;)`))?.[1];
   assert.ok(prefix?.startsWith('if (!curAtom || micBlocked ||'));assert.ok(prefix.includes(otherMode));
@@ -137,9 +139,9 @@ test('Both Mic entry modes fail closed for missing or pending/learning-only atom
   assert.ok(button?.includes(`disabled={micBlocked || (micState?.status === 'listening' && ${otherMode})}`));
   assert.ok(button.includes(`onClick={${handler}}`));
   let deviceCalls=0;
-  const fixture=[undefined,{audioReview:'needs-phonetic-verification'},{readingReview:'needs-review'},{audioVerification:{mode:'human-verified-learning-only'}},{audioVerification:{mode:'machine-verified-learning-only'}}];
+  const fixture=[undefined,{audioReview:'needs-phonetic-verification'},{readingReview:'needs-review'},{audioVerification:{mode:'human-verified-learning-only'}},{audioVerification:{mode:'machine-verified-learning-only'}},restored];
   for(const atom of fixture){assert.equal(isBlocked(atom),true);enter(atom,isBlocked(atom),null,()=>{deviceCalls++});}
   assert.equal(deviceCalls,0);
-  assert.equal(isBlocked({}),false);enter({},false,null,()=>deviceCalls++);assert.equal(deviceCalls,1,'unblocked still reaches its real entry gate');
+  assert.equal(isBlocked({}),false);assert.equal(isBlocked(normal),false);enter(normal,false,null,()=>deviceCalls++);assert.equal(deviceCalls,1,'unblocked still reaches its real entry gate');
  }
 });

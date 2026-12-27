@@ -1,6 +1,7 @@
 import {getStorageOwnerRevision} from '../core/storageOwner';
 import { withBase } from '../core/assetUrl';
 import { isAtomAudioPending } from '../core/audioReviewPolicy';
+import { isTtsPolicyLearningOnlyPath } from '../core/humanLearningAudio';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { verifiedStudyAtoms, standardRecordedStudyAtoms, inspectSentence, safeAnnotation, safeKoreanStudyGloss, exactComponents, isUsableExample } from '../core/lessonIntegrity';
 import {
@@ -737,7 +738,7 @@ export function LessonSpread({
     setPhase('quiz');
   };
 
-  const micBlocked = !curAtom || Boolean(curAtom?.audioReview || curAtom?.audioVerification || curAtom?.readingReview);
+  const micBlocked = !curAtom || Boolean(curAtom?.audioReview || curAtom?.audioVerification || curAtom?.readingReview || isTtsPolicyLearningOnlyPath(curAtom?.a));
   const updateMic = (generation: number, res: MicResult) => {
     if (generation !== micGenerationRef.current) {
       if (res.playbackUrl) URL.revokeObjectURL(res.playbackUrl);
@@ -765,7 +766,7 @@ export function LessonSpread({
     const homophoneCheck = targetPyNorm.length >= 2
       ? (spoken: string) => {
           const spAtom = corpus.atoms[spoken];
-          return Boolean(spAtom?.p && !spAtom.readingReview && !spAtom.audioReview && !spAtom.audioVerification && normPy(spAtom.p) === targetPyNorm);
+          return Boolean(spAtom?.p && !spAtom.readingReview && !spAtom.audioReview && !spAtom.audioVerification && !isTtsPolicyLearningOnlyPath(spAtom.a) && normPy(spAtom.p) === targetPyNorm);
         }
       : undefined;
     let terminal = false;
@@ -1228,6 +1229,7 @@ export function LessonSpread({
             })()}
 
             {curAtom.audioVerification === 'machine-text-verified-needs-human-review' && <div className="bk-hint-banner" data-testid="audio-machine-reviewed">Giọng AI (TTS), không phải bản thu người thật, đã đối chiếu đúng nội dung bằng máy; phát âm, thanh điệu hoặc giọng bản ngữ chưa xác minh. Chỉ dùng để nghe học, chưa chấm nghe/nói. {(curAtom.a?.includes('v=offline-') || curAtom.a?.includes('v=sp-')) && <a href={withBase('/audio-credits.html')} target="_blank" rel="noopener noreferrer">Nguồn âm thanh và giấy phép</a>}</div>}
+            {isTtsPolicyLearningOnlyPath(curAtom.a) && !curAtom.audioVerification && <div className="bk-hint-banner" data-testid="tts-restored-learning-only">Giọng AI (TTS) được khôi phục từ tệp đã lưu; chưa xác minh phát âm bản ngữ. Chỉ dùng để nghe học, chưa chấm nghe/nói.</div>}
             {curAtom.audioVerification === 'human-recorded-text-verified-needs-native-review' && <div className="bk-hint-banner" data-testid="audio-human-reviewed">{meta.lang === 'zh' ? 'Bản thu người thật, đã đối chiếu nguồn và cách đọc; nhận dạng máy không chứng nhận chữ viết, thanh điệu hay giọng bản ngữ. Chỉ dùng để nghe học, chưa chấm nghe/nói.' : 'Bản thu người thật, đã đối chiếu đúng nội dung bằng máy; chưa xác minh giọng vùng miền hoặc phát âm bản ngữ. Chỉ dùng để nghe học, chưa chấm nghe/nói.'} <a href={withBase('/audio-credits.html')} target="_blank" rel="noopener noreferrer">Nguồn và giấy phép bản thu</a></div>}
             {curAtom.readingReview && <div className="bk-hint-banner" data-testid="kanji-reading-review">Âm On/Kun tham khảo theo từ; không phải một cách phát âm riêng lẻ bắt buộc.</div>}
             {curAtom.senseReview === 'needs-character-sense-verification' && <div className="bk-hint-banner">Nghĩa ghi nhớ của chữ đang chờ đối chiếu theo từ; chưa dùng cho thi thử.</div>}

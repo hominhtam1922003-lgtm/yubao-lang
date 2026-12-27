@@ -1,3 +1,4 @@
+import {readPolicyHumanSnapshot,readTtsPolicy} from './tts-policy-history.mjs';
 import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {reverseBulk,STATUS,allowlist} from './bulk-human-plan.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const proofDir='tests/fixtures',proofName='mandarin-human-bulk-public.json';
@@ -33,15 +34,15 @@ function verifiedObservations(proofs,root){
  return seen;
 }
 function reverseThrough(raw,root,limit){
- const manifestRaw=fs.readFileSync(path.join(root,'public/data/audio-manifest.json')),{proofs,digest}=proofsAndDigest(root);
- if(!proofs.length)return {raw,manifest:JSON.parse(manifestRaw)};
+ const {proofs,digest}=proofsAndDigest(root);if(!proofs.length)return {raw,manifest:JSON.parse(fs.readFileSync(path.join(root,'public/data/audio-manifest.json')))};
+ const current=fs.readFileSync(path.join(root,'public/data/zh-world-compiled.json'));const policy=readTtsPolicy(root);const originalRaw=raw;const restored=readPolicyHumanSnapshot({...raw,zh:current},root);raw={...restored.raw};if(!originalRaw.zh)delete raw.zh;const manifestRaw=Buffer.from(JSON.stringify(restored.manifest));
  assert.ok(Number.isInteger(limit)&&limit>=0&&limit<=proofs.length);
- const actual=fs.readFileSync(path.join(root,'public/data/zh-world-compiled.json')),actualSHA=sha(actual),manifestSHA=sha(manifestRaw);
+ const actual=restored.raw.zh,actualSHA=sha(actual),manifestSHA=sha(manifestRaw);
  assert.equal(actualSHA,proofs.at(-1).languages.zh.afterSHA,'bulk actual corpus drift');
  // Current released manifests are canonical compact JSON with optional trailing LF/CRLF.
  // Validate even when requesting latest snapshot and no inverse is required.
  assert.equal(sha(manifestRaw.toString('utf8').replace(/\r?\n$/,'')),proofs.at(-1).newManifestSHA,'bulk actual manifest drift');
- if(raw.zh)assert.ok([proofs[0].languages.zh.beforeSHA,...proofs.map(p=>p.languages.zh.afterSHA)].includes(sha(raw.zh)),'bulk raw corpus drift');
+ if(originalRaw.zh)assert.ok([proofs[0].languages.zh.beforeSHA,...proofs.map(p=>p.languages.zh.afterSHA),...(policy?[policy.languages.zh.afterSHA]:[])].includes(sha(originalRaw.zh)),'bulk raw corpus drift');
  // Every access re-reads the actual active + retained clip bytes, and checks each
  // exact expected SHA/size. The cache can only skip repeat pure JSON computation.
  const observed=verifiedObservations(proofs,root);

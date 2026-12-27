@@ -107,13 +107,16 @@ test('canonical corpus release cannot reuse the pre-migration service-worker dat
   const sw=fs.readFileSync(path.join(root,'public/sw.js'),'utf8');
   const revision=fs.readFileSync(path.join(root,'src/core/corpusRevision.ts'),'utf8');
   assert.match(app,/world-compiled\.json\?v=\$\{CORPUS_REVISION\}/);
-  assert.match(revision,/CORPUS_REVISION = 'phase37-20261227-f0fe6c39c39c'/);
+  assert.match(revision,/CORPUS_REVISION = 'phase38-20261227-65ba41fcba74'/);
   assert.match(app,/cache: 'no-cache'/);
   assert.match(app,/lang === 'en' && !isCanonicalEnglishCorpus\(data\)/);
   assert.match(app,/confirmCanonicalEnglishCorpus\(data\)/);
-  assert.match(sw,/CACHE_NAME = 'moc-thu-v49-human-mandarin-sync028-2026-12'/);
-  assert.match(sw,/AUDIO_CACHE_NAME = 'moc-thu-audio-v1'/);
+  assert.match(sw,/CACHE_NAME = 'moc-thu-v50-tts-only-release-2026-12'/);
+  assert.match(sw,/AUDIO_CACHE_NAME = 'moc-thu-audio-v3-tts-only'/);
   assert.match(sw,/url\.searchParams\.has\('v'\)/);
+  assert.match(sw,/MAX_AUDIO_CACHE_ENTRIES = 360/);
+  assert.match(sw,/\.filter\(\(k\) => k !== CACHE_NAME && k !== AUDIO_CACHE_NAME\)/);
+  assert.match(sw,/\.map\(\(k\) => caches\.delete\(k\)\)/);
 });
 test('returning learner migration writes only after verified canonical EN loads, exactly once, scoped to active profile', () => {
   const en=JSON.parse(fs.readFileSync(path.join(root,'public/data/en-world-compiled.json'),'utf8'));

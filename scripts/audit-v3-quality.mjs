@@ -1,3 +1,4 @@
+import {policyRows,isTtsPolicyPending,archivedPolicyPaths,readPolicyHumanSnapshot} from './tts-policy-history.mjs';
 import {retainedBulkHumanAudio} from './mandarin-human-history.mjs';
 import {isVerifiedNext3Record} from '../tests/fixtures/human-next3-legacy-view.mjs';
 import {isVerifiedNew4Record} from '../tests/fixtures/human-new4-legacy-view.mjs';
@@ -22,6 +23,7 @@ import { isDeepStrictEqual } from 'node:util';
  */
 
 const ROOT = process.cwd();
+const ttsPolicy=policyRows(ROOT);if(ttsPolicy.size)readPolicyHumanSnapshot({},ROOT);
 const DATA_DIR = path.join(ROOT, 'public/data');
 const audioManifest=JSON.parse(fs.readFileSync(path.join(DATA_DIR,'audio-manifest.json'),'utf8'));
 const AUDIO_DIR = path.join(ROOT, 'public/audio');
@@ -148,7 +150,7 @@ for (const lang of LANGS) {
   let ttsMs70Count = 0;
   let ttsSpeechifyCount = 0;
   let ttsOfflineCount = 0;
-  let humanCount=0;
+  let humanCount=0,ttsLegacyRestoredUnverified=0,humanArchivedPendingReplacement=0;
   let exampleAudioCount = 0;
   let approvedOmittedExamples = 0;
   const issueSamples = [];
@@ -177,8 +179,9 @@ for (const lang of LANGS) {
     const hasV = typeof a.v === 'string' && a.v.trim().length > 0;
     const hasEx = Array.isArray(a.ex) && a.ex.length >= 3 && String(a.ex[0]).trim() && String(a.ex[2]).trim();
     const approvedNoExample = !hasEx && a.ex === undefined && a.t === 1 && a.r === 1 && a.audioVerification === 'machine-text-verified-needs-human-review' && ((lang === 'en' && id === 'school' && a.a === '/audio/v1/en/words/a0258c06c536c1f7e092.mp3?v=offline-a0258c06c536') || (lang === 'fr' && id === 'le menu' && a.a === '/audio/v1/fr/words/e14c02d30f97aaaea2e3.mp3?v=offline-e14c02d30f97')) || (!hasEx && a.ex === undefined && a.r === 1 && a.t === 1 && a.audioVerification === humanStatus && (isVerifiedNext3Record(lang,id,a,audioManifest)||isVerifiedNew4Record(lang,id,a,audioManifest)));
-    if (approvedNoExample) approvedOmittedExamples++;
-    if (!hasP || !hasV || (!hasEx && !approvedNoExample)) {
+    const policyOmission=!hasEx&&a.ex===undefined&&a.r===1&&a.t===1&&ttsPolicy.get(lang+'|'+id)?.lessonId&&JSON.stringify(ttsPolicy.get(lang+'|'+id).after)===JSON.stringify(a)&&lessons.some(l=>l.id===ttsPolicy.get(lang+'|'+id).lessonId&&l.w.length===1&&l.w[0]===id);
+    if (approvedNoExample||policyOmission) approvedOmittedExamples++;
+    if (!hasP || !hasV || (!hasEx && !approvedNoExample && !policyOmission)) {
       missingFields++;
       if (issueSamples.length < 5) issueSamples.push(`missingField:${id}`);
     }
@@ -222,7 +225,10 @@ for (const lang of LANGS) {
       const diskPath = path.join(ROOT, 'public', cleanRel);
       if (fs.existsSync(diskPath) && fs.statSync(diskPath).size >= 1024) {
         audioPresent++;
-        if(isVerifiedHumanRecord(lang,id,a,audioManifest))humanCount++;
+        const policy=ttsPolicy.get(lang+'|'+id);
+        if(isTtsPolicyPending(policy))humanArchivedPendingReplacement++;
+        else if(policy?.mode==='restored'&&!audioRef.includes('v=ms70'))ttsLegacyRestoredUnverified++;
+        else if(isVerifiedHumanRecord(lang,id,a,audioManifest))humanCount++;
         else if (audioRef.includes('v=ms70')) ttsMs70Count++;
         else if (audioRef.includes('v=offline-')) ttsOfflineCount++;
         else ttsSpeechifyCount++;
@@ -314,6 +320,8 @@ for (const lang of LANGS) {
       headerBad: audioHeaderBad,
       provenance: {
         HUMAN_RECORDED: humanCount,
+        TTS_LEGACY_RESTORED_UNVERIFIED: ttsLegacyRestoredUnverified,
+        HUMAN_ARCHIVED_PENDING_REPLACEMENT: humanArchivedPendingReplacement,
         NATIVE_REVIEWED: 0,
         TTS_GENERATED_MICROSOFT_NEURAL: ttsMs70Count,
         TTS_GENERATED_SPEECHIFY: ttsSpeechifyCount,
@@ -328,7 +336,7 @@ for (const lang of LANGS) {
 // Orphan MP3 scan on disk
 let totalDiskMp3 = 0;
 let orphanMp3 = 0;
-const retainedAU=new Set([...retainedAUAudio(),...retainedHumanAudio(),...retainedBulkHumanAudio()]);let retainedAUMp3=0;
+const retainedAU=new Set([...retainedAUAudio(),...retainedHumanAudio(),...retainedBulkHumanAudio(),...archivedPolicyPaths(ROOT)].filter(x=>!allReferencedMp3.has(x)));let retainedAUMp3=0;
 const orphanPaths = [];
 const walkAudio = (dir) => {
   if (!fs.existsSync(dir)) return;
@@ -417,7 +425,9 @@ const summary = {
     humanRecorded: perLangReports.reduce((n,r)=>n+r.audio.provenance.HUMAN_RECORDED,0),
     nativeReviewed: 0,
     pendingCorrectedPhonetics: perLangReports.reduce((n,r)=>n+r.audioPendingReview,0),
-    ttsGenerated: allReferencedMp3.size - grandAudioMissing - perLangReports.reduce((n,r)=>n+r.audio.provenance.HUMAN_RECORDED,0),
+    ttsGenerated: allReferencedMp3.size - grandAudioMissing - perLangReports.reduce((n,r)=>n+r.audio.provenance.HUMAN_RECORDED+r.audio.provenance.HUMAN_ARCHIVED_PENDING_REPLACEMENT,0),
+    humanArchivedPendingReplacement: perLangReports.reduce((n,r)=>n+r.audio.provenance.HUMAN_ARCHIVED_PENDING_REPLACEMENT,0),
+    ttsLegacyRestoredUnverified: perLangReports.reduce((n,r)=>n+r.audio.provenance.TTS_LEGACY_RESTORED_UNVERIFIED,0),
     machineTextLearningOnly: perLangReports.reduce((n,r)=>n+r.audioMachineTextVerifiedPendingNative,0),
     humanTextLearningOnly: perLangReports.reduce((n,r)=>n+r.audioHumanTextVerifiedPendingNative,0),
   },
