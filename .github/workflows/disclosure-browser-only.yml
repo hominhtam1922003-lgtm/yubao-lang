@@ -1,0 +1,55 @@
+name: Isolated catalog synthetic disclosure browser proof
+on:
+  push:
+    branches: [quality/catalog-disclosure-browser-20261227]
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.repository == 'hominhtam1922003-lgtm/yubao-lang' && github.event_name == 'push' && github.ref == 'refs/heads/quality/catalog-disclosure-browser-20261227'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '${{ github.sha }}'
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prove exact candidate tree and isolate fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^1)" = '9a006c2fad245a59be53180dcb2785519f345f0e'
+          test "$(git rev-parse HEAD^1^{tree})" = '0b072382e881274c327d3e97fa24d96fb869327c'
+          test "$(git rev-parse HEAD^1^1)" = '1a5512f7cf82e08a4d1e5c4bb9ba57f577fce4e6'
+          test "$(git diff --name-only HEAD^1 HEAD | sort)" = "$(printf '%s\n' .github/workflows/disclosure-browser-only.yml scripts/disclosure-browser-ci.mjs | sort)"
+          git show HEAD:scripts/disclosure-browser-ci.mjs > "$RUNNER_TEMP/disclosure-browser-ci.mjs"
+          git checkout --detach HEAD^1
+          git status --porcelain | grep -q . && exit 1 || true
+          git log -1 --format='candidate=%H tree=%T parent=%P'
+      - run: npm ci
+      - name: Build and verify exact candidate
+        env:
+          VITE_BASE: /
+        run: |
+          set -euo pipefail
+          npm run build
+          node scripts/csp-static-verify.mjs dist/index.html
+          node scripts/verify-release-artifact.mjs dist "$(git rev-parse HEAD)"
+          test "$(jq -er .treeSha256 dist/release-proof.json)" = 'd46f1b3e157a53324d7ceeaf6f66f9b077b5584ee1de829234df4c4729ac4933'
+          test "$(sha256sum dist/assets/index-v1RYwE4R.js | cut -d' ' -f1)" = '10b515e46703e1784a112eb38b667ec35379467db8313ca15520bf500f7a06af'
+          jq -c '{commit,treeSha256,files,indexSha256}' dist/release-proof.json
+      - name: Actual synthetic browser, dedicated profile, no external navigation
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          google-chrome --version
+          node "$RUNNER_TEMP/disclosure-browser-ci.mjs" "$PWD/dist" "$RUNNER_TEMP/disclosure-browser-result" "$(command -v google-chrome)"
+          jq -e '.checks|length==8' "$RUNNER_TEMP/disclosure-browser-result/result.json"
+          jq -e '.errors|length==0' "$RUNNER_TEMP/disclosure-browser-result/result.json"
+          git status --porcelain | grep -q . && exit 1 || true
