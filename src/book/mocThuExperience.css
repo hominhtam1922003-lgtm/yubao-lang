@@ -460,3 +460,214 @@
 @media (prefers-reduced-motion:reduce) {
   .bk-app .bk-desk.is-cover-desk .bk-tome-cover.is-opening {transform:none;transition:none!important;}
 }
+
+/* Antique editions v2: eight individually illustrated collectible bindings.
+   This presentation layer is deliberately limited to the library and unopened
+   reading-card desk. Canonical lesson, TOC, account and practice styles remain. */
+.mt-antique-library {
+  --mt-bg:#251b14;--mt-panel:#39291e;--mt-text:#f4e5c3;--mt-muted:#d4c2a3;
+  --mt-rule:#d5b47a45;--mt-gold:#dcb880;--mt-btn:#e8cca0;--mt-btn-text:#35271b;
+  background:radial-gradient(ellipse 62% 45% at 16% -8%,#72543c55,transparent 80%),linear-gradient(145deg,#2b2018,#1e1813 62%,#1b160f);
+  scrollbar-color:#a18258 var(--mt-bg);
+}
+.bk-app[data-ambiance='morning'] .mt-antique-library {
+  --mt-bg:#e9dfc9;--mt-panel:#f4e9d4;--mt-text:#39291e;--mt-muted:#6e5841;
+  --mt-rule:#795f3f46;--mt-gold:#79522d;--mt-btn:#59412b;--mt-btn-text:#fff1d1;
+  background:radial-gradient(ellipse at 60% 0%,#fff8e5,transparent 65%),#e8dbc3;
+}
+.mt-antique-library .mt-header {min-height:66px;}
+.mt-antique-library .mt-mark {background:color-mix(in srgb,var(--mt-panel),transparent 10%);border-color:var(--mt-rule);}
+.mt-antique-library .mt-hero {grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,4.4vw,64px);align-items:center;padding:24px 0;}
+.mt-antique-library .mt-showcase {order:1;min-height:470px;max-height:none;border:1px solid #9d7a4d8c;border-radius:10px;
+  background-image:linear-gradient(120deg,#15100c3d,transparent 45%,#1a100d46),var(--mt-antique-archive);
+  background-size:cover;background-position:center;box-shadow:inset 0 0 40px #170f0a65,0 16px 30px #0f0a0755;
+}
+.mt-antique-library .mt-showcase::before {inset:0;filter:none;transform:none;opacity:1;background:radial-gradient(ellipse at 48% 22%,#f1c78727,transparent 68%);}
+.mt-antique-library .mt-showcase::after {inset:0;opacity:1;background:radial-gradient(ellipse at 46% 38%,transparent 54%,#170f0a70);}
+.mt-antique-library .mt-showcase-number {top:15px;left:18px;color:#f2d8ae;text-shadow:0 1px 3px #24140b;letter-spacing:.15em;}
+.mt-antique-plinth {position:absolute;bottom:36px;left:50%;width:min(74%,430px);height:29px;transform:translateX(-50%);border-radius:50%;background:linear-gradient(160deg,#ab825777,#62462f99 67%,#382719);box-shadow:0 8px 16px #1b110c77,inset 0 1px #f0d09e59;pointer-events:none;z-index:0;}
+.mt-antique-library .mt-hero-copy {order:2;padding:0;gap:2px;}
+.mt-antique-library .mt-hero h1 {font:600 clamp(35px,4.1vw,58px)/1.08 var(--font-serif),Georgia,serif;letter-spacing:-.035em;overflow-wrap:anywhere;}
+.mt-antique-library .mt-intro {margin-bottom:8px;}
+.mt-antique-lore {display:flex;flex-direction:column;gap:3px;border-left:2px solid var(--mt-gold);padding:4px 10px;margin:0 0 9px;color:var(--mt-text);}
+.mt-antique-lore>span {color:var(--mt-muted);font-size:10px;font-weight:700;letter-spacing:.1em;}
+.mt-antique-lore>strong {font-size:13px;font-weight:650;line-height:1.4;}
+.mt-antique-library .mt-feature {padding:10px 0 12px;}
+.mt-antique-library .mt-hero-stats {grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);}
+.mt-antique-library .mt-hero-stats dd {overflow-wrap:anywhere;}
+.mt-antique-library .mt-primary {width:auto;min-width:min(190px,100%);max-width:100%;min-height:46px;border-radius:5px;box-shadow:0 4px 12px #26180e44;}
+.mt-antique-library .mt-stage-caption {bottom:9px;left:12px;right:12px;min-height:24px;justify-content:center;font-size:11px;letter-spacing:.025em;color:#f1dbaf;text-shadow:0 1px 3px #180f0a;pointer-events:none;}
+.mt-antique-library .mt-stage-caption span {text-align:center;}
+.mt-antique-library .mt-tome {--mt-book-w:clamp(190px,21vw,264px);--mt-depth:calc(var(--mt-book-w)*.24);width:var(--mt-book-w);perspective:1300px;transform:translateY(-12px);}
+.mt-antique-library .mt-tome:active:not(:disabled) {transform:translateY(-12px);}
+.mt-antique-library .mt-tome[data-binding^="east"] {--mt-depth:calc(var(--mt-book-w)*.17);}
+.mt-antique-library .mt-tome[data-binding="thai"] {--mt-depth:calc(var(--mt-book-w)*.19);}
+.mt-antique-library .mt-tome-shadow {inset:auto -12% -15px 8%;height:39px;transform:rotateX(52deg);filter:blur(13px);background:#171007c0;}
+.mt-antique-library .mt-tome-front,.mt-antique-library .mt-tome-back,.mt-antique-cover-desk .bk-tome-cover-front {
+  background-image:var(--mt-antique-board);background-color:var(--mt-book-color);background-position:center;background-size:100% 100%;
+  border:2px solid color-mix(in srgb,var(--mt-book-color),#bd9268 22%);border-radius:4px 7px 7px 4px;
+  box-shadow:inset 1px 2px #d2b68c35,inset -3px -3px #26170b66;
+}
+.mt-antique-library .mt-tome-front::after {
+  inset:4px;border:1px solid #c19c6248;border-radius:3px;background:linear-gradient(112deg,#ffe3b80b,transparent 35%,transparent 75%,#120c080d);
+  box-shadow:inset 1px 1px #e9c8963d,inset -2px -2px #2c1b1360;pointer-events:none;
+}
+.mt-antique-library .mt-tome-back img {object-fit:cover;}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-plate {
+  position:absolute;inset:16% 9% 7%;border:1px solid #3d281bd9;outline:1px solid #bd986653;
+  background:#2c2017;box-shadow:0 1px 1px #d7b88942,inset 0 0 5px #1a100b60;overflow:hidden;
+}
+.mt-antique-library .mt-antique-plate img,.mt-antique-cover-desk .mt-antique-plate .bk-tome-art {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-title,
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-series {
+  position:absolute;left:8%;right:8%;text-align:center;color:#dfc294;text-shadow:0 1px #26180c;line-height:1.15;
+  font-family:var(--font-serif),Georgia,serif;letter-spacing:.08em;font-weight:700;pointer-events:none;z-index:2;
+}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-title {top:5.5%;font-size:clamp(12px,1.55vw,22px);}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-series {bottom:2.1%;font-size:clamp(6px,.65vw,10px);}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-seam {display:none;position:absolute;top:9%;bottom:9%;left:3.2%;width:7%;z-index:3;pointer-events:none;}
+.mt-antique-library .mt-tome-back .mt-antique-seam {left:auto;right:3.2%;transform:scaleX(-1);}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-seam i {position:absolute;left:0;width:100%;height:max(2px,.65%);border-radius:50%;background:linear-gradient(#e4c29d55,var(--mt-antique-cord),#362515);box-shadow:0 1px 1px #160f0a90;}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-seam i::after {content:'';position:absolute;right:0;width:5px;height:5px;top:50%;transform:translate(35%,-50%);border-radius:50%;background:#1e140dad;box-shadow:0 0 0 1px #b68e5c35;}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-seam i:nth-child(1) {top:5%}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-seam i:nth-child(2) {top:32%}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-seam i:nth-child(3) {top:66%}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-seam i:nth-child(4) {top:95%}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-seam i:nth-child(5) {display:none;top:50%}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding^="east"] .mt-antique-seam {display:block;border-right:1px solid var(--mt-antique-cord);border-radius:2px;}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="east-5"] .mt-antique-seam i:nth-child(2) {top:28%}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="east-5"] .mt-antique-seam i:nth-child(3) {top:73%}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="east-5"] .mt-antique-seam i:nth-child(5) {display:block}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding^="east"] .mt-antique-plate {left:14%;right:7.8%;top:18%;bottom:8%;}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding^="east"] .mt-antique-title {
+  left:18%;right:13%;top:5.5%;padding:2% 3%;font-size:clamp(11px,1.4vw,19px);letter-spacing:.045em;color:var(--mt-antique-ink);text-shadow:none;
+  background:radial-gradient(ellipse at 12% 5%,#7d542d35,transparent 44%),linear-gradient(112deg,#c7a779,#d8bc8e 49%,#c0a073);
+  border:1px solid #8c67396c;box-shadow:0 1px 1px #20150c66;
+}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="thai"] .mt-antique-seam {display:block;top:18%;bottom:18%;}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="thai"] .mt-antique-seam i {display:none;}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="thai"] .mt-antique-seam i:nth-child(1),
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="thai"] .mt-antique-seam i:nth-child(4) {display:block;height:1.4%;}
+.mt-antique-library .mt-tome-spine,.mt-antique-cover-desk .bk-tome-spine {
+  border:1px solid color-mix(in srgb,var(--mt-book-color),#1f120c 40%);border-radius:8px;
+  background:linear-gradient(90deg,#24140f 0%,var(--mt-book-color) 40%,#261a11);
+  box-shadow:inset 2px 0 4px #d3b18233,inset -3px -1px 4px #170f0a80;
+}
+.mt-antique-cover-desk .bk-tome-spine {position:relative;}
+.mt-antique-library .mt-tome-spine img,.mt-antique-cover-desk .mt-cover-spine-art {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-spine-title {
+  position:absolute;inset:13% 0;display:grid;place-items:center;writing-mode:vertical-rl;transform:rotate(180deg);color:#e4c697;
+  text-shadow:0 1px 2px #1b0f09;font:650 clamp(10px,1.05vw,17px)/1 var(--font-serif),Georgia,serif;letter-spacing:.06em;z-index:2;pointer-events:none;
+}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-band {position:absolute;left:0;right:0;height:4.1%;border-radius:2px;background:linear-gradient(#97724c,#533321 58%,#8e6035 75%,#24160e);box-shadow:0 2px 2px #21120d75,inset 0 1px #d5ad6e48;z-index:1;pointer-events:none;}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-band:nth-of-type(1) {top:10%}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-band:nth-of-type(2) {top:33%}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-band:nth-of-type(3) {top:65%}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-band:nth-of-type(4) {top:87%}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-band:nth-of-type(5) {display:none;top:50%}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding^="east"] :is(.mt-tome-spine,.bk-tome-spine),
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="thai"] :is(.mt-tome-spine,.bk-tome-spine) {border-radius:3px;}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding^="east"] .mt-antique-band {height:1.1%;background:linear-gradient(#d1ad7f,var(--mt-antique-cord) 45%,#39270f);box-shadow:0 1px 1px #130c0966;}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="east-5"] .mt-antique-band:nth-of-type(2) {top:30%}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="east-5"] .mt-antique-band:nth-of-type(3) {top:72%}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="east-5"] .mt-antique-band:nth-of-type(5) {display:block;}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="raised-3"] .mt-antique-band:nth-of-type(2) {top:50%;}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="raised-3"] .mt-antique-band:nth-of-type(3) {display:none;}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="raised-5"] .mt-antique-band:nth-of-type(4) {top:80%;height:3.2%}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="raised-5"] .mt-antique-band:nth-of-type(5) {display:block;top:91%;height:3.2%}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="thai"] .mt-antique-band {display:none;}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="thai"] .mt-antique-band:nth-of-type(1),
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="thai"] .mt-antique-band:nth-of-type(4) {display:block;height:2%;background:linear-gradient(#b9955c,#6a431c,#b78e54);}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="thai"] .mt-antique-band:nth-of-type(1) {top:20%}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding="thai"] .mt-antique-band:nth-of-type(4) {top:80%}
+.mt-antique-library .mt-tome-pages {background-image:linear-gradient(90deg,#67482f40,transparent 22%,#e3b57320 71%,#5f412955),repeating-linear-gradient(90deg,#b49870 0 1px,#d2b58b 1px 2px,#eed9b2 2px 3px,#cdb084 3px 4px,#e5cc9e 4px 7px);border-color:#9e7d51;}
+.mt-antique-library .mt-tome-top,.mt-antique-library .mt-tome-bottom {background-image:linear-gradient(110deg,#805a3650,transparent 44%,#573d2d36),repeating-linear-gradient(0deg,#bca47b 0 1px,#e5d0a5 1px 2px,#cfb98c 2px 4px,#eeddb7 4px 5px);border-color:#a08259;}
+.mt-antique-library [data-binding^="raised"] :is(.mt-tome-top,.mt-tome-bottom)::before {left:4%;right:auto;width:3.5%;height:auto;top:0;bottom:0;background:repeating-linear-gradient(0deg,#a87948 0 2px,#48382a 2px 4px,#ddbd86 4px 6px);border-radius:1px;}
+.mt-antique-library .mt-tome-first-page,.mt-antique-library .mt-tome-inside,.mt-antique-cover-desk .bk-tome-cover-inside {background:linear-gradient(90deg,#bca27b,#f2e5c5 13%,#e9d6ac 86%,#b9a073);}
+.mt-antique-library .mt-collection {background:linear-gradient(160deg,#3f2e22,#2e2219);border:1px solid #a5825159;color:#f1dfba;box-shadow:0 10px 26px #140d0755;border-radius:10px;padding:16px 18px 12px;}
+.mt-antique-library .mt-collection-head {border-bottom:1px solid #bc996442;padding:0 4px 10px;}
+.mt-antique-library .mt-collection-head h2,.mt-antique-library .mt-card-label strong {color:#f3e3c0;}
+.mt-antique-library .mt-collection .mt-overline,.mt-antique-library .mt-collection-head h2 span {color:#d4ad73;}
+.mt-antique-library .mt-collection-head p,.mt-antique-library .mt-collection-head p small,.mt-antique-library .mt-card-label small {color:#d7c2a0;}
+.mt-antique-library .mt-books {grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(5px,.8vw,12px);}
+.mt-antique-library .mt-shelf-card,.mt-antique-library .mt-shelf-card.is-featured,.mt-antique-library .mt-shelf-card:hover:not(:disabled) {background:transparent;color:#f1dfba;border:1px solid transparent;box-shadow:none;}
+.mt-antique-library .mt-shelf-card.is-featured {border-color:#c8a06b82;background:#c4965721;box-shadow:inset 0 -2px #c39a61;}
+.mt-antique-library .mt-shelf-card:hover:not(:disabled) {background:#c496571b;}
+.mt-antique-library .mt-card-top,.mt-antique-library .mt-shelf-card.is-featured .mt-card-top,.mt-antique-library .mt-shelf-card:hover .mt-card-top {color:#d4b98d;}
+.mt-antique-library .mt-mini-book {width:min(88%,128px);filter:drop-shadow(5px 7px 4px #110c086b);}
+.mt-antique-library .mt-mini-book>img {border-color:color-mix(in srgb,var(--mt-volume-color),#cba572 26%);}
+.mt-antique-library .mt-mini-spine {display:grid;place-items:center;text-align:center;padding:8%;color:#ead6aa;background:linear-gradient(115deg,#ffffff10,transparent 42%,#100a0633),var(--mt-volume-color);}
+.mt-antique-library .mt-mini-spine span {font:650 12px/1.2 var(--font-serif),Georgia,serif;overflow-wrap:anywhere;}
+:is(.mt-antique-library,.mt-antique-cover-desk) img.is-unavailable {visibility:hidden;}
+.mt-antique-library .mt-collection button:focus-visible {outline-color:#f0cb8f;}
+.mt-antique-library .mt-card-label strong {font-size:clamp(11px,1vw,14px);}
+.bk-app .mt-antique-cover-desk.is-cover-desk {background:linear-gradient(145deg,#3d2c20,#231a13)!important;}
+.bk-app[data-ambiance='morning'] .mt-antique-cover-desk.is-cover-desk {background:linear-gradient(145deg,#e8dcc6,#c9b799)!important;}
+.mt-antique-cover-desk .bk-tome-cover .bk-tome-safe {inset:auto 7% 7% auto;}
+.mt-antique-cover-desk .bk-tome-cover .bk-tome-badge {background:#39291f;color:#f0dfb4;border:1px solid #b18a586d;}
+@media(max-width:1100px) {
+  .mt-antique-library .mt-hero {gap:24px;}
+  .mt-antique-library .mt-showcase {min-height:426px;}
+  .mt-antique-library .mt-tome {--mt-book-w:clamp(180px,24vw,238px);}
+  .mt-antique-library .mt-books {grid-template-columns:repeat(4,minmax(0,1fr));}
+}
+@media(max-width:850px) {
+  .mt-antique-library .mt-hero {grid-template-columns:minmax(0,1fr);gap:18px;padding:18px 0;}
+  .mt-antique-library .mt-showcase {min-height:400px;}
+  .mt-antique-library .mt-tome {--mt-book-w:210px;}
+  .mt-antique-library .mt-hero h1 {font-size:clamp(34px,7vw,48px);}
+}
+@media(max-width:650px) {
+  .mt-antique-library .mt-hero {display:flex;flex-direction:column;align-items:stretch;}
+  .mt-antique-library .mt-showcase {order:1;min-height:346px;}
+  .mt-antique-library .mt-hero-copy {order:2;}
+  .mt-antique-library .mt-tome {--mt-book-w:174px;}
+  .mt-antique-library .mt-books {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .mt-antique-library .mt-collection {padding:12px 9px;}
+  .mt-antique-library .mt-stage-caption {font-size:10px;}
+  .mt-antique-library .mt-antique-title,.mt-antique-cover-desk .mt-antique-title {font-size:14px;}
+  :is(.mt-antique-library,.mt-antique-cover-desk) [data-binding^="east"] .mt-antique-title {font-size:12px;}
+  .mt-antique-library .mt-card-label strong {font-size:13px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .mt-antique-library .mt-primary:hover,.mt-antique-library .mt-mini-book {transform:none!important;}
+  .mt-antique-library .mt-tome-model,.mt-antique-library .mt-tome-hinge {transition:none!important;}
+}
+@media(min-width:1101px) and (max-height:820px) {
+  .mt-antique-library .mt-hero {padding:14px 0;}
+  .mt-antique-library .mt-showcase {min-height:386px;}
+  .mt-antique-library .mt-tome {--mt-book-w:215px;}
+  .mt-antique-library .mt-hero h1 {font-size:clamp(34px,3.8vw,52px);}
+  .mt-antique-library .mt-mini-book {max-width:108px;}
+}
+
+/* Antique v3 finishing pass: softened worn board edges, hand-cut title slips,
+   varied leaf tones and a natural contact shadow on the existing archive table.
+   Presentation only: no artwork, state, route, input or animation changes. */
+.mt-antique-library .mt-antique-plinth {display:none;}
+.mt-antique-library .mt-showcase::before {background:radial-gradient(ellipse at 36% 20%,#f2d2a129,transparent 64%);}
+.mt-antique-library .mt-showcase::after {background:radial-gradient(ellipse at 42% 38%,transparent 56%,#1b100b55);}
+.mt-antique-library .mt-tome-shadow {inset:auto -9% -13px 7%;height:33px;filter:blur(9px);background:radial-gradient(ellipse,#170e08cf 0%,#28180ec0 32%,#21140b30 69%,transparent 76%);}
+.mt-antique-library .mt-stage-caption {width:max-content;max-width:calc(100% - 24px);left:50%;right:auto;transform:translateX(-50%);padding:3px 9px;border-radius:4px;background:#24170de8;color:#f4dfb9;text-shadow:none;}
+.mt-antique-library :is(.mt-tome-front,.mt-tome-back),.mt-antique-cover-desk .bk-tome-cover-front {border-radius:5px 8px 6px 4px / 8px 6px 9px 5px;border-color:color-mix(in srgb,var(--mt-book-color),#b68e66 15%);box-shadow:inset 1px 2px 3px #d0b18a28,inset -3px -4px 4px #21130878,inset 0 0 0 1px #9f724324;}
+.mt-antique-library .mt-tome-front::after {inset:3px 4px 4px 3px;border-color:#b9966038;border-radius:4px 6px 5px 3px;background:linear-gradient(113deg,#ffe4bc12,transparent 31%,transparent 75%,#160d0922);box-shadow:inset 1px 1px #edcd9d21,inset -2px -3px #24170e56;}
+.mt-antique-library .mt-tome-back img,.mt-antique-cover-desk .mt-cover-spine-art {border-radius:inherit;}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-plate {border-color:#4d3323b0;outline-color:#c2a27237;box-shadow:0 1px 1px #d1b3872c,inset 0 0 4px #1c120d4d;border-radius:1px 2px 1px 2px;}
+:is(.mt-antique-library,.mt-antique-cover-desk) :is(.mt-antique-title,.mt-antique-series) {font-weight:600;letter-spacing:.055em;color:#e0c699;text-shadow:0 1px #2b1a0d78;}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding^="east"] .mt-antique-title {
+  color:var(--mt-antique-ink);font-weight:600;letter-spacing:.035em;text-shadow:none;
+  background:radial-gradient(ellipse at 7% 12%,#89623724,transparent 44%),radial-gradient(ellipse at 86% 92%,#8e673021,transparent 43%),linear-gradient(112deg,#c4a477,#ddc095 49%,#c3a274);
+  border-color:#94714461;clip-path:polygon(0 4%,12% 2%,24% 3%,35% 1%,52% 3%,68% 0,84% 3%,98% 1%,100% 18%,98% 35%,100% 53%,98% 70%,99% 97%,87% 100%,72% 97%,52% 100%,35% 98%,18% 100%,1% 97%,2% 73%,0 55%,2% 36%);
+}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding^="east"] .mt-antique-seam {border-right-color:color-mix(in srgb,var(--mt-antique-cord),#43301d 18%);}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding^="east"] .mt-antique-seam i {background:linear-gradient(#d2b79569,var(--mt-antique-cord) 48%,#46301b);box-shadow:0 1px 1px #1b100b66;border-radius:40% 65% 46% 70%;}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding^="east"] .mt-antique-seam i:nth-child(odd) {transform:rotate(.65deg);transform-origin:left center;}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding^="east"] .mt-antique-seam i:nth-child(even) {transform:rotate(-.6deg);transform-origin:left center;}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding^="raised"] :is(.mt-tome-spine,.bk-tome-spine) {border-radius:9px 8px 7px 10px / 7px 9px 10px 6px;}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding^="raised"] .mt-antique-band {border-radius:3px 2px 4px 2px;background:linear-gradient(180deg,#b390654f,#51332180 55%,#97643b78 76%,#26170e),linear-gradient(90deg,#6c4e31,#9e7b54 42%,#4f3623);box-shadow:0 1px 2px #20120b75,inset 0 1px #d4b48539;}
+:is(.mt-antique-library,.mt-antique-cover-desk) [data-binding^="raised"] .mt-antique-band:nth-of-type(odd) {height:3.9%;}
+:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-spine-title {font-weight:600;letter-spacing:.045em;color:#e1c69c;}
+.mt-antique-library .mt-tome-pages {border-radius:1px 3px 2px 1px;box-shadow:inset 0 1px 4px #7354315c;background-image:radial-gradient(ellipse at 9% 10%,#77513436,transparent 36%),radial-gradient(ellipse at 85% 88%,#99744930,transparent 44%),linear-gradient(90deg,#67482f58,transparent 18%,#e4bd8835 74%,#5e402b66),repeating-linear-gradient(90deg,#ab8d65 0 1px,#d9bf95 1px 2px,#ead4aa 2px 3.5px,#c6a77a 3.5px 4.5px,#e7cfa4 4.5px 7px);}
+.mt-antique-library :is(.mt-tome-top,.mt-tome-bottom) {border-radius:2px 1px 2px 3px;box-shadow:inset 0 1px 4px #73543144;background-image:radial-gradient(ellipse at 13% 48%,#9b774c38,transparent 48%),linear-gradient(110deg,#805a3653,transparent 41%,#573d2d48),repeating-linear-gradient(0deg,#ae946e 0 1px,#e2cb9e 1px 2.2px,#cfb58b 2.2px 3.9px,#ecdbaf 3.9px 5px);}
+@media (max-width:650px) {.mt-antique-library .mt-stage-caption {padding:3px 7px;}}
+@media (prefers-reduced-motion:reduce) {:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-seam i {transition:none!important;animation:none!important;}}

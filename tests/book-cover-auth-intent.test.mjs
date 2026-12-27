@@ -83,7 +83,9 @@ test('actual closed/opening BookCover has separate artwork and non-mirrored deco
    assert.ok(hinge);const front=nodes(hinge).find(x=>x.props.className==='bk-tome-cover-front'),inside=nodes(hinge).find(x=>x.props.className==='bk-tome-cover-inside');
    assert.ok(front&&inside);assert.equal(inside.props['aria-hidden'],'true');
    assert.equal(nodes(front).filter(x=>x.type==='img').length,1);assert.equal(nodes(inside).filter(x=>x.type==='img').length,0);
-   assert.match(nodes(front).find(x=>x.type==='img').props.src,/cover-.+\.jpg$/);
+   const stem=lang==='en-AU'?'au':lang;assert.equal(nodes(front).find(x=>x.type==='img').props.src,'/images/antique-editions-v2/'+stem+'-front.webp');
+   assert.equal(nodes(front).find(x=>x.type==='img').props.width,720);
+   const wrapped=all.find(x=>x.props['data-testid']==='book-cover');assert.ok(wrapped.props['data-binding']);
    assert.equal(nodes(front).filter(x=>x.props.className==='bk-tome-badge').length,1);
    assert.equal(all.filter(x=>x.props.className==='bk-tome-endpaper').length,1);
    assert.match(renderToStaticMarkup(tree),/bk-tome-cover-inside" aria-hidden="true"/);

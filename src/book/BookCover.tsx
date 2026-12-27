@@ -29,6 +29,7 @@ import {
   type AuthSessionState,
 } from '../core/authClient';
 import { SHELF_BOOKS } from './LibraryBookshelfIntro';
+import { AntiqueSeam, AntiqueSpineDecor, fallbackArtwork, showArtwork } from './antiqueArtwork';
 import { playPageFlipSound } from '../core/pageSound';
 import { AmbientDustCanvas, MagneticButton, SpotlightSurface } from './LuxuryMotionFX';
 
@@ -171,7 +172,7 @@ export function BookCover({
   };
 
   return (
-    <main className="bk-desk is-cover-desk" aria-label={`Bìa cuốn sách ${bookMeta.bookNameVi} đặt trên bàn`}>
+    <main className="bk-desk is-cover-desk mt-antique-cover-desk" aria-label={`Bìa cuốn sách ${bookMeta.bookNameVi} đặt trên bàn`}>
       <AmbientDustCanvas mode={profile.deskAmbiance} />
       <header className="bk-desk-topbar">
         <button
@@ -206,6 +207,8 @@ export function BookCover({
         {/* COLLECTOR FOLIO SOCIETY CLOTHBOUND HARDCOVER — rock-solid under cursor, majestic 3D swing open on click */}
         <div
           className="bk-tome-wrap"
+          data-binding={bookMeta.binding}
+          style={{ '--mt-book-color': bookMeta.spineColor, '--mt-antique-cord': bookMeta.cord, '--mt-antique-ink': bookMeta.titleInk, '--mt-antique-board': 'url("' + bookMeta.backImg + '")' } as React.CSSProperties}
           data-testid="book-cover"
           onClick={handleArtworkOpen}
           role="button"
@@ -220,7 +223,7 @@ export function BookCover({
           }}
         >
           <div className="bk-tome-spine" style={{ background: bookMeta.spineColor }} aria-hidden="true">
-            <img src={bookMeta.coverImg.replace('.jpg', '-spine.jpg')} alt="" className="mt-cover-spine-art" draggable={false}/>
+            <img src={bookMeta.spineImg} alt="" className="mt-cover-spine-art" width={280} height={153} draggable={false} onLoad={showArtwork} onError={(e) => fallbackArtwork(e, bookMeta.legacyCoverImg.replace('.jpg', '-spine.jpg'))}/><AntiqueSpineDecor title={bookMeta.titleLabel}/>
           </div>
 
           <div className="bk-tome-stage3d">
@@ -241,7 +244,10 @@ export function BookCover({
             {/* Hinged Clothbound Front Cover — seamless emerald-to-gold-foil bookplate (zero black sticker box!) */}
             <div className={`bk-tome-cover ${isOpening ? 'is-opening' : ''}`}>
               <div className="bk-tome-cover-front">
-                <img src={bookMeta.coverImg} alt="" className="bk-tome-art" draggable={false} />
+                <AntiqueSeam/>
+                <span className="mt-antique-title" aria-hidden="true">{bookMeta.titleLabel}</span>
+                <span className="mt-antique-plate"><img src={bookMeta.coverImg} alt="" className="bk-tome-art" width={720} height={960} draggable={false} onLoad={showArtwork} onError={(e) => fallbackArtwork(e, bookMeta.legacyCoverImg)}/></span>
+                <span className="mt-antique-series" aria-hidden="true">MỘC THƯ · CỔ THƯ BÍ NGỮ</span>
                 <div className="bk-tome-scrim" aria-hidden="true" />
 
                 {/* The original jacket contains its complete typography. Live progress is layered separately. */}
