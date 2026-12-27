@@ -55,6 +55,7 @@ import { PAPER_TONES, type LearnerProfile, type PaperTone } from '../core/profil
 import { MagneticButton } from './LuxuryMotionFX';
 import { StudyAudioPlayer } from './StudyAudioPlayer';
 import { AudioRateSelect } from './AudioRateSelect';
+import { CatalogAudioNotice } from './CatalogAudioNotice';
 import { readLearningDraft, saveLearningDraft, initialStudyIndex, readStudyPhonetics, saveStudyPhonetics } from '../core/studySession';
 
 function normalizeRecallInput(raw: string): string {
@@ -935,7 +936,7 @@ export function LessonSpread({
         </button>
       </div>
 
-      <div className="bk-lesson-tools" role="group" aria-label="Công cụ bài học">
+      <div className="bk-lesson-tools" role="group" aria-label="Công cụ bài học" aria-describedby="catalog-audio-disclosure">
         <button type="button" className="bk-mini-btn bk-lesson-back" data-testid="btn-back-toc" onClick={onBackToToc}>
           <List size={15} /> {returnToTopic?'Chủ đề':'Mục lục'}
         </button>
@@ -950,6 +951,7 @@ export function LessonSpread({
         {onChangeAudioRate && <AudioRateSelect rate={profile.audioRate} testId="lesson-audio-rate"
           onChange={rate => { stopPlayAll(); stopHanziAudio(); onChangeAudioRate(rate); }} />}
         {replayMode && <span className="bk-replay-label">Học lại · giữ tiến độ</span>}
+        <CatalogAudioNotice microphone />
       </div>
       {/* LEFT PAGE: Lesson Reading, Audio Playback State, Speaking Mic & Stroke Order */}
       <section

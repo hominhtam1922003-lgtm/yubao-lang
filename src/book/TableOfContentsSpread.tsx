@@ -81,6 +81,7 @@ import { ExamCertPanel } from './ExamCertPanel';
 import { ErrorRepairRoom, FamilyAndBadgesSection } from './ErrorRepairAndFamily';
 import { StudyAudioPlayer } from './StudyAudioPlayer';
 import { AudioRateSelect } from './AudioRateSelect';
+import { CatalogAudioNotice } from './CatalogAudioNotice';
 import { MAX_PROGRESS_BACKUP_BYTES, type captureProgressBackup } from '../core/backupImport';
 
 export type TocPanel = 'chapters' | 'themes' | 'atlas' | 'review' | 'exam' | 'search' | 'blitz' | 'audit' | 'profile' | 'placement';
@@ -889,8 +890,9 @@ export function TableOfContentsSpread({
       <div className="bk-gutter" aria-hidden="true" />
 
       {/* RIGHT PAGE: Active View */}
-      <section ref={rightPageRef} className="bk-page bk-page-right" tabIndex={-1}
+      <section ref={rightPageRef} className="bk-page bk-page-right" tabIndex={-1} aria-describedby="catalog-audio-disclosure"
         aria-label={`Nội dung: ${bookIndexChapters.find(ch => ch.id === activePanel)?.label ?? ({ exam: 'Đề thi thử', search: 'Tra cứu từ vựng', blitz: 'Ôn nhanh', audit: 'Thống kê kho học liệu', placement: 'Chọn trình độ' } as Partial<Record<TocPanel, string>>)[activePanel] ?? 'Mục lục'}`}>
+        <CatalogAudioNotice />
         {activePanel === 'chapters' && (
           <div className="bk-panel" data-testid="panel-chapters">
             <div className="bk-page-head">
@@ -1310,6 +1312,7 @@ export function TableOfContentsSpread({
                           type="button"
                           className="bk-icon-btn"
                           aria-label={`Nghe phát âm ${atomId}`}
+                          aria-describedby="catalog-audio-disclosure"
                           disabled={isAtomAudioPending(a)}
                           title={isAtomAudioPending(a) ? "Âm thanh đang chờ xác minh" : undefined}
                           onClick={() => playHanziAudio(atomId, a.a, corpus.audioBaseUrl, profile.audioRate, undefined, meta.bcp47)}
@@ -1413,6 +1416,7 @@ export function TableOfContentsSpread({
                         type="button"
                         className="bk-icon-btn"
                         aria-label={`Nghe phát âm ${atomId}`}
+                          aria-describedby="catalog-audio-disclosure"
                         disabled={isAtomAudioPending(a)}
                         title={isAtomAudioPending(a) ? "Âm thanh đang chờ xác minh" : undefined}
                         onClick={() => playHanziAudio(atomId, a.a, corpus.audioBaseUrl, profile.audioRate, undefined, meta.bcp47)}
@@ -1623,6 +1627,7 @@ export function TableOfContentsSpread({
                 <button
                   type="button"
                   className="bk-mini-btn"
+                  aria-describedby="catalog-audio-disclosure"
                   disabled={isAtomAudioPending(currentReviewAtom)}
                   onClick={() =>
                     playHanziAudio(currentReviewId, currentReviewAtom.a, corpus.audioBaseUrl, profile.audioRate, undefined, meta.bcp47)

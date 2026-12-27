@@ -51,3 +51,38 @@ test('Public introduction reflects actual local-only website and three-part self
  for(const view of [cover,toc]) {assert.match(view,/placeholder="tenban@example\.com"/);assert.doesNotMatch(view,/placeholder="tenban@mocthu\.vn"/);}
  assert.match(toc,/audit: 'Thống kê kho học liệu'/);
 });
+
+// Real server-render of catalog notice in the actual playback surfaces,
+// with genuine compiled corpus and empty learner fixture; no playback/network.
+test('catalog synthetic disclosure is visible and described on actual lesson tools, TOC panels and podcast',async()=>{
+  const {build}=await import('esbuild'),{createRequire}=await import('node:module');
+  const {createElement}=await import('react'),{renderToStaticMarkup}=await import('react-dom/server');
+  const bundle=await build({stdin:{contents:"export * from './src/book/CatalogAudioNotice';export * from './src/book/LessonSpread';export * from './src/book/TableOfContentsSpread';export * from './src/book/StudyAudioPlayer';export * from './src/core/worldStore';export * from './src/core/profileStore';",resolveDir:process.cwd()},bundle:true,write:false,format:'cjs',platform:'node',jsx:'automatic',external:['react','react/*','react-dom','react-dom/*'],loader:{'.css':'empty'},define:{'import.meta.env.BASE_URL':'"/"'},logLevel:'silent'});
+  const module={exports:{}};new Function('require','module','exports',bundle.outputFiles[0].text)(createRequire(import.meta.url),module,module.exports);
+  const m=module.exports,corpus=JSON.parse(fs.readFileSync('public/data/zh-world-compiled.json','utf8')),profile={...m.createDefaultProfile(),lang:'zh'},progress=m.decodeProgressSnapshot({}),evalState=m.evaluateLessons(corpus,progress,profile.lockMode);
+  const noop=()=>{},check=html=>{assert.equal((html.match(/\sid="catalog-audio-disclosure"/g)??[]).length,1);assert.match(html,/Giọng mẫu do AI tổng hợp \(TTS\), không phải bản thu người thật/);assert.match(html,/href="\/audio-credits.html"/);assert.match(html,/aria-describedby="catalog-audio-disclosure"/);};
+  const notice=renderToStaticMarkup(createElement(m.CatalogAudioNotice,{microphone:true}));assert.match(notice,/Ghi âm micro là giọng của bạn/);
+  const first=evalState.nextActiveLesson;assert.ok(first);
+  const lessonHtml=renderToStaticMarkup(createElement(m.LessonSpread,{corpus,lesson:first,lessonStatus:'active',progress,profile,prevLesson:null,nextLesson:null,nextLessonUnlocked:false,replayMode:false,forceTeaching:false,requestedWordId:null,onRestartLesson:noop,onComplete:()=>false,onToggleBookmark:noop,onBackToToc:noop,onSelectPaperTone:noop,onTurnToLesson:noop}));
+  check(lessonHtml);assert.match(lessonHtml,/Ghi âm micro là giọng của bạn/);assert.match(lessonHtml,/bk-lesson-tools[^>]*aria-describedby="catalog-audio-disclosure"/);
+  const props={corpus,evalState,progress,profile,familyProfiles:[],authSession:{user:null,mode:'local-pbkdf2'},boardGradient:'none',onSelectPanel:noop,onUpdateProfile:noop,onSwitchFamilyProfile:noop,onAddFamilyProfile:noop,onImportBackup:noop,onCaptureBackup:()=>null,onRepairAnswer:()=>false,onRecordConfusion:noop,onAuthSuccess:noop,onLogout:async()=>{},onOpenLesson:noop,onOpenPathwayLesson:noop,onStartFromBeginning:noop,onReviewGrade:()=>false,onTopicProgress:noop,onResetProgress:noop,onEraseAllData:noop,onCloseBook:noop,onReturnToShelf:noop,onToggleFoley:noop,onToggleAmbiance:noop,onSelectPaperTone:noop,onNotify:noop};
+  for(const activePanel of ['chapters','themes','search','review','exam','blitz','atlas']){
+    const html=renderToStaticMarkup(createElement(m.TableOfContentsSpread,{...props,activePanel}));check(html);
+    assert.doesNotMatch(html,/Ghi âm micro là giọng của bạn/);
+  }
+  // All currently active Speechify paths have the already-existing per-atom
+  // machine review warning; podcast must use explicit AI/nonhuman wording too.
+  const atom=corpus.atoms['什么时候'];assert.match(atom.a,/v=sp-/);assert.equal(atom.audioVerification,'machine-text-verified-needs-human-review');
+  const player=renderToStaticMarkup(createElement(m.StudyAudioPlayer,{title:'Synthetic sample',tracks:[{id:'什么时候',atom}],audioBaseUrl:corpus.audioBaseUrl,bcp47:'zh-CN',audioRate:.7}));
+  assert.match(player,/Giọng AI \(TTS\), không phải bản thu người thật/);assert.match(player,/aria-describedby="catalog-audio-disclosure"/);
+  assert.match(toc,/aria-label=\{\x60Nghe phát âm \$\{atomId\}\x60\}\s+aria-describedby="catalog-audio-disclosure"/);
+  assert.equal((toc.match(/aria-label=\{\x60Nghe phát âm \$\{atomId\}\x60\}\s+aria-describedby="catalog-audio-disclosure"/g)??[]).length,2);
+});
+
+test('synthetic playback disclosure remains visible on screen but is omitted from the audio-free printed certificate',()=>{
+  const from=css.indexOf('@media print {');assert.ok(from>=0);
+  const print=css.slice(from,css.indexOf('/* Family profile slot',from));
+  assert.match(print,/\.bk-audio-source-note,\s*\.bk-toast,[\s\S]*?display: none !important;/);
+  assert.equal((css.match(/\.bk-audio-source-note,/g)??[]).length,1);
+  assert.match(css,/\.bk-audio-source-note \{[\s\S]*?font-size: 13px;/);
+});

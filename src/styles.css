@@ -3352,6 +3352,12 @@ a:focus-visible {
   color: var(--bk-ink-soft);
   line-height: 1.45;
 }
+.bk-audio-source-note {
+  color: var(--bk-ink);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.bk-audio-source-note a { text-decoration: underline; }
 .bk-paper-btn.is-playing {
   border-color: var(--bk-accent);
   background: var(--bk-accent);
@@ -8572,6 +8578,7 @@ opacity: 0.13;
   .bk-page-head,
   .bk-page-foot,
   .bk-privacy-actions,
+  .bk-audio-source-note,
   .bk-toast,
   .bk-mobile-pane-bar {
     display: none !important;
