@@ -1,0 +1,56 @@
+name: Isolated topic route browser proof
+on:
+  push:
+    branches: [quality/topic-browser-20261227]
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.repository == 'hominhtam1922003-lgtm/yubao-lang' && github.event_name == 'push' && github.ref == 'refs/heads/quality/topic-browser-20261227'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '${{ github.sha }}'
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prove exact candidate tree and isolate fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^{tree})" != '77c27da5058b0f417705235dcf460970a2e0aeb8'
+          test "$(git rev-parse HEAD^1)" = 'c39b6899cf193499dcfd2053c7fcca339384cf01'
+          test "$(git rev-parse HEAD^1^{tree})" = '77c27da5058b0f417705235dcf460970a2e0aeb8'
+          test "$(git rev-parse HEAD^1^1)" = 'ce5df0439f67c8b055282b3b21059c94d818d64a'
+          test "$(git diff --name-only HEAD^1 HEAD | sort)" = "$(printf '%s\n' .github/workflows/topic-browser-only.yml scripts/topic-browser-ci.mjs | sort)"
+          git show HEAD:scripts/topic-browser-ci.mjs > "$RUNNER_TEMP/topic-browser-ci.mjs"
+          git checkout --detach HEAD^1
+          git status --porcelain | grep -q . && exit 1 || true
+          git log -1 --format='candidate=%H tree=%T parent=%P'
+      - run: npm ci
+      - name: Build and verify the exact parent candidate
+        env:
+          VITE_BASE: /
+        run: |
+          set -euo pipefail
+          npm run build
+          node scripts/csp-static-verify.mjs dist/index.html
+          node scripts/verify-release-artifact.mjs dist "$(git rev-parse HEAD)"
+          test "$(jq -er .treeSha256 dist/release-proof.json)" = '49e0a72a21f6ff867bbe8862b92db219ebb883b5603494814a5b97e17e720c60'
+          test "$(sha256sum dist/assets/index-Xy43rdYp.js | cut -d' ' -f1)" = 'b72bff5b28ddb9ba6b8aa55f3d5a26a6f264ac8d4fe3e338e816a835f793c0b6'
+          jq -c '{commit,treeSha256,files,indexSha256}' dist/release-proof.json
+      - name: Actual synthetic browser, no external navigation
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          google-chrome --version
+          node "$RUNNER_TEMP/topic-browser-ci.mjs" "$PWD/dist" "$PWD/dist/audio" "$RUNNER_TEMP/topic-browser-result" "$(command -v google-chrome)"
+          jq -e '.checks|length==7' "$RUNNER_TEMP/topic-browser-result/result.json"
+          jq -e '.errors|length==0' "$RUNNER_TEMP/topic-browser-result/result.json"
+          git status --porcelain | grep -q . && exit 1 || true
