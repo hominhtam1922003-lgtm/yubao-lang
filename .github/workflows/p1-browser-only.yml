@@ -1,0 +1,55 @@
+name: Isolated durable bookmark and repair browser proof
+on:
+  push:
+    branches: [quality/progress-mutation-browser-20261227]
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.repository == 'hominhtam1922003-lgtm/yubao-lang' && github.event_name == 'push' && github.ref == 'refs/heads/quality/progress-mutation-browser-20261227'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '${{ github.sha }}'
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prove exact candidate tree and isolate fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^1)" = '2f736347a0e182a08773a0afedede256e5a1c530'
+          test "$(git rev-parse HEAD^1^{tree})" = 'c2985b538569878870141e312e96eb108cb3bcbe'
+          test "$(git rev-parse HEAD^1^1)" = '7ffcbe70b8f223ba13fabac69305a04523cd7071'
+          test "$(git diff --name-only HEAD^1 HEAD | sort)" = "$(printf '%s\n' .github/workflows/p1-browser-only.yml scripts/p1-browser-ci.mjs | sort)"
+          git show HEAD:scripts/p1-browser-ci.mjs > "$RUNNER_TEMP/p1-browser-ci.mjs"
+          git checkout --detach HEAD^1
+          git status --porcelain | grep -q . && exit 1 || true
+          git log -1 --format='candidate=%H tree=%T parent=%P'
+      - run: npm ci
+      - name: Build and verify exact candidate
+        env:
+          VITE_BASE: /
+        run: |
+          set -euo pipefail
+          npm run build
+          node scripts/csp-static-verify.mjs dist/index.html
+          node scripts/verify-release-artifact.mjs dist "$(git rev-parse HEAD)"
+          test "$(jq -er .treeSha256 dist/release-proof.json)" = '86e2aca0422ad17585187e3c5ce585537e1a1e2f9b202bc890a8908952618709'
+          test "$(sha256sum dist/assets/index-tfKJrK93.js | cut -d' ' -f1)" = '49b85d8b28e87b1511cd87bf547bd8bbe7a05a5ebe25c3921b9954cf36c1d885'
+          jq -c '{commit,treeSha256,files,indexSha256}' dist/release-proof.json
+      - name: Actual synthetic browser, dedicated profile, no external navigation
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          google-chrome --version
+          node "$RUNNER_TEMP/p1-browser-ci.mjs" "$PWD/dist" "$RUNNER_TEMP/p1-browser-result" "$(command -v google-chrome)"
+          jq -e '.checks|length==9' "$RUNNER_TEMP/p1-browser-result/result.json"
+          jq -e '.errors|length==0' "$RUNNER_TEMP/p1-browser-result/result.json"
+          git status --porcelain | grep -q . && exit 1 || true
