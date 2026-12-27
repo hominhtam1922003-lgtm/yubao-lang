@@ -156,7 +156,14 @@ function podcastFixture({echo=false,beforeStart=()=>{}}={}){
   actualSlice(podcastSrc,'  useEffect(() => {\n    setIdx(0);','  const sleep =','undefined',{...b,interruptPlayback:interrupt,title:'fixture',useEffect:f=>cleanup=f()});
   const resolve=async(ok=true)=>{assert.ok(pending);const r=pending;pending=null;active=false;observedAudioKeyRef.current=null;r(ok);await flush();};
   const tick=async(ms)=>{const t=timers.shift();assert.equal(t?.ms,ms);t.f();await flush();};
-  return {start,stop,cleanup,resolve,tick,plays,timers,tracksSeen,stopHanziAudio,runTokenRef,observedAudioKeyRef,
+  // Same-key toggle contract of real playHanziAudio (toggleIfSame=true),
+  // with no media device, for deterministic direct-sample entrypoint tests.
+  const manual=(id,path,base,rate,key,lang)=>{
+    const sampleKey=key??`${lang}:${id}@${rate}`;
+    if(observedAudioKeyRef.current===sampleKey){stopHanziAudio();return;}
+    stopHanziAudio();active=true;observedAudioKeyRef.current=sampleKey;
+  };
+  return {start,stop,cleanup,resolve,tick,plays,timers,tracksSeen,stopHanziAudio,runTokenRef,observedAudioKeyRef,manual,
     get stops(){return stops},get active(){return active},get playing(){return playing},get phase(){return phase},get index(){return index}};
 }
 function lessonFixture(p,{initialReplay=false}={}){
@@ -272,4 +279,77 @@ test('scoped podcast interruption never stops an unrelated active sample while i
   p.observedAudioKeyRef.current='study:external:norm';const during=p.stops;
   p.stop();await p.tick(900);await run;assert.equal(p.stops,during);assert.equal(p.plays.length,1);
   p.cleanup();assert.equal(p.stops,during);
+});
+
+// Actual TOC direct audio handlers, using the same reviewed podcast runner.
+// All routes share the scoped interrupt, but mounted/idle and absent refs
+// retain the real playHanziAudio same-key toggle semantics.
+const tocSrc=fs.readFileSync('src/book/TableOfContentsSpread.tsx','utf8');
+function tocSampleFixture(p,{mounted=true,pending=false,pendingPlayback=()=>false,audioRelPath='c',targetId='三'}={}){
+  const topicPodcastRef={current:mounted?{stop:p.stop}:null};
+  const bindings={topicPodcastRef,isAtomAudioPending:()=>pending,isPendingAudioPlayback:pendingPlayback,corpus:{atoms:{[targetId]:{}},audioBaseUrl:''},profile:{audioRate:.7},meta:{bcp47:'zh-CN'},playHanziAudio:p.manual};
+  const playTocSample=actualSlice(tocSrc,'  const playTocSample=','  const ageSpec =','playTocSample',bindings);
+  const rows=[...tocSrc.matchAll(/onClick=\{(\(\) => playTocSample\(atomId, a\.a\))\}/g)];
+  assert.equal(rows.length,2,'actual topic and search click handlers');
+  const review=tocSrc.match(/onClick=\{\s*(\(\) =>\s*playTocSample\(currentReviewId, currentReviewAtom\.a\))\s*\}/);
+  const blitz=tocSrc.match(/onClick=\{\s*(\(\) =>\s*playTocSample\(blitzItems\[blitzIdx\]\.atomId, blitzItems\[blitzIdx\]\.atom\.a\))\s*\}/);
+  assert.ok(review&&blitz,'actual review/blitz click handlers');
+  const b={playTocSample,atomId:targetId,a:{a:audioRelPath},currentReviewId:targetId,currentReviewAtom:{a:audioRelPath},blitzItems:[{atomId:targetId,atom:{a:audioRelPath}}],blitzIdx:0};
+  const handler=row=>actualCode('const click='+row[1]+';','click',b);
+  return {topic:handler(rows[0]),search:handler(rows[1]),review:handler(review),blitz:handler(blitz),topicPodcastRef};
+}
+test('actual TOC topic row interrupts podcast at echo/inter-word wait; the new manual sample is never cut by delayed track',async()=>{
+  for(const echo of [true,false]){
+    const p=podcastFixture({echo}),row=tocSampleFixture(p),run=p.start(0);await p.resolve();
+    assert.equal(p.timers.length,1);assert.equal(p.timers[0].ms,echo?520:900);
+    row.topic();assert.equal(p.observedAudioKeyRef.current,'zh-CN:三@0.7');
+    assert.equal(p.playing,false);const before=p.stops;
+    await p.tick(echo?520:900);await run;
+    assert.equal(p.plays.length,1);assert.equal(p.observedAudioKeyRef.current,'zh-CN:三@0.7');assert.equal(p.stops,before);
+  }
+});
+test('actual TOC manual sample while podcast plays cancels current runner; pending row cannot interrupt it',async()=>{
+  const p=podcastFixture(),run=p.start(0),blocked=tocSampleFixture(p,{pending:true});
+  const before=p.stops;blocked.topic();assert.equal(p.active,true);assert.equal(p.stops,before);
+  const row=tocSampleFixture(p);row.topic();await run;
+  assert.equal(p.playing,false);assert.equal(p.plays.length,1);assert.equal(p.timers.length,0);
+  assert.equal(p.observedAudioKeyRef.current,'zh-CN:三@0.7');
+});
+test('actual TOC topic/search/review/blitz samples preserve same-key toggle with idle or absent scoped podcast ref',()=>{
+  for(const mounted of [true,false]){
+    const p=podcastFixture(),row=tocSampleFixture(p,{mounted});
+    for(const route of ['topic','search','review','blitz']){
+      const before=p.stops;row[route]();assert.equal(p.observedAudioKeyRef.current,'zh-CN:三@0.7',route);
+      row[route]();assert.equal(p.observedAudioKeyRef.current,null,route);assert.equal(p.stops,before+2,route);
+    }
+  }
+  assert.match(tocSrc,/<StudyAudioPlayer\s+ref=\{topicPodcastRef\}/);
+  assert.equal((tocSrc.match(/playHanziAudio\(/g)??[]).length,1,'all direct TOC sample paths use the scoped helper');
+});
+test('actual runtime path policy blocks unflagged stale row before interrupting podcast',async()=>{
+  const {build}=await import('esbuild');
+  const b=await build({stdin:{contents:"export * from './src/core/audioReviewPolicy';",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
+  const policy=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
+  // Exact globally retired article clip is denied by the existing runtime path
+  // policy even when a stale row does not carry its original review flag.
+  const path='/audio/v1/de/words/7a3fb45ad9fa40180d98.mp3?v=warm';
+  assert.equal(policy.isAtomAudioPending({a:path}),false);
+  assert.equal(policy.isPendingAudioPlayback('三',path,'zh-CN'),true);
+  const p=podcastFixture(),run=p.start(0),before=p.stops;
+  const row=tocSampleFixture(p,{pendingPlayback:policy.isPendingAudioPlayback,audioRelPath:path});
+  row.topic();assert.equal(p.stops,before);assert.equal(p.active,true);assert.equal(p.observedAudioKeyRef.current,'podcast:一');
+  await p.resolve();await p.tick(900);assert.equal(p.plays.length,2);p.stop();await run;
+  // The actual restored 您 row has no review flag. The stale retired human
+  // path is a string fixture only; absolutely no media fetch or playback.
+  const corpus=JSON.parse(fs.readFileSync('public/data/zh-world-compiled.json','utf8'));
+  policy.registerCorpusAudioReview(corpus);
+  const atom=corpus.atoms['您'],old='/audio/v1/zh/words/57088f1ccffba18e6339.mp3?v=human-57088f1ccffb';
+  assert.equal(policy.isAtomAudioPending(atom),false);assert.equal(policy.isPendingAudioPlayback('您',old,'zh-CN'),true);
+  assert.equal(policy.isPendingAudioPlayback('您',atom.a,'zh-CN'),false);
+  const q=podcastFixture(),waiting=q.start(0),stops=q.stops;await q.resolve();assert.equal(q.timers.length,1);
+  const stale=tocSampleFixture(q,{targetId:'您',audioRelPath:old,pendingPlayback:policy.isPendingAudioPlayback});
+  stale.topic();assert.equal(q.stops,stops);assert.equal(q.playing,true);assert.equal(q.observedAudioKeyRef.current,null);
+  const valid=tocSampleFixture(q,{targetId:'您',audioRelPath:atom.a,pendingPlayback:policy.isPendingAudioPlayback});
+  valid.topic();assert.equal(q.stops,stops+1);assert.equal(q.playing,false);assert.equal(q.observedAudioKeyRef.current,'zh-CN:您@0.7');
+  await q.tick(900);await waiting;assert.equal(q.plays.length,1);assert.equal(q.observedAudioKeyRef.current,'zh-CN:您@0.7');
 });

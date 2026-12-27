@@ -1,4 +1,4 @@
-import { isAtomAudioPending } from '../core/audioReviewPolicy';
+import { isAtomAudioPending, isPendingAudioPlayback } from '../core/audioReviewPolicy';
 import { getStorageOwnerRevision } from '../core/storageOwner';
 import { captureResetIntent, resetIntentIsCurrent, resetIntentWarning, type ResetContext, type ResetScope, type ResetIntent } from '../core/dataResetConfirmation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -79,7 +79,7 @@ import { MagneticButton } from './LuxuryMotionFX';
 import { ScriptAtlasPanel } from './ScriptAtlasPanel';
 import { ExamCertPanel } from './ExamCertPanel';
 import { ErrorRepairRoom, FamilyAndBadgesSection } from './ErrorRepairAndFamily';
-import { StudyAudioPlayer } from './StudyAudioPlayer';
+import { StudyAudioPlayer, type StudyAudioPlayerHandle } from './StudyAudioPlayer';
 import { AudioRateSelect } from './AudioRateSelect';
 import { CatalogAudioNotice } from './CatalogAudioNotice';
 import { MAX_PROGRESS_BACKUP_BYTES, type captureProgressBackup } from '../core/backupImport';
@@ -181,6 +181,7 @@ export function TableOfContentsSpread({
   const [themeTierFilter, setThemeTierFilter] = useState<0 | WorldTier>(initialPathwayTheme?.tier??0);
   const [themeVisibleCount, setThemeVisibleCount] = useState(32);
   const [activePodcastAtomId, setActivePodcastAtomId] = useState<string | null>(null);
+  const topicPodcastRef=useRef<StudyAudioPlayerHandle | null>(null);
 
   // Review-only Blitz: no skipped tier, XP, or mastery grants.
   const [blitzRing, setBlitzRing] = useState<WorldRing>(profile.activeRing);
@@ -296,6 +297,13 @@ export function TableOfContentsSpread({
   };
   const authStorage=describeAuthStorage(authSession.mode,Boolean(authSession.user));
   const meta = useMemo(() => getCorpusMeta(corpus), [corpus]);
+  const playTocSample=(atomId:string,audioRelPath?:string)=>{
+    if(isAtomAudioPending(corpus.atoms[atomId])||isPendingAudioPlayback(atomId,audioRelPath,meta.bcp47))return;
+    // A direct user sample takes priority over any delayed topic podcast
+    // continuation. The scoped handle leaves unrelated/idle audio alone.
+    topicPodcastRef.current?.stop();
+    playHanziAudio(atomId,audioRelPath,corpus.audioBaseUrl,profile.audioRate,undefined,meta.bcp47);
+  };
   const ageSpec = getAgeGroupSpec(profile.ageGroup);
   const curriculumStatus = useMemo(() => describeCurriculumStatus(corpus, progress, evalState, profile.lockMode), [corpus, progress, evalState, profile.lockMode]);
   const savedResume=resolveLastOpenLesson(corpus,progress,evalState,profile.lastLessonId);
@@ -1238,6 +1246,7 @@ export function TableOfContentsSpread({
 
                 {themeSampleWords.length > 0 && (
                   <StudyAudioPlayer
+                    ref={topicPodcastRef}
                     title={activeTheme.nameVi}
                     tracks={themeSampleWords
                       .map(({ atomId }) => ({ id: atomId, atom: corpus.atoms[atomId] }))
@@ -1315,7 +1324,7 @@ export function TableOfContentsSpread({
                           aria-describedby="catalog-audio-disclosure"
                           disabled={isAtomAudioPending(a)}
                           title={isAtomAudioPending(a) ? "Âm thanh đang chờ xác minh" : undefined}
-                          onClick={() => playHanziAudio(atomId, a.a, corpus.audioBaseUrl, profile.audioRate, undefined, meta.bcp47)}
+                          onClick={() => playTocSample(atomId, a.a)}
                         >
                           <Volume2 size={15} />
                         </button>
@@ -1419,7 +1428,7 @@ export function TableOfContentsSpread({
                           aria-describedby="catalog-audio-disclosure"
                         disabled={isAtomAudioPending(a)}
                         title={isAtomAudioPending(a) ? "Âm thanh đang chờ xác minh" : undefined}
-                        onClick={() => playHanziAudio(atomId, a.a, corpus.audioBaseUrl, profile.audioRate, undefined, meta.bcp47)}
+                        onClick={() => playTocSample(atomId, a.a)}
                       >
                         <Volume2 size={15} />
                       </button>
@@ -1630,7 +1639,7 @@ export function TableOfContentsSpread({
                   aria-describedby="catalog-audio-disclosure"
                   disabled={isAtomAudioPending(currentReviewAtom)}
                   onClick={() =>
-                    playHanziAudio(currentReviewId, currentReviewAtom.a, corpus.audioBaseUrl, profile.audioRate, undefined, meta.bcp47)
+                    playTocSample(currentReviewId, currentReviewAtom.a)
                   }
                 >
                   <Volume2 size={14} /> Nghe phát âm
@@ -1778,14 +1787,7 @@ export function TableOfContentsSpread({
                     className="bk-mini-btn"
                     disabled={isAtomAudioPending(blitzItems[blitzIdx].atom)}
                     onClick={() =>
-                      playHanziAudio(
-                        blitzItems[blitzIdx].atomId,
-                        blitzItems[blitzIdx].atom.a,
-                        corpus.audioBaseUrl,
-                        profile.audioRate,
-                        undefined,
-                        meta.bcp47,
-                      )
+                      playTocSample(blitzItems[blitzIdx].atomId, blitzItems[blitzIdx].atom.a)
                     }
                   >
                     <Volume2 size={14} /> Nghe phát âm
