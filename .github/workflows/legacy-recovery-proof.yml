@@ -1,0 +1,66 @@
+name: Old Firebase recovery proof (branch only)
+on:
+  push:
+    branches:
+      - 'quality/legacy-recovery-proof-*'
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'hominhtam1922003-lgtm/yubao-lang' && github.event_name == 'push' && startsWith(github.ref, 'refs/heads/quality/legacy-recovery-proof-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # All Firebase responses are simulated. No real sign-in, Firestore call, deploy or network test.
+      - name: Offline mocked owner recovery checks
+        run: node --test tests/legacy-recovery.test.mjs
+      - name: Check existing project configuration and build ephemeral proof
+        env:
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d "${RUNNER_TEMP}/moc-legacy-recovery-proof.XXXXXX")"
+          trap 'rm -rf -- "$work"' EXIT
+          # Only public Web API config is applicable; never print, hash, upload, or persist values.
+          node --input-type=module <<'JS'
+          const key=process.env.VITE_FIREBASE_API_KEY||'';
+          const project=process.env.VITE_FIREBASE_PROJECT_ID||'';
+          if(!/^AIza[A-Za-z0-9_-]{35}$/.test(key)||project!=='baobao-b23ad'){
+            console.error('Existing Firebase browser config absent, malformed, or not the approved old project.');
+            process.exit(1);
+          }
+          console.log('Existing Firebase browser config present; project matches approved old project.');
+          JS
+          # Verify fail-closed behavior explicitly before building the configured portal.
+          env -u VITE_FIREBASE_API_KEY -u VITE_FIREBASE_PROJECT_ID node scripts/build-legacy-recovery.mjs "$work/disabled"
+          node scripts/build-legacy-recovery.mjs "$work/configured"
+          PROOF_ROOT="$work" node --input-type=module <<'JS'
+          import {readFile,readdir} from 'node:fs/promises';
+          import {resolve} from 'node:path';
+          import {pathToFileURL} from 'node:url';
+          import {configured} from './legacy-recovery/core.mjs';
+          const root=process.env.PROOF_ROOT;
+          const expected=['_headers','app.mjs','config.mjs','core.mjs','index.html','styles.css'];
+          const fail=()=>{console.error('Recovery build did not match approved bounded layout.');process.exit(1);};
+          for (const variant of ['disabled','configured']){
+            const dir=resolve(root,variant,'recovery');
+            if(JSON.stringify((await readdir(dir)).sort())!==JSON.stringify(expected))fail();
+            for(const name of expected.filter(s=>s!=='config.mjs')){
+              if(!(await readFile(resolve(dir,name))).equals(await readFile(resolve('legacy-recovery',name))))fail();
+            }
+            const conf=(await import(pathToFileURL(resolve(dir,'config.mjs')))).default;
+            if(!conf||Object.keys(conf).sort().join(',')!=='apiKey,projectId')fail();
+            if(variant==='disabled'&&(configured(conf)||conf.apiKey!==''||conf.projectId!==''))fail();
+            if(variant==='configured'&&(!configured(conf)||conf.apiKey!==process.env.VITE_FIREBASE_API_KEY||conf.projectId!=='baobao-b23ad'))fail();
+          }
+          console.log('Ephemeral disabled/configured portal source and config identities verified; no real backend request.');
+          JS
+      # Deliberately no artifact upload, deployment, Firebase access, or release permission.

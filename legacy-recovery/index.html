@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://identitytoolkit.googleapis.com https://firestore.googleapis.com; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; media-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Khôi phục bản sao lưu cũ · Mộc Thư</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main>
+    <h1>Khôi phục bản sao lưu cũ</h1>
+    <p>Đăng nhập tài khoản email/mật khẩu cũ để tải đúng bản sao lưu của chính bạn. Trang chỉ đọc bản sao lưu; không tạo tài khoản, sửa, xóa hoặc ghi đè dữ liệu.</p>
+    <p>Trang này không hỗ trợ đăng nhập Google. Không nhập mật khẩu Google nếu tài khoản trước đây chỉ dùng Google.</p>
+    <form id="form" method="post" novalidate>
+      <fieldset id="fields" disabled>
+        <label for="email">Email cũ</label>
+        <input id="email" type="email" autocomplete="username" required maxlength="320">
+        <label for="password">Mật khẩu cũ</label>
+        <input id="password" type="password" autocomplete="current-password" required maxlength="4096">
+        <button id="recover" type="submit">Đăng nhập và đọc bản sao lưu</button>
+      </fieldset>
+    </form>
+    <p role="status" aria-live="polite" id="status">Đang kiểm tra cấu hình.</p>
+    <section id="result" hidden>
+      <h2>Bản sao lưu đã đọc</h2>
+      <p id="updated"></p>
+      <button id="download" type="button">Tải JSON gốc</button>
+      <button id="clear" type="button">Xóa dữ liệu khỏi trang này</button>
+      <p>Tệp có thể chứa thông tin cá nhân và tiến độ. Chỉ lưu trên thiết bị riêng. Trang không nhập hoặc chuyển đổi tệp; phiên bản cũ có thể cần bước chuyển đổi riêng.</p>
+    </section>
+    <noscript>Hãy bật JavaScript. Trang không thể gửi thông tin đăng nhập khi JavaScript tắt.</noscript>
+    <a href="https://yubao.online/">Về thư viện Mộc Thư</a>
+  </main>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
