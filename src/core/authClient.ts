@@ -430,7 +430,7 @@ export async function checkAuthSession(): Promise<AuthSessionState> {
   }
 }
 
-export const REGISTRATION_UNAVAILABLE = 'Tạm dừng tạo tài khoản mới để tránh trùng tài khoản. Nếu đã học trên web Yubao cũ (Firebase), đừng tạo lại tài khoản hoặc xóa dữ liệu; đang kết nối khôi phục. Tài khoản Mộc Thư trên máy này vẫn đăng nhập được.';
+export const REGISTRATION_UNAVAILABLE = 'Tạm dừng tạo tài khoản mới để tránh trùng tài khoản. Nếu đã học trên phiên bản web cũ (Firebase), đừng tạo lại tài khoản hoặc xóa dữ liệu; đang kết nối khôi phục. Tài khoản Mộc Thư trên máy này vẫn đăng nhập được.';
 export function accountRegistrationAvailable():boolean { return serverApiEnabled(); }
 
 export async function registerAccount(params: {
