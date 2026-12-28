@@ -1,0 +1,46 @@
+name: Existing Firebase recovery preview (isolated)
+on:
+  push:
+    branches:
+      - 'quality/legacy-recovery-preview-20261228'
+permissions:
+  contents: read
+jobs:
+  recovery-preview:
+    if: github.repository == 'hominhtam1922003-lgtm/yubao-lang' && github.ref == 'refs/heads/quality/legacy-recovery-preview-20261228' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify read-only recovery and owner scope with synthetic responses
+        run: node --test tests/legacy-recovery.test.mjs
+      - name: Deploy only isolated preview to existing Pages project
+        env:
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT || 'yubao-lang-mirror' }}
+        run: |
+          set -euo pipefail
+          test "$CF_PAGES_PROJECT" = 'yubao-lang-mirror'
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test "$VITE_FIREBASE_PROJECT_ID" = 'baobao-b23ad'
+          node --input-type=module <<'JS'
+          if(!/^AIza[A-Za-z0-9_-]{35}$/.test(process.env.VITE_FIREBASE_API_KEY||'')) process.exit(1);
+          JS
+          work="$(mktemp -d "${RUNNER_TEMP}/legacy-recovery-preview.XXXXXX")"
+          trap 'rm -rf -- "$work"' EXIT
+          node scripts/build-legacy-recovery.mjs "$work"
+          test -f "$work/recovery/index.html"
+          test "$(find "$work/recovery" -maxdepth 1 -type f | wc -l)" = 6
+          # The preview branch is deliberately not main. No production domain,
+          # Firebase record, account, authorization rule or DNS is modified.
+          npx --yes wrangler@4.177.0 pages deploy "$work/recovery" --project-name=yubao-lang-mirror --branch=legacy-account-recovery-20261228 --commit-dirty=true
