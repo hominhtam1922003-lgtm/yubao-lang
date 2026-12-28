@@ -75,6 +75,7 @@ import {
   previewFsrs5Intervals,
 } from '../core/fsrsEngine';
 import { buildSmartFsrsQueue, getTopConfusedPairs } from '../core/adaptiveEngine';
+import { reviewDeadlines, subscribeReviewClock } from '../core/reviewClock';
 import { MagneticButton } from './LuxuryMotionFX';
 import { ScriptAtlasPanel } from './ScriptAtlasPanel';
 import { ExamCertPanel } from './ExamCertPanel';
@@ -308,6 +309,7 @@ export function TableOfContentsSpread({
   const curriculumStatus = useMemo(() => describeCurriculumStatus(corpus, progress, evalState, profile.lockMode), [corpus, progress, evalState, profile.lockMode]);
   const savedResume=resolveLastOpenLesson(corpus,progress,evalState,profile.lastLessonId);
   const resumeNotice=curriculumStatus.resumeNotice(savedResume.blocked);
+  const lockedFoundation=lockedNotice?curriculumStatus.foundationFor(lockedNotice.lesson):null;
   const nextLesson = savedResume.lesson ?? resumeNotice?.foundation ?? curriculumStatus.nextSafe;
   const effectiveRing = Math.min(profile.activeRing, meta.rings[meta.rings.length - 1] ?? 1) as WorldRing;
 
@@ -360,12 +362,34 @@ export function TableOfContentsSpread({
 
   // Interference-Aware Smart FSRS-5 Review Queue & Live Memory Telemetry (lazy-computed only when needed)
   const needsReviewData = activePanel === 'review';
+  const eligibleReview = useMemo(() => needsReviewData ? reviewEligibility(corpus, progress) : null, [needsReviewData, corpus, progress]);
+  const dueDeadlines = useMemo(() => eligibleReview
+    ? reviewDeadlines(eligibleReview.known, progress.fsrsCardsByAtom, progress.fsrsDueByAtom)
+    : [], [eligibleReview, progress.fsrsCardsByAtom, progress.fsrsDueByAtom]);
+  const [reviewClockNow, setReviewClockNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!needsReviewData) return;
+    return subscribeReviewClock({
+      now: () => Date.now(),
+      visible: () => document.visibilityState === 'visible',
+      arm: (fn, delay) => window.setTimeout(fn, delay),
+      disarm: id => window.clearTimeout(id),
+      listenVisibility: fn => {
+        document.addEventListener('visibilitychange', fn);
+        return () => document.removeEventListener('visibilitychange', fn);
+      },
+      listenFocus: fn => {
+        window.addEventListener('focus', fn);
+        return () => window.removeEventListener('focus', fn);
+      },
+    }, dueDeadlines, setReviewClockNow);
+  }, [needsReviewData, dueDeadlines, reviewContext]);
   const reviewQueue = useMemo(
     () =>
       needsReviewData
         ? buildSmartFsrsQueue(progress, corpus)
         : { items: [], dueCount: evalState.dueCount, isInterferenceOrdered: false },
-    [needsReviewData, progress, corpus, evalState.dueCount],
+    [needsReviewData, progress, corpus, evalState.dueCount, reviewClockNow],
   );
   const memoryTelemetry = useMemo(
     () =>
@@ -387,7 +411,6 @@ export function TableOfContentsSpread({
     [needsReviewData, progress, corpus],
   );
 
-  const eligibleReview = useMemo(() => needsReviewData ? reviewEligibility(corpus, progress) : null, [needsReviewData, corpus, progress]);
   const learnedPoolIds = useMemo(() => eligibleReview ? [...eligibleReview.known] : [], [eligibleReview]);
   const bookmarkedPoolIds = useMemo(() => needsReviewData ? (progress.bookmarkedAtoms ?? []).filter(id => eligibleReview?.known.has(id)) : [], [needsReviewData, progress.bookmarkedAtoms, eligibleReview]);
   const previewBookmarkIds = useMemo(() => needsReviewData ? (progress.bookmarkedAtoms ?? []).filter(id => Boolean(corpus.atoms[id]) && !eligibleReview?.known.has(id)) : [], [needsReviewData, progress.bookmarkedAtoms, eligibleReview, corpus]);
@@ -448,11 +471,11 @@ export function TableOfContentsSpread({
   const reviewDueNow = Boolean(currentReviewId && Date.parse(currentReviewCard?.due ?? currentReviewDue ?? '') <= Date.now());
   const currentReviewR = useMemo(
     () => (currentReviewId ? Math.round(getCardRetrievability(currentReviewCard, currentReviewDue) * 100) : 100),
-    [currentReviewId, currentReviewCard, currentReviewDue],
+    [currentReviewId, currentReviewCard, currentReviewDue, reviewClockNow],
   );
   const currentReviewIntervals = useMemo(
     () => (currentReviewId && reviewDueNow && reviewDeckMode !== 'topic-verified' ? previewFsrs5Intervals(currentReviewCard, currentReviewDue) : null),
-    [currentReviewId, currentReviewCard, currentReviewDue, reviewDueNow, reviewDeckMode],
+    [currentReviewId, currentReviewCard, currentReviewDue, reviewDueNow, reviewDeckMode, reviewClockNow],
   );
 
   const handleGradeReviewCard = (atomId: string, grade: ReviewGrade) => {
@@ -524,8 +547,10 @@ export function TableOfContentsSpread({
       if (themeTierFilter !== 0 && l.t !== themeTierFilter) continue;
       for (const id of l.w) if (safe.has(id) && !seen.has(id)) { all.push({ atomId: id, lesson: l }); seen.add(id); }
     }
-    return { ...plan, all };
-  }, [corpus, selectedThemeId, themeTierFilter, learned, topicLearned, evalState.statusByLesson, profile.lockMode]);
+    const donorTarget=!plan.starterLesson&&!plan.foundationLesson?plan.matchingLessons.find(l=>!['verified','due'].includes(evalState.statusByLesson.get(l.id)??'locked')&&curriculumStatus.donorIssue(l)&&curriculumStatus.foundationFor(l)):null;
+    const donorRoute=donorTarget?curriculumStatus.foundationFor(donorTarget):null;
+    return { ...plan, all, donorRoute };
+  }, [corpus, selectedThemeId, themeTierFilter, learned, topicLearned, evalState.statusByLesson, profile.lockMode,curriculumStatus]);
   const themeSampleWords = themeMatches.all.slice(0, themeVisibleCount);
   const topicPathway=useMemo(()=>activePanel==='themes'&&activeTheme&&themeMatches.matchingLessons.length===0
     ?planTopicPathway(corpus,activeTheme.id,themeTierFilter,progress,profile.lockMode,{known:learned,standard:topicLearned,statuses:evalState.statusByLesson,full:themeMatches})
@@ -990,8 +1015,8 @@ export function TableOfContentsSpread({
                   <strong>Bài #{lockedNotice.lesson.tu} {lockedNotice.kind === 'review-required' ? 'chờ kiểm định' : 'đang khóa'}</strong>
                   <span>{lockedNotice.reason}</span>
                 </div>
-                {lockedNotice.kind === 'prerequisite' && nextLesson && (
-                  <button type="button" className="bk-mini-btn is-accent" data-testid="btn-lock-foundation" onClick={() => onOpenLesson(nextLesson)}>Học bài nền tảng</button>
+                {lockedNotice.kind === 'prerequisite' && lockedFoundation && (
+                  <button type="button" className="bk-mini-btn is-accent" data-testid="btn-lock-foundation" onClick={() => onOpenLesson(lockedFoundation)}>{curriculumStatus.routeLabel(lockedNotice.lesson)}</button>
                 )}
                 {lockedNotice.kind === 'review-required' && curriculumStatus.verifiedReviewIds.length > 0 && (
                   <button type="button" className="bk-mini-btn is-accent" data-testid="btn-lock-review" onClick={() => { setReviewDeckMode('verified'); beginReviewPass(); navigatePanel('review'); }}>Ôn từ đã xác thực</button>
@@ -1009,11 +1034,13 @@ export function TableOfContentsSpread({
                   const st = evalState.statusByLesson.get(lesson.id) ?? 'locked';
                   const isDone = st === 'verified' || st === 'provisional' || st === 'due';
                   const isActive = st === 'active';
+                  const hasSavedResume = savedResume.lesson?.id === lesson.id;
                   const isUpcoming = st === 'upcoming';
                   const isAvailable = st === 'available';
                   const isLocked = st === 'locked';
                   const lockKind = curriculumStatus.classify(lesson);
-                  const exposeVocabulary = lesson.w.every(id => learned.has(id)) && lockKind === 'available';
+                  const hasHiddenReason = lockKind === 'review-required' || lockKind === 'prerequisite';
+                  const exposeVocabulary = lesson.w.every(id => learned.has(id)) && (lockKind === 'available'||isDone&&curriculumStatus.donorIssue(lesson));
                   const themeName = lesson.th && lessonMatchesTheme(corpus, lesson, lesson.th) ? themesList.find(th => th.id === lesson.th)?.nameVi : undefined;
                   return (
                     <button
@@ -1027,10 +1054,10 @@ export function TableOfContentsSpread({
                     >
                       <span className="bk-lesson-num">#{lesson.tu}</span>
                       <span className="bk-lesson-main">
-                        <span className="bk-lesson-words" lang={meta.bcp47}>
-                          {exposeVocabulary ? lesson.w.join(' · ') : `${lesson.w.length} từ · Bài #${lesson.tu}`}
+                        <span className="bk-lesson-words" lang={exposeVocabulary ? meta.bcp47 : 'vi'}>
+                          {exposeVocabulary ? lesson.w.join(' · ') : `${meta.tierLabels[lesson.t - 1] ?? 'Từ vựng'} · ${lesson.w.length} từ`}
                         </span>
-                        <span className="bk-lesson-gloss">
+                        {(exposeVocabulary || hasHiddenReason) && <span className="bk-lesson-gloss">
                           {exposeVocabulary ? lesson.w
                             .map((wid) => {
                               const a = corpus.atoms[wid];
@@ -1039,8 +1066,8 @@ export function TableOfContentsSpread({
                               return a.p ? `${a.p} (${gv})` : gv;
                             })
                             .filter(Boolean)
-                            .join(' · ') : lockKind === 'review-required' ? 'Đang chờ kiểm định nội dung' : lockKind === 'prerequisite' ? 'Cần đúng đơn vị nền tảng của bài' : 'Mở bài để bắt đầu học'}
-                        </span>
+                            .join(' · ') : lockKind === 'review-required' ? 'Nội dung chờ kiểm định' : curriculumStatus.donorIssue(lesson) ? 'Cần thêm từ liên quan đã học' : 'Cần đúng nền tảng của bài'}
+                        </span>}
                         {themeName && exposeVocabulary && <span className="bk-lesson-theme">{themeName}</span>}
                       </span>
                       <span className="bk-lesson-status">
@@ -1049,12 +1076,12 @@ export function TableOfContentsSpread({
                             <CheckCircle2 size={14} /> {st === 'due' ? 'Cần ôn' : 'Đã học'}
                           </>
                         )}
-                        {isActive && (
+                        {(isActive || (isAvailable && hasSavedResume)) && (
                           <>
-                            <BookMarked size={14} /> Đang học
+                            {hasSavedResume ? <><BookMarked size={14} /> Tiếp tục</> : <><Play size={14} /> Bắt đầu</>}
                           </>
                         )}
-                        {isAvailable && 'Có thể học'}
+                        {isAvailable && !hasSavedResume && 'Có thể học'}
                         {isUpcoming && 'Chưa đủ nền tảng'}
                         {isLocked && (
                           <>
@@ -1224,7 +1251,11 @@ export function TableOfContentsSpread({
                     </button>
                   </div>
                 )}
-                {!themeMatches.starterLesson && !themeMatches.foundationLesson && themeMatches.pendingMatchingLessons > 0 && (
+                {!themeMatches.starterLesson&&!themeMatches.foundationLesson&&themeMatches.donorRoute&&<div className="bk-audit-summary" role="status" data-testid="theme-donor-readiness">
+                  Cần học thêm từ liên quan để đủ lựa chọn luyện tập. Bài liên quan này có thể không thuộc chủ đề; mục tiêu {activeTheme.nameVi} vẫn được giữ.
+                  <button type="button" className="bk-primary-cta" data-testid="btn-theme-donor" onClick={()=>onOpenLesson(themeMatches.donorRoute!,{id:activeTheme.id,tier:themeTierFilter})}>Học bài liên quan #{themeMatches.donorRoute.tu} <ArrowRight size={15}/></button>
+                </div>}
+                {!themeMatches.starterLesson && !themeMatches.foundationLesson && !themeMatches.donorRoute&&themeMatches.pendingMatchingLessons > 0 && (
                   <div className="bk-audit-summary" role="status" data-testid="theme-waiting" data-kind={curriculumStatus.kind}>
                     {themeMatches.structuralPendingLessons > 0 ? `${themeMatches.structuralPendingLessons} bài trọn chủ đề chờ kiểm định cấu thành. Các từ đã xác thực vẫn có thể ôn tập.` : 'Các bài trọn chủ đề chưa đủ điều kiện. Hãy học hoặc ôn nền tảng theo thứ tự.'}
                   </div>
@@ -1451,7 +1482,7 @@ export function TableOfContentsSpread({
                       </button> : <div className="bk-search-gate">
                         <span role="status">{curriculumStatus.lockMessage(lesson)}</span>
                         {foundation ? <button type="button" className="bk-mini-btn is-accent"
-                          onClick={() => onOpenLesson(foundation)}>Học bài nền tảng #{foundation.tu}</button>
+                          onClick={() => onOpenLesson(foundation)}>{curriculumStatus.routeLabel(lesson)} #{foundation.tu}</button>
                           : <span className="bk-pill-done">{lockKind === 'review-required' ? 'Chờ kiểm định' : 'Cần nền tảng'}</span>}
                       </div>}
                     </div>

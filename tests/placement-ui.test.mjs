@@ -60,3 +60,23 @@ test('TOC placement is explicit, normal resume and full standard opening stay in
  assert.doesNotMatch(panel,/saveProgress\(|setProgress\(|completeLesson\(|reviewAtomFsrs\(|setProfile\(/);
  assert.doesNotMatch(panel,/\{current\.target\}/); // answers remain hidden even after submission
 });
+
+test('French and German metadata separates curriculum and external reference; placement copy distinguishes internal recommendation and typed match',()=>{
+ const registry=fs.readFileSync('src/core/languageRegistry.ts','utf8');
+ const rows=[...registry.matchAll(/\{\s*id: '([^']+)',[\s\S]*?examSystemLabel: '([^']+)',\s*\},/g)];
+ assert.deepEqual(rows.map(r=>r[1]),['zh','en','en-AU','ja','ko','th','de','fr']);
+ const byId=Object.fromEntries(rows.map(r=>[r[1],r]));
+ assert.equal(byId.fr[2],'DELF / CEFR');assert.equal(byId.de[2],'Goethe / CEFR');
+ for(const lang of ['de','fr']){
+  const subtitles=[...byId[lang][0].matchAll(/(?:shortSubtitleVi|subtitleVi): '([^']+)'/g)].map(m=>m[1]);
+  assert.equal(subtitles.length,2);assert.ok(subtitles.every(s=>!/(?:DELF|DALF|Goethe|CEFR|[ABC][12]–[ABC][12])/u.test(s)));
+ }
+ assert.doesNotMatch(registry,/DELF[^'\n]*C[12]/u);
+ const shelf=fs.readFileSync('src/book/LibraryBookshelfIntro.tsx','utf8');
+ assert.match(shelf,/Khung tham khảo/);assert.match(shelf,/Tham khảo, không phải chương trình hay chứng chỉ chính thức/);
+ const panel=fs.readFileSync('src/book/PlacementPanel.tsx','utf8');
+ assert.match(panel,/Chọn mục tiêu học/);assert.match(panel,/Bài gợi ý trong Tủ Sách/);assert.match(panel,/không phải kết quả kiểm tra cấp độ hay chứng nhận bên ngoài/);
+ assert.match(panel,/chỉ đo mức khớp cách viết với kho từ/);assert.match(panel,/Không có điểm, XP, xác nhận trình độ hay thay đổi tiến độ/);
+ assert.match(panel,/placement-gap-summary/);assert.match(panel,/placement-open-foundation/);assert.match(panel,/studyGate\(corpus, lesson, learned, statuses\)/);
+ assert.match(panel,/Không quy đổi thành cấp độ, điểm hay XP/);
+});

@@ -37,6 +37,10 @@ const listeners = new Set<StateListener>();
 
 const paddedWavCache = new Map<string, string>();
 const inflightPads = new Map<string, Promise<string>>();
+// Only a strict listening retry may bypass a previously hung pad job and
+// play the same approved original clip directly. Ordinary study never uses
+// this bounded in-memory set; it is not a voice fallback or persisted proof.
+const strictTimedOutPads = new Set<string>();
 
 function emit(state: AudioPlayState, key: string | null): void {
   activeKey = state === 'playing' ? key : null;
@@ -310,6 +314,7 @@ export function playHanziAudioAsync(
   keyOverride?: string,
   langBcp47 = 'zh-CN',
   toggleIfSame = false,
+  allowVoiceFallback = true,
 ): Promise<boolean> {
   if (isPendingAudioPlayback(text, audioRelPath, langBcp47)) return Promise.resolve(false);
   const cleanSpeakText = String(text || '').replace(/‿/g, ' ').trim();
@@ -327,6 +332,7 @@ export function playHanziAudioAsync(
 
   return new Promise<boolean>((resolve) => {
     let fallbackWatchdog: number | null = null;
+    let strictPadPendingUrl: string | null = null;
     const finish = (completed: boolean) => {
       if (fallbackWatchdog !== null) {
         window.clearTimeout(fallbackWatchdog);
@@ -339,9 +345,29 @@ export function playHanziAudioAsync(
       resolve(completed);
     };
     pendingResolve = finish;
+    if (!allowVoiceFallback) {
+      // Strict word listening cannot stay permanently disabled while a pad
+      // fetch/decode hangs. The token is invalidated before any late result can
+      // start audio or emit a successful receipt. Ordinary study is unchanged.
+      fallbackWatchdog = window.setTimeout(() => {
+        if (myToken !== activePlayToken) return;
+        if (strictPadPendingUrl) {
+          if (strictTimedOutPads.size >= MAX_WAV_CACHE) {
+            const oldest = strictTimedOutPads.values().next().value;
+            if (oldest !== undefined) strictTimedOutPads.delete(oldest);
+          }
+          strictTimedOutPads.add(strictPadPendingUrl);
+        }
+        stopHanziAudio();
+      }, 15_000);
+    }
 
     const speakFallback = () => {
       if (myToken !== activePlayToken) return;
+      // Scored listening requires the selected catalog clip to finish. A
+      // browser-generated reading is useful for ordinary study, not evidence
+      // that this exact prompt was successfully heard.
+      if (!allowVoiceFallback) { finish(false); return; }
       if (isHumanLearningFallbackForbidden(text,audioRelPath,langBcp47)) {finish(false);return;}
       if (typeof window === 'undefined' || !('speechSynthesis' in window) || !cleanSpeakText) {
         finish(false);
@@ -387,10 +413,16 @@ export function playHanziAudioAsync(
       ? Math.max(0.75, Math.min(1.45, Number((clampedRate / 0.7).toFixed(3))))
       : clampedRate;
 
-    void getPaddedAudioUrl(rawUrl).then((playableUrl) => {
+    const directStrictRetry = !allowVoiceFallback && strictTimedOutPads.has(rawUrl);
+    if (!allowVoiceFallback && !directStrictRetry) strictPadPendingUrl = rawUrl;
+    const playable = directStrictRetry ? Promise.resolve(rawUrl) : getPaddedAudioUrl(rawUrl);
+    void playable.then((playableUrl) => {
+      strictPadPendingUrl = null;
       if (myToken !== activePlayToken) return;
       const audio = getSharedAudio();
       audio.src = playableUrl;
+      const exactAssignedSrc = audio.src;
+      let recordedStarted = false;
       lockPlaybackRate(audio, playbackRateForElement);
 
       // Re-lock playbackRate across lifecycle events so iOS/iPadOS Safari never resets to 1.0x
@@ -401,11 +433,21 @@ export function playHanziAudioAsync(
         if (myToken === activePlayToken) lockPlaybackRate(audio, playbackRateForElement);
       };
       audio.onplaying = () => {
-        if (myToken === activePlayToken) lockPlaybackRate(audio, playbackRateForElement);
+        if (myToken === activePlayToken) {
+          recordedStarted = true;
+          lockPlaybackRate(audio, playbackRateForElement);
+        }
       };
       audio.onended = () => {
         if (myToken !== activePlayToken) return;
-        finish(true);
+        if (allowVoiceFallback) { finish(true); return; }
+        // A shared element can receive a queued end event from its prior
+        // source after reassignment. Only its current actual media terminal
+        // state for this started source can certify natural completion.
+        const duration = audio.duration, position = audio.currentTime;
+        if (recordedStarted && audio.ended === true && audio.currentSrc === exactAssignedSrc &&
+            audio.src === exactAssignedSrc && Number.isFinite(duration) && duration > 0 &&
+            Number.isFinite(position) && Math.abs(duration - position) <= 0.15) finish(true);
       };
       audio.onerror = () => {
         if (myToken !== activePlayToken) return;
@@ -413,13 +455,16 @@ export function playHanziAudioAsync(
       };
 
       // Guard against hung HTMLAudioElement streams on flaky mobile networks (never leave UI stuck on "Đang phát...")
-      fallbackWatchdog = window.setTimeout(() => {
+      if (allowVoiceFallback) fallbackWatchdog = window.setTimeout(() => {
         if (myToken === activePlayToken) finish(false);
       }, 15_000);
 
       audio.play().then(
         () => {
-          if (myToken === activePlayToken) lockPlaybackRate(audio, playbackRateForElement);
+          if (myToken === activePlayToken) {
+            recordedStarted = true;
+            lockPlaybackRate(audio, playbackRateForElement);
+          }
         },
         () => {
           if (myToken === activePlayToken) speakFallback();

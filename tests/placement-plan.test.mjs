@@ -37,3 +37,42 @@ test('Exact observed JA diagnostic annotations remain withheld until genuine kno
  const before=JSON.stringify(learned),saved=JSON.stringify([...store]);const plan=planPlacement(c,learned,'beginner');assert.ok(plan.probes.every(q=>safeExamMeaningLabel(c,q.target,known)));assert.equal(JSON.stringify(learned),before);assert.equal(JSON.stringify([...store]),saved);
  }finally{globalThis.localStorage=prior;}
 });
+
+// Same test body appended to both pinned source and public test suites.
+const frLesson=(id,r,t,w,u)=>({id,r,t,u,tu:u,w,bt:t===1?'root':'compose',br:[],th:'travel'});
+const frAtom=(r,t,v,p,parts=[])=>({r,t,v,p,parts,hv:'',rad:'',a:'',mc:'free',prod:0,up:[]});
+const frA=frLesson('qa-fr-root-a',1,1,['la gare'],1),frB=frLesson('qa-fr-root-b',1,1,['ferroviaire'],2);
+const frOther2=frLesson('qa-fr-other-r2',2,1,['le port'],3),frOther3=frLesson('qa-fr-other-r3',3,1,['la route'],4);
+const frAdvanced=frLesson('qa-fr-advanced',4,2,['la gare ferroviaire'],5);
+const frReview=frLesson('qa-fr-review-hold',4,1,['le quai'],6);
+const frFixture={lang:'fr',atoms:{
+ 'la gare':frAtom(1,1,'nhà ga','/la ɡaʁ/'),ferroviaire:frAtom(1,1,'thuộc đường sắt','/fɛʁɔvjɛʁ/'),
+ 'le port':frAtom(2,1,'bến cảng','/lə pɔʁ/'),'la route':frAtom(3,1,'con đường','/la ʁut/'),
+ 'la gare ferroviaire':frAtom(4,2,'ga đường sắt','/la ɡaʁ fɛʁɔvjɛʁ/',['la gare','ferroviaire']),
+ 'le quai':{...frAtom(4,1,'sân ga','/lə kɛ/'),senseReview:'needs-character-sense-verification'}},
+ lessons:[frA,frB,frOther2,frOther3,frAdvanced,frReview]};
+test('French advanced recommendation names only a genuinely reachable prerequisite, not proficiency or new XP',()=>{
+ const raw={verifiedAtoms:[],demotedAtoms:[],provisionalAtoms:[],completedLessonIds:[],xp:0};
+ const statuses=new Map(frFixture.lessons.map(l=>[l.id,l.id===frReview.id?'locked':'available']));
+ const before=JSON.stringify(raw),savedStatus=JSON.stringify([...statuses]);
+ const cold=planPlacement(frFixture,raw,'advanced',8,statuses);
+ assert.deepEqual(cold.rings,[4]);assert.equal(cold.available,0);assert.equal(cold.prerequisiteBlocked,1);assert.equal(cold.reviewBlocked,1);assert.equal(cold.otherBlocked,0);
+ assert.deepEqual(cold.choices,[]);assert.deepEqual(cold.probes,[]);assert.equal(cold.foundation?.id,frA.id);assert.equal(cold.recommended?.id,frA.id);
+ assert.equal(studyGate(frFixture,frAdvanced,verifiedStudyAtoms(frFixture,raw),statuses),'Cần xác thực 2 đơn vị nền tảng trực tiếp của bài này trước khi học.');
+ const fake={...raw,verifiedAtoms:['la gare','ferroviaire']};assert.equal(verifiedStudyAtoms(frFixture,fake).size,0);assert.equal(planPlacement(frFixture,fake,'advanced',8,statuses).available,0);
+ // Synthetic previously recorded canonical lessons AND verified IDs model genuine existing progress. No completion is manufactured by placement.
+ const one={...raw,verifiedAtoms:['la gare'],completedLessonIds:[frA.id],xp:30};const oneBefore=JSON.stringify(one),next=planPlacement(frFixture,one,'advanced',8,statuses);
+ assert.equal(next.available,0);assert.equal(next.foundation?.id,frB.id);assert.equal(next.recommended?.id,frB.id);
+ assert.equal(studyGate(frFixture,frAdvanced,verifiedStudyAtoms(frFixture,one),statuses),'Cần xác thực 1 đơn vị nền tảng trực tiếp của bài này trước khi học.');
+ const both={...one,verifiedAtoms:['la gare','ferroviaire'],completedLessonIds:[frA.id,frB.id],xp:60},bothBefore=JSON.stringify(both);
+ const ready=planPlacement(frFixture,both,'advanced',8,statuses);
+ assert.equal(ready.available,1);assert.equal(ready.prerequisiteBlocked,0);assert.equal(ready.reviewBlocked,1);
+ assert.equal(ready.recommended?.id,frAdvanced.id);assert.equal(ready.foundation,null);assert.equal(ready.challenge?.id,frAdvanced.id);
+ assert.deepEqual(ready.choices.map(l=>l.id),[frAdvanced.id]);assert.equal(studyGate(frFixture,frAdvanced,verifiedStudyAtoms(frFixture,both),statuses),null);
+ const response=ready.probes.find(q=>q.target==='la gare ferroviaire');assert.ok(response);assert.equal(classifyPlacementResponse(response,response.target),'exact-match');
+ assert.equal(classifyPlacementResponse(response,'autre réponse'),'different-response');assert.equal(classifyPlacementResponse(response,''),'skipped');
+ const demoted={...both,demotedAtoms:['ferroviaire']};const demotedPlan=planPlacement(frFixture,demoted,'advanced',8,statuses);assert.equal(demotedPlan.available,0);assert.ok(demotedPlan.probes.every(q=>q.lessonId!==frAdvanced.id));
+ const locked=new Map(statuses);locked.set(frAdvanced.id,'locked');assert.equal(planPlacement(frFixture,both,'advanced',8,locked).available,0);
+ assert.equal(JSON.stringify(raw),before);assert.equal(JSON.stringify(one),oneBefore);assert.equal(JSON.stringify(both),bothBefore);assert.equal(JSON.stringify([...statuses]),savedStatus);
+ assert.equal(both.xp,60);assert.deepEqual(both.completedLessonIds,[frA.id,frB.id]);assert.ok(!both.verifiedAtoms.includes('la gare ferroviaire'));
+});

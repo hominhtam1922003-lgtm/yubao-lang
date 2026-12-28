@@ -80,7 +80,7 @@ function shelfFixture(portal3dEnabled=true){
  const get=(id)=>render().find(x=>x.props['data-testid']===id).props;
  const hero=()=>get(portal3dEnabled?'hero-tome-btn':'fallback-tome-btn');
  const currentTarget={setPointerCapture:id=>h.captured.add(id),hasPointerCapture:id=>h.captured.has(id),releasePointerCapture:id=>h.captured.delete(id)};
- const pointer=(id,x=0,y=0,isPrimary=true,pointerType='touch')=>({pointerId:id,clientX:x,clientY:y,isPrimary,pointerType,button:0,currentTarget});
+ const pointer=(id,x=0,y=0,isPrimary=true,pointerType='touch')=>({pointerId:id,clientX:x,clientY:y,isPrimary,pointerType,button:0,target:currentTarget,currentTarget});
  const control=label=>render().find(x=>x.props['aria-label']===label).props;
  return {h,hero,get,pointer,control,render,flush(){h.timers.splice(0).forEach(cb=>cb());}};
 }
@@ -94,13 +94,17 @@ test('shelf single click switches active language only; deliberate pointer doubl
  const c=shelfFixture();const card=c.get('shelf-book-ko');card.onClick({detail:1,nativeEvent:{pointerType:'mouse'}});assert.deepEqual(c.h.picks,[]);c.get('shelf-book-ko').onDoubleClick({detail:2,nativeEvent:{pointerType:'mouse',sourceCapabilities:{firesTouchEvents:false}}});c.flush();assert.deepEqual(c.h.picks,['ko']);
 });
 test('hero rotation retains primary pointer and clears drag on lost capture; secondary contact cannot replace it',()=>{
- const f=shelfFixture();f.hero().onPointerDown(f.pointer(1,0,0));f.hero().onPointerDown(f.pointer(2,100,100,false));
+ const f=shelfFixture();f.hero().onPointerDown(f.pointer(1,0,0));assert.equal(f.h.captured.size,0);f.hero().onPointerDown(f.pointer(2,100,100,false));
  f.hero().onPointerMove(f.pointer(2,200,100,false));assert.equal(f.hero().style['--mt-yaw'],'-24deg');
- f.hero().onPointerMove(f.pointer(1,30,10));assert.equal(f.hero().style['--mt-yaw'],'-1.5deg');
- f.h.captured.delete(1);f.hero().onLostPointerCapture(f.pointer(1,30,10));f.hero().onPointerMove(f.pointer(1,80,10));assert.equal(f.hero().style['--mt-yaw'],'-1.5deg');
+ f.hero().onPointerMove(f.pointer(1,30,10));assert.equal(f.hero().style['--mt-yaw'],'-1.5deg');assert.equal(f.hero().style['--mt-pitch'],'5deg');assert.deepEqual([...f.h.captured],[1]);
+ f.h.captured.delete(1);f.hero().onLostPointerCapture(f.pointer(1,30,10));assert.equal(f.hero().style['--mt-yaw'],'-24deg');f.hero().onPointerMove(f.pointer(1,80,10));assert.equal(f.hero().style['--mt-yaw'],'-24deg');
  f.hero().onDoubleClick({detail:2,nativeEvent:{pointerType:'mouse',sourceCapabilities:{firesTouchEvents:false}}});f.flush();assert.deepEqual(f.h.picks,[]); // drag is not a double-open
- f.hero().onPointerDown(f.pointer(3,0,0));f.hero().onPointerMove(f.pointer(3,20,0));assert.equal(f.hero().style['--mt-yaw'],'13.5deg');
- f.hero().onPointerCancel(f.pointer(3,20,0));assert.equal(f.h.captured.size,0);
+ f.hero().onPointerDown(f.pointer(3,0,0));f.hero().onPointerMove(f.pointer(3,20,0));assert.equal(f.hero().style['--mt-yaw'],'-9deg');assert.deepEqual([...f.h.captured],[3]);
+ f.hero().onPointerCancel(f.pointer(3,20,0));assert.equal(f.h.captured.size,0);assert.equal(f.hero().style['--mt-yaw'],'-24deg');
+ // Predominantly vertical touch never captures or turns the book, even if a later move becomes horizontal.
+ f.hero().onPointerDown(f.pointer(4,0,0));f.hero().onPointerMove(f.pointer(4,10,30));assert.equal(f.h.captured.size,0);assert.equal(f.hero().style['--mt-yaw'],'-24deg');
+ f.hero().onPointerMove(f.pointer(4,90,30));f.hero().onPointerUp(f.pointer(4,90,30));assert.equal(f.h.captured.size,0);assert.equal(f.hero().style['--mt-yaw'],'-24deg');
+ f.hero().onDoubleClick({detail:2,nativeEvent:{pointerType:'touch',sourceCapabilities:{firesTouchEvents:true}}});f.flush();assert.deepEqual(f.h.picks,[]);assert.deepEqual(f.h.prefetch,[]);
 });
 test('single primary touch selects, secondary cancellation cannot clear intent, and explicit mobile Open activates once',()=>{
  const f=shelfFixture(),en=()=>f.get('shelf-book-en');
@@ -113,10 +117,10 @@ test('single primary touch selects, secondary cancellation cannot clear intent, 
 // User-approved antique design removes visible rotation/reset buttons. The
 // same behavior is verified via stronger direct book gestures, keyboard Home,
 // and a valid reselect of the current edition; no unrelated guard is removed.
-test('valid reselect touch resets exact diagnostic yaw 212.25 to front 336 without compatibility click or route',()=>{
+test('valid reselect touch resets readable rear after diagnostic yaw 212.25 to front 336 without compatibility click or route',()=>{
  const f=shelfFixture(),selected=()=>f.get('shelf-book-zh');
- f.hero().onPointerDown(f.pointer(1,0,0));f.hero().onPointerMove(f.pointer(1,315,0));f.hero().onPointerUp(f.pointer(1,315,0));
- assert.equal(f.hero().style['--mt-yaw'],'212.25deg');
+ f.hero().onPointerDown(f.pointer(1,0,0));f.hero().onPointerMove(f.pointer(1,315,0));assert.equal(f.hero().style['--mt-yaw'],'212.25deg');f.hero().onPointerUp(f.pointer(1,315,0));
+ assert.equal(f.hero().style['--mt-yaw'],'180deg');
  selected().onPointerDown(f.pointer(2,0,0));selected().onPointerUp(f.pointer(2,0,0));
  assert.equal(f.hero().style['--mt-yaw'],'336deg');assert.equal(f.hero().style['--mt-pitch'],'5deg');assert.deepEqual(f.h.picks,[]);
  selected().onClick({detail:1,nativeEvent:{pointerType:'touch'}});assert.equal(f.hero().style['--mt-yaw'],'336deg');
@@ -132,16 +136,16 @@ test('direct keyboard arrows rotate/pitch, Home restores front, native keyboard/
 });
 test('reselect and mobile Open reject touch movement including return-to-start, secondary cancellation, lost capture and legacy compatibility clicks',()=>{
  const f=shelfFixture(),card=()=>f.get('shelf-book-zh'),open=()=>f.get('btn-take-book'),yaw=()=>f.hero().style['--mt-yaw'];
- f.hero().onPointerDown(f.pointer(9));f.hero().onPointerMove(f.pointer(9,100));f.hero().onPointerUp(f.pointer(9,100));assert.equal(yaw(),'51deg');
+ f.hero().onPointerDown(f.pointer(9));f.hero().onPointerMove(f.pointer(9,240));assert.equal(yaw(),'156deg');f.hero().onPointerUp(f.pointer(9,240));assert.equal(yaw(),'180deg');
  for(const get of [card,open]){
-  get().onPointerDown(f.pointer(1));get().onPointerMove(f.pointer(1,14));get().onPointerMove(f.pointer(1,0));get().onPointerUp(f.pointer(1));get().onClick({detail:1,nativeEvent:{pointerType:'touch'}});assert.equal(yaw(),'51deg');
+  get().onPointerDown(f.pointer(1));get().onPointerMove(f.pointer(1,14));get().onPointerMove(f.pointer(1,0));get().onPointerUp(f.pointer(1));get().onClick({detail:1,nativeEvent:{pointerType:'touch'}});assert.equal(yaw(),'180deg');
   for(const [id,event] of [[4,'onPointerCancel'],[5,'onLostPointerCapture']]){
-   get().onPointerDown(f.pointer(id));get()[event](f.pointer(id));get().onPointerUp(f.pointer(id));get().onClick({detail:1,nativeEvent:{pointerType:'touch'}});assert.equal(yaw(),'51deg');
+   get().onPointerDown(f.pointer(id));get()[event](f.pointer(id));get().onPointerUp(f.pointer(id));get().onClick({detail:1,nativeEvent:{pointerType:'touch'}});assert.equal(yaw(),'180deg');
   }
  }
  assert.deepEqual(f.h.picks,[]);
- card().onPointerDown(f.pointer(2));card().onPointerDown(f.pointer(3,0,0,false));card().onPointerCancel(f.pointer(3,0,0,false));card().onPointerUp(f.pointer(2));assert.equal(yaw(),'-24deg');
- const realNow=Date.now;try{const t=realNow();Date.now=()=>t+700;card().onClick({detail:1,nativeEvent:{}});assert.equal(yaw(),'-24deg');}finally{Date.now=realNow;}
+ card().onPointerDown(f.pointer(2));card().onPointerDown(f.pointer(3,0,0,false));card().onPointerCancel(f.pointer(3,0,0,false));card().onPointerUp(f.pointer(2));assert.equal(yaw(),'336deg');
+ const realNow=Date.now;try{const t=realNow();Date.now=()=>t+700;card().onClick({detail:1,nativeEvent:{}});assert.equal(yaw(),'336deg');}finally{Date.now=realNow;}
  open().onPointerDown(f.pointer(8,0,0,true,'mouse'));open().onClick({detail:1,nativeEvent:{pointerType:'mouse'}});f.flush();assert.deepEqual(f.h.picks,['zh']);
 });
 

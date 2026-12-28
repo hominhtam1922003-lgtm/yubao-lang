@@ -407,6 +407,7 @@ export function completeLesson(
   const canonical = corpus?.lessons.find(l => l.id === lesson.id);
   if(lang==='de'&&canonical?.w.includes(DE_NEW_ID)&&germanAliasStatePresence(snap).old)return snap;
   if (!corpus || (corpus.lang ?? 'zh') !== lang || !canonical || canonical.r !== lesson.r || canonical.t !== lesson.t || canonical.w.length !== lesson.w.length || canonical.w.some((id,i)=>id!==lesson.w[i]) || lessonPrerequisiteIssue(corpus,canonical,verifiedStudyAtoms(corpus,snap))) return snap;
+  if(!quizDonorReadinessForProgress(corpus,canonical,snap).ready)return snap;
   const verified = new Set(snap.verifiedAtoms);
   const provisional = new Set(snap.provisionalAtoms);
   const demoted = new Set(snap.demotedAtoms);
@@ -638,7 +639,11 @@ export function evaluateLessons(corpus: CompiledCorpus, snap: ProgressSnapshot, 
   const due = (id:string) => { const date = snap.fsrsCardsByAtom?.[id]?.due ?? snap.fsrsDueByAtom[id]; return !!date && Date.parse(date) <= now; };
   for (const lesson of ordered) {
     tierTotal[lesson.t]++;
-    const reason = corpus.lang==='de'&&lesson.w.includes(DE_NEW_ID)&&germanAliasStatePresence(snap).old ? 'Hồ sơ còn mã từ cũ chưa chuyển đổi an toàn; giữ nguyên tiến độ, cần kiểm tra trước khi học lại bài này.' : lessonPrerequisiteIssue(corpus,lesson,learned,structuralMemo);
+    let reason = corpus.lang==='de'&&lesson.w.includes(DE_NEW_ID)&&germanAliasStatePresence(snap).old ? 'Hồ sơ còn mã từ cũ chưa chuyển đổi an toàn; giữ nguyên tiến độ, cần kiểm tra trước khi học lại bài này.' : lessonPrerequisiteIssue(corpus,lesson,learned,structuralMemo);
+    // An existing full standard completion remains historical evidence even when
+    // a related practice donor is later demoted. Fresh curated lessons must
+    // have enough actual mastered options before opening a zero-question page.
+    if(!reason&&!lesson.w.every(id=>standard.has(id))&&lesson.w.some(id=>corpus.atoms[id]?.studyDistractors)&&!curatedQuizDonorReadiness(corpus,lesson,quizMasteredForLesson(corpus,lesson,snap,learned,standard)).ready)reason=QUIZ_DONOR_REQUIRED;
     if (reason) {
       lockReasonByLesson.set(lesson.id,reason);
       statusByLesson.set(lesson.id,'locked');
@@ -711,6 +716,32 @@ export function isCoverageSingletonTypedLesson(corpus: CompiledCorpus, lesson: C
     || (corpus.lang === 'fr' && id === 'le menu' && lesson.id === 'fr:r1:t1:coverage-menu' && atom.a === '/audio/v1/fr/words/e14c02d30f97aaaea2e3.mp3?v=offline-e14c02d30f97');
 }
 
+/** Same actual quiz evidence for eligibility and runtime. Direct components can
+ * be independent study proofs; unrelated options require standard completion. */
+export function quizMasteredForLesson(corpus:CompiledCorpus,lesson:CompiledLesson,progress:ProgressSnapshot,known=verifiedStudyAtoms(corpus,progress),standard=standardRecordedStudyAtoms(corpus,progress,known)):Set<string>{
+ const out=new Set(standard);for(const id of lesson.w.flatMap(id=>exactComponents(corpus,id)??[]))if(known.has(id))out.add(id);return out;
+}
+export interface QuizDonorReadiness {ready:boolean;missingMeaningCount:number;candidateIds:string[]}
+export const QUIZ_DONOR_REQUIRED='Cần học thêm từ liên quan đã xác thực để có đủ lựa chọn luyện tập.';
+/** Exact prior generator precondition, shared without weakening it. Candidate IDs
+ * are internal only: the UI never exposes an unlearned donor in a lock message. */
+export function curatedQuizDonorReadiness(corpus:CompiledCorpus,lesson:CompiledLesson,learned:ReadonlySet<string>):QuizDonorReadiness{
+ if(isCoverageSingletonTypedLesson(corpus,lesson))return {ready:true,missingMeaningCount:0,candidateIds:[]};
+ let missingMeaningCount=0;const candidates=new Set<string>();
+ for(const id of lesson.w){
+  const atom=corpus.atoms[id];if(!atom?.studyDistractors)continue;
+  const target=cleanShortGloss(atom.v).toLowerCase();
+  const meaning=(k:string)=>corpus.atoms[k]?cleanShortGloss(corpus.atoms[k].v).toLowerCase():'';
+  const meanings=new Set(atom.studyDistractors.filter(k=>learned.has(k)&&corpus.atoms[k]).map(meaning).filter(v=>v&&v!==target));
+  if(meanings.size>=2)continue;
+  missingMeaningCount=Math.max(missingMeaningCount,2-meanings.size);
+  for(const k of atom.studyDistractors){const v=meaning(k);if(!learned.has(k)&&!lesson.w.includes(k)&&v&&v!==target&&!meanings.has(v))candidates.add(k);}
+ }
+ return {ready:missingMeaningCount===0,missingMeaningCount,candidateIds:[...candidates]};
+}
+export function quizDonorReadinessForProgress(corpus:CompiledCorpus,lesson:CompiledLesson,progress:ProgressSnapshot):QuizDonorReadiness{
+ return lesson.w.some(id=>corpus.atoms[id]?.studyDistractors)?curatedQuizDonorReadiness(corpus,lesson,quizMasteredForLesson(corpus,lesson,progress)):{ready:true,missingMeaningCount:0,candidateIds:[]};
+}
 export function buildZeroLeakQuiz(
   corpus: CompiledCorpus,
   lesson: CompiledLesson,
@@ -723,14 +754,7 @@ export function buildZeroLeakQuiz(
   const learned = new Set(Array.from(opts?.masteredAtomIds ?? []).filter((id) => Boolean(corpus.atoms[id])));
   const allowed = new Set([...learned, ...lesson.w]);
   // Curated supplements defer scored practice until two distinct mastered related meanings exist.
-  if (lesson.w.some((id) => {
-    const atom = corpus.atoms[id];
-    if (!atom?.studyDistractors) return false;
-    if (isCoverageSingletonTypedLesson(corpus, lesson)) return false;
-    const target = cleanShortGloss(atom.v).toLowerCase();
-    const meanings = new Set(atom.studyDistractors.filter((k) => learned.has(k) && corpus.atoms[k]).map((k) => cleanShortGloss(corpus.atoms[k].v).toLowerCase()).filter((v) => v && v !== target));
-    return meanings.size < 2;
-  })) return [];
+  if(!curatedQuizDonorReadiness(corpus,lesson,learned).ready)return [];
   const recentLearned = [...learned].reverse().filter((id) => corpus.atoms[id].t === lesson.t).slice(0, 60);
   const pool = [...new Set([...lesson.w, ...recentLearned])];
   const learnedSinglePool = [...learned].reverse().filter((id) => corpus.atoms[id].t === 1).slice(0, 48);

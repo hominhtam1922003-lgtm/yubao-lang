@@ -11,8 +11,8 @@ import { getStorageOwnerRevision } from '../core/storageOwner';
 import { isPlacementOwnerCurrent, readPlacementGoal, writePlacementGoal } from '../core/placementGoalStore';
 
 const GOAL_COPY: Record<PlacementGoal, { label: string; detail: string }> = {
-  beginner: { label: 'Mới bắt đầu', detail: 'Làm quen các nền tảng đầu sách.' },
-  intermediate: { label: 'Đã có nền tảng', detail: 'Hướng tới các bài ở nhóm giữa.' },
+  beginner: { label: 'Cơ bản', detail: 'Làm quen các nền tảng đầu sách.' },
+  intermediate: { label: 'Trung cấp', detail: 'Hướng tới các bài ở nhóm giữa.' },
   advanced: { label: 'Nâng cao', detail: 'Tìm những bài cấp cao có thể học ngay.' },
 };
 type ResponseKind = ReturnType<typeof classifyPlacementResponse>;
@@ -94,8 +94,8 @@ export function PlacementPanel({ corpus, progress, profileId, lang, statuses, on
       </div>
       <div className="bk-placement-intro">
         <span className="bk-placement-kicker"><Compass size={15} /> HỌC THEO NỀN TẢNG CỦA BẠN</span>
-        <h2>Chọn trình độ học</h2>
-        <p>Đây là mục tiêu đọc trong cuốn sách, không phải chứng nhận trình độ. Bạn có thể chọn nhóm cao hơn; chỉ các bài đã đủ điều kiện nền tảng mới mở được. Tiến độ và lịch ôn hiện tại không bị thay đổi.</p>
+        <h2>Chọn mục tiêu học</h2>
+        <p>Đây là mục tiêu học trong Tủ Sách, không phải kết quả kiểm tra cấp độ hay chứng nhận bên ngoài. Bạn có thể chọn nhóm cao hơn; chỉ các bài đã đủ điều kiện nền tảng mới mở được. Tiến độ và lịch ôn hiện tại không bị thay đổi.</p>
       </div>
       <div className="bk-placement-goals" role="group" aria-label="Mục tiêu học">
         {PLACEMENT_GOALS.map(value => (
@@ -125,7 +125,7 @@ export function PlacementPanel({ corpus, progress, profileId, lang, statuses, on
 
       {plan.choices.length > 0 ? (
         <section className="bk-placement-card" aria-label="Bài học phù hợp">
-          <h3><BookOpen size={17} /> Bài phù hợp có thể học ngay</h3>
+          <h3><BookOpen size={17} /> Bài gợi ý trong Tủ Sách</h3>
           <p>Chọn một bài thật trong nhóm đã chọn; bài sẽ đi theo đầy đủ các bước học và xác thực thông thường.</p>
           <div className="bk-placement-choices">
             {plan.choices.map((lesson, index) => (
@@ -156,7 +156,7 @@ export function PlacementPanel({ corpus, progress, profileId, lang, statuses, on
 
       <section className="bk-placement-card" aria-label="Bài thử tham khảo">
         <h3>Kiểm tra nhanh cách viết · tùy chọn</h3>
-        <p>Gõ cách viết bạn biết theo nghĩa tiếng Việt. Chỉ so khớp chính xác với cách viết trong kho; một cách nói khác có thể vẫn đúng. Không có điểm, XP, xác nhận trình độ hay thay đổi tiến độ.</p>
+        <p>Gõ cách viết bạn biết theo nghĩa tiếng Việt. Bài thử này chỉ đo mức khớp cách viết với kho từ; một cách nói khác có thể vẫn đúng. Không có điểm, XP, xác nhận trình độ hay thay đổi tiến độ.</p>
         {!diagnostic && (
           <button type="button" className="bk-paper-btn" data-testid="placement-diagnostic-start" disabled={!plan.probes.length} onClick={startDiagnostic}>
             Bắt đầu thử {plan.probes.length || ''} mục

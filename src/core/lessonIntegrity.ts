@@ -327,6 +327,78 @@ export function safeAnnotation(corpus: CompiledCorpus, value: string, allowed: R
   return !re || [...value.matchAll(re)].every((m) => inspectSentence(corpus, m[0], allowed).safe);
 }
 
+/** Render-facing metadata is stricter than example/gloss annotation: Latin-language
+ * free text cannot be reliably separated from Vietnamese explanations. Keep only
+ * exact reviewed grammatical labels or text that is entirely made of exposed atoms.
+ * A source attribution prefix is allowed only with one exact reviewed label. */
+const STUDY_METADATA_LABELS = new Set([
+  'Danh từ', 'Danh từ (n)', 'Động từ', 'Động từ (v)', 'Tính từ', 'Tính từ (adj)',
+  'Trạng từ', 'Trạng từ (adv)', 'Thán từ', 'Giới từ', 'Đại từ', 'Liên từ', 'Số từ',
+  'Mạo từ', 'Mạo từ bất định', 'Mạo từ xác định', 'Từ hạn định', 'Trợ từ',
+  'Thành ngữ', 'Cụm từ', 'Từ vựng', 'Từ gốc đơn', 'Từ phái sinh / Ghép',
+  'Cụm 2 từ', 'Cụm 3 từ', 'Cụm 4 từ', 'Cụm 5 từ', 'Cụm 6 từ',
+  'Giống đực', 'Giống cái', 'Giống trung', 'Động từ gốc', 'Danh từ gốc',
+  'Danh từ; đơn vị từ vựng độc lập',
+]);
+const STUDY_METADATA_GENDER_LABELS = new Map([
+  ['Giống đực (der)', 'Giống đực'], ['Giống cái (die)', 'Giống cái'],
+  ['Giống trung (das)', 'Giống trung'], ['Giống đực (le)', 'Giống đực'],
+  ['Giống cái (la)', 'Giống cái'],
+]);
+export function safeStudyMetadata(corpus: CompiledCorpus, value: string | undefined, allowed: ReadonlySet<string>): string | null {
+  if (!value?.trim()) return null;
+  const normalized = value.normalize('NFC').trim();
+  const lang = corpus.lang ?? 'zh';
+  if (!['en', 'en-AU', 'de', 'fr'].includes(lang)) return safeAnnotation(corpus, normalized, allowed) ? normalized : null;
+  if (STUDY_METADATA_LABELS.has(normalized)) return normalized;
+  const genderLabel = STUDY_METADATA_GENDER_LABELS.get(normalized);
+  if (genderLabel) return genderLabel;
+  const sourcePrefix = 'Wiktionary CC-BY-SA · ';
+  if (normalized.startsWith(sourcePrefix) && STUDY_METADATA_LABELS.has(normalized.slice(sourcePrefix.length))) return normalized;
+  return inspectSentence(corpus, normalized, allowed).safe ? normalized : null;
+}
+
+export function studyWordMetadata(corpus: CompiledCorpus, atom: CompiledAtom | undefined, allowed: ReadonlySet<string>) {
+  const cognate = safeStudyMetadata(corpus, atom?.hv, allowed);
+  const structure = safeStudyMetadata(corpus, atom?.rad, allowed);
+  const structureMeaning = structure && atom?.rad
+    ? safeStudyMetadata(corpus, corpus.radMeanings?.[atom.rad], allowed) : null;
+  return { cognate, structure, structureMeaning, mnemonic: safeStudyMetadata(corpus, atom?.mn, allowed) };
+}
+
+/** The graph preview is render-only. Never fall back to spelling guesses or
+ * expose unrelated components merely because an item occurs in a future lesson. */
+export function exposedStudyComponents(corpus: CompiledCorpus, id: string, allowed: ReadonlySet<string>): string[] {
+  if (!allowed.has(id) || atomStructuralIssue(corpus, id)) return [];
+  const parts = exactComponents(corpus, id);
+  return parts && parts.length >= 2 && parts.every(part => allowed.has(part)) ? parts : [];
+}
+
+/** Explicit Vietnamese-only labels for the already reviewed English opening
+ * root/compound examples. Do not infer Vietnamese from accents (French also
+ * uses them), and never accept arbitrary mixed gloss text as metadata. */
+const STUDY_VI_PREVIEW_LABELS = new Set(['không khí', 'bến cảng', 'mặt trời', 'sân bay']);
+export function safeStudyPreviewGloss(corpus: CompiledCorpus, atom: CompiledAtom | undefined, allowed: ReadonlySet<string>): string | null {
+  const value = atom?.v?.split(/[;,]/)[0].normalize('NFC').trim();
+  if (!value) return null;
+  return STUDY_VI_PREVIEW_LABELS.has(value) ? value : safeStudyMetadata(corpus, value, allowed);
+}
+
+export function safeStudyRetryHint(
+  corpus: CompiledCorpus, atom: CompiledAtom, allowed: ReadonlySet<string>,
+  showPhonetics: boolean, labels: { phoneticLabel: string; cognateLabel: string; structLabel: string },
+): string {
+  const visible = studyWordMetadata(corpus, atom, allowed);
+  if (visible.mnemonic) return `${visible.mnemonic}${showPhonetics && atom.p ? ` (đọc là ${atom.p})` : ''}`;
+  const clues = [
+    showPhonetics && atom.p ? `${labels.phoneticLabel}: ${atom.p}` : '',
+    visible.cognate ? `${labels.cognateLabel}: ${visible.cognate}` : '',
+    visible.structure
+      ? `${labels.structLabel}: ${visible.structure}${visible.structureMeaning ? ` (${visible.structureMeaning})` : ''}` : '',
+  ].filter(Boolean);
+  return clues.join(' · ') || 'Xem lại phần từ đang học rồi thử một lần nữa.';
+}
+
 /** For a Korean syllable's authored gloss, its exact compatibility-jamo spelling
  * is an orthographic annotation of that exposed syllable, not an unseen word. */
 export function safeKoreanStudyGloss(corpus: CompiledCorpus, id: string, allowed: ReadonlySet<string>): string | null {

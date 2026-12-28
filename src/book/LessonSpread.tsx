@@ -2,8 +2,9 @@ import {getStorageOwnerRevision} from '../core/storageOwner';
 import { withBase } from '../core/assetUrl';
 import { isAtomAudioPending } from '../core/audioReviewPolicy';
 import { isTtsPolicyLearningOnlyPath } from '../core/humanLearningAudio';
+import { createQuizListeningGate } from '../core/quizListeningGate';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { verifiedStudyAtoms, standardRecordedStudyAtoms, inspectSentence, safeAnnotation, safeKoreanStudyGloss, exactComponents, isUsableExample } from '../core/lessonIntegrity';
+import { verifiedStudyAtoms, standardRecordedStudyAtoms, inspectSentence, safeAnnotation, safeKoreanStudyGloss, exactComponents, isUsableExample, safeStudyMetadata, studyWordMetadata, exposedStudyComponents, safeStudyPreviewGloss, safeStudyRetryHint } from '../core/lessonIntegrity';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -13,6 +14,7 @@ import {
   CheckCircle2,
   Keyboard,
   Lightbulb,
+  Lock,
   List,
   Mic,
   MicOff,
@@ -29,7 +31,7 @@ import {
   type LessonVisualStatus,
 } from '../core/types';
 import {
-  buildZeroLeakQuiz,
+  buildZeroLeakQuiz,quizMasteredForLesson,curatedQuizDonorReadiness,QUIZ_DONOR_REQUIRED,
   exactTypedRecall,
   isCoverageSingletonTypedLesson,
   cleanShortGloss,
@@ -58,12 +60,35 @@ import { AudioRateSelect } from './AudioRateSelect';
 import { CatalogAudioNotice } from './CatalogAudioNotice';
 import { readLearningDraft, saveLearningDraft, initialStudyIndex, readStudyPhonetics, saveStudyPhonetics } from '../core/studySession';
 
+/** Lenient comparison for an allowed reading aid only, never for written spelling. */
 function normalizeRecallInput(raw: string): string {
   return String(raw || '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[.,!?;:'"()（）【】\-_/·\s]+/g, '')
     .toLowerCase();
+}
+
+
+function writtenRecallKey(raw: string): string {
+  return String(raw || '').normalize('NFC').trim().replace(/\s+/gu, ' ').toLowerCase();
+}
+function allowsPhoneticRecall(corpus: CompiledCorpus, atom: QuizQuestion['atom']): boolean {
+  const lang = corpus.lang ?? 'zh';
+  return (lang === 'zh' || lang === 'ja' || lang === 'ko' || lang === 'th') &&
+    !atom.readingReview && !atom.audioReview;
+}
+function optionalTypedRecall(raw: string, q: QuizQuestion, corpus: CompiledCorpus): boolean {
+  const written = writtenRecallKey(raw);
+  if (!written) return false;
+  if (written === writtenRecallKey(q.atomId)) return true;
+  // Latin books assess the written word, not an IPA/diacritic-stripped alias.
+  // Script-specific reading scaffolds retain their old tolerant comparison.
+  if (!allowsPhoneticRecall(corpus, q.atom)) return false;
+  const reading = normalizeRecallInput(q.atom.p || '');
+  if (!reading || normalizeRecallInput(raw) !== reading) return false;
+  // Never interpret a different actual written vocabulary item as a phonetic aid.
+  return !Object.keys(corpus.atoms).some(id => id !== q.atomId && writtenRecallKey(id) === written);
 }
 
 interface LessonSpreadProps {
@@ -218,6 +243,18 @@ export function LessonSpread({
   const isDrawingRef = useRef(false);
   const [previewCompoundId, setPreviewCompoundId] = useState<string | null>(null);
   const [mobilePane, setMobilePane] = useState<'study' | 'practice'>('study');
+  // Contextual jumps must still navigate when the pages are stacked but neither
+  // page is hidden (641–900 CSS px). Keep the narrow tab and desktop behavior.
+  const studyPageRef = useRef<HTMLElement>(null);
+  const practicePageRef = useRef<HTMLElement>(null);
+  const jumpToMobilePane = (pane: 'study' | 'practice') => {
+    setMobilePane(pane);
+    if (!window.matchMedia?.('(max-width: 900px)').matches || window.matchMedia('(max-width: 640px)').matches) return;
+    const target = pane === 'study' ? studyPageRef.current : practicePageRef.current;
+    if (!target) return;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'auto' });
+  };
   const [playingAudioKey, setPlayingAudioKey] = useState<string | null>(null);
   const [isPlayingAll, setIsPlayingAll] = useState(false);
   const [shadowCue, setShadowCue] = useState<{ step: 1 | 2 | 3; text: string } | null>(null);
@@ -289,11 +326,14 @@ export function LessonSpread({
 
   // Practice phase on the right page
   const mastered = useMemo(() => verifiedStudyAtoms(corpus,progress), [corpus,progress]);
-  const quizMastered=useMemo(()=>{const standard=standardRecordedStudyAtoms(corpus,progress,mastered);for(const id of lesson.w.flatMap(id=>exactComponents(corpus,id)??[]))if(mastered.has(id))standard.add(id);return standard;},[corpus,progress,mastered,lesson]);
+  const quizMastered=useMemo(()=>quizMasteredForLesson(corpus,lesson,progress,mastered),[corpus,progress,mastered,lesson]);
   const baseQuestions = useMemo(
     () => buildZeroLeakQuiz(corpus, lesson, { ageGroup: profile.ageGroup, confusionPairs: progress.confusionPairs, masteredAtomIds: quizMastered }),
     [corpus, lesson, profile.ageGroup, progress.confusionPairs, quizMastered],
   );
+  const quizReady=baseQuestions.length>=lesson.w.length*2;
+  const quizBlockMessage=!curatedQuizDonorReadiness(corpus,lesson,quizMastered).ready?QUIZ_DONOR_REQUIRED:'Bài luyện chưa đủ câu hỏi đã kiểm định. Hãy quay lại mục lục.';
+  const quizBlockedControl=<div className="bk-lock-banner" role="status" data-testid="quiz-readiness-blocked"><span>{quizBlockMessage}</span><button type="button" className="bk-mini-btn" onClick={onBackToToc}>Quay lại mục lục</button></div>;
   const isInitDone = lesson.w.every((id) => mastered.has(id));
   const [phase, setPhase] = useState<'learn' | 'ready' | 'quiz' | 'done'>(() =>
     forceTeaching ? 'learn' : initialDraft?.phase ?? (isInitDone ? 'ready' : 'learn'),
@@ -323,10 +363,94 @@ export function LessonSpread({
   const [typingAnswer, setTypingAnswer] = useState('');
   const [typingHintShown, setTypingHintShown] = useState(false);
   const [showKbdSheet, setShowKbdSheet] = useState(false);
+  const kbdCloseRef = useRef<HTMLButtonElement>(null);
+  const kbdDialogRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!showKbdSheet) return;
+    const previous = document.activeElement;
+    const close = kbdCloseRef.current;
+    close?.focus();
+    // Inert the modal's surrounding branches, not the dialog or its ancestors.
+    // This removes pointer/focus/assistive-technology interaction with the
+    // background in supporting browsers; retain the existing focus trap as fallback.
+    const background: { element: HTMLElement; wasInert: boolean }[] = [];
+    let branch: HTMLElement | null = kbdDialogRef.current;
+    while (branch?.parentElement) {
+      const parent: HTMLElement = branch.parentElement;
+      for (const sibling of Array.from(parent.children)) {
+        if (sibling !== branch && sibling instanceof HTMLElement && 'inert' in sibling) {
+          background.push({ element: sibling, wasInert: sibling.inert });
+          sibling.inert = true;
+        }
+      }
+      if (parent === document.body) break;
+      branch = parent;
+    }
+    const keepFocusInHelp = (event: FocusEvent) => {
+      // The only focusable control is Close; redirect programmatic or pointer
+      // focus that would otherwise escape the aria-modal help sheet.
+      if (close && event.target !== close) close.focus();
+    };
+    document.addEventListener('focusin', keepFocusInHelp);
+    return () => {
+      document.removeEventListener('focusin', keepFocusInHelp);
+      for (const { element, wasInert } of background.reverse()) element.inert = wasInert;
+      if (previous instanceof HTMLElement && previous.isConnected &&
+          (document.activeElement === close || document.activeElement === document.body)) previous.focus();
+    };
+  }, [showKbdSheet]);
   const [justCompleted, setJustCompleted] = useState(false);
   const completionFiredRef = useRef(false);
   const retryNeededRef = useRef(new Set<string>());
   const quizKey = (q: QuizQuestion) => `${q.kind}:${q.atomId}:${q.scaffold}`;
+
+  // Listening is a measured practice action, not just a prompt decoration.
+  // A receipt can only authorize the exact current question and owner; it is
+  // never persisted or inherited from an earlier question/retry/lesson.
+  const listeningGate = useMemo(createQuizListeningGate, []);
+  const [listeningView, setListeningView] = useState(() => listeningGate.snapshot());
+  const listeningQuestion = phase === 'quiz' ? quizQueue[qIdx] : undefined;
+  const listeningKey = listeningQuestion?.kind === 'listen-to-hz' ? JSON.stringify([
+    studyOwnerRevision, profile.profileId, meta.lang, meta.bcp47, lesson.id, qIdx,
+    quizKey(listeningQuestion), Boolean(listeningQuestion.isRetry), listeningQuestion.atom.a,
+  ]) : null;
+  const listeningKeyRef = useRef(listeningKey);
+  listeningKeyRef.current = listeningKey;
+  const listeningOwnerCurrent = () => studyOwnerRevision === getStorageOwnerRevision();
+  const listeningStatus = listeningView.key === listeningKey ? listeningView.status : 'idle';
+  const eligibleListening = (q: QuizQuestion) => Boolean(q.atom.a && !isAtomAudioPending(q.atom) &&
+    !q.atom.audioVerification && !isTtsPolicyLearningOnlyPath(q.atom.a));
+  const canAnswerListening = (q: QuizQuestion) => q.kind !== 'listen-to-hz' || Boolean(
+    listeningKey && listeningKeyRef.current === listeningKey && eligibleListening(q) &&
+    listeningGate.canAnswer(listeningKey, listeningOwnerCurrent()),
+  );
+  useEffect(() => {
+    setListeningView(listeningGate.enter(listeningKey));
+    return () => listeningGate.invalidate(listeningKey);
+  }, [listeningKey, listeningGate]);
+
+  const playQuizListening = async () => {
+    const q = listeningQuestion;
+    const key = listeningKey;
+    if (!q || !key || picked !== null || listeningKeyRef.current !== key || !listeningOwnerCurrent()) return;
+    const token = listeningGate.begin(key);
+    if (token === null) return;
+    setListeningView(listeningGate.snapshot());
+    let ok = false;
+    if (eligibleListening(q)) {
+      stopPodcast();
+      if (stopMicRef.current) cancelMicSession();
+      else stopMicReplay();
+      try {
+        // No speechSynthesis fallback may count as this exact listening prompt.
+        ok = await playHanziAudioAsync(q.atomId, q.atom.a, corpus.audioBaseUrl,
+          profile.audioRate, `quiz-listening:${key}`, meta.bcp47, false, false);
+      } catch { ok = false; }
+    }
+    if (listeningKeyRef.current === key && listeningOwnerCurrent() && listeningGate.finish(key, token, ok)) {
+      setListeningView(listeningGate.snapshot());
+    }
+  };
 
   const strokeRef = useRef<HTMLDivElement>(null);
 
@@ -479,9 +603,10 @@ export function LessonSpread({
     }
     return set;
   }, [mastered, phase, curWordId, lesson.w, lockedWords]);
+  const visibleMetadata = studyWordMetadata(corpus, curAtom, exposureSet);
+  const visibleComponents = exposedStudyComponents(corpus, curWordId, exposureSet);
   const safeExample = Boolean(isUsableExample(curWordId, curAtom) && curAtom?.ex?.[0] && inspectSentence(corpus, curAtom.ex[0], exposureSet).safe);
-  const learnedCompounds = curAtom?.up?.filter((id) => exposureSet.has(id) &&
-    (exactComponents(corpus, id) ?? []).every((p) => exposureSet.has(p)) && exactComponents(corpus, id) !== null) ?? [];
+  const learnedCompounds = curAtom?.up?.filter((id) => exposedStudyComponents(corpus, id, exposureSet).length > 0) ?? [];
   const canSelectStudyWord = (idx: number) => phase !== 'learn' || lockedWords[lesson.w[idx]] ||
     lesson.w.slice(0, idx).every((id) => lockedWords[id] || mastered.has(id));
   const showPinyinInQuiz = profile.ageGroup === 'kid' || lesson.t <= 2;
@@ -492,10 +617,13 @@ export function LessonSpread({
     const q = quizQueue[qIdx];
     if (!q || q.mandatoryTyping || (q.scaffold !== 'guided' && q.kind !== 'listen-to-hz')) return;
     const tid = window.setTimeout(() => {
-      speak(q.atomId, q.atom.a, profile.audioRate, `quiz-auto:${q.atomId}:${qIdx}`);
+      if (q.kind === 'listen-to-hz') {
+        // A manual click may already have started/completed the same prompt.
+        if (listeningKeyRef.current === listeningKey && listeningGate.snapshot().status === 'idle') void playQuizListening();
+      } else speak(q.atomId, q.atom.a, profile.audioRate, `quiz-auto:${q.atomId}:${qIdx}`);
     }, 280);
     return () => window.clearTimeout(tid);
-  }, [phase, qIdx, quizQueue]);
+  }, [phase, qIdx, quizQueue, listeningKey]);
 
   // High-Scaffold 1-Word Lock Check options for the current character in 'learn' phase
   const learnLockOptions = useMemo(() => {
@@ -624,6 +752,7 @@ export function LessonSpread({
   const handleSelectQuizOption = (optValue: string, isCorrect: boolean, fromTyping = false) => {
     const q = quizQueue[qIdx];
     if (!q || picked !== null || (q.mandatoryTyping && !fromTyping)) return;
+    if (!canAnswerListening(q)) return;
 
     if (isCorrect) {
       retryNeededRef.current.delete(quizKey(q));
@@ -695,6 +824,7 @@ export function LessonSpread({
   };
 
   const advanceQuestion = () => {
+    if (quizQueue[qIdx]?.kind === 'listen-to-hz' && picked === null) return;
     if (qIdx + 1 < quizQueue.length) {
       setQIdx((i) => i + 1);
       setPicked(null);
@@ -712,14 +842,10 @@ export function LessonSpread({
     e?.preventDefault();
     const q = quizQueue[qIdx];
     if (!q || picked !== null || typingCompositionRef.current) return;
+    if (!canAnswerListening(q)) return;
     const raw = typingAnswer.trim();
     if (!raw) return;
-    const normIn = normalizeRecallInput(raw);
-    const normWord = normalizeRecallInput(q.atomId);
-    const normPy = q.atom.readingReview || q.atom.audioReview ? '' : normalizeRecallInput(q.atom.p || '');
-    const isOk = q.mandatoryTyping ? exactTypedRecall(raw,q.atomId) :
-      Boolean(normIn) &&
-      (normIn === normWord || (normPy.length > 0 && normIn === normPy) || raw.toLowerCase() === q.atomId.toLowerCase());
+    const isOk = q.mandatoryTyping ? exactTypedRecall(raw,q.atomId) : optionalTypedRecall(raw,q,corpus);
     if (isOk) {
       handleSelectQuizOption(q.atomId, true,true);
     } else {
@@ -729,7 +855,7 @@ export function LessonSpread({
 
   const startPractice = () => {
     if (!lesson.w.every((id) => lockedWords[id] || mastered.has(id))) return;
-    if (baseQuestions.length < lesson.w.length * 2) return;
+    if (baseQuestions.length < lesson.w.length * 2) {setMobilePane('practice');return;}
     setPeekDuringQuiz(false);
     cancelMicSession();
     setMobilePane('practice');
@@ -805,11 +931,25 @@ export function LessonSpread({
   // Keyboard shortcuts for effortless book navigation (1-4 pick option, Enter next, R slow audio, ? cheat-sheet, ArrowLeft/Right turn page)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && showKbdSheet) {
-        e.preventDefault();
-        setShowKbdSheet(false);
+      if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (showKbdSheet) {
+        if (e.key === 'Tab') {
+          // The help sheet has exactly one focusable control: keep focus inside,
+          // including held Shift/Tab keys.
+          e.preventDefault();
+          kbdCloseRef.current?.focus();
+        } else if ((e.key === 'Enter' || e.key === ' ') && e.target !== kbdCloseRef.current) {
+          // A background focused control must not receive native activation.
+          e.preventDefault();
+        } else if (!e.repeat &&
+          (e.key === 'Escape' || e.key === '?' || (e.key === '/' && e.shiftKey))) {
+          e.preventDefault();
+          setShowKbdSheet(false);
+        }
+        // No lesson audio, answer or navigation shortcuts while help is open.
         return;
       }
+      if (e.repeat) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement || (e.target instanceof HTMLElement && e.target.isContentEditable)) return;
       if (e.target instanceof HTMLButtonElement && (e.key === 'Enter' || e.key === ' ')) return;
       if (e.key === '?' || (e.key === '/' && e.shiftKey)) {
@@ -821,7 +961,8 @@ export function LessonSpread({
         e.preventDefault();
         if (phase === 'quiz' && quizQueue[qIdx]) {
           const q = quizQueue[qIdx];
-          if (picked !== null || q.kind === 'listen-to-hz' || q.kind === 'hz-to-vi') speak(q.atomId, q.atom.a, profile.audioRate, `qrepeat:${q.atomId}`);
+          if (picked === null && q.kind === 'listen-to-hz') void playQuizListening();
+          else if (picked !== null || q.kind === 'hz-to-vi') speak(q.atomId, q.atom.a, profile.audioRate, `qrepeat:${q.atomId}`);
         } else if (curAtom) {
           speak(curWordId, curAtom.a, profile.audioRate, normalAudioKey);
         }
@@ -861,7 +1002,7 @@ export function LessonSpread({
         }
         return;
       }
-      if (phase === 'done' && nextLesson && e.key === 'Enter') {
+      if (phase === 'done' && nextLesson && nextLessonUnlocked && e.key === 'Enter') {
         e.preventDefault();
         onTurnToLesson(nextLesson, 'next');
         return;
@@ -884,7 +1025,8 @@ export function LessonSpread({
         e.preventDefault();
         if (phase === 'quiz' && quizQueue[qIdx]) {
           const q = quizQueue[qIdx];
-          if (picked !== null || q.kind === 'listen-to-hz' || q.kind === 'hz-to-vi') speak(q.atomId, q.atom.a, profile.audioRate, `qspace:${q.atomId}`);
+          if (picked === null && q.kind === 'listen-to-hz') void playQuizListening();
+          else if (picked !== null || q.kind === 'hz-to-vi') speak(q.atomId, q.atom.a, profile.audioRate, `qspace:${q.atomId}`);
         } else if (curAtom) {
           speak(curWordId, curAtom.a, profile.audioRate, normalAudioKey);
         }
@@ -903,7 +1045,7 @@ export function LessonSpread({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [phase, picked, qIdx, quizQueue, wrongAttempts, lockedWords, learnLockOptions, selectedIdx, lesson.w, curAtom, curWordId, prevLesson, nextLesson, nextLessonUnlocked, justCompleted, profile.audioRate, showKbdSheet]);
+  }, [phase, picked, qIdx, quizQueue, wrongAttempts, lockedWords, learnLockOptions, selectedIdx, lesson.w, curAtom, curWordId, prevLesson, nextLesson, nextLessonUnlocked, justCompleted, profile.audioRate, showKbdSheet, listeningKey]);
 
   const canTurnNext = Boolean(nextLesson && nextLessonUnlocked);
   const displayLessonPosition = Math.max(1, corpus.lessons.findIndex(l => l.id === lesson.id) + 1);
@@ -962,6 +1104,7 @@ export function LessonSpread({
       {/* LEFT PAGE: Lesson Reading, Audio Playback State, Speaking Mic & Stroke Order */}
       <section
         className={`bk-page bk-page-left ${mobilePane === 'practice' ? 'is-mobile-hidden' : ''}`}
+        ref={studyPageRef} tabIndex={-1}
         aria-label="Trang học từ vựng"
       >
         <div className="bk-page-head">
@@ -973,7 +1116,7 @@ export function LessonSpread({
 
         {mandatoryRecall ? <div className="bk-quiz-veil" data-testid="mandatory-recall-veil">
           <strong>Gõ lại từ đã học</strong><p>Để xác thực trí nhớ, không hiện từ mẫu hay gợi ý trong câu này. Dùng bàn phím ngôn ngữ trên thiết bị; nếu chưa có, bạn có thể học bài khác rồi quay lại khi có đủ lựa chọn ôn tập.</p>
-          <button type="button" className="bk-mini-btn" onClick={()=>setMobilePane('practice')}>Sang trang luyện tập</button>
+          <button type="button" className="bk-mini-btn" onClick={()=>jumpToMobilePane('practice')}>Sang trang luyện tập</button>
         </div> : <>
         {/* Bridge line connecting previous lesson (auto-fixes self-bridges to point at prevLesson + shows pinyin & Vietnamese) */}
         {(() => {
@@ -1037,6 +1180,7 @@ export function LessonSpread({
         <div className="bk-word-tabs" role="tablist" aria-label="Các từ trong bài">
           {lesson.w.map((id, idx) => {
             const active = selectedIdx === idx;
+            const locked = !canSelectStudyWord(idx);
             return (
               <button
                 key={id}
@@ -1045,7 +1189,8 @@ export function LessonSpread({
                 aria-selected={active}
                 data-testid={`word-tab-${idx}`}
                 className={`bk-word-tab ${active ? 'is-active' : ''}`}
-                disabled={!canSelectStudyWord(idx)}
+                disabled={locked}
+                title={locked ? 'Hoàn thành các từ trước để mở bước này' : undefined}
                 onClick={() => {
                   stopPlayAll();
                   cancelMicSession();
@@ -1066,6 +1211,7 @@ export function LessonSpread({
                 <span className="bk-word-tab-hz fx-pill-label" lang={meta.bcp47}>
                   {exposureSet.has(id) ? id : `Từ ${idx + 1}`}
                 </span>
+                {locked && <span className="bk-word-tab-lock" aria-hidden="true"><Lock size={12} /> Chờ lượt</span>}
                 {showOptionPinyin && exposureSet.has(id) && <span className="bk-word-tab-py fx-pill-label">{corpus.atoms[id]?.p}</span>}
                 {exposureSet.has(id) && !(phase === 'quiz' && !peekDuringQuiz) && corpus.atoms[id]?.v && (
                   <span className="bk-word-tab-vi fx-pill-label">
@@ -1092,7 +1238,7 @@ export function LessonSpread({
               type="button"
               className="bk-mini-btn is-accent bk-mobile-only-inline"
               data-testid="btn-jump-practice-pane"
-              onClick={() => setMobilePane('practice')}
+              onClick={() => jumpToMobilePane('practice')}
             >
               Sang trang luyện tập
             </button>
@@ -1174,15 +1320,15 @@ export function LessonSpread({
                 </div>
                 <div className="bk-word-meaning">{safeAnnotation(corpus, curAtom.v, exposureSet) ? curAtom.v : safeKoreanStudyGloss(corpus,curWordId,exposureSet) ?? cleanShortGloss(curAtom.v)}</div>
                 <div className="bk-meta-chips">
-                  {curAtom.hv && (
+                  {visibleMetadata.cognate && (
                     <span className="bk-meta-chip">
-                      {meta.cognateLabel}: {curAtom.hv}
+                      {meta.cognateLabel}: {visibleMetadata.cognate}
                     </span>
                   )}
-                  {curAtom.rad && (
+                  {visibleMetadata.structure && (
                     <span className="bk-meta-chip">
-                      {meta.structLabel}: {curAtom.rad}
-                      {corpus.radMeanings?.[curAtom.rad] ? ` (${corpus.radMeanings[curAtom.rad]})` : ''}
+                      {meta.structLabel}: {visibleMetadata.structure}
+                      {visibleMetadata.structureMeaning ? ` (${visibleMetadata.structureMeaning})` : ''}
                     </span>
                   )}
                   {curAtom.mc === 'paired' && <span className="bk-meta-chip is-warm">Cặp liên miên</span>}
@@ -1197,24 +1343,25 @@ export function LessonSpread({
 
             {(() => {
               const autoMnemonic = (() => {
-                if (curAtom.mn && safeAnnotation(corpus, curAtom.mn, exposureSet)) return curAtom.mn;
-                const parts = curAtom.t >= 2 ? getAtomComponents(curWordId, corpus) : [];
-                if (parts.length >= 2) {
+                if (visibleMetadata.mnemonic) return visibleMetadata.mnemonic;
+                const parts = curAtom.t >= 2 ? exactComponents(corpus, curWordId) : [];
+                if (parts && parts.length >= 2 && parts.every(p => exposureSet.has(p))) {
                   const breakdown = parts
                     .map((p) => {
                       const pa = corpus.atoms[p];
-                      const gv = pa?.v ? pa.v.split(/[;,]/)[0].trim() : '';
+                      const gv = safeStudyMetadata(corpus, pa?.v?.split(/[;,]/)[0], exposureSet) ?? '';
                       return pa ? `「${p}」${showOptionPinyin && pa.p ? ` (${pa.p})` : ''}${gv ? ` · ${gv}` : ''}` : `「${p}」`;
                     })
                     .join(' + ');
-                  return `Ghép từ gốc đã học: ${breakdown} → 「${curWordId}」(${curAtom.v.split(/[;,]/)[0].trim()}).`;
+                  const gloss = safeStudyMetadata(corpus, curAtom.v.split(/[;,]/)[0], exposureSet);
+                  return `Ghép từ gốc đã học: ${breakdown} → 「${curWordId}」${gloss ? ` (${gloss})` : ''}.`;
                 }
                 const clues = [
-                  curAtom.hv ? `${meta.cognateLabel}: ${curAtom.hv}` : '',
-                  curAtom.rad
-                    ? `${meta.structLabel}: ${curAtom.rad}${corpus.radMeanings?.[curAtom.rad] ? ` (${corpus.radMeanings[curAtom.rad]})` : ''}`
+                  visibleMetadata.cognate ? `${meta.cognateLabel}: ${visibleMetadata.cognate}` : '',
+                  visibleMetadata.structure
+                    ? `${meta.structLabel}: ${visibleMetadata.structure}${visibleMetadata.structureMeaning ? ` (${visibleMetadata.structureMeaning})` : ''}`
                     : '',
-                  showOptionPinyin ? `đọc ${curAtom.p} = ${curAtom.v.split(/[;,]/)[0].trim()}` : '',
+                  showOptionPinyin && curAtom.p ? `đọc ${curAtom.p}` : '',
                 ].filter(Boolean);
                 return clues.length > 0 ? `Neo trí nhớ nhanh: ${clues.join(' · ')}.` : '';
               })();
@@ -1634,11 +1781,11 @@ export function LessonSpread({
             )}
 
             {/* Interactive Word Family / Compositional Graph (all 8 languages) */}
-            {curAtom.t >= 2 && getAtomComponents(curWordId, corpus).length > 0 ? (
+            {curAtom.t >= 2 && visibleComponents.length > 0 ? (
               <div className="bk-morph-card">
                 <div className="bk-section-kicker">GHÉP TỪ GỐC ĐÃ HỌC (BẤM TỪNG PHẦN ĐỂ NGHE)</div>
                 <div className="bk-morph-list">
-                  {getAtomComponents(curWordId, corpus).map((ch, idx) => {
+                  {visibleComponents.map((ch, idx) => {
                     const sub = corpus.atoms[ch];
                     return (
                       <button
@@ -1649,8 +1796,8 @@ export function LessonSpread({
                         onClick={() => sub && speak(ch, sub.a, profile.audioRate, `morph:${ch}`)}
                       >
                         <strong lang={meta.bcp47}>{ch}</strong>
-                        <span>{sub?.hv || sub?.p || ''}</span>
-                        <small>{sub?.v.split(/[;,]/)[0] || ''}</small>
+                        <span>{safeStudyMetadata(corpus, sub?.hv, exposureSet) || (showOptionPinyin ? sub?.p : '') || ''}</span>
+                        <small>{safeStudyPreviewGloss(corpus, sub, exposureSet) || 'Chú thích chờ xác minh'}</small>
                       </button>
                     );
                   })}
@@ -1670,7 +1817,7 @@ export function LessonSpread({
                       {learnedCompounds.slice(0, 6).map((w) => {
                         const isSelected = activeCompoundId === w;
                         const compAtom = corpus.atoms[w];
-                        const compVi = compAtom?.v ? compAtom.v.split(/[;,]/)[0].trim() : '';
+                        const compVi = safeStudyPreviewGloss(corpus, compAtom, exposureSet);
                         return (
                           <button
                             key={w}
@@ -1695,7 +1842,7 @@ export function LessonSpread({
                     {activeCompoundId && activeCompound && (
                       <div className="bk-hanzigraph-preview" data-testid="hanzigraph-preview">
                         <div className="bk-hg-eq" aria-label={`Cấu tạo ${activeCompoundId}`}>
-                          {getAtomComponents(activeCompoundId, corpus).map((ch, ci) => {
+                          {exposedStudyComponents(corpus, activeCompoundId, exposureSet).map((ch, ci) => {
                             const piece = corpus.atoms[ch];
                             const isRoot = ch === curWordId;
                             return (
@@ -1703,7 +1850,7 @@ export function LessonSpread({
                                 {ci > 0 && <span className="bk-hg-plus">+</span>}
                                 <span className={`bk-hg-char ${isRoot ? 'is-root' : ''}`}>
                                   <strong lang={meta.bcp47}>{ch}</strong>
-                                  <small>{piece?.v.split(/[;,]/)[0].trim().slice(0, 14) || piece?.p || ''}</small>
+                                  <small>{safeStudyPreviewGloss(corpus, piece, exposureSet) || (showOptionPinyin ? piece?.p : '') || ''}</small>
                                 </span>
                               </span>
                             );
@@ -1716,8 +1863,8 @@ export function LessonSpread({
                         </div>
                         <div className="bk-hg-meta">
                           <span>
-                            <strong>{activeCompound.v.split(/[;,]/)[0].trim()}</strong>
-                            {activeCompound.hv ? ` · ${activeCompound.hv}` : ''}
+                            <strong>{safeStudyPreviewGloss(corpus, activeCompound, exposureSet) || 'Chú thích chờ xác minh'}</strong>
+                            {safeStudyMetadata(corpus, activeCompound.hv, exposureSet) ? ` · ${safeStudyMetadata(corpus, activeCompound.hv, exposureSet)}` : ''}
                           </span>
                           <span className="bk-hg-badge">
                             {meta.ringNames[activeCompound.r - 1] ?? `Vòng ${activeCompound.r}`} · Tầng {activeCompound.t}
@@ -1734,7 +1881,7 @@ export function LessonSpread({
 
         {/* Mobile CTA to move to right practice page */}
         <div className="bk-mobile-next-pane">
-          <button
+          {phase!=='learn'&&!quizReady?quizBlockedControl:<button
             type="button"
             className="bk-primary-cta"
             data-testid="btn-mobile-next-pane"
@@ -1747,7 +1894,7 @@ export function LessonSpread({
             }}
           >
             {phase === 'learn' ? 'Sang khóa chữ đang học' : 'Sang trang luyện tập'} <ArrowRight size={16} />
-          </button>
+          </button>}
         </div>
 
         <div className="bk-page-foot">
@@ -1774,6 +1921,7 @@ export function LessonSpread({
       {/* RIGHT PAGE: Zero-Leak Practice with Progressive Hint Retry & Turn to Next Page */}
       <section
         className={`bk-page bk-page-right ${mobilePane === 'study' ? 'is-mobile-hidden' : ''}`}
+        ref={practicePageRef} tabIndex={-1}
         aria-label="Trang luyện tập và hoàn thành bài"
       >
         <div className="bk-page-head">
@@ -1865,7 +2013,7 @@ export function LessonSpread({
                       type="button"
                       className="bk-mini-btn bk-mobile-only-inline"
                       data-testid="btn-jump-study-pane"
-                      onClick={() => setMobilePane('study')}
+                      onClick={() => jumpToMobilePane('study')}
                     >
                       Xem lại chữ
                     </button>
@@ -1902,7 +2050,7 @@ export function LessonSpread({
                         </span>
                         <ArrowRight size={16} />
                       </MagneticButton>
-                    ) : (
+                    ) : !quizReady ? quizBlockedControl : (
                       <MagneticButton
                         type="button"
                         className="bk-primary-cta is-hero"
@@ -1927,7 +2075,7 @@ export function LessonSpread({
                       disabled={!canFastTrack}
                       aria-describedby={!canFastTrack ? 'bk-fasttrack-locked-reason' : undefined}
                     >
-                      Đã quen {lesson.w.length} {isCjkLike ? 'chữ' : 'từ'} này? Xem bảng tổng hợp & vào phản xạ ngay
+                      {canFastTrack ? `Xem bảng tổng hợp ${lesson.w.length} ${isCjkLike ? 'chữ' : 'từ'} và vào luyện phản xạ` : 'Xem bảng tổng hợp · chưa mở'}
                     </button>
                     {!canFastTrack && <p id="bk-fasttrack-locked-reason" className="bk-fasttrack-locked-reason">
                       Hoàn thành các bước học từng {isCjkLike ? 'chữ' : 'từ'} để mở bảng tổng hợp.
@@ -2016,7 +2164,7 @@ export function LessonSpread({
                   : 'Mỗi từ ghép được kiểm tra các đơn vị cấu thành đã xác thực trước khi giao bài.'}
               </div>
 
-              <MagneticButton
+              {!quizReady?quizBlockedControl:<MagneticButton
                 type="button"
                 className="bk-primary-cta is-hero"
                 data-testid="btn-start-quiz"
@@ -2027,7 +2175,7 @@ export function LessonSpread({
               >
                 <span>{isPreviouslyDone ? 'Làm lại bài luyện phản xạ' : `Bắt đầu luyện phản xạ (${baseQuestions.length} câu)`}</span>
                 <ArrowRight size={16} />
-              </MagneticButton>
+              </MagneticButton>}
             </div>
           </div>
         )}
@@ -2035,20 +2183,13 @@ export function LessonSpread({
         {phase === 'quiz' && quizQueue[qIdx] && (() => {
           const q = quizQueue[qIdx];
           const answered = picked !== null;
+          const listeningAnswerReady = canAnswerListening(q);
           const isCorrect = picked === q.atomId;
           const hasRetryHint = !q.mandatoryTyping && !answered && wrongAttempts.length > 0;
+          const recallReadingAllowed = !q.mandatoryTyping && allowsPhoneticRecall(corpus, q.atom);
+          const recallAnswerLabel = recallReadingAllowed ? `từ hoặc ${meta.phoneticLabel} đúng` : 'từ đúng, giữ nguyên dấu và cách viết';
 
-          const hintText = q.atom.mn
-            ? `${q.atom.mn}${showOptionPinyin ? ` (đọc là ${q.atom.p})` : ''}`
-            : [
-                showOptionPinyin && q.atom.p ? `${meta.phoneticLabel}: ${q.atom.p}` : '',
-                q.atom.hv ? `${meta.cognateLabel}: ${q.atom.hv}` : '',
-                q.atom.rad
-                  ? `${meta.structLabel}: ${q.atom.rad}${corpus.radMeanings?.[q.atom.rad] ? ` (${corpus.radMeanings[q.atom.rad]})` : ''}`
-                  : '',
-              ]
-                .filter(Boolean)
-                .join(' · ');
+          const hintText = safeStudyRetryHint(corpus, q.atom, exposureSet, showOptionPinyin, meta);
 
           const modeBadge =
             q.isRetry
@@ -2076,6 +2217,7 @@ export function LessonSpread({
                       className={`bk-mini-btn ${quizInputMode === 'typing' ? 'is-accent' : ''}`}
                       data-testid="btn-toggle-typing-recall"
                       aria-pressed={quizInputMode === 'typing'}
+                      disabled={!listeningAnswerReady}
                       onClick={() => {
                         setQuizInputMode((m) => (m === 'typing' ? 'choice' : 'typing'));
                         setTypingAnswer('');
@@ -2106,16 +2248,16 @@ export function LessonSpread({
                         ? `Nghe & nhìn từ ${activeLangSpec.nameVi} — chọn nghĩa tiếng Việt đúng:`
                         : q.kind === 'listen-to-hz'
                           ? quizInputMode === 'typing' && profile.ageGroup !== 'kid'
-                            ? `Nghe phát âm ${activeLangSpec.nameVi} (ẩn chữ) — gõ từ hoặc ${meta.phoneticLabel} đúng:`
+                            ? `Nghe phát âm ${activeLangSpec.nameVi} (ẩn chữ) — gõ ${recallAnswerLabel}:`
                             : `Nghe phát âm ${activeLangSpec.nameVi} (ẩn chữ) — chọn đáp án đúng:`
                           : q.kind === 'context-cloze'
                             ? quizInputMode === 'typing' && profile.ageGroup !== 'kid'
-                              ? `Đọc câu giao tiếp — gõ từ hoặc ${meta.phoneticLabel} điền vào ô trống:`
+                              ? `Đọc câu giao tiếp — gõ ${recallAnswerLabel} vào ô trống:`
                               : 'Đọc câu giao tiếp — chọn từ điền vào ô trống:'
                             : q.kind === 'compose-word'
                               ? 'Bấm ghép đúng thứ tự các gốc đã học để tạo thành từ ghép:'
                               : quizInputMode === 'typing' && profile.ageGroup !== 'kid'
-                                ? `Gõ từ ${activeLangSpec.nameVi} hoặc ${meta.phoneticLabel} tương ứng với nghĩa:`
+                                ? `Gõ ${recallAnswerLabel} tương ứng với nghĩa:`
                                 : `Chọn từ ${activeLangSpec.nameVi} tương ứng với nghĩa:`}
                     </div>
 
@@ -2125,11 +2267,15 @@ export function LessonSpread({
                           type="button"
                           className="bk-listen-orb"
                           data-testid="btn-quiz-listen-main"
-                          onClick={() => speak(q.atomId, q.atom.a, profile.audioRate, `ql:${q.atomId}`)}
+                          disabled={!answered && listeningStatus === 'playing'}
+                          onClick={() => answered ? speak(q.atomId, q.atom.a, profile.audioRate, `ql:${q.atomId}`) : void playQuizListening()}
                         >
                           <Volume2 size={24} />
-                          <span>Nghe phát âm</span>
+                          <span>{!answered && listeningStatus === 'playing' ? 'Đang phát…' : !answered && listeningStatus === 'failed' ? 'Thử nghe lại' : 'Nghe phát âm'}</span>
                         </button>
+                        {!answered && <p role="status" aria-live="polite" data-testid="quiz-listening-status">
+                          {listeningStatus === 'ready' ? 'Đã nghe xong · chọn đáp án.' : listeningStatus === 'failed' ? 'Chưa phát được âm thanh. Hãy thử nghe lại; chưa tính điểm.' : listeningStatus === 'playing' ? 'Nghe hết âm thanh trước khi trả lời.' : 'Bấm nghe phát âm để mở đáp án.'}
+                        </p>}
                       </div>
                     ) : q.kind === 'context-cloze' && q.clozeSentence ? (
                       <div className="bk-cloze-prompt">
@@ -2255,42 +2401,45 @@ export function LessonSpread({
                           type="text"
                           className={`bk-typing-input ${answered ? (isCorrect ? 'is-ok' : 'is-err') : ''}`}
                           data-testid="input-typing-recall"
-                          aria-label={q.mandatoryTyping || q.atom.readingReview || q.atom.audioReview ? "Gõ chữ hoặc từ đúng" : `Gõ từ hoặc ${meta.phoneticLabel} đúng`}
+                          aria-label={q.mandatoryTyping || !recallReadingAllowed ? "Gõ chữ hoặc từ đúng, giữ nguyên dấu và cách viết" : `Gõ từ hoặc ${meta.phoneticLabel} đúng`}
                           autoComplete="off"
                           autoCapitalize="off"
                           spellCheck={false}
-                          disabled={answered}
+                          disabled={answered || !listeningAnswerReady}
                           lang={meta.bcp47}
                           onCompositionStart={()=>{typingCompositionRef.current=true;}}
                           onCompositionEnd={()=>{typingCompositionRef.current=false;}}
                           onKeyDown={e=>{if(e.nativeEvent.isComposing||e.keyCode===229)e.stopPropagation();}}
                           value={typingAnswer}
-                          placeholder={q.mandatoryTyping || q.atom.readingReview || q.atom.audioReview ? "Gõ chữ hoặc từ đúng..." : `Gõ ${activeLangSpec.nameVi} hoặc ${meta.phoneticLabel}...`}
+                          placeholder={q.mandatoryTyping || !recallReadingAllowed ? "Gõ chữ hoặc từ đúng, giữ nguyên dấu..." : `Gõ ${activeLangSpec.nameVi} hoặc ${meta.phoneticLabel}...`}
                           onChange={(e) => setTypingAnswer(e.target.value)}
                         />
                         <button
                           type="submit"
                           className="bk-mini-btn is-accent"
                           data-testid="btn-submit-typing-recall"
-                          disabled={answered || !typingAnswer.trim()}
+                          disabled={answered || !typingAnswer.trim() || !listeningAnswerReady}
                         >
                           Kiểm tra
                         </button>
                       </form>
+                      {!q.mandatoryTyping && !recallReadingAllowed && <small className="bk-typing-hint-pill">Phiên âm chỉ dùng để gợi nhớ phát âm; khi gõ cần đúng cách viết.</small>}
                       <div className="bk-typing-actions">
                         {!q.mandatoryTyping && !answered && (
                           <button
                             type="button"
                             className="bk-mini-btn"
                             data-testid="btn-typing-hint"
+                            disabled={!listeningAnswerReady}
                             onClick={() => setTypingHintShown(true)}
                           >
-                            <Lightbulb size={13} /> Gợi ý chữ đầu
+                            <Lightbulb size={13} /> Gợi ý mở đầu
                           </button>
                         )}
                         {!q.mandatoryTyping && typingHintShown && !answered && (
                           <span className="bk-typing-hint-pill" data-testid="typing-hint-text">
-                            Mở đầu: <strong>{(isAtomAudioPending(q.atom) ? q.atomId : (q.atom.p || q.atomId)).slice(0, 2)}…</strong> ({q.atomId.length} ký tự)
+                            Mở đầu: <strong>{(recallReadingAllowed && !isAtomAudioPending(q.atom) ? (q.atom.p || q.atomId) : q.atomId).slice(0, 2)}…</strong> ({q.atomId.length} ký tự)
+                            {!recallReadingAllowed && !q.atom.readingReview && !isAtomAudioPending(q.atom) && q.atom.p && <> · Phiên âm: <strong>{q.atom.p.slice(0, 2)}…</strong></>}
                           </span>
                         )}
                       </div>
@@ -2318,7 +2467,7 @@ export function LessonSpread({
                           <button
                             key={opt.value}
                             type="button"
-                            disabled={answered || wasEliminated}
+                            disabled={answered || wasEliminated || !listeningAnswerReady}
                             data-testid={`quiz-opt-${oIdx}`}
                             className={`bk-choice-btn ${isHanziOpt ? 'is-hanzi' : ''} ${stateCls}`}
                             onClick={() => handleSelectQuizOption(opt.value, opt.correct)}
@@ -2433,9 +2582,9 @@ export function LessonSpread({
                 </>
               )}
               <div className="bk-done-secondary">
-                <button type="button" className="bk-mini-btn" onClick={startPractice}>
+                {quizReady?<button type="button" className="bk-mini-btn" onClick={startPractice}>
                   <RotateCcw size={14} /> Ôn lại trang này
-                </button>
+                </button>:quizBlockedControl}
                 <button type="button" className="bk-mini-btn" onClick={onBackToToc}>
                   <List size={14} /> {returnToTopic?'Quay lại chủ đề':'Về Mục lục'}
                 </button>
@@ -2485,6 +2634,7 @@ export function LessonSpread({
           aria-modal="true"
           aria-label="Bảng phím tắt học nhanh"
           data-testid="kbd-shortcut-modal"
+          ref={kbdDialogRef}
           onClick={() => setShowKbdSheet(false)}
         >
           <div className="bk-kbd-card" onClick={(e) => e.stopPropagation()}>
@@ -2494,6 +2644,7 @@ export function LessonSpread({
                 type="button"
                 className="bk-icon-btn"
                 aria-label="Đóng bảng phím tắt"
+                ref={kbdCloseRef}
                 onClick={() => setShowKbdSheet(false)}
               >
                 <X size={15} />

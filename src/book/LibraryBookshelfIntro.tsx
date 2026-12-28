@@ -6,6 +6,7 @@ import { playPageFlipSound } from '../core/pageSound';
 import { withBase } from '../core/assetUrl';
 import { LANGUAGE_REGISTRY } from '../core/languageRegistry';
 import { ANTIQUE_ARCHIVE, ANTIQUE_ARTWORK, AntiqueSeam, AntiqueSpineDecor, fallbackArtwork, showArtwork, type AntiqueBinding } from './antiqueArtwork';
+import { touchDragIntent, nearestReadableTouchYaw } from './shelfTouchGesture';
 import './mocThuExperience.css';
 
 export interface ShelfBookMeta {
@@ -89,7 +90,7 @@ export function LibraryBookshelfIntro({
   const [rearRequestedFor, setRearRequestedFor] = useState<LangId | null>(null);
   const [rotation, setRotation] = useState({ yaw: -24, pitch: 5 });
   const [isDragging, setIsDragging] = useState(false);
-  const drag = useRef<{ id: number; x: number; y: number; yaw: number; pitch: number; moved: boolean } | null>(null);
+  const drag = useRef<{ id: number; x: number; y: number; yaw: number; pitch: number; moved: boolean; touch: boolean } | null>(null);
   const dragEndedAt = useRef(0);
   const touchIntent = useRef<{ id: number; key: string; x: number; y: number; moved?: boolean } | null>(null);
   const bookDoubleTouch = useRef(new Map<string, { id: number; until: number }>());
@@ -147,13 +148,29 @@ export function LibraryBookshelfIntro({
   };
   const dragStart = (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (!dimensional || busy.current || e.button !== 0 || e.isPrimary === false || drag.current) return;
-    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, ...rotation, moved: false };
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    const touch = e.pointerType === 'touch';
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, ...rotation, moved: false, touch };
+    // Touch begins without explicit capture: vertical scrolling stays native.
+    // Mouse retains free rotation and its existing immediate capture.
+    if (!touch) e.currentTarget.setPointerCapture?.(e.pointerId);
   };
   const dragMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
     const d = drag.current;
-    if (!d || d.id !== e.pointerId) return;
+    if (!dimensional || busy.current || !d || d.id !== e.pointerId) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (d.touch) {
+      if (!d.moved) {
+        const intent = touchDragIntent(dx, dy);
+        if (intent === 'vertical') { drag.current = null; dragEndedAt.current = Date.now(); return; }
+        if (intent !== 'horizontal') return;
+        d.moved = true;
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      }
+      // A phone swipe must not tilt the book out of its readable geometry.
+      setIsDragging(true);
+      setRotation({ yaw: d.yaw + dx * .75, pitch: 5 });
+      return;
+    }
     if (Math.abs(dx) + Math.abs(dy) > 5) {
       d.moved = true;
       setIsDragging(true);
@@ -162,9 +179,13 @@ export function LibraryBookshelfIntro({
   };
   const dragStop = (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (!drag.current || drag.current.id !== e.pointerId) return;
-    if (drag.current.moved) dragEndedAt.current = Date.now();
+    const d = drag.current;
+    if (d.moved) dragEndedAt.current = Date.now();
     drag.current = null;
     setIsDragging(false);
+    // Do not leave a touch user facing only a narrow edge; show the nearest
+    // readable outer cover. Desktop free rotation is deliberately unchanged.
+    if (d.touch && d.moved) setRotation(v => ({ yaw: nearestReadableTouchYaw(v.yaw), pitch: 5 }));
     if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
   };
   const beginTouch = (e: ReactPointerEvent<HTMLButtonElement>, key: string) => {
@@ -258,7 +279,7 @@ export function LibraryBookshelfIntro({
               onPointerDown={(e) => {markBookPointer(e, 'hero', true); dragStart(e);}} onPointerMove={dragMove}
               onPointerUp={(e) => {markBookPointer(e, 'hero', false); dragStop(e);}}
               onPointerCancel={(e) => {markBookPointer(e, 'hero', false); dragStop(e);}}
-              onLostPointerCapture={(e) => {markBookPointer(e, 'hero', false); dragStop(e);}}
+              onLostPointerCapture={(e) => {if (e.target !== e.currentTarget) return; markBookPointer(e, 'hero', false); dragStop(e);}}
               onKeyDown={(e) => {
                 if (!dimensional) return;
                 if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); rotate(e.key === 'ArrowRight' ? 25 : -25); }

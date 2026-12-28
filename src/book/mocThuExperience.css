@@ -249,7 +249,7 @@
 .mt-showcase:after {background:linear-gradient(115deg,#e6d3a530,transparent 34%,transparent 65%,#102e2630);}
 .mt-stage-name {font-size:clamp(86px,13vw,164px);color:#ead9b314;right:22px;}
 .mt-plate {width:min(76%,350px);opacity:.48;}
-.mt-tome {--mt-depth:34px;width:clamp(188px,21vw,259px);transform:translateY(-11px);touch-action:none;user-select:none;cursor:grab;}
+.mt-tome {--mt-depth:34px;width:clamp(188px,21vw,259px);transform:translateY(-11px);touch-action:pan-y;user-select:none;cursor:grab;}
 .mt-tome:active:not(:disabled) {transform:translateY(-11px);}
 .mt-showcase.is-dragging .mt-tome {cursor:grabbing;}
 .mt-showcase.is-dragging .mt-tome-model {transition:none;}
@@ -671,3 +671,108 @@
 .mt-antique-library :is(.mt-tome-top,.mt-tome-bottom) {border-radius:2px 1px 2px 3px;box-shadow:inset 0 1px 4px #73543144;background-image:radial-gradient(ellipse at 13% 48%,#9b774c38,transparent 48%),linear-gradient(110deg,#805a3653,transparent 41%,#573d2d48),repeating-linear-gradient(0deg,#ae946e 0 1px,#e2cb9e 1px 2.2px,#cfb58b 2.2px 3.9px,#ecdbaf 3.9px 5px);}
 @media (max-width:650px) {.mt-antique-library .mt-stage-caption {padding:3px 7px;}}
 @media (prefers-reduced-motion:reduce) {:is(.mt-antique-library,.mt-antique-cover-desk) .mt-antique-seam i {transition:none!important;animation:none!important;}}
+
+/* Mobile: native vertical reading scroll and a direct path to all eight editions. */
+@media (max-width: 900px) {
+  .mt-antique-library .mt-header { flex-wrap: wrap; row-gap: 0; }
+  .mt-antique-library .mt-header-nav { display: inline-flex; order: 3; flex: 1 0 100%; justify-content: center; min-height: 44px; padding: 4px 8px; }
+}
+
+/* Editorial reading spread: less competing chrome, clear hierarchy, and an
+   intentional center of gravity for short practice cards. Keep book/art intact. */
+.bk-app .bk-spread:not(.is-lesson) .bk-lesson-row {
+  display:grid;grid-template-columns:minmax(36px,max-content) minmax(0,1fr) max-content;
+  gap:10px;min-height:50px;padding:8px 10px;align-items:center;
+}
+.bk-app .bk-spread:not(.is-lesson) .bk-lesson-num {
+  min-width:36px;font-variant-numeric:tabular-nums;letter-spacing:.02em;
+}
+.bk-app .bk-spread:not(.is-lesson) .bk-lesson-main {
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;
+}
+.bk-app .bk-spread:not(.is-lesson) .bk-lesson-words,
+.bk-app .bk-spread:not(.is-lesson) .bk-lesson-gloss {
+  max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.42;
+}
+.bk-app .bk-spread:not(.is-lesson) .bk-lesson-words[lang='vi'] {
+  font-family:var(--font-ui);font-size:13px;font-weight:700;
+}
+.bk-app .bk-spread:not(.is-lesson) .bk-lesson-gloss {margin-top:0;font-size:12px;line-height:1.45;}
+.bk-app .bk-spread:not(.is-lesson) .bk-lesson-status {
+  border:1px solid var(--pg-rule-strong);padding:5px 8px;border-radius:999px;
+  max-width:145px;white-space:normal;line-height:1.3;justify-content:center;font-size:11px;text-align:center;
+}
+.bk-app .bk-spread:not(.is-lesson) .bk-lesson-row.is-active .bk-lesson-status {
+  border-color:var(--bk-accent);font-weight:800;
+}
+/* Locked TOC rows remain clickable to explain the prerequisite. Do not
+   dim small readable text via whole-row opacity. Solid theme paper gives
+   the reason and lock status the same reliable contrast in all three tones. */
+.bk-app .bk-spread:not(.is-lesson) .bk-lesson-row.is-locked {
+  opacity:1;background:var(--pg-base);border-color:var(--pg-rule);
+}
+.bk-app .bk-spread:not(.is-lesson) .bk-lesson-row.is-locked:hover {
+  background:var(--pg-mid);border-color:var(--pg-rule-strong);
+}
+.bk-app .bk-spread:not(.is-lesson) .bk-lesson-row.is-locked .bk-lesson-num,
+.bk-app .bk-spread:not(.is-lesson) .bk-lesson-row.is-locked .bk-lesson-words,
+.bk-app .bk-spread:not(.is-lesson) .bk-lesson-row.is-locked .bk-lesson-gloss {
+  color:var(--bk-ink-muted);
+}
+.bk-app .bk-spread:not(.is-lesson) .bk-lesson-row.is-locked .bk-lesson-status {
+  color:var(--bk-ink-soft);
+}
+/* One visible route notice stays separate from an individual clip's verified
+   limitations. The latter remain intact; they must never be hidden. */
+.bk-app .bk-page .bk-audio-source-note,.bk-app .bk-lesson-tools .bk-audio-source-note {
+  display:block;font-size:12px;line-height:1.55;color:var(--bk-ink-muted);
+  margin:0;padding:3px 0 3px 9px;border-left:2px solid var(--pg-rule-strong);overflow-wrap:anywhere;
+}
+.bk-app .bk-audio-source-note strong {font-weight:700;color:var(--bk-ink);}
+.bk-app .bk-audio-source-note a {color:var(--bk-accent);text-underline-offset:2px;}
+.bk-app .bk-spread.is-lesson .bk-word-tab:disabled {
+  border-style:dashed;border-color:var(--pg-rule-strong);background:var(--bk-paper-2);
+  cursor:not-allowed;opacity:1;color:var(--bk-ink-muted);
+}
+.bk-app .bk-spread.is-lesson .bk-word-tab:disabled .bk-word-tab-hz {
+  font-family:var(--font-ui);font-size:14px;font-weight:650;color:var(--bk-ink-muted);
+}
+.bk-app .bk-spread.is-lesson .bk-word-tab-lock {
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  color:var(--bk-ink-muted);font-family:var(--font-ui);font-size:11px;line-height:1.25;
+}
+.bk-app .bk-spread.is-lesson .bk-audio-controls button:disabled {
+  opacity:1;border-style:dashed;background:var(--bk-paper-2);color:var(--bk-ink-muted);cursor:not-allowed;
+}
+.bk-app .bk-spread.is-lesson .bk-learn-prompt .bk-paper-btn,
+.bk-app .bk-spread.is-lesson .bk-learn-fasttrack .bk-more-toggle {min-height:44px;}
+.bk-app .bk-spread.is-lesson .bk-learn-fasttrack {
+  border-top:1px solid var(--pg-rule-strong);padding-top:10px;
+}
+.bk-app .bk-spread.is-lesson .bk-learn-fasttrack .bk-more-toggle:disabled {
+  opacity:1;color:var(--bk-ink-muted);text-decoration:none;font-weight:600;
+}
+.bk-app .bk-spread.is-lesson .bk-ready-title {line-height:1.18;overflow-wrap:anywhere;}
+.bk-app .bk-spread.is-lesson .bk-learn-prompt p {line-height:1.55;}
+.bk-app .bk-spread.is-lesson .bk-lock-choices .bk-choice-btn {min-height:52px;}
+@media (min-width:1101px) {
+  .bk-app .bk-desk.is-open .bk-spread.is-lesson .bk-practice-ready[data-testid='phase-learn'] {
+    justify-content:safe center;padding-block:clamp(12px,2vh,24px);
+  }
+  .bk-app .bk-desk.is-open .bk-spread.is-lesson .bk-practice-ready[data-testid='phase-learn'] .bk-ready-card {
+    padding:clamp(20px,2.6vw,34px);gap:clamp(14px,1.9vh,20px);
+    border-top:2px solid var(--bk-accent);box-shadow:0 7px 20px rgba(30,24,18,.07);
+  }
+}
+@media (max-width:650px) {
+  .bk-app .bk-spread:not(.is-lesson) .bk-lesson-row {
+    grid-template-columns:minmax(32px,max-content) minmax(0,1fr) minmax(0,max-content);
+    padding:8px 6px;gap:7px;min-height:50px;
+  }
+  .bk-app .bk-spread:not(.is-lesson) .bk-lesson-num {min-width:32px;}
+  .bk-app .bk-spread:not(.is-lesson) .bk-lesson-status {max-width:100px;padding:4px 5px;}
+  .bk-app .bk-spread.is-lesson .bk-word-tab-lock {font-size:11px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .bk-app .bk-lesson-row,.bk-app .bk-word-tab,.bk-app .bk-learn-fasttrack .bk-more-toggle {transition:none!important;}
+}

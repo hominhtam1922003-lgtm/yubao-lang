@@ -9323,3 +9323,14 @@ opacity: 0.13;
   .bk-placement-goal { min-height:60px; }
   .bk-placement-card { padding:10px; }
 }
+
+@media (max-width: 360px) {
+  .bk-app .bk-index-row { gap: 6px; align-items: center; }
+  .bk-app .bk-index-label { min-width: 0; flex: 1 1 auto; white-space: normal; overflow-wrap: anywhere; }
+  .bk-app .bk-index-dots { min-width: 0; flex: 0 1 12px; margin: 0 1px 3px; }
+  .bk-app .bk-index-meta { min-width: 0; max-width: 40%; flex: 0 1 auto; white-space: normal; overflow-wrap: anywhere; text-align: right; }
+}
+@media (max-width: 900px) {
+  .bk-app .bk-quick-search input { min-height: 44px; padding-block: 0; }
+  .bk-app .bk-lesson-row { min-height: 44px; }
+}
