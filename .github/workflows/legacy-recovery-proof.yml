@@ -63,4 +63,29 @@ jobs:
           }
           console.log('Ephemeral disabled/configured portal source and config identities verified; no real backend request.');
           JS
-      # Deliberately no artifact upload, deployment, Firebase access, or release permission.
+      - name: Verify old password endpoint reachability without any learner credentials
+        env:
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          const key=process.env.VITE_FIREBASE_API_KEY||'';
+          if(process.env.VITE_FIREBASE_PROJECT_ID!=='baobao-b23ad'||!/^AIza[A-Za-z0-9_-]{35}$/.test(key))process.exit(1);
+          const url='https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+encodeURIComponent(key);
+          for(const [label,origin] of [['preview','https://6ddc6e4e.yubao-lang-mirror.pages.dev'],['canonical','https://yubao.online'],['no-referrer','']]){
+            try{
+              const headers={'Content-Type':'application/json'};
+              if(origin){headers.Origin=origin;headers.Referer=origin+'/';}
+              // Empty JSON contains no email/password and cannot identify, sign into, or create a user.
+              const res=await fetch(url,{method:'POST',headers,body:'{}',redirect:'error',signal:AbortSignal.timeout(10000)});
+              const data=await res.json().catch(()=>({}));
+              const msg=String(data.error?.message||'');
+              const allowed=new Set(['MISSING_EMAIL','MISSING_PASSWORD','INVALID_EMAIL','INVALID_ARGUMENT','PERMISSION_DENIED','API_KEY_INVALID','OPERATION_NOT_ALLOWED']);
+              const code=allowed.has(msg)?msg:allowed.has(data.error?.status)?data.error.status:'OTHER';
+              const reasons=(data.error?.details||[]).map(d=>d.reason).filter(x=>['ACCESS_DENIED','API_KEY_HTTP_REFERRER_BLOCKED','API_KEY_SERVICE_BLOCKED','API_KEY_INVALID'].includes(x));
+              console.log(label,res.status,code,reasons.join(','));
+            }catch{console.log(label,'NETWORK_UNAVAILABLE');}
+          }
+          JS
+      # Deliberately no artifact upload, deployment, valid credential use, or release permission.
