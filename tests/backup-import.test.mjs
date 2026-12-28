@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {build,transform} from 'esbuild';
 import {readFileSync} from 'node:fs';
-const bundle=await build({stdin:{contents:"export * from './src/core/backupImport';export {storageKeyForLang,setActiveProgressProfileId,getActiveProgressProfileId,loadProgress} from './src/core/worldStore';export * from './src/core/storageOwner';export {describeAuthStorage,accountSyncFailureMessage,syncProgressToAccount,registerAccount} from './src/core/authClient';",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
-const {parseProgressBackup,applyScopedBackup,captureProgressBackup,loadProgress,getStorageOwnerRevision,getActiveProgressProfileId,storageKeyForLang,MAX_PROGRESS_BACKUP_BYTES,setActiveProgressProfileId,describeAuthStorage,accountSyncFailureMessage,syncProgressToAccount,registerAccount,setStorageOwner}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
+const bundle=await build({stdin:{contents:"export * from './src/core/backupImport';export {storageKeyForLang,setActiveProgressProfileId,getActiveProgressProfileId,loadProgress} from './src/core/worldStore';export * from './src/core/storageOwner';export {describeAuthStorage,accountSyncFailureMessage,syncProgressToAccount,registerLocalAccountFixture} from './src/core/authClient';",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
+const {parseProgressBackup,applyScopedBackup,captureProgressBackup,loadProgress,getStorageOwnerRevision,getActiveProgressProfileId,storageKeyForLang,MAX_PROGRESS_BACKUP_BYTES,setActiveProgressProfileId,describeAuthStorage,accountSyncFailureMessage,syncProgressToAccount,registerLocalAccountFixture,setStorageOwner}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const zh={profileId:'default',lang:'zh'},en={profileId:'default',lang:'en'},child={profileId:'qa-child',lang:'zh'};
 const snapshot=(id='一',xp=30,lesson='zh:r1:t1:u1')=>({verifiedAtoms:[id],completedLessonIds:[lesson],xp,provisionalAtoms:[],demotedAtoms:[],bookmarkedAtoms:[],blitzRings:[],fsrsDueByAtom:{},activeDates:['2026-12-26'],todayDate:'2026-12-26',todayLessons:1,todayCompletedIds:[lesson]});
 const legacy=(context=zh,progress=snapshot())=>({profile:{...context,name:'QA'},progress});
@@ -106,7 +106,7 @@ test('local vault sync verifies persisted bytes and never returns true on quota 
 test('local account registration does not claim success or open a session when storage rejects vault',async()=>{
  const storage=store();globalThis.localStorage=storage;setActiveProgressProfileId('default');const set=storage.setItem;
  storage.setItem=(k,v)=>{if(k==='moc-thu-auth-vault-v1')throw Error('quota');set(k,v)};
- const res=await registerAccount({name:'QA Fixture',email:'qa-test@example.test',password:'QaPass123!'});
+ const res=await registerLocalAccountFixture({name:'QA Fixture',email:'qa-test@example.test',password:'QaPass123!'});
  assert.equal(res.ok,false);assert.match(res.error,/Không lưu được tài khoản trên trình duyệt/);
  assert.equal(storage.getItem('moc-thu-auth-active-v1'),null);
 });

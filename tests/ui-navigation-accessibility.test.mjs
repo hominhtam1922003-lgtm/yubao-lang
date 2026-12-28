@@ -48,7 +48,11 @@ test('Public introduction reflects actual local-only website and three-part self
  assert.match(readme,/không phải đề thi quốc tế hoặc chứng nhận năng lực/);
  assert.match(readme,/không đồng bộ giữa các thiết bị/);assert.match(readme,/không phải tính năng đang hoạt động trên website tĩnh hiện tại/);
  assert.doesNotMatch(readme,/0,00%|4 kỹ năng|Chứng nhận nội bộ|tương tác chính thức/);
- for(const view of [cover,toc]) {assert.match(view,/placeholder="tenban@example\.com"/);assert.doesNotMatch(view,/placeholder="tenban@mocthu\.vn"/);}
+ assert.match(cover,/placeholder="tenban@example\.com"/);
+ for(const view of [cover,toc])assert.doesNotMatch(view,/placeholder="tenban@mocthu\.vn"/);
+ assert.doesNotMatch(toc,/profile-input-email|Email \(tùy chọn\)/);
+ assert.match(toc,/profile-account-email/);
+ assert.match(toc,/\{authSession\.user\.email\}/);
  assert.match(toc,/audit: 'Thống kê kho học liệu'/);
 });
 

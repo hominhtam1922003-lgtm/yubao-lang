@@ -6,7 +6,7 @@ const code=await build({stdin:{contents:"export * from './src/core/storageOwner'
 const m=await import('data:text/javascript;base64,'+Buffer.from(code.outputFiles[0].text).toString('base64'));
 let data;function reset(){data=new Map;globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k),get length(){return data.size},key:i=>[...data.keys()][i]??null};m.setActiveProgressProfileId('default');m.initializeStorageOwner();}
 function activate(st){m.setStorageOwner(st.user?{mode:st.mode,id:st.user.id}:null);m.setActiveProgressProfileId('default');if(st.user)m.restoreLocalVaultProgress(st.syncedProgressByLang,st.syncedProgress);}
-const signup=async(name,migrateGuestProgress=false)=>{const result=await m.registerAccount({name,email:name.toLowerCase()+'@fixture.test',password:'Fixture1234',migrateGuestProgress});assert.equal(result.ok,true,result.error);activate(result.session);return result.session;};
+const signup=async(name,migrateGuestProgress=false)=>{const result=await m.registerLocalAccountFixture({name,email:name.toLowerCase()+'@fixture.test',password:'Fixture1234',migrateGuestProgress});assert.equal(result.ok,true,result.error);activate(result.session);return result.session;};
 const login=async(name)=>{const result=await m.loginAccount({email:name.toLowerCase()+'@fixture.test',password:'Fixture1234'});assert.equal(result.ok,true,result.error);activate(result.session);return result.session;};
 const logout=async()=>{assert.equal(await m.logoutAccount(),true);activate({user:null,mode:'local-pbkdf2'});};
 const xp=(v,lang='zh')=>m.saveProgress({...m.loadProgress(lang),xp:v},lang);
@@ -58,4 +58,18 @@ test('server sync captured before identity switch rejects stale response and que
   t.setStorageOwner({mode:'server-httponly',id:'B'});release();
   assert.equal(await one,false);assert.equal(await two,false);assert.equal(requests.length,1);assert.equal(requests[0].body.expectedUserId,'A');
  }finally{globalThis.fetch=realFetch}
+});
+
+test('static production registration is fail-closed even with valid email/password, no app-visible duplicate or storage change',async()=>{
+ reset();xp(44);const before=[...data];const params={name:'Fixture A',email:'prior@example.invalid',password:'Fixture1234',migrateGuestProgress:true};
+ const result=await m.registerAccount(params);
+ assert.equal(m.accountRegistrationAvailable(),false);assert.equal(result.ok,false);
+ assert.match(result.error,/Tạm dừng tạo tài khoản mới/);assert.deepEqual([...data],before);
+ // Only the Node fixture can establish a historical local row for testing old accounts.
+ const existing=await m.registerLocalAccountFixture(params);assert.equal(existing.ok,true);
+ activate(existing.session);xp(90);await logout();const snapshot=[...data];
+ assert.equal((await m.registerAccount(params)).ok,false);assert.deepEqual([...data],snapshot);
+ const noPassword=await m.loginAccount({email:params.email,password:''});assert.equal(noPassword.ok,false);
+ const verified=await m.loginAccount({email:params.email,password:params.password});assert.equal(verified.ok,true);
+ activate(verified.session);assert.equal(m.loadProgress('zh').xp,90);
 });

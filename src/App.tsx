@@ -177,6 +177,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   }, []);
 
   const [view, setView] = useState<AppView>(() => (profile.bookOpened ? profile.resumeOnReload&&profile.lastLessonId?'lesson':'toc' : 'shelf'));
+  const [coverAuthRequested,setCoverAuthRequested]=useState(false);
   const liveViewRef = useRef(view);
   liveViewRef.current = view;
   const [tocPanel, setTocPanel] = useState<TocPanel>(()=>profile.bookOpened&&!profile.resumeOnReload&&readTopicResume(profile.profileId,profile.lang)?'themes':'chapters');
@@ -424,6 +425,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   const ageSpec = getAgeGroupSpec(profile.ageGroup);
 
   const handlePickBookFromShelf = (lang: LangId) => {
+    setCoverAuthRequested(false);
     setReplayMode(false);
     clearTopicRoute(profile.profileId,profile.lang,ownerRevision);
     setTopicGoal(null);setPathwayContext(null);
@@ -435,6 +437,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   };
 
   const handleBackToShelf = () => {
+    setCoverAuthRequested(false);
     clearTopicRoute(profile.profileId,profile.lang,ownerRevision);
     setTopicGoal(null);setPathwayContext(null);
     stopHanziAudio();
@@ -472,12 +475,18 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
   };
 
   const handleCloseBook = () => {
+    setCoverAuthRequested(false);
     clearTopicRoute(profile.profileId,profile.lang,ownerRevision);
     setTopicGoal(null);setPathwayContext(null);
     stopHanziAudio();
     refreshShelfSummaries();
     updateProfile({ bookOpened: false,resumeOnReload:false });
     setView('cover');
+  };
+
+  const handleOpenAccount = () => {
+    handleCloseBook();
+    setCoverAuthRequested(true);
   };
 
   const handleOpenLesson = (lesson: CompiledLesson, dir: 'next' | 'prev' = 'next', goal = topicGoal, replay = false, wordId: string | null = null, restartTeaching = false, pathway:TopicPathwayContext|null=null) => {
@@ -905,6 +914,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
                 onToggleAmbiance={handleToggleAmbiance}
                 onBackToShelf={handleBackToShelf}
                 onOpenBook={handleOpenBookFromCover}
+                openAccount={coverAuthRequested}
               />
             </div>
           ) : (
@@ -1003,6 +1013,7 @@ function StudyApp({initialSession,onSessionChange}:{initialSession:AuthSessionSt
                         onResetProgress={handleResetProgress}
                         onEraseAllData={handleEraseAllData}
                         onCloseBook={handleCloseBook}
+                        onOpenAccount={handleOpenAccount}
                         onReturnToShelf={handleBackToShelf}
                         onToggleFoley={handleToggleFoley}
                         onToggleAmbiance={handleToggleAmbiance}

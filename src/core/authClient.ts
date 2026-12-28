@@ -430,12 +430,18 @@ export async function checkAuthSession(): Promise<AuthSessionState> {
   }
 }
 
+export const REGISTRATION_UNAVAILABLE = 'Tạm dừng tạo tài khoản mới để tránh trùng tài khoản. Nếu đã học trên web Yubao cũ (Firebase), đừng tạo lại tài khoản hoặc xóa dữ liệu; đang kết nối khôi phục. Tài khoản Mộc Thư trên máy này vẫn đăng nhập được.';
+export function accountRegistrationAvailable():boolean { return serverApiEnabled(); }
+
 export async function registerAccount(params: {
   name: string;
   email: string;
   password: string;
   migrateGuestProgress?:boolean;
 }): Promise<{ ok: true; session: AuthSessionState } | { ok: false; error: string }> {
+  // Static deployments cannot verify global email ownership or uniqueness.
+  // Do not create a second, empty account for the same email on a new device.
+  if(!accountRegistrationAvailable())return {ok:false,error:REGISTRATION_UNAVAILABLE};
   if(!isGuestStorageOwner())return {ok:false,error:'Hãy đăng xuất tài khoản hiện tại trước.'};
   const revision=getStorageOwnerRevision();
   if(getActiveProgressProfileId()!=='default')return {ok:false,error:'Hãy chuyển về hồ sơ chính để tạo tài khoản.'};
@@ -459,7 +465,26 @@ export async function registerAccount(params: {
     if(allProg)await tryServerJson('/api/progress',{method:'PUT',body:JSON.stringify({expectedUserId:srv.data.user.id,progressByLang:allProg})});
     return {ok:true,session:{user:srv.data.user,mode:'server-httponly',syncedProgressByLang:allProg}};
   }
-  if(serverApiEnabled())return {ok:false,error:'Máy chủ chưa kết nối. Hãy thử lại; không tạo tài khoản khác trên máy.'};
+  return {ok:false,error:'Máy chủ chưa kết nối. Hãy thử lại; không tạo tài khoản khác trên máy.'};
+}
+
+// Historical local enrollment is exercised only by synthetic fixtures, not
+// reachable through registerAccount/UI. Keep old vault migration tests intact.
+export async function registerLocalAccountFixture(params: {
+  name: string;
+  email: string;
+  password: string;
+  migrateGuestProgress?:boolean;
+}): Promise<{ ok: true; session: AuthSessionState } | { ok: false; error: string }> {
+  if(typeof window!=='undefined')return {ok:false,error:REGISTRATION_UNAVAILABLE};
+  if(!isGuestStorageOwner())return {ok:false,error:'Hãy đăng xuất tài khoản hiện tại trước.'};
+  const revision=getStorageOwnerRevision();
+  if(getActiveProgressProfileId()!=='default')return {ok:false,error:'Hãy chuyển về hồ sơ chính để tạo tài khoản.'};
+  const err = validateAccountInputs({ ...params, requireName: true });
+  if (err) return { ok: false, error: err };
+
+  const cleanName = params.name.trim();
+  const cleanEmail = params.email.trim().toLowerCase();
 
   const guestCurrent=()=>revision===getStorageOwnerRevision()&&isGuestStorageOwner()&&getActiveProgressProfileId()==='default'&&localStorage.getItem(ACTIVE_SESSION_KEY)===null;
   let initial:LocalVaultCapture;

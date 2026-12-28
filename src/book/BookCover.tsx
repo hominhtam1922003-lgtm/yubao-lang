@@ -25,6 +25,8 @@ import {
 import {
   loginAccount,
   registerAccount,
+  accountRegistrationAvailable,
+  REGISTRATION_UNAVAILABLE,
   describeAuthStorage,
   type AuthSessionState,
 } from '../core/authClient';
@@ -46,6 +48,7 @@ interface BookCoverProps {
   onToggleAmbiance: () => void;
   onBackToShelf: () => void;
   onOpenBook: () => void;
+  openAccount?: boolean;
 }
 
 export function BookCover({
@@ -61,16 +64,18 @@ export function BookCover({
   onToggleAmbiance,
   onBackToShelf,
   onOpenBook,
+  openAccount = false,
 }: BookCoverProps) {
   const [authTab, setAuthTab] = useState<'trial' | 'account'>(
-    authSession.user || profile.authMode === 'account' ? 'account' : 'trial',
+    openAccount || authSession.user || profile.authMode === 'account' ? 'account' : 'trial',
   );
-  const [accountAction, setAccountAction] = useState<'login' | 'register'>('register');
+  const [accountAction, setAccountAction] = useState<'login' | 'register'>('login');
+  const registrationAvailable = accountRegistrationAvailable();
   // A signed-in session is always account-scoped, even if an old rendered tab state says trial.
   const effectiveAuthTab=authSession.user?'account':authTab;
   const accountActionPending=effectiveAuthTab==='account'&&!authSession.user;
   const [nameInput, setNameInput] = useState(authSession.user?.name || profile.name);
-  const [emailInput, setEmailInput] = useState(authSession.user?.email || profile.email);
+  const [emailInput, setEmailInput] = useState(authSession.user?.email || '');
   const [passwordInput, setPasswordInput] = useState('');
   const [migrateGuestProgress,setMigrateGuestProgress]=useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -111,6 +116,17 @@ export function BookCover({
         return;
       }
 
+      // A missing password never reaches auth or falls back to guest mode.
+      if (accountAction === 'register' && !registrationAvailable) {
+        setFormError(REGISTRATION_UNAVAILABLE);
+        return;
+      }
+      if (!passwordInput.trim()) {
+        setFormError('Vui lòng nhập mật khẩu để đăng nhập tài khoản.');
+        setErrorField('password');
+        passwordRef.current?.focus();
+        return;
+      }
       setAuthBusy(true);
       try {
         const res =
@@ -315,11 +331,12 @@ export function BookCover({
                       className={authTab === 'trial' ? 'is-active' : ''}
                       onClick={() => {
                         setAuthTab('trial');
+                        setPasswordInput('');
                         setFormError('');
                         setErrorField(null);
                       }}
                     >
-                      <BookOpen size={15} /> Đọc ngay
+                      <BookOpen size={15} /> Đọc không đăng nhập
                     </button>
                     <button
                       type="button"
@@ -329,6 +346,7 @@ export function BookCover({
                       className={authTab === 'account' ? 'is-active' : ''}
                       onClick={() => {
                         setAuthTab('account');
+                        setAccountAction('login');
                         setFormError('');
                         setErrorField(null);
                       }}
@@ -356,7 +374,10 @@ export function BookCover({
                             aria-selected={accountAction === 'register'}
                             className={accountAction === 'register' ? 'is-active' : ''}
                             data-testid="subtab-register"
+                            disabled={!registrationAvailable}
+                            aria-describedby={!registrationAvailable ? 'registration-unavailable' : undefined}
                             onClick={() => {
+                              if(!registrationAvailable)return;
                               setAccountAction('register');
                               setFormError('');
                               setErrorField(null);
@@ -380,6 +401,14 @@ export function BookCover({
                           </button>
                         </div>
 
+                        {!registrationAvailable && (
+                          <p id="registration-unavailable" className="bk-privacy-note" data-testid="registration-unavailable">
+                            {REGISTRATION_UNAVAILABLE}
+                          </p>
+                        )}
+                        {authSession.mode==='local-pbkdf2' && (
+                          <p className="bk-privacy-note">Đăng nhập bằng email và mật khẩu Mộc Thư đã đặt trên chính trình duyệt này, không phải mật khẩu Gmail hoặc đăng nhập Google. Không đồng bộ sang máy khác.</p>
+                        )}
                         <div
                           className="bk-ex-fields"
                           onKeyDown={(e) => {
@@ -420,7 +449,8 @@ export function BookCover({
                               id="cover-learner-email"
                               name="email"
                               type="email"
-                              autoComplete="email"
+                              required
+                              autoComplete="username"
                               value={emailInput}
                               data-testid="input-email"
                               aria-invalid={errorField === 'email'}
@@ -442,6 +472,7 @@ export function BookCover({
                                 ref={passwordRef}
                                 id="cover-learner-password"
                                 name="password"
+                                required
                                 type={showPassword ? 'text' : 'password'}
                                 autoComplete={accountAction === 'register' ? 'new-password' : 'current-password'}
                                 value={passwordInput}
@@ -470,7 +501,7 @@ export function BookCover({
                           </label>
                           {accountAction==='register'&&<label className="bk-field-paper is-full">
                             <span><input type="checkbox" data-testid="migrate-guest-progress" checked={migrateGuestProgress}
-                              onChange={e=>setMigrateGuestProgress(e.target.checked)} /> Chuyển tiến độ học thử của tôi vào tài khoản mới (tùy chọn)</span>
+                              onChange={e=>setMigrateGuestProgress(e.target.checked)} /> Chuyển tiến độ học thử của tôi vào tài khoản mới (tùy chọn; nếu bỏ chọn, tài khoản bắt đầu từ 0, tiến độ học thử vẫn lưu riêng)</span>
                           </label>}
                         </div>
                         <div className="bk-auth-sec-note">
@@ -481,7 +512,7 @@ export function BookCover({
                   ) : (
                     <div className="bk-ex-trial-note">
                       <UserRound size={15} />
-                      <span>Tiến độ lưu trực tiếp trên thiết bị này.</span>
+                      <span>Không đăng nhập tài khoản. Tiến độ học thử lưu riêng trên trình duyệt này; không đồng bộ sang thiết bị khác.</span>
                     </div>
                   )}
 

@@ -84,6 +84,7 @@ import { StudyAudioPlayer, type StudyAudioPlayerHandle } from './StudyAudioPlaye
 import { AudioRateSelect } from './AudioRateSelect';
 import { CatalogAudioNotice } from './CatalogAudioNotice';
 import { MAX_PROGRESS_BACKUP_BYTES, type captureProgressBackup } from '../core/backupImport';
+import { LocalRecoveryPanel } from './LocalRecoveryPanel';
 
 export type TocPanel = 'chapters' | 'themes' | 'atlas' | 'review' | 'exam' | 'search' | 'blitz' | 'audit' | 'profile' | 'placement';
 
@@ -118,6 +119,7 @@ interface TableOfContentsSpreadProps {
   onResetProgress: () => void;
   onEraseAllData: () => void;
   onCloseBook: () => void;
+  onOpenAccount?: () => void;
   onReturnToShelf: () => void;
   onToggleFoley: () => void;
   onToggleAmbiance: () => void;
@@ -158,6 +160,7 @@ export function TableOfContentsSpread({
   onResetProgress,
   onEraseAllData,
   onCloseBook,
+  onOpenAccount = onCloseBook,
   onReturnToShelf,
   onToggleFoley,
   onToggleAmbiance,
@@ -223,7 +226,6 @@ export function TableOfContentsSpread({
 
   // Profile inline form & mobile right-page scroll target
   const [editName, setEditName] = useState(profile.name);
-  const [editEmail, setEditEmail] = useState(profile.email);
   const [confirmReset, setConfirmReset] = useState<'choose' | ResetIntent | null>(null);
   const [profileSection, setProfileSection] = useState<'summary' | 'settings'>('summary');
   const rightPageRef = useRef<HTMLElement | null>(null);
@@ -231,8 +233,7 @@ export function TableOfContentsSpread({
   // Sync profile edit fields whenever active family profile or auth session changes
   useEffect(() => {
     setEditName(profile.name);
-    setEditEmail(profile.email);
-  }, [profile.profileId, profile.name, profile.email]);
+  }, [profile.profileId, profile.name]);
 
   // Reset book-scoped UI state cleanly whenever switching to another language book
   useEffect(() => {
@@ -623,19 +624,12 @@ export function TableOfContentsSpread({
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanName = editName.trim();
-    const cleanEmail = editEmail.trim();
     if (cleanName.length < 2) {
       onNotify('Tên hiển thị cần ít nhất 2 ký tự.');
       return;
     }
-    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      onNotify('Email chưa đúng định dạng.');
-      return;
-    }
-    onUpdateProfile({
-      name: cleanName,
-      email: cleanEmail,
-    });
+    // Only display name is editable; email belongs to the authenticated identity.
+    onUpdateProfile({ name: cleanName });
     onNotify('Đã lưu hồ sơ người học.');
   };
 
@@ -703,7 +697,7 @@ export function TableOfContentsSpread({
       id: 'profile',
       roman: 'V',
       label: 'Hồ sơ',
-      meta: profile.authMode === 'account' ? 'Đã đăng nhập' : 'Đọc trên máy',
+      meta: authSession.user ? 'Đã đăng nhập' : 'Đọc trên máy',
     },
   ];
 
@@ -738,7 +732,7 @@ export function TableOfContentsSpread({
             <div className="bk-learner-name" data-testid="learner-display-name">
               {profile.name || 'Độc giả'}
               <span className="bk-tag-soft">
-                {profile.authMode === 'account' ? 'Hồ sơ' : 'Đọc ngay'}
+                {authSession.user ? 'Hồ sơ' : 'Đọc ngay'}
               </span>
             </div>
             <div className="bk-learner-meta" data-testid="learner-meta">
@@ -1984,18 +1978,17 @@ export function TableOfContentsSpread({
                     onChange={(e) => setEditName(e.target.value)}
                   />
                 </label>
-                <label className="bk-field-paper">
-                  <span>Email (tùy chọn)</span>
-                  <input
-                    id="profile-email-opt"
-                    name="profileEmailOpt"
-                    type="email"
-                    value={editEmail}
-                    data-testid="profile-input-email"
-                    placeholder="tenban@example.com"
-                    onChange={(e) => setEditEmail(e.target.value)}
-                  />
-                </label>
+                {authSession.user ? (
+                  <div data-testid="profile-account-email" className="bk-field-paper">
+                    <span>Email tài khoản (không chỉnh sửa)</span>
+                    <strong>{authSession.user.email}</strong>
+                  </div>
+                ) : (
+                  <div className="bk-privacy-note" data-testid="guest-profile-identity">
+                    Đang đọc không đăng nhập. Lưu tên hiển thị không tạo tài khoản.
+                    <button type="button" className="bk-mini-btn" data-testid="profile-open-account" onClick={onOpenAccount}>Đăng nhập bằng email và mật khẩu</button>
+                  </div>
+                )}
               </div>
               <button type="submit" className="bk-mini-btn is-accent" data-testid="btn-save-profile">
                 Lưu hồ sơ
@@ -2027,8 +2020,8 @@ export function TableOfContentsSpread({
                   Đăng xuất
                 </button>
               ) : (
-                <button type="button" className="bk-mini-btn is-accent" onClick={onCloseBook}>
-                  Đăng nhập / Tạo TK
+                <button type="button" className="bk-mini-btn is-accent" onClick={onOpenAccount}>
+                  Đăng nhập bằng email và mật khẩu
                 </button>
               )}
             </div>
@@ -2105,6 +2098,7 @@ export function TableOfContentsSpread({
 
             <div className="bk-setting-group">
               <div className="bk-section-kicker">QUYỀN DỮ LIỆU CÁ NHÂN</div>
+              <LocalRecoveryPanel session={authSession} profileId={profile.profileId} lang={profile.lang}/>
               <div className="bk-privacy-actions">
                 <button
                   type="button"
