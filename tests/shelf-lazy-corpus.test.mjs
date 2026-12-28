@@ -261,3 +261,29 @@ test('distinct story rear is requested only by turning the selected book, before
  const flat=shelfFixture(false);flat.h.runEffects=true;assert.ok(flat.render().filter(x=>x.type==='img').every(x=>!x.props.src.endsWith('-rear.webp')));
  const desk=fs.readFileSync('src/book/BookCover.tsx','utf8');assert.doesNotMatch(desk,/rearImg|-rear\.webp/);assert.match(desk,/bk-tome-cover-inside/);
 });
+
+test('mobile quick shelf has exactly eight native direct-open buttons before the 3D showcase',()=>{
+ const ids=['zh','en','en-AU','ja','ko','th','de','fr'];
+ const f=shelfFixture();
+ const nodes=f.render();
+ const quick=nodes.findIndex(x=>x.props['data-testid']==='mobile-quick-shelf');
+ const hero=nodes.findIndex(x=>x.props['data-testid']==='hero-tome-btn');
+ assert.ok(quick>=0&&quick<hero);
+ assert.deepEqual(nodes.filter(x=>x.props['data-testid']?.startsWith('mobile-open-')).map(x=>x.props['data-testid'].slice(12)),ids);
+ for(const dimensional of [true,false]){
+  for(const id of ids){
+   const c=shelfFixture(dimensional),button=c.get('mobile-open-'+id);
+   assert.equal(button.type,'button');
+   assert.equal(button.disabled,false);
+   assert.match(button['aria-label'],/^Mở sách /);
+   assert.equal(button.onPointerDown,undefined);
+   button.onClick();button.onClick();c.flush();
+   assert.deepEqual(c.h.picks,[id]);
+   assert.deepEqual(c.h.prefetch,[id]);
+  }
+ }
+ const css=fs.readFileSync('src/book/mocThuExperience.css','utf8');
+ assert.match(css,/\.mt-quick-shelf \{ display:none; \}/);
+ assert.match(css,/@media \(max-width: 900px\) \{\s*\.mt-antique-library \{ height:auto; min-height:100dvh; overflow:visible;/);
+ assert.match(css,/\.mt-quick-books \{ display:grid; grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+});

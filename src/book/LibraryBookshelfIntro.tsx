@@ -268,6 +268,23 @@ export function LibraryBookshelfIntro({
           </div>
         </header>
 
+        {/* The mobile library must allow entry to every book without a swipe,
+            a 3D gesture, or a scroll to the collection below the showcase. */}
+        <nav className="mt-quick-shelf" aria-label="Mở trực tiếp một trong tám sách" data-testid="mobile-quick-shelf">
+          <h2>Chọn sách ngôn ngữ <small>8 ấn bản</small></h2>
+          <div className="mt-quick-books">
+            {SHELF_BOOKS.map(book => (
+              <button key={book.id} type="button" data-testid={`mobile-open-${book.id}`}
+                className="mt-quick-book" disabled={Boolean(pickingLang)}
+                onClick={() => openBook(book.id)} aria-label={`Mở sách ${book.titleVi}`}>
+                <span className="mt-quick-cover" aria-hidden="true"
+                  style={{ backgroundImage: `url("${book.thumbImg}")`, backgroundColor: book.spineColor }}/>
+                <span>{book.titleVi}</span>
+              </button>
+            ))}
+          </div>
+        </nav>
+
         <section className="mt-hero" aria-label="Quyển sách nổi bật">
           <div className={`mt-showcase ${isDragging ? "is-dragging" : ""}`}>
             <span className="mt-showcase-number" aria-hidden="true">TẬP {String(activeIndex + 1).padStart(2, '0')}</span>
