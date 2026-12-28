@@ -17,3 +17,17 @@ export function stripReviewedIndexMetadata(source) {
     return '';
   }).join('\n');
 }
+
+// Exactly these literals, in exactly src/core/legacyRecovery.ts only, are
+// required for the approved old owner's document path and trusted origin.
+const APPROVED_LEGACY_RECOVERY_LINES = new Set([
+  "const APPROVED_ORIGIN = 'https://yubao.online';",
+  "const BACKUP_COLLECTION = 'yubao_lang';",
+]);
+export function stripReviewedLegacyRecoveryLiterals(source) {
+  const seen=new Set();
+  return source.split(/\r?\n/).map(line=>{
+    if(!APPROVED_LEGACY_RECOVERY_LINES.has(line)||seen.has(line))return line;
+    seen.add(line);return '';
+  }).join('\n');
+}

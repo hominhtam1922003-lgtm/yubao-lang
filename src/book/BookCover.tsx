@@ -403,7 +403,7 @@ export function BookCover({
 
                         {!registrationAvailable && (
                           <p id="registration-unavailable" className="bk-privacy-note" data-testid="registration-unavailable">
-                            {REGISTRATION_UNAVAILABLE}
+                            {REGISTRATION_UNAVAILABLE}{' '}<a href="#khoi-phuc">Khôi phục tài khoản từ web cũ</a>
                           </p>
                         )}
                         {authSession.mode==='local-pbkdf2' && (

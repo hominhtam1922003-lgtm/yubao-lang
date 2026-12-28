@@ -61,6 +61,8 @@ jobs:
       - name: Build exact verified commit
         env:
           VITE_BASE: /
+          VITE_FIREBASE_API_KEY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.VITE_FIREBASE_API_KEY || '' }}
+          VITE_FIREBASE_PROJECT_ID: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.VITE_FIREBASE_PROJECT_ID || '' }}
         run: npm run build
       - name: Verify runtime artifact root, identity and contents
         id: artifact-proof
@@ -83,6 +85,8 @@ jobs:
         if: github.repository == 'hominhtam1922003-lgtm/yubao-lang' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           VITE_BASE: /
+          VITE_FIREBASE_API_KEY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.VITE_FIREBASE_API_KEY || '' }}
+          VITE_FIREBASE_PROJECT_ID: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.VITE_FIREBASE_PROJECT_ID || '' }}
           VITE_AUDIO_BASE_URL: https://yubao.online
         run: |
           npm exec --no -- vite build --outDir dist-mirror

@@ -25,7 +25,7 @@ export function injectStaticBrowserPolicy(html,{audioBase=''}={}){
  if(!APPROVED_JSONLD.has(hash))throw Error('JSON-LD hash drift; review and update exact pin');
  JSON.parse(content);
  const extra=mirror?' '+mirror:'';
- const policy="default-src 'none'; script-src 'self' 'sha256-"+hash+"'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:"+extra+"; connect-src 'self' https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/"+extra+"; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+ const policy="default-src 'none'; script-src 'self' 'sha256-"+hash+"'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:"+extra+"; connect-src 'self' https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/ https://identitytoolkit.googleapis.com https://firestore.googleapis.com"+extra+"; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
  const charset=/<meta\s+charset\s*=\s*["']UTF-8["']\s*\/?\s*>/i;
  if(!charset.test(html))throw Error('Missing UTF-8 charset');
  const nl=html.includes('\r\n')?'\r\n':'\n';

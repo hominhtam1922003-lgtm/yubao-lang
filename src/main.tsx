@@ -1,12 +1,19 @@
-import { StrictMode } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { LegacyRecoveryPage } from './book/LegacyRecoveryPage';
 import { withBase } from './core/assetUrl';
 import './styles.css';
 
+function RootRoute() {
+  const route=()=>window.location.hash==='#khoi-phuc';
+  const [recovering,setRecovering]=useState(route);
+  useEffect(()=>{const change=()=>setRecovering(route());window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change);},[]);
+  return recovering?<LegacyRecoveryPage/>:<App/>;
+}
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <RootRoute />
   </StrictMode>,
 );
 

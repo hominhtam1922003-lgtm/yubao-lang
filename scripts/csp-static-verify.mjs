@@ -11,7 +11,7 @@ const directives={
  'font-src':["'self'","https://fonts.gstatic.com","data:"],
  'img-src':["'self'","data:","blob:"],
  'media-src':["'self'","data:","blob:"],
- 'connect-src':["'self'","https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/"],
+ 'connect-src':["'self'","https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/","https://identitytoolkit.googleapis.com","https://firestore.googleapis.com"],
  'worker-src':["'self'"],
  'manifest-src':["'self'"],
  'frame-src':["'none'"],

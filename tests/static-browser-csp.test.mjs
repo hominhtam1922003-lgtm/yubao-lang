@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {injectStaticBrowserPolicy,staticBrowserCspPlugin} from '../scripts/static-browser-csp.mjs';
 import {verifyStaticCsp,verifySwCandidate} from '../scripts/csp-static-verify.mjs';
-import {stripReviewedIndexMetadata} from '../scripts/audit-reviewed-metadata.mjs';
+import {stripReviewedIndexMetadata,stripReviewedLegacyRecoveryLiterals} from '../scripts/audit-reviewed-metadata.mjs';
 const get=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 const raw=get('../index.html'),sw=get('../public/sw.js'),html=injectStaticBrowserPolicy(raw);
 const policy=()=>verifyStaticCsp(html).policy;
@@ -19,7 +19,7 @@ test('block new inline executable JavaScript',()=>assert.throws(()=>injectStatic
 test('block inline handler and javascript link',()=>{assert.throws(()=>staticBrowserCspPlugin().transformIndexHtml.handler(raw.replace('<div id="root"','<div onclick="alert(1)" id="root"')));assert.throws(()=>staticBrowserCspPlugin().transformIndexHtml.handler(raw.replace('</body>','<a href="javascript:alert(1)">x</a></body>')));});
 test('mutation of pinned JSON-LD or executable type fails closed',()=>{assert.throws(()=>injectStaticBrowserPolicy(raw.replace('"price": "0"','"price": "1"')));assert.throws(()=>injectStaticBrowserPolicy(raw.replace('type="application/ld+json"','type="module"')));});
 test('forbid wildcard or broad CDN/network/media source',()=>{for(const x of [html.replace('https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/','https://cdn.jsdelivr.net'),html.replace("connect-src 'self'","connect-src *"),html.replace("media-src 'self'","media-src 'self' https://evil.invalid")])assert.throws(()=>verifyStaticCsp(x));});
-test('preserve fonts, exact Hanzi path, local blob/data media and local worker only',()=>{const p=policy();assert.deepEqual(p['media-src'],["'self'","data:","blob:"]);assert.deepEqual(p['img-src'],["'self'","data:","blob:"]);assert.ok(p['style-src'].includes('https://fonts.googleapis.com'));assert.ok(p['font-src'].includes('https://fonts.gstatic.com'));assert.deepEqual(p['connect-src'],["'self'","https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/"]);assert.deepEqual(p['worker-src'],["'self'"]);});
+test('preserve fonts, exact Hanzi path, local blob/data media and local worker only',()=>{const p=policy();assert.deepEqual(p['media-src'],["'self'","data:","blob:"]);assert.deepEqual(p['img-src'],["'self'","data:","blob:"]);assert.ok(p['style-src'].includes('https://fonts.googleapis.com'));assert.ok(p['font-src'].includes('https://fonts.gstatic.com'));assert.deepEqual(p['connect-src'],["'self'","https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/","https://identitytoolkit.googleapis.com","https://firestore.googleapis.com"]);assert.deepEqual(p['worker-src'],["'self'"]);});
 test('reject duplicate/late CSP or unsupported meta frame-ancestors',()=>{const m=html.match(/    <meta http-equiv="Content-Security-Policy"[^\n]+\n/)[0];assert.throws(()=>verifyStaticCsp(html.replace('</head>',m+'</head>')));assert.throws(()=>verifyStaticCsp(html.replace(m,'').replace('</head>',m+'</head>')));assert.throws(()=>verifyStaticCsp(html.replace("form-action 'none'","form-action 'none'; frame-ancestors 'none'")));});
 test('forms fail closed for native submission; frames, objects and base disabled',()=>{const p=policy();for(const k of ['form-action','frame-src','object-src','base-uri','script-src-attr'])assert.deepEqual(p[k],["'none'"]);assert.throws(()=>staticBrowserCspPlugin().transformIndexHtml.handler(raw.replace('</body>','<iframe src="/"></iframe></body>')));});
 test('SW shell revision only, no audio cache change, API bypass retained',()=>{
@@ -114,5 +114,24 @@ test('brand audit permits only exact five production metadata lines once; no run
  const line='    <link rel="canonical" href="https://yubao.online/" />';
  for(const modified of [raw.replace('https://yubao.online/','https://yubao.online.evil.invalid/'),raw.replace(line,line+'\n'+line),raw.replace('</body>','<p>yubao.online</p></body>'),raw.replace('</head>','<script src="https://yubao.online/evil.js"></script></head>'),raw.replace('</head>','<meta name="anything" content="https://yubao.online/" /></head>')])assert.match(stripReviewedIndexMetadata(modified),/yubao/i);
  assert.ok(stripReviewedIndexMetadata(raw+'\n<script src="https://pub-f60deff3353b453b89413d9d226392b1.r2.dev/x"></script>').includes('pub-f60deff3353b453b89413d9d226392b1.r2.dev'));
- const master=get('../scripts/audit-all-gates.mjs');assert.ok(master.includes("f === path.join(ROOT, 'index.html') ? stripReviewedIndexMetadata(raw) : raw"));
+ const master=get('../scripts/audit-all-gates.mjs');assert.ok(master.includes("f === path.join(ROOT, 'index.html') ? stripReviewedIndexMetadata(raw) :"));
+});
+
+test('old recovery adds exactly two HTTPS origins to connect-src; no other directive is widened',()=>{
+ const p=policy();for(const u of ['https://identitytoolkit.googleapis.com','https://firestore.googleapis.com']){
+  assert.ok(p['connect-src'].includes(u));
+  for(const hostile of [u+'.evil.invalid',u.replace('https:','http:'),'https://*.googleapis.com'])assert.throws(()=>verifyStaticCsp(html.replace(u,hostile)));
+  for(const [d,values] of Object.entries(p))if(d!=='connect-src')assert.ok(!values.includes(u));
+ }
+});
+test('brand audit permits the two exact recovery core literals once and only at the reviewed path',()=>{
+ const src=get('../src/core/legacyRecovery.ts');
+ assert.ok(!/yubao/i.test(stripReviewedLegacyRecoveryLiterals(src)));
+ const line="const BACKUP_COLLECTION = 'yubao_lang';";
+ assert.match(stripReviewedLegacyRecoveryLiterals(src+'\n'+line),/yubao/i);
+ assert.match(stripReviewedLegacyRecoveryLiterals(src.replace(line,line+' // modified')),/yubao/i);
+ assert.match(stripReviewedLegacyRecoveryLiterals(src.replace('https://yubao.online','https://yubao.online.evil.invalid')),/yubao/i);
+ assert.match(src,/https:\/\/yubao\.online/);
+ const master=get('../scripts/audit-all-gates.mjs');
+ assert.ok(master.includes("f === path.join(ROOT, 'src/core/legacyRecovery.ts') ? stripReviewedLegacyRecoveryLiterals(raw) : raw"));
 });
